@@ -1,0 +1,308 @@
+/*
+ * Tailwind v4 theme generated from the design handoff
+ * (kairo-docs/docs/design/tokens/tailwind.config.ts). Every utility resolves to
+ * a CSS variable of tokens.css, so light, dark and system themes switch
+ * without `dark:` variants. Sizes are expressed in rem (same pixel values at
+ * the default 16 px root) so text scales with the user's font size setting.
+ */
+@import 'tailwindcss';
+@import '../../shared/ui/styles/tokens.css' layer(base);
+@import './fonts.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 22.5rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 90rem;
+
+  /* 11, 13 and 15 px sizes used by the component specs (nav label, meta, helper and body copy). */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 0.875rem;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.125rem;
+  --text-md: 0.9375rem;
+  --text-md--line-height: 1.375rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.375rem;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.75rem;
+  --text-timer: 3.75rem;
+  --text-timer--line-height: 4.25rem;
+  --text-timer--letter-spacing: -0.03em;
+  --text-timer-lg: 5.5rem;
+  --text-timer-lg--line-height: 1;
+  --text-timer-lg--letter-spacing: -0.03em;
+  --text-kpi: 1.75rem;
+  --text-kpi--line-height: 2.125rem;
+  --text-kpi--letter-spacing: -0.02em;
+
+  --spacing: 0.25rem;
+  --spacing-tap: 2.75rem;
+  --spacing-header: 3.5rem;
+  --spacing-header-lg: 4rem;
+  --spacing-nav: 5.25rem;
+  --spacing-sidebar: 15rem;
+  --spacing-rail: 4.5rem;
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-sheet: 1rem;
+
+  --ease-kairo: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-bg: var(--k-bg);
+  --color-surface: var(--k-surface);
+  --color-elevated: var(--k-elevated);
+  --color-overlay: var(--k-overlay);
+  --color-sunken: var(--k-sunken);
+  --color-border: var(--k-border);
+  --color-track: var(--k-track);
+  --color-skeleton: var(--k-skeleton);
+  --color-scrim: var(--k-scrim);
+  --color-manual: var(--k-manual);
+  --color-ink: var(--k-text);
+  --color-ink-2: var(--k-text-2);
+  --color-ink-3: var(--k-text-3);
+  --color-primary: var(--k-primary);
+  --color-primary-hover: var(--k-primary-hover);
+  --color-primary-soft: var(--k-primary-soft);
+  --color-primary-text: var(--k-primary-text);
+  --color-primary-on: var(--k-on-primary);
+  /* Text on primary-soft fills. primary-text on primary-soft is 4.36:1 in the light theme (below AA for
+     small text); primary-hover keeps the same hue at 5.57:1 and equals primary-text in the dark theme. */
+  --color-primary-soft-text: var(--k-primary-hover);
+  --color-ember: var(--k-ember);
+  --color-ember-text: var(--k-ember-text);
+  --color-ember-soft: var(--k-ember-soft);
+  --color-ember-on: var(--k-on-ember);
+  --color-gold: var(--k-gold);
+  --color-gold-ring: var(--k-gold-ring);
+  --color-gold-text: var(--k-gold-text);
+  --color-gold-soft: var(--k-gold-soft);
+  --color-success: var(--k-success);
+  --color-success-text: var(--k-success-text);
+  --color-success-soft: var(--k-success-soft);
+  --color-success-on: var(--k-on-success);
+  --color-achieve: var(--k-achieve);
+  --color-achieve-on: var(--k-on-achieve);
+  --color-warning: var(--k-warning);
+  --color-warning-text: var(--k-warning-text);
+  --color-warning-soft: var(--k-warning-soft);
+  --color-danger: var(--k-danger);
+  --color-danger-strong: var(--k-danger-strong);
+  --color-danger-text: var(--k-danger-text);
+  --color-danger-soft: var(--k-danger-soft);
+  --color-info: var(--k-info);
+  --color-info-text: var(--k-info-text);
+  --color-info-soft: var(--k-info-soft);
+  --color-toast-bg: var(--k-toast-bg);
+  --color-toast-fg: var(--k-toast-fg);
+  --color-heat-0: var(--k-heat-0);
+  --color-heat-1: var(--k-heat-1);
+  --color-heat-2: var(--k-heat-2);
+  --color-heat-3: var(--k-heat-3);
+  --color-heat-4: var(--k-heat-4);
+  --color-cat-blue: var(--k-cat-blue);
+  --color-cat-indigo: var(--k-cat-indigo);
+  --color-cat-violet: var(--k-cat-violet);
+  --color-cat-fuchsia: var(--k-cat-fuchsia);
+  --color-cat-rose: var(--k-cat-rose);
+  --color-cat-orange: var(--k-cat-orange);
+  --color-cat-amber: var(--k-cat-amber);
+  --color-cat-lime: var(--k-cat-lime);
+  --color-cat-green: var(--k-cat-green);
+  --color-cat-teal: var(--k-cat-teal);
+  --color-cat-cyan: var(--k-cat-cyan);
+  --color-cat-slate: var(--k-cat-slate);
+
+  --font-display: var(--k-font-display);
+  --font-sans: var(--k-font-sans);
+  --font-mono: var(--k-font-mono);
+
+  --shadow-sm: var(--k-shadow-sm);
+  --shadow-md: var(--k-shadow-md);
+  --shadow-lg: var(--k-shadow-lg);
+  --shadow-float: var(--k-shadow-float);
+  --shadow-focus: 0 0 0 3px var(--k-focus-ring);
+
+  --animate-check-pop: check-pop var(--k-dur-micro) var(--k-ease);
+  --animate-flame-grow: flame-grow var(--k-dur-base) var(--k-ease);
+  --animate-coin-rise: coin-rise var(--k-dur-sheet) var(--k-ease) forwards;
+  --animate-sheet-in: sheet-in var(--k-dur-sheet) var(--k-ease);
+  --animate-dialog-in: dialog-in var(--k-dur-base) var(--k-ease);
+  --animate-toast-in: toast-in var(--k-dur-base) var(--k-ease);
+  --animate-fade-in: fade-in 150ms linear;
+  --animate-milestone-disc: milestone-disc var(--k-dur-sheet) var(--k-ease);
+  --animate-skeleton: skeleton-pulse 1200ms ease-in-out infinite;
+  --animate-sync: spin 1400ms linear infinite;
+
+  @keyframes check-pop {
+    0% {
+      transform: scale(0.9);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes flame-grow {
+    0% {
+      transform: scale(0.8);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes coin-rise {
+    0% {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+    60% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-16px);
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-in {
+    0% {
+      transform: translateY(16px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes dialog-in {
+    0% {
+      transform: scale(0.98);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes toast-in {
+    0% {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes milestone-disc {
+    0% {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes skeleton-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.6;
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@utility duration-micro {
+  transition-duration: var(--k-dur-micro);
+}
+@utility duration-base {
+  transition-duration: var(--k-dur-base);
+}
+@utility duration-sheet {
+  transition-duration: var(--k-dur-sheet);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--k-bg);
+    color: var(--k-text);
+    font-feature-settings: 'cv11';
+  }
+  :focus-visible {
+    outline: 2px solid var(--k-primary);
+    outline-offset: 2px;
+  }
+  /* Theme switch transition (motion 19), disabled until after the first paint. */
+  html[data-theme-ready] body {
+    transition:
+      background-color 200ms linear,
+      color 200ms linear;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* Reduced motion (docs/motion.md): no scale, translate or rotate; fades only, capped at 150 ms. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-check-pop,
+  .animate-flame-grow,
+  .animate-sheet-in,
+  .animate-dialog-in,
+  .animate-toast-in,
+  .animate-milestone-disc,
+  .animate-coin-rise {
+    animation: fade-in 150ms linear;
+  }
+  .animate-sync,
+  .animate-skeleton {
+    animation: none;
+  }
+  html[data-theme-ready] body {
+    transition: none;
+  }
+}

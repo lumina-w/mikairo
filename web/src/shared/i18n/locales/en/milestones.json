@@ -1,0 +1,23 @@
+{
+  "kicker": "Milestone · {{days}} days",
+  "kickerConsolidated": "Habit consolidated",
+  "build": {
+    "title": "{{days}} days in a row of {{habit}}",
+    "body7": "A whole week hitting your minimum. That’s how a habit is built: day by day.",
+    "body": "{{days}} days hitting your minimum. Every day counts."
+  },
+  "quit": {
+    "title": "{{days}} days without {{what}}",
+    "body": "Every clean day counts, especially the hard ones."
+  },
+  "consolidated": {
+    "title": "{{habit}} is part of you now",
+    "body": "30 days in a row at your minimum. You don’t need reminding anymore: it’s routine.",
+    "archiveNote": "<b>It moves to the Archive as consolidated.</b> It leaves Today to make room for something new. You can keep logging it or reactivate it anytime.",
+    "viewArchive": "View in Archive",
+    "keepLogging": "Keep logging it in Today"
+  },
+  "coins": "+{{count}} coins",
+  "next": "Next milestone: {{days}} days",
+  "continue": "Continue"
+}

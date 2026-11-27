@@ -1,0 +1,10 @@
+{
+  "archivedOn": "{{category}} · archivado el {{date}}",
+  "streakDays_one": "{{count}} día",
+  "streakDays_other": "{{count}} días",
+  "reactivated": "{{habit}} vuelve a Hoy.",
+  "manualTitle": "Archivados por ti",
+  "keepLoggingOn": "{{habit}} sigue sumando a su racha.",
+  "keepLoggingOff": "{{habit}} queda en pausa: no se evalúa ni acepta registros nuevos.",
+  "offlineBanner": "Sin conexión. Los registros se guardan en este dispositivo y se sincronizan al volver; el interruptor y Reactivar necesitan conexión."
+}

@@ -1,0 +1,225 @@
+/* Kairo design tokens — generated from tokens.json. Import once at app root. */
+/* Theme switching: set data-theme="light" | "dark" on <html>. Without the attribute, the OS preference applies. */
+
+:root {
+  color-scheme: light;
+  --k-bg: #f7f8fa;
+  --k-surface: #ffffff;
+  --k-elevated: #ffffff;
+  --k-overlay: #ffffff;
+  --k-sunken: #f1f3f6;
+  --k-border: #e4e7ec;
+  --k-track: #ebeef2;
+  --k-skeleton: #eceff3;
+  --k-text: #101828;
+  --k-text-2: #475467;
+  --k-text-3: #667085;
+  --k-primary: #0e7c7b;
+  --k-on-primary: #ffffff;
+  --k-primary-hover: #0a6a69;
+  --k-primary-soft: #e4f2f1;
+  --k-primary-text: #0e7c7b;
+  --k-focus-ring: rgb(14 124 123 / 0.28);
+  --k-ember: #f26b3a;
+  --k-ember-text: #b8441a;
+  --k-ember-soft: #fdeee7;
+  --k-on-ember: #1a0a04;
+  --k-gold: #f2b53a;
+  --k-gold-ring: #d99a1e;
+  --k-gold-text: #8a5a00;
+  --k-gold-soft: #fdf4de;
+  --k-success: #2fa36b;
+  --k-on-success: #ffffff;
+  --k-success-text: #1b7a4c;
+  --k-success-soft: #e5f5ec;
+  --k-achieve: #0b7d49;
+  --k-on-achieve: #ffffff;
+  --k-warning: #d9902b;
+  --k-warning-text: #8f5a0e;
+  --k-warning-soft: #fbf1e1;
+  --k-danger: #e5484d;
+  --k-danger-strong: #c4323a;
+  --k-danger-text: #c4323a;
+  --k-danger-soft: #fdecec;
+  --k-info: #3e7bfa;
+  --k-info-text: #2b62d9;
+  --k-info-soft: #e8f0ff;
+  --k-manual: #9ed3cf;
+  --k-scrim: rgb(16 24 40 / 0.45);
+  --k-toast-bg: #101828;
+  --k-toast-fg: #f2f4f7;
+  --k-heat-0: #eef1f4;
+  --k-heat-1: #c4e4e1;
+  --k-heat-2: #82c9c4;
+  --k-heat-3: #34a19c;
+  --k-heat-4: #0e7c7b;
+  --k-shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
+  --k-shadow-md: 0 4px 12px -2px rgb(16 24 40 / 0.1), 0 2px 4px -2px rgb(16 24 40 / 0.06);
+  --k-shadow-lg: 0 20px 32px -8px rgb(16 24 40 / 0.16), 0 6px 10px -4px rgb(16 24 40 / 0.06);
+  --k-shadow-float: 0 8px 24px rgb(16 24 40 / 0.18);
+  --k-cat-blue: #2e90fa;
+  --k-cat-indigo: #6172f3;
+  --k-cat-violet: #9e77ed;
+  --k-cat-fuchsia: #d444f1;
+  --k-cat-rose: #f0607a;
+  --k-cat-orange: #ef6820;
+  --k-cat-amber: #ca8504;
+  --k-cat-lime: #669f2a;
+  --k-cat-green: #17b26a;
+  --k-cat-teal: #0e9384;
+  --k-cat-cyan: #0ba5c4;
+  --k-cat-slate: #7a8699;
+  --k-font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --k-font-sans: Inter, system-ui, sans-serif;
+  --k-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --k-radius-control: 8px;
+  --k-radius-card: 12px;
+  --k-radius-sheet: 16px;
+  --k-ease: cubic-bezier(0.2, 0, 0, 1);
+  --k-dur-micro: 150ms;
+  --k-dur-base: 200ms;
+  --k-dur-sheet: 250ms;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --k-bg: #0b1220;
+  --k-surface: #121a2b;
+  --k-elevated: #18233a;
+  --k-overlay: #1f2c47;
+  --k-sunken: #1c2840;
+  --k-border: #24314d;
+  --k-track: #24314d;
+  --k-skeleton: #1c2840;
+  --k-text: #f2f4f7;
+  --k-text-2: #98a2b3;
+  --k-text-3: #7d8799;
+  --k-primary: #2db7b1;
+  --k-on-primary: #06201f;
+  --k-primary-hover: #4fd1cb;
+  --k-primary-soft: #103337;
+  --k-primary-text: #4fd1cb;
+  --k-focus-ring: rgb(79 209 203 / 0.35);
+  --k-ember: #ff8a5c;
+  --k-ember-text: #ff9c75;
+  --k-ember-soft: #3a2219;
+  --k-on-ember: #1a0a04;
+  --k-gold: #f5c35c;
+  --k-gold-ring: #d9a23a;
+  --k-gold-text: #f5c35c;
+  --k-gold-soft: #352b16;
+  --k-success: #4cc38a;
+  --k-on-success: #05261a;
+  --k-success-text: #5fd39b;
+  --k-success-soft: #12302a;
+  --k-achieve: #3bd98f;
+  --k-on-achieve: #05261a;
+  --k-warning: #e9a949;
+  --k-warning-text: #e9a949;
+  --k-warning-soft: #352812;
+  --k-danger: #f2666a;
+  --k-danger-strong: #d93c42;
+  --k-danger-text: #ff8589;
+  --k-danger-soft: #3a1a20;
+  --k-info: #6e9bff;
+  --k-info-text: #8cb0ff;
+  --k-info-soft: #16244a;
+  --k-manual: #1b5c5c;
+  --k-scrim: rgb(3 6 12 / 0.6);
+  --k-toast-bg: #f2f4f7;
+  --k-toast-fg: #101828;
+  --k-heat-0: #1c2840;
+  --k-heat-1: #123f3f;
+  --k-heat-2: #17676a;
+  --k-heat-3: #1f9692;
+  --k-heat-4: #43ccc6;
+  --k-shadow-sm: none;
+  --k-shadow-md: none;
+  --k-shadow-lg: 0 20px 32px -8px rgb(0 0 0 / 0.4);
+  --k-shadow-float: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --k-bg: #0b1220;
+    --k-surface: #121a2b;
+    --k-elevated: #18233a;
+    --k-overlay: #1f2c47;
+    --k-sunken: #1c2840;
+    --k-border: #24314d;
+    --k-track: #24314d;
+    --k-skeleton: #1c2840;
+    --k-text: #f2f4f7;
+    --k-text-2: #98a2b3;
+    --k-text-3: #7d8799;
+    --k-primary: #2db7b1;
+    --k-on-primary: #06201f;
+    --k-primary-hover: #4fd1cb;
+    --k-primary-soft: #103337;
+    --k-primary-text: #4fd1cb;
+    --k-focus-ring: rgb(79 209 203 / 0.35);
+    --k-ember: #ff8a5c;
+    --k-ember-text: #ff9c75;
+    --k-ember-soft: #3a2219;
+    --k-on-ember: #1a0a04;
+    --k-gold: #f5c35c;
+    --k-gold-ring: #d9a23a;
+    --k-gold-text: #f5c35c;
+    --k-gold-soft: #352b16;
+    --k-success: #4cc38a;
+    --k-on-success: #05261a;
+    --k-success-text: #5fd39b;
+    --k-success-soft: #12302a;
+    --k-achieve: #3bd98f;
+    --k-on-achieve: #05261a;
+    --k-warning: #e9a949;
+    --k-warning-text: #e9a949;
+    --k-warning-soft: #352812;
+    --k-danger: #f2666a;
+    --k-danger-strong: #d93c42;
+    --k-danger-text: #ff8589;
+    --k-danger-soft: #3a1a20;
+    --k-info: #6e9bff;
+    --k-info-text: #8cb0ff;
+    --k-info-soft: #16244a;
+    --k-manual: #1b5c5c;
+    --k-scrim: rgb(3 6 12 / 0.6);
+    --k-toast-bg: #f2f4f7;
+    --k-toast-fg: #101828;
+    --k-heat-0: #1c2840;
+    --k-heat-1: #123f3f;
+    --k-heat-2: #17676a;
+    --k-heat-3: #1f9692;
+    --k-heat-4: #43ccc6;
+    --k-shadow-sm: none;
+    --k-shadow-md: none;
+    --k-shadow-lg: 0 20px 32px -8px rgb(0 0 0 / 0.4);
+    --k-shadow-float: 0 8px 24px rgb(0 0 0 / 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --k-dur-micro: 0ms;
+    --k-dur-base: 0ms;
+    --k-dur-sheet: 150ms;
+  }
+}
+
+html {
+  background: var(--k-bg);
+  color: var(--k-text);
+  font-family: var(--k-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+a {
+  color: var(--k-primary-text);
+}
+a:hover {
+  color: var(--k-primary-hover);
+}
+:focus-visible {
+  outline: 2px solid var(--k-primary);
+  outline-offset: 2px;
+}

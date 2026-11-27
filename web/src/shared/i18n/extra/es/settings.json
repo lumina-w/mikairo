@@ -1,0 +1,118 @@
+{
+  "import": {
+    "download": "Descargar plantilla",
+    "choose": "Elegir archivo CSV",
+    "fileErrors": {
+      "tooLarge": "El archivo supera 1 MB.",
+      "notCsv": "Elige un archivo .csv."
+    },
+    "done_one": "Importamos {{count}} hábito.",
+    "done_other": "Importamos {{count}} hábitos.",
+    "online": "Importar necesita conexión a internet."
+  },
+  "calendar": {
+    "notConnected": "Sin conectar",
+    "connectHelp": "Conecta Google Calendar (solo lectura) para vincular hábitos a bloques y usar Sesiones.",
+    "status": {
+      "active": "Conectado",
+      "revoked": "Acceso revocado",
+      "error": "Con error"
+    },
+    "reauthorize": "Volver a autorizar",
+    "disconnectConfirm": "Desconectar",
+    "linkedHabits_one": "{{count}} hábito vinculado",
+    "linkedHabits_other": "{{count}} hábitos vinculados",
+    "synced": "Sincronización solicitada.",
+    "never": "Nunca",
+    "connectedToast": "Calendario conectado.",
+    "eventsThisWeek_one": "{{count}} evento esta semana",
+    "eventsThisWeek_other": "{{count}} eventos esta semana",
+    "disconnectHelp": "Si lo desconectas, tus hábitos vinculados pierden su bloque, conservan su historial y Sesiones queda bloqueado hasta reconectar."
+  },
+  "broken": {
+    "title": "El bloque de {{habit}} ya no existe en tu calendario",
+    "body": "Mientras tanto, el hábito no puede usarse en Sesiones. Elige qué hacer:",
+    "relink": "Vincular a otra serie",
+    "toFree": "Pasar a libre",
+    "archive": "Archivar",
+    "done": "Listo. El hábito quedó como libre."
+  },
+  "nav": {
+    "general": "General",
+    "sessions": "Sesiones activas",
+    "sync": "Sincronización"
+  },
+  "app": {
+    "iosHelp": "En iPhone o iPad: abre el menú Compartir de Safari y elige \"Agregar a inicio\". Las notificaciones solo funcionan con la app instalada."
+  },
+  "notifications": {
+    "noReminders": "Aún no tienes recordatorios. Agrégalos al crear o editar un hábito.",
+    "iosNote": "En iPhone y iPad los avisos requieren la app instalada y no están garantizados en segundo plano.",
+    "weeklyReportWhen": "{{day}}, {{time}}",
+    "synced": "Se guardan en tu cuenta. Los avisos llegan a los dispositivos donde permitiste notificaciones."
+  },
+  "focus": {
+    "save": "Guardar configuración",
+    "deleted": "Configuración eliminada.",
+    "minutes": "min"
+  },
+  "privacy": {
+    "exportPending": "Estamos preparando tu archivo. Puede tardar unos minutos.",
+    "exportReady": "Tu archivo está listo.",
+    "download": "Descargar",
+    "exportFailed": "No pudimos preparar el archivo. Inténtalo de nuevo.",
+    "delete2BodyEmail": "Se borrarán tu cuenta, tus hábitos, registros y monedas. No se puede deshacer. Escribe tu correo ({{email}}) y tu contraseña para confirmar.",
+    "emailLabel": "Tu correo",
+    "passwordLabel": "Tu contraseña",
+    "emailMismatch": "El correo no coincide con el de tu cuenta.",
+    "scheduled": "Tu cuenta se eliminará el {{date}}. Cerramos tu sesión. Si inicias sesión antes de esa fecha, puedes cancelarlo.",
+    "googleOnly": "Tu cuenta usa Google. Para eliminarla, vuelve a iniciar sesión con Google y repite este paso.",
+    "consentSection": "Autorizaciones",
+    "sensitiveTitle": "Datos sensibles",
+    "sensitiveHelp": "Autorizas guardar hábitos que pueden revelar tu salud. Retirarla no borra tus datos.",
+    "withdrawTitle": "¿Retirar la autorización de datos sensibles?",
+    "withdrawBody": "Tus hábitos y registros no se borran. Si quieres borrarlos, elimina tu cuenta.",
+    "withdrawConfirm": "Retirar",
+    "withdrawn": "Retiraste la autorización de datos sensibles.",
+    "granted": "Autorizaste el tratamiento de tus datos sensibles.",
+    "consentFailed": "No pudimos guardar el cambio. Inténtalo de nuevo."
+  },
+  "sessions": {
+    "title": "Sesiones activas",
+    "help": "Dispositivos donde tu cuenta tiene una sesión abierta.",
+    "current": "Este dispositivo",
+    "lastSeen": "Última actividad: {{time}}",
+    "endOthers": "Cerrar sesión en los demás dispositivos",
+    "ended": "Cerramos las demás sesiones.",
+    "unknown": "Navegador desconocido",
+    "empty": "No hay otras sesiones."
+  },
+  "sync": {
+    "title": "Cambios que no se aplicaron",
+    "help": "Cuando el mismo registro cambió en dos dispositivos, se conserva el más reciente. Aquí puedes recuperar tu versión.",
+    "empty": "Todos tus cambios se aplicaron.",
+    "conflict": "Cambió en otro dispositivo",
+    "rejected": "No se pudo aplicar",
+    "keepMine": "Conservar el mío",
+    "dismiss": "Descartar",
+    "kept": "Tu versión se enviará en la próxima sincronización.",
+    "yours": "Tu versión: {{value}}",
+    "theirs": "Versión guardada: {{value}}",
+    "loggingOff": "El hábito está archivado con \"Seguir registrando\" apagado, así que no acepta registros ni sesiones. Actívalo en el Archivo para volver a registrarlo."
+  },
+  "notices": {
+    "title": "Avisos",
+    "empty": "No tienes avisos.",
+    "readAll": "Marcar todo como leído",
+    "markRead": "Marcar como leído",
+    "types": {
+      "milestone": "Nuevo hito: {{days}} días",
+      "habit_consolidated": "Hábito consolidado",
+      "weekly_report": "Tu reporte semanal está listo",
+      "calendar_sync_error": "No pudimos sincronizar tu calendario",
+      "calendar_link_broken": "Un bloque vinculado ya no existe"
+    },
+    "unread": "Sin leer",
+    "weekOf": "Semana del {{date}}"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Calendario",
+  "previousMonth": "Mes anterior",
+  "nextMonth": "Mes siguiente",
+  "dayAria": "{{date}}: {{percent}} de cumplimiento",
+  "selected": "seleccionado",
+  "legendMin": "0 %",
+  "legendMax": "100 %",
+  "streaks": {
+    "title": "Rachas del mes",
+    "help": "Cada segmento es un día. El número es la racha más larga del mes. Rojo: recaída registrada."
+  },
+  "day": {
+    "summary": "{{done}} de {{total}} con el mínimo · {{percent}}",
+    "habits": "Hábitos",
+    "logs": "Registros y sesiones",
+    "blocks": "Bloques del calendario",
+    "close": "Cerrar detalle",
+    "relapseLogged": "recaída registrada"
+  }
+}

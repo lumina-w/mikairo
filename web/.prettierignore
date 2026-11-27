@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+dist
+dev-dist
+coverage
+storybook-static
+playwright-report
+test-results
+contract/openapi.yaml
+public/mockServiceWorker.js
+src/shared/i18n/locales
+*.md

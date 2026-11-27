@@ -1,0 +1,51 @@
+{
+  "stepper": {
+    "step": "Step {{current}} of {{total}}",
+    "skip": "Skip"
+  },
+  "step1": {
+    "title": "Make {{appName}} yours",
+    "subtitle": "Three details so your days and weeks fit your life.",
+    "language": "Language",
+    "timezone": "Time zone",
+    "detected": "Detected",
+    "weekStart": "Week starts on",
+    "weekStartHelp": "Sets your week number, weekly counters and report day.",
+    "monday": "Monday",
+    "sunday": "Sunday",
+    "saturday": "Saturday",
+    "submit": "Continue"
+  },
+  "step2": {
+    "title": "Your first habit",
+    "subtitle": "Start small. What matters is hitting the minimum.",
+    "category": "Category",
+    "categoryName": "Name",
+    "habit": "Habit",
+    "help": "Daily, one log per day. Frequency, reminders and calendar can be set later.",
+    "preview": "Preview",
+    "submit": "Create and continue",
+    "importCsv": "I’d rather import a CSV"
+  },
+  "csv": {
+    "title": "Import from CSV",
+    "subtitle": "Use the template: one row per habit with category, type, unit, minimum and goal.",
+    "submit_one": "Import {{count}} habit",
+    "submit_other": "Import {{count}} habits",
+    "skippedRow": "Row {{row}} will be skipped. You can fix it and upload the file again."
+  },
+  "step3": {
+    "title": "Connect your calendar",
+    "subtitle": "Optional, but it’s what lets you measure the real time you spend on what you plan.",
+    "point1Title": "Link habits to blocks",
+    "point1Body": "For example, Socia invisible Monday to Friday, 8:00 to 12:00.",
+    "point2Title": "Track real time with Sessions",
+    "point2Body": "Pomodoro-style focus that adds minutes to the block’s habit.",
+    "point3Title": "Planned vs. logged",
+    "point3Body": "The dashboard compares calendar hours with the hours you actually did.",
+    "note": "Without a calendar there are no Sessions. Free habits work the same, and you can connect it anytime in Settings.",
+    "connect": "Connect Google Calendar",
+    "later": "Not now, go to Today",
+    "connected": "Calendar connected."
+  }
+}

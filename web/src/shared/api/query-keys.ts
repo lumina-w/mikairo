@@ -1,0 +1,86 @@
+/**
+ * Query keys, centralized per module so invalidation after a sync or a
+ * mutation is explicit. Every key starts with the module name.
+ */
+export const queryKeys = {
+  meta: {
+    all: ['meta'] as const,
+    enums: () => ['meta', 'enums'] as const,
+  },
+  me: {
+    all: ['me'] as const,
+    detail: () => ['me', 'detail'] as const,
+    exports: (id: string) => ['me', 'exports', id] as const,
+  },
+  auth: {
+    session: () => ['auth', 'session'] as const,
+    config: () => ['auth', 'config'] as const,
+    sessions: () => ['auth', 'sessions'] as const,
+  },
+  categories: {
+    all: ['categories'] as const,
+    list: () => ['categories', 'list'] as const,
+  },
+  habits: {
+    all: ['habits'] as const,
+    list: (filters: Record<string, unknown> = {}) => ['habits', 'list', filters] as const,
+    detail: (id: string) => ['habits', 'detail', id] as const,
+    stats: (id: string, params: Record<string, unknown> = {}) =>
+      ['habits', 'stats', id, params] as const,
+    history: (id: string, params: Record<string, unknown> = {}) =>
+      ['habits', 'history', id, params] as const,
+    reminders: (id: string) => ['habits', 'reminders', id] as const,
+  },
+  logs: {
+    all: ['logs'] as const,
+    list: (filters: Record<string, unknown> = {}) => ['logs', 'list', filters] as const,
+  },
+  views: {
+    all: ['views'] as const,
+    today: (date?: string) => ['views', 'today', date ?? 'current'] as const,
+    week: (weekStart?: string) => ['views', 'week', weekStart ?? 'current'] as const,
+    month: (year: number, month: number) => ['views', 'month', year, month] as const,
+    day: (date: string) => ['views', 'day', date] as const,
+  },
+  dashboard: {
+    all: ['dashboard'] as const,
+    panel: (panel: string, params: Record<string, unknown>) =>
+      ['dashboard', panel, params] as const,
+  },
+  integrations: {
+    all: ['integrations'] as const,
+    calendar: () => ['integrations', 'calendar'] as const,
+    sources: () => ['integrations', 'sources'] as const,
+    series: () => ['integrations', 'series'] as const,
+    events: (params: Record<string, unknown>) => ['integrations', 'events', params] as const,
+  },
+  focus: {
+    all: ['focus'] as const,
+    presets: () => ['focus', 'presets'] as const,
+    sessions: (filters: Record<string, unknown> = {}) => ['focus', 'sessions', filters] as const,
+    session: (id: string) => ['focus', 'session', id] as const,
+    currentBlock: () => ['focus', 'current-block'] as const,
+  },
+  wallet: {
+    all: ['wallet'] as const,
+    detail: () => ['wallet', 'detail'] as const,
+    transactions: () => ['wallet', 'transactions'] as const,
+  },
+  notifications: {
+    all: ['notifications'] as const,
+    list: (filters: Record<string, unknown> = {}) => ['notifications', 'list', filters] as const,
+  },
+  milestones: {
+    all: ['milestones'] as const,
+    list: (filters: Record<string, unknown> = {}) => ['milestones', 'list', filters] as const,
+  },
+  reports: {
+    all: ['reports'] as const,
+    list: () => ['reports', 'list'] as const,
+    detail: (weekStart: string) => ['reports', 'detail', weekStart] as const,
+  },
+  imports: {
+    all: ['imports'] as const,
+    detail: (id: string) => ['imports', 'detail', id] as const,
+  },
+} as const;

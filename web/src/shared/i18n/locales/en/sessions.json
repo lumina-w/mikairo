@@ -1,0 +1,79 @@
+{
+  "title": "Sessions",
+  "subtitle": "Real time spent on your calendar habits",
+  "locked": {
+    "title": "Sessions needs your calendar",
+    "body": "Each session adds real time to a habit linked to a Google Calendar block. Connect it and choose which calendars to include.",
+    "cta": "Connect Google Calendar",
+    "note": "Meanwhile, your free habits keep working in Today, even offline."
+  },
+  "start": {
+    "liveBlock": "Block in progress · {{start}}–{{end}}",
+    "linkToBlock": "Link this session to the block",
+    "habit": "Habit",
+    "required": "Required",
+    "onlyCalendar": "Only habits linked to your calendar appear here.",
+    "config": "Focus setup",
+    "custom": "Custom",
+    "configDetail": "{{focus}} min focus, {{break}} min break, {{cycles}} cycles.",
+    "endsAt": "Ends at {{time}}.",
+    "submit": "Start",
+    "manual": "Log time manually"
+  },
+  "run": {
+    "focus": "Focus",
+    "break": "Break",
+    "paused": "Paused",
+    "cycle": "Cycle {{cycle}} of {{total}}",
+    "nextCycle": "Next: cycle {{cycle}} of {{total}}",
+    "blockHint": "Block {{start}}–{{end}}. {{time}} left on the calendar.",
+    "breakHint": "Stand up, stretch, drink some water. Breaks count too.",
+    "pause": "Pause",
+    "resume": "Resume",
+    "skipBreak": "Skip break",
+    "end": "End",
+    "endAria": "End session",
+    "todayIn": "Today in {{habit}}",
+    "timerAria": "{{phase}}, {{minutes}} minutes {{seconds}} seconds left, cycle {{cycle}} of {{total}}",
+    "cycleDone": "Cycle done. Time for a break.",
+    "cycleStart": "Cycle {{cycle}} of {{total}} starts."
+  },
+  "summary": {
+    "title": "Session complete",
+    "minMet": "You hit the minimum for {{habit}}. That’s what builds the habit.",
+    "progress": "You added real time to {{habit}}. {{time}} left to reach the minimum.",
+    "focusMinutes": "Focus minutes",
+    "cycles": "{{count}} cycles of {{config}}",
+    "coins": "Coins earned",
+    "toGoal": "{{time}} left to your goal",
+    "backToToday": "Back to Today",
+    "another": "Another session"
+  },
+  "manual": {
+    "title": "Log time manually",
+    "date": "Date",
+    "duration": "Duration",
+    "habit": "Habit",
+    "note": "Note",
+    "notice": "It will be marked as \"manual\" in history and the dashboard.",
+    "save": "Save log"
+  },
+  "history": {
+    "today": "Today",
+    "week": "This week",
+    "weekSummary": "{{time}} · {{count}} logs",
+    "session": "Session",
+    "manual": "Manual",
+    "empty": {
+      "title": "No sessions today yet",
+      "body": "Pick a calendar habit and start your first focus block."
+    }
+  },
+  "permission": {
+    "askTitle": "Turn on notifications",
+    "askBody": "We’ll let you know when a focus or break cycle ends.",
+    "allow": "Allow notifications",
+    "deniedTitle": "Notifications blocked",
+    "deniedBody": "The timer still works, but it won’t alert you on phase changes if you leave the app."
+  }
+}

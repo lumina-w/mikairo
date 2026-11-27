@@ -1,0 +1,121 @@
+import { UnreadIndicator } from '@/shared/ui/atoms/unread-indicator';
+import { VisuallyHidden } from '@/shared/ui/atoms/visually-hidden';
+import { Stack } from '@/shared/ui/atoms/stack';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Bell, CalendarX, Medal, Sparkles, FileText } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useMe } from '@/features/account/use-me';
+import { useOnline } from '@/shared/hooks/use-online';
+import { formatInstant, formatLocalDate } from '@/shared/lib/dates';
+import { db } from '@/shared/offline/db';
+import { Button } from '@/shared/ui/atoms/button';
+import {
+  ListMessage,
+  ListRow,
+  ListSection,
+  type ListRowIconTone,
+} from '@/shared/ui/molecules/list-row';
+import {
+  type AppNotification,
+  noticePayload,
+  noticeTarget,
+  useNotifications,
+  useReadAllNotifications,
+  useReadNotification,
+} from './use-notifications';
+
+const icons: Record<AppNotification['type'], { icon: typeof Bell; tone: ListRowIconTone }> = {
+  milestone: { icon: Medal, tone: 'ember' },
+  habit_consolidated: { icon: Sparkles, tone: 'success' },
+  weekly_report: { icon: FileText, tone: 'primary' },
+  calendar_sync_error: { icon: CalendarX, tone: 'danger' },
+  calendar_link_broken: { icon: CalendarX, tone: 'danger' },
+};
+
+/** In-app notices (online only): each row leads to its habit, report or calendar settings and is marked read. */
+export function NoticesSection() {
+  const { t, i18n } = useTranslation(['settings', 'common']);
+  const online = useOnline();
+  const me = useMe();
+  const notices = useNotifications({ enabled: online });
+  const read = useReadNotification();
+  const readAll = useReadAllNotifications();
+  const habitTitles = useLiveQuery(
+    async () => new Map((await db.habits.toArray()).map((h) => [h.id, h.title])),
+    [],
+  );
+  const locale = i18n.language;
+  const zone = me.data?.timezone ?? 'UTC';
+  const list = notices.data ?? [];
+  const unread = list.some((n) => n.read_at === null);
+
+  const subtitleOf = (notice: AppNotification) => {
+    const payload = noticePayload(notice);
+    const when = formatInstant(notice.created_at, zone, locale, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+    });
+    const habit = typeof payload.habit_id === 'string' ? habitTitles?.get(payload.habit_id) : null;
+    if (notice.type === 'weekly_report' && typeof payload.week_start === 'string') {
+      const week = formatLocalDate(payload.week_start, locale, { day: 'numeric', month: 'short' });
+      return `${t('notices.weekOf', { date: week })} · ${when}`;
+    }
+    return habit ? `${habit} · ${when}` : when;
+  };
+  const titleOf = (notice: AppNotification) => {
+    const payload = noticePayload(notice);
+    return t(`notices.types.${notice.type}`, {
+      days: typeof payload.threshold_days === 'number' ? payload.threshold_days : 0,
+    });
+  };
+
+  return (
+    <Stack gap="2">
+      <ListSection title={t('notices.title')} footer={online ? undefined : t('common:onlineOnly')}>
+        {online && notices.data === undefined ? (
+          <ListMessage>{t('common:a11y.loading')}</ListMessage>
+        ) : null}
+        {online && notices.data !== undefined && list.length === 0 ? (
+          <ListMessage>{t('notices.empty')}</ListMessage>
+        ) : null}
+        {list.map((notice) => {
+          const { icon: Icon, tone } = icons[notice.type];
+          const target = noticeTarget(notice);
+          const isUnread = notice.read_at === null;
+          const markRead = () => {
+            if (isUnread) read.mutate(notice.id);
+          };
+          return (
+            <ListRow
+              key={notice.id}
+              icon={<Icon size={18} strokeWidth={1.75} aria-hidden="true" />}
+              iconTone={tone}
+              title={
+                <>
+                  {titleOf(notice)}
+                  {isUnread ? <VisuallyHidden>, {t('notices.unread')}</VisuallyHidden> : null}
+                </>
+              }
+              subtitle={subtitleOf(notice)}
+              trailing={isUnread ? <UnreadIndicator /> : undefined}
+              to={target ?? undefined}
+              onNavigate={markRead}
+            />
+          );
+        })}
+      </ListSection>
+      {unread ? (
+        <Button
+          variant="ghost"
+          size={40}
+          alignEnd
+          loading={readAll.isPending}
+          onClick={() => readAll.mutate()}
+        >
+          {t('notices.readAll')}
+        </Button>
+      ) : null}
+    </Stack>
+  );
+}

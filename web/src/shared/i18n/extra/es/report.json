@@ -1,0 +1,15 @@
+{
+  "byHabit": {
+    "quantityTotal": "Mínimo {{min}}, total {{total}}.",
+    "cleanDays": "{{done}} de {{total}} días limpios.",
+    "protected": "Un periodo cubierto con protector.",
+    "goal": "Objetivo cumplido"
+  },
+  "summary": {
+    "ratio": "Cumplimiento semanal"
+  },
+  "notFound": "Este reporte todavía no existe.",
+  "stats": {
+    "bestStreakValue": "{{count}} d"
+  }
+}

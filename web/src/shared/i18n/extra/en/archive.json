@@ -1,0 +1,10 @@
+{
+  "archivedOn": "{{category}} · archived on {{date}}",
+  "streakDays_one": "{{count}} day",
+  "streakDays_other": "{{count}} days",
+  "reactivated": "{{habit}} is back in Today.",
+  "manualTitle": "Archived by you",
+  "keepLoggingOn": "{{habit}} keeps adding to its streak.",
+  "keepLoggingOff": "{{habit}} is paused: it is not evaluated and takes no new logs.",
+  "offlineBanner": "You’re offline. Logs are saved on this device and sync when you reconnect; the switch and Reactivate need a connection."
+}
