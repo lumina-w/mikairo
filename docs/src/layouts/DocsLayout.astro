@@ -1,0 +1,117 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Sidebar from '@organisms/Sidebar.astro';
+import Header from '@organisms/Header.astro';
+import MobileHeader from '@organisms/MobileHeader.astro';
+import BottomSheet from '@organisms/BottomSheet.astro';
+import { getNav } from '@utils/guide';
+import {
+  APP_URL,
+  LAST_REVIEWED,
+  SUPPORT_EMAIL,
+  longDate,
+  waLink,
+  type Lang,
+} from '@utils/constants';
+import { ui } from '@i18n/ui';
+
+// AppShell of the design system adapted to the guide: Sidebar from 1024 px, Header
+// (64 px) above the content; below 1024 px a 56 px Header whose menu opens a BottomSheet.
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string;
+  /** Page id (`<group>/<slug>`) to mark as current in the navigation. */
+  current?: string;
+  /** Group label shown in the headers. */
+  group?: string;
+}
+const { lang, title, description, current, group } = Astro.props;
+const groups = await getNav(lang);
+const t = ui(lang);
+---
+
+<BaseLayout lang={lang} title={title} description={description}>
+  <a class="skip" href="#main">{t.skipToContent}</a>
+  <div class="shell">
+    <Sidebar groups={groups} lang={lang} current={current} />
+    <div class="col">
+      <Header lang={lang} group={group} title={title} />
+      <MobileHeader lang={lang} group={group} title={title} />
+      <main id="main" class="main"><slot /></main>
+      <footer class="foot">
+        <span>{t.footerNote(longDate(LAST_REVIEWED, lang))}</span>
+        <span class="links">
+          <a href={APP_URL}>{t.openApp}</a>
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+          <a href={waLink(lang)}>{t.writeUsWhatsapp}</a>
+        </span>
+      </footer>
+    </div>
+  </div>
+  <BottomSheet groups={groups} lang={lang} current={current} />
+</BaseLayout>
+
+<script>
+  import '../scripts/sheet';
+  import '../scripts/nav';
+  import '../scripts/search';
+  import '../scripts/toc';
+</script>
+
+<style>
+  .shell {
+    display: flex;
+    min-height: 100vh;
+  }
+  .col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .main {
+    flex: 1;
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--k-space-2) var(--k-space-4) var(--k-space-6);
+  }
+  @media (min-width: 768px) {
+    .main {
+      padding: var(--k-space-6);
+    }
+  }
+  @media (min-width: 1024px) {
+    .main {
+      padding: var(--k-space-8) var(--k-space-10);
+    }
+  }
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--k-space-2) var(--k-space-6);
+    padding: var(--k-space-5) var(--k-space-4) var(--k-space-8);
+    border-top: 1px solid var(--k-border);
+    background: var(--k-surface);
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    color: var(--k-text-2);
+  }
+  @media (min-width: 1024px) {
+    .foot {
+      padding: var(--k-space-5) var(--k-space-10) var(--k-space-8);
+    }
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2) var(--k-space-4);
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: var(--k-primary-text);
+  }
+</style>

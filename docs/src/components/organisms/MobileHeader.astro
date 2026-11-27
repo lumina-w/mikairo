@@ -1,0 +1,84 @@
+---
+import Isotype from '@atoms/Isotype.astro';
+import IconButton from '@atoms/IconButton.astro';
+import { pageUrl, type Lang } from '@utils/constants';
+import { ui } from '@i18n/ui';
+
+// Phone and tablet Header of the design system (below 1024 px): 56 px with the 28 px
+// isotype at the left, two stacked lines (group 12/500, title 14/600) and the menu
+// button that opens the bottom sheet.
+interface Props {
+  lang: Lang;
+  group?: string;
+  title: string;
+}
+const { lang, group, title } = Astro.props;
+const t = ui(lang);
+---
+
+<header class="mheader">
+  <a href={pageUrl(lang)} class="home" aria-label={t.homeLink}>
+    <Isotype size={28} />
+  </a>
+  <p class="titles">
+    <span class="group">{group ?? t.siteTitle}</span>
+    <span class="title">{title}</span>
+  </p>
+  <IconButton
+    icon="menu"
+    label={t.openMenu}
+    data-sheet-open
+    aria-haspopup="dialog"
+    aria-controls="guide-sheet"
+  />
+</header>
+
+<style>
+  .mheader {
+    height: var(--k-header);
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    padding: 0 var(--k-space-2) 0 var(--k-space-4);
+    background: var(--k-surface);
+    border-bottom: 1px solid var(--k-border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  @media (min-width: 1024px) {
+    .mheader {
+      display: none;
+    }
+  }
+  .home {
+    width: var(--k-tap);
+    height: var(--k-tap);
+    margin-left: calc(-1 * var(--k-space-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .titles {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .group {
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    font-weight: var(--k-weight-medium);
+    color: var(--k-text-2);
+  }
+  .title {
+    font-size: var(--k-text-sm);
+    line-height: var(--k-leading-sm);
+    font-weight: var(--k-weight-semibold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

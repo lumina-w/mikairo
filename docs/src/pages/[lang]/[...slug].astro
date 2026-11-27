@@ -1,0 +1,68 @@
+---
+import { getCollection, render } from 'astro:content';
+import DocsLayout from '@layouts/DocsLayout.astro';
+import GuideTemplate from '@templates/GuideTemplate.astro';
+import { groupOf, neighbours, splitEntryId, withApp } from '@utils/constants';
+import AppName from '@atoms/AppName.astro';
+import SupportEmail from '@atoms/SupportEmail.astro';
+import StatusPill from '@atoms/StatusPill.astro';
+import Banner from '@molecules/Banner.astro';
+import Steps from '@molecules/Steps.astro';
+import Step from '@molecules/Step.astro';
+import Fields from '@molecules/Fields.astro';
+import Field from '@molecules/Field.astro';
+import Shot from '@molecules/Shot.astro';
+import Cards from '@molecules/Cards.astro';
+import Card from '@molecules/Card.astro';
+import DocTable from '@molecules/DocTable.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('guide');
+  const titles = new Map(entries.map((e) => [e.id, withApp(e.data.title)]));
+  return entries.map((entry) => {
+    const { lang, pageId } = splitEntryId(entry.id);
+    const { prev, next } = neighbours(pageId);
+    const pick = (id: string | null) =>
+      id ? { id, title: titles.get(`${lang}/${id}`) ?? id } : null;
+    return {
+      params: { lang, slug: pageId },
+      props: { entry, lang, pageId, prev: pick(prev), next: pick(next) },
+    };
+  });
+}
+
+const { entry, lang, pageId, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+const groupLabel = groupOf(pageId)?.label[lang] ?? '';
+const title = withApp(entry.data.title);
+const summary = withApp(entry.data.summary);
+---
+
+<DocsLayout lang={lang} title={title} description={summary} current={pageId} group={groupLabel}>
+  <GuideTemplate
+    lang={lang}
+    title={title}
+    summary={summary}
+    groupLabel={groupLabel}
+    headings={headings}
+    prev={prev}
+    next={next}
+  >
+    <Content
+      components={{
+        AppName,
+        SupportEmail,
+        StatusPill,
+        Banner,
+        Steps,
+        Step,
+        Fields,
+        Field,
+        Shot,
+        Cards,
+        Card,
+        table: DocTable,
+      }}
+    />
+  </GuideTemplate>
+</DocsLayout>

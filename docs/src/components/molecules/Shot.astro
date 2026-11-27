@@ -1,0 +1,54 @@
+---
+import EmptyState from './EmptyState.astro';
+import StatusPill from '@atoms/StatusPill.astro';
+import { langFromPath } from '@utils/constants';
+import { ui } from '@i18n/ui';
+
+// Empty marker for a screenshot that will be added later: a framed EmptyState with a
+// "pending" StatusPill, the caption and the screen of the app it will show.
+interface Props {
+  /** Caption of the future screenshot, e.g. "Hoy con tres hábitos". */
+  title: string;
+  /** The app screen it will show, as the app names it, e.g. "Hoy". */
+  screen: string;
+}
+const { title, screen } = Astro.props;
+const t = ui(langFromPath(Astro.url.pathname));
+---
+
+<figure class="shot" data-shot={screen}>
+  <div class="frame">
+    <EmptyState icon="image" title={title}>
+      <p class="screen">{t.shotScreen}: {screen}</p>
+      <p class="pill"><StatusPill status="pending" icon="image">{t.shotPending}</StatusPill></p>
+    </EmptyState>
+  </div>
+  <figcaption class="cap">{title}</figcaption>
+</figure>
+
+<style>
+  .shot {
+    margin: var(--k-space-6) 0;
+  }
+  .frame {
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--k-border);
+    border-radius: var(--k-radius-card);
+    background: var(--k-sunken);
+  }
+  .screen {
+    margin: 0;
+  }
+  .pill {
+    margin: var(--k-space-2) 0 0;
+  }
+  .cap {
+    margin-top: var(--k-space-2);
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    color: var(--k-text-2);
+  }
+</style>

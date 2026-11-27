@@ -1,0 +1,86 @@
+---
+import Icon from '@atoms/Icon.astro';
+
+// Screen title of the design system: one h1 per route in the display face (24/32 on
+// phones, 30/38 from lg), a 14 px text-2 subtitle and a date line.
+interface Props {
+  title: string;
+  subtitle?: string;
+  date?: string;
+  eyebrow?: string;
+}
+const { title, subtitle, date, eyebrow } = Astro.props;
+---
+
+<header class="head">
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <h1 id="page-title" tabindex="-1">{title}</h1>
+  {subtitle && <p class="sub">{subtitle}</p>}
+  {
+    date && (
+      <p class="date">
+        <Icon name="calendar-check" size={14} />
+        {date}
+      </p>
+    )
+  }
+  <div class="actions"><slot /></div>
+</header>
+
+<style>
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--k-space-2);
+  }
+  .eyebrow {
+    margin: 0;
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    font-weight: var(--k-weight-semibold);
+    letter-spacing: var(--k-tracking-label);
+    text-transform: uppercase;
+    color: var(--k-primary-text);
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--k-font-display);
+    font-size: var(--k-text-2xl);
+    line-height: var(--k-leading-2xl);
+    font-weight: var(--k-weight-bold);
+    color: var(--k-text);
+  }
+  h1:focus {
+    outline: none;
+  }
+  .sub {
+    margin: 0;
+    font-size: var(--k-text-base);
+    line-height: var(--k-leading-base);
+    color: var(--k-text-2);
+  }
+  .date {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    color: var(--k-text-2);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+    margin-top: var(--k-space-2);
+  }
+  .actions:empty {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    h1 {
+      font-size: var(--k-text-3xl);
+      line-height: var(--k-leading-3xl);
+    }
+  }
+</style>

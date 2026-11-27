@@ -1,0 +1,75 @@
+# Testing strategy
+
+Last updated: 09-11-2026
+
+What is tested, where, and what gates a merge. Business rules are referenced
+by their identifiers (`../product/business-rules.md`), security requirements
+by `SR-n` (`../security/security-requirements.md`).
+
+## Principles
+
+- Every business rule has at least one automated test named after it
+  (`test_r3_positive_habit_met_at_minimum`), on the server and, where the
+  client computes it offline, on the client too, with shared fixtures
+  (`docs/quality/fixtures/` in this repository once the build starts: JSON
+  cases consumed by both test suites).
+- Every endpoint has an authentication test (401 without a session) and an
+  isolation test with two users (404 across users, SR-1).
+- Every bug fix ships with the test that would have caught it.
+- Tests run offline: no call to Google or Brevo; providers are faked behind
+  the connector interface.
+
+## Backend (`kairo-back`)
+
+| Layer | Tool | Scope |
+|---|---|---|
+| Unit | pytest, pytest-django | Services (rules R1 to R20), selectors, period math across timezones and DST, week numbering (R12), focus time computation (R16), coin grants and freezes (R18, R19) |
+| API | pytest + DRF test client | Every endpoint of `../api/openapi.yaml`: status codes, problem details (RFC 9457), pagination, rate limit headers, CSRF enforcement, isolation (SR-1), field whitelists (SR-2) |
+| Sync | pytest | Push and pull with replay, conflicts, clock skew, tombstones, batch limits (R13) |
+| Integrations | pytest with a fake provider | OAuth state and PKCE, token encryption round trip and rotation, incremental sync, `410` resync, orphan flagging (R14), disconnect cleanup |
+| Jobs | pytest with Celery eager mode | Period evaluation idempotency, timezone buckets, weekly report generation, deletion job, purges |
+| Contract | schemathesis or an equivalent against the OpenAPI document | Generated requests must match documented responses |
+| i18n | `makemessages` check | No untranslated `es` or `en` strings |
+| Static | ruff, black, `manage.py check`, `makemigrations --check` | CI gate |
+| Security | pip-audit (blocking), bandit (informational), gitleaks, CodeQL | CI gate through `lumina-w/agents` |
+
+Coverage target for `services.py` modules: 90 percent lines; the rest is not
+gated by a number.
+
+## Frontend (`kairo-front`)
+
+| Layer | Tool | Scope |
+|---|---|---|
+| Unit | Vitest | Rule mirror module (R3, R5, R10, R12), timer computation from timestamps (R16), outbox ordering and backoff, midnight attribution of session seconds |
+| Component | Vitest + Testing Library | Forms validation (habit, preset, CSV mapping), Today check-in, session controls state machine, dashboard filters, language switch |
+| Integration | Vitest with fake IndexedDB | Dexie schema and migrations, outbox replay against a mocked `/sync/`, conflict display, account switch wipe |
+| E2E | Playwright | Register (mocked email), create category and habit, offline check-in (network off), reconnect and sync, start and finish a session, weekly report display, export request, language switch, install prompt presence |
+| PWA | Lighthouse CI (shared workflow) | Installable, service worker registered, offline shell |
+| Static | ESLint, Prettier check, `tsc -b` | CI gate |
+| Security | pnpm audit (blocking at high), gitleaks | CI gate |
+
+## Landing (`kairo-page`)
+
+| Layer | Tool | Scope |
+|---|---|---|
+| Unit | Vitest | Typed content data, i18n helpers |
+| E2E | Playwright | Both locales render, navigation, legal pages, waitlist form (success, repeated email, validation, honeypot), WhatsApp links with the prefilled message, no console errors |
+| Quality | Lighthouse CI | Performance, accessibility, SEO, best practices thresholds |
+| Static | ESLint, Prettier, `astro check` | CI gate |
+
+## Manual checks before a release
+
+- Timezone walk-through with two accounts in different timezones around
+  midnight and a DST change.
+- Week start change (R12) on an account with weekly habits.
+- iOS installed PWA: session notifications, offline check-in, reopen catch-up.
+- Google OAuth consent screen text and scopes.
+- Export archive contents and deletion end to end on staging.
+- Security checklist items of `definition-of-done.md`.
+
+## CI wiring
+
+Each repository's `ci.yml` is a thin caller of `lumina-w/agents`
+(`shared-ci-django.yml`, `shared-ci-vite-react.yml`, `shared-ci-astro.yml`,
+plus gitleaks and the audits). Required checks follow `rules/flow.json` of
+`@lumina-w/dev-standards`. Nothing is wired until application code exists.

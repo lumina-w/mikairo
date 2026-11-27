@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E6E8EC;font-family:Inter,system-ui,sans-serif;color:#101828;-webkit-font-smoothing:antialiased}a{color:#0E7C7B}a:hover{color:#0A5F5E}*{box-sizing:border-box}button{font-family:inherit}</style>
+</helmet>
+<section id="t5" style="padding:48px 56px 64px;display:flex;flex-direction:column;gap:32px">
+  <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+    <a href="#t5" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 8px;background:#101828;color:#fff;border-radius:4px;text-decoration:none">5</a>
+    <span style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#101828">Kairo MVP · 9. Dashboard · 10. Reporte semanal · 11. Hitos</span>
+  </div>
+
+  <sc-for list="{{ groups }}" as="gr" hint-placeholder-count="2">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="font:700 18px 'Plus Jakarta Sans',sans-serif;color:#101828">{{ gr.title }}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+        <sc-for list="{{ gr.screens }}" as="sc" hint-placeholder-count="4">
+          <div id="{{ sc.id }}" style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:baseline;gap:8px;font-size:12px;color:#475467;white-space:nowrap"><a href="#{{ sc.id }}" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#101828;border-radius:5px;text-decoration:none">{{ sc.id }}</a>{{ sc.label }}</div>
+            <div data-screen-label="{{ sc.id }} {{ sc.label }}" style="width:{{ sc.f.w }};height:{{ sc.f.h }};border-radius:{{ sc.f.r }};overflow:hidden;position:relative;background:{{ sc.t.bg }};box-shadow:{{ sc.f.shadow }};display:grid;grid-template-columns:{{ sc.f.cols }};font-family:Inter,sans-serif;color:{{ sc.t.text }}">
+
+              <sc-if value="{{ sc.f.desktop }}" hint-placeholder-val="{{ false }}">
+                <nav style="background:{{ sc.t.surface }};border-right:1px solid {{ sc.t.border }};padding:20px 12px;display:flex;flex-direction:column;gap:2px">
+                  <div style="display:flex;align-items:center;gap:10px;padding:4px 8px 20px"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ sc.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ sc.t.ember }}"></circle></svg><span style="font:700 18px 'Plus Jakarta Sans',sans-serif">Kairo</span></div>
+                  <sc-for list="{{ sc.side }}" as="n" hint-placeholder-count="8">
+                    <sc-if value="{{ n.sep }}" hint-placeholder-val="{{ false }}"><span style="height:1px;background:{{ n.t.border }};margin:8px"></span></sc-if>
+                    <button aria-current="{{ n.cur }}" style="height:44px;border:none;border-radius:8px;background:{{ n.bg }};color:{{ n.fg }};display:flex;align-items:center;gap:12px;padding:0 12px;font:{{ n.font }};cursor:pointer;text-align:left"><span style="width:20px;height:20px;display:inline-flex">{{ n.icon }}</span>{{ n.l }}</button>
+                  </sc-for>
+                </nav>
+              </sc-if>
+
+              <div style="position:relative;display:flex;flex-direction:column;min-height:0;min-width:0">
+                <sc-if value="{{ sc.f.mobile }}" hint-placeholder-val="{{ true }}">
+                  <div style="height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font:600 15px Inter"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><span style="width:17px;height:10px;border-radius:2px;background:{{ sc.t.text }}"></span><span style="width:24px;height:11px;border-radius:3px;border:1.5px solid {{ sc.t.text }}"></span></span></div>
+                </sc-if>
+                <sc-if value="{{ sc.appHeader }}" hint-placeholder-val="{{ true }}">
+                  <header style="height:{{ sc.f.headH }};flex:none;display:flex;align-items:center;justify-content:space-between;padding:{{ sc.f.headPad }};border-bottom:{{ sc.f.headBd }};background:{{ sc.f.headBg }}">
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <sc-if value="{{ sc.f.mobile }}" hint-placeholder-val="{{ true }}"><svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ sc.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ sc.t.ember }}"></circle></svg></sc-if>
+                      <div style="display:flex;flex-direction:{{ sc.f.weekDir }};gap:{{ sc.f.weekGap }};align-items:baseline"><span style="font:600 14px/18px Inter">{{ sc.s.week }}</span><span style="font:500 12px/16px Inter;color:{{ sc.t.text2 }}">{{ sc.s.range }}</span></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:4px">
+                      <button aria-label="{{ sc.s.synced }}" style="width:44px;height:44px;border:none;background:transparent;border-radius:8px;display:grid;place-items:center;color:{{ sc.t.text2 }};cursor:pointer"><span style="width:20px;height:20px;display:inline-flex">{{ ic.cloudcheck }}</span></button>
+                      <button aria-label="{{ sc.s.coinsAria }}" style="height:36px;padding:0 12px 0 8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};border-radius:999px;display:flex;align-items:center;gap:6px;cursor:pointer;color:{{ sc.t.text }};font:600 14px Inter;font-variant-numeric:tabular-nums"><span style="width:18px;height:18px;border-radius:50%;background:{{ sc.t.gold }};box-shadow:inset 0 0 0 2.5px {{ sc.t.goldRing }}"></span>{{ sc.coins }}</button>
+                    </div>
+                  </header>
+                </sc-if>
+
+                <div style="flex:1;overflow-y:auto;position:relative;padding:{{ sc.f.pad }}">
+
+                  <sc-if value="{{ sc.isDash }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:16px">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                        <span style="font:700 24px/32px 'Plus Jakarta Sans',sans-serif">Dashboard</span>
+                        <div role="tablist" style="display:grid;grid-template-columns:repeat(3,auto);padding:4px;border-radius:10px;background:{{ sc.t.sunken }}">
+                          <sc-for list="{{ sc.periods }}" as="p" hint-placeholder-count="3"><button role="tab" aria-selected="{{ p.sel }}" style="height:36px;padding:0 14px;border:none;border-radius:8px;background:{{ p.bg }};color:{{ p.fg }};font:600 13px Inter;box-shadow:{{ p.sh }};cursor:pointer">{{ p.l }}</button></sc-for>
+                        </div>
+                      </div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                        <div style="display:flex;align-items:center;gap:4px">
+                          <button aria-label="{{ sc.s.prev }}" style="width:44px;height:44px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.chevronLeft }}</span></button>
+                          <div style="min-width:132px;text-align:center;display:flex;flex-direction:column"><span style="font:600 14px/18px Inter">{{ sc.s.pName }}</span><span style="font:500 12px/16px Inter;color:{{ sc.t.text2 }}">{{ sc.s.pRange }}</span></div>
+                          <button aria-label="{{ sc.s.next }}" style="width:44px;height:44px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.chevronRight }}</span></button>
+                        </div>
+                        <div role="radiogroup" style="display:flex;gap:6px"><sc-for list="{{ sc.types }}" as="p" hint-placeholder-count="3"><button role="radio" aria-checked="{{ p.sel }}" style="height:36px;padding:0 12px;border-radius:999px;border:{{ p.bd }};background:{{ p.bg }};color:{{ p.fg }};font:600 13px Inter;cursor:pointer;white-space:nowrap">{{ p.l }}</button></sc-for></div>
+                      </div>
+                      <div style="display:flex;gap:8px;overflow-x:auto;margin:0 {{ sc.f.bleed }};padding:0 {{ sc.f.bleedPad }}">
+                        <sc-for list="{{ sc.catChips }}" as="c" hint-placeholder-count="6"><button aria-pressed="{{ c.sel }}" style="height:36px;padding:0 12px;border-radius:999px;border:{{ c.bd }};background:{{ c.bg }};color:{{ c.t.text }};font:500 13px Inter;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;flex:none"><span style="width:8px;height:8px;border-radius:50%;background:{{ c.c }}"></span>{{ c.l }}</button></sc-for>
+                      </div>
+
+                      <sc-if value="{{ sc.loading }}" hint-placeholder-val="{{ false }}">
+                        <div aria-busy="true" aria-label="{{ sc.s.loading }}" style="display:flex;flex-direction:column;gap:12px">
+                          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><sc-for list="{{ skel4 }}" as="k" hint-placeholder-count="4"><div style="height:96px;border-radius:12px;background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};padding:14px;display:flex;flex-direction:column;gap:10px"><span style="height:10px;width:60%;border-radius:4px;background:{{ sc.t.skel }}"></span><span style="height:24px;width:40%;border-radius:6px;background:{{ sc.t.skel }}"></span><span style="height:10px;width:50%;border-radius:4px;background:{{ sc.t.skel }}"></span></div></sc-for></div>
+                          <div style="height:200px;border-radius:12px;background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};padding:16px;display:flex;flex-direction:column;gap:14px"><span style="height:12px;width:45%;border-radius:4px;background:{{ sc.t.skel }}"></span><sc-for list="{{ skel4 }}" as="k" hint-placeholder-count="4"><span style="height:10px;width:{{ k.w }};border-radius:5px;background:{{ sc.t.skel }}"></span></sc-for></div>
+                          <div style="height:160px;border-radius:12px;background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }}"></div>
+                        </div>
+                      </sc-if>
+
+                      <sc-if value="{{ sc.ready }}" hint-placeholder-val="{{ true }}">
+                        <div style="display:grid;grid-template-columns:{{ sc.d.kpiCols }};gap:10px">
+                          <sc-for list="{{ sc.kpis }}" as="k" hint-placeholder-count="5">
+                            <div style="background:{{ k.bg }};border:1px solid {{ k.bd }};border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0;grid-column:{{ k.span }}">
+                              <span style="font:500 12px Inter;color:{{ k.lc }};display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="width:14px;height:14px;display:inline-flex;color:{{ k.ic }};flex:none">{{ k.icon }}</span>{{ k.l }}</span>
+                              <span style="font:600 28px/34px Inter;font-variant-numeric:tabular-nums;letter-spacing:-0.02em">{{ k.v }}</span>
+                              <span style="font:500 12px Inter;color:{{ k.dc }}">{{ k.d }}</span>
+                            </div>
+                          </sc-for>
+                        </div>
+                        <div style="display:grid;grid-template-columns:{{ sc.d.chartCols }};gap:12px;align-items:stretch">
+                          <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+                            <span style="font:600 15px Inter">{{ sc.s.byHabit }}</span>
+                            <sc-for list="{{ sc.bars }}" as="b" hint-placeholder-count="6">
+                              <div style="display:flex;flex-direction:column;gap:4px">
+                                <div style="display:flex;justify-content:space-between;gap:8px;font:500 12px Inter"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.name }}</span><span style="font-variant-numeric:tabular-nums;color:{{ b.t.text2 }};white-space:nowrap;display:flex;align-items:center;gap:4px"><sc-if value="{{ b.risk }}" hint-placeholder-val="{{ false }}"><span style="width:12px;height:12px;display:inline-flex;color:{{ b.t.warningText }}">{{ ic.alert }}</span></sc-if>{{ b.label }}</span></div>
+                                <div style="position:relative;height:10px;border-radius:5px;background:{{ b.t.track }}"><span style="position:absolute;left:0;top:0;bottom:0;width:{{ b.w }};border-radius:5px;background:{{ b.c }}"></span></div>
+                              </div>
+                            </sc-for>
+                            <button style="align-self:flex-start;height:32px;padding:0;border:none;background:transparent;color:{{ sc.t.primaryText }};font:600 12px Inter;cursor:pointer;margin-top:auto">{{ sc.s.table }}</button>
+                          </div>
+                          <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+                            <span style="font:600 15px Inter">{{ sc.s.byCat }}</span>
+                            <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+                              <div style="position:relative;width:132px;height:132px;flex:none">
+                                <svg width="132" height="132" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="56" fill="none" stroke="{{ sc.t.track }}" style="stroke-width:20"></circle>
+                                  <circle cx="70" cy="70" r="56" fill="none" stroke="#2E90FA" transform="rotate(-90 70 70)" style="stroke-width:20;stroke-dasharray:{{ donut.a }};stroke-dashoffset:{{ donut.ao }}"></circle>
+                                  <circle cx="70" cy="70" r="56" fill="none" stroke="#0BA5C4" transform="rotate(-90 70 70)" style="stroke-width:20;stroke-dasharray:{{ donut.b }};stroke-dashoffset:{{ donut.bo }}"></circle>
+                                  <circle cx="70" cy="70" r="56" fill="none" stroke="#9E77ED" transform="rotate(-90 70 70)" style="stroke-width:20;stroke-dasharray:{{ donut.c }};stroke-dashoffset:{{ donut.co }}"></circle>
+                                  <circle cx="70" cy="70" r="56" fill="none" stroke="#CA8504" transform="rotate(-90 70 70)" style="stroke-width:20;stroke-dasharray:{{ donut.d }};stroke-dashoffset:{{ donut.do }}"></circle>
+                                  <circle cx="70" cy="70" r="56" fill="none" stroke="#EF6820" transform="rotate(-90 70 70)" style="stroke-width:20;stroke-dasharray:{{ donut.e }};stroke-dashoffset:{{ donut.eo }}"></circle>
+                                </svg>
+                                <span style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font:600 20px Inter">81 %</span><span style="font:500 11px Inter;color:{{ sc.t.text2 }}">{{ sc.s.global }}</span></span>
+                              </div>
+                              <div style="display:flex;flex-direction:column;gap:8px;min-width:0;flex:1">
+                                <sc-for list="{{ sc.donutLegend }}" as="d" hint-placeholder-count="5"><span style="display:flex;align-items:center;gap:8px;font:500 13px Inter"><span style="width:10px;height:10px;border-radius:50%;background:{{ d.c }};flex:none"></span><span style="flex:1">{{ d.n }}</span><span style="color:{{ d.t.text2 }};font-variant-numeric:tabular-nums">{{ d.v }}</span></span></sc-for>
+                              </div>
+                            </div>
+                            <span style="font:400 12px/16px Inter;color:{{ sc.t.text2 }}">{{ sc.s.catNote }}</span>
+                          </div>
+                          <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+                            <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 15px Inter">{{ sc.s.trend }}</span><span style="font:500 12px Inter;color:{{ sc.t.successText }}">{{ sc.s.trendDelta }}</span></div>
+                            <div style="position:relative;height:140px">
+                              <svg width="100%" height="140" viewBox="0 0 260 140" preserveAspectRatio="none" aria-hidden="true">
+                                <line x1="0" x2="260" y1="35" y2="35" stroke="{{ sc.t.border }}" style="stroke-dasharray:3 3"></line>
+                                <line x1="0" x2="260" y1="87" y2="87" stroke="{{ sc.t.border }}" style="stroke-dasharray:3 3"></line>
+                                <polygon points="{{ areaPts }}" fill="{{ sc.t.primarySoft }}"></polygon>
+                                <polyline points="{{ linePts }}" fill="none" stroke="{{ sc.t.primary }}" style="stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"></polyline>
+                              </svg>
+                              <span style="position:absolute;right:0;top:20px;font:500 10px Inter;color:{{ sc.t.text2 }}">80 %</span>
+                              <span style="position:absolute;right:0;top:72px;font:500 10px Inter;color:{{ sc.t.text2 }}">50 %</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;font:500 11px Inter;color:{{ sc.t.text2 }}"><span>S38</span><span>S40</span><span>S42</span><span>S45</span></div>
+                          </div>
+                          <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+                            <span style="font:600 15px Inter">{{ sc.s.plan }}</span>
+                            <sc-for list="{{ sc.plan }}" as="r" hint-placeholder-count="2">
+                              <div style="display:flex;flex-direction:column;gap:5px">
+                                <div style="display:flex;justify-content:space-between;font:500 12px Inter"><span>{{ r.name }}</span><span style="color:{{ r.t.text2 }};font-variant-numeric:tabular-nums">{{ r.label }}</span></div>
+                                <div style="height:10px;border-radius:5px;border:1px dashed {{ r.t.text3 }}"></div>
+                                <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;width:{{ r.recW }}"><span style="width:{{ r.sesW }};background:{{ r.t.primary }}"></span><span style="flex:1;background:{{ r.t.manual }}"></span></div>
+                                <span style="font:400 11px Inter;color:{{ r.t.text2 }}">{{ r.split }}</span>
+                              </div>
+                            </sc-for>
+                            <div style="display:flex;gap:12px;flex-wrap:wrap;font:500 11px Inter;color:{{ sc.t.text2 }};margin-top:auto">
+                              <span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:8px;border-radius:2px;border:1px dashed {{ sc.t.text3 }}"></span>{{ sc.s.planned }}</span>
+                              <span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:8px;border-radius:2px;background:{{ sc.t.primary }}"></span>{{ sc.s.session }}</span>
+                              <span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:8px;border-radius:2px;background:{{ sc.t.manual }}"></span>{{ sc.s.manual }}</span>
+                            </div>
+                          </div>
+                          <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;grid-column:{{ sc.d.heatSpan }};min-width:0">
+                            <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 15px Inter">{{ sc.s.year }}</span><span style="font:500 12px Inter;color:{{ sc.t.text2 }}">{{ sc.s.yearMeta }}</span></div>
+                            <div style="display:grid;grid-template-rows:repeat(7,{{ sc.d.cell }});grid-auto-flow:column;grid-auto-columns:{{ sc.d.cell }};gap:{{ sc.d.cellGap }};overflow:hidden">
+                              <sc-for list="{{ sc.heat }}" as="c" hint-placeholder-count="371"><span style="border-radius:2px;background:{{ c.c }}"></span></sc-for>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:4px;font:500 11px Inter;color:{{ sc.t.text2 }}">{{ sc.s.less }}<sc-for list="{{ sc.heatLegend }}" as="h" hint-placeholder-count="5"><span style="width:12px;height:12px;border-radius:3px;background:{{ h.c }}"></span></sc-for>{{ sc.s.more }}</div><button style="height:32px;padding:0;border:none;background:transparent;color:{{ sc.t.primaryText }};font:600 12px Inter;cursor:pointer">{{ sc.s.table }}</button></div>
+                          </div>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ sc.isReport }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:grid;grid-template-columns:{{ sc.r.cols }};gap:24px;align-items:start">
+                      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                          <span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:{{ sc.t.primarySoft }};color:{{ sc.t.primaryText }};font:600 12px Inter;white-space:nowrap"><span style="width:14px;height:14px;display:inline-flex">{{ ic.calendar }}</span>Domingo 8 nov · cierre de semana</span>
+                          <button aria-label="Cerrar reporte" style="width:44px;height:44px;margin-right:-10px;border:none;background:transparent;color:{{ sc.t.text2 }};display:grid;place-items:center;cursor:pointer"><span style="width:20px;height:20px;display:inline-flex">{{ ic.x }}</span></button>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:6px"><span style="font:700 28px/36px 'Plus Jakarta Sans',sans-serif">Tu semana 45</span><span style="font:400 15px/22px Inter;color:{{ sc.t.text2 }}">2 al 8 de noviembre</span></div>
+                        <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:18px;display:flex;gap:16px;align-items:center">
+                          <div style="position:relative;width:88px;height:88px;flex:none">
+                            <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="38" fill="none" stroke="{{ sc.t.track }}" style="stroke-width:9"></circle><circle cx="44" cy="44" r="38" fill="none" stroke="{{ sc.t.success }}" transform="rotate(-90 44 44)" style="stroke-width:9;stroke-dasharray:238.76;stroke-dashoffset:45.4;stroke-linecap:round"></circle></svg>
+                            <span style="position:absolute;inset:0;display:grid;place-items:center;font:600 20px Inter;font-variant-numeric:tabular-nums">81 %</span>
+                          </div>
+                          <div style="display:flex;flex-direction:column;gap:4px;min-width:0"><span style="font:600 16px/22px Inter">6 de 7 hábitos cumplieron su mínimo semanal</span><span style="font:400 14px/20px Inter;color:{{ sc.t.text2 }};text-wrap:pretty">Cumpliste el mínimo en el 81 % de tus días programados. Eso es lo que construye el hábito.</span></div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+                          <sc-for list="{{ sc.rStats }}" as="k" hint-placeholder-count="3"><div style="background:{{ k.bg }};border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:500 11px Inter;color:{{ k.lc }};white-space:nowrap">{{ k.l }}</span><span style="font:600 20px Inter;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px">{{ k.v }}</span></div></sc-for>
+                        </div>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+                        <div style="display:flex;flex-direction:column;gap:10px">
+                          <span style="font:700 18px/26px 'Plus Jakarta Sans',sans-serif">Hábito por hábito</span>
+                          <div role="list" style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px">
+                            <sc-for list="{{ sc.rRows }}" as="h" hint-placeholder-count="7">
+                              <div role="listitem" style="display:flex;gap:12px;padding:12px 14px;border-top:{{ h.bt }};align-items:flex-start">
+                                <span style="width:28px;height:28px;border-radius:8px;background:{{ h.bg }};color:{{ h.fg }};display:grid;place-items:center;flex:none;margin-top:1px"><span style="width:15px;height:15px;display:inline-flex">{{ h.icon }}</span></span>
+                                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font:600 14px/20px Inter">{{ h.name }}</span><span style="font:400 13px/18px Inter;color:{{ h.t.text2 }};text-wrap:pretty">{{ h.line }}</span></div>
+                                <span style="font:600 12px Inter;color:{{ h.vc }};white-space:nowrap;padding-top:2px">{{ h.verdict }}</span>
+                              </div>
+                            </sc-for>
+                          </div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:10px">
+                          <span style="font:700 18px/26px 'Plus Jakarta Sans',sans-serif">Horas planeadas vs. enfoque</span>
+                          <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:14px">
+                            <sc-for list="{{ sc.plan }}" as="r" hint-placeholder-count="2">
+                              <div style="display:flex;flex-direction:column;gap:5px">
+                                <div style="display:flex;justify-content:space-between;font:500 13px Inter"><span>{{ r.name }}</span><span style="color:{{ r.t.text2 }};font-variant-numeric:tabular-nums">{{ r.label }}</span></div>
+                                <div style="height:10px;border-radius:5px;border:1px dashed {{ r.t.text3 }}"></div>
+                                <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;width:{{ r.recW }}"><span style="width:{{ r.sesW }};background:{{ r.t.primary }}"></span><span style="flex:1;background:{{ r.t.manual }}"></span></div>
+                                <span style="font:400 12px Inter;color:{{ r.t.text2 }}">{{ r.split }}</span>
+                              </div>
+                            </sc-for>
+                          </div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                          <button style="height:52px;border-radius:8px;border:none;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 16px Inter;cursor:pointer">Empezar la semana 46</button>
+                          <button style="height:48px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};font:600 15px Inter;cursor:pointer">Ver el dashboard</button>
+                        </div>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ sc.isMs }}" hint-placeholder-val="{{ false }}">
+                    <div role="dialog" aria-modal="true" aria-labelledby="{{ sc.id }}-t" style="min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px;padding:24px 8px">
+                      <div style="position:relative;width:200px;height:200px;display:grid;place-items:center">
+                        <span style="position:absolute;inset:0;border-radius:50%;background:{{ sc.ms.halo }}"></span>
+                        <span style="position:absolute;inset:22px;border-radius:50%;border:2px solid {{ sc.ms.ring }}"></span>
+                        <span style="position:relative;width:112px;height:112px;border-radius:50%;background:{{ sc.ms.disc }};color:{{ sc.ms.discFg }};display:grid;place-items:center"><span style="width:56px;height:56px;display:inline-flex">{{ sc.ms.icon }}</span></span>
+                        <span style="position:absolute;right:18px;top:26px;width:12px;height:12px;border-radius:50%;background:{{ sc.t.ember }}"></span>
+                        <span style="position:absolute;left:24px;bottom:34px;width:8px;height:8px;border-radius:50%;background:{{ sc.t.gold }}"></span>
+                        <span style="position:absolute;left:40px;top:30px;width:6px;height:6px;border-radius:50%;background:{{ sc.t.primary }}"></span>
+                      </div>
+                      <span style="font:600 13px Inter;letter-spacing:.08em;text-transform:uppercase;color:{{ sc.ms.kc }}">{{ sc.ms.kicker }}</span>
+                      <span id="{{ sc.id }}-t" style="font:700 32px/40px 'Plus Jakarta Sans',sans-serif;letter-spacing:-0.01em;max-width:320px;text-wrap:pretty">{{ sc.ms.title }}</span>
+                      <span style="font:400 16px/24px Inter;color:{{ sc.t.text2 }};max-width:320px;text-wrap:pretty">{{ sc.ms.body }}</span>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+                        <span style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:{{ sc.t.goldSoft }};color:{{ sc.t.goldText }};font:600 14px Inter;font-variant-numeric:tabular-nums"><span style="width:16px;height:16px;border-radius:50%;background:{{ sc.t.gold }};box-shadow:inset 0 0 0 2.5px {{ sc.t.goldRing }}"></span>{{ sc.ms.coins }}</span>
+                        <span style="display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:{{ sc.t.sunken }};color:{{ sc.t.text2 }};font:500 13px Inter">{{ sc.ms.next }}</span>
+                      </div>
+                      <sc-if value="{{ sc.ms.consolidated }}" hint-placeholder-val="{{ false }}">
+                        <div style="width:100%;max-width:340px;background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:14px;display:flex;gap:12px;text-align:left;align-items:flex-start">
+                          <span style="width:36px;height:36px;border-radius:8px;background:{{ sc.t.successSoft }};color:{{ sc.t.successText }};display:grid;place-items:center;flex:none"><span style="width:18px;height:18px;display:inline-flex">{{ ic.archive }}</span></span>
+                          <span style="font:400 13px/18px Inter;color:{{ sc.t.text2 }}"><strong style="color:{{ sc.t.text }};font-weight:600">Pasa al Archivo como consolidado.</strong> Sale de Hoy para dejar espacio a lo nuevo. Puedes seguir registrándolo o reactivarlo cuando quieras.</span>
+                        </div>
+                      </sc-if>
+                      <div style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:8px;margin-top:8px">
+                        <button style="height:52px;border-radius:8px;border:none;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 16px Inter;cursor:pointer">{{ sc.ms.cta }}</button>
+                        <sc-if value="{{ sc.ms.cta2 }}" hint-placeholder-val="{{ false }}"><button style="height:48px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};font:600 15px Inter;cursor:pointer">{{ sc.ms.cta2 }}</button></sc-if>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+
+                <sc-if value="{{ sc.bottomNav }}" hint-placeholder-val="{{ false }}">
+                  <nav style="height:84px;flex:none;padding:6px 4px 22px;background:{{ sc.t.surface }};border-top:1px solid {{ sc.t.border }};display:grid;grid-template-columns:repeat(5,1fr)">
+                    <sc-for list="{{ sc.nav }}" as="n" hint-placeholder-count="5">
+                      <button aria-current="{{ n.cur }}" style="border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:{{ n.fg }};padding:0;cursor:pointer"><span style="width:56px;height:30px;border-radius:999px;background:{{ n.bg }};display:grid;place-items:center"><span style="width:22px;height:22px;display:inline-flex">{{ n.icon }}</span></span><span style="font:{{ n.font }};line-height:14px">{{ n.l }}</span></button>
+                    </sc-for>
+                  </nav>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+  <p style="margin:0;font-size:13px;line-height:20px;color:#475467;max-width:960px">Movimiento de hitos: el disco escala de 0.6 a 1 en 250 ms, la llama crece y las tres chispas se dispersan una sola vez; las monedas cuentan hasta el total. Con reduced-motion, solo fundido. Sin confeti ni sonido por defecto.</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  icons() {
+    if (this._ic) return this._ic;
+    const D = {
+      check: [['path', { d: 'M20 6 9 17l-5-5' }]],
+      checkcheck: [['path', { d: 'M18 6 7 17l-5-5' }], ['path', { d: 'm22 10-7.5 7.5L13 16' }]],
+      minus: [['path', { d: 'M5 12h14' }]],
+      x: [['path', { d: 'M18 6 6 18' }], ['path', { d: 'm6 6 12 12' }]],
+      flame: [['path', { d: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' }]],
+      calendar: [['rect', { x: 3, y: 4, width: 18, height: 18, rx: 2 }], ['path', { d: 'M16 2v4' }], ['path', { d: 'M8 2v4' }], ['path', { d: 'M3 10h18' }]],
+      grid: [['rect', { x: 3, y: 3, width: 7, height: 7, rx: 1 }], ['rect', { x: 14, y: 3, width: 7, height: 7, rx: 1 }], ['rect', { x: 14, y: 14, width: 7, height: 7, rx: 1 }], ['rect', { x: 3, y: 14, width: 7, height: 7, rx: 1 }]],
+      home: [['path', { d: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8' }], ['path', { d: 'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' }]],
+      timer: [['line', { x1: 10, x2: 14, y1: 2, y2: 2 }], ['line', { x1: 12, x2: 15, y1: 14, y2: 11 }], ['circle', { cx: 12, cy: 14, r: 8 }]],
+      chart: [['path', { d: 'M3 3v16a2 2 0 0 0 2 2h16' }], ['path', { d: 'M18 17V9' }], ['path', { d: 'M13 17V5' }], ['path', { d: 'M8 17v-3' }]],
+      more: [['circle', { cx: 12, cy: 12, r: 1 }], ['circle', { cx: 19, cy: 12, r: 1 }], ['circle', { cx: 5, cy: 12, r: 1 }]],
+      archive: [['rect', { x: 2, y: 3, width: 20, height: 5, rx: 1 }], ['path', { d: 'M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8' }], ['path', { d: 'M10 12h4' }]],
+      tag: [['path', { d: 'M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z' }], ['circle', { cx: 7.5, cy: 7.5, r: 0.5 }]],
+      settings: [['path', { d: 'M20 7h-9' }], ['path', { d: 'M14 17H5' }], ['circle', { cx: 17, cy: 17, r: 3 }], ['circle', { cx: 7, cy: 7, r: 3 }]],
+      cloudcheck: [['path', { d: 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z' }], ['path', { d: 'm9.5 13.5 2 2 3.5-3.5' }]],
+      chevronLeft: [['path', { d: 'm15 18-6-6 6-6' }]],
+      chevronRight: [['path', { d: 'm9 18 6-6-6-6' }]],
+      alert: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 8v4' }], ['path', { d: 'M12 16h.01' }]],
+      target: [['circle', { cx: 12, cy: 12, r: 10 }], ['circle', { cx: 12, cy: 12, r: 6 }], ['circle', { cx: 12, cy: 12, r: 2 }]],
+      trending: [['polyline', { points: '22 7 13.5 15.5 8.5 10.5 2 17' }], ['polyline', { points: '16 7 22 7 22 13' }]],
+      sprout: [['path', { d: 'M7 20h10' }], ['path', { d: 'M10 20c5.5-2.5.8-6.4 3-10' }], ['path', { d: 'M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z' }], ['path', { d: 'M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z' }]]
+    };
+    const ic = {};
+    for (const k in D) ic[k] = React.createElement('svg', { width: '100%', height: '100%', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, D[k].map(([tag, a], i) => React.createElement(tag, { key: i, ...a })));
+    return (this._ic = ic);
+  }
+
+  renderVals() {
+    const ic = this.icons();
+    const L = { bg: '#F7F8FA', surface: '#FFFFFF', sunken: '#F1F3F6', border: '#E4E7EC', track: '#EBEEF2', skel: '#ECEFF3', text: '#101828', text2: '#475467', text3: '#667085', primary: '#0E7C7B', onPrimary: '#FFFFFF', primarySoft: '#E4F2F1', primaryText: '#0E7C7B', ember: '#F26B3A', emberText: '#B8441A', emberSoft: '#FDEEE7', gold: '#F2B53A', goldRing: '#D99A1E', goldText: '#8A5A00', goldSoft: '#FDF4DE', success: '#2FA36B', onSuccess: '#FFFFFF', successText: '#1B7A4C', successSoft: '#E5F5EC', achieve: '#0B7D49', onAchieve: '#FFFFFF', warning: '#D9902B', warningText: '#8F5A0E', warningSoft: '#FBF1E1', manual: '#9ED3CF', heat: ['#EEF1F4', '#C4E4E1', '#82C9C4', '#34A19C', '#0E7C7B'] };
+    const Dk = { bg: '#0B1220', surface: '#121A2B', sunken: '#1C2840', border: '#24314D', track: '#24314D', skel: '#1C2840', text: '#F2F4F7', text2: '#98A2B3', text3: '#7D8799', primary: '#2DB7B1', onPrimary: '#06201F', primarySoft: '#103337', primaryText: '#4FD1CB', ember: '#FF8A5C', emberText: '#FF9C75', emberSoft: '#3A2219', gold: '#F5C35C', goldRing: '#D9A23A', goldText: '#F5C35C', goldSoft: '#352B16', success: '#4CC38A', onSuccess: '#05261A', successText: '#5FD39B', successSoft: '#12302A', achieve: '#3BD98F', onAchieve: '#05261A', warning: '#E9A949', warningText: '#E9A949', warningSoft: '#352812', manual: '#1B5C5C', heat: ['#1C2840', '#123F3F', '#17676A', '#1F9692', '#43CCC6'] };
+
+    const MF = { w: '390px', h: '844px', r: '44px', shadow: '0 0 0 8px #101828,0 24px 60px rgba(16,24,40,.25)', cols: '1fr', mobile: true, desktop: false, pad: '8px 16px 24px', headH: '56px', headPad: '4px 12px 4px 20px', headBd: 'none', headBg: 'transparent', weekDir: 'column', weekGap: '0', bleed: '-16px', bleedPad: '16px' };
+    const DF = (t) => ({ w: '1440px', h: '900px', r: '12px', shadow: '0 24px 60px rgba(16,24,40,.2)', cols: '240px 1fr', mobile: false, desktop: true, pad: '32px 40px 40px', headH: '64px', headPad: '0 16px 0 40px', headBd: '1px solid ' + t.border, headBg: t.surface, weekDir: 'row', weekGap: '10px', bleed: '0', bleedPad: '0' });
+    const side = (t, a) => [['Hoy', ic.home], ['Semana', ic.grid], ['Calendario', ic.calendar], ['Sesiones', ic.timer], ['Dashboard', ic.chart], ['Archivo', ic.archive, 1], ['Categorías', ic.tag], ['Ajustes', ic.settings]].map(([l, icon, sep], i) => ({ t, l, icon, sep: !!sep, cur: i === a ? 'page' : 'false', bg: i === a ? t.primarySoft : 'transparent', fg: i === a ? t.primaryText : t.text2, font: i === a ? '600 14px Inter' : '500 14px Inter' }));
+    const nav = (t, a, en) => (en ? ['Today', 'Calendar', 'Sessions', 'Dashboard', 'More'] : ['Hoy', 'Calendario', 'Sesiones', 'Dashboard', 'Más']).map((l, i) => ({ l, icon: [ic.home, ic.calendar, ic.timer, ic.chart, ic.more][i], cur: i === a ? 'page' : 'false', fg: i === a ? t.primaryText : t.text2, bg: i === a ? t.primarySoft : 'transparent', font: i === a ? '600 11px Inter' : '500 11px Inter' }));
+
+    const STR = {
+      es: { week: 'Semana 46', range: '9 al 15 nov', synced: 'Sincronizado', coinsAria: '120 monedas', prev: 'Periodo anterior', next: 'Periodo siguiente', loading: 'Cargando dashboard', periods: ['Semana', 'Mes', 'Trimestre'], types: ['Todos', 'A implementar', 'A dejar'], cats: ['Todas', 'Trabajo', 'Salud', 'Aprendizaje', 'Personal', 'Deporte'],
+        byHabit: 'Cumplimiento por hábito', byCat: 'Por categoría', global: 'global', catNote: 'Porcentaje de días con el mínimo cumplido en cada categoría.', trend: 'Tendencia semanal', trendDelta: '+7 pts en 8 semanas', plan: 'Planeado vs. registrado', planned: 'Planeado', session: 'Sesión', manual: 'Manual', year: 'Año 2026', yearMeta: '247 días con registro', less: 'Menos', more: 'Más', table: 'Ver como tabla',
+        k: ['Cumplimiento global', 'Racha más larga', 'Hábitos en riesgo', 'Minutos de enfoque', 'Monedas ganadas'], kd: ['+6 pts vs. semana 44', 'días · Lectura', 'Estudio y Estiramientos', '17 h · 21 sesiones', 'Saldo: 120'], days: 'días' },
+      en: { week: 'Week 46', range: 'Nov 9 to 15', synced: 'Synced', coinsAria: '120 coins', prev: 'Previous period', next: 'Next period', loading: 'Loading dashboard', periods: ['Week', 'Month', 'Quarter'], types: ['All', 'To build', 'To quit'], cats: ['All', 'Work', 'Health', 'Learning', 'Personal', 'Fitness'],
+        byHabit: 'Completion by habit', byCat: 'By category', global: 'overall', catNote: 'Share of days where each category hit its minimum.', trend: 'Weekly trend', trendDelta: '+7 pts over 8 weeks', plan: 'Planned vs. logged', planned: 'Planned', session: 'Session', manual: 'Manual', year: 'Year 2026', yearMeta: '247 days with logs', less: 'Less', more: 'More', table: 'View as table',
+        k: ['Overall completion', 'Longest streak', 'Habits at risk', 'Focus minutes', 'Coins earned'], kd: ['+6 pts vs. week 44', 'days · Reading', 'Self-study and Stretching', '17 h · 21 sessions', 'Balance: 120'], days: 'days' }
+    };
+    const habitNames = { es: ['Lectura', 'Dejar de fumar', 'Agua', 'Socia invisible', 'Estiramientos', 'Estudio autodidacta'], en: ['Reading', 'Quit smoking', 'Water', 'Socia invisible', 'Stretching', 'Self-study'] };
+
+    const C = 351.86; const parts = [34, 28, 18, 12, 8]; let acc = 0; const donut = {};
+    ['a', 'b', 'c', 'd', 'e'].forEach((k, i) => { const len = (parts[i] / 100) * C; donut[k] = `${len - 2} ${C - len + 2}`; donut[k + 'o'] = -acc; acc += len; });
+    const vals = [74, 70, 72, 76, 73, 78, 75, 81];
+    const pts = vals.map((v, i) => [(i / 7) * 256 + 2, 140 - ((v - 40) / 50) * 130]);
+    const linePts = pts.map((p) => p.join(',')).join(' ');
+
+    let seed = 9; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const lv = []; for (let i = 0; i < 371; i++) { const r = rnd(); lv.push(i < 3 || i > 315 ? -1 : i < 60 ? (r < 0.5 ? 0 : 1) : r < 0.08 ? 0 : r < 0.2 ? 1 : r < 0.45 ? 2 : r < 0.78 ? 3 : 4); }
+
+    const dash = (t, lang, desk, o = {}) => {
+      const s = { ...STR[lang] };
+      s.pName = lang === 'en' ? 'Week 45' : 'Semana 45'; s.pRange = lang === 'en' ? 'Nov 2 to 8' : '2 al 8 nov';
+      const kIc = [[ic.target, t.primaryText], [ic.flame, t.ember], [ic.alert, t.warningText], [ic.timer, t.emberText], [null, t.goldText]];
+      const kv = ['81 %', '31', '2', '1.020', '+86'];
+      const kpis = s.k.map((l, i) => ({ l, v: lang === 'en' && i === 3 ? '1,020' : kv[i], d: s.kd[i], icon: kIc[i][0] || ic.target, ic: kIc[i][1], dc: i === 0 ? t.successText : i === 2 ? t.warningText : t.text2, lc: i === 4 ? t.goldText : t.text2, bg: i === 4 ? t.goldSoft : t.surface, bd: i === 4 ? 'transparent' : t.border, span: !desk && i === 4 ? '1 / -1' : 'auto' }));
+      const bv = [100, 100, 86, 80, 71, 60];
+      const bars = habitNames[lang].map((name, i) => ({ t, name, label: bv[i] + ' %', w: bv[i] + '%', c: bv[i] === 100 ? t.achieve : bv[i] >= 70 ? t.success : t.warning, risk: bv[i] < 75 }));
+      bars[4].risk = true;
+      return {
+        t, s, coins: '120', appHeader: true, isDash: true, loading: !!o.loading, ready: !o.loading,
+        periods: s.periods.map((l, i) => ({ l, sel: i === 0 ? 'true' : 'false', bg: i === 0 ? t.surface : 'transparent', fg: i === 0 ? t.text : t.text2, sh: i === 0 ? '0 1px 2px rgba(16,24,40,.12)' : 'none' })),
+        types: s.types.map((l, i) => ({ l, sel: i === 0 ? 'true' : 'false', bd: i === 0 ? '1px solid transparent' : '1px solid ' + t.border, bg: i === 0 ? t.primarySoft : t.surface, fg: i === 0 ? t.primaryText : t.text })),
+        catChips: s.cats.map((l, i) => ({ t, l, c: [t.text3, '#2E90FA', '#0BA5C4', '#9E77ED', '#CA8504', '#EF6820'][i], sel: i === 0 ? 'true' : 'false', bd: i === 0 ? '1.5px solid ' + t.primary : '1px solid ' + t.border, bg: i === 0 ? t.primarySoft : t.surface })),
+        kpis, bars,
+        donutLegend: s.cats.slice(1).map((n, i) => ({ t, n, v: [86, 84, 70, 100, 67][i] + ' %', c: ['#2E90FA', '#0BA5C4', '#9E77ED', '#CA8504', '#EF6820'][i] })),
+        plan: [{ t, name: 'Socia invisible', label: lang === 'en' ? '17 h of 20 h' : '17 h de 20 h', recW: '85%', sesW: '82%', split: lang === 'en' ? '14 h session · 3 h manual' : '14 h sesión · 3 h manual' }, { t, name: habitNames[lang][5], label: lang === 'en' ? '5 h of 7 h 30' : '5 h de 7 h 30', recW: '67%', sesW: '80%', split: lang === 'en' ? '4 h session · 1 h manual' : '4 h sesión · 1 h manual' }],
+        heat: lv.map((x) => ({ c: x < 0 ? 'transparent' : t.heat[x] })), heatLegend: t.heat.map((c) => ({ c })),
+        d: desk ? { kpiCols: 'repeat(5,minmax(0,1fr))', chartCols: 'repeat(3,minmax(0,1fr))', heatSpan: 'span 2', cell: '13px', cellGap: '3px' } : { kpiCols: '1fr 1fr', chartCols: '1fr', heatSpan: 'auto', cell: '5px', cellGap: '1px' }
+      };
+    };
+
+    const report = (t, desk) => {
+      const ok = { bg: t.successSoft, fg: t.successText, icon: ic.check, vc: t.successText };
+      const full = { bg: t.achieve, fg: t.onAchieve, icon: ic.checkcheck, vc: t.successText };
+      const near = { bg: t.warningSoft, fg: t.warningText, icon: ic.trending, vc: t.warningText };
+      const rows = [
+        ['Agua', 'Mínimo 1,5 L, promedio 1,6 L. Un día cubierto con protector.', 'Cumplido', ok],
+        ['Socia invisible', 'Mínimo 3 h en 4 de 5 días. El jueves no se pudo.', 'Cumplido', ok],
+        ['Lectura', '6 de 7 días con tus 10 páginas.', 'Cumplido', ok],
+        ['Entreno', '2 de 3 entrenos: llegaste al mínimo semanal.', 'Cumplido', ok],
+        ['Estiramientos', '5 de 7 días. Mañana y tarde son tus franjas fuertes.', 'Cumplido', ok],
+        ['Estudio autodidacta', '3 de 5 días con 45 min. Faltó poco: la próxima semana cuenta de nuevo.', 'En camino', near],
+        ['Dejar de fumar', '7 de 7 días sin fumar. Gran progreso, sigue la próxima semana.', '7/7', full]
+      ];
+      return {
+        t, coins: '120', appHeader: true, isReport: true, s: STR.es,
+        r: { cols: desk ? 'minmax(0,1fr) minmax(0,1.2fr)' : '1fr' },
+        rStats: [
+          { l: 'Monedas ganadas', v: '+86', bg: t.goldSoft, lc: t.goldText },
+          { l: 'Enfoque', v: '17 h', bg: t.emberSoft, lc: t.emberText },
+          { l: 'Mejor racha', v: '31 d', bg: t.sunken, lc: t.text2 }
+        ],
+        rRows: rows.map(([name, line, verdict, st], i) => ({ t, name, line, verdict, ...st, bt: i ? '1px solid ' + t.border : 'none' })),
+        plan: [{ t, name: 'Socia invisible', label: '17 h de 20 h', recW: '85%', sesW: '82%', split: '14 h en sesión · 3 h manual' }, { t, name: 'Estudio autodidacta', label: '5 h de 7 h 30', recW: '67%', sesW: '80%', split: '4 h en sesión · 1 h manual' }]
+      };
+    };
+
+    const ms = (t, o) => ({ t, appHeader: false, isMs: true, ms: { consolidated: false, cta2: false, ...o } });
+
+    const groups = [
+      { title: 'Móvil 390 × 844', screens: [
+        { id: '9a', label: 'Dashboard · semana · claro', f: MF, ...dash(L, 'es', false), bottomNav: true, nav: nav(L, 3) },
+        { id: '9b', label: 'Dashboard · EN · oscuro', f: MF, ...dash(Dk, 'en', false), bottomNav: true, nav: nav(Dk, 3, true) },
+        { id: '9c', label: 'Dashboard · cargando', f: MF, ...dash(L, 'es', false, { loading: true }), bottomNav: true, nav: nav(L, 3) },
+        { id: '10a', label: 'Reporte semanal · domingo', f: MF, ...report(L, false), bottomNav: false },
+        { id: '11a', label: 'Hito 7 días · positivo', f: { ...MF, pad: '24px' }, ...ms(L, { icon: ic.flame, halo: L.emberSoft, ring: L.ember, disc: L.ember, discFg: '#FFFFFF', kc: L.emberText, kicker: 'Hito · 7 días', title: '7 días seguidos de Agua', body: 'Una semana entera cumpliendo tu mínimo. Así se construye un hábito: día a día.', coins: '+20 monedas', next: 'Próximo hito: 14 días', cta: 'Seguir' }) },
+        { id: '11b', label: 'Hito 30 días · hábito a dejar · oscuro', f: { ...MF, pad: '24px' }, ...ms(Dk, { icon: ic.check, halo: Dk.successSoft, ring: Dk.success, disc: Dk.success, discFg: Dk.onSuccess, kc: Dk.successText, kicker: 'Hito · 30 días', title: '30 días sin fumar', body: 'Un mes completo. Cada día limpio cuenta, también los que costaron más.', coins: '+50 monedas', next: 'Próximo hito: 90 días', cta: 'Seguir' }) },
+        { id: '11c', label: 'Hábito consolidado · pasa al Archivo', f: { ...MF, pad: '24px' }, ...ms(L, { icon: ic.sprout, halo: L.successSoft, ring: L.achieve, disc: L.achieve, discFg: L.onAchieve, kc: L.successText, kicker: 'Hábito consolidado', title: 'Lectura ya es parte de ti', body: '30 días seguidos con tu mínimo. Ya no necesitas recordarlo: se volvió rutina.', coins: '+100 monedas', next: 'Racha: 31 días', cta: 'Ver en el Archivo', cta2: 'Seguir registrándolo en Hoy', consolidated: true }) }
+      ] },
+      { title: 'Escritorio 1440 × 900', screens: [
+        { id: '9d', label: 'Dashboard · escritorio', f: DF(L), side: side(L, 4), ...dash(L, 'es', true) },
+        { id: '10b', label: 'Reporte semanal · escritorio · oscuro', f: DF(Dk), side: side(Dk, 4), ...report(Dk, true) }
+      ] }
+    ];
+    return { ic, groups, donut, linePts, areaPts: linePts + ' 258,140 2,140', skel4: [{ w: '90%' }, { w: '70%' }, { w: '80%' }, { w: '55%' }] };
+  }
+}
+</script>
+</body>
+</html>

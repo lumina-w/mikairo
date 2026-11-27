@@ -1,0 +1,75 @@
+import type { Config } from 'tailwindcss';
+
+// Kairo Tailwind theme. All colors resolve to CSS variables from tokens.css,
+// so light/dark/system switching needs no Tailwind "dark:" variants for color.
+const v = (name: string) => `var(--k-${name})`;
+
+export default {
+  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  darkMode: ['selector', '[data-theme="dark"]'],
+  theme: {
+    screens: { sm: '360px', md: '768px', lg: '1024px', xl: '1440px' },
+    extend: {
+      colors: {
+        bg: v('bg'), surface: v('surface'), elevated: v('elevated'), overlay: v('overlay'), sunken: v('sunken'),
+        border: v('border'), track: v('track'), skeleton: v('skeleton'), scrim: v('scrim'), manual: v('manual'),
+        ink: { DEFAULT: v('text'), 2: v('text-2'), 3: v('text-3') },
+        primary: { DEFAULT: v('primary'), hover: v('primary-hover'), soft: v('primary-soft'), text: v('primary-text'), on: v('on-primary') },
+        ember: { DEFAULT: v('ember'), text: v('ember-text'), soft: v('ember-soft'), on: v('on-ember') },
+        gold: { DEFAULT: v('gold'), ring: v('gold-ring'), text: v('gold-text'), soft: v('gold-soft') },
+        success: { DEFAULT: v('success'), text: v('success-text'), soft: v('success-soft'), on: v('on-success') },
+        achieve: { DEFAULT: v('achieve'), on: v('on-achieve') },
+        warning: { DEFAULT: v('warning'), text: v('warning-text'), soft: v('warning-soft') },
+        danger: { DEFAULT: v('danger'), strong: v('danger-strong'), text: v('danger-text'), soft: v('danger-soft') },
+        info: { DEFAULT: v('info'), text: v('info-text'), soft: v('info-soft') },
+        toast: { bg: v('toast-bg'), fg: v('toast-fg') },
+        heat: { 0: v('heat-0'), 1: v('heat-1'), 2: v('heat-2'), 3: v('heat-3'), 4: v('heat-4') },
+        cat: { blue: v('cat-blue'), indigo: v('cat-indigo'), violet: v('cat-violet'), fuchsia: v('cat-fuchsia'), rose: v('cat-rose'), orange: v('cat-orange'), amber: v('cat-amber'), lime: v('cat-lime'), green: v('cat-green'), teal: v('cat-teal'), cyan: v('cat-cyan'), slate: v('cat-slate') },
+      },
+      fontFamily: {
+        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+      },
+      fontSize: {
+        xs: ['12px', { lineHeight: '16px' }],
+        sm: ['14px', { lineHeight: '20px' }],
+        base: ['16px', { lineHeight: '24px' }],
+        lg: ['18px', { lineHeight: '26px' }],
+        xl: ['20px', { lineHeight: '28px' }],
+        '2xl': ['24px', { lineHeight: '32px' }],
+        '3xl': ['30px', { lineHeight: '38px' }],
+        '4xl': ['36px', { lineHeight: '44px' }],
+        timer: ['60px', { lineHeight: '68px', letterSpacing: '-0.03em' }],
+        'timer-lg': ['88px', { lineHeight: '1', letterSpacing: '-0.03em' }],
+        kpi: ['28px', { lineHeight: '34px', letterSpacing: '-0.02em' }],
+      },
+      spacing: { tap: '44px', header: '56px', 'header-lg': '64px', nav: '84px', sidebar: '240px', rail: '72px' },
+      borderRadius: { control: '8px', card: '12px', sheet: '16px' },
+      boxShadow: { sm: v('shadow-sm'), md: v('shadow-md'), lg: v('shadow-lg'), float: v('shadow-float'), focus: `0 0 0 3px ${v('focus-ring')}` },
+      transitionTimingFunction: { kairo: 'cubic-bezier(0.2, 0, 0, 1)' },
+      transitionDuration: { micro: '150ms', base: '200ms', sheet: '250ms' },
+      keyframes: {
+        'check-pop': { '0%': { transform: 'scale(0.9)' }, '100%': { transform: 'scale(1)' } },
+        'flame-grow': { '0%': { transform: 'scale(0.8)' }, '100%': { transform: 'scale(1)' } },
+        'coin-rise': { '0%': { transform: 'translateY(8px)', opacity: '0' }, '60%': { opacity: '1' }, '100%': { transform: 'translateY(-16px)', opacity: '0' } },
+        'sheet-in': { '0%': { transform: 'translateY(16px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+        'fade-in': { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+        'milestone-disc': { '0%': { transform: 'scale(0.6)', opacity: '0' }, '100%': { transform: 'scale(1)', opacity: '1' } },
+        pulse: { '0%,100%': { opacity: '1' }, '50%': { opacity: '0.6' } },
+        spin: { to: { transform: 'rotate(360deg)' } },
+      },
+      animation: {
+        'check-pop': 'check-pop 150ms cubic-bezier(0.2,0,0,1)',
+        'flame-grow': 'flame-grow 200ms cubic-bezier(0.2,0,0,1)',
+        'coin-rise': 'coin-rise 250ms cubic-bezier(0.2,0,0,1) forwards',
+        'sheet-in': 'sheet-in 250ms cubic-bezier(0.2,0,0,1)',
+        'fade-in': 'fade-in 150ms linear',
+        'milestone-disc': 'milestone-disc 250ms cubic-bezier(0.2,0,0,1)',
+        skeleton: 'pulse 1200ms ease-in-out infinite',
+        sync: 'spin 1400ms linear infinite',
+      },
+    },
+  },
+  plugins: [],
+} satisfies Config;

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E6E8EC;font-family:Inter,system-ui,sans-serif;color:#101828;-webkit-font-smoothing:antialiased}a{color:#0E7C7B}a:hover{color:#0A5F5E}*{box-sizing:border-box}button,input,textarea{font-family:inherit}</style>
+</helmet>
+<section id="t2" style="padding:48px 56px 64px;display:flex;flex-direction:column;gap:32px">
+  <div style="display:flex;align-items:baseline;gap:12px">
+    <a href="#t2" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 8px;background:#101828;color:#fff;border-radius:4px;text-decoration:none">2</a>
+    <span style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#101828">Kairo MVP · Librería de componentes</span>
+    <span style="font:400 13px Inter;color:#475467">Misma librería en claro (<a href="#2a">2a</a>) y oscuro (<a href="#2b">2b</a>). Base: <a href="kairo-direccion-visual.dc.html#1a">guía 1a</a>.</span>
+  </div>
+
+  <sc-for list="{{ panels }}" as="p" hint-placeholder-count="2">
+    <div id="{{ p.id }}" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:baseline;gap:8px;font-size:12px;color:#475467;white-space:nowrap"><a href="#{{ p.id }}" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#101828;border-radius:5px;text-decoration:none">{{ p.id }}</a>{{ p.label }}</div>
+      <div style="width:1320px;background:{{ p.t.bg }};color:{{ p.t.text }};border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:40px;border:1px solid {{ p.t.border }}">
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;align-items:baseline;gap:12px"><span style="font:700 24px/32px 'Plus Jakarta Sans',sans-serif">HabitCard</span><span style="font:500 12px ui-monospace,Menlo,monospace;color:{{ p.t.text2 }}">variant: check | quantity | multi | negative | calendar · + PeriodCounter</span></div>
+          <sc-for list="{{ p.cardGroups }}" as="g" hint-placeholder-count="2">
+            <div style="font:600 13px Inter;color:{{ g.t.text2 }};margin-top:4px">{{ g.title }}</div>
+            <div style="display:grid;grid-template-columns:repeat(3,358px);gap:20px 24px;align-items:start">
+              <sc-for list="{{ g.items }}" as="h" hint-placeholder-count="6">
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font:500 11px ui-monospace,Menlo,monospace;color:{{ h.t.text2 }}">{{ h.tag }}</span>
+                  <article style="background:{{ h.t.surface }};border:1px solid {{ h.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+                    <div style="display:flex;gap:12px;align-items:flex-start">
+                      <button aria-label="{{ h.ctrlAria }}" style="width:44px;height:44px;border-radius:50%;flex:none;border:{{ h.ctrlBd }};background:{{ h.ctrlBg }};color:{{ h.ctrlFg }};display:grid;place-items:center;cursor:pointer;padding:0"><span style="width:22px;height:22px;display:inline-flex">{{ h.ctrlIcon }}</span></button>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:2px">
+                        <span style="font:600 16px/22px Inter;color:{{ h.t.text }}">{{ h.title }}</span>
+                        <span style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font:500 12px/16px Inter;color:{{ h.t.text2 }}">
+                          <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:{{ h.catColor }}"></span>{{ h.cat }}</span>
+                          <sc-if value="{{ h.time }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;color:{{ h.t.infoText }}"><span style="width:13px;height:13px;display:inline-flex">{{ h.calIcon }}</span>{{ h.time }}</span></sc-if>
+                        </span>
+                      </div>
+                      <span style="display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 8px 0 6px;border-radius:999px;background:{{ h.flameBg }};color:{{ h.flameFg }};font:600 13px Inter;font-variant-numeric:tabular-nums;flex:none"><span style="width:{{ h.flameSize }};height:{{ h.flameSize }};display:inline-flex;color:{{ h.flameIc }}">{{ h.flameIcon }}</span>{{ h.streak }}</span>
+                    </div>
+                    <sc-if value="{{ h.isQty }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                        <div style="display:flex;align-items:center;border:1px solid {{ h.t.border }};border-radius:8px;height:44px">
+                          <button aria-label="Restar 250 ml" style="width:44px;height:42px;border:none;background:transparent;color:{{ h.t.text2 }};display:grid;place-items:center;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ h.minusIcon }}</span></button>
+                          <span style="min-width:60px;text-align:center;font:600 16px Inter;font-variant-numeric:tabular-nums;color:{{ h.t.text }}">{{ h.valueShort }}</span>
+                          <button aria-label="Sumar 250 ml" style="width:44px;height:42px;border:none;background:transparent;color:{{ h.t.primaryText }};display:grid;place-items:center;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ h.plusIcon }}</span></button>
+                        </div>
+                        <button style="height:44px;padding:0 14px;border-radius:999px;border:1px solid {{ h.t.border }};background:{{ h.t.sunken }};color:{{ h.t.text }};font:600 13px Inter;cursor:pointer">+250 ml</button>
+                        <button style="height:44px;padding:0 14px;border-radius:999px;border:1px solid {{ h.t.border }};background:{{ h.t.sunken }};color:{{ h.t.text }};font:600 13px Inter;cursor:pointer">+500 ml</button>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ h.isMulti }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+                        <sc-for list="{{ h.segs }}" as="sg" hint-placeholder-count="3">
+                          <button aria-pressed="{{ sg.pressed }}" style="height:44px;border-radius:8px;border:{{ sg.bd }};background:{{ sg.bg }};color:{{ sg.fg }};font:500 13px Inter;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ sg.icon }}</span>{{ sg.label }}</button>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ h.isPeriod }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                        <div style="display:flex;gap:3px">
+                          <sc-for list="{{ h.days }}" as="d" hint-placeholder-count="7"><span style="width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 11px Inter;flex:none;border:{{ d.bd }};background:{{ d.bg }};color:{{ d.fg }}">{{ d.l }}</span></sc-for>
+                        </div>
+                        <span style="font:600 13px Inter;color:{{ h.t.text }};white-space:nowrap;flex:none">2/3 esta semana</span>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ h.isNeg }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;align-items:baseline;gap:8px"><span style="font:700 30px/36px 'Plus Jakarta Sans',sans-serif;color:{{ h.t.successText }}">12</span><span style="font:500 14px Inter;color:{{ h.t.text2 }}">días sin fumar</span></div>
+                      <div style="display:flex;gap:8px">
+                        <button style="flex:1;height:44px;border-radius:8px;border:none;background:{{ h.t.primary }};color:{{ h.t.onPrimary }};font:600 14px Inter;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ h.checkIcon }}</span>Día limpio</button>
+                        <button style="height:44px;padding:0 14px;border-radius:8px;border:1px solid {{ h.t.border }};background:transparent;color:{{ h.t.text2 }};font:500 14px Inter;cursor:pointer">Registrar recaída</button>
+                      </div>
+                    </sc-if>
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <div role="progressbar" style="position:relative;height:8px;border-radius:4px;background:{{ h.t.track }}">
+                        <span style="position:absolute;left:0;top:0;bottom:0;width:{{ h.pct }};border-radius:4px;background:{{ h.fill }}"></span>
+                        <sc-if value="{{ h.showMin }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{ h.minPct }};top:-3px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:{{ h.t.text }};box-shadow:0 0 0 2px {{ h.t.surface }}"></span></sc-if>
+                        <span style="position:absolute;right:0;top:-3px;width:2px;height:14px;border-radius:1px;background:{{ h.t.text3 }};box-shadow:0 0 0 2px {{ h.t.surface }}"></span>
+                      </div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                        <span style="font:400 12px/16px Inter;color:{{ h.t.text2 }};font-variant-numeric:tabular-nums"><strong style="font-weight:600;color:{{ h.t.text }}">{{ h.valueLabel }}</strong> · {{ h.targetLabel }}</span>
+                        <span style="display:flex;gap:6px;flex-wrap:wrap">
+                          <sc-if value="{{ h.unsynced }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:999px;white-space:nowrap;flex:none;background:{{ h.t.infoSoft }};color:{{ h.t.infoText }};font:500 12px Inter"><span style="width:13px;height:13px;display:inline-flex">{{ h.syncIcon }}</span>Sin sincronizar</span></sc-if>
+                          <span style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:999px;white-space:nowrap;flex:none;background:{{ h.stBg }};color:{{ h.stFg }};font:500 12px Inter"><span style="width:13px;height:13px;display:inline-flex">{{ h.statusIcon }}</span>{{ h.statusLabel }}</span>
+                        </span>
+                      </div>
+                    </div>
+                    <sc-if value="{{ h.note }}" hint-placeholder-val="{{ false }}"><span style="font:400 13px/18px Inter;color:{{ h.t.text2 }}">{{ h.note }}</span></sc-if>
+                    <sc-if value="{{ h.isCal }}" hint-placeholder-val="{{ false }}">
+                      <button style="height:44px;border-radius:8px;border:none;background:{{ h.t.primary }};color:{{ h.t.onPrimary }};font:600 14px Inter;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ h.playIcon }}</span>Iniciar sesión</button>
+                    </sc-if>
+                  </article>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">PeriodCounter</span>
+            <div style="background:{{ p.t.surface }};border:1px solid {{ p.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:500 13px Inter;color:{{ p.t.text2 }};white-space:nowrap">Semanal · L, X, V</span><span style="font:600 14px Inter;white-space:nowrap">2/3 esta semana</span></div>
+              <div style="display:flex;gap:6px">
+                <sc-for list="{{ p.weekDays }}" as="d" hint-placeholder-count="7"><span style="width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 12px Inter;border:{{ d.bd }};background:{{ d.bg }};color:{{ d.fg }}">{{ d.l }}</span></sc-for>
+              </div>
+              <div style="height:1px;background:{{ p.t.border }}"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:500 13px Inter;color:{{ p.t.text2 }};white-space:nowrap">Mensual · 8 veces</span><span style="font:600 14px Inter;white-space:nowrap">5/8 este mes</span></div>
+              <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px">
+                <sc-for list="{{ p.monthSegs }}" as="m" hint-placeholder-count="8"><span style="height:8px;border-radius:4px;background:{{ m.c }}"></span></sc-for>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">StreakFlame</span>
+            <div style="background:{{ p.t.surface }};border:1px solid {{ p.t.border }};border-radius:12px;padding:20px 16px;display:flex;gap:18px;align-items:flex-end;justify-content:space-between">
+              <sc-for list="{{ p.flames }}" as="f" hint-placeholder-count="4">
+                <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+                  <span style="display:inline-flex;align-items:center;gap:4px;padding:{{ f.pad }};border-radius:999px;background:{{ f.bg }};color:{{ f.fg }};font:600 {{ f.fs }} Inter;font-variant-numeric:tabular-nums"><span style="width:{{ f.size }};height:{{ f.size }};display:inline-flex;color:{{ f.ic }}">{{ f.icon }}</span>{{ f.n }}</span>
+                  <span style="font:500 11px ui-monospace,Menlo,monospace;color:{{ f.t.text2 }}">{{ f.label }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <span style="font:400 12px/16px Inter;color:{{ p.t.text2 }}">Racha 0: llama en contorno gris con "0". Al cumplir, la llama escala 0.8 → 1 en 200 ms.</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">Coins · StreakShield</span>
+            <div style="display:flex;gap:10px;align-items:center">
+              <span style="height:36px;padding:0 12px 0 8px;border:1px solid {{ p.t.border }};background:{{ p.t.surface }};border-radius:999px;display:inline-flex;align-items:center;gap:6px;font:600 14px Inter;font-variant-numeric:tabular-nums"><span style="width:18px;height:18px;border-radius:50%;background:{{ p.t.gold }};box-shadow:inset 0 0 0 2.5px {{ p.t.goldRing }}"></span>120</span>
+              <span style="position:relative;height:36px;padding:0 12px 0 8px;border:1px solid {{ p.t.gold }};background:{{ p.t.goldSoft }};border-radius:999px;display:inline-flex;align-items:center;gap:6px;font:600 14px Inter;font-variant-numeric:tabular-nums"><span style="width:18px;height:18px;border-radius:50%;background:{{ p.t.gold }};box-shadow:inset 0 0 0 2.5px {{ p.t.goldRing }}"></span>130<span style="position:absolute;right:-6px;top:-22px;font:700 13px Inter;color:{{ p.t.goldText }}">+10</span></span>
+              <span style="font:400 12px/16px Inter;color:{{ p.t.text2 }}">Ganando: la moneda sube al contador y el número cuenta en 250 ms.</span>
+            </div>
+            <div style="background:{{ p.t.surface }};border:1px solid {{ p.t.border }};border-radius:12px;padding:16px;display:flex;gap:12px;align-items:flex-start">
+              <span style="width:44px;height:44px;border-radius:12px;background:{{ p.t.goldSoft }};color:{{ p.t.goldText }};display:grid;place-items:center;flex:none"><span style="width:22px;height:22px;display:inline-flex">{{ ic.shield }}</span></span>
+              <div style="flex:1;display:flex;flex-direction:column;gap:4px">
+                <span style="font:600 15px Inter">Protector de racha</span>
+                <span style="font:400 13px/18px Inter;color:{{ p.t.text2 }}">Tienes 1. Cubre un día sin cumplir y tu racha sigue.</span>
+                <button style="margin-top:8px;align-self:flex-start;height:40px;padding:0 14px;border-radius:8px;border:1px solid {{ p.t.border }};background:{{ p.t.sunken }};color:{{ p.t.text }};font:600 13px Inter;display:flex;align-items:center;gap:6px;cursor:pointer">Comprar otro · <span style="width:14px;height:14px;border-radius:50%;background:{{ p.t.gold }}"></span>50</button>
+              </div>
+            </div>
+            <div style="background:{{ p.t.goldSoft }};border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;color:{{ p.t.goldText }}"><span style="width:18px;height:18px;display:inline-flex;flex:none">{{ ic.shield }}</span><span style="font:500 13px/18px Inter;color:{{ p.t.text }}">Protector usado el domingo 8. Tu racha de Agua sigue en 14.</span></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">Heatmap</span>
+            <div style="background:{{ p.t.surface }};border:1px solid {{ p.t.border }};border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px;position:relative">
+              <div style="display:flex;gap:6px">
+                <div style="display:grid;grid-template-rows:repeat(7,14px);gap:3px;font:500 10px/14px Inter;color:{{ p.t.text2 }}"><span>L</span><span></span><span>X</span><span></span><span>V</span><span></span><span>D</span></div>
+                <div style="display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:3px">
+                  <sc-for list="{{ p.heat }}" as="c" hint-placeholder-count="182"><span style="border-radius:3px;background:{{ c.c }};outline:{{ c.ol }};outline-offset:1px"></span></sc-for>
+                </div>
+              </div>
+              <div style="position:absolute;left:392px;top:-6px;background:{{ p.t.text }};color:{{ p.t.bg }};border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.2)"><span style="font:600 12px Inter">Martes, 3 de nov</span><span style="font:400 12px Inter">5 de 7 con el mínimo · 71 %</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                <div style="display:flex;align-items:center;gap:4px;font:500 11px Inter;color:{{ p.t.text2 }}">Menos<sc-for list="{{ p.heatLegend }}" as="h" hint-placeholder-count="5"><span style="width:14px;height:14px;border-radius:3px;background:{{ h.c }}"></span></sc-for>Más</div>
+                <button style="height:32px;padding:0 10px;border:none;background:transparent;color:{{ p.t.primaryText }};font:600 12px Inter;cursor:pointer">Ver como tabla</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">KpiCard</span>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <sc-for list="{{ p.kpis }}" as="k" hint-placeholder-count="4">
+                <div style="background:{{ k.t.surface }};border:1px solid {{ k.t.border }};border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:4px">
+                  <span style="font:500 12px Inter;color:{{ k.t.text2 }};display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0"><span style="width:14px;height:14px;display:inline-flex;color:{{ k.ic }}">{{ k.icon }}</span>{{ k.label }}</span>
+                  <span style="font:600 30px/36px Inter;font-variant-numeric:tabular-nums;letter-spacing:-0.02em">{{ k.value }}</span>
+                  <span style="font:500 12px Inter;color:{{ k.deltaC }}">{{ k.delta }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+          <div style="background:{{ p.t.surface }};border:1px solid {{ p.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 15px Inter">Cumplimiento por hábito</span></div>
+            <sc-for list="{{ p.bars }}" as="b" hint-placeholder-count="5">
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div style="display:flex;justify-content:space-between;font:500 12px Inter"><span>{{ b.name }}</span><span style="font-variant-numeric:tabular-nums;color:{{ b.t.text2 }}">{{ b.label }}</span></div>
+                <div style="position:relative;height:10px;border-radius:5px;background:{{ b.t.track }}"><span style="position:absolute;left:0;top:0;bottom:0;width:{{ b.w }};border-radius:5px;background:{{ b.c }}"></span></div>
+              </div>
+            </sc-for>
+            <button style="align-self:flex-start;height:32px;padding:0;border:none;background:transparent;color:{{ p.t.primaryText }};font:600 12px Inter;cursor:pointer">Ver como tabla</button>
+          </div>
+          <div style="background:{{ p.t.surface }};border:1px solid {{ p.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <span style="font:600 15px Inter">Por categoría</span>
+            <div style="display:flex;gap:14px;align-items:center">
+              <div style="position:relative;width:120px;height:120px;flex:none">
+                <svg width="120" height="120" viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="56" fill="none" stroke="{{ p.t.track }}" style="stroke-width:20"></circle>
+                  <circle cx="70" cy="70" r="56" fill="none" stroke="#2E90FA" transform="rotate(-90 70 70)" style="stroke-width:20;stroke-dasharray:{{ p.donut.a }};stroke-dashoffset:{{ p.donut.ao }}"></circle>
+                  <circle cx="70" cy="70" r="56" fill="none" stroke="#0BA5C4" transform="rotate(-90 70 70)" style="stroke-width:20;stroke-dasharray:{{ p.donut.b }};stroke-dashoffset:{{ p.donut.bo }}"></circle>
+                  <circle cx="70" cy="70" r="56" fill="none" stroke="#9E77ED" transform="rotate(-90 70 70)" style="stroke-width:20;stroke-dasharray:{{ p.donut.c }};stroke-dashoffset:{{ p.donut.co }}"></circle>
+                  <circle cx="70" cy="70" r="56" fill="none" stroke="#CA8504" transform="rotate(-90 70 70)" style="stroke-width:20;stroke-dasharray:{{ p.donut.d }};stroke-dashoffset:{{ p.donut.do }}"></circle>
+                  <circle cx="70" cy="70" r="56" fill="none" stroke="#EF6820" transform="rotate(-90 70 70)" style="stroke-width:20;stroke-dasharray:{{ p.donut.e }};stroke-dashoffset:{{ p.donut.eo }}"></circle>
+                </svg>
+                <span style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font:600 18px Inter">78 %</span><span style="font:500 10px Inter;color:{{ p.t.text2 }}">global</span></span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+                <sc-for list="{{ p.donutLegend }}" as="d" hint-placeholder-count="5"><span style="display:flex;align-items:center;gap:6px;font:500 12px Inter"><span style="width:8px;height:8px;border-radius:50%;background:{{ d.c }};flex:none"></span>{{ d.n }}<span style="color:{{ d.t.text2 }};font-variant-numeric:tabular-nums">{{ d.v }}</span></span></sc-for>
+              </div>
+            </div>
+          </div>
+          <div style="background:{{ p.t.surface }};border:1px solid {{ p.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 15px Inter">Tendencia semanal</span><span style="font:500 12px Inter;color:{{ p.t.successText }}">+6 pts</span></div>
+            <div style="position:relative;height:120px">
+              <svg width="100%" height="120" viewBox="0 0 260 120" preserveAspectRatio="none" aria-hidden="true">
+                <line x1="0" x2="260" y1="30" y2="30" stroke="{{ p.t.border }}" style="stroke-dasharray:3 3"></line>
+                <polygon points="{{ p.areaPts }}" fill="{{ p.t.primarySoft }}"></polygon>
+                <polyline points="{{ p.linePts }}" fill="none" stroke="{{ p.t.primary }}" style="stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"></polyline>
+              </svg>
+              <span style="position:absolute;right:0;top:12px;font:500 10px Inter;color:{{ p.t.text2 }}">80 %</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font:500 10px Inter;color:{{ p.t.text2 }}"><span>S39</span><span>S41</span><span>S43</span><span>S46</span></div>
+          </div>
+          <div style="background:{{ p.t.surface }};border:1px solid {{ p.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+            <span style="font:600 15px Inter">Planeado vs. registrado</span>
+            <sc-for list="{{ p.plan }}" as="r" hint-placeholder-count="2">
+              <div style="display:flex;flex-direction:column;gap:5px">
+                <div style="display:flex;justify-content:space-between;font:500 12px Inter"><span>{{ r.name }}</span><span style="color:{{ r.t.text2 }};font-variant-numeric:tabular-nums">{{ r.label }}</span></div>
+                <div style="height:10px;border-radius:5px;border:1px dashed {{ r.t.text3 }};width:100%"></div>
+                <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;width:{{ r.recW }}"><span style="width:{{ r.sesW }};background:{{ r.t.primary }}"></span><span style="flex:1;background:{{ r.manualC }}"></span></div>
+              </div>
+            </sc-for>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;font:500 11px Inter;color:{{ p.t.text2 }}">
+              <span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:8px;border-radius:2px;border:1px dashed {{ p.t.text3 }}"></span>Planeado</span>
+              <span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:8px;border-radius:2px;background:{{ p.t.primary }}"></span>Sesión</span>
+              <span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:8px;border-radius:2px;background:{{ p.manualC }}"></span>Manual</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:24px">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">FocusTimer</span>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+              <sc-for list="{{ p.timers }}" as="tm" hint-placeholder-count="3">
+                <div style="background:{{ tm.t.surface }};border:1px solid {{ tm.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px">
+                  <div style="position:relative;width:150px;height:150px">
+                    <svg width="150" height="150" viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="66" fill="none" stroke="{{ tm.t.track }}" style="stroke-width:9"></circle><circle cx="75" cy="75" r="66" fill="none" stroke="{{ tm.c }}" transform="rotate(-90 75 75)" style="stroke-width:9;stroke-dasharray:414.7;stroke-dashoffset:{{ tm.off }};stroke-linecap:round"></circle></svg>
+                    <div style="position:absolute;inset:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center"><span style="font:600 10px Inter;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:{{ tm.fg }}">{{ tm.phase }}</span><span style="font:600 28px/34px Inter;font-variant-numeric:tabular-nums;white-space:nowrap;color:{{ tm.t.text }}">{{ tm.clock }}</span><span style="font:500 11px Inter;white-space:nowrap;color:{{ tm.t.text2 }}">{{ tm.cycle }}</span></div>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <button aria-label="Terminar" style="width:44px;height:44px;border-radius:50%;border:1px solid {{ tm.t.border }};background:{{ tm.t.surface }};color:{{ tm.t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ tm.stopIcon }}</span></button>
+                    <button aria-label="{{ tm.mainLabel }}" style="width:44px;height:44px;border-radius:50%;border:none;background:{{ tm.c }};color:{{ tm.onC }};display:grid;place-items:center;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ tm.mainIcon }}</span></button>
+                    <sc-if value="{{ tm.skip }}" hint-placeholder-val="{{ false }}"><button aria-label="Saltar descanso" style="width:44px;height:44px;border-radius:50%;border:1px solid {{ tm.t.border }};background:{{ tm.t.surface }};color:{{ tm.t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ tm.skipIcon }}</span></button></sc-if>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">Chips y selectores</span>
+            <div style="background:{{ p.t.surface }};border:1px solid {{ p.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:16px">
+              <div role="tablist" style="display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:10px;background:{{ p.t.sunken }}">
+                <sc-for list="{{ p.periods }}" as="s" hint-placeholder-count="3"><button role="tab" aria-selected="{{ s.sel }}" style="height:36px;border:none;border-radius:8px;background:{{ s.bg }};color:{{ s.fg }};font:600 13px Inter;box-shadow:{{ s.sh }};cursor:pointer">{{ s.l }}</button></sc-for>
+              </div>
+              <div style="display:flex;gap:6px">
+                <sc-for list="{{ p.dayPick }}" as="d" hint-placeholder-count="7"><button aria-pressed="{{ d.sel }}" aria-label="{{ d.aria }}" style="width:44px;height:44px;border-radius:50%;border:{{ d.bd }};background:{{ d.bg }};color:{{ d.fg }};font:600 13px Inter;cursor:pointer">{{ d.l }}</button></sc-for>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <sc-for list="{{ p.catChips }}" as="c" hint-placeholder-count="4"><button aria-pressed="{{ c.sel }}" style="height:36px;padding:0 12px;border-radius:999px;border:{{ c.bd }};background:{{ c.bg }};color:{{ c.t.text }};font:500 13px Inter;display:flex;align-items:center;gap:6px;cursor:pointer"><span style="width:8px;height:8px;border-radius:50%;background:{{ c.c }}"></span>{{ c.l }}</button></sc-for>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <sc-for list="{{ p.cfgChips }}" as="c" hint-placeholder-count="3"><button aria-pressed="{{ c.sel }}" style="height:44px;padding:0 16px;border-radius:999px;border:{{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font:600 14px Inter;cursor:pointer">{{ c.l }}</button></sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">Formularios</span>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;background:{{ p.t.surface }};border:1px solid {{ p.t.border }};border-radius:12px;padding:20px">
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Título corto</span><span style="height:44px;border-radius:8px;border:1px solid {{ p.t.border }};background:{{ p.t.surface }};display:flex;align-items:center;padding:0 12px;font:400 15px Inter">Agua</span><span style="font:400 12px Inter;color:{{ p.t.text2 }}">Máximo 40 caracteres. 4/40</span></label>
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Título corto · foco</span><span style="height:44px;border-radius:8px;border:1.5px solid {{ p.t.primary }};box-shadow:0 0 0 3px {{ p.t.focusRing }};background:{{ p.t.surface }};display:flex;align-items:center;padding:0 12px;font:400 15px Inter">Lectura<span style="width:1.5px;height:20px;background:{{ p.t.primary }};margin-left:1px"></span></span><span style="font:400 12px Inter;color:{{ p.t.text2 }}">Anillo de foco de 3 px, visible en ambos modos.</span></label>
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Título corto · error</span><span style="height:44px;border-radius:8px;border:1.5px solid {{ p.t.danger }};background:{{ p.t.surface }};display:flex;align-items:center;padding:0 12px;font:400 15px Inter;color:{{ p.t.text3 }}">Ej.: Tomar agua</span><span style="font:500 12px Inter;color:{{ p.t.dangerText }};display:flex;gap:6px;align-items:center"><span style="width:14px;height:14px;display:inline-flex">{{ ic.alert }}</span>Ponle un nombre al hábito.</span></label>
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Mínimo</span><span style="height:44px;border-radius:8px;border:1px solid {{ p.t.border }};display:flex;align-items:center;overflow:hidden"><span style="flex:1;padding:0 12px;font:400 15px Inter;font-variant-numeric:tabular-nums">1,5</span><span style="height:100%;padding:0 12px;border-left:1px solid {{ p.t.border }};background:{{ p.t.sunken }};display:flex;align-items:center;gap:6px;font:500 14px Inter">L<span style="width:14px;height:14px;display:inline-flex;color:{{ p.t.text2 }}">{{ ic.chevronDown }}</span></span></span><span style="font:400 12px Inter;color:{{ p.t.text2 }}">Litros, gramos, minutos, horas o veces.</span></label>
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Objetivo · error</span><span style="height:44px;border-radius:8px;border:1.5px solid {{ p.t.danger }};display:flex;align-items:center;overflow:hidden"><span style="flex:1;padding:0 12px;font:400 15px Inter">1</span><span style="height:100%;padding:0 12px;border-left:1px solid {{ p.t.border }};background:{{ p.t.sunken }};display:flex;align-items:center;font:500 14px Inter">L</span></span><span style="font:500 12px Inter;color:{{ p.t.dangerText }};display:flex;gap:6px;align-items:center"><span style="width:14px;height:14px;display:inline-flex">{{ ic.alert }}</span>El objetivo debe ser mayor o igual al mínimo (1,5 L).</span></label>
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Recordatorios</span><div style="display:flex;gap:8px;flex-wrap:wrap"><span style="height:44px;padding:0 10px 0 12px;border-radius:8px;border:1px solid {{ p.t.border }};display:flex;align-items:center;gap:8px;font:500 15px Inter;font-variant-numeric:tabular-nums"><span style="width:16px;height:16px;display:inline-flex;color:{{ p.t.text2 }}">{{ ic.clock }}</span>08:00<span style="width:16px;height:16px;display:inline-flex;color:{{ p.t.text2 }}">{{ ic.x }}</span></span><span style="height:44px;padding:0 10px 0 12px;border-radius:8px;border:1px solid {{ p.t.border }};display:flex;align-items:center;gap:8px;font:500 15px Inter;font-variant-numeric:tabular-nums"><span style="width:16px;height:16px;display:inline-flex;color:{{ p.t.text2 }}">{{ ic.clock }}</span>20:30<span style="width:16px;height:16px;display:inline-flex;color:{{ p.t.text2 }}">{{ ic.x }}</span></span><button style="height:44px;padding:0 12px;border-radius:8px;border:1px dashed {{ p.t.border }};background:transparent;color:{{ p.t.primaryText }};font:600 14px Inter;display:flex;align-items:center;gap:6px;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ ic.plus }}</span>Agregar</button></div></div>
+            <div style="display:flex;flex-direction:column;gap:10px"><span style="font:500 14px Inter">Interruptores</span>
+              <sc-for list="{{ p.switches }}" as="s" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;align-items:center;min-height:36px;font:400 14px Inter;color:{{ s.lc }}">{{ s.l }}<span role="switch" aria-checked="{{ s.on }}" style="width:44px;height:26px;border-radius:999px;background:{{ s.bg }};position:relative;opacity:{{ s.op }}"><span style="position:absolute;left:{{ s.x }};top:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2)"></span></span></div></sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 14px Inter">Color de categoría</span>
+              <div role="radiogroup" style="display:grid;grid-template-columns:repeat(6,44px);gap:4px">
+                <sc-for list="{{ p.colors }}" as="c" hint-placeholder-count="12"><button role="radio" aria-checked="{{ c.sel }}" aria-label="{{ c.n }}" style="width:44px;height:44px;border-radius:50%;border:none;background:transparent;display:grid;place-items:center;cursor:pointer"><span style="width:28px;height:28px;border-radius:50%;background:{{ c.c }};box-shadow:{{ c.ring }};display:grid;place-items:center;color:#FFFFFF"><sc-if value="{{ c.isSel }}" hint-placeholder-val="{{ false }}"><span style="width:16px;height:16px;display:inline-flex">{{ c.icon }}</span></sc-if></span></button></sc-for>
+              </div>
+            </div>
+            <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Descripción <span style="color:{{ p.t.text2 }};font-weight:400">(opcional)</span></span><span style="min-height:88px;border-radius:8px;border:1px solid {{ p.t.border }};padding:10px 12px;font:400 15px/22px Inter;color:{{ p.t.text3 }}">Para qué lo haces, en una frase.</span></label>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">Botones</span>
+          <div style="display:grid;grid-template-columns:140px repeat(5,1fr);gap:12px;align-items:center;background:{{ p.t.surface }};border:1px solid {{ p.t.border }};border-radius:12px;padding:20px">
+            <span></span><span style="font:500 12px Inter;color:{{ p.t.text2 }}">Reposo</span><span style="font:500 12px Inter;color:{{ p.t.text2 }}">Hover</span><span style="font:500 12px Inter;color:{{ p.t.text2 }}">Foco</span><span style="font:500 12px Inter;color:{{ p.t.text2 }}">Deshabilitado</span><span style="font:500 12px Inter;color:{{ p.t.text2 }}">Cargando</span>
+            <sc-for list="{{ p.buttons }}" as="b" hint-placeholder-count="4">
+              <span style="font:500 12px ui-monospace,Menlo,monospace;color:{{ b.t.text2 }}">{{ b.name }}</span>
+              <sc-for list="{{ b.states }}" as="s" hint-placeholder-count="5"><span><button style="height:44px;padding:0 16px;border-radius:8px;border:{{ s.bd }};background:{{ s.bg }};color:{{ s.fg }};font:600 14px Inter;box-shadow:{{ s.sh }};opacity:{{ s.op }};display:inline-flex;align-items:center;gap:8px;cursor:pointer">{{ s.label }}</button></span></sc-for>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;align-items:start">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">Toast · Banner · Sync</span>
+            <div role="status" style="background:{{ p.t.toastBg }};color:{{ p.t.toastFg }};border-radius:12px;padding:12px 8px 12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 24px rgba(0,0,0,.18)"><span style="width:18px;height:18px;display:inline-flex;color:{{ p.t.toastOk }}">{{ ic.check }}</span><span style="flex:1;font:500 14px/20px Inter">Agua registrada. +2 monedas</span><button style="height:36px;padding:0 10px;border:none;background:transparent;color:{{ p.t.toastAct }};font:600 14px Inter;cursor:pointer">Deshacer</button></div>
+            <div role="status" style="background:{{ p.t.toastBg }};color:{{ p.t.toastFg }};border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 24px rgba(0,0,0,.18)"><span style="width:18px;height:18px;display:inline-flex;color:{{ p.t.warning }}">{{ ic.cloudoff }}</span><span style="flex:1;font:500 14px/20px Inter">Guardado en este dispositivo. Se sincroniza al volver la conexión.</span></div>
+            <div style="padding:10px 12px;border-radius:8px;background:{{ p.t.warningSoft }};display:flex;gap:10px;align-items:flex-start;color:{{ p.t.warningText }}"><span style="width:18px;height:18px;display:inline-flex;flex:none;margin-top:1px">{{ ic.cloudoff }}</span><span style="font:500 13px/18px Inter;color:{{ p.t.text }}">Sin conexión. Tus registros se guardan y se sincronizan al volver.</span></div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <sc-for list="{{ p.syncStates }}" as="s" hint-placeholder-count="4">
+                <div style="display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 12px;border-radius:8px;background:{{ s.bg }};color:{{ s.fg }}"><span style="width:18px;height:18px;display:inline-flex">{{ s.icon }}</span><span style="flex:1;font:500 13px Inter;color:{{ s.t.text }}">{{ s.l }}</span><span style="font:400 12px Inter;color:{{ s.t.text2 }};white-space:nowrap">{{ s.meta }}</span><sc-if value="{{ s.retry }}" hint-placeholder-val="{{ false }}"><button style="height:32px;padding:0 10px;border-radius:6px;border:1px solid {{ s.t.border }};background:{{ s.t.surface }};color:{{ s.t.text }};font:600 12px Inter;cursor:pointer">Reintentar</button></sc-if></div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">ConfirmDialog</span>
+            <div style="background:{{ p.t.scrim }};border-radius:16px;padding:40px 20px;display:grid;place-items:center">
+              <div role="alertdialog" aria-modal="true" style="width:100%;max-width:340px;background:{{ p.t.elev }};border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 32px -8px rgba(16,24,40,.25)">
+                <span style="font:700 18px/26px 'Plus Jakarta Sans',sans-serif">¿Registrar una recaída?</span>
+                <span style="font:400 14px/20px Inter;color:{{ p.t.text2 }}">Tu racha de 12 días vuelve a cero. Lo que lograste no se borra: queda en tu historial y en tu mejor racha.</span>
+                <div style="display:flex;gap:8px;margin-top:8px"><button style="flex:1;height:44px;border-radius:8px;border:1px solid {{ p.t.border }};background:{{ p.t.surface }};color:{{ p.t.text }};font:600 14px Inter;cursor:pointer">Cancelar</button><button style="flex:1;height:44px;border-radius:8px;border:none;background:{{ p.t.dangerBtn }};color:#FFFFFF;font:600 14px Inter;cursor:pointer">Registrar recaída</button></div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">BottomSheet</span>
+            <div style="background:{{ p.t.scrim }};border-radius:16px;padding:60px 0 0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden">
+              <div role="dialog" aria-modal="true" style="background:{{ p.t.elev }};border-radius:16px 16px 0 0;padding:8px 20px 20px;display:flex;flex-direction:column;gap:14px">
+                <span style="align-self:center;width:36px;height:4px;border-radius:2px;background:{{ p.t.border }}"></span>
+                <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:700 18px/26px 'Plus Jakarta Sans',sans-serif">Registrar tiempo manual</span><button aria-label="Cerrar" style="width:44px;height:44px;margin-right:-10px;border:none;background:transparent;color:{{ p.t.text2 }};display:grid;place-items:center;cursor:pointer"><span style="width:20px;height:20px;display:inline-flex">{{ ic.x }}</span></button></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                  <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 13px Inter">Fecha</span><span style="height:44px;border-radius:8px;border:1px solid {{ p.t.border }};display:flex;align-items:center;padding:0 12px;font:400 14px Inter">Hoy, 9 nov</span></label>
+                  <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 13px Inter">Duración</span><span style="height:44px;border-radius:8px;border:1px solid {{ p.t.border }};display:flex;align-items:center;padding:0 12px;font:400 14px Inter;font-variant-numeric:tabular-nums">30 min</span></label>
+                </div>
+                <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 13px Inter">Hábito</span><span style="height:44px;border-radius:8px;border:1px solid {{ p.t.border }};display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:400 14px Inter">Socia invisible<span style="width:16px;height:16px;display:inline-flex;color:{{ p.t.text2 }}">{{ ic.chevronDown }}</span></span></label>
+                <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 13px Inter">Nota <span style="color:{{ p.t.text2 }};font-weight:400">(opcional)</span></span><span style="height:44px;border-radius:8px;border:1px solid {{ p.t.border }};display:flex;align-items:center;padding:0 12px;font:400 14px Inter;color:{{ p.t.text3 }}">Revisión de propuesta sin temporizador</span></label>
+                <div style="display:flex;gap:8px;padding:10px 12px;border-radius:8px;background:{{ p.t.infoSoft }};color:{{ p.t.infoText }}"><span style="width:16px;height:16px;display:inline-flex;flex:none;margin-top:2px">{{ ic.info }}</span><span style="font:400 13px/18px Inter;color:{{ p.t.text }}">Quedará marcado como "manual" en el historial y en el dashboard.</span></div>
+                <button style="height:48px;border-radius:8px;border:none;background:{{ p.t.primary }};color:{{ p.t.onPrimary }};font:600 15px Inter;cursor:pointer">Guardar registro</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">EmptyState</span>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+              <sc-for list="{{ p.empties }}" as="e" hint-placeholder-count="3">
+                <div style="background:{{ e.t.surface }};border:1px solid {{ e.t.border }};border-radius:12px;padding:24px 16px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px">
+                  <span style="width:72px;height:72px;border-radius:50%;background:{{ e.bg }};color:{{ e.fg }};display:grid;place-items:center"><span style="width:30px;height:30px;display:inline-flex">{{ e.icon }}</span></span>
+                  <span style="font:600 16px/22px 'Plus Jakarta Sans',sans-serif">{{ e.title }}</span>
+                  <span style="font:400 13px/18px Inter;color:{{ e.t.text2 }};text-wrap:pretty">{{ e.body }}</span>
+                  <button style="margin-top:4px;height:44px;padding:0 16px;border-radius:8px;border:none;background:{{ e.t.primary }};color:{{ e.t.onPrimary }};font:600 14px Inter;cursor:pointer">{{ e.cta }}</button>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">Skeleton</span>
+            <div aria-busy="true" style="display:flex;flex-direction:column;gap:10px">
+              <sc-for list="{{ p.skels }}" as="s" hint-placeholder-count="2">
+                <div style="background:{{ s.t.surface }};border:1px solid {{ s.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+                  <div style="display:flex;gap:12px;align-items:center"><span style="width:44px;height:44px;border-radius:50%;background:{{ s.t.skel }}"></span><div style="flex:1;display:flex;flex-direction:column;gap:6px"><span style="height:14px;width:{{ s.w }};border-radius:4px;background:{{ s.t.skel }}"></span><span style="height:10px;width:30%;border-radius:4px;background:{{ s.t.skel }}"></span></div><span style="width:36px;height:22px;border-radius:999px;background:{{ s.t.skel }}"></span></div>
+                  <span style="height:8px;border-radius:4px;background:{{ s.t.skel }}"></span>
+                </div>
+              </sc-for>
+              <span style="font:400 12px/16px Inter;color:{{ p.t.text2 }}">Pulso de opacidad 1 → 0.6 en 1,2 s. Sin pulso con reduced-motion.</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">Navegación · encabezado · mini temporizador</span>
+          <div style="display:grid;grid-template-columns:240px 1fr 390px;gap:20px;align-items:start">
+            <nav style="background:{{ p.t.surface }};border:1px solid {{ p.t.border }};border-radius:12px;padding:16px 12px;display:flex;flex-direction:column;gap:2px">
+              <div style="display:flex;align-items:center;gap:10px;padding:4px 8px 16px"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ p.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ p.t.ember }}"></circle></svg><span style="font:700 18px 'Plus Jakarta Sans',sans-serif">Kairo</span></div>
+              <sc-for list="{{ p.side }}" as="n" hint-placeholder-count="8">
+                <sc-if value="{{ n.sep }}" hint-placeholder-val="{{ false }}"><span style="height:1px;background:{{ n.t.border }};margin:8px"></span></sc-if>
+                <button aria-current="{{ n.cur }}" style="height:44px;border:none;border-radius:8px;background:{{ n.bg }};color:{{ n.fg }};display:flex;align-items:center;gap:12px;padding:0 12px;font:{{ n.font }};cursor:pointer;text-align:left"><span style="width:20px;height:20px;display:inline-flex">{{ n.icon }}</span>{{ n.l }}</button>
+              </sc-for>
+            </nav>
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <header style="height:64px;background:{{ p.t.surface }};border:1px solid {{ p.t.border }};border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 20px">
+                <div style="display:flex;align-items:baseline;gap:10px"><span style="font:600 15px Inter">Semana 46</span><span style="font:400 14px Inter;color:{{ p.t.text2 }}">9 al 15 nov</span></div>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span style="display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 12px;border-radius:999px;background:{{ p.t.emberSoft }};color:{{ p.t.emberText }};font:600 13px Inter"><span style="width:8px;height:8px;border-radius:50%;background:{{ p.t.ember }}"></span>Socia invisible · Enfoque<span style="font-variant-numeric:tabular-nums;color:{{ p.t.text }}">31:18</span><button aria-label="Pausar" style="width:32px;height:32px;border-radius:50%;border:none;background:{{ p.t.surface }};color:{{ p.t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:14px;height:14px;display:inline-flex">{{ ic.pause }}</span></button></span>
+                  <span style="display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;font:500 13px Inter;color:{{ p.t.text2 }}"><span style="width:18px;height:18px;display:inline-flex">{{ ic.cloudcheck }}</span>Sincronizado</span>
+                  <span style="height:36px;padding:0 12px 0 8px;border:1px solid {{ p.t.border }};border-radius:999px;display:inline-flex;align-items:center;gap:6px;font:600 14px Inter;font-variant-numeric:tabular-nums"><span style="width:18px;height:18px;border-radius:50%;background:{{ p.t.gold }};box-shadow:inset 0 0 0 2.5px {{ p.t.goldRing }}"></span>120</span>
+                </div>
+              </header>
+              <span style="font:400 12px/16px Inter;color:{{ p.t.text2 }}">Escritorio: el mini temporizador vive en el encabezado; en móvil, flota sobre la barra inferior.</span>
+            </div>
+            <div style="position:relative;height:160px;border-radius:12px;overflow:hidden;background:{{ p.t.bg }};border:1px solid {{ p.t.border }}">
+              <div style="position:absolute;left:12px;right:12px;bottom:92px;height:60px;border-radius:12px;background:{{ p.t.elev }};border:1px solid {{ p.t.border }};display:flex;align-items:center;gap:12px;padding:0 6px 0 14px;box-shadow:0 8px 24px rgba(0,0,0,.18)">
+                <span style="width:10px;height:10px;border-radius:50%;background:{{ p.t.ember }};box-shadow:0 0 0 4px {{ p.t.emberSoft }}"></span>
+                <div style="flex:1;display:flex;flex-direction:column"><span style="font:600 14px/18px Inter">Socia invisible</span><span style="font:500 12px/16px Inter;color:{{ p.t.emberText }}">Enfoque · ciclo 2 de 4</span></div>
+                <span style="font:600 20px Inter;font-variant-numeric:tabular-nums">31:18</span>
+                <button aria-label="Pausar sesión" style="width:44px;height:44px;border-radius:50%;border:none;background:{{ p.t.sunken }};color:{{ p.t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.pause }}</span></button>
+              </div>
+              <nav style="position:absolute;left:0;right:0;bottom:0;height:84px;padding:6px 4px 22px;background:{{ p.t.surface }};border-top:1px solid {{ p.t.border }};display:grid;grid-template-columns:repeat(5,1fr)">
+                <sc-for list="{{ p.bottom }}" as="n" hint-placeholder-count="5">
+                  <button aria-current="{{ n.cur }}" style="border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:{{ n.fg }};padding:0;cursor:pointer"><span style="width:56px;height:30px;border-radius:999px;background:{{ n.bg }};display:grid;place-items:center"><span style="width:22px;height:22px;display:inline-flex">{{ n.icon }}</span></span><span style="font:{{ n.font }};line-height:14px">{{ n.l }}</span></button>
+                </sc-for>
+              </nav>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  icons() {
+    if (this._ic) return this._ic;
+    const D = {
+      check: [['path', { d: 'M20 6 9 17l-5-5' }]],
+      checkcheck: [['path', { d: 'M18 6 7 17l-5-5' }], ['path', { d: 'm22 10-7.5 7.5L13 16' }]],
+      plus: [['path', { d: 'M5 12h14' }], ['path', { d: 'M12 5v14' }]],
+      minus: [['path', { d: 'M5 12h14' }]],
+      x: [['path', { d: 'M18 6 6 18' }], ['path', { d: 'm6 6 12 12' }]],
+      flame: [['path', { d: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' }]],
+      play: [['polygon', { points: '6 3 20 12 6 21 6 3' }]],
+      pause: [['rect', { x: 14, y: 4, width: 4, height: 16, rx: 1 }], ['rect', { x: 6, y: 4, width: 4, height: 16, rx: 1 }]],
+      stop: [['rect', { x: 5, y: 5, width: 14, height: 14, rx: 2 }]],
+      skip: [['polygon', { points: '5 4 15 12 5 20 5 4' }], ['line', { x1: 19, x2: 19, y1: 5, y2: 19 }]],
+      calendar: [['rect', { x: 3, y: 4, width: 18, height: 18, rx: 2 }], ['path', { d: 'M16 2v4' }], ['path', { d: 'M8 2v4' }], ['path', { d: 'M3 10h18' }]],
+      grid: [['rect', { x: 3, y: 3, width: 7, height: 7, rx: 1 }], ['rect', { x: 14, y: 3, width: 7, height: 7, rx: 1 }], ['rect', { x: 14, y: 14, width: 7, height: 7, rx: 1 }], ['rect', { x: 3, y: 14, width: 7, height: 7, rx: 1 }]],
+      home: [['path', { d: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8' }], ['path', { d: 'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' }]],
+      timer: [['line', { x1: 10, x2: 14, y1: 2, y2: 2 }], ['line', { x1: 12, x2: 15, y1: 14, y2: 11 }], ['circle', { cx: 12, cy: 14, r: 8 }]],
+      chart: [['path', { d: 'M3 3v16a2 2 0 0 0 2 2h16' }], ['path', { d: 'M18 17V9' }], ['path', { d: 'M13 17V5' }], ['path', { d: 'M8 17v-3' }]],
+      more: [['circle', { cx: 12, cy: 12, r: 1 }], ['circle', { cx: 19, cy: 12, r: 1 }], ['circle', { cx: 5, cy: 12, r: 1 }]],
+      archive: [['rect', { x: 2, y: 3, width: 20, height: 5, rx: 1 }], ['path', { d: 'M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8' }], ['path', { d: 'M10 12h4' }]],
+      tag: [['path', { d: 'M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z' }], ['circle', { cx: 7.5, cy: 7.5, r: 0.5 }]],
+      settings: [['path', { d: 'M20 7h-9' }], ['path', { d: 'M14 17H5' }], ['circle', { cx: 17, cy: 17, r: 3 }], ['circle', { cx: 7, cy: 7, r: 3 }]],
+      shield: [['path', { d: 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z' }]],
+      cloudcheck: [['path', { d: 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z' }], ['path', { d: 'm9.5 13.5 2 2 3.5-3.5' }]],
+      cloudoff: [['path', { d: 'm2 2 20 20' }], ['path', { d: 'M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193' }], ['path', { d: 'M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07' }]],
+      refresh: [['path', { d: 'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8' }], ['path', { d: 'M21 3v5h-5' }], ['path', { d: 'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16' }], ['path', { d: 'M8 16H3v5' }]],
+      alert: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 8v4' }], ['path', { d: 'M12 16h.01' }]],
+      clock: [['circle', { cx: 12, cy: 12, r: 10 }], ['polyline', { points: '12 6 12 12 16 14' }]],
+      circle: [['circle', { cx: 12, cy: 12, r: 9 }]],
+      info: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 16v-4' }], ['path', { d: 'M12 8h.01' }]],
+      chevronDown: [['path', { d: 'm6 9 6 6 6-6' }]],
+      target: [['circle', { cx: 12, cy: 12, r: 10 }], ['circle', { cx: 12, cy: 12, r: 6 }], ['circle', { cx: 12, cy: 12, r: 2 }]],
+      coin: [['circle', { cx: 12, cy: 12, r: 9 }], ['circle', { cx: 12, cy: 12, r: 5 }]]
+    };
+    const ic = {};
+    for (const k in D) ic[k] = React.createElement('svg', { width: '100%', height: '100%', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, D[k].map(([tag, a], i) => React.createElement(tag, { key: i, ...a })));
+    return (this._ic = ic);
+  }
+
+  themes() {
+    const light = { bg: '#F7F8FA', surface: '#FFFFFF', elev: '#FFFFFF', sunken: '#F1F3F6', border: '#E4E7EC', track: '#EBEEF2', skel: '#ECEFF3', text: '#101828', text2: '#475467', text3: '#667085', primary: '#0E7C7B', onPrimary: '#FFFFFF', primaryHover: '#0A6A69', primarySoft: '#E4F2F1', primaryText: '#0E7C7B', focusRing: 'rgba(14,124,123,.28)', ember: '#F26B3A', emberText: '#B8441A', emberSoft: '#FDEEE7', gold: '#F2B53A', goldRing: '#D99A1E', goldText: '#8A5A00', goldSoft: '#FDF4DE', success: '#2FA36B', onSuccess: '#FFFFFF', successText: '#1B7A4C', successSoft: '#E5F5EC', achieve: '#0B7D49', onAchieve: '#FFFFFF', warning: '#D9902B', warningText: '#8F5A0E', warningSoft: '#FBF1E1', danger: '#E5484D', dangerBtn: '#C4323A', dangerText: '#C4323A', dangerSoft: '#FDECEC', info: '#3E7BFA', infoText: '#2B62D9', infoSoft: '#E8F0FF', toastBg: '#101828', toastFg: '#F2F4F7', toastOk: '#4CC38A', toastAct: '#4FD1CB', scrim: 'rgba(16,24,40,.45)', manual: '#9ED3CF' };
+    const dark = { bg: '#0B1220', surface: '#121A2B', elev: '#18233A', sunken: '#1C2840', border: '#24314D', track: '#24314D', skel: '#1C2840', text: '#F2F4F7', text2: '#98A2B3', text3: '#7D8799', primary: '#2DB7B1', onPrimary: '#06201F', primaryHover: '#4FD1CB', primarySoft: '#103337', primaryText: '#4FD1CB', focusRing: 'rgba(79,209,203,.35)', ember: '#FF8A5C', emberText: '#FF9C75', emberSoft: '#3A2219', gold: '#F5C35C', goldRing: '#D9A23A', goldText: '#F5C35C', goldSoft: '#352B16', success: '#4CC38A', onSuccess: '#05261A', successText: '#5FD39B', successSoft: '#12302A', achieve: '#3BD98F', onAchieve: '#05261A', warning: '#E9A949', warningText: '#E9A949', warningSoft: '#352812', danger: '#F2666A', dangerBtn: '#D93C42', dangerText: '#FF8589', dangerSoft: '#3A1A20', info: '#6E9BFF', infoText: '#8CB0FF', infoSoft: '#16244A', toastBg: '#F2F4F7', toastFg: '#101828', toastOk: '#1B7A4C', toastAct: '#0E7C7B', scrim: 'rgba(3,6,12,.6)', manual: '#1B5C5C' };
+    return { light, dark };
+  }
+
+  panel(id, label, t) {
+    const ic = this.icons();
+    const SM = {
+      pending: { fg: t.text2, bg: t.sunken, icon: ic.circle, ctrlBg: 'transparent', ctrlFg: t.text3, ctrlBd: '2px solid ' + t.border, ctrlIcon: null, fill: t.primary, label: 'Pendiente' },
+      progress: { fg: t.primaryText, bg: t.primarySoft, icon: ic.clock, ctrlBg: 'transparent', ctrlFg: t.primaryText, ctrlBd: '2px solid ' + t.primary, ctrlIcon: ic.plus, fill: t.primary, label: 'En progreso' },
+      min: { fg: t.successText, bg: t.successSoft, icon: ic.check, ctrlBg: t.success, ctrlFg: t.onSuccess, ctrlBd: 'none', ctrlIcon: ic.check, fill: t.success, label: 'Mínimo cumplido' },
+      goal: { fg: t.onAchieve, bg: t.achieve, icon: ic.checkcheck, ctrlBg: t.achieve, ctrlFg: t.onAchieve, ctrlBd: 'none', ctrlIcon: ic.checkcheck, fill: t.achieve, label: 'Objetivo cumplido' },
+      missed: { fg: t.text2, bg: t.sunken, icon: ic.minus, ctrlBg: t.sunken, ctrlFg: t.text2, ctrlBd: 'none', ctrlIcon: ic.minus, fill: t.text3, label: 'No cumplido' },
+      protected: { fg: t.goldText, bg: t.goldSoft, icon: ic.shield, ctrlBg: t.goldSoft, ctrlFg: t.goldText, ctrlBd: 'none', ctrlIcon: ic.shield, fill: t.gold, label: 'Protegido' }
+    };
+    const card = (d) => {
+      const S = SM[d.st];
+      const big = d.streak >= 30, mid = d.streak >= 7, zero = d.streak === 0;
+      return {
+        ...d, t, time: d.time || false, note: d.note || false, unsynced: !!d.unsynced,
+        isQty: d.type === 'qty', isMulti: d.type === 'multi', isPeriod: d.type === 'period', isNeg: d.type === 'neg', isCal: d.type === 'cal',
+        calIcon: ic.calendar, flameIcon: ic.flame, minusIcon: ic.minus, plusIcon: ic.plus, checkIcon: ic.check, syncIcon: ic.cloudoff, playIcon: ic.play,
+        flameSize: big ? '18px' : mid ? '16px' : '14px', flameBg: zero ? 'transparent' : mid ? t.emberSoft : 'transparent', flameFg: zero ? t.text3 : t.emberText, flameIc: zero ? t.text3 : t.ember,
+        statusLabel: d.pill || S.label, statusIcon: S.icon, stFg: S.fg, stBg: S.bg, ctrlBg: S.ctrlBg, ctrlFg: S.ctrlFg, ctrlBd: S.ctrlBd, ctrlIcon: S.ctrlIcon, ctrlAria: 'Registrar ' + d.title,
+        fill: d.type === 'neg' ? t.success : S.fill, pct: Math.min(d.v / d.g, 1) * 100 + '%', minPct: (d.m / d.g) * 100 + '%', showMin: d.m < d.g && d.type !== 'neg',
+        segs: (d.segs || []).map((on, i) => ({ label: ['Mañana', 'Tarde', 'Noche'][i], pressed: on ? 'true' : 'false', icon: on ? ic.check : ic.plus, bg: on ? t.successSoft : 'transparent', fg: on ? t.successText : t.text2, bd: on ? '1px solid transparent' : '1px dashed ' + t.border })),
+        days: this.week(t, [0, 2]),
+      };
+    };
+    const variants = [
+      { tag: 'check', title: 'Lectura', cat: 'Personal', catColor: '#CA8504', type: 'check', v: 0, m: 1, g: 1, st: 'pending', streak: 31, valueLabel: 'Sin registrar', targetLabel: '10 páginas al día' },
+      { tag: 'quantity', title: 'Agua', cat: 'Salud', catColor: '#0BA5C4', type: 'qty', v: 1.2, m: 1.5, g: 2, st: 'progress', streak: 14, valueLabel: '1,2 L', valueShort: '1,2 L', targetLabel: 'mín 1,5 L · obj 2 L' },
+      { tag: 'multi', title: 'Estiramientos', cat: 'Salud', catColor: '#0BA5C4', type: 'multi', v: 2, m: 2, g: 3, st: 'min', streak: 9, valueLabel: '2 de 3', targetLabel: 'mín 2 · obj 3', segs: [1, 1, 0] },
+      { tag: 'negative', title: 'Dejar de fumar', cat: 'Salud', catColor: '#0BA5C4', type: 'neg', v: 12, m: 14, g: 14, st: 'pending', streak: 12, valueLabel: '12 días', targetLabel: 'próximo hito: 14 días' },
+      { tag: 'calendar', title: 'Socia invisible', cat: 'Trabajo', catColor: '#2E90FA', type: 'cal', time: 'Hoy 8:00–12:00', v: 130, m: 180, g: 240, st: 'progress', streak: 6, valueLabel: '2 h 10 min', targetLabel: 'mín 3 h · obj 4 h' },
+      { tag: 'check + period', title: 'Entreno', cat: 'Deporte', catColor: '#EF6820', type: 'period', v: 2, m: 2, g: 3, st: 'min', pill: 'Hecho hoy', streak: 4, valueLabel: '2 de 3', targetLabel: 'mín 2 · obj 3 por semana' }
+    ];
+    const base = { title: 'Agua', cat: 'Salud', catColor: '#0BA5C4', type: 'state', m: 1.5, g: 2, targetLabel: 'mín 1,5 L · obj 2 L' };
+    const states = [
+      { ...base, tag: 'pending', st: 'pending', v: 0, streak: 14, valueLabel: '0 L' },
+      { ...base, tag: 'in-progress', st: 'progress', v: 0.8, streak: 14, valueLabel: '0,8 L' },
+      { ...base, tag: 'min-met', st: 'min', v: 1.6, streak: 15, valueLabel: '1,6 L', note: 'Cumpliste el mínimo. Eso es lo que construye el hábito.' },
+      { ...base, tag: 'goal-met', st: 'goal', v: 2, streak: 15, valueLabel: '2 L', note: 'Objetivo completo. +5 monedas.' },
+      { ...base, tag: 'missed · cierre del periodo', st: 'missed', v: 0.6, streak: 0, valueLabel: '0,6 L', note: 'Hoy no se pudo. Mañana cuenta de nuevo.' },
+      { ...base, tag: 'protected', st: 'protected', v: 0.4, streak: 14, valueLabel: '0,4 L', note: 'Tu protector cubrió este día. La racha sigue en 14.' },
+      { ...base, tag: 'pending-sync (offline)', st: 'progress', v: 1.2, streak: 14, valueLabel: '1,2 L', unsynced: true }
+    ];
+    const cardGroups = [{ t, title: 'Variantes', items: variants.map(card) }, { t, title: 'Estados (misma tarjeta, cuerpo de variante oculto)', items: states.map(card) }];
+
+    const heatC = t.bg === '#0B1220' ? ['#18233A', '#123F3F', '#17676A', '#1F9692', '#43CCC6'] : ['#EEF1F4', '#C4E4E1', '#82C9C4', '#34A19C', '#0E7C7B'];
+    let seed = 11; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const heat = []; for (let i = 0; i < 182; i++) { const r = rnd(); const x = i > 176 ? 0 : r < 0.1 ? 0 : r < 0.25 ? 1 : r < 0.5 ? 2 : r < 0.78 ? 3 : 4; heat.push({ c: heatC[x], ol: i === 162 ? '2px solid ' + t.text : 'none' }); }
+
+    const C = 351.86; const parts = [38, 27, 20, 10, 5]; let acc = 0; const donut = {};
+    ['a', 'b', 'c', 'd', 'e'].forEach((k, i) => { const len = (parts[i] / 100) * C; donut[k] = `${len - 2} ${C - len + 2}`; donut[k + 'o'] = -acc; acc += len; });
+    const vals = [52, 58, 55, 63, 61, 70, 68, 74];
+    const pts = vals.map((v, i) => [(i / 7) * 256 + 2, 120 - ((v - 30) / 60) * 110]);
+    const linePts = pts.map((p) => p.join(',')).join(' ');
+    const areaPts = linePts + ' 258,120 2,120';
+
+    const btnRow = (name, base, hover, extra = {}) => ({ t, name, states: [
+      { ...base, label: extra.label || 'Iniciar sesión', sh: 'none', op: 1 },
+      { ...base, ...hover, label: extra.label || 'Iniciar sesión', sh: 'none', op: 1 },
+      { ...base, label: extra.label || 'Iniciar sesión', sh: `0 0 0 2px ${t.bg}, 0 0 0 4px ${t.primary}`, op: 1 },
+      { ...base, label: extra.label || 'Iniciar sesión', sh: 'none', op: 0.45 },
+      { ...base, label: 'Guardando…', sh: 'none', op: 0.8 }
+    ] });
+
+    const sideItems = [['Hoy', ic.home, 1], ['Semana', ic.grid], ['Calendario', ic.calendar], ['Sesiones', ic.timer], ['Dashboard', ic.chart], ['Archivo', ic.archive, 0, 1], ['Categorías', ic.tag], ['Ajustes', ic.settings]];
+    return {
+      id, label, t, cardGroups,
+      weekDays: this.week(t, [0, 2], [0, 2, 4], 36),
+      monthSegs: Array.from({ length: 8 }, (_, i) => ({ c: i < 5 ? t.success : t.track })),
+      flames: [[0, 'sin racha', '14px', '13px', '0 8px 0 6px', 'transparent', t.text3, t.text3], [3, '1–6', '14px', '13px', '0 8px 0 6px', 'transparent', t.emberText, t.ember], [12, '7–29', '16px', '13px', '4px 10px 4px 8px', t.emberSoft, t.emberText, t.ember], [45, '30–89', '20px', '16px', '6px 12px 6px 10px', t.emberSoft, t.emberText, t.ember], [120, '90+', '26px', '20px', '8px 14px 8px 12px', t.emberSoft, t.emberText, t.ember]].map(([n, label, size, fs, pad, bg, fg, icc]) => ({ t, n, label, size, fs, pad, bg, fg, ic: icc, icon: ic.flame })),
+      heat, heatLegend: heatC.map((c) => ({ c })),
+      kpis: [
+        { t, label: 'Cumplimiento global', value: '78 %', delta: '+6 pts vs. semana 45', deltaC: t.successText, icon: ic.target, ic: t.primaryText },
+        { t, label: 'Racha más larga', value: '31', delta: 'días · Lectura', deltaC: t.text2, icon: ic.flame, ic: t.ember },
+        { t, label: 'Hábitos en riesgo', value: '2', delta: 'Estudio, Entreno', deltaC: t.warningText, icon: ic.alert, ic: t.warningText },
+        { t, label: 'Minutos de enfoque', value: '840', delta: '14 h · 17 sesiones', deltaC: t.text2, icon: ic.timer, ic: t.emberText }
+      ],
+      bars: [['Lectura', 100, t.achieve], ['Agua', 86, t.success], ['Socia invisible', 80, t.success], ['Estiramientos', 71, t.success], ['Estudio autodidacta', 43, t.warning]].map(([name, v, c]) => ({ t, name, label: v + ' %', w: v + '%', c })),
+      donut, donutLegend: [['Trabajo', '38 %', '#2E90FA'], ['Salud', '27 %', '#0BA5C4'], ['Aprendizaje', '20 %', '#9E77ED'], ['Personal', '10 %', '#CA8504'], ['Deporte', '5 %', '#EF6820']].map(([n, v, c]) => ({ t, n, v, c })),
+      linePts, areaPts,
+      plan: [{ t, name: 'Socia invisible', label: '17 h de 20 h', recW: '85%', sesW: '82%', manualC: t.manual }, { t, name: 'Estudio autodidacta', label: '5 h de 7 h 30', recW: '67%', sesW: '80%', manualC: t.manual }],
+      manualC: t.manual,
+      timers: [
+        { t, phase: 'Enfoque', clock: '31:18', cycle: 'Ciclo 2 de 4', c: t.ember, onC: '#1A0A04', fg: t.emberText, off: 414.7 * 0.374, mainIcon: ic.pause, mainLabel: 'Pausar', skip: false, stopIcon: ic.stop, skipIcon: ic.skip },
+        { t, phase: 'Descanso', clock: '07:12', cycle: 'Luego: ciclo 3', c: t.primary, onC: t.onPrimary, fg: t.primaryText, off: 414.7 * 0.28, mainIcon: ic.pause, mainLabel: 'Pausar', skip: true, stopIcon: ic.stop, skipIcon: ic.skip },
+        { t, phase: 'En pausa', clock: '31:18', cycle: 'Ciclo 2 de 4', c: t.text3, onC: t.bg, fg: t.text2, off: 414.7 * 0.374, mainIcon: ic.play, mainLabel: 'Reanudar', skip: false, stopIcon: ic.stop, skipIcon: ic.skip }
+      ],
+      periods: ['Semana', 'Mes', 'Trimestre'].map((l, i) => ({ l, sel: i === 0 ? 'true' : 'false', bg: i === 0 ? t.surface : 'transparent', fg: i === 0 ? t.text : t.text2, sh: i === 0 ? '0 1px 2px rgba(16,24,40,.12)' : 'none' })),
+      dayPick: ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((l, i) => { const sel = [0, 2, 4].includes(i); return { l, sel: sel ? 'true' : 'false', aria: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'][i], bd: sel ? 'none' : '1px solid ' + t.border, bg: sel ? t.primary : t.surface, fg: sel ? t.onPrimary : t.text }; }),
+      catChips: [['Todas', t.text3, true], ['Trabajo', '#2E90FA'], ['Salud', '#0BA5C4'], ['Aprendizaje', '#9E77ED']].map(([l, c, sel]) => ({ t, l, c, sel: sel ? 'true' : 'false', bd: sel ? '1.5px solid ' + t.primary : '1px solid ' + t.border, bg: sel ? t.primarySoft : t.surface })),
+      cfgChips: [['25/5'], ['50/10', 1], ['Personalizada']].map(([l, sel]) => ({ l, sel: sel ? 'true' : 'false', bd: sel ? '1px solid transparent' : '1px solid ' + t.border, bg: sel ? t.primarySoft : t.surface, fg: sel ? t.primaryText : t.text })),
+      switches: [['Recordatorios', true, 1], ['Asociar al bloque', false, 1], ['Google Fit (no disponible)', false, 0.45]].map(([l, on, op]) => ({ l, on: on ? 'true' : 'false', bg: on ? t.primary : t.text3, x: on ? '21px' : '3px', op, lc: op < 1 ? t.text3 : t.text })),
+      colors: [['Azul', '#2E90FA'], ['Índigo', '#6172F3'], ['Violeta', '#9E77ED'], ['Fucsia', '#D444F1'], ['Rosa', '#F0607A'], ['Naranja', '#EF6820'], ['Ámbar', '#CA8504'], ['Lima', '#669F2A'], ['Verde', '#17B26A'], ['Turquesa', '#0E9384'], ['Cian', '#0BA5C4'], ['Pizarra', '#7A8699']].map(([n, c], i) => ({ n, c, isSel: i === 10, sel: i === 10 ? 'true' : 'false', icon: ic.check, ring: i === 10 ? `0 0 0 3px ${t.surface}, 0 0 0 5px ${c}` : 'none' })),
+      buttons: [
+        btnRow('primary', { bg: t.primary, fg: t.onPrimary, bd: 'none' }, { bg: t.primaryHover }),
+        btnRow('secondary', { bg: t.surface, fg: t.text, bd: '1px solid ' + t.border }, { bg: t.sunken }, { label: 'Registrar manual' }),
+        btnRow('ghost', { bg: 'transparent', fg: t.primaryText, bd: 'none' }, { bg: t.primarySoft }, { label: 'Importar CSV' }),
+        btnRow('danger', { bg: t.dangerBtn, fg: '#FFFFFF', bd: 'none' }, { bg: t.danger }, { label: 'Eliminar hábito' })
+      ],
+      syncStates: [
+        { t, l: 'Sincronizado', meta: 'hace 2 min', icon: ic.cloudcheck, bg: t.sunken, fg: t.text2, retry: false },
+        { t, l: 'Sincronizando…', meta: '3 registros', icon: ic.refresh, bg: t.infoSoft, fg: t.infoText, retry: false },
+        { t, l: 'Pendiente de sincronizar', meta: '2 registros', icon: ic.cloudoff, bg: t.warningSoft, fg: t.warningText, retry: false },
+        { t, l: 'No se pudo sincronizar', meta: '', icon: ic.alert, bg: t.dangerSoft, fg: t.dangerText, retry: true }
+      ],
+      empties: [
+        { t, title: 'Aún no hay sesiones hoy', body: 'Elige un hábito de calendario y empieza tu primer bloque de enfoque.', cta: 'Iniciar sesión', icon: ic.timer, bg: t.emberSoft, fg: t.emberText },
+        { t, title: 'Tu progreso aparecerá aquí', body: 'Registra tu primer hábito y el dashboard empieza a contar.', cta: 'Ir a Hoy', icon: ic.chart, bg: t.primarySoft, fg: t.primaryText },
+        { t, title: 'El archivo está vacío', body: 'Los hábitos que cumplas 30 días seguidos se consolidan y llegan aquí.', cta: 'Ver mis hábitos', icon: ic.archive, bg: t.successSoft, fg: t.successText }
+      ],
+      skels: [{ t, w: '55%' }, { t, w: '40%' }],
+      side: sideItems.map(([l, icon, cur, sep]) => ({ t, l, icon, sep: !!sep, cur: cur ? 'page' : 'false', bg: cur ? t.primarySoft : 'transparent', fg: cur ? t.primaryText : t.text2, font: cur ? '600 14px Inter' : '500 14px Inter' })),
+      bottom: [['Hoy', ic.home], ['Calendario', ic.calendar], ['Sesiones', ic.timer, 1], ['Dashboard', ic.chart], ['Más', ic.more]].map(([l, icon, cur]) => ({ l, icon, cur: cur ? 'page' : 'false', fg: cur ? t.primaryText : t.text2, bg: cur ? t.primarySoft : 'transparent', font: cur ? '600 11px Inter' : '500 11px Inter' }))
+    };
+  }
+
+  week(t, done, planned = [0, 2, 4], size) {
+    return ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((l, i) => {
+      const isP = planned.includes(i), isD = done.includes(i);
+      return { l, bg: isD ? t.success : 'transparent', fg: isD ? t.onSuccess : isP ? t.text : t.text3, bd: isD ? 'none' : isP ? '1.5px solid ' + t.text3 : '1px solid transparent' };
+    });
+  }
+
+  renderVals() {
+    const { light, dark } = this.themes();
+    return { ic: this.icons(), panels: [this.panel('2a', 'Modo claro', light), this.panel('2b', 'Modo oscuro', dark)] };
+  }
+}
+</script>
+</body>
+</html>

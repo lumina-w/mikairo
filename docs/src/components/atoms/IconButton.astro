@@ -1,0 +1,57 @@
+---
+import Icon from './Icon.astro';
+
+// Icon button of the design system: 44 px square, always with an aria-label.
+interface Props {
+  icon: string;
+  /** Mandatory accessible name. */
+  label: string;
+  variant?: 'ghost' | 'subtle';
+  href?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const { icon, label, variant = 'ghost', href, class: className, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  href={href}
+  type={href ? undefined : 'button'}
+  aria-label={label}
+  title={label}
+  class:list={['icon-btn', `v-${variant}`, className]}
+  {...rest}
+>
+  <Icon name={icon} size={20} />
+</Tag>
+
+<style>
+  .icon-btn {
+    width: var(--k-tap);
+    height: var(--k-tap);
+    flex: none;
+    border: none;
+    border-radius: var(--k-radius-control);
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    color: var(--k-text);
+    cursor: pointer;
+    transition: background-color var(--k-dur-micro) var(--k-ease);
+  }
+  .icon-btn:hover {
+    background: var(--hover);
+    color: var(--k-text);
+  }
+  .v-ghost {
+    --bg: transparent;
+    --hover: var(--k-sunken);
+  }
+  .v-subtle {
+    --bg: var(--k-sunken);
+    --hover: var(--k-border);
+  }
+</style>

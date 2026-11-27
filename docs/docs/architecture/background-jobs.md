@@ -1,0 +1,59 @@
+# Background jobs
+
+Last updated: 10-11-2026
+
+Celery tasks of `kairo-back`, their schedule and what they own. Redis is the
+broker and result backend; Celery Beat holds the schedule
+(`django-celery-beat`, database scheduler). Every task is idempotent and safe
+to re-run.
+
+## Schedule
+
+| Task | Frequency | Owner app | What it does | Rules |
+|---|---|---|---|---|
+| `enqueue_calendar_syncs()` / `sync_calendar_connection(connection_id)` | Every 15 min, fan-out per active connection; manual sync enqueues the same task (1/min per user) | `integrations` | Incremental sync of included sources with retries and backoff, cache update, broken links, `410` full resync | R14 |
+| `enqueue_period_evaluations()` | Every hour at :05 | `tracking` | Finds users whose local midnight passed since their last evaluation and enqueues `evaluate_user_periods(user_id)` | R1, R2 |
+| `evaluate_user_periods(user_id)` | Per user, after local midnight | `tracking`, `gamification`, `habits` | Closes every finished period not yet evaluated, except the paused periods of archived habits with `keep_logging = false` (R8): `PeriodResult`, streaks, coins (R18), milestones, automatic archive, pending `HabitConfigVersion` activation, notifications | R3 to R9, R18 |
+| `generate_weekly_report(user_id, week_start)` | Enqueued by `evaluate_user_periods` right after the user's week closes; again when an edit changes a period of that week | `reports` | Builds or refreshes the `WeeklyReport` and its `weekly_report` notification | R11, R12 |
+| `reevaluate_from(habit_id, period_start)` | On demand, after an edit of a closed period (log, session, freeze) | `tracking` | Recomputes that period and the later ones, coin adjustments, milestone revocations | R5, R9, R18, R19 |
+| `send_email(template, user_id, context)` | On demand | `accounts` | Through django-anymail (Brevo), in the user's locale, retries on transient failures | MVP items 1, 15 |
+| `build_data_export(export_id)` | On demand | `accounts` | JSON and CSV ZIP (formula-neutralized cells), stored outside the web root, email when ready | MVP item 15 |
+| `purge_deleted_accounts()` | Daily at 03:00 UTC | `accounts` | Deletes accounts past `purge_after`: revokes calendar tokens, deletes user data, keeps only anonymized `AuditLog` rows | Privacy |
+| `cleanup_expired()` | Daily at 04:30 UTC | `accounts`, `imports`, `core` | Deletes expired exports (files and rows), expired import jobs, idempotency records older than 24 h, used OAuth states | Security |
+| `purge_tombstones()` | Daily at 04:00 UTC | `tracking`, `focus` | Deletes tombstones and soft-deleted rows older than `TOMBSTONE_RETENTION_DAYS` | `offline-sync.md` |
+| `rotate_token_encryption()` | Manual | `integrations` | Re-encrypts every token with the newest MultiFernet key | Security |
+
+Celery Beat (`django-celery-beat`, database scheduler) is a single instance;
+a Redis lock per task name prevents overlapping runs.
+
+## Local midnight
+
+`enqueue_period_evaluations` selects users whose current local date (from
+their IANA timezone, DST aware) is later than the local date of
+`last_period_evaluation_at`. Each run evaluates every closed period not yet
+evaluated, so a missed hour (worker down) is caught up on the next run.
+
+## Idempotency and retries
+
+- `PeriodResult` is unique per `(habit, period_start)`: a re-run updates the
+  same row.
+- Coin grants use `CoinTransaction.idempotency_key`
+  (`earn:<habit>:<period_start>:<reason>`), unique per user: never paid twice.
+- Milestones are unique per `(habit, threshold_days, streak_started_on)`.
+- Calendar syncs store the `sync_token` only after a successful apply.
+- Transient failures retry with exponential backoff (max 5); permanent
+  failures create a notification when the user must act (reauthorize the
+  calendar) and are logged otherwise.
+
+## Observability
+
+- Every task logs start, end, duration and counts (never user content).
+- Failure alerts: a task that fails its last retry logs at `error` level with
+  its task id; the deployment document describes how logs are read on the
+  VPS.
+
+## Not in the MVP
+
+- Server-sent push reminders (Phase 2).
+- Weekly report PDF or email (Phase 2).
+- Any job that writes to an external calendar (never).

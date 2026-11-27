@@ -1,0 +1,38 @@
+---
+// Numbered procedure: a surface card (the HabitCard container: 1 px border, 12 px
+// radius) whose rows number themselves with a CSS counter.
+interface Props {
+  title?: string;
+}
+const { title } = Astro.props;
+---
+
+<section class="steps">
+  {title && <p class="head">{title}</p>}
+  <ol class="list"><slot /></ol>
+</section>
+
+<style>
+  .steps {
+    margin: var(--k-space-4) 0;
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: var(--k-radius-card);
+    overflow: hidden;
+  }
+  .head {
+    margin: 0;
+    padding: var(--k-space-4) var(--k-space-5);
+    border-bottom: 1px solid var(--k-border);
+    font-family: var(--k-font-display);
+    font-size: var(--k-text-base);
+    line-height: var(--k-leading-base);
+    font-weight: var(--k-weight-semibold);
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: step;
+  }
+</style>

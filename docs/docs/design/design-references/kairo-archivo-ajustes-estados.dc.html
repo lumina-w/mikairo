@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E6E8EC;font-family:Inter,system-ui,sans-serif;color:#101828;-webkit-font-smoothing:antialiased}a{color:#0E7C7B}a:hover{color:#0A5F5E}*{box-sizing:border-box}button{font-family:inherit}</style>
+</helmet>
+<section id="t6" style="padding:48px 56px 64px;display:flex;flex-direction:column;gap:32px">
+  <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+    <a href="#t6" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 8px;background:#101828;color:#fff;border-radius:4px;text-decoration:none">6</a>
+    <span style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#101828">Kairo MVP · 12. Archivo · 13. Categorías · 14. Tienda · 15. Ajustes · 16. Estados globales</span>
+  </div>
+
+  <sc-for list="{{ groups }}" as="gr" hint-placeholder-count="2">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="font:700 18px 'Plus Jakarta Sans',sans-serif;color:#101828">{{ gr.title }}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+        <sc-for list="{{ gr.screens }}" as="sc" hint-placeholder-count="6">
+          <div id="{{ sc.id }}" style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:baseline;gap:8px;font-size:12px;color:#475467;white-space:nowrap"><a href="#{{ sc.id }}" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#101828;border-radius:5px;text-decoration:none">{{ sc.id }}</a>{{ sc.label }}</div>
+            <div data-screen-label="{{ sc.id }} {{ sc.label }}" style="width:{{ sc.f.w }};height:{{ sc.f.h }};border-radius:{{ sc.f.r }};overflow:hidden;position:relative;background:{{ sc.t.bg }};box-shadow:{{ sc.f.shadow }};display:grid;grid-template-columns:{{ sc.f.cols }};font-family:Inter,sans-serif;color:{{ sc.t.text }}">
+
+              <sc-if value="{{ sc.f.desktop }}" hint-placeholder-val="{{ false }}">
+                <nav style="background:{{ sc.t.surface }};border-right:1px solid {{ sc.t.border }};padding:20px 12px;display:flex;flex-direction:column;gap:2px">
+                  <div style="display:flex;align-items:center;gap:10px;padding:4px 8px 20px"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ sc.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ sc.t.ember }}"></circle></svg><span style="font:700 18px 'Plus Jakarta Sans',sans-serif">Kairo</span></div>
+                  <sc-for list="{{ sc.side }}" as="n" hint-placeholder-count="8">
+                    <sc-if value="{{ n.sep }}" hint-placeholder-val="{{ false }}"><span style="height:1px;background:{{ n.t.border }};margin:8px"></span></sc-if>
+                    <button aria-current="{{ n.cur }}" style="height:44px;border:none;border-radius:8px;background:{{ n.bg }};color:{{ n.fg }};display:flex;align-items:center;gap:12px;padding:0 12px;font:{{ n.font }};cursor:pointer;text-align:left"><span style="width:20px;height:20px;display:inline-flex">{{ n.icon }}</span>{{ n.l }}</button>
+                  </sc-for>
+                </nav>
+              </sc-if>
+
+              <div style="position:relative;display:flex;flex-direction:column;min-height:0;min-width:0">
+                <sc-if value="{{ sc.f.mobile }}" hint-placeholder-val="{{ true }}">
+                  <div style="height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font:600 15px Inter"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><span style="width:17px;height:10px;border-radius:2px;background:{{ sc.t.text }}"></span><span style="width:24px;height:11px;border-radius:3px;border:1.5px solid {{ sc.t.text }}"></span></span></div>
+                </sc-if>
+                <sc-if value="{{ sc.appHeader }}" hint-placeholder-val="{{ true }}">
+                  <header style="height:{{ sc.f.headH }};flex:none;display:flex;align-items:center;justify-content:space-between;padding:{{ sc.f.headPad }};border-bottom:{{ sc.f.headBd }};background:{{ sc.f.headBg }}">
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <sc-if value="{{ sc.f.mobile }}" hint-placeholder-val="{{ true }}"><svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ sc.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ sc.t.ember }}"></circle></svg></sc-if>
+                      <div style="display:flex;flex-direction:{{ sc.f.weekDir }};gap:{{ sc.f.weekGap }};align-items:baseline"><span style="font:600 14px/18px Inter">Semana 46</span><span style="font:500 12px/16px Inter;color:{{ sc.t.text2 }}">9 al 15 nov</span></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:4px">
+                      <button aria-label="{{ sc.syncLabel }}" style="width:44px;height:44px;border:none;background:transparent;border-radius:8px;display:grid;place-items:center;color:{{ sc.syncColor }};cursor:pointer"><span style="width:20px;height:20px;display:inline-flex">{{ sc.syncIcon }}</span></button>
+                      <button aria-label="{{ sc.coins }} monedas" style="height:36px;padding:0 12px 0 8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};border-radius:999px;display:flex;align-items:center;gap:6px;cursor:pointer;color:{{ sc.t.text }};font:600 14px Inter;font-variant-numeric:tabular-nums"><span style="width:18px;height:18px;border-radius:50%;background:{{ sc.t.gold }};box-shadow:inset 0 0 0 2.5px {{ sc.t.goldRing }}"></span>{{ sc.coins }}</button>
+                    </div>
+                  </header>
+                </sc-if>
+
+                <div style="flex:1;overflow-y:auto;position:relative;padding:{{ sc.f.pad }}">
+                  <sc-if value="{{ sc.errPage }}" hint-placeholder-val="{{ false }}">
+                    <div style="min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px">
+                      <span style="font:700 72px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:-0.03em;color:{{ sc.err.codeC }}">{{ sc.err.code }}</span>
+                      <span style="font:700 24px/32px 'Plus Jakarta Sans',sans-serif;max-width:360px">{{ sc.err.title }}</span>
+                      <span style="font:400 15px/22px Inter;color:{{ sc.t.text2 }};max-width:340px;text-wrap:pretty">{{ sc.err.body }}</span>
+                      <div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px;margin-top:8px">
+                        <sc-for list="{{ sc.err.btns }}" as="b" hint-placeholder-count="2"><button style="height:48px;border-radius:8px;border:{{ b.bd }};background:{{ b.bg }};color:{{ b.fg }};font:600 15px Inter;cursor:pointer">{{ b.l }}</button></sc-for>
+                      </div>
+                      <sc-if value="{{ sc.err.ref }}" hint-placeholder-val="{{ false }}"><span style="font:500 12px ui-monospace,Menlo,monospace;color:{{ sc.t.text3 }}">{{ sc.err.ref }}</span></sc-if>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ sc.page }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:grid;grid-template-columns:{{ sc.pcols }};gap:32px;align-items:start">
+                      <sc-if value="{{ sc.subnav }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:flex;flex-direction:column;gap:2px;position:sticky;top:0">
+                          <span style="font:700 24px/32px 'Plus Jakarta Sans',sans-serif;padding:0 12px 12px">Ajustes</span>
+                          <sc-for list="{{ sc.subnav }}" as="n" hint-placeholder-count="8"><button aria-current="{{ n.cur }}" style="height:40px;border:none;border-radius:8px;background:{{ n.bg }};color:{{ n.fg }};font:{{ n.font }};text-align:left;padding:0 12px;cursor:pointer">{{ n.l }}</button></sc-for>
+                        </div>
+                      </sc-if>
+                      <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+                        <div style="display:flex;align-items:flex-start;gap:4px">
+                          <sc-if value="{{ sc.back }}" hint-placeholder-val="{{ false }}"><button aria-label="Volver" style="width:44px;height:44px;margin-left:-12px;border:none;background:transparent;color:{{ sc.t.text }};display:grid;place-items:center;cursor:pointer;flex:none"><span style="width:22px;height:22px;display:inline-flex">{{ ic.chevronLeft }}</span></button></sc-if>
+                          <div style="flex:1;display:flex;flex-direction:column;gap:4px;padding-top:4px;min-width:0"><span style="font:700 24px/32px 'Plus Jakarta Sans',sans-serif">{{ sc.title }}</span><sc-if value="{{ sc.sub }}" hint-placeholder-val="{{ false }}"><span style="font:400 14px/20px Inter;color:{{ sc.t.text2 }};text-wrap:pretty">{{ sc.sub }}</span></sc-if></div>
+                        </div>
+
+                        <sc-for list="{{ sc.banners }}" as="b" hint-placeholder-count="0">
+                          <div role="status" style="padding:12px 14px;border-radius:12px;background:{{ b.bg }};display:flex;gap:12px;align-items:flex-start;color:{{ b.fg }}">
+                            <span style="width:20px;height:20px;display:inline-flex;flex:none">{{ b.icon }}</span>
+                            <div style="flex:1;display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0">
+                              <sc-if value="{{ b.title }}" hint-placeholder-val="{{ false }}"><span style="font:600 15px/20px Inter;color:{{ b.t.text }}">{{ b.title }}</span></sc-if>
+                              <span style="font:400 14px/20px Inter;color:{{ b.t.text }};text-wrap:pretty">{{ b.text }}</span>
+                              <sc-for list="{{ b.steps }}" as="s" hint-placeholder-count="0"><span style="font:400 13px/18px Inter;color:{{ b.t.text2 }}">{{ s }}</span></sc-for>
+                              <sc-if value="{{ b.action }}" hint-placeholder-val="{{ false }}"><button style="height:40px;padding:0 14px;border-radius:8px;border:{{ b.abd }};background:{{ b.abg }};color:{{ b.afg }};font:600 14px Inter;cursor:pointer">{{ b.action }}</button></sc-if>
+                            </div>
+                          </div>
+                        </sc-for>
+
+                        <sc-if value="{{ sc.shop }}" hint-placeholder-val="{{ false }}">
+                          <div style="background:{{ sc.t.goldSoft }};border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px">
+                            <span style="font:500 13px Inter;color:{{ sc.t.goldText }}">Saldo</span>
+                            <span style="display:flex;align-items:center;gap:12px;font:600 44px/1 Inter;font-variant-numeric:tabular-nums;letter-spacing:-0.02em"><span style="width:36px;height:36px;border-radius:50%;background:{{ sc.t.gold }};box-shadow:inset 0 0 0 4px {{ sc.t.goldRing }}"></span>120</span>
+                            <div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{ sc.earn }}" as="e" hint-placeholder-count="4"><span style="height:26px;padding:0 10px;border-radius:999px;background:{{ e.t.surface }};color:{{ e.t.text2 }};font:500 12px Inter;display:inline-flex;align-items:center;white-space:nowrap">{{ e.l }}</span></sc-for></div>
+                          </div>
+                          <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px">
+                            <div style="display:flex;gap:12px;align-items:flex-start">
+                              <span style="width:48px;height:48px;border-radius:12px;background:{{ sc.t.goldSoft }};color:{{ sc.t.goldText }};display:grid;place-items:center;flex:none"><span style="width:24px;height:24px;display:inline-flex">{{ ic.shield }}</span></span>
+                              <div style="flex:1;display:flex;flex-direction:column;gap:4px"><span style="font:600 16px Inter">Protector de racha</span><span style="font:400 13px/18px Inter;color:{{ sc.t.text2 }}">Cubre un día sin cumplir en cualquier hábito. Se usa solo, al cierre del día.</span></div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px">
+                              <span style="font:500 13px Inter;color:{{ sc.t.text2 }};flex:1">Tienes 1 de 3</span>
+                              <span style="display:flex;gap:4px"><span style="width:22px;height:22px;border-radius:6px;background:{{ sc.t.gold }}"></span><span style="width:22px;height:22px;border-radius:6px;border:1.5px dashed {{ sc.t.text3 }}"></span><span style="width:22px;height:22px;border-radius:6px;border:1.5px dashed {{ sc.t.text3 }}"></span></span>
+                            </div>
+                            <button style="height:48px;border-radius:8px;border:none;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 15px Inter;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer">Comprar por <span style="width:16px;height:16px;border-radius:50%;background:{{ sc.t.gold }};box-shadow:inset 0 0 0 2px {{ sc.t.goldRing }}"></span>50</button>
+                          </div>
+                        </sc-if>
+
+                        <sc-if value="{{ sc.csv }}" hint-placeholder-val="{{ false }}">
+                          <div style="display:flex;flex-direction:column;gap:14px">
+                            <sc-for list="{{ sc.csvSteps }}" as="s" hint-placeholder-count="3">
+                              <div style="display:flex;gap:12px;align-items:center"><span style="width:28px;height:28px;border-radius:50%;background:{{ s.bg }};color:{{ s.fg }};display:grid;place-items:center;font:600 13px Inter;flex:none"><span style="width:15px;height:15px;display:inline-flex">{{ s.icon }}</span></span><span style="flex:1;font:500 14px Inter">{{ s.l }}</span><sc-if value="{{ s.btn }}" hint-placeholder-val="{{ false }}"><button style="height:40px;padding:0 12px;border-radius:8px;border:1px solid {{ s.t.border }};background:{{ s.t.surface }};color:{{ s.t.text }};font:600 13px Inter;cursor:pointer;display:flex;align-items:center;gap:6px"><span style="width:14px;height:14px;display:inline-flex">{{ ic.download }}</span>{{ s.btn }}</button></sc-if></div>
+                            </sc-for>
+                            <div style="border:1.5px dashed {{ sc.t.border }};border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px">
+                              <span style="width:40px;height:40px;border-radius:8px;background:{{ sc.t.primarySoft }};color:{{ sc.t.primaryText }};display:grid;place-items:center;flex:none"><span style="width:20px;height:20px;display:inline-flex">{{ ic.file }}</span></span>
+                              <div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font:600 14px Inter">habitos-2026-11-09.csv</span><span style="font:400 12px Inter;color:{{ sc.t.text2 }}">6 filas · 4 listas · 2 con error</span></div>
+                              <button style="height:44px;padding:0 8px;border:none;background:transparent;color:{{ sc.t.primaryText }};font:600 13px Inter;cursor:pointer">Cambiar</button>
+                            </div>
+                            <div role="table" style="border:1px solid {{ sc.t.border }};border-radius:12px;overflow:hidden;background:{{ sc.t.surface }}">
+                              <div role="row" style="display:grid;grid-template-columns:28px 1fr 70px 70px;gap:8px;padding:10px 12px;background:{{ sc.t.sunken }};font:600 12px Inter;color:{{ sc.t.text2 }}"><span>#</span><span>Hábito</span><span>Tipo</span><span>Estado</span></div>
+                              <sc-for list="{{ sc.csvRows }}" as="r" hint-placeholder-count="6">
+                                <div role="row" style="display:grid;grid-template-columns:28px 1fr 70px 70px;gap:8px;padding:10px 12px;border-top:1px solid {{ r.t.border }};background:{{ r.bg }};font:400 13px Inter;align-items:center">
+                                  <span style="color:{{ r.t.text2 }};font-variant-numeric:tabular-nums">{{ r.n }}</span>
+                                  <span style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</span><sc-if value="{{ r.err }}" hint-placeholder-val="{{ false }}"><span style="font:500 12px/16px Inter;color:{{ r.t.dangerText }}">{{ r.err }}</span></sc-if></span>
+                                  <span style="color:{{ r.t.text2 }}">{{ r.type }}</span>
+                                  <span style="display:inline-flex;align-items:center;gap:4px;font:500 12px Inter;color:{{ r.sc }};white-space:nowrap"><span style="width:14px;height:14px;display:inline-flex">{{ r.icon }}</span>{{ r.st }}</span>
+                                </div>
+                              </sc-for>
+                            </div>
+                          </div>
+                        </sc-if>
+
+                        <sc-for list="{{ sc.sections }}" as="s" hint-placeholder-count="3">
+                          <div style="display:flex;flex-direction:column;gap:8px">
+                            <sc-if value="{{ s.title }}" hint-placeholder-val="{{ true }}"><span style="font:600 13px Inter;color:{{ s.t.text2 }};padding:0 4px">{{ s.title }}</span></sc-if>
+                            <div style="background:{{ s.t.surface }};border:1px solid {{ s.t.border }};border-radius:12px;overflow:hidden">
+                              <sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="3">
+                                <div style="display:flex;flex-direction:column;gap:10px;padding:{{ r.pad }};border-top:{{ r.bt }};opacity:{{ r.op }}">
+                                  <div style="display:flex;align-items:center;gap:12px;min-height:36px">
+                                    <sc-if value="{{ r.icon }}" hint-placeholder-val="{{ false }}"><span style="width:36px;height:36px;border-radius:10px;background:{{ r.ibg }};color:{{ r.ifg }};display:grid;place-items:center;flex:none;font:600 13px Inter"><span style="width:18px;height:18px;display:inline-flex">{{ r.icon }}</span></span></sc-if>
+                                    <sc-if value="{{ r.radio }}" hint-placeholder-val="{{ false }}"><span role="radio" aria-checked="{{ r.radioOn }}" style="width:22px;height:22px;border-radius:50%;border:2px solid {{ r.radioC }};display:grid;place-items:center;flex:none"><span style="width:10px;height:10px;border-radius:50%;background:{{ r.radioDot }}"></span></span></sc-if>
+                                    <sc-if value="{{ r.check }}" hint-placeholder-val="{{ false }}"><span role="checkbox" aria-checked="{{ r.checkOn }}" style="width:22px;height:22px;border-radius:6px;background:{{ r.ckBg }};border:{{ r.ckBd }};color:{{ r.ckFg }};display:grid;place-items:center;flex:none"><span style="width:14px;height:14px;display:inline-flex">{{ r.ckIcon }}</span></span></sc-if>
+                                    <sc-if value="{{ r.dot }}" hint-placeholder-val="{{ false }}"><span style="width:12px;height:12px;border-radius:50%;background:{{ r.dot }};flex:none"></span></sc-if>
+                                    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font:{{ r.tf }};color:{{ r.tc }}">{{ r.title }}</span><sc-if value="{{ r.sub }}" hint-placeholder-val="{{ false }}"><span style="font:400 12px/16px Inter;color:{{ r.t.text2 }}">{{ r.sub }}</span></sc-if></div>
+                                    <sc-if value="{{ r.value }}" hint-placeholder-val="{{ false }}"><span style="font:500 14px Inter;color:{{ r.vc }};white-space:nowrap;font-variant-numeric:tabular-nums">{{ r.value }}</span></sc-if>
+                                    <sc-if value="{{ r.badge }}" hint-placeholder-val="{{ false }}"><span style="height:24px;padding:0 8px;border-radius:999px;background:{{ r.bbg }};color:{{ r.bfg }};font:500 12px Inter;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none">{{ r.badge }}</span></sc-if>
+                                    <sc-if value="{{ r.toggle }}" hint-placeholder-val="{{ false }}"><span role="switch" aria-checked="{{ r.tgOn }}" style="width:44px;height:26px;border-radius:999px;background:{{ r.tgBg }};position:relative;flex:none"><span style="position:absolute;left:{{ r.tgX }};top:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2)"></span></span></sc-if>
+                                    <sc-if value="{{ r.btn }}" hint-placeholder-val="{{ false }}"><button style="height:40px;padding:0 14px;border-radius:8px;border:{{ r.btnBd }};background:{{ r.btnBg }};color:{{ r.btnFg }};font:600 13px Inter;cursor:pointer;white-space:nowrap;flex:none;display:flex;align-items:center;gap:6px">{{ r.btn }}</button></sc-if>
+                                    <sc-if value="{{ r.chev }}" hint-placeholder-val="{{ false }}"><span style="width:18px;height:18px;display:inline-flex;color:{{ r.t.text3 }};flex:none">{{ ic.chevronRight }}</span></sc-if>
+                                  </div>
+                                  <sc-if value="{{ r.seg }}" hint-placeholder-val="{{ false }}">
+                                    <div role="radiogroup" style="display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:10px;background:{{ r.t.sunken }}"><sc-for list="{{ r.seg }}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{ o.sel }}" style="height:36px;border:none;border-radius:8px;background:{{ o.bg }};color:{{ o.fg }};font:600 13px Inter;box-shadow:{{ o.sh }};cursor:pointer">{{ o.l }}</button></sc-for></div>
+                                  </sc-if>
+                                </div>
+                              </sc-for>
+                            </div>
+                            <sc-if value="{{ s.note }}" hint-placeholder-val="{{ false }}"><span style="font:400 12px/16px Inter;color:{{ s.t.text2 }};padding:0 4px;text-wrap:pretty">{{ s.note }}</span></sc-if>
+                          </div>
+                        </sc-for>
+
+                        <sc-for list="{{ sc.actions }}" as="b" hint-placeholder-count="0"><button style="height:48px;border-radius:8px;border:{{ b.bd }};background:{{ b.bg }};color:{{ b.fg }};font:600 15px Inter;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer">{{ b.l }}</button></sc-for>
+                        <sc-if value="{{ sc.foot }}" hint-placeholder-val="{{ false }}"><span style="font:400 12px/16px Inter;color:{{ sc.t.text2 }};text-align:center;text-wrap:pretty">{{ sc.foot }}</span></sc-if>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+
+                <sc-if value="{{ sc.toast }}" hint-placeholder-val="{{ false }}">
+                  <div role="status" style="position:absolute;left:12px;right:12px;bottom:96px;background:{{ sc.t.toastBg }};color:{{ sc.t.toastFg }};border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 24px rgba(0,0,0,.2);z-index:3"><span style="width:18px;height:18px;display:inline-flex;color:{{ sc.t.toastOk }}">{{ ic.cloudcheck }}</span><span style="flex:1;font:500 14px/20px Inter">{{ sc.toast }}</span></div>
+                </sc-if>
+
+                <sc-if value="{{ sc.bottomNav }}" hint-placeholder-val="{{ false }}">
+                  <nav style="height:84px;flex:none;padding:6px 4px 22px;background:{{ sc.t.surface }};border-top:1px solid {{ sc.t.border }};display:grid;grid-template-columns:repeat(5,1fr)">
+                    <sc-for list="{{ sc.nav }}" as="n" hint-placeholder-count="5">
+                      <button aria-current="{{ n.cur }}" style="border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:{{ n.fg }};padding:0;cursor:pointer"><span style="width:56px;height:30px;border-radius:999px;background:{{ n.bg }};display:grid;place-items:center"><span style="width:22px;height:22px;display:inline-flex">{{ n.icon }}</span></span><span style="font:{{ n.font }};line-height:14px">{{ n.l }}</span></button>
+                    </sc-for>
+                  </nav>
+                </sc-if>
+
+                <sc-if value="{{ sc.ov }}" hint-placeholder-val="{{ false }}">
+                  <div style="position:absolute;inset:0;background:{{ sc.t.scrim }};display:flex;align-items:{{ sc.ov.align }};justify-content:center;padding:{{ sc.ov.pad }};z-index:6">
+                    <div role="{{ sc.ov.role }}" aria-modal="true" style="width:100%;max-width:{{ sc.ov.max }};background:{{ sc.t.elev }};border-radius:{{ sc.ov.r }};padding:{{ sc.ov.ip }};display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 32px -8px rgba(0,0,0,.35)">
+                      <sc-if value="{{ sc.ov.handle }}" hint-placeholder-val="{{ false }}"><span style="align-self:center;width:36px;height:4px;border-radius:2px;background:{{ sc.t.border }};margin-top:-8px"></span></sc-if>
+                      <sc-if value="{{ sc.ov.icon }}" hint-placeholder-val="{{ false }}"><span style="width:44px;height:44px;border-radius:50%;background:{{ sc.ov.ibg }};color:{{ sc.ov.ifg }};display:grid;place-items:center"><span style="width:22px;height:22px;display:inline-flex">{{ sc.ov.icon }}</span></span></sc-if>
+                      <span style="font:700 18px/26px 'Plus Jakarta Sans',sans-serif">{{ sc.ov.title }}</span>
+                      <sc-if value="{{ sc.ov.body }}" hint-placeholder-val="{{ false }}"><span style="font:400 14px/20px Inter;color:{{ sc.t.text2 }};text-wrap:pretty">{{ sc.ov.body }}</span></sc-if>
+                      <sc-for list="{{ sc.ov.fields }}" as="f" hint-placeholder-count="0">
+                        <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 13px Inter">{{ f.l }}</span><span style="height:46px;border-radius:8px;border:{{ f.bd }};box-shadow:{{ f.sh }};background:{{ f.t.surface }};display:flex;align-items:center;overflow:hidden"><span style="flex:1;padding:0 14px;font:400 15px Inter;letter-spacing:{{ f.ls }}">{{ f.v }}</span><sc-if value="{{ f.suf }}" hint-placeholder-val="{{ false }}"><span style="height:100%;padding:0 12px;border-left:1px solid {{ f.t.border }};background:{{ f.t.sunken }};display:flex;align-items:center;font:500 14px Inter">{{ f.suf }}</span></sc-if></span><sc-if value="{{ f.help }}" hint-placeholder-val="{{ false }}"><span style="font:400 12px Inter;color:{{ f.t.text2 }}">{{ f.help }}</span></sc-if></label>
+                      </sc-for>
+                      <sc-if value="{{ sc.ov.colors }}" hint-placeholder-val="{{ false }}">
+                        <div role="radiogroup" aria-label="Color" style="display:grid;grid-template-columns:repeat(6,44px);justify-content:space-between"><sc-for list="{{ sc.ov.colors }}" as="c" hint-placeholder-count="12"><button role="radio" aria-checked="{{ c.sel }}" aria-label="{{ c.n }}" style="width:44px;height:44px;border:none;background:transparent;display:grid;place-items:center;cursor:pointer"><span style="width:26px;height:26px;border-radius:50%;background:{{ c.c }};box-shadow:{{ c.ring }}"></span></button></sc-for></div>
+                      </sc-if>
+                      <sc-if value="{{ sc.ov.options }}" hint-placeholder-val="{{ false }}">
+                        <div role="radiogroup" style="display:flex;flex-direction:column;border:1px solid {{ sc.t.border }};border-radius:12px;overflow:hidden">
+                          <sc-for list="{{ sc.ov.options }}" as="o" hint-placeholder-count="5"><div role="radio" aria-checked="{{ o.on }}" style="display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-top:{{ o.bt }};background:{{ o.bg }}"><span style="width:20px;height:20px;border-radius:50%;border:2px solid {{ o.rc }};display:grid;place-items:center;flex:none"><span style="width:10px;height:10px;border-radius:50%;background:{{ o.dot }}"></span></span><span style="width:10px;height:10px;border-radius:50%;background:{{ o.c }};flex:none"></span><span style="font:500 14px Inter;flex:1">{{ o.l }}</span></div></sc-for>
+                        </div>
+                      </sc-if>
+                      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+                        <sc-for list="{{ sc.ov.btns }}" as="b" hint-placeholder-count="2"><button style="height:46px;border-radius:8px;border:{{ b.bd }};background:{{ b.bg }};color:{{ b.fg }};font:600 14px Inter;opacity:{{ b.op }};cursor:pointer">{{ b.l }}</button></sc-for>
+                      </div>
+                    </div>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  icons() {
+    if (this._ic) return this._ic;
+    const D = {
+      check: [['path', { d: 'M20 6 9 17l-5-5' }]],
+      x: [['path', { d: 'M18 6 6 18' }], ['path', { d: 'm6 6 12 12' }]],
+      flame: [['path', { d: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' }]],
+      calendar: [['rect', { x: 3, y: 4, width: 18, height: 18, rx: 2 }], ['path', { d: 'M16 2v4' }], ['path', { d: 'M8 2v4' }], ['path', { d: 'M3 10h18' }]],
+      grid: [['rect', { x: 3, y: 3, width: 7, height: 7, rx: 1 }], ['rect', { x: 14, y: 3, width: 7, height: 7, rx: 1 }], ['rect', { x: 14, y: 14, width: 7, height: 7, rx: 1 }], ['rect', { x: 3, y: 14, width: 7, height: 7, rx: 1 }]],
+      home: [['path', { d: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8' }], ['path', { d: 'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' }]],
+      timer: [['line', { x1: 10, x2: 14, y1: 2, y2: 2 }], ['line', { x1: 12, x2: 15, y1: 14, y2: 11 }], ['circle', { cx: 12, cy: 14, r: 8 }]],
+      chart: [['path', { d: 'M3 3v16a2 2 0 0 0 2 2h16' }], ['path', { d: 'M18 17V9' }], ['path', { d: 'M13 17V5' }], ['path', { d: 'M8 17v-3' }]],
+      more: [['circle', { cx: 12, cy: 12, r: 1 }], ['circle', { cx: 19, cy: 12, r: 1 }], ['circle', { cx: 5, cy: 12, r: 1 }]],
+      archive: [['rect', { x: 2, y: 3, width: 20, height: 5, rx: 1 }], ['path', { d: 'M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8' }], ['path', { d: 'M10 12h4' }]],
+      tag: [['path', { d: 'M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z' }], ['circle', { cx: 7.5, cy: 7.5, r: 0.5 }]],
+      settings: [['path', { d: 'M20 7h-9' }], ['path', { d: 'M14 17H5' }], ['circle', { cx: 17, cy: 17, r: 3 }], ['circle', { cx: 7, cy: 7, r: 3 }]],
+      shield: [['path', { d: 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z' }]],
+      cloudcheck: [['path', { d: 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z' }], ['path', { d: 'm9.5 13.5 2 2 3.5-3.5' }]],
+      cloudoff: [['path', { d: 'm2 2 20 20' }], ['path', { d: 'M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193' }], ['path', { d: 'M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07' }]],
+      refresh: [['path', { d: 'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8' }], ['path', { d: 'M21 3v5h-5' }], ['path', { d: 'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16' }], ['path', { d: 'M8 16H3v5' }]],
+      chevronLeft: [['path', { d: 'm15 18-6-6 6-6' }]],
+      chevronRight: [['path', { d: 'm9 18 6-6-6-6' }]],
+      alert: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 8v4' }], ['path', { d: 'M12 16h.01' }]],
+      info: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 16v-4' }], ['path', { d: 'M12 8h.01' }]],
+      bell: [['path', { d: 'M10.268 21a2 2 0 0 0 3.464 0' }], ['path', { d: 'M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326' }]],
+      belloff: [['path', { d: 'M10.268 21a2 2 0 0 0 3.464 0' }], ['path', { d: 'M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742' }], ['path', { d: 'm2 2 20 20' }], ['path', { d: 'M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05' }]],
+      user: [['circle', { cx: 12, cy: 8, r: 5 }], ['path', { d: 'M20 21a8 8 0 0 0-16 0' }]],
+      globe: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20' }], ['path', { d: 'M2 12h20' }]],
+      clock: [['circle', { cx: 12, cy: 12, r: 10 }], ['polyline', { points: '12 6 12 12 16 14' }]],
+      sun: [['circle', { cx: 12, cy: 12, r: 4 }], ['path', { d: 'M12 2v2' }], ['path', { d: 'M12 20v2' }], ['path', { d: 'M4.93 4.93l1.41 1.41' }], ['path', { d: 'M17.66 17.66l1.41 1.41' }], ['path', { d: 'M2 12h2' }], ['path', { d: 'M20 12h2' }]],
+      upload: [['path', { d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' }], ['polyline', { points: '17 8 12 3 7 8' }], ['line', { x1: 12, x2: 12, y1: 3, y2: 15 }]],
+      download: [['path', { d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' }], ['polyline', { points: '7 10 12 15 17 10' }], ['line', { x1: 12, x2: 12, y1: 15, y2: 3 }]],
+      file: [['path', { d: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z' }], ['path', { d: 'M14 2v4a2 2 0 0 0 2 2h4' }]],
+      lock: [['rect', { x: 3, y: 11, width: 18, height: 11, rx: 2 }], ['path', { d: 'M7 11V7a5 5 0 0 1 10 0v4' }]],
+      trash: [['path', { d: 'M3 6h18' }], ['path', { d: 'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6' }], ['path', { d: 'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2' }]],
+      phone: [['rect', { x: 5, y: 2, width: 14, height: 20, rx: 2 }], ['path', { d: 'M12 18h.01' }]],
+      sprout: [['path', { d: 'M7 20h10' }], ['path', { d: 'M10 20c5.5-2.5.8-6.4 3-10' }], ['path', { d: 'M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z' }], ['path', { d: 'M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z' }]],
+      plus: [['path', { d: 'M5 12h14' }], ['path', { d: 'M12 5v14' }]],
+      minus: [['path', { d: 'M5 12h14' }]]
+    };
+    const ic = {};
+    for (const k in D) ic[k] = React.createElement('svg', { width: '100%', height: '100%', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, D[k].map(([tag, a], i) => React.createElement(tag, { key: i, ...a })));
+    return (this._ic = ic);
+  }
+
+  renderVals() {
+    const ic = this.icons();
+    const L = { bg: '#F7F8FA', surface: '#FFFFFF', elev: '#FFFFFF', sunken: '#F1F3F6', border: '#E4E7EC', text: '#101828', text2: '#475467', text3: '#667085', primary: '#0E7C7B', onPrimary: '#FFFFFF', primarySoft: '#E4F2F1', primaryText: '#0E7C7B', focusRing: 'rgba(14,124,123,.28)', ember: '#F26B3A', emberText: '#B8441A', emberSoft: '#FDEEE7', gold: '#F2B53A', goldRing: '#D99A1E', goldText: '#8A5A00', goldSoft: '#FDF4DE', success: '#2FA36B', successText: '#1B7A4C', successSoft: '#E5F5EC', warningText: '#8F5A0E', warningSoft: '#FBF1E1', danger: '#E5484D', dangerBtn: '#C4323A', dangerText: '#C4323A', dangerSoft: '#FDECEC', infoText: '#2B62D9', infoSoft: '#E8F0FF', scrim: 'rgba(16,24,40,.45)', toastBg: '#101828', toastFg: '#F2F4F7', toastOk: '#4CC38A' };
+    const Dk = { bg: '#0B1220', surface: '#121A2B', elev: '#18233A', sunken: '#1C2840', border: '#24314D', text: '#F2F4F7', text2: '#98A2B3', text3: '#7D8799', primary: '#2DB7B1', onPrimary: '#06201F', primarySoft: '#103337', primaryText: '#4FD1CB', focusRing: 'rgba(79,209,203,.35)', ember: '#FF8A5C', emberText: '#FF9C75', emberSoft: '#3A2219', gold: '#F5C35C', goldRing: '#D9A23A', goldText: '#F5C35C', goldSoft: '#352B16', success: '#4CC38A', successText: '#5FD39B', successSoft: '#12302A', warningText: '#E9A949', warningSoft: '#352812', danger: '#F2666A', dangerBtn: '#D93C42', dangerText: '#FF8589', dangerSoft: '#3A1A20', infoText: '#8CB0FF', infoSoft: '#16244A', scrim: 'rgba(3,6,12,.6)', toastBg: '#F2F4F7', toastFg: '#101828', toastOk: '#1B7A4C' };
+
+    const MF = { w: '390px', h: '844px', r: '44px', shadow: '0 0 0 8px #101828,0 24px 60px rgba(16,24,40,.25)', cols: '1fr', mobile: true, desktop: false, pad: '8px 16px 32px', headH: '56px', headPad: '4px 12px 4px 20px', headBd: 'none', headBg: 'transparent', weekDir: 'column', weekGap: '0' };
+    const DF = (t) => ({ w: '1440px', h: '900px', r: '12px', shadow: '0 24px 60px rgba(16,24,40,.2)', cols: '240px 1fr', mobile: false, desktop: true, pad: '32px 40px 40px', headH: '64px', headPad: '0 16px 0 40px', headBd: '1px solid ' + t.border, headBg: t.surface, weekDir: 'row', weekGap: '10px' });
+    const side = (t, a) => [['Hoy', ic.home], ['Semana', ic.grid], ['Calendario', ic.calendar], ['Sesiones', ic.timer], ['Dashboard', ic.chart], ['Archivo', ic.archive, 1], ['Categorías', ic.tag], ['Ajustes', ic.settings]].map(([l, icon, sep], i) => ({ t, l, icon, sep: !!sep, cur: i === a ? 'page' : 'false', bg: i === a ? t.primarySoft : 'transparent', fg: i === a ? t.primaryText : t.text2, font: i === a ? '600 14px Inter' : '500 14px Inter' }));
+    const nav = (t, a = 4) => ['Hoy', 'Calendario', 'Sesiones', 'Dashboard', 'Más'].map((l, i) => ({ l, icon: [ic.home, ic.calendar, ic.timer, ic.chart, ic.more][i], cur: i === a ? 'page' : 'false', fg: i === a ? t.primaryText : t.text2, bg: i === a ? t.primarySoft : 'transparent', font: i === a ? '600 11px Inter' : '500 11px Inter' }));
+
+    const R = (t, o) => {
+      const r = { t, icon: false, radio: false, check: false, dot: false, sub: false, value: false, badge: false, toggle: false, btn: false, chev: false, seg: false, op: 1, pad: '10px 14px', tf: '500 15px/20px Inter', tc: t.text, vc: t.text2, ibg: t.sunken, ifg: t.text2, ...o };
+      if (o.toggle !== undefined && o.toggle !== false) { r.tgOn = o.toggle === 'on' ? 'true' : 'false'; r.tgBg = o.toggle === 'on' ? t.primary : t.text3; r.tgX = o.toggle === 'on' ? '21px' : '3px'; r.toggle = true; }
+      if (o.check !== undefined && o.check !== false) { const on = o.check === 'on'; r.checkOn = on ? 'true' : 'false'; r.ckBg = on ? t.primary : 'transparent'; r.ckBd = on ? 'none' : '2px solid ' + t.text3; r.ckFg = t.onPrimary; r.ckIcon = on ? ic.check : null; r.check = true; }
+      if (o.radio !== undefined && o.radio !== false) { const on = o.radio === 'on'; r.radioOn = on ? 'true' : 'false'; r.radioC = on ? t.primary : t.text3; r.radioDot = on ? t.primary : 'transparent'; r.radio = true; }
+      if (o.btn) { const k = o.btnKind || 'secondary'; r.btnBd = k === 'primary' ? 'none' : '1px solid ' + t.border; r.btnBg = k === 'primary' ? t.primary : t.surface; r.btnFg = k === 'primary' ? t.onPrimary : t.text; }
+      if (o.badgeKind) { const m = { ok: [t.successSoft, t.successText], warn: [t.warningSoft, t.warningText], gold: [t.goldSoft, t.goldText], info: [t.infoSoft, t.infoText], ember: [t.emberSoft, t.emberText], neutral: [t.sunken, t.text2], danger: [t.dangerSoft, t.dangerText] }[o.badgeKind]; r.bbg = m[0]; r.bfg = m[1]; }
+      if (o.danger) { r.tc = t.dangerText; }
+      return r;
+    };
+    const Sec = (t, title, rows, note) => ({ t, title: title || false, note: note || false, rows: rows.map((r, i) => ({ ...r, bt: i ? '1px solid ' + t.border : 'none' })) });
+    const B = (t, l, k = 'secondary') => ({ l, bd: k === 'secondary' ? '1px solid ' + t.border : 'none', bg: k === 'primary' ? t.primary : k === 'danger' ? t.dangerBtn : k === 'secondary' ? t.surface : 'transparent', fg: k === 'primary' ? t.onPrimary : k === 'danger' ? '#FFFFFF' : k === 'dangerGhost' ? t.dangerText : k === 'ghost' ? t.primaryText : t.text, op: 1 });
+    const seg = (t, opts, sel) => opts.map((l, i) => ({ l, sel: i === sel ? 'true' : 'false', bg: i === sel ? t.surface : 'transparent', fg: i === sel ? t.text : t.text2, sh: i === sel ? '0 1px 2px rgba(16,24,40,.12)' : 'none' }));
+    const colors = (sel) => [['Azul', '#2E90FA'], ['Índigo', '#6172F3'], ['Violeta', '#9E77ED'], ['Fucsia', '#D444F1'], ['Rosa', '#F0607A'], ['Naranja', '#EF6820'], ['Ámbar', '#CA8504'], ['Lima', '#669F2A'], ['Verde', '#17B26A'], ['Turquesa', '#0E9384'], ['Cian', '#0BA5C4'], ['Pizarra', '#7A8699']].map(([n, c], i) => ({ n, c, sel: i === sel ? 'true' : 'false', ring: i === sel ? `0 0 0 3px #FFFFFF, 0 0 0 5px ${c}` : 'none' }));
+    const sheet = (o) => ({ align: 'flex-end', pad: '0', max: '100%', r: '16px 16px 0 0', ip: '20px 20px 32px', handle: true, role: 'dialog', icon: false, body: false, fields: [], colors: false, options: false, ...o });
+    const modal = (o) => ({ align: 'center', pad: '20px', max: '360px', r: '16px', ip: '24px', handle: false, role: 'alertdialog', icon: false, body: false, fields: [], colors: false, options: false, ...o });
+
+    const base = (t, o) => ({ t, appHeader: true, page: true, errPage: false, back: true, sub: false, banners: [], shop: false, csv: false, sections: [], actions: [], foot: false, toast: false, ov: false, subnav: false, pcols: '1fr', bottomNav: true, nav: nav(t), coins: '120', syncIcon: ic.cloudcheck, syncColor: t.text2, syncLabel: 'Sincronizado', ...o });
+
+    const archive = (t) => base(t, { back: false, title: 'Archivo', sub: 'Hábitos consolidados: 30 días seguidos con su mínimo. Ya forman parte de tu rutina.', sections: [
+      Sec(t, false, [R(t, { icon: ic.sprout, ibg: t.successSoft, ifg: t.successText, title: 'Lectura', sub: 'Personal · consolidado el 9 nov 2026', badge: '31 días', badgeKind: 'ember' }), R(t, { title: 'Seguir registrando', sub: 'Sigue sumando a la racha, sin aparecer en Hoy', tf: '500 14px/20px Inter', toggle: 'on' }), R(t, { title: 'Reactivar en Hoy', tf: '500 14px/20px Inter', btn: 'Reactivar' })]),
+      Sec(t, false, [R(t, { icon: ic.sprout, ibg: t.successSoft, ifg: t.successText, title: 'Caminar 20 min', sub: 'Salud · consolidado el 14 sep 2026', badge: '30 días', badgeKind: 'ember' }), R(t, { title: 'Seguir registrando', tf: '500 14px/20px Inter', toggle: 'off' }), R(t, { title: 'Reactivar en Hoy', tf: '500 14px/20px Inter', btn: 'Reactivar' })])
+    ] });
+
+    const catRows = (t) => [['Trabajo', '#2E90FA', '2 hábitos'], ['Salud', '#0BA5C4', '4 hábitos'], ['Aprendizaje', '#9E77ED', '1 hábito'], ['Personal', '#CA8504', '1 hábito'], ['Deporte', '#EF6820', '1 hábito']].map(([title, dot, sub]) => R(t, { dot, title, sub, chev: true }));
+    const cats = (t, o = {}) => base(t, { back: false, title: 'Categorías', sections: [Sec(t, false, catRows(t))], actions: [{ ...B(t, 'Nueva categoría', 'secondary') }], ...o });
+
+    const shopHist = (t) => [['+10', 'Sesión completada', 'Socia invisible · hoy 9:52', true], ['+2', 'Mínimo de Agua', 'Hoy 9:10', true], ['−50', 'Protector de racha', 'Compra · dom 8 nov', false], ['+20', 'Hito: 7 días', 'Agua · sáb 7 nov', true], ['+5', 'Objetivo de Lectura', 'Vie 6 nov', true]].map(([v, title, sub, plus]) => R(t, { icon: plus ? ic.plus : ic.shield, ibg: plus ? t.successSoft : t.goldSoft, ifg: plus ? t.successText : t.goldText, title, sub, value: v, vc: plus ? t.successText : t.text }));
+    const shop = (t, o = {}) => base(t, { back: false, title: 'Tienda de monedas', shop: true, earn: ['+2 mínimo', '+5 objetivo', '+10 sesión', '+20 a +100 hitos'].map((l) => ({ t, l })), sections: [Sec(t, 'Movimientos', shopHist(t))], ...o });
+
+    const settingsMain = (t) => [
+      Sec(t, 'Perfil', [R(t, { icon: ic.user, ibg: t.primarySoft, ifg: t.primaryText, title: 'Valentina Ramírez', sub: 'valentina@correo.com', chev: true }), R(t, { title: 'Contraseña', value: 'Cambiar', chev: true })]),
+      Sec(t, 'Preferencias', [R(t, { icon: ic.globe, title: 'Idioma', value: 'Español', chev: true }), R(t, { icon: ic.clock, title: 'Zona horaria', value: 'Bogotá (GMT−5)', chev: true }), R(t, { icon: ic.calendar, title: 'La semana empieza el', value: 'Lunes', chev: true }), R(t, { icon: ic.sun, title: 'Tema', seg: seg(t, ['Claro', 'Oscuro', 'Sistema'], 2) })]),
+      Sec(t, 'Calendario', [R(t, { icon: ic.calendar, ibg: t.infoSoft, ifg: t.infoText, title: 'Google Calendar', sub: 'Sincronizado hace 3 min', badge: 'Conectado', badgeKind: 'ok', chev: true })]),
+      Sec(t, 'Notificaciones y enfoque', [R(t, { icon: ic.bell, title: 'Notificaciones', value: 'Permitidas', chev: true }), R(t, { icon: ic.timer, title: 'Configuraciones de enfoque', value: '3', chev: true })]),
+      Sec(t, 'Datos y privacidad', [R(t, { icon: ic.upload, title: 'Importar CSV', chev: true }), R(t, { icon: ic.download, title: 'Exportar mis datos', chev: true }), R(t, { icon: ic.lock, title: 'Política de privacidad', chev: true }), R(t, { icon: ic.trash, ibg: t.dangerSoft, ifg: t.dangerText, title: 'Eliminar cuenta', danger: true, chev: true })]),
+      Sec(t, 'App', [R(t, { icon: ic.phone, title: 'Instalar Kairo', sub: 'Acceso desde tu pantalla de inicio y uso sin conexión', btn: 'Instalar', btnKind: 'primary' }), R(t, { title: 'Versión', value: '0.1.0 · MVP' })])
+    ];
+
+    const calSettings = (t) => [
+      Sec(t, 'Cuenta', [R(t, { icon: ic.calendar, ibg: t.infoSoft, ifg: t.infoText, title: 'valentina@gmail.com', sub: 'Google Calendar · solo lectura', badge: 'Conectado', badgeKind: 'ok' })]),
+      Sec(t, 'Calendarios incluidos', [R(t, { check: 'on', dot: '#2E90FA', title: 'Trabajo', sub: '12 eventos esta semana' }), R(t, { check: 'on', dot: '#17B26A', title: 'Personal', sub: '5 eventos esta semana' }), R(t, { check: 'off', dot: '#7A8699', title: 'Festivos en Colombia' }), R(t, { check: 'off', dot: '#F0607A', title: 'Cumpleaños' })], 'Solo los eventos de estos calendarios se pueden vincular a hábitos.'),
+      Sec(t, 'Sincronización', [R(t, { title: 'Última sincronización', value: 'Hoy, 9:38' }), R(t, { title: 'Sincronizar ahora', sub: 'Trae bloques nuevos y cambios de horario', btn: 'Sincronizar' })])
+    ];
+
+    const reminders = (t, dim) => [['Agua', '10:00 · 15:00', 'on'], ['Socia invisible', '07:50', 'on'], ['Lectura', '21:30', 'on'], ['Estudio autodidacta', '18:45', 'off']].map(([title, sub, tg]) => R(t, { title, sub, toggle: tg, op: dim ? 0.5 : 1 }));
+
+    const focusCfg = (t) => [
+      Sec(t, 'Predeterminadas', [R(t, { icon: ic.timer, ibg: t.emberSoft, ifg: t.emberText, title: '25/5', sub: '4 ciclos · descanso largo de 15 min' }), R(t, { icon: ic.timer, ibg: t.emberSoft, ifg: t.emberText, title: '50/10', sub: '4 ciclos · sin descanso largo', badge: 'Por defecto', badgeKind: 'neutral' })]),
+      Sec(t, 'Personalizadas', [R(t, { icon: ic.timer, ibg: t.primarySoft, ifg: t.primaryText, title: 'Profundo', sub: '90/15 · 2 ciclos', chev: true })])
+    ];
+
+    const csvRows = [['Agua', 'Positivo'], ['Socia invisible', 'Positivo'], ['Lectura', 'Positivo', 'Unidad "paginas" no reconocida. Usa veces, minutos, horas, litros o gramos.'], ['Estudio autodidacta', 'Positivo'], ['', '—', 'Falta el título.'], ['Dejar de fumar', 'Negativo']].map(([name, type, err], i) => ({ t: L, n: i + 2, name: name || '(vacío)', type, err: err || false, bg: err ? L.dangerSoft : L.surface, icon: err ? ic.alert : ic.check, st: err ? 'Error' : 'Lista', sc: err ? L.dangerText : L.successText }));
+
+    const subnav = (t, a) => ['Perfil', 'Preferencias', 'Calendario', 'Notificaciones', 'Enfoque', 'Importar CSV', 'Privacidad', 'App'].map((l, i) => ({ l, cur: i === a ? 'page' : 'false', bg: i === a ? t.primarySoft : 'transparent', fg: i === a ? t.primaryText : t.text2, font: i === a ? '600 14px Inter' : '500 14px Inter' }));
+
+    const groups = [
+      { title: 'Móvil 390 × 844', screens: [
+        { id: '12a', label: 'Archivo', f: MF, ...archive(L) },
+        { id: '13a', label: 'Categorías · lista', f: MF, ...cats(L) },
+        { id: '13b', label: 'Categorías · editar (hoja)', f: MF, ...cats(L, { ov: sheet({ title: 'Editar categoría', fields: [{ t: L, l: 'Nombre', v: 'Salud', bd: '1.5px solid ' + L.primary, sh: '0 0 0 3px ' + L.focusRing, ls: 'normal', suf: false, help: false }], colors: colors(10), btns: [B(L, 'Guardar', 'primary'), B(L, 'Eliminar categoría', 'dangerGhost')] }) }) },
+        { id: '13c', label: 'Categorías · eliminar con reasignación · oscuro', f: MF, ...cats(Dk, { ov: modal({ icon: ic.trash, ibg: Dk.dangerSoft, ifg: Dk.dangerText, title: '¿Eliminar "Salud"?', body: 'Tiene 4 hábitos. Elige a qué categoría pasan; sus registros y rachas no cambian.', options: [['Trabajo', '#2E90FA'], ['Aprendizaje', '#9E77ED'], ['Personal', '#CA8504', 1], ['Deporte', '#EF6820'], ['Sin categoría', '#7A8699']].map(([l, c, on], i) => ({ l, c, on: on ? 'true' : 'false', rc: on ? Dk.primary : Dk.text3, dot: on ? Dk.primary : 'transparent', bg: on ? Dk.primarySoft : 'transparent', bt: i ? '1px solid ' + Dk.border : 'none' })), btns: [B(Dk, 'Eliminar y mover 4 hábitos', 'danger'), B(Dk, 'Cancelar', 'secondary')] }) }) },
+        { id: '14a', label: 'Tienda de monedas', f: MF, ...shop(L) },
+        { id: '15a', label: 'Ajustes', f: MF, ...base(L, { back: false, title: 'Ajustes', sections: settingsMain(L), actions: [B(L, 'Cerrar sesión', 'secondary')] }) },
+        { id: '15b', label: 'Ajustes · Google Calendar', f: MF, ...base(L, { title: 'Google Calendar', sections: calSettings(L), actions: [B(L, 'Desconectar Google Calendar', 'dangerGhost')], foot: 'Si lo desconectas, tus hábitos vinculados pasan a libres y Sesiones queda bloqueado hasta reconectar.' }) },
+        { id: '15c', label: 'Notificaciones · pedir permiso', f: MF, ...base(L, { title: 'Notificaciones', banners: [{ t: L, bg: L.infoSoft, fg: L.infoText, icon: ic.bell, title: 'Activa las notificaciones', text: 'Te avisamos a la hora de tus recordatorios y cuando termina un ciclo de enfoque. Nada más.', steps: [], action: 'Permitir notificaciones', abd: 'none', abg: L.primary, afg: L.onPrimary }], sections: [Sec(L, 'Recordatorios', reminders(L)), Sec(L, 'Sesiones y reporte', [R(L, { title: 'Fin de enfoque y de descanso', toggle: 'on' }), R(L, { title: 'Reporte semanal', sub: 'Domingo, 19:00', toggle: 'on' })])] }) },
+        { id: '15d', label: 'Notificaciones · permiso denegado · oscuro', f: MF, ...base(Dk, { title: 'Notificaciones', banners: [{ t: Dk, bg: Dk.warningSoft, fg: Dk.warningText, icon: ic.belloff, title: 'Notificaciones bloqueadas', text: 'Tu navegador no permite que Kairo te avise, así que tus recordatorios no sonarán. Para activarlas:', steps: ['1. Toca el candado junto a la dirección.', '2. Permisos → Notificaciones → Permitir.', '3. Vuelve aquí y recarga.'], action: false }], sections: [Sec(Dk, 'Recordatorios', reminders(Dk, true), 'Se guardan igual y vuelven a funcionar en cuanto des el permiso.')] }) },
+        { id: '15e', label: 'Enfoque · editar personalizada', f: MF, ...base(L, { title: 'Configuraciones de enfoque', sections: focusCfg(L), actions: [B(L, 'Nueva configuración', 'secondary')], ov: sheet({ title: 'Editar "Profundo"', fields: [['Nombre', 'Profundo', false], ['Enfoque', '90', 'min'], ['Descanso', '15', 'min'], ['Ciclos', '2', false], ['Descanso largo', '0', 'min']].map(([l, v, suf], i) => ({ t: L, l, v, suf, bd: i === 1 ? '1.5px solid ' + L.primary : '1px solid ' + L.border, sh: i === 1 ? '0 0 0 3px ' + L.focusRing : 'none', ls: 'normal', help: i === 4 ? 'Con 0, no hay descanso largo.' : false })), btns: [B(L, 'Guardar', 'primary'), B(L, 'Eliminar configuración', 'dangerGhost')] }) }) },
+        { id: '15f', label: 'Importar CSV · vista previa con errores', f: MF, ...base(L, { title: 'Importar CSV', sub: 'Una fila por hábito. Las filas con error se omiten; puedes corregirlas y volver a subir.', csv: true, csvSteps: [['Descarga la plantilla', 'Plantilla', ic.check, 'done'], ['Sube tu archivo', false, ic.check, 'done'], ['Revisa y confirma', false, null, 'cur']].map(([l, btn, icon, st]) => ({ t: L, l, btn, icon: icon || null, bg: st === 'done' ? L.success : L.primarySoft, fg: st === 'done' ? '#FFFFFF' : L.primaryText })), csvRows, actions: [B(L, 'Importar 4 hábitos', 'primary')] }) },
+        { id: '15g', label: 'Eliminar cuenta · doble confirmación', f: MF, ...base(L, { title: 'Privacidad', sections: [Sec(L, false, [R(L, { icon: ic.download, title: 'Exportar mis datos', sub: 'JSON y CSV con hábitos, registros y sesiones', btn: 'Exportar' }), R(L, { icon: ic.lock, title: 'Política de privacidad', chev: true }), R(L, { icon: ic.trash, ibg: L.dangerSoft, ifg: L.dangerText, title: 'Eliminar cuenta', danger: true, chev: true })])], ov: modal({ icon: ic.trash, ibg: L.dangerSoft, ifg: L.dangerText, title: 'Último paso', body: 'Se borrarán tu cuenta, 9 hábitos, 1.284 registros y 120 monedas. No se puede deshacer. Escribe ELIMINAR para confirmar.', fields: [{ t: L, l: 'Confirmación', v: 'ELIMIN', bd: '1.5px solid ' + L.primary, sh: '0 0 0 3px ' + L.focusRing, ls: '0.06em', suf: false, help: 'Paso 2 de 2' }], btns: [{ ...B(L, 'Eliminar mi cuenta', 'danger'), op: 0.45 }, B(L, 'Cancelar', 'secondary')] }) }) },
+        { id: '16a', label: 'Error de sincronización', f: MF, ...base(L, { back: false, title: 'Hoy', syncIcon: ic.alert, syncColor: L.dangerText, syncLabel: 'Error de sincronización', banners: [{ t: L, bg: L.dangerSoft, fg: L.dangerText, icon: ic.alert, title: false, text: 'No pudimos sincronizar 2 registros. Siguen guardados en este dispositivo.', steps: [], action: 'Reintentar', abd: '1px solid ' + L.border, abg: L.surface, afg: L.text }], sections: [Sec(L, 'Pendientes de sincronizar', [R(L, { icon: ic.cloudoff, ibg: L.infoSoft, ifg: L.infoText, title: 'Agua · +250 ml', sub: 'Registrado a las 9:12', badge: 'Pendiente', badgeKind: 'info' }), R(L, { icon: ic.cloudoff, ibg: L.infoSoft, ifg: L.infoText, title: 'Estiramientos · tarde', sub: 'Registrado a las 9:20', badge: 'Pendiente', badgeKind: 'info' })]), Sec(L, 'Otros estados', [R(L, { icon: ic.refresh, ibg: L.infoSoft, ifg: L.infoText, title: 'Sincronizando…', sub: 'Encabezado: icono girando, 3 registros' }), R(L, { icon: ic.cloudcheck, ibg: L.sunken, ifg: L.text2, title: 'Sincronizado', sub: 'Toast breve y el icono vuelve a reposo' })])], toast: 'Sincronizado. Todo al día.' }) },
+        { id: '16b', label: 'Sesión expirada', f: MF, ...base(L, { back: false, title: 'Hoy', sections: [Sec(L, false, [R(L, { title: 'Socia invisible', sub: 'Trabajo' }), R(L, { title: 'Agua', sub: 'Salud' })])], ov: modal({ icon: ic.lock, ibg: L.primarySoft, ifg: L.primaryText, title: 'Tu sesión expiró', body: 'Por seguridad, vuelve a iniciar sesión. Lo que registraste sin conexión sigue en este dispositivo y se sincroniza al entrar.', btns: [B(L, 'Iniciar sesión', 'primary')] }) }) },
+        { id: '16c', label: 'Error 404', f: { ...MF, pad: '0' }, ...base(L, { page: false, errPage: true, err: { code: '404', codeC: L.primary, title: 'Esta página no existe', body: 'Puede que el enlace esté roto o que el hábito se haya eliminado.', btns: [B(L, 'Ir a Hoy', 'primary')], ref: false } }) },
+        { id: '16d', label: 'Error general · oscuro', f: { ...MF, pad: '0' }, ...base(Dk, { page: false, errPage: true, err: { code: '¡Uy!', codeC: Dk.ember, title: 'Algo salió mal', body: 'No es tu culpa. Recarga la página: tus registros están a salvo en este dispositivo.', btns: [B(Dk, 'Recargar', 'primary'), B(Dk, 'Reportar el problema', 'secondary')], ref: 'Error 500 · ref 7F3A-91C2' } }) }
+      ] },
+      { title: 'Escritorio 1440 × 900', screens: [
+        { id: '15h', label: 'Ajustes · escritorio', f: DF(L), side: side(L, 7), ...base(L, { bottomNav: false, back: false, title: 'Preferencias', subnav: subnav(L, 1), pcols: '220px minmax(0,720px)', sections: [settingsMain(L)[1], ...calSettings(L)] }) },
+        { id: '14b', label: 'Tienda · escritorio · oscuro', f: DF(Dk), side: side(Dk, 0), ...shop(Dk, { bottomNav: false, pcols: 'minmax(0,640px)' }) },
+        { id: '16e', label: 'Error 404 · escritorio', f: { ...DF(L), pad: '0' }, side: side(L, -1), ...base(L, { bottomNav: false, page: false, errPage: true, err: { code: '404', codeC: L.primary, title: 'Esta página no existe', body: 'Puede que el enlace esté roto o que el hábito se haya eliminado.', btns: [B(L, 'Ir a Hoy', 'primary')], ref: false } }) }
+      ] }
+    ];
+    return { ic, groups };
+  }
+}
+</script>
+</body>
+</html>

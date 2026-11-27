@@ -1,0 +1,30 @@
+{
+  "closing": "{{day}} {{date}} · end of week",
+  "close": "Close report",
+  "title": "Your week {{number}}",
+  "summary": {
+    "habitsMet": "{{done}} of {{total}} habits met their weekly minimum",
+    "body": "You hit the minimum on {{percent}} of your scheduled days. That’s what builds the habit."
+  },
+  "stats": {
+    "coins": "Coins earned",
+    "focus": "Focus",
+    "bestStreak": "Best streak"
+  },
+  "byHabit": {
+    "title": "Habit by habit",
+    "met": "Met",
+    "onTrack": "On track",
+    "quantity": "Minimum {{min}}, average {{avg}}.",
+    "days": "{{done}} of {{total}} days at minimum.",
+    "quitDays": "{{done}} of {{total}} days without {{what}}. Great progress, keep going next week.",
+    "nearMiss": "So close: next week counts again."
+  },
+  "planned": {
+    "title": "Planned hours vs. focus"
+  },
+  "actions": {
+    "startNext": "Start week {{number}}",
+    "dashboard": "View dashboard"
+  }
+}

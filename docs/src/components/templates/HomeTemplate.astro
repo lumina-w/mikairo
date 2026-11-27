@@ -1,0 +1,124 @@
+---
+import Button from '@atoms/Button.astro';
+import Banner from '@molecules/Banner.astro';
+import KpiCard from '@molecules/KpiCard.astro';
+import ListRow from '@molecules/ListRow.astro';
+import PageHeader from '@molecules/PageHeader.astro';
+import SectionCard from '@molecules/SectionCard.astro';
+import type { ResolvedGroup } from '@utils/guide';
+import {
+  APP_URL,
+  GAMIFICATION,
+  LAST_REVIEWED,
+  SUPPORT_EMAIL,
+  longDate,
+  pageUrl,
+  waLink,
+  type Lang,
+} from '@utils/constants';
+import { ui } from '@i18n/ui';
+
+interface Props {
+  lang: Lang;
+  groups: ResolvedGroup[];
+}
+const { lang, groups } = Astro.props;
+const t = ui(lang);
+const start = groups[0];
+const rest = groups.slice(1);
+const firstPage = start?.pages[0]?.id;
+---
+
+<div class="home">
+  <PageHeader
+    title={t.homeTitle}
+    subtitle={t.homeSubtitle}
+    date={t.reviewed(longDate(LAST_REVIEWED, lang))}
+  >
+    {
+      firstPage && (
+        <Button href={pageUrl(lang, firstPage)} icon="rocket">
+          {t.homeStartCta}
+        </Button>
+      )
+    }
+    <Button href={APP_URL} variant="secondary" icon="log-in">{t.openApp}</Button>
+  </PageHeader>
+
+  <section class="tiles">
+    <KpiCard
+      label={t.kpiCoinsMin}
+      value={String(GAMIFICATION.coinsPerMinimum)}
+      icon="coins"
+      coins
+    />
+    <KpiCard
+      label={t.kpiCoinsGoal}
+      value={`+${GAMIFICATION.coinsPerTarget}`}
+      icon="check-check"
+      coins
+    />
+    <KpiCard label={t.kpiShield} value={String(GAMIFICATION.freezePrice)} icon="shield" coins />
+    <KpiCard label={t.kpiArchive} value={String(GAMIFICATION.consolidation)} icon="archive" />
+  </section>
+
+  {
+    start && (
+      <SectionCard title={t.homeStart} subtitle={t.homeStartSubtitle}>
+        {start.pages.map((p) => (
+          <ListRow icon={p.icon} title={p.title} meta={p.summary} href={pageUrl(lang, p.id)} />
+        ))}
+      </SectionCard>
+    )
+  }
+
+  <div class="grid">
+    {
+      rest.map((g) => (
+        <SectionCard title={g.label} subtitle={t.pageCount(g.pages.length)}>
+          {g.pages.map((p) => (
+            <ListRow icon={p.icon} title={p.title} meta={p.summary} href={pageUrl(lang, p.id)} />
+          ))}
+        </SectionCard>
+      ))
+    }
+  </div>
+
+  <Banner tone="info" icon="message-circle">
+    <p>
+      <strong>{t.helpTitle}</strong>
+      {t.helpBody}
+      <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> · <a href={waLink(lang)}>WhatsApp</a>
+    </p>
+  </Banner>
+</div>
+
+<style>
+  .home {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--k-space-6);
+  }
+  .tiles {
+    display: grid;
+    gap: var(--k-space-4);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 1024px) {
+    .tiles {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .grid {
+    display: grid;
+    gap: var(--k-space-4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 1024px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

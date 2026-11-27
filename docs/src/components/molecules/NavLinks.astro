@@ -1,0 +1,147 @@
+---
+import Icon from '@atoms/Icon.astro';
+import type { ResolvedGroup } from '@utils/guide';
+import { pageUrl, type Lang } from '@utils/constants';
+import { ui } from '@i18n/ui';
+
+// Guide navigation built from the design's Sidebar items (44 px, 8 px radius, 20 px
+// icon, 14 px label; active item primary-soft with primary-text, weight 600,
+// aria-current). Each group is an item that opens its pages; the group of the current
+// page starts open and the rest is remembered by scripts/nav.ts.
+interface Props {
+  groups: ResolvedGroup[];
+  lang: Lang;
+  current?: string;
+  /** Distinguishes the sidebar copy from the bottom sheet copy (unique ids). */
+  place: 'sidebar' | 'sheet';
+}
+const { groups, lang, current, place } = Astro.props;
+const t = ui(lang);
+---
+
+<nav class="nav" aria-label={t.mainNav} data-nav>
+  {
+    groups.map((g) => {
+      const open = g.pages.some((p) => p.id === current);
+      const panel = `panel-${place}-${g.id}`;
+      return (
+        <div
+          class:list={['group', { holds: open }]}
+          data-group={g.id}
+          data-open={open ? '' : undefined}
+        >
+          <button
+            type="button"
+            class="item head"
+            aria-expanded={open ? 'true' : 'false'}
+            aria-controls={panel}
+            data-group-toggle
+          >
+            <Icon name={g.icon} size={20} />
+            <span class="label">{g.label}</span>
+            <span class="chev">
+              <Icon name="chevron-down" size={16} />
+            </span>
+          </button>
+          <div class="panel" id={panel}>
+            <div class="inner">
+              <ul class="items">
+                {g.pages.map((p) => (
+                  <li>
+                    <a
+                      href={pageUrl(lang, p.id)}
+                      class:list={['item', 'page', { on: p.id === current }]}
+                      aria-current={p.id === current ? 'page' : undefined}
+                    >
+                      <span class="label">{p.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      );
+    })
+  }
+</nav>
+
+<style>
+  .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    width: 100%;
+    min-height: var(--k-tap);
+    padding: 0 var(--k-space-3);
+    border: none;
+    border-radius: var(--k-radius-control);
+    background: transparent;
+    font-family: inherit;
+    font-size: var(--k-text-sm);
+    line-height: var(--k-leading-sm);
+    font-weight: var(--k-weight-medium);
+    color: var(--k-text-2);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .item:hover {
+    background: var(--k-sunken);
+    color: var(--k-text);
+  }
+  .holds > .head {
+    color: var(--k-text);
+    font-weight: var(--k-weight-semibold);
+  }
+  .label {
+    flex: 1;
+    min-width: 0;
+  }
+  .chev {
+    display: flex;
+    transition: transform var(--k-dur-base) var(--k-ease);
+  }
+  .group[data-open] > .head .chev {
+    transform: rotate(180deg);
+  }
+  .panel {
+    display: grid;
+    grid-template-rows: 0fr;
+  }
+  .group[data-open] > .panel {
+    grid-template-rows: 1fr;
+  }
+  .nav[data-ready] .panel {
+    transition: grid-template-rows var(--k-dur-sheet) var(--k-ease);
+  }
+  .inner {
+    min-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+  .group[data-open] > .panel > .inner {
+    visibility: visible;
+  }
+  .items {
+    list-style: none;
+    margin: 0 0 var(--k-space-2) var(--k-space-6);
+    padding: 0 0 0 var(--k-space-2);
+    border-left: 1px solid var(--k-border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  /* Text on primary-soft uses primary-hover: primary-text on primary-soft is 4.36:1 in the
+     light theme, below AA for small text (same fix as kairo-front). */
+  .page.on {
+    background: var(--k-primary-soft);
+    color: var(--k-primary-hover);
+    font-weight: var(--k-weight-semibold);
+  }
+</style>

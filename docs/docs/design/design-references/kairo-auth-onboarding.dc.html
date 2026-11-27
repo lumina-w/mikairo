@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E6E8EC;font-family:Inter,system-ui,sans-serif;color:#101828;-webkit-font-smoothing:antialiased}a{color:#0E7C7B}a:hover{color:#0A5F5E}*{box-sizing:border-box}button{font-family:inherit}</style>
+</helmet>
+<section id="t3" style="padding:48px 56px 64px;display:flex;flex-direction:column;gap:32px">
+  <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+    <a href="#t3" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 8px;background:#101828;color:#fff;border-radius:4px;text-decoration:none">3</a>
+    <span style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#101828">Kairo MVP · 1. Autenticación y 2. Bienvenida</span>
+    <span style="font:400 13px Inter;color:#475467">Componentes de <a href="kairo-componentes.dc.html">la librería (2a y 2b)</a>.</span>
+  </div>
+
+  <sc-for list="{{ groups }}" as="gr" hint-placeholder-count="3">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="font:700 18px 'Plus Jakarta Sans',sans-serif;color:#101828">{{ gr.title }}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+        <sc-for list="{{ gr.screens }}" as="sc" hint-placeholder-count="4">
+          <div id="{{ sc.id }}" style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:baseline;gap:8px;font-size:12px;color:#475467;white-space:nowrap"><a href="#{{ sc.id }}" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#101828;border-radius:5px;text-decoration:none">{{ sc.id }}</a>{{ sc.label }}</div>
+            <div data-screen-label="{{ sc.id }} {{ sc.label }}" style="width:{{ sc.w }};height:{{ sc.h }};border-radius:{{ sc.r }};overflow:hidden;position:relative;background:{{ sc.t.bg }};box-shadow:{{ sc.shadow }};display:grid;grid-template-columns:{{ sc.cols }};font-family:Inter,sans-serif;color:{{ sc.t.text }}">
+
+              <sc-if value="{{ sc.brand }}" hint-placeholder-val="{{ false }}">
+                <div style="background:{{ sc.t.brandBg }};padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;color:#FFFFFF">
+                  <div style="display:flex;align-items:center;gap:12px"><svg width="36" height="36" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#FFFFFF" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="#F26B3A"></circle></svg><span style="font:700 26px 'Plus Jakarta Sans',sans-serif">Kairo</span></div>
+                  <div style="display:flex;flex-direction:column;gap:20px;max-width:520px">
+                    <span style="font:700 48px/56px 'Plus Jakarta Sans',sans-serif;letter-spacing:-0.02em;text-wrap:pretty">Constancia mínima, progreso real.</span>
+                    <span style="font:400 18px/28px Inter;color:rgba(255,255,255,.88);text-wrap:pretty">Cumple el mínimo de tus hábitos cada día y mide si de verdad haces lo que planeas en tu calendario.</span>
+                  </div>
+                  <div style="display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:4px" aria-hidden="true">
+                    <sc-for list="{{ brandHeat }}" as="c" hint-placeholder-count="168"><span style="border-radius:3px;background:{{ c.c }}"></span></sc-for>
+                  </div>
+                </div>
+              </sc-if>
+
+              <div style="position:relative;overflow-y:auto;display:flex;flex-direction:column;min-height:0">
+                <sc-if value="{{ sc.mobile }}" hint-placeholder-val="{{ true }}">
+                  <div style="height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font:600 15px Inter;color:{{ sc.t.text }}"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><span style="width:17px;height:10px;border-radius:2px;background:{{ sc.t.text }}"></span><span style="width:24px;height:11px;border-radius:3px;border:1.5px solid {{ sc.t.text }}"></span></span></div>
+                </sc-if>
+                <div style="flex:1;display:flex;flex-direction:column;justify-content:{{ sc.justify }};padding:{{ sc.pad }}">
+                  <div style="width:100%;max-width:{{ sc.max }};margin:0 auto;display:flex;flex-direction:column;gap:20px;background:{{ sc.cardBg }};border:{{ sc.cardBd }};border-radius:16px;padding:{{ sc.cardPad }}">
+
+                    <div style="display:flex;align-items:center;justify-content:space-between;min-height:44px">
+                      <sc-if value="{{ sc.back }}" hint-placeholder-val="{{ false }}"><button aria-label="Volver" style="width:44px;height:44px;margin-left:-12px;border:none;background:transparent;color:{{ sc.t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:22px;height:22px;display:inline-flex">{{ ic.chevronLeft }}</span></button></sc-if>
+                      <sc-if value="{{ sc.stepper }}" hint-placeholder-val="{{ false }}">
+                        <div style="flex:1;display:flex;flex-direction:column;gap:8px;margin-right:12px">
+                          <span style="font:500 13px Inter;color:{{ sc.t.text2 }}">{{ sc.stepLabel }}</span>
+                          <div role="progressbar" aria-label="{{ sc.stepLabel }}" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><sc-for list="{{ sc.steps }}" as="s" hint-placeholder-count="3"><span style="height:4px;border-radius:2px;background:{{ s.c }}"></span></sc-for></div>
+                        </div>
+                        <button style="height:44px;padding:0 4px 0 12px;border:none;background:transparent;color:{{ sc.t.text2 }};font:600 14px Inter;cursor:pointer">Saltar</button>
+                      </sc-if>
+                      <sc-if value="{{ sc.logoTop }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px"><svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ sc.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ sc.t.ember }}"></circle></svg><span style="font:700 18px 'Plus Jakarta Sans',sans-serif">Kairo</span></span></sc-if>
+                      <sc-if value="{{ sc.lang }}" hint-placeholder-val="{{ false }}"><button aria-label="Idioma: español. Cambiar a inglés" style="height:44px;padding:0 10px;margin-right:-10px;border:none;background:transparent;color:{{ sc.t.text2 }};display:flex;align-items:center;gap:6px;font:600 13px Inter;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.globe }}</span>ES</button></sc-if>
+                    </div>
+
+                    <sc-if value="{{ sc.heroIcon }}" hint-placeholder-val="{{ false }}"><span style="width:72px;height:72px;border-radius:50%;background:{{ sc.heroBg }};color:{{ sc.heroFg }};display:grid;place-items:center"><span style="width:32px;height:32px;display:inline-flex">{{ sc.heroIcon }}</span></span></sc-if>
+                    <div style="display:flex;flex-direction:column;gap:6px">
+                      <span style="font:700 28px/36px 'Plus Jakarta Sans',sans-serif;letter-spacing:-0.01em;text-wrap:pretty">{{ sc.title }}</span>
+                      <span style="font:400 15px/22px Inter;color:{{ sc.t.text2 }};text-wrap:pretty">{{ sc.sub }}</span>
+                    </div>
+
+                    <sc-if value="{{ sc.banner }}" hint-placeholder-val="{{ false }}">
+                      <div role="alert" style="padding:12px 14px;border-radius:8px;background:{{ sc.banner.bg }};display:flex;gap:10px;align-items:flex-start;color:{{ sc.banner.fg }}">
+                        <span style="width:18px;height:18px;display:inline-flex;flex:none;margin-top:1px">{{ sc.banner.icon }}</span>
+                        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><span style="font:500 14px/20px Inter;color:{{ sc.t.text }}">{{ sc.banner.text }}</span><sc-if value="{{ sc.banner.action }}" hint-placeholder-val="{{ false }}"><button style="height:36px;padding:0;border:none;background:transparent;color:{{ sc.banner.fg }};font:600 14px Inter;cursor:pointer;text-decoration:underline;text-underline-offset:3px">{{ sc.banner.action }}</button></sc-if></div>
+                      </div>
+                    </sc-if>
+
+                    <sc-if value="{{ sc.isAuth }}" hint-placeholder-val="{{ true }}">
+                      <sc-if value="{{ sc.google }}" hint-placeholder-val="{{ false }}">
+                        <button style="height:48px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};font:600 15px Inter;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer"><span style="width:22px;height:22px;border-radius:4px;border:1px dashed {{ sc.t.text3 }};display:grid;place-items:center;font:500 9px ui-monospace,Menlo,monospace;color:{{ sc.t.text3 }}">G</span>Continuar con Google</button>
+                        <div style="display:flex;align-items:center;gap:12px;font:500 13px Inter;color:{{ sc.t.text2 }}"><span style="flex:1;height:1px;background:{{ sc.t.border }}"></span>o con tu correo<span style="flex:1;height:1px;background:{{ sc.t.border }}"></span></div>
+                      </sc-if>
+                      <div style="display:flex;flex-direction:column;gap:14px">
+                        <sc-for list="{{ sc.fields }}" as="f" hint-placeholder-count="2">
+                          <label style="display:flex;flex-direction:column;gap:6px">
+                            <span style="font:500 14px Inter;color:{{ f.t.text }}">{{ f.label }}</span>
+                            <span style="height:48px;border-radius:8px;border:{{ f.bd }};box-shadow:{{ f.sh }};background:{{ f.t.surface }};display:flex;align-items:center;gap:8px;padding:0 4px 0 14px">
+                              <span style="flex:1;font:400 15px Inter;color:{{ f.vc }};letter-spacing:{{ f.ls }}">{{ f.value }}</span>
+                              <sc-if value="{{ f.trail }}" hint-placeholder-val="{{ false }}"><button aria-label="Mostrar contraseña" style="width:44px;height:44px;border:none;background:transparent;color:{{ f.t.text2 }};display:grid;place-items:center;cursor:pointer"><span style="width:20px;height:20px;display:inline-flex">{{ f.trail }}</span></button></sc-if>
+                            </span>
+                            <sc-if value="{{ f.msg }}" hint-placeholder-val="{{ false }}"><span style="font:500 12px/16px Inter;color:{{ f.mc }};display:flex;gap:6px;align-items:flex-start"><span style="width:14px;height:14px;display:inline-flex;flex:none;margin-top:1px">{{ f.msgIcon }}</span>{{ f.msg }}</span></sc-if>
+                          </label>
+                        </sc-for>
+                      </div>
+                      <sc-if value="{{ sc.rules }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:flex;flex-direction:column;gap:6px;margin-top:-6px">
+                          <sc-for list="{{ sc.rules }}" as="r" hint-placeholder-count="3"><span style="display:flex;align-items:center;gap:8px;font:500 13px Inter;color:{{ r.fg }}"><span style="width:16px;height:16px;display:inline-flex">{{ r.icon }}</span>{{ r.l }}</span></sc-for>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{ sc.forgot }}" hint-placeholder-val="{{ false }}"><button style="align-self:flex-end;height:36px;margin-top:-10px;padding:0;border:none;background:transparent;color:{{ sc.t.primaryText }};font:600 14px Inter;cursor:pointer">¿Olvidaste tu contraseña?</button></sc-if>
+                      <sc-if value="{{ sc.terms }}" hint-placeholder-val="{{ false }}"><label style="display:flex;gap:12px;align-items:flex-start;font:400 14px/20px Inter;color:{{ sc.t.text2 }};min-height:44px"><span role="checkbox" aria-checked="true" style="width:22px;height:22px;border-radius:6px;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};display:grid;place-items:center;flex:none"><span style="width:14px;height:14px;display:inline-flex">{{ ic.check }}</span></span><span>Acepto la <span style="color:{{ sc.t.primaryText }};font-weight:600">política de privacidad</span> y el tratamiento de mis datos.</span></label></sc-if>
+                      <div style="display:flex;flex-direction:column;gap:8px">
+                        <sc-if value="{{ sc.primary }}" hint-placeholder-val="{{ true }}"><button style="height:52px;border-radius:8px;border:none;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 16px Inter;cursor:pointer">{{ sc.primary }}</button></sc-if>
+                        <sc-for list="{{ sc.secondary }}" as="b" hint-placeholder-count="0"><button style="height:48px;border-radius:8px;border:{{ b.bd }};background:transparent;color:{{ b.fg }};font:600 15px Inter;cursor:pointer;font-variant-numeric:tabular-nums">{{ b.l }}</button></sc-for>
+                      </div>
+                      <sc-if value="{{ sc.footer }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:center;align-items:center;gap:4px;font:400 14px Inter;color:{{ sc.t.text2 }}">{{ sc.footer }}<button style="height:44px;padding:0 6px;border:none;background:transparent;color:{{ sc.t.primaryText }};font:600 14px Inter;cursor:pointer">{{ sc.footerLink }}</button></div></sc-if>
+                    </sc-if>
+
+                    <sc-if value="{{ sc.isStep1 }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;flex-direction:column;gap:20px">
+                        <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 14px Inter">Idioma</span>
+                          <div role="radiogroup" style="display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:10px;background:{{ sc.t.sunken }}"><button role="radio" aria-checked="true" style="height:40px;border:none;border-radius:8px;background:{{ sc.t.surface }};color:{{ sc.t.text }};font:600 14px Inter;box-shadow:0 1px 2px rgba(16,24,40,.12);cursor:pointer">Español</button><button role="radio" aria-checked="false" style="height:40px;border:none;border-radius:8px;background:transparent;color:{{ sc.t.text2 }};font:600 14px Inter;cursor:pointer">English</button></div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 14px Inter">Zona horaria</span>
+                          <span style="height:48px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;font:400 15px Inter"><span style="flex:1">América/Bogotá (GMT−5)</span><span style="height:24px;padding:0 8px;border-radius:999px;background:{{ sc.t.successSoft }};color:{{ sc.t.successText }};font:500 12px Inter;display:inline-flex;align-items:center;white-space:nowrap">Detectada</span><span style="width:18px;height:18px;display:inline-flex;color:{{ sc.t.text2 }}">{{ ic.chevronDown }}</span></span>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 14px Inter">La semana empieza el</span>
+                          <div role="radiogroup" style="display:flex;gap:8px"><sc-for list="{{ weekStart }}" as="w" hint-placeholder-count="3"><button role="radio" aria-checked="{{ w.sel }}" style="flex:1;height:44px;border-radius:999px;border:{{ w.bd }};background:{{ w.bg }};color:{{ w.fg }};font:600 14px Inter;cursor:pointer">{{ w.l }}</button></sc-for></div>
+                          <span style="font:400 12px/16px Inter;color:{{ sc.t.text2 }}">Define tu Semana 46, tus contadores semanales y el día del reporte.</span>
+                        </div>
+                      </div>
+                      <button style="height:52px;border-radius:8px;border:none;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 16px Inter;cursor:pointer">Continuar</button>
+                    </sc-if>
+
+                    <sc-if value="{{ sc.isStep2 }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;flex-direction:column;gap:12px">
+                        <span style="font:600 13px Inter;color:{{ sc.t.text2 }};letter-spacing:.04em;text-transform:uppercase">Categoría</span>
+                        <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Nombre</span><span style="height:48px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};display:flex;align-items:center;padding:0 14px;font:400 15px Inter">Salud</span></label>
+                        <div role="radiogroup" aria-label="Color" style="display:flex;gap:2px;flex-wrap:wrap;margin:0 -6px"><sc-for list="{{ colors }}" as="c" hint-placeholder-count="12"><button role="radio" aria-checked="{{ c.sel }}" aria-label="{{ c.n }}" style="width:44px;height:44px;border:none;background:transparent;display:grid;place-items:center;cursor:pointer"><span style="width:26px;height:26px;border-radius:50%;background:{{ c.c }};box-shadow:{{ c.ring }}"></span></button></sc-for></div>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:12px">
+                        <span style="font:600 13px Inter;color:{{ sc.t.text2 }};letter-spacing:.04em;text-transform:uppercase">Hábito</span>
+                        <div role="radiogroup" style="display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:10px;background:{{ sc.t.sunken }}"><button role="radio" aria-checked="true" style="height:40px;border:none;border-radius:8px;background:{{ sc.t.surface }};color:{{ sc.t.text }};font:600 14px Inter;box-shadow:0 1px 2px rgba(16,24,40,.12);cursor:pointer">A implementar</button><button role="radio" aria-checked="false" style="height:40px;border:none;border-radius:8px;background:transparent;color:{{ sc.t.text2 }};font:600 14px Inter;cursor:pointer">A dejar</button></div>
+                        <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Título corto</span><span style="height:48px;border-radius:8px;border:1.5px solid {{ sc.t.primary }};box-shadow:0 0 0 3px {{ sc.t.focusRing }};background:{{ sc.t.surface }};display:flex;align-items:center;padding:0 14px;font:400 15px Inter">Agua</span></label>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                          <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Mínimo</span><span style="height:48px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};display:flex;align-items:center;overflow:hidden"><span style="flex:1;padding:0 14px;font:400 15px Inter">1,5</span><span style="height:100%;padding:0 12px;border-left:1px solid {{ sc.t.border }};background:{{ sc.t.sunken }};display:flex;align-items:center;font:500 14px Inter">L</span></span></label>
+                          <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Objetivo</span><span style="height:48px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};display:flex;align-items:center;overflow:hidden"><span style="flex:1;padding:0 14px;font:400 15px Inter">2</span><span style="height:100%;padding:0 12px;border-left:1px solid {{ sc.t.border }};background:{{ sc.t.sunken }};display:flex;align-items:center;font:500 14px Inter">L</span></span></label>
+                        </div>
+                        <span style="font:400 12px/16px Inter;color:{{ sc.t.text2 }}">Diario, un registro al día. Frecuencia, recordatorios y calendario se ajustan después.</span>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:8px">
+                        <span style="font:500 13px Inter;color:{{ sc.t.text2 }}">Vista previa</span>
+                        <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px">
+                          <div style="display:flex;gap:12px;align-items:center"><span style="width:44px;height:44px;border-radius:50%;border:2px solid {{ sc.t.border }};flex:none"></span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font:600 16px Inter">Agua</span><span style="display:flex;align-items:center;gap:6px;font:500 12px Inter;color:{{ sc.t.text2 }}"><span style="width:8px;height:8px;border-radius:50%;background:#0BA5C4"></span>Salud</span></div><span style="display:inline-flex;align-items:center;gap:3px;font:600 13px Inter;color:{{ sc.t.text3 }}"><span style="width:14px;height:14px;display:inline-flex">{{ ic.flame }}</span>0</span></div>
+                          <div style="position:relative;height:8px;border-radius:4px;background:{{ sc.t.track }}"><span style="position:absolute;left:75%;top:-3px;width:2px;height:14px;margin-left:-1px;background:{{ sc.t.text }};box-shadow:0 0 0 2px {{ sc.t.surface }}"></span><span style="position:absolute;right:0;top:-3px;width:2px;height:14px;background:{{ sc.t.text3 }};box-shadow:0 0 0 2px {{ sc.t.surface }}"></span></div>
+                          <span style="font:400 12px Inter;color:{{ sc.t.text2 }}"><strong style="color:{{ sc.t.text }};font-weight:600">0 L</strong> · mín 1,5 L · obj 2 L</span>
+                        </div>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:4px">
+                        <button style="height:52px;border-radius:8px;border:none;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 16px Inter;cursor:pointer">Crear y continuar</button>
+                        <button style="height:44px;border:none;background:transparent;color:{{ sc.t.primaryText }};font:600 14px Inter;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ ic.upload }}</span>Prefiero importar un CSV</button>
+                      </div>
+                    </sc-if>
+
+                    <sc-if value="{{ sc.isCsv }}" hint-placeholder-val="{{ false }}">
+                      <button style="height:44px;align-self:flex-start;padding:0 14px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};font:600 14px Inter;display:flex;align-items:center;gap:8px;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ ic.download }}</span>Descargar plantilla</button>
+                      <div style="border:1.5px dashed {{ sc.t.border }};border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px">
+                        <span style="width:40px;height:40px;border-radius:8px;background:{{ sc.t.primarySoft }};color:{{ sc.t.primaryText }};display:grid;place-items:center;flex:none"><span style="width:20px;height:20px;display:inline-flex">{{ ic.file }}</span></span>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font:600 14px Inter">mis-habitos.csv</span><span style="font:400 12px Inter;color:{{ sc.t.text2 }}">6 filas · 5 listas · 1 con error</span></div>
+                        <button style="height:44px;padding:0 8px;border:none;background:transparent;color:{{ sc.t.primaryText }};font:600 13px Inter;cursor:pointer">Cambiar</button>
+                      </div>
+                      <div role="table" style="border:1px solid {{ sc.t.border }};border-radius:12px;overflow:hidden;background:{{ sc.t.surface }}">
+                        <div role="row" style="display:grid;grid-template-columns:28px 1fr 64px 76px;gap:8px;padding:10px 12px;background:{{ sc.t.sunken }};font:600 12px Inter;color:{{ sc.t.text2 }}"><span>#</span><span>Hábito</span><span>Mínimo</span><span>Estado</span></div>
+                        <sc-for list="{{ csvRows }}" as="r" hint-placeholder-count="6">
+                          <div role="row" style="display:grid;grid-template-columns:28px 1fr 64px 76px;gap:8px;padding:10px 12px;border-top:1px solid {{ r.t.border }};background:{{ r.bg }};font:400 13px Inter;align-items:center">
+                            <span style="color:{{ r.t.text2 }};font-variant-numeric:tabular-nums">{{ r.n }}</span>
+                            <span style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</span><sc-if value="{{ r.err }}" hint-placeholder-val="{{ false }}"><span style="font:500 12px/16px Inter;color:{{ r.t.dangerText }}">{{ r.err }}</span></sc-if></span>
+                            <span style="font-variant-numeric:tabular-nums;color:{{ r.mc }}">{{ r.min }}</span>
+                            <span style="display:inline-flex;align-items:center;gap:4px;font:500 12px Inter;color:{{ r.sc }};white-space:nowrap"><span style="width:14px;height:14px;display:inline-flex">{{ r.icon }}</span>{{ r.st }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:4px">
+                        <button style="height:52px;border-radius:8px;border:none;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 16px Inter;cursor:pointer">Importar 5 hábitos</button>
+                        <span style="font:400 12px/16px Inter;color:{{ sc.t.text2 }};text-align:center">La fila 4 se omite. Puedes corregirla y subir el archivo otra vez.</span>
+                      </div>
+                    </sc-if>
+
+                    <sc-if value="{{ sc.isStep3 }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;flex-direction:column;gap:14px">
+                        <sc-for list="{{ calPoints }}" as="cp" hint-placeholder-count="3">
+                          <div style="display:flex;gap:12px;align-items:flex-start"><span style="width:36px;height:36px;border-radius:8px;background:{{ cp.bg }};color:{{ cp.fg }};display:grid;place-items:center;flex:none"><span style="width:18px;height:18px;display:inline-flex">{{ cp.icon }}</span></span><div style="display:flex;flex-direction:column;gap:2px"><span style="font:600 15px/20px Inter;color:{{ cp.t.text }}">{{ cp.h }}</span><span style="font:400 13px/18px Inter;color:{{ cp.t.text2 }}">{{ cp.b }}</span></div></div>
+                        </sc-for>
+                      </div>
+                      <div style="padding:12px 14px;border-radius:8px;background:{{ sc.t.infoSoft }};display:flex;gap:10px;color:{{ sc.t.infoText }}"><span style="width:18px;height:18px;display:inline-flex;flex:none;margin-top:1px">{{ ic.info }}</span><span style="font:500 13px/18px Inter;color:{{ sc.t.text }}">Sin calendario no hay Sesiones. Tus hábitos libres funcionan igual, y puedes conectarlo cuando quieras desde Ajustes.</span></div>
+                      <div style="display:flex;flex-direction:column;gap:8px">
+                        <button style="height:52px;border-radius:8px;border:none;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 16px Inter;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.calendar }}</span>Conectar Google Calendar</button>
+                        <button style="height:48px;border-radius:8px;border:1px solid {{ sc.t.border }};background:transparent;color:{{ sc.t.text }};font:600 15px Inter;cursor:pointer">Ahora no, ir a Hoy</button>
+                      </div>
+                    </sc-if>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+  <p style="margin:0;font-size:13px;line-height:20px;color:#475467">El botón de Google lleva un marcador: se reemplaza por el logotipo oficial siguiendo sus guías de marca.</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  icons() {
+    if (this._ic) return this._ic;
+    const D = {
+      check: [['path', { d: 'M20 6 9 17l-5-5' }]],
+      x: [['path', { d: 'M18 6 6 18' }], ['path', { d: 'm6 6 12 12' }]],
+      circle: [['circle', { cx: 12, cy: 12, r: 9 }]],
+      flame: [['path', { d: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' }]],
+      calendar: [['rect', { x: 3, y: 4, width: 18, height: 18, rx: 2 }], ['path', { d: 'M16 2v4' }], ['path', { d: 'M8 2v4' }], ['path', { d: 'M3 10h18' }]],
+      timer: [['line', { x1: 10, x2: 14, y1: 2, y2: 2 }], ['line', { x1: 12, x2: 15, y1: 14, y2: 11 }], ['circle', { cx: 12, cy: 14, r: 8 }]],
+      chart: [['path', { d: 'M3 3v16a2 2 0 0 0 2 2h16' }], ['path', { d: 'M18 17V9' }], ['path', { d: 'M13 17V5' }], ['path', { d: 'M8 17v-3' }]],
+      alert: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 8v4' }], ['path', { d: 'M12 16h.01' }]],
+      info: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 16v-4' }], ['path', { d: 'M12 8h.01' }]],
+      chevronDown: [['path', { d: 'm6 9 6 6 6-6' }]],
+      chevronLeft: [['path', { d: 'm15 18-6-6 6-6' }]],
+      eye: [['path', { d: 'M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0' }], ['circle', { cx: 12, cy: 12, r: 3 }]],
+      mail: [['rect', { x: 2, y: 4, width: 20, height: 16, rx: 2 }], ['path', { d: 'm22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7' }]],
+      lock: [['rect', { x: 3, y: 11, width: 18, height: 11, rx: 2 }], ['path', { d: 'M7 11V7a5 5 0 0 1 10 0v4' }]],
+      globe: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20' }], ['path', { d: 'M2 12h20' }]],
+      upload: [['path', { d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' }], ['polyline', { points: '17 8 12 3 7 8' }], ['line', { x1: 12, x2: 12, y1: 3, y2: 15 }]],
+      download: [['path', { d: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' }], ['polyline', { points: '7 10 12 15 17 10' }], ['line', { x1: 12, x2: 12, y1: 15, y2: 3 }]],
+      file: [['path', { d: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z' }], ['path', { d: 'M14 2v4a2 2 0 0 0 2 2h4' }]]
+    };
+    const ic = {};
+    for (const k in D) ic[k] = React.createElement('svg', { width: '100%', height: '100%', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, D[k].map(([tag, a], i) => React.createElement(tag, { key: i, ...a })));
+    return (this._ic = ic);
+  }
+
+  renderVals() {
+    const ic = this.icons();
+    const light = { bg: '#F7F8FA', surface: '#FFFFFF', sunken: '#F1F3F6', border: '#E4E7EC', track: '#EBEEF2', text: '#101828', text2: '#475467', text3: '#667085', primary: '#0E7C7B', onPrimary: '#FFFFFF', primarySoft: '#E4F2F1', primaryText: '#0E7C7B', focusRing: 'rgba(14,124,123,.28)', ember: '#F26B3A', emberText: '#B8441A', emberSoft: '#FDEEE7', success: '#2FA36B', successText: '#1B7A4C', successSoft: '#E5F5EC', warningText: '#8F5A0E', warningSoft: '#FBF1E1', danger: '#E5484D', dangerText: '#C4323A', dangerSoft: '#FDECEC', infoText: '#2B62D9', infoSoft: '#E8F0FF', brandBg: '#0E7C7B' };
+    const dark = { bg: '#0B1220', surface: '#121A2B', sunken: '#1C2840', border: '#24314D', track: '#24314D', text: '#F2F4F7', text2: '#98A2B3', text3: '#7D8799', primary: '#2DB7B1', onPrimary: '#06201F', primarySoft: '#103337', primaryText: '#4FD1CB', focusRing: 'rgba(79,209,203,.35)', ember: '#FF8A5C', emberText: '#FF9C75', emberSoft: '#3A2219', success: '#4CC38A', successText: '#5FD39B', successSoft: '#12302A', warningText: '#E9A949', warningSoft: '#352812', danger: '#F2666A', dangerText: '#FF8589', dangerSoft: '#3A1A20', infoText: '#8CB0FF', infoSoft: '#16244A', brandBg: '#0A5958' };
+
+    const M = { w: '390px', h: '844px', r: '44px', shadow: '0 0 0 8px #101828,0 24px 60px rgba(16,24,40,.25)', cols: '1fr', mobile: true, brand: false, justify: 'flex-start', pad: '0 24px 32px', max: '100%', cardBg: 'transparent', cardBd: 'none', cardPad: '0' };
+    const DK = { w: '1440px', h: '900px', r: '12px', shadow: '0 24px 60px rgba(16,24,40,.2)', mobile: false, justify: 'center', pad: '48px' };
+
+    const field = (t, label, value, o = {}) => ({
+      t, label, value: o.placeholder || value, vc: o.placeholder ? t.text3 : t.text, ls: o.pw ? '0.15em' : 'normal',
+      bd: o.err ? '1.5px solid ' + t.danger : o.focus ? '1.5px solid ' + t.primary : '1px solid ' + t.border,
+      sh: o.focus && !o.err ? '0 0 0 3px ' + t.focusRing : 'none',
+      trail: o.pw ? ic.eye : false,
+      msg: o.err || o.help || false, mc: o.err ? t.dangerText : t.text2, msgIcon: o.err ? ic.alert : ic.info
+    });
+    const PW = '••••••••••';
+    const base = (t) => ({ t, back: false, stepper: false, logoTop: false, lang: false, heroIcon: false, banner: false, isAuth: true, google: false, fields: [], rules: false, forgot: false, terms: false, primary: false, secondary: [], footer: false, isStep1: false, isStep2: false, isCsv: false, isStep3: false });
+
+    const login = (t, o = {}) => ({ ...base(t), logoTop: true, lang: true, title: 'Hola de nuevo', sub: 'Entra para seguir con tus hábitos de hoy.', google: true,
+      fields: [field(t, 'Correo', 'valentina@correo.com', { err: o.errCred ? ' ' : false }), field(t, 'Contraseña', PW, { pw: true, err: o.errCred ? ' ' : false, focus: !o.errCred && !o.unverified })].map((f) => (f.msg === ' ' ? { ...f, msg: false } : f)),
+      forgot: true, primary: 'Iniciar sesión', footer: '¿No tienes cuenta?', footerLink: 'Crear cuenta',
+      banner: o.errCred ? { bg: t.dangerSoft, fg: t.dangerText, icon: ic.alert, text: 'El correo o la contraseña no coinciden. Revisa e inténtalo de nuevo.', action: false }
+        : o.unverified ? { bg: t.warningSoft, fg: t.warningText, icon: ic.mail, text: 'Tu cuenta aún no está verificada. Abre el enlace que te enviamos a valentina@correo.com.', action: 'Reenviar enlace' } : false });
+
+    const register = (t) => ({ ...base(t), back: true, lang: true, title: 'Crea tu cuenta', sub: 'Empieza vacío y arma tus hábitos a tu medida.', google: true,
+      fields: [field(t, 'Nombre', 'Valentina'), field(t, 'Correo', 'valentina@correo.com'), field(t, 'Contraseña', PW, { pw: true, focus: true })],
+      rules: [['Al menos 8 caracteres', 1], ['Una letra y un número', 1], ['No es tu correo', 0]].map(([l, ok]) => ({ l, icon: ok ? ic.check : ic.circle, fg: ok ? t.successText : t.text2 })),
+      terms: true, primary: 'Crear cuenta', footer: '¿Ya tienes cuenta?', footerLink: 'Iniciar sesión' });
+
+    const verify = (t) => ({ ...base(t), back: true, heroIcon: ic.mail, heroBg: t.primarySoft, heroFg: t.primaryText, title: 'Revisa tu correo', sub: 'Enviamos un enlace de verificación a valentina@correo.com. Ábrelo desde este dispositivo para activar tu cuenta.',
+      primary: 'Ya lo verifiqué', secondary: [{ l: 'Reenviar enlace en 0:42', bd: '1px solid ' + t.border, fg: t.text3 }, { l: 'Cambiar correo', bd: 'none', fg: t.primaryText }] });
+
+    const recover = (t) => ({ ...base(t), back: true, heroIcon: ic.lock, heroBg: t.primarySoft, heroFg: t.primaryText, title: 'Recupera tu contraseña', sub: 'Escribe tu correo y te enviamos un enlace para crear una nueva.',
+      fields: [field(t, 'Correo', 'valentina@correo.com', { focus: true })], primary: 'Enviar enlace',
+      banner: { bg: t.successSoft, fg: t.successText, icon: ic.check, text: 'Si hay una cuenta con ese correo, el enlace ya va en camino. Revisa también la carpeta de spam.', action: false } });
+
+    const reset = (t) => ({ ...base(t), logoTop: true, title: 'Crea una contraseña nueva', sub: 'Al guardarla, cerraremos la sesión en tus otros dispositivos.',
+      fields: [field(t, 'Contraseña nueva', PW, { pw: true }), field(t, 'Repite la contraseña', '••••••••', { pw: true, err: 'Las contraseñas no coinciden.' })], primary: 'Guardar contraseña' });
+
+    const steps = (t, n) => [0, 1, 2].map((i) => ({ c: i < n ? t.primary : t.track }));
+    const ob = (t, n, o) => ({ ...base(t), isAuth: false, stepper: true, stepLabel: `Paso ${n} de 3`, steps: steps(t, n), ...o });
+    const step1 = (t) => ob(t, 1, { isStep1: true, title: 'Hagamos Kairo tuyo', sub: 'Tres datos para que tus días y semanas cuadren con tu vida.' });
+    const step2 = (t) => ob(t, 2, { isStep2: true, title: 'Tu primer hábito', sub: 'Empieza con uno pequeño. Lo importante es cumplir el mínimo.' });
+    const csv = (t) => ob(t, 2, { isCsv: true, back: true, stepper: false, title: 'Importar desde CSV', sub: 'Usa la plantilla: una fila por hábito con categoría, tipo, unidad, mínimo y objetivo.' });
+    const step3 = (t) => ob(t, 3, { isStep3: true, title: 'Conecta tu calendario', sub: 'Opcional, pero es lo que permite medir el tiempo real que dedicas a lo que planeas.' });
+
+    const L = light, Dk = dark;
+    const groups = [
+      { title: '1. Autenticación · móvil', screens: [
+        { id: '3a', label: 'Iniciar sesión · claro', ...M, ...login(L) },
+        { id: '3b', label: 'Error de credenciales', ...M, ...login(L, { errCred: true }) },
+        { id: '3c', label: 'Cuenta sin verificar · oscuro', ...M, ...login(Dk, { unverified: true }) },
+        { id: '3d', label: 'Registro', ...M, ...register(L) },
+        { id: '3e', label: 'Verificación de correo', ...M, ...verify(L) },
+        { id: '3f', label: 'Recuperar contraseña · enviado', ...M, ...recover(L) },
+        { id: '3g', label: 'Restablecer · validación', ...M, ...reset(Dk) }
+      ] },
+      { title: '2. Bienvenida · móvil', screens: [
+        { id: '3h', label: 'Paso 1 · idioma, zona, semana', ...M, ...step1(L) },
+        { id: '3i', label: 'Paso 2 · categoría y hábito', ...M, ...step2(L) },
+        { id: '3j', label: 'Paso 2 · importar CSV', ...M, ...csv(L) },
+        { id: '3k', label: 'Paso 3 · calendario · oscuro', ...M, ...step3(Dk) }
+      ] },
+      { title: 'Escritorio 1440 × 900', screens: [
+        { id: '3l', label: 'Iniciar sesión · escritorio', ...DK, cols: '1fr 1fr', brand: true, max: '400px', cardBg: 'transparent', cardBd: 'none', cardPad: '0', ...login(L) },
+        { id: '3m', label: 'Bienvenida paso 2 · escritorio', ...DK, cols: '1fr', brand: false, max: '560px', cardBg: L.surface, cardBd: '1px solid ' + L.border, cardPad: '32px 40px', justify: 'flex-start', ...step2(L) },
+        { id: '3n', label: 'Bienvenida paso 3 · escritorio oscuro', ...DK, cols: '1fr', brand: false, max: '560px', cardBg: Dk.surface, cardBd: '1px solid ' + Dk.border, cardPad: '32px 40px', ...step3(Dk) }
+      ] }
+    ];
+
+    let seed = 5; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const al = [0.08, 0.18, 0.32, 0.5, 0.78];
+    const brandHeat = Array.from({ length: 168 }, () => { const r = rnd(); return { c: `rgba(255,255,255,${al[r < 0.15 ? 0 : r < 0.35 ? 1 : r < 0.6 ? 2 : r < 0.85 ? 3 : 4]})` }; });
+
+    const csvRows = [['Agua', '1,5 L'], ['Socia invisible', '3 h'], ['Lectura', '1 vez'], ['Estudio autodidacta', '', 'Falta el mínimo.'], ['Entreno', '2/sem'], ['Dejar de fumar', '1 día']].map(([name, min, err], i) => ({ t: L, n: i + 1, name, min: min || '—', err: err || false, mc: err ? L.dangerText : L.text, bg: err ? L.dangerSoft : L.surface, icon: err ? ic.alert : ic.check, st: err ? 'Error' : 'Lista', sc: err ? L.dangerText : L.successText }));
+
+    const calPoints = (t) => [
+      { t, icon: ic.calendar, bg: t.infoSoft, fg: t.infoText, h: 'Vincula hábitos a bloques', b: 'Por ejemplo, Socia invisible de lunes a viernes, 8:00 a 12:00.' },
+      { t, icon: ic.timer, bg: t.emberSoft, fg: t.emberText, h: 'Mide tiempo real con Sesiones', b: 'Enfoque tipo pomodoro que suma minutos al hábito del bloque.' },
+      { t, icon: ic.chart, bg: t.primarySoft, fg: t.primaryText, h: 'Planeado contra registrado', b: 'El dashboard compara las horas del calendario con las que cumpliste.' }
+    ];
+
+    return {
+      ic, groups, brandHeat, csvRows, calPoints: calPoints(dark),
+      weekStart: [['Lunes', 1], ['Domingo'], ['Sábado']].map(([l, s]) => ({ l, sel: s ? 'true' : 'false', bd: s ? '1px solid transparent' : '1px solid ' + L.border, bg: s ? L.primarySoft : L.surface, fg: s ? L.primaryText : L.text })),
+      colors: [['Azul', '#2E90FA'], ['Índigo', '#6172F3'], ['Violeta', '#9E77ED'], ['Fucsia', '#D444F1'], ['Rosa', '#F0607A'], ['Naranja', '#EF6820'], ['Ámbar', '#CA8504'], ['Lima', '#669F2A'], ['Verde', '#17B26A'], ['Turquesa', '#0E9384'], ['Cian', '#0BA5C4'], ['Pizarra', '#7A8699']].map(([n, c], i) => ({ n, c, sel: i === 10 ? 'true' : 'false', ring: i === 10 ? `0 0 0 3px #FFFFFF, 0 0 0 5px ${c}` : 'none' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

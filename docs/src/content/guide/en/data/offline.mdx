@@ -1,0 +1,49 @@
+---
+title: 'Offline use and sync'
+summary: 'Log your habits and sessions without internet; the app saves them on your device and uploads them when you are back.'
+icon: cloud-off
+---
+
+<AppName /> is made to work offline. Everything you log is saved on your device first, shows at once
+and is uploaded to your account when there is internet. Nothing is lost silently.
+
+## What works offline
+
+| Works offline                                                            | Read only offline                                   | Needs a connection                                                               |
+| ------------------------------------------------------------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Logging habits: taps, amounts, quick adds, clean days and relapses       | Your habits, categories, reminders and focus setups | Creating the account, signing in, verifying the email and resetting the password |
+| Focus sessions and manual time                                           | Your Google Calendar blocks already saved           | Creating, editing or deleting habits, categories, reminders and setups           |
+| Viewing **Today**, **Week**, **Calendar**, **Dashboard** and **Archive** | Your last weekly report and your coin balance       | Importing CSV, exporting your data, connecting and syncing Google Calendar       |
+| Logging archived habits with **Keep logging** on                         |                                                     | Buying and using shields, seeing your notices, deleting the account              |
+
+When something needs a connection, the app tells you: "Needs an internet connection."
+
+## Sync
+
+- When the connection returns, when you open the app and every so often, the app uploads what is pending in the order you did it and pulls what is new in your account.
+- While you wait you see "You're offline. Your logs are saved on this device and sync when you reconnect." and, on each pending log, **Not synced**.
+- The icon in the top bar shows the status: **Synced**, **Syncing…**, "Offline, 2 pending" or **Couldn't sync**. Tap it to see **Waiting to sync**, **Last synced** and **Retry**.
+- When it finishes: "Synced. You're all caught up." The **Dashboard** and your streaks are recalculated with the figures of your account.
+
+<Shot title="Sync indicator open with the pending logs" screen="Sync" />
+
+## If you use several devices
+
+- If you log the same thing on two devices, both logs are kept and added up, except the same check-in button of the day or two logs of a habit to quit on the same day.
+- If you change the same log on two devices, the most recent change wins. The other one isn't lost: you find it in [Changes that were not applied](/en/data/sync-report/).
+
+## Your data on the device
+
+- The device only keeps the data of the account you signed in with.
+- Signing out removes it from the device: "Your data saved on this device will be removed." If there are logs not synced, the app warns you first: "You have 2 logs not synced on this device. If you sign out now, they are lost."
+- If you sign in with another account on the same device, the app deletes the previous account's data, and asks first if there were changes not uploaded.
+
+<Banner tone="warning">
+  Before signing out or switching accounts, go online and wait until you see **Synced**.
+</Banner>
+
+## Next steps
+
+- [Changes that were not applied](/en/data/sync-report/)
+- [Install the app](/en/get-started/install-app/)
+- [Today](/en/days/today/)

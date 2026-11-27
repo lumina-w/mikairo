@@ -1,0 +1,73 @@
+{
+  "greeting": {
+    "morning": "Good morning, {{name}}",
+    "afternoon": "Good afternoon, {{name}}",
+    "evening": "Good evening, {{name}}"
+  },
+  "summary": {
+    "title": "{{done}} of {{total}} at their minimum",
+    "pending_one": "{{count}} still to go today",
+    "pending_other": "{{count}} still to go today",
+    "encourage": "You hit the minimum on {{count}}. That’s what builds the habit.",
+    "allDone": "Everything at its minimum today. That’s how it’s built.",
+    "none": "A small log already counts."
+  },
+  "blocks": {
+    "title": "Today’s blocks",
+    "live": "In progress · {{logged}} of {{min}} min",
+    "inSession": "In session · focus {{time}}",
+    "startsIn": "Starts in {{time}}"
+  },
+  "sections": {
+    "build": "Habits to build",
+    "quit": "Habits to quit",
+    "doneToday": "Done today",
+    "pendingCount_one": "{{count}} to go",
+    "pendingCount_other": "{{count}} to go"
+  },
+  "card": {
+    "log": "Log {{habit}}",
+    "markDone": "Mark {{habit}} as done",
+    "unmark": "Unmark {{habit}}",
+    "add": "Add {{amount}}",
+    "subtract": "Subtract {{amount}}",
+    "startSession": "Start session",
+    "viewSession": "View active session",
+    "todayBlock": "Today {{start}}–{{end}}",
+    "segments": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "periodCount": "{{done}}/{{target}} {{period}}",
+    "cleanDay": "Clean day",
+    "relapse": "Log a relapse",
+    "daysWithout": "days without {{what}}",
+    "nextMilestone": "next milestone: {{days}} days",
+    "missedMsg": "Today didn’t happen. Tomorrow counts again.",
+    "protectedMsg": "Your shield covered this day. Your streak stays at {{count}}.",
+    "goalMsg": "Goal reached. +{{coins}} coins."
+  },
+  "relapseDialog": {
+    "title": "Log a relapse?",
+    "body": "Your {{count}}-day streak resets. What you achieved isn’t erased: it stays in your history and best streak.",
+    "confirm": "Log relapse"
+  },
+  "reportBanner": {
+    "title": "Your week {{number}} report is ready",
+    "body": "See how each habit went."
+  },
+  "empty": {
+    "title": "No habits yet",
+    "body": "Start with a small one. What counts is hitting the minimum every day.",
+    "cta": "Create habit",
+    "import": "Import from CSV"
+  },
+  "miniTimer": {
+    "focus": "Focus · cycle {{cycle}} of {{total}}",
+    "break": "Break · then cycle {{next}}",
+    "pause": "Pause session",
+    "resume": "Resume session",
+    "open": "Open session"
+  }
+}

@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E6E8EC;font-family:Inter,system-ui,sans-serif;color:#101828;-webkit-font-smoothing:antialiased}a{color:#0E7C7B}a:hover{color:#0A5F5E}*{box-sizing:border-box}button{font-family:inherit}</style>
+</helmet>
+<section id="t4" style="padding:48px 56px 64px;display:flex;flex-direction:column;gap:32px">
+  <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+    <a href="#t4" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 8px;background:#101828;color:#fff;border-radius:4px;text-decoration:none">4</a>
+    <span style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#101828">Kairo MVP · 4. Semana · 5. Calendario · 6. Crear y editar · 7. Detalle de hábito</span>
+  </div>
+
+  <sc-for list="{{ groups }}" as="gr" hint-placeholder-count="2">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="font:700 18px 'Plus Jakarta Sans',sans-serif;color:#101828">{{ gr.title }}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+        <sc-for list="{{ gr.screens }}" as="sc" hint-placeholder-count="4">
+          <div id="{{ sc.id }}" style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:baseline;gap:8px;font-size:12px;color:#475467;white-space:nowrap"><a href="#{{ sc.id }}" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#101828;border-radius:5px;text-decoration:none">{{ sc.id }}</a>{{ sc.label }}</div>
+            <div data-screen-label="{{ sc.id }} {{ sc.label }}" style="width:{{ sc.f.w }};height:{{ sc.f.h }};border-radius:{{ sc.f.r }};overflow:hidden;position:relative;background:{{ sc.t.bg }};box-shadow:{{ sc.f.shadow }};display:grid;grid-template-columns:{{ sc.f.cols }};font-family:Inter,sans-serif;color:{{ sc.t.text }}">
+
+              <sc-if value="{{ sc.f.desktop }}" hint-placeholder-val="{{ false }}">
+                <nav style="background:{{ sc.t.surface }};border-right:1px solid {{ sc.t.border }};padding:20px 12px;display:flex;flex-direction:column;gap:2px">
+                  <div style="display:flex;align-items:center;gap:10px;padding:4px 8px 20px"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ sc.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ sc.t.ember }}"></circle></svg><span style="font:700 18px 'Plus Jakarta Sans',sans-serif">Kairo</span></div>
+                  <sc-for list="{{ sc.side }}" as="n" hint-placeholder-count="8">
+                    <sc-if value="{{ n.sep }}" hint-placeholder-val="{{ false }}"><span style="height:1px;background:{{ n.t.border }};margin:8px"></span></sc-if>
+                    <button aria-current="{{ n.cur }}" style="height:44px;border:none;border-radius:8px;background:{{ n.bg }};color:{{ n.fg }};display:flex;align-items:center;gap:12px;padding:0 12px;font:{{ n.font }};cursor:pointer;text-align:left"><span style="width:20px;height:20px;display:inline-flex">{{ n.icon }}</span>{{ n.l }}</button>
+                  </sc-for>
+                </nav>
+              </sc-if>
+
+              <div style="position:relative;display:flex;flex-direction:column;min-height:0;min-width:0">
+                <sc-if value="{{ sc.f.mobile }}" hint-placeholder-val="{{ true }}">
+                  <div style="height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font:600 15px Inter"><span>9:41</span><span style="display:flex;gap:6px;align-items:center"><span style="width:17px;height:10px;border-radius:2px;background:{{ sc.t.text }}"></span><span style="width:24px;height:11px;border-radius:3px;border:1.5px solid {{ sc.t.text }}"></span></span></div>
+                </sc-if>
+                <sc-if value="{{ sc.appHeader }}" hint-placeholder-val="{{ true }}">
+                  <header style="height:{{ sc.f.headH }};flex:none;display:flex;align-items:center;justify-content:space-between;padding:{{ sc.f.headPad }};border-bottom:{{ sc.f.headBd }};background:{{ sc.f.headBg }}">
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <sc-if value="{{ sc.f.mobile }}" hint-placeholder-val="{{ true }}"><svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ sc.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ sc.t.ember }}"></circle></svg></sc-if>
+                      <div style="display:flex;flex-direction:{{ sc.f.weekDir }};gap:{{ sc.f.weekGap }};align-items:baseline"><span style="font:600 14px/18px Inter">Semana 46</span><span style="font:500 12px/16px Inter;color:{{ sc.t.text2 }}">9 al 15 nov</span></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:4px">
+                      <button aria-label="Sincronizado" style="width:44px;height:44px;border:none;background:transparent;border-radius:8px;display:grid;place-items:center;color:{{ sc.t.text2 }};cursor:pointer"><span style="width:20px;height:20px;display:inline-flex">{{ ic.cloudcheck }}</span></button>
+                      <button aria-label="120 monedas" style="height:36px;padding:0 12px 0 8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};border-radius:999px;display:flex;align-items:center;gap:6px;cursor:pointer;color:{{ sc.t.text }};font:600 14px Inter;font-variant-numeric:tabular-nums"><span style="width:18px;height:18px;border-radius:50%;background:{{ sc.t.gold }};box-shadow:inset 0 0 0 2.5px {{ sc.t.goldRing }}"></span>120</button>
+                    </div>
+                  </header>
+                </sc-if>
+                <sc-if value="{{ sc.formBar }}" hint-placeholder-val="{{ false }}">
+                  <header style="height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px;border-bottom:1px solid {{ sc.t.border }}">
+                    <button aria-label="Cerrar" style="width:44px;height:44px;border:none;background:transparent;color:{{ sc.t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:22px;height:22px;display:inline-flex">{{ ic.x }}</span></button>
+                    <span style="font:600 16px Inter">{{ sc.fm.title }}</span>
+                    <button style="height:44px;padding:0 12px;border:none;background:transparent;color:{{ sc.t.primaryText }};font:600 15px Inter;cursor:pointer">Guardar</button>
+                  </header>
+                </sc-if>
+
+                <div style="flex:1;overflow-y:auto;position:relative;padding:{{ sc.f.pad }}">
+
+                  <sc-if value="{{ sc.isWeek }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:16px">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                        <span style="font:700 24px/32px 'Plus Jakarta Sans',sans-serif">Semana</span>
+                        <div style="display:flex;align-items:center;gap:4px">
+                          <button aria-label="Semana anterior" style="width:44px;height:44px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.chevronLeft }}</span></button>
+                          <div style="min-width:132px;text-align:center;display:flex;flex-direction:column"><span style="font:600 14px/18px Inter">{{ sc.wk.name }}</span><span style="font:500 12px/16px Inter;color:{{ sc.t.text2 }}">{{ sc.wk.range }}</span></div>
+                          <button aria-label="Semana siguiente" style="width:44px;height:44px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.chevronRight }}</span></button>
+                        </div>
+                      </div>
+                      <sc-if value="{{ sc.wk.past }}" hint-placeholder-val="{{ false }}"><button style="align-self:flex-start;height:36px;padding:0 12px;border-radius:999px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.primaryText }};font:600 13px Inter;cursor:pointer;margin-top:-6px">Ir a esta semana</button></sc-if>
+                      <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:{{ sc.wk.cardPad }};overflow-x:auto">
+                        <div role="table" aria-label="Cumplimiento por hábito y día" style="display:grid;grid-template-columns:{{ sc.wk.cols }};gap:{{ sc.wk.gap }};align-items:center">
+                          <span></span>
+                          <sc-for list="{{ sc.wk.head }}" as="d" hint-placeholder-count="7">
+                            <span role="columnheader" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:8px;background:{{ d.bg }}"><span style="font:600 11px Inter;color:{{ d.fg2 }}">{{ d.l }}</span><span style="font:600 14px Inter;color:{{ d.fg }};font-variant-numeric:tabular-nums">{{ d.n }}</span></span>
+                          </sc-for>
+                          <span role="columnheader" style="font:600 11px Inter;color:{{ sc.t.text2 }};text-align:right">Total</span>
+                          <sc-for list="{{ sc.wk.rows }}" as="r" hint-placeholder-count="7">
+                            <sc-if value="{{ r.sep }}" hint-placeholder-val="{{ false }}"><span style="grid-column:1/-1;font:600 12px Inter;color:{{ r.t.text2 }};padding-top:8px;border-top:1px solid {{ r.t.border }};margin-top:4px">{{ r.title }}</span></sc-if>
+                            <sc-if value="{{ r.row }}" hint-placeholder-val="{{ true }}">
+                              <span role="rowheader" style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:8px;height:8px;border-radius:50%;background:{{ r.c }};flex:none"></span><span style="font:500 {{ r.fs }} Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</span></span>
+                              <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="7">
+                                <span role="cell" aria-label="{{ c.aria }}" style="height:{{ c.h }};border-radius:8px;background:{{ c.bg }};border:{{ c.bd }};color:{{ c.fg }};display:grid;place-items:center"><span style="width:{{ c.is }};height:{{ c.is }};display:inline-flex">{{ c.icon }}</span></span>
+                              </sc-for>
+                              <span role="cell" style="font:600 13px Inter;font-variant-numeric:tabular-nums;text-align:right;color:{{ r.cc }}">{{ r.count }}</span>
+                            </sc-if>
+                          </sc-for>
+                          <span style="font:600 12px Inter;color:{{ sc.t.text2 }};padding-top:8px;border-top:1px solid {{ sc.t.border }}">Día</span>
+                          <sc-for list="{{ sc.wk.foot }}" as="d" hint-placeholder-count="7"><span style="font:600 12px Inter;text-align:center;font-variant-numeric:tabular-nums;color:{{ d.fg }};padding-top:8px;border-top:1px solid {{ d.t.border }}">{{ d.v }}</span></sc-for>
+                          <span style="font:700 13px Inter;text-align:right;font-variant-numeric:tabular-nums;padding-top:8px;border-top:1px solid {{ sc.t.border }}">{{ sc.wk.total }}</span>
+                        </div>
+                      </div>
+                      <div style="display:flex;flex-wrap:wrap;gap:8px 14px">
+                        <sc-for list="{{ sc.legend }}" as="l" hint-placeholder-count="6"><span style="display:inline-flex;align-items:center;gap:6px;font:500 12px Inter;color:{{ l.t.text2 }}"><span style="width:20px;height:20px;border-radius:6px;background:{{ l.bg }};border:{{ l.bd }};color:{{ l.fg }};display:grid;place-items:center"><span style="width:12px;height:12px;display:inline-flex">{{ l.icon }}</span></span>{{ l.l }}</span></sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ sc.isMonth }}" hint-placeholder-val="{{ false }}">
+                    <sc-if value="{{ sc.mo.sheet }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:{{ sc.t.scrim }};z-index:1"></div></sc-if>
+                    <div style="display:grid;grid-template-columns:{{ sc.mo.cols }};gap:24px;align-items:start">
+                      <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                          <span style="font:700 24px/32px 'Plus Jakarta Sans',sans-serif">Calendario</span>
+                          <div style="display:flex;align-items:center;gap:4px">
+                            <button aria-label="Mes anterior" style="width:44px;height:44px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.chevronLeft }}</span></button>
+                            <span style="min-width:120px;text-align:center;font:600 15px Inter">Octubre 2026</span>
+                            <button aria-label="Mes siguiente" style="width:44px;height:44px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.chevronRight }}</span></button>
+                          </div>
+                        </div>
+                        <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:{{ sc.mo.cardPad }};display:flex;flex-direction:column;gap:6px">
+                          <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:{{ sc.mo.gap }}"><sc-for list="{{ wd }}" as="w" hint-placeholder-count="7"><span style="text-align:center;font:600 11px Inter;color:{{ sc.t.text2 }}">{{ w }}</span></sc-for></div>
+                          <div role="grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:{{ sc.mo.gap }}">
+                            <sc-for list="{{ sc.mo.days }}" as="d" hint-placeholder-count="35">
+                              <button aria-label="{{ d.aria }}" aria-selected="{{ d.selA }}" style="height:{{ d.h }};border-radius:8px;border:none;box-shadow:{{ d.ring }};background:{{ d.bg }};color:{{ d.fg }};display:flex;flex-direction:column;align-items:{{ d.align }};justify-content:space-between;padding:{{ d.pad }};visibility:{{ d.vis }};cursor:pointer">
+                                <span style="font:600 {{ d.fs }} Inter;font-variant-numeric:tabular-nums">{{ d.n }}</span>
+                                <span style="font:500 {{ d.ps }} Inter;font-variant-numeric:tabular-nums;white-space:nowrap">{{ d.p }}</span>
+                              </button>
+                            </sc-for>
+                          </div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                          <div style="display:flex;align-items:center;gap:4px;font:500 11px Inter;color:{{ sc.t.text2 }}">0 %<sc-for list="{{ sc.mo.legend }}" as="h" hint-placeholder-count="5"><span style="width:14px;height:14px;border-radius:3px;background:{{ h.c }}"></span></sc-for>100 %</div>
+                          <button style="height:36px;padding:0;border:none;background:transparent;color:{{ sc.t.primaryText }};font:600 13px Inter;cursor:pointer">Ver como lista</button>
+                        </div>
+                        <sc-if value="{{ sc.mo.streaks }}" hint-placeholder-val="{{ false }}">
+                          <div style="display:flex;flex-direction:column;gap:12px">
+                            <span style="font:700 18px/26px 'Plus Jakarta Sans',sans-serif">Rachas del mes</span>
+                            <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:14px">
+                              <sc-for list="{{ sc.mo.streakRows }}" as="s" hint-placeholder-count="5">
+                                <div style="display:flex;flex-direction:column;gap:6px">
+                                  <div style="display:flex;justify-content:space-between;align-items:center;font:500 13px Inter"><span style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:{{ s.c }}"></span>{{ s.name }}</span><span style="display:flex;align-items:center;gap:4px;color:{{ s.t.emberText }};font-weight:600;font-variant-numeric:tabular-nums"><span style="width:13px;height:13px;display:inline-flex;color:{{ s.t.ember }}">{{ ic.flame }}</span>{{ s.best }}</span></div>
+                                  <div style="display:grid;grid-template-columns:repeat(31,1fr);gap:2px"><sc-for list="{{ s.segs }}" as="g" hint-placeholder-count="31"><span style="height:10px;border-radius:2px;background:{{ g.c }}"></span></sc-for></div>
+                                </div>
+                              </sc-for>
+                              <span style="font:400 12px/16px Inter;color:{{ sc.t.text2 }}">Cada segmento es un día. El número es la racha más larga del mes. Rojo: recaída registrada.</span>
+                            </div>
+                          </div>
+                        </sc-if>
+                      </div>
+
+                      <sc-if value="{{ sc.mo.detail }}" hint-placeholder-val="{{ false }}">
+                        <aside aria-label="Detalle del día" style="position:{{ sc.mo.dPos }};left:0;right:0;bottom:0;top:{{ sc.mo.dTop }};z-index:2;background:{{ sc.t.elev }};border:{{ sc.mo.dBd }};border-radius:{{ sc.mo.dR }};padding:{{ sc.mo.dPad }};display:flex;flex-direction:column;gap:18px;overflow-y:auto">
+                          <sc-if value="{{ sc.mo.sheet }}" hint-placeholder-val="{{ false }}"><span style="align-self:center;width:36px;height:4px;border-radius:2px;background:{{ sc.t.border }};margin-top:-8px"></span></sc-if>
+                          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+                            <div style="display:flex;flex-direction:column;gap:2px"><span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">Martes, 27 de octubre</span><span style="font:500 13px Inter;color:{{ sc.t.text2 }}">5 de 7 con el mínimo · 71 %</span></div>
+                            <button aria-label="Cerrar detalle" style="width:44px;height:44px;margin:-8px -10px 0 0;border:none;background:transparent;color:{{ sc.t.text2 }};display:grid;place-items:center;cursor:pointer"><span style="width:20px;height:20px;display:inline-flex">{{ ic.x }}</span></button>
+                          </div>
+                          <div style="display:flex;flex-direction:column;gap:8px">
+                            <span style="font:600 13px Inter;color:{{ sc.t.text2 }}">Hábitos</span>
+                            <sc-for list="{{ sc.dayHabits }}" as="h" hint-placeholder-count="7">
+                              <div style="display:flex;align-items:center;gap:10px;min-height:36px"><span style="width:28px;height:28px;border-radius:8px;background:{{ h.bg }};border:{{ h.bd }};color:{{ h.fg }};display:grid;place-items:center;flex:none"><span style="width:15px;height:15px;display:inline-flex">{{ h.icon }}</span></span><span style="flex:1;font:500 14px Inter;min-width:0">{{ h.name }}</span><span style="font:400 12px Inter;color:{{ h.t.text2 }};font-variant-numeric:tabular-nums;text-align:right">{{ h.v }}</span></div>
+                            </sc-for>
+                          </div>
+                          <div style="display:flex;flex-direction:column;gap:8px">
+                            <span style="font:600 13px Inter;color:{{ sc.t.text2 }}">Registros y sesiones</span>
+                            <sc-for list="{{ sc.dayLogs }}" as="l" hint-placeholder-count="4">
+                              <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid {{ l.t.border }}"><span style="font:500 12px Inter;color:{{ l.t.text2 }};width:76px;flex:none;font-variant-numeric:tabular-nums">{{ l.time }}</span><span style="flex:1;font:500 13px/18px Inter;color:{{ l.tc }};min-width:0">{{ l.title }}</span><span style="height:22px;padding:0 8px;border-radius:999px;background:{{ l.sbg }};color:{{ l.sfg }};font:500 11px Inter;display:inline-flex;align-items:center;white-space:nowrap">{{ l.src }}</span></div>
+                            </sc-for>
+                          </div>
+                          <div style="display:flex;flex-direction:column;gap:8px">
+                            <span style="font:600 13px Inter;color:{{ sc.t.text2 }}">Bloques del calendario</span>
+                            <div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:8px;background:{{ sc.t.infoSoft }}"><span style="width:16px;height:16px;display:inline-flex;color:{{ sc.t.infoText }}">{{ ic.calendar }}</span><span style="font:500 13px Inter;flex:1">Socia invisible</span><span style="font:500 12px Inter;color:{{ sc.t.text2 }}">8:00–12:00</span></div>
+                            <div style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:8px;background:{{ sc.t.infoSoft }}"><span style="width:16px;height:16px;display:inline-flex;color:{{ sc.t.infoText }}">{{ ic.calendar }}</span><span style="font:500 13px Inter;flex:1">Estudio autodidacta</span><span style="font:500 12px Inter;color:{{ sc.t.text2 }}">19:00–20:30</span></div>
+                          </div>
+                        </aside>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ sc.isForm }}" hint-placeholder-val="{{ false }}">
+                    <sc-if value="{{ sc.f.desktop }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px"><div style="display:flex;align-items:center;gap:8px"><button aria-label="Volver" style="width:44px;height:44px;border:none;background:transparent;color:{{ sc.t.text }};display:grid;place-items:center;cursor:pointer;margin-left:-12px"><span style="width:22px;height:22px;display:inline-flex">{{ ic.chevronLeft }}</span></button><span style="font:700 28px/36px 'Plus Jakarta Sans',sans-serif">{{ sc.fm.title }}</span></div><div style="display:flex;gap:8px"><button style="height:44px;padding:0 16px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};font:600 14px Inter;cursor:pointer">Cancelar</button><button style="height:44px;padding:0 18px;border-radius:8px;border:none;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 14px Inter;cursor:pointer">Guardar hábito</button></div></div></sc-if>
+                    <div style="display:grid;grid-template-columns:{{ sc.fm.cols }};gap:32px;align-items:start">
+                      <div style="display:grid;grid-template-columns:{{ sc.fm.inner }};gap:28px 32px;align-items:start;min-width:0">
+                        <sc-if value="{{ sc.fm.a }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:28px;min-width:0">
+                          <div style="display:flex;flex-direction:column;gap:16px">
+                            <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 14px Inter">Tipo</span>
+                              <div role="radiogroup" style="display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:10px;background:{{ sc.t.sunken }}"><button role="radio" aria-checked="true" style="height:40px;border:none;border-radius:8px;background:{{ sc.t.surface }};color:{{ sc.t.text }};font:600 14px Inter;box-shadow:0 1px 2px rgba(16,24,40,.12);cursor:pointer">A implementar</button><button role="radio" aria-checked="false" style="height:40px;border:none;border-radius:8px;background:transparent;color:{{ sc.t.text2 }};font:600 14px Inter;cursor:pointer">A dejar</button></div>
+                            </div>
+                            <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Título corto</span><span style="height:48px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};display:flex;align-items:center;padding:0 14px;font:400 15px Inter">Socia invisible</span><span style="font:400 12px Inter;color:{{ sc.t.text2 }};text-align:right">15/40</span></label>
+                            <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Descripción <span style="font-weight:400;color:{{ sc.t.text2 }}">(opcional)</span></span><span style="min-height:76px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};padding:12px 14px;font:400 15px/22px Inter">Bloque de trabajo profundo para clientes.</span></label>
+                            <div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Categoría</span>
+                              <div style="display:flex;gap:8px"><span style="flex:1;height:48px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;font:400 15px Inter"><span style="width:10px;height:10px;border-radius:50%;background:#2E90FA"></span><span style="flex:1">Trabajo</span><span style="width:18px;height:18px;display:inline-flex;color:{{ sc.t.text2 }}">{{ ic.chevronDown }}</span></span><button style="height:48px;padding:0 14px;border-radius:8px;border:1px dashed {{ sc.t.border }};background:transparent;color:{{ sc.t.primaryText }};font:600 14px Inter;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap"><span style="width:16px;height:16px;display:inline-flex">{{ ic.plus }}</span>Nueva</button></div>
+                            </div>
+                          </div>
+                          <div style="display:flex;flex-direction:column;gap:12px">
+                            <span style="font:600 13px Inter;color:{{ sc.t.text2 }};letter-spacing:.04em;text-transform:uppercase">Vínculo</span>
+                            <div role="radiogroup" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                              <button role="radio" aria-checked="false" style="padding:12px;border-radius:12px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};text-align:left;display:flex;flex-direction:column;gap:4px;cursor:pointer;color:{{ sc.t.text }}"><span style="font:600 14px Inter">Libre</span><span style="font:400 12px/16px Inter;color:{{ sc.t.text2 }}">A lo largo del día, como tomar agua.</span></button>
+                              <button role="radio" aria-checked="true" style="padding:12px;border-radius:12px;border:2px solid {{ sc.t.primary }};background:{{ sc.t.primarySoft }};text-align:left;display:flex;flex-direction:column;gap:4px;cursor:pointer;color:{{ sc.t.text }}"><span style="font:600 14px Inter;display:flex;align-items:center;gap:6px"><span style="width:16px;height:16px;display:inline-flex;color:{{ sc.t.primaryText }}">{{ ic.calendar }}</span>Calendario</span><span style="font:400 12px/16px Inter;color:{{ sc.t.text2 }}">Ligado a bloques. Permite Sesiones.</span></button>
+                            </div>
+                            <div style="border:1px solid {{ sc.t.border }};border-radius:12px;background:{{ sc.t.surface }}">
+                              <div style="padding:12px 14px;display:flex;flex-direction:column;gap:2px;border-bottom:1px solid {{ sc.t.border }}"><span style="font:500 12px Inter;color:{{ sc.t.text2 }}">Serie de eventos · Calendario "Trabajo"</span><span style="font:600 15px Inter">Socia invisible</span><span style="font:400 13px Inter;color:{{ sc.t.infoText }}">Lunes a viernes · 8:00–12:00 · 4 h por bloque</span></div>
+                              <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 14px"><span style="font:400 12px Inter;color:{{ sc.t.text2 }}">20 h planeadas por semana</span><button style="height:40px;padding:0 10px;border:none;background:transparent;color:{{ sc.t.primaryText }};font:600 13px Inter;cursor:pointer">Cambiar bloque</button></div>
+                            </div>
+                          </div>
+                        </div></sc-if>
+                        <sc-if value="{{ sc.fm.b }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:28px;min-width:0">
+                          <div style="display:flex;flex-direction:column;gap:14px">
+                            <span style="font:600 13px Inter;color:{{ sc.t.text2 }};letter-spacing:.04em;text-transform:uppercase">Medida</span>
+                            <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 14px Inter">Unidad</span><div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ sc.units }}" as="u" hint-placeholder-count="5"><button aria-pressed="{{ u.sel }}" style="height:40px;padding:0 14px;border-radius:999px;border:{{ u.bd }};background:{{ u.bg }};color:{{ u.fg }};font:600 13px Inter;cursor:pointer">{{ u.l }}</button></sc-for></div></div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                              <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Mínimo</span><span style="height:48px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};display:flex;align-items:center;overflow:hidden"><span style="flex:1;padding:0 14px;font:400 15px Inter">3</span><span style="height:100%;padding:0 12px;border-left:1px solid {{ sc.t.border }};background:{{ sc.t.sunken }};display:flex;align-items:center;font:500 14px Inter">h</span></span></label>
+                              <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Objetivo</span><span style="height:48px;border-radius:8px;border:{{ sc.fm.goalBd }};background:{{ sc.t.surface }};display:flex;align-items:center;overflow:hidden"><span style="flex:1;padding:0 14px;font:400 15px Inter">{{ sc.fm.goal }}</span><span style="height:100%;padding:0 12px;border-left:1px solid {{ sc.t.border }};background:{{ sc.t.sunken }};display:flex;align-items:center;font:500 14px Inter">h</span></span></label>
+                            </div>
+                            <sc-if value="{{ sc.fm.err }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:500 12px/16px Inter;color:{{ sc.t.dangerText }};display:flex;gap:6px;margin-top:-6px"><span style="width:14px;height:14px;display:inline-flex;flex:none;margin-top:1px">{{ ic.alert }}</span>El objetivo (2 h) no puede ser menor que el mínimo (3 h).</span></sc-if>
+                            <span style="font:400 12px/16px Inter;color:{{ sc.t.text2 }};margin-top:-4px">El mínimo es lo que cuenta para la racha. El objetivo es el día completo.</span>
+                          </div>
+                          <div style="display:flex;flex-direction:column;gap:14px">
+                            <span style="font:600 13px Inter;color:{{ sc.t.text2 }};letter-spacing:.04em;text-transform:uppercase">Frecuencia</span>
+                            <div role="radiogroup" style="display:grid;grid-template-columns:repeat(3,1fr);padding:4px;border-radius:10px;background:{{ sc.t.sunken }}"><button role="radio" aria-checked="true" style="height:40px;border:none;border-radius:8px;background:{{ sc.t.surface }};color:{{ sc.t.text }};font:600 14px Inter;box-shadow:0 1px 2px rgba(16,24,40,.12);cursor:pointer">Diaria</button><button role="radio" aria-checked="false" style="height:40px;border:none;border-radius:8px;background:transparent;color:{{ sc.t.text2 }};font:600 14px Inter;cursor:pointer">Semanal</button><button role="radio" aria-checked="false" style="height:40px;border:none;border-radius:8px;background:transparent;color:{{ sc.t.text2 }};font:600 14px Inter;cursor:pointer">Mensual</button></div>
+                            <div role="radiogroup" style="display:flex;flex-direction:column;gap:8px">
+                              <div style="display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;border:2px solid {{ sc.t.primary }}"><span style="display:flex;align-items:center;gap:10px;font:600 14px Inter"><span style="width:20px;height:20px;border-radius:50%;border:2px solid {{ sc.t.primary }};display:grid;place-items:center"><span style="width:10px;height:10px;border-radius:50%;background:{{ sc.t.primary }}"></span></span>Días específicos</span>
+                                <div style="display:flex;gap:4px;justify-content:space-between"><sc-for list="{{ sc.dayPick }}" as="d" hint-placeholder-count="7"><button aria-pressed="{{ d.sel }}" aria-label="{{ d.aria }}" style="width:40px;height:40px;border-radius:50%;border:{{ d.bd }};background:{{ d.bg }};color:{{ d.fg }};font:600 13px Inter;cursor:pointer;flex:none">{{ d.l }}</button></sc-for></div>
+                                <span style="font:400 12px Inter;color:{{ sc.t.infoText }}">Sugerido desde el bloque del calendario.</span>
+                              </div>
+                              <div style="display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px solid {{ sc.t.border }};font:500 14px Inter;color:{{ sc.t.text }}"><span style="width:20px;height:20px;border-radius:50%;border:2px solid {{ sc.t.text3 }}"></span>X veces por periodo</div>
+                            </div>
+                            <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 14px Inter">Registros por día</span><div role="radiogroup" style="display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:10px;background:{{ sc.t.sunken }}"><button role="radio" aria-checked="true" style="height:40px;border:none;border-radius:8px;background:{{ sc.t.surface }};color:{{ sc.t.text }};font:600 14px Inter;box-shadow:0 1px 2px rgba(16,24,40,.12);cursor:pointer">Uno acumulado</button><button role="radio" aria-checked="false" style="height:40px;border:none;border-radius:8px;background:transparent;color:{{ sc.t.text2 }};font:600 14px Inter;cursor:pointer">Varios</button></div></div>
+                          </div>
+                          <div style="display:flex;flex-direction:column;gap:10px">
+                            <span style="font:600 13px Inter;color:{{ sc.t.text2 }};letter-spacing:.04em;text-transform:uppercase">Recordatorios</span>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap"><span style="height:44px;padding:0 6px 0 12px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};display:flex;align-items:center;gap:8px;font:500 15px Inter;font-variant-numeric:tabular-nums"><span style="width:16px;height:16px;display:inline-flex;color:{{ sc.t.text2 }}">{{ ic.bell }}</span>07:50<button aria-label="Quitar recordatorio 07:50" style="width:32px;height:32px;border:none;background:transparent;color:{{ sc.t.text2 }};display:grid;place-items:center;cursor:pointer"><span style="width:14px;height:14px;display:inline-flex">{{ ic.x }}</span></button></span><button style="height:44px;padding:0 12px;border-radius:8px;border:1px dashed {{ sc.t.border }};background:transparent;color:{{ sc.t.primaryText }};font:600 14px Inter;display:flex;align-items:center;gap:6px;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ ic.plus }}</span>Agregar horario</button></div>
+                          </div>
+                        </div></sc-if>
+                      </div>
+                      <sc-if value="{{ sc.fm.preview }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:flex;flex-direction:column;gap:10px;position:sticky;top:0">
+                          <span style="font:600 13px Inter;color:{{ sc.t.text2 }}">Vista previa en Hoy</span>
+                          <article style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px">
+                            <div style="display:flex;gap:12px;align-items:flex-start"><span style="width:44px;height:44px;border-radius:50%;border:2px solid {{ sc.t.border }};flex:none"></span><div style="flex:1;display:flex;flex-direction:column;gap:3px;padding-top:2px"><span style="font:600 16px/22px Inter">Socia invisible</span><span style="display:flex;flex-wrap:wrap;gap:4px 10px;font:500 12px Inter;color:{{ sc.t.text2 }}"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#2E90FA"></span>Trabajo</span><span style="display:inline-flex;align-items:center;gap:4px;color:{{ sc.t.infoText }}"><span style="width:13px;height:13px;display:inline-flex">{{ ic.calendar }}</span>Hoy 8:00–12:00</span></span></div><span style="display:inline-flex;align-items:center;gap:3px;font:600 13px Inter;color:{{ sc.t.text3 }}"><span style="width:14px;height:14px;display:inline-flex">{{ ic.flame }}</span>0</span></div>
+                            <div style="position:relative;height:8px;border-radius:4px;background:{{ sc.t.track }}"><span style="position:absolute;left:75%;top:-3px;width:2px;height:14px;margin-left:-1px;background:{{ sc.t.text }};box-shadow:0 0 0 2px {{ sc.t.surface }}"></span><span style="position:absolute;right:0;top:-3px;width:2px;height:14px;background:{{ sc.t.text3 }};box-shadow:0 0 0 2px {{ sc.t.surface }}"></span></div>
+                            <span style="font:400 12px Inter;color:{{ sc.t.text2 }}"><strong style="color:{{ sc.t.text }};font-weight:600">0 min</strong> · mín 3 h · obj {{ sc.fm.goal }} h</span>
+                            <button style="height:44px;border-radius:8px;border:none;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 14px Inter;display:flex;align-items:center;justify-content:center;gap:8px"><span style="width:16px;height:16px;display:inline-flex">{{ ic.play }}</span>Iniciar sesión</button>
+                          </article>
+                          <span style="font:400 12px/16px Inter;color:{{ sc.t.text2 }}">L a V · recordatorio 07:50 · un registro acumulado al día</span>
+                          <sc-if value="{{ sc.f.mobile }}" hint-placeholder-val="{{ true }}"><button style="margin-top:12px;height:52px;border-radius:8px;border:none;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 16px Inter;cursor:pointer">Guardar hábito</button></sc-if>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ sc.isDetail }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:20px">
+                      <div style="display:flex;align-items:flex-start;gap:8px">
+                        <button aria-label="Volver" style="width:44px;height:44px;margin-left:-12px;border:none;background:transparent;color:{{ sc.t.text }};display:grid;place-items:center;cursor:pointer;flex:none"><span style="width:22px;height:22px;display:inline-flex">{{ ic.chevronLeft }}</span></button>
+                        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding-top:4px">
+                          <span style="font:700 24px/32px 'Plus Jakarta Sans',sans-serif">Socia invisible</span>
+                          <span style="display:flex;flex-wrap:wrap;gap:4px 12px;font:500 13px Inter;color:{{ sc.t.text2 }}"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#2E90FA"></span>Trabajo</span><span style="display:inline-flex;align-items:center;gap:4px;color:{{ sc.t.infoText }}"><span style="width:14px;height:14px;display:inline-flex">{{ ic.calendar }}</span>L a V · 8:00–12:00</span><span>mín 3 h · obj 4 h</span></span>
+                        </div>
+                        <button aria-label="Editar hábito" style="width:44px;height:44px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};display:grid;place-items:center;cursor:pointer;flex:none"><span style="width:18px;height:18px;display:inline-flex">{{ ic.pencil }}</span></button>
+                      </div>
+                      <div style="display:grid;grid-template-columns:{{ sc.dt.cols }};gap:24px;align-items:start">
+                        <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+                          <div style="display:grid;grid-template-columns:{{ sc.dt.kpiCols }};gap:10px">
+                            <sc-for list="{{ sc.kpis }}" as="k" hint-placeholder-count="4">
+                              <div style="background:{{ k.t.surface }};border:1px solid {{ k.t.border }};border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0">
+                                <span style="font:500 12px Inter;color:{{ k.t.text2 }};display:flex;align-items:center;gap:6px;white-space:nowrap"><span style="width:14px;height:14px;display:inline-flex;color:{{ k.ic }}">{{ k.icon }}</span>{{ k.l }}</span>
+                                <span style="font:600 26px/32px Inter;font-variant-numeric:tabular-nums;letter-spacing:-0.02em">{{ k.v }}</span>
+                                <span style="font:400 12px Inter;color:{{ k.t.text2 }}">{{ k.s }}</span>
+                              </div>
+                            </sc-for>
+                          </div>
+                          <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px">
+                            <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:600 15px Inter">Últimos 6 meses</span><span style="font:500 12px Inter;color:{{ sc.t.text2 }}">80 % de cumplimiento</span></div>
+                            <div style="display:grid;grid-template-rows:repeat(7,{{ sc.dt.cell }});grid-auto-flow:column;grid-auto-columns:{{ sc.dt.cell }};gap:3px;overflow:hidden">
+                              <sc-for list="{{ sc.heat }}" as="c" hint-placeholder-count="182"><span style="border-radius:3px;background:{{ c.c }};border:{{ c.bd }}"></span></sc-for>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:4px;font:500 11px Inter;color:{{ sc.t.text2 }}">Menos<sc-for list="{{ sc.heatLegend }}" as="h" hint-placeholder-count="5"><span style="width:12px;height:12px;border-radius:3px;background:{{ h.c }}"></span></sc-for>Más</div><span style="display:flex;align-items:center;gap:6px;font:500 11px Inter;color:{{ sc.t.text2 }}"><span style="width:12px;height:12px;border-radius:3px;border:1px dashed {{ sc.t.text3 }}"></span>No programado</span></div>
+                          </div>
+                          <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px">
+                            <div style="display:flex;justify-content:space-between;font:600 14px Inter"><span>Semana 45 · planeado vs. registrado</span><span style="font-variant-numeric:tabular-nums">17 h / 20 h</span></div>
+                            <div style="height:10px;border-radius:5px;border:1px dashed {{ sc.t.text3 }}"></div>
+                            <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;width:85%"><span style="width:82%;background:{{ sc.t.primary }}"></span><span style="flex:1;background:{{ sc.t.manual }}"></span></div>
+                            <span style="font:400 12px Inter;color:{{ sc.t.text2 }}">14 h en sesión · 3 h manual</span>
+                          </div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+                          <span style="font:700 18px/26px 'Plus Jakarta Sans',sans-serif">Historial</span>
+                          <div style="background:{{ sc.t.surface }};border:1px solid {{ sc.t.border }};border-radius:12px">
+                            <sc-for list="{{ sc.history }}" as="h" hint-placeholder-count="6">
+                              <sc-if value="{{ h.head }}" hint-placeholder-val="{{ false }}"><div style="padding:10px 14px 6px;font:600 12px Inter;color:{{ h.t.text2 }};background:{{ h.t.sunken }};border-radius:{{ h.r }}">{{ h.head }}</div></sc-if>
+                              <sc-if value="{{ h.row }}" hint-placeholder-val="{{ true }}">
+                                <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid {{ h.t.border }}">
+                                  <span style="width:32px;height:32px;border-radius:8px;background:{{ h.ibg }};color:{{ h.ifg }};display:grid;place-items:center;flex:none"><span style="width:16px;height:16px;display:inline-flex">{{ h.icon }}</span></span>
+                                  <div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font:500 14px/20px Inter;font-variant-numeric:tabular-nums">{{ h.time }}</span><span style="font:400 12px/16px Inter;color:{{ h.t.text2 }}">{{ h.note }}</span></div>
+                                  <span style="height:22px;padding:0 8px;border-radius:999px;background:{{ h.sbg }};color:{{ h.sfg }};font:500 11px Inter;display:inline-flex;align-items:center;white-space:nowrap">{{ h.src }}</span>
+                                  <span style="font:600 14px Inter;font-variant-numeric:tabular-nums;min-width:52px;text-align:right">{{ h.dur }}</span>
+                                </div>
+                              </sc-if>
+                            </sc-for>
+                          </div>
+                          <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <button style="flex:1;min-width:140px;height:44px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};font:600 14px Inter;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ ic.archive }}</span>Archivar</button>
+                            <button style="flex:1;min-width:140px;height:44px;border-radius:8px;border:1px solid {{ sc.t.border }};background:transparent;color:{{ sc.t.dangerText }};font:600 14px Inter;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ ic.trash }}</span>Eliminar</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+
+                <sc-if value="{{ sc.modal }}" hint-placeholder-val="{{ false }}">
+                  <div style="position:absolute;inset:0;background:{{ sc.t.scrim }};display:grid;place-items:center;padding:20px;z-index:5">
+                    <div role="alertdialog" aria-modal="true" style="width:100%;max-width:360px;background:{{ sc.t.elev }};border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 32px -8px rgba(0,0,0,.4)">
+                      <span style="width:44px;height:44px;border-radius:50%;background:{{ sc.t.dangerSoft }};color:{{ sc.t.dangerText }};display:grid;place-items:center"><span style="width:22px;height:22px;display:inline-flex">{{ ic.trash }}</span></span>
+                      <span style="font:700 18px/26px 'Plus Jakarta Sans',sans-serif">¿Eliminar Socia invisible?</span>
+                      <span style="font:400 14px/20px Inter;color:{{ sc.t.text2 }}">Se borran el hábito, sus 214 registros y sus rachas. No se puede deshacer. Si solo quieres pausarlo, archívalo: conservas todo tu historial.</span>
+                      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+                        <button style="height:44px;border-radius:8px;border:none;background:{{ sc.t.dangerBtn }};color:#FFFFFF;font:600 14px Inter;cursor:pointer">Eliminar definitivamente</button>
+                        <button style="height:44px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};font:600 14px Inter;cursor:pointer">Archivar en su lugar</button>
+                        <button style="height:44px;border-radius:8px;border:none;background:transparent;color:{{ sc.t.text2 }};font:600 14px Inter;cursor:pointer">Cancelar</button>
+                      </div>
+                    </div>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{ sc.bottomNav }}" hint-placeholder-val="{{ false }}">
+                  <nav style="height:84px;flex:none;padding:6px 4px 22px;background:{{ sc.t.surface }};border-top:1px solid {{ sc.t.border }};display:grid;grid-template-columns:repeat(5,1fr)">
+                    <sc-for list="{{ sc.nav }}" as="n" hint-placeholder-count="5">
+                      <button aria-current="{{ n.cur }}" style="border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:{{ n.fg }};padding:0;cursor:pointer"><span style="width:56px;height:30px;border-radius:999px;background:{{ n.bg }};display:grid;place-items:center"><span style="width:22px;height:22px;display:inline-flex">{{ n.icon }}</span></span><span style="font:{{ n.font }};line-height:14px">{{ n.l }}</span></button>
+                    </sc-for>
+                  </nav>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  icons() {
+    if (this._ic) return this._ic;
+    const D = {
+      check: [['path', { d: 'M20 6 9 17l-5-5' }]],
+      checkcheck: [['path', { d: 'M18 6 7 17l-5-5' }], ['path', { d: 'm22 10-7.5 7.5L13 16' }]],
+      minus: [['path', { d: 'M5 12h14' }]],
+      plus: [['path', { d: 'M5 12h14' }], ['path', { d: 'M12 5v14' }]],
+      x: [['path', { d: 'M18 6 6 18' }], ['path', { d: 'm6 6 12 12' }]],
+      circle: [['circle', { cx: 12, cy: 12, r: 9 }]],
+      shield: [['path', { d: 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z' }]],
+      flame: [['path', { d: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' }]],
+      play: [['polygon', { points: '6 3 20 12 6 21 6 3' }]],
+      calendar: [['rect', { x: 3, y: 4, width: 18, height: 18, rx: 2 }], ['path', { d: 'M16 2v4' }], ['path', { d: 'M8 2v4' }], ['path', { d: 'M3 10h18' }]],
+      grid: [['rect', { x: 3, y: 3, width: 7, height: 7, rx: 1 }], ['rect', { x: 14, y: 3, width: 7, height: 7, rx: 1 }], ['rect', { x: 14, y: 14, width: 7, height: 7, rx: 1 }], ['rect', { x: 3, y: 14, width: 7, height: 7, rx: 1 }]],
+      home: [['path', { d: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8' }], ['path', { d: 'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' }]],
+      timer: [['line', { x1: 10, x2: 14, y1: 2, y2: 2 }], ['line', { x1: 12, x2: 15, y1: 14, y2: 11 }], ['circle', { cx: 12, cy: 14, r: 8 }]],
+      chart: [['path', { d: 'M3 3v16a2 2 0 0 0 2 2h16' }], ['path', { d: 'M18 17V9' }], ['path', { d: 'M13 17V5' }], ['path', { d: 'M8 17v-3' }]],
+      more: [['circle', { cx: 12, cy: 12, r: 1 }], ['circle', { cx: 19, cy: 12, r: 1 }], ['circle', { cx: 5, cy: 12, r: 1 }]],
+      archive: [['rect', { x: 2, y: 3, width: 20, height: 5, rx: 1 }], ['path', { d: 'M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8' }], ['path', { d: 'M10 12h4' }]],
+      tag: [['path', { d: 'M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z' }], ['circle', { cx: 7.5, cy: 7.5, r: 0.5 }]],
+      settings: [['path', { d: 'M20 7h-9' }], ['path', { d: 'M14 17H5' }], ['circle', { cx: 17, cy: 17, r: 3 }], ['circle', { cx: 7, cy: 7, r: 3 }]],
+      cloudcheck: [['path', { d: 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z' }], ['path', { d: 'm9.5 13.5 2 2 3.5-3.5' }]],
+      chevronLeft: [['path', { d: 'm15 18-6-6 6-6' }]],
+      chevronRight: [['path', { d: 'm9 18 6-6-6-6' }]],
+      chevronDown: [['path', { d: 'm6 9 6 6 6-6' }]],
+      alert: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 8v4' }], ['path', { d: 'M12 16h.01' }]],
+      pencil: [['path', { d: 'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z' }]],
+      trash: [['path', { d: 'M3 6h18' }], ['path', { d: 'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6' }], ['path', { d: 'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2' }]],
+      bell: [['path', { d: 'M10.268 21a2 2 0 0 0 3.464 0' }], ['path', { d: 'M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326' }]],
+      target: [['circle', { cx: 12, cy: 12, r: 10 }], ['circle', { cx: 12, cy: 12, r: 6 }], ['circle', { cx: 12, cy: 12, r: 2 }]],
+      trophy: [['path', { d: 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6' }], ['path', { d: 'M18 9h1.5a2.5 2.5 0 0 0 0-5H18' }], ['path', { d: 'M4 22h16' }], ['path', { d: 'M18 2H6v7a6 6 0 0 0 12 0V2Z' }]]
+    };
+    const ic = {};
+    for (const k in D) ic[k] = React.createElement('svg', { width: '100%', height: '100%', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, D[k].map(([tag, a], i) => React.createElement(tag, { key: i, ...a })));
+    return (this._ic = ic);
+  }
+
+  themes() {
+    return {
+      light: { dark: false, bg: '#F7F8FA', surface: '#FFFFFF', elev: '#FFFFFF', sunken: '#F1F3F6', border: '#E4E7EC', track: '#EBEEF2', text: '#101828', text2: '#475467', text3: '#667085', primary: '#0E7C7B', onPrimary: '#FFFFFF', primarySoft: '#E4F2F1', primaryText: '#0E7C7B', ember: '#F26B3A', emberText: '#B8441A', emberSoft: '#FDEEE7', gold: '#F2B53A', goldRing: '#D99A1E', goldText: '#8A5A00', goldSoft: '#FDF4DE', success: '#2FA36B', successText: '#1B7A4C', successSoft: '#E5F5EC', achieve: '#0B7D49', onAchieve: '#FFFFFF', danger: '#E5484D', dangerBtn: '#C4323A', dangerText: '#C4323A', dangerSoft: '#FDECEC', infoText: '#2B62D9', infoSoft: '#E8F0FF', scrim: 'rgba(16,24,40,.45)', manual: '#9ED3CF', heat: ['#EEF1F4', '#C4E4E1', '#82C9C4', '#34A19C', '#0E7C7B'], heatFg: ['#475467', '#101828', '#101828', '#101828', '#FFFFFF'] },
+      dark: { dark: true, bg: '#0B1220', surface: '#121A2B', elev: '#18233A', sunken: '#1C2840', border: '#24314D', track: '#24314D', text: '#F2F4F7', text2: '#98A2B3', text3: '#7D8799', primary: '#2DB7B1', onPrimary: '#06201F', primarySoft: '#103337', primaryText: '#4FD1CB', ember: '#FF8A5C', emberText: '#FF9C75', emberSoft: '#3A2219', gold: '#F5C35C', goldRing: '#D9A23A', goldText: '#F5C35C', goldSoft: '#352B16', success: '#4CC38A', successText: '#5FD39B', successSoft: '#12302A', achieve: '#3BD98F', onAchieve: '#05261A', danger: '#F2666A', dangerBtn: '#D93C42', dangerText: '#FF8589', dangerSoft: '#3A1A20', infoText: '#8CB0FF', infoSoft: '#16244A', scrim: 'rgba(3,6,12,.6)', manual: '#1B5C5C', heat: ['#1C2840', '#123F3F', '#17676A', '#1F9692', '#43CCC6'], heatFg: ['#98A2B3', '#F2F4F7', '#F2F4F7', '#06201F', '#06201F'] }
+    };
+  }
+
+  cellStyle(t, s, ic) {
+    const M = {
+      min: [t.successSoft, 'none', t.successText, ic.check, 'mínimo cumplido'],
+      goal: [t.achieve, 'none', t.onAchieve, ic.checkcheck, 'objetivo cumplido'],
+      miss: [t.sunken, 'none', t.text2, ic.minus, 'no cumplido'],
+      prot: [t.goldSoft, 'none', t.goldText, ic.shield, 'protegido'],
+      clean: [t.successSoft, 'none', t.successText, ic.check, 'día limpio'],
+      relapse: [t.dangerSoft, 'none', t.dangerText, ic.x, 'recaída'],
+      pend: ['transparent', '1.5px dashed ' + t.primary, t.primaryText, ic.circle, 'pendiente hoy'],
+      fut: ['transparent', '1px dashed ' + t.border, t.text3, null, 'programado'],
+      off: ['transparent', '1px solid transparent', t.text3, null, 'no programado']
+    }[s];
+    return { bg: M[0], bd: M[1], fg: M[2], icon: M[3], st: M[4] };
+  }
+
+  week(t, ic, desk, past) {
+    const days = past ? [2, 3, 4, 5, 6, 7, 8] : [9, 10, 11, 12, 13, 14, 15];
+    const dl = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    const full = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+    const rows45 = [
+      ['Socia invisible', '#2E90FA', 'goal min min miss min off off'],
+      ['Agua', '#0BA5C4', 'min goal min prot min goal min'],
+      ['Estudio autodidacta', '#9E77ED', 'min miss min min miss off off'],
+      ['Estiramientos', '#0BA5C4', 'min min miss min goal min miss'],
+      ['Entreno', '#EF6820', 'goal off min off miss off off'],
+      ['Lectura', '#CA8504', 'goal goal goal miss goal goal goal'],
+      ['Dejar de fumar', '#0BA5C4', 'clean clean clean clean clean clean clean', true]
+    ];
+    const rows46 = [
+      ['Socia invisible', '#2E90FA', 'pend fut fut fut fut off off'],
+      ['Agua', '#0BA5C4', 'pend fut fut fut fut fut fut'],
+      ['Estudio autodidacta', '#9E77ED', 'pend fut fut fut fut off off'],
+      ['Estiramientos', '#0BA5C4', 'min fut fut fut fut fut fut'],
+      ['Entreno', '#EF6820', 'min off fut off fut off off'],
+      ['Lectura', '#CA8504', 'goal fut fut fut fut fut fut'],
+      ['Dejar de fumar', '#0BA5C4', 'pend fut fut fut fut fut fut', true]
+    ];
+    const src = past ? rows45 : rows46;
+    const ok = (s) => ['min', 'goal', 'prot', 'clean'].includes(s);
+    const h = desk ? '44px' : '30px', is = desk ? '20px' : '15px';
+    const rows = [];
+    const dayOk = Array(7).fill(0), daySch = Array(7).fill(0);
+    let totOk = 0, totSch = 0;
+    src.forEach(([name, c, states, neg], idx) => {
+      if (neg) rows.push({ t, sep: true, row: false, title: 'Hábitos a dejar' });
+      const st = states.split(' ');
+      const sch = st.filter((s) => s !== 'off').length, okc = st.filter(ok).length;
+      st.forEach((s, i) => { if (s !== 'off' && s !== 'fut' && s !== 'pend') { daySch[i]++; if (ok(s)) dayOk[i]++; } if (s === 'pend') daySch[i]++; });
+      totOk += okc; totSch += past ? sch : st.filter((s) => s !== 'off' && s !== 'fut').length;
+      rows.push({ t, sep: false, row: true, name, c, fs: desk ? '14px' : '12px', count: `${okc}/${sch}`, cc: okc === sch ? t.successText : t.text,
+        cells: st.map((s, i) => { const k = this.cellStyle(t, s, ic); return { ...k, h, is, aria: `${name}, ${full[i]} ${days[i]}: ${k.st}` }; }) });
+    });
+    return {
+      name: past ? 'Semana 45' : 'Semana 46', range: past ? '2 al 8 nov' : '9 al 15 nov', past,
+      cols: desk ? '240px repeat(7,minmax(0,1fr)) 72px' : '92px repeat(7,minmax(0,1fr)) 32px', gap: desk ? '10px 12px' : '6px 4px', cardPad: desk ? '20px 24px' : '12px 10px',
+      head: dl.map((l, i) => { const today = !past && i === 0; return { l, n: days[i], bg: today ? t.primarySoft : 'transparent', fg: today ? t.primaryText : t.text, fg2: today ? t.primaryText : t.text2 }; }),
+      rows,
+      foot: dayOk.map((o, i) => ({ t, v: daySch[i] ? Math.round((o / daySch[i]) * 100) + '%' : '—', fg: daySch[i] ? t.text : t.text3 })),
+      total: totSch ? Math.round((totOk / totSch) * 100) + ' %' : '—'
+    };
+  }
+
+  month(t, ic, desk, o = {}) {
+    let seed = 3; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const lvl = (p) => (p === 0 ? 0 : p < 40 ? 1 : p < 70 ? 2 : p < 100 ? 3 : 4);
+    const days = [];
+    for (let i = 0; i < 3; i++) days.push({ n: '', p: '', vis: 'hidden', bg: 'transparent', fg: t.text, ring: 'none', aria: '', selA: 'false' });
+    for (let d = 1; d <= 31; d++) {
+      const p = d === 27 ? 71 : d === 14 ? 100 : Math.round(([29, 43, 57, 71, 86, 100][Math.floor(rnd() * 6)]));
+      const L = lvl(p), sel = d === 27;
+      days.push({ n: d, p: desk ? p + ' %' : p + '%', vis: 'visible', bg: t.heat[L], fg: t.heatFg[L], ring: sel ? `0 0 0 2px ${t.surface}, 0 0 0 4px ${t.text}` : 'none', aria: `${d} de octubre: ${p} % de cumplimiento${sel ? ', seleccionado' : ''}`, selA: sel ? 'true' : 'false' });
+    }
+    while (days.length % 7) days.push({ n: '', p: '', vis: 'hidden', bg: 'transparent', fg: t.text, ring: 'none', aria: '', selA: 'false' });
+    days.forEach((d) => Object.assign(d, { h: desk ? '96px' : '48px', align: desk ? 'flex-start' : 'center', pad: desk ? '10px 12px' : '6px 0 5px', fs: desk ? '15px' : '13px', ps: desk ? '12px' : '10px' }));
+
+    const sr = [['Socia invisible', '#2E90FA', 'wk'], ['Agua', '#0BA5C4', 'hi'], ['Lectura', '#CA8504', 'hi'], ['Estudio autodidacta', '#9E77ED', 'mid'], ['Dejar de fumar', '#0BA5C4', 'neg']];
+    const streakRows = sr.map(([name, c, kind]) => {
+      const segs = []; let run = 0, best = 0;
+      for (let d = 1; d <= 31; d++) {
+        const dow = (d + 2) % 7; const we = dow === 5 || dow === 6;
+        let s;
+        if (kind === 'neg') s = d === 27 ? 'rel' : 'ok';
+        else if (kind === 'wk' && we) s = 'off';
+        else s = rnd() < (kind === 'hi' ? 0.88 : kind === 'wk' ? 0.8 : 0.6) ? 'ok' : 'no';
+        if (s === 'ok') { run++; best = Math.max(best, run); } else if (s !== 'off') run = 0;
+        segs.push({ c: s === 'ok' ? t.success : s === 'rel' ? t.danger : s === 'off' ? 'transparent' : t.track });
+      }
+      return { t, name, c, segs, best: best + ' d' };
+    });
+    return {
+      cols: desk ? 'minmax(0,1fr) 400px' : '1fr', gap: desk ? '8px' : '4px', cardPad: desk ? '16px' : '10px 8px',
+      days, legend: t.heat.map((c) => ({ c })), streaks: !!o.streaks, streakRows,
+      detail: !!o.detail, sheet: !!o.sheet,
+      dPos: o.sheet ? 'absolute' : 'relative', dTop: o.sheet ? '300px' : 'auto', dBd: o.sheet ? 'none' : '1px solid ' + t.border, dR: o.sheet ? '16px 16px 0 0' : '12px', dPad: o.sheet ? '20px 20px 32px' : '20px'
+    };
+  }
+
+  renderVals() {
+    const ic = this.icons();
+    const { light: L, dark: Dk } = this.themes();
+    const MF = { w: '390px', h: '844px', r: '44px', shadow: '0 0 0 8px #101828,0 24px 60px rgba(16,24,40,.25)', cols: '1fr', mobile: true, desktop: false, pad: '8px 16px 24px', headH: '56px', headPad: '4px 12px 4px 20px', headBd: 'none', headBg: 'transparent', weekDir: 'column', weekGap: '0' };
+    const DF = (t) => ({ w: '1440px', h: '900px', r: '12px', shadow: '0 24px 60px rgba(16,24,40,.2)', cols: '240px 1fr', mobile: false, desktop: true, pad: '32px 40px 40px', headH: '64px', headPad: '0 16px 0 40px', headBd: '1px solid ' + t.border, headBg: t.surface, weekDir: 'row', weekGap: '10px' });
+
+    const side = (t, a) => [['Hoy', ic.home], ['Semana', ic.grid], ['Calendario', ic.calendar], ['Sesiones', ic.timer], ['Dashboard', ic.chart], ['Archivo', ic.archive, 1], ['Categorías', ic.tag], ['Ajustes', ic.settings]].map(([l, icon, sep], i) => ({ t, l, icon, sep: !!sep, cur: i === a ? 'page' : 'false', bg: i === a ? t.primarySoft : 'transparent', fg: i === a ? t.primaryText : t.text2, font: i === a ? '600 14px Inter' : '500 14px Inter' }));
+    const nav = (t, a) => [['Hoy', ic.home], ['Calendario', ic.calendar], ['Sesiones', ic.timer], ['Dashboard', ic.chart], ['Más', ic.more]].map(([l, icon], i) => ({ l, icon, cur: i === a ? 'page' : 'false', fg: i === a ? t.primaryText : t.text2, bg: i === a ? t.primarySoft : 'transparent', font: i === a ? '600 11px Inter' : '500 11px Inter' }));
+    const legend = (t) => [['min', 'Mínimo'], ['goal', 'Objetivo'], ['miss', 'No cumplido'], ['prot', 'Protegido'], ['pend', 'Pendiente hoy'], ['fut', 'Programado']].map(([s, l]) => ({ t, l, ...this.cellStyle(t, s, ic) }));
+
+    const dayHabits = (t) => [['Socia invisible', 'min', '3 h 20 min'], ['Agua', 'goal', '2 L'], ['Estudio autodidacta', 'miss', '20 de 45 min'], ['Estiramientos', 'min', '2 de 3'], ['Lectura', 'goal', 'Hecho'], ['Entreno', 'off', 'No programado'], ['Dejar de fumar', 'relapse', 'Recaída']].map(([name, s, v]) => ({ t, name, v, ...this.cellStyle(t, s, ic), bd: s === 'off' ? '1px dashed ' + t.border : 'none' }));
+    const dayLogs = (t) => [
+      { t, time: '8:04–8:54', title: 'Socia invisible · 50 min', src: 'Sesión', sbg: t.emberSoft, sfg: t.emberText, tc: t.text },
+      { t, time: '9:05–11:35', title: 'Socia invisible · 2 h 30', src: 'Sesión', sbg: t.emberSoft, sfg: t.emberText, tc: t.text },
+      { t, time: '13:10', title: 'Agua · +500 ml', src: 'Manual', sbg: t.sunken, sfg: t.text2, tc: t.text },
+      { t, time: '18:40', title: 'Dejar de fumar · recaída registrada', src: 'Manual', sbg: t.sunken, sfg: t.text2, tc: t.dangerText }
+    ];
+    const units = (t) => [['Veces'], ['Minutos'], ['Horas', 1], ['Litros'], ['Gramos']].map(([l, s]) => ({ l, sel: s ? 'true' : 'false', bd: s ? '1px solid transparent' : '1px solid ' + t.border, bg: s ? t.primarySoft : t.surface, fg: s ? t.primaryText : t.text }));
+    const dayPick = (t) => ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((l, i) => { const s = i < 5; return { l, sel: s ? 'true' : 'false', aria: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'][i], bd: s ? 'none' : '1px solid ' + t.border, bg: s ? t.primary : t.surface, fg: s ? t.onPrimary : t.text }; });
+
+    let seed = 21; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+    const lv = []; for (let i = 0; i < 182; i++) { const dow = i % 7; const r = rnd(); lv.push(dow >= 5 ? -1 : r < 0.1 ? 0 : r < 0.2 ? 1 : r < 0.4 ? 2 : r < 0.75 ? 3 : 4); }
+    const heat = (t) => lv.map((x) => ({ c: x < 0 ? 'transparent' : t.heat[x], bd: x < 0 ? '1px dashed ' + t.border : 'none' }));
+    const kpis = (t) => [
+      { t, l: 'Racha actual', v: '6 días', s: 'Desde el lun 2', icon: ic.flame, ic: t.ember },
+      { t, l: 'Mejor racha', v: '23 días', s: 'Sep 1 – oct 1', icon: ic.trophy, ic: t.goldText },
+      { t, l: 'Cumplimiento', v: '80 %', s: 'Últimos 90 días', icon: ic.target, ic: t.primaryText },
+      { t, l: 'Próximo hito', v: '7 días', s: 'Te falta 1', icon: ic.flame, ic: t.emberText }
+    ];
+    const history = (t) => {
+      const S = (time, note, dur) => ({ t, row: true, head: false, time, note, dur, src: 'Sesión', sbg: t.emberSoft, sfg: t.emberText, icon: ic.timer, ibg: t.emberSoft, ifg: t.emberText });
+      const Mn = (time, note, dur) => ({ t, row: true, head: false, time, note, dur, src: 'Manual', sbg: t.sunken, sfg: t.text2, icon: ic.pencil, ibg: t.sunken, ifg: t.text2 });
+      const H = (head, r) => ({ t, head, row: false, r: r || '0' });
+      return [H('Hoy, lun 9 nov · 2 h 10 min', '12px 12px 0 0'), S('8:02–8:52', '50/10 · bloque 8:00–12:00', '50 min'), S('9:02–9:52', '50/10 · bloque 8:00–12:00', '50 min'), Mn('Añadido 9:58', 'Revisión de propuesta sin temporizador', '30 min'), H('Vie 6 nov · 3 h 40 min'), S('8:00–11:40', '25/5 · 7 ciclos', '3 h 40')];
+    };
+
+    const S = (t, o) => ({ t, appHeader: true, formBar: false, bottomNav: false, modal: false, isWeek: false, isMonth: false, isForm: false, isDetail: false, legend: legend(t), ...o });
+    const groups = [
+      { title: 'Móvil 390 × 844', screens: [
+        S(L, { id: '4a', label: 'Semana · semana anterior con datos', f: MF, isWeek: true, wk: this.week(L, ic, false, true), bottomNav: true, nav: nav(L, 4) }),
+        S(Dk, { id: '4b', label: 'Semana · semana en curso · oscuro', f: MF, isWeek: true, wk: this.week(Dk, ic, false, false), bottomNav: true, nav: nav(Dk, 4) }),
+        S(L, { id: '5a', label: 'Calendario · mes + rachas', f: MF, isMonth: true, mo: this.month(L, ic, false, { streaks: true }), bottomNav: true, nav: nav(L, 1) }),
+        S(L, { id: '5b', label: 'Calendario · detalle del día (hoja)', f: MF, isMonth: true, mo: this.month(L, ic, false, { detail: true, sheet: true }), dayHabits: dayHabits(L), dayLogs: dayLogs(L) }),
+        S(L, { id: '6a', label: 'Crear hábito · tipo, categoría, vínculo', f: { ...MF, pad: '16px 16px 32px' }, appHeader: false, formBar: true, isForm: true, fm: { title: 'Nuevo hábito', cols: '1fr', inner: '1fr', a: true, b: false, preview: false, goal: '4', goalBd: '1px solid ' + L.border, err: false } }),
+        S(L, { id: '6b', label: 'Crear hábito · medida, frecuencia, error', f: { ...MF, pad: '16px 16px 32px' }, appHeader: false, formBar: true, isForm: true, units: units(L), dayPick: dayPick(L), fm: { title: 'Nuevo hábito', cols: '1fr', inner: '1fr', a: false, b: true, preview: true, goal: '2', goalBd: '1.5px solid ' + L.danger, err: true } }),
+        S(L, { id: '7a', label: 'Detalle de hábito', f: MF, isDetail: true, dt: { cols: '1fr', kpiCols: '1fr 1fr', cell: '10px' }, kpis: kpis(L), heat: heat(L), heatLegend: L.heat.map((c) => ({ c })), history: history(L), bottomNav: true, nav: nav(L, 0) }),
+        S(Dk, { id: '7b', label: 'Detalle · eliminar con confirmación · oscuro', f: MF, isDetail: true, modal: true, dt: { cols: '1fr', kpiCols: '1fr 1fr', cell: '10px' }, kpis: kpis(Dk), heat: heat(Dk), heatLegend: Dk.heat.map((c) => ({ c })), history: history(Dk), bottomNav: true, nav: nav(Dk, 0) })
+      ] },
+      { title: 'Escritorio 1440 × 900', screens: [
+        S(L, { id: '4c', label: 'Semana · escritorio', f: DF(L), side: side(L, 1), isWeek: true, wk: this.week(L, ic, true, true) }),
+        S(Dk, { id: '5c', label: 'Calendario · escritorio · oscuro', f: DF(Dk), side: side(Dk, 2), isMonth: true, mo: this.month(Dk, ic, true, { detail: true }), dayHabits: dayHabits(Dk), dayLogs: dayLogs(Dk) }),
+        S(L, { id: '6c', label: 'Editar hábito · escritorio', f: DF(L), side: side(L, 0), isForm: true, units: units(L), dayPick: dayPick(L), fm: { title: 'Editar hábito', cols: 'minmax(0,1fr) 360px', inner: 'minmax(0,1fr) minmax(0,1fr)', a: true, b: true, preview: true, goal: '4', goalBd: '1px solid ' + L.border, err: false } }),
+        S(L, { id: '7c', label: 'Detalle de hábito · escritorio', f: DF(L), side: side(L, 0), isDetail: true, dt: { cols: 'minmax(0,1.2fr) minmax(0,1fr)', kpiCols: 'repeat(4,1fr)', cell: '14px' }, kpis: kpis(L), heat: heat(L), heatLegend: L.heat.map((c) => ({ c })), history: history(L) })
+      ] }
+    ];
+    return { ic, groups, wd: ['L', 'M', 'X', 'J', 'V', 'S', 'D'] };
+  }
+}
+</script>
+</body>
+</html>

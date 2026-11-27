@@ -1,0 +1,56 @@
+---
+import Icon from '@atoms/Icon.astro';
+
+// EmptyState of the design system: centered column with an illustration slot (here a
+// Lucide icon in a soft disc), a title and body text, at most one call to action.
+interface Props {
+  icon?: string;
+  title?: string;
+}
+const { icon = 'image', title } = Astro.props;
+---
+
+<div class="empty">
+  <span class="disc"><Icon name={icon} size={28} /></span>
+  {title && <p class="title">{title}</p>}
+  <div class="body"><slot /></div>
+</div>
+
+<style>
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--k-space-2);
+    padding: var(--k-space-8) var(--k-space-5);
+    text-align: center;
+  }
+  .disc {
+    width: 72px;
+    height: 72px;
+    border-radius: var(--k-radius-full);
+    background: var(--k-primary-soft);
+    color: var(--k-primary-hover);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .title {
+    margin: var(--k-space-1) 0 0;
+    font-family: var(--k-font-display);
+    font-size: var(--k-text-base);
+    line-height: var(--k-leading-base);
+    font-weight: var(--k-weight-semibold);
+    color: var(--k-text);
+  }
+  .body {
+    max-width: 300px;
+    font-size: var(--k-text-sm);
+    line-height: var(--k-leading-sm);
+    color: var(--k-text-2);
+  }
+  .body :global(p) {
+    margin: 0;
+  }
+</style>

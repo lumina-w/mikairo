@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+
+// StatusPill of docs/design/docs/components.md: 24 px high, 8 px side padding, full
+// radius, 12/500 text, 13 px icon, never color alone (icon plus text). Variants follow
+// the "Status -> visuals" table of HabitCard.
+type Status =
+  'pending' | 'in-progress' | 'min-met' | 'goal-met' | 'missed' | 'protected' | 'pending-sync';
+interface Props {
+  status?: Status;
+  /** Lucide icon name; each status has its own by default. */
+  icon?: string;
+}
+const DEFAULT_ICON: Record<Status, string> = {
+  pending: 'circle',
+  'in-progress': 'clock',
+  'min-met': 'check',
+  'goal-met': 'check-check',
+  missed: 'minus',
+  protected: 'shield',
+  'pending-sync': 'cloud-off',
+};
+const { status = 'pending', icon } = Astro.props;
+---
+
+<span class:list={['pill', `s-${status}`]}>
+  <Icon name={icon ?? DEFAULT_ICON[status]} size={13} />
+  <span><slot /></span>
+</span>
+
+<style>
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    min-height: 24px;
+    padding: 0 var(--k-space-2);
+    border-radius: var(--k-radius-full);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    font-weight: var(--k-weight-medium);
+    white-space: nowrap;
+    flex: none;
+    vertical-align: middle;
+  }
+  .s-pending,
+  .s-missed {
+    --bg: var(--k-sunken);
+    --fg: var(--k-text-2);
+  }
+  /* primary-hover, not primary-text, on primary-soft: 4.36:1 would miss AA at 12 px. */
+  .s-in-progress {
+    --bg: var(--k-primary-soft);
+    --fg: var(--k-primary-hover);
+  }
+  .s-min-met {
+    --bg: var(--k-success-soft);
+    --fg: var(--k-success-text);
+  }
+  .s-goal-met {
+    --bg: var(--k-achieve);
+    --fg: var(--k-on-achieve);
+  }
+  .s-protected {
+    --bg: var(--k-gold-soft);
+    --fg: var(--k-gold-text);
+  }
+  .s-pending-sync {
+    --bg: var(--k-info-soft);
+    --fg: var(--k-info-text);
+  }
+</style>

@@ -1,0 +1,97 @@
+---
+import Icon from './Icon.astro';
+
+// Buttons of docs/design/docs/components.md: primary, secondary, ghost; 40, 44 or 48 px,
+// 8 px radius, weight 600, focus double ring.
+interface Props {
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 40 | 44 | 48;
+  icon?: string;
+  iconRight?: string;
+  href?: string;
+  fullWidth?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  variant = 'primary',
+  size = 44,
+  icon,
+  iconRight,
+  href,
+  fullWidth = false,
+  class: className,
+  ...rest
+} = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  href={href}
+  type={href ? undefined : 'button'}
+  class:list={['btn', `v-${variant}`, `s-${size}`, { full: fullWidth }, className]}
+  {...rest}
+>
+  {icon && <Icon name={icon} size={18} />}
+  <span><slot /></span>
+  {iconRight && <Icon name={iconRight} size={18} />}
+</Tag>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--k-space-2);
+    min-height: var(--h);
+    padding: 0 var(--k-space-4);
+    border-radius: var(--k-radius-control);
+    border: 1px solid var(--bd, transparent);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: inherit;
+    font-size: var(--k-text-sm);
+    line-height: var(--k-leading-sm);
+    font-weight: var(--k-weight-semibold);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--k-dur-micro) var(--k-ease);
+  }
+  .btn:hover {
+    background: var(--hover);
+    color: var(--fg);
+  }
+  .btn:focus-visible {
+    outline: none;
+    box-shadow: var(--k-ring-button);
+  }
+  .full {
+    width: 100%;
+  }
+  .s-40 {
+    --h: 40px;
+  }
+  .s-44 {
+    --h: var(--k-tap);
+  }
+  .s-48 {
+    --h: 48px;
+    font-size: var(--k-text-base);
+  }
+  .v-primary {
+    --bg: var(--k-primary);
+    --hover: var(--k-primary-hover);
+    --fg: var(--k-on-primary);
+  }
+  .v-secondary {
+    --bg: var(--k-surface);
+    --hover: var(--k-sunken);
+    --fg: var(--k-text);
+    --bd: var(--k-border);
+  }
+  .v-ghost {
+    --bg: transparent;
+    --hover: var(--k-primary-soft);
+    --fg: var(--k-primary-text);
+  }
+</style>

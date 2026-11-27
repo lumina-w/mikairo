@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E6E8EC;font-family:Inter,system-ui,sans-serif;color:#101828;-webkit-font-smoothing:antialiased}a{color:#0E7C7B}a:hover{color:#0A5F5E}*{box-sizing:border-box}button,input{font-family:inherit}button:focus-visible,input:focus-visible{outline:2px solid #0E7C7B;outline-offset:2px}@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;gap:48px;padding:40px;align-items:flex-start;justify-content:center">
+  <aside style="width:360px;max-width:100%;display:flex;flex-direction:column;gap:20px">
+    <div style="display:flex;align-items:center;gap:10px"><svg width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#0E7C7B" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="#F26B3A"></circle></svg><span style="font:700 20px 'Plus Jakarta Sans',sans-serif">Kairo · flujos conectados</span></div>
+    <p style="margin:0;font:400 14px/20px Inter;color:#475467">Prototipo navegable del MVP. Elige un flujo o sigue desde la bienvenida; todo es interactivo dentro del teléfono.</p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <sc-for list="{{ flows }}" as="f" hint-placeholder-count="5">
+        <div style="background:#FFFFFF;border:{{ f.bd }};border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="width:24px;height:24px;border-radius:50%;background:{{ f.nbg }};color:{{ f.nfg }};display:grid;place-items:center;font:600 12px Inter;flex:none">{{ f.n }}</span>
+            <span style="flex:1;font:600 14px Inter">{{ f.title }}</span>
+            <button onClick="{{ f.go }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #E4E7EC;background:#F7F8FA;color:#0E7C7B;font:600 13px Inter;cursor:pointer">{{ f.cta }}</button>
+          </div>
+          <sc-if value="{{ f.active }}" hint-placeholder-val="{{ false }}">
+            <ol style="margin:0;padding:0 0 0 34px;display:flex;flex-direction:column;gap:4px;font:400 13px/18px Inter;color:#475467"><sc-for list="{{ f.steps }}" as="s" hint-placeholder-count="3"><li>{{ s }}</li></sc-for></ol>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="background:#FFFFFF;border:1px solid #E4E7EC;border-radius:12px;padding:6px 14px">
+      <label style="display:flex;align-items:center;justify-content:space-between;min-height:48px;font:500 14px Inter;cursor:pointer" onClick="{{ toggleOffline }}">Simular sin conexión<span role="switch" aria-checked="{{ offlineAria }}" style="width:44px;height:26px;border-radius:999px;background:{{ offlineBg }};position:relative;transition:background 150ms"><span style="position:absolute;left:{{ offlineX }};top:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left 150ms cubic-bezier(.2,0,0,1)"></span></span></label>
+      <label style="display:flex;align-items:center;justify-content:space-between;min-height:48px;font:500 14px Inter;border-top:1px solid #E4E7EC;cursor:pointer" onClick="{{ toggleTheme }}">Modo oscuro<span role="switch" aria-checked="{{ darkAria }}" style="width:44px;height:26px;border-radius:999px;background:{{ darkBg }};position:relative;transition:background 150ms"><span style="position:absolute;left:{{ darkX }};top:3px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left 150ms cubic-bezier(.2,0,0,1)"></span></span></label>
+      <div style="display:flex;align-items:center;justify-content:space-between;min-height:48px;font:500 14px Inter;border-top:1px solid #E4E7EC">Temporizador<div style="display:flex;gap:4px;padding:3px;border-radius:8px;background:#F1F3F6"><sc-for list="{{ speeds }}" as="s" hint-placeholder-count="2"><button onClick="{{ s.go }}" aria-pressed="{{ s.sel }}" style="height:32px;padding:0 10px;border:none;border-radius:6px;background:{{ s.bg }};color:{{ s.fg }};font:600 12px Inter;cursor:pointer;box-shadow:{{ s.sh }}">{{ s.l }}</button></sc-for></div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;min-height:48px;font:500 14px Inter;border-top:1px solid #E4E7EC">Domingo, 19:00<button onClick="{{ triggerReport }}" style="height:36px;padding:0 12px;border-radius:8px;border:1px solid #E4E7EC;background:#F7F8FA;color:#0E7C7B;font:600 13px Inter;cursor:pointer">Simular cierre</button></div>
+    </div>
+    <span style="font:400 12px/16px Inter;color:#475467">El temporizador corre a ×60 (un minuto por segundo) para recorrer la sesión rápido. Pantallas fuera de estos flujos están en el lienzo de cada sección.</span>
+  </aside>
+
+  <div data-screen-label="Prototipo" style="width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;background:{{ t.bg }};box-shadow:0 0 0 8px #101828,0 24px 60px rgba(16,24,40,.25);display:flex;flex-direction:column;color:{{ t.text }};transition:background 200ms;flex:none">
+    <div style="height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font:600 15px Inter"><span>{{ clockTime }}</span><span style="display:flex;gap:6px;align-items:center"><span style="width:17px;height:10px;border-radius:2px;background:{{ t.text }};opacity:{{ wifiOp }}"></span><span style="width:24px;height:11px;border-radius:3px;border:1.5px solid {{ t.text }}"></span></span></div>
+
+    <sc-if value="{{ showHeader }}" hint-placeholder-val="{{ true }}">
+      <header style="height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 12px 4px 20px">
+        <div style="display:flex;align-items:center;gap:10px"><svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ t.ember }}"></circle></svg><div style="display:flex;flex-direction:column"><span style="font:600 14px/18px Inter">{{ weekName }}</span><span style="font:500 12px/16px Inter;color:{{ t.text2 }}">{{ weekRange }}</span></div></div>
+        <div style="display:flex;align-items:center;gap:4px">
+          <span role="status" aria-label="{{ syncLabel }}" style="width:44px;height:44px;display:grid;place-items:center;color:{{ syncColor }}"><span style="width:20px;height:20px;display:inline-flex;transform:rotate({{ syncRot }}deg);transition:transform 1.4s linear">{{ syncIcon }}</span></span>
+          <span aria-label="{{ coins }} monedas" style="height:36px;padding:0 12px 0 8px;border:1px solid {{ coinBd }};background:{{ coinBg }};border-radius:999px;display:flex;align-items:center;gap:6px;font:600 14px Inter;font-variant-numeric:tabular-nums;transition:background 250ms,border-color 250ms"><span style="width:18px;height:18px;border-radius:50%;background:{{ t.gold }};box-shadow:inset 0 0 0 2.5px {{ t.goldRing }}"></span>{{ coins }}</span>
+        </div>
+      </header>
+    </sc-if>
+    <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="margin:0 16px 4px;padding:10px 12px;border-radius:8px;background:{{ t.warningSoft }};display:flex;gap:10px;align-items:flex-start;color:{{ t.warningText }};flex:none"><span style="width:18px;height:18px;display:inline-flex;flex:none;margin-top:1px">{{ ic.cloudoff }}</span><span style="font:500 13px/18px Inter;color:{{ t.text }}">Sin conexión. Tus registros se guardan aquí y se sincronizan al volver.{{ pendingNote }}</span></div>
+    </sc-if>
+
+    <div style="flex:1;overflow-y:auto;position:relative;min-height:0">
+
+      <sc-if value="{{ isOb1 }}" hint-placeholder-val="{{ true }}">
+        <div style="padding:8px 24px 32px;display:flex;flex-direction:column;gap:20px">
+          <div style="display:flex;align-items:center;gap:12px;min-height:44px"><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="font:500 13px Inter;color:{{ t.text2 }}">Paso 1 de 3</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><span style="height:4px;border-radius:2px;background:{{ t.primary }}"></span><span style="height:4px;border-radius:2px;background:{{ t.track }}"></span><span style="height:4px;border-radius:2px;background:{{ t.track }}"></span></div></div><button onClick="{{ skipOb }}" style="height:44px;padding:0 4px 0 12px;border:none;background:transparent;color:{{ t.text2 }};font:600 14px Inter;cursor:pointer">Saltar</button></div>
+          <div style="display:flex;flex-direction:column;gap:6px"><span style="font:700 28px/36px 'Plus Jakarta Sans',sans-serif">Hagamos Kairo tuyo</span><span style="font:400 15px/22px Inter;color:{{ t.text2 }}">Tres datos para que tus días y semanas cuadren con tu vida.</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 14px Inter">Idioma</span><div role="radiogroup" style="display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:10px;background:{{ t.sunken }}"><sc-for list="{{ langOpts }}" as="o" hint-placeholder-count="2"><button role="radio" aria-checked="{{ o.sel }}" onClick="{{ o.go }}" style="height:40px;border:none;border-radius:8px;background:{{ o.bg }};color:{{ o.fg }};font:600 14px Inter;box-shadow:{{ o.sh }};cursor:pointer">{{ o.l }}</button></sc-for></div></div>
+          <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 14px Inter">Zona horaria</span><span style="height:48px;border-radius:8px;border:1px solid {{ t.border }};background:{{ t.surface }};display:flex;align-items:center;gap:10px;padding:0 14px;font:400 15px Inter"><span style="flex:1">América/Bogotá (GMT−5)</span><span style="height:24px;padding:0 8px;border-radius:999px;background:{{ t.successSoft }};color:{{ t.successText }};font:500 12px Inter;display:inline-flex;align-items:center">Detectada</span></span></div>
+          <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 14px Inter">La semana empieza el</span><div role="radiogroup" style="display:flex;gap:8px"><sc-for list="{{ weekOpts }}" as="o" hint-placeholder-count="3"><button role="radio" aria-checked="{{ o.sel }}" onClick="{{ o.go }}" style="flex:1;height:44px;border-radius:999px;border:{{ o.bd }};background:{{ o.bg }};color:{{ o.fg }};font:600 14px Inter;cursor:pointer">{{ o.l }}</button></sc-for></div></div>
+          <button onClick="{{ toOb2 }}" style="height:52px;border-radius:8px;border:none;background:{{ t.primary }};color:{{ t.onPrimary }};font:600 16px Inter;cursor:pointer;margin-top:8px">Continuar</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isCreate }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:8px 20px 32px;display:flex;flex-direction:column;gap:18px">
+          <sc-if value="{{ createOb }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:12px;min-height:44px"><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="font:500 13px Inter;color:{{ t.text2 }}">Paso 2 de 3</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><span style="height:4px;border-radius:2px;background:{{ t.primary }}"></span><span style="height:4px;border-radius:2px;background:{{ t.primary }}"></span><span style="height:4px;border-radius:2px;background:{{ t.track }}"></span></div></div><button onClick="{{ skipOb }}" style="height:44px;padding:0 4px 0 12px;border:none;background:transparent;color:{{ t.text2 }};font:600 14px Inter;cursor:pointer">Saltar</button></div></sc-if>
+          <sc-if value="{{ createNew }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;justify-content:space-between;margin:0 -8px"><button aria-label="Cerrar" onClick="{{ goHoy }}" style="width:44px;height:44px;border:none;background:transparent;color:{{ t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:22px;height:22px;display:inline-flex">{{ ic.x }}</span></button><span style="font:600 16px Inter">Nuevo hábito</span><span style="width:44px"></span></div></sc-if>
+          <div style="display:flex;flex-direction:column;gap:6px"><span style="font:700 24px/32px 'Plus Jakarta Sans',sans-serif">{{ createTitle }}</span><span style="font:400 14px/20px Inter;color:{{ t.text2 }}">Empieza con uno pequeño. Lo importante es cumplir el mínimo.</span></div>
+          <label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">Título corto</span><input value="{{ form.title }}" onChange="{{ onTitle }}" placeholder="Ej.: Tomar agua" maxlength="40" aria-invalid="{{ titleInvalid }}" style="height:48px;border-radius:8px;border:{{ titleBd }};background:{{ t.surface }};color:{{ t.text }};padding:0 14px;font:400 16px Inter;outline:none"><sc-if value="{{ titleErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:500 12px Inter;color:{{ t.dangerText }};display:flex;gap:6px;align-items:center"><span style="width:14px;height:14px;display:inline-flex">{{ ic.alert }}</span>Ponle un nombre al hábito.</span></sc-if></label>
+          <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 14px Inter">Unidad</span><div role="radiogroup" style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ unitOpts }}" as="u" hint-placeholder-count="3"><button role="radio" aria-checked="{{ u.sel }}" onClick="{{ u.go }}" style="height:40px;padding:0 14px;border-radius:999px;border:{{ u.bd }};background:{{ u.bg }};color:{{ u.fg }};font:600 13px Inter;cursor:pointer">{{ u.l }}</button></sc-for></div></div>
+          <sc-if value="{{ showRange }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <sc-for list="{{ steppers }}" as="s" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 14px Inter">{{ s.l }}</span><div style="display:flex;align-items:center;border:{{ s.bd }};border-radius:8px;height:48px;background:{{ t.surface }}"><button aria-label="{{ s.minusAria }}" onClick="{{ s.dec }}" style="width:44px;height:46px;border:none;background:transparent;color:{{ t.text2 }};display:grid;place-items:center;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ ic.minus }}</span></button><span style="flex:1;text-align:center;font:600 15px Inter;font-variant-numeric:tabular-nums">{{ s.v }}</span><button aria-label="{{ s.plusAria }}" onClick="{{ s.inc }}" style="width:44px;height:46px;border:none;background:transparent;color:{{ t.primaryText }};display:grid;place-items:center;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ ic.plus }}</span></button></div></div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ rangeErr }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font:500 12px Inter;color:{{ t.dangerText }};display:flex;gap:6px;align-items:center;margin-top:-8px"><span style="width:14px;height:14px;display:inline-flex">{{ ic.alert }}</span>El objetivo no puede ser menor que el mínimo.</span></sc-if>
+          </sc-if>
+          <div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 13px Inter;color:{{ t.text2 }}">Vista previa</span>
+            <div style="background:{{ t.surface }};border:1px solid {{ t.border }};border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;gap:12px;align-items:center"><span style="width:44px;height:44px;border-radius:50%;border:2px solid {{ t.border }};flex:none"></span><div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:600 16px Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ previewTitle }}</span><span style="display:flex;align-items:center;gap:6px;font:500 12px Inter;color:{{ t.text2 }}"><span style="width:8px;height:8px;border-radius:50%;background:#0BA5C4"></span>Salud</span></div><span style="display:inline-flex;align-items:center;gap:3px;font:600 13px Inter;color:{{ t.text3 }}"><span style="width:14px;height:14px;display:inline-flex">{{ ic.flame }}</span>0</span></div>
+              <div style="position:relative;height:8px;border-radius:4px;background:{{ t.track }}"><sc-if value="{{ showRange }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;left:{{ previewMin }};top:-3px;width:2px;height:14px;margin-left:-1px;background:{{ t.text }};box-shadow:0 0 0 2px {{ t.surface }}"></span></sc-if><span style="position:absolute;right:0;top:-3px;width:2px;height:14px;background:{{ t.text3 }};box-shadow:0 0 0 2px {{ t.surface }}"></span></div>
+              <span style="font:400 12px Inter;color:{{ t.text2 }}">{{ previewTarget }}</span>
+            </div>
+          </div>
+          <button onClick="{{ saveHabit }}" aria-disabled="{{ saveDisabledAria }}" style="height:52px;border-radius:8px;border:none;background:{{ t.primary }};color:{{ t.onPrimary }};font:600 16px Inter;cursor:pointer;opacity:{{ saveOp }}">{{ saveLabel }}</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isOb3 }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:8px 24px 32px;display:flex;flex-direction:column;gap:20px">
+          <div style="display:flex;align-items:center;gap:12px;min-height:44px"><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="font:500 13px Inter;color:{{ t.text2 }}">Paso 3 de 3</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><span style="height:4px;border-radius:2px;background:{{ t.primary }}"></span><span style="height:4px;border-radius:2px;background:{{ t.primary }}"></span><span style="height:4px;border-radius:2px;background:{{ t.primary }}"></span></div></div></div>
+          <div style="display:flex;flex-direction:column;gap:6px"><span style="font:700 28px/36px 'Plus Jakarta Sans',sans-serif">Conecta tu calendario</span><span style="font:400 15px/22px Inter;color:{{ t.text2 }}">Opcional, pero es lo que permite medir el tiempo real que dedicas a lo que planeas.</span></div>
+          <div style="display:flex;gap:12px;align-items:flex-start"><span style="width:36px;height:36px;border-radius:8px;background:{{ t.infoSoft }};color:{{ t.infoText }};display:grid;place-items:center;flex:none"><span style="width:18px;height:18px;display:inline-flex">{{ ic.calendar }}</span></span><div style="display:flex;flex-direction:column;gap:2px"><span style="font:600 15px Inter">Vincula hábitos a bloques</span><span style="font:400 13px/18px Inter;color:{{ t.text2 }}">Por ejemplo, Socia invisible de lunes a viernes, 8:00 a 12:00.</span></div></div>
+          <div style="display:flex;gap:12px;align-items:flex-start"><span style="width:36px;height:36px;border-radius:8px;background:{{ t.emberSoft }};color:{{ t.emberText }};display:grid;place-items:center;flex:none"><span style="width:18px;height:18px;display:inline-flex">{{ ic.timer }}</span></span><div style="display:flex;flex-direction:column;gap:2px"><span style="font:600 15px Inter">Mide tiempo real con Sesiones</span><span style="font:400 13px/18px Inter;color:{{ t.text2 }}">Enfoque tipo pomodoro que suma minutos al hábito del bloque.</span></div></div>
+          <div style="padding:12px 14px;border-radius:8px;background:{{ t.infoSoft }};display:flex;gap:10px;color:{{ t.infoText }}"><span style="width:18px;height:18px;display:inline-flex;flex:none;margin-top:1px">{{ ic.info }}</span><span style="font:500 13px/18px Inter;color:{{ t.text }}">Sin calendario no hay Sesiones. Puedes conectarlo después desde Ajustes.</span></div>
+          <button onClick="{{ connectCal }}" style="height:52px;border-radius:8px;border:none;background:{{ t.primary }};color:{{ t.onPrimary }};font:600 16px Inter;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.calendar }}</span>Conectar Google Calendar</button>
+          <button onClick="{{ finishOb }}" style="height:48px;border-radius:8px;border:1px solid {{ t.border }};background:transparent;color:{{ t.text }};font:600 15px Inter;cursor:pointer;margin-top:-10px">Ahora no, ir a Hoy</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isHoy }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:8px 16px 24px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;flex-direction:column;gap:2px;padding:0 4px"><span style="font:700 24px/32px 'Plus Jakarta Sans',sans-serif">Buenos días, Valentina</span><span style="font:400 14px/20px Inter;color:{{ t.text2 }}">{{ todayLabel }}</span></div>
+          <sc-if value="{{ reportReady }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ openReport }}" style="display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;border:none;background:{{ t.primarySoft }};text-align:left;cursor:pointer;color:{{ t.text }}"><span style="width:36px;height:36px;border-radius:8px;background:{{ t.primary }};color:{{ t.onPrimary }};display:grid;place-items:center;flex:none"><span style="width:18px;height:18px;display:inline-flex">{{ ic.chart }}</span></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font:600 15px Inter">Tu reporte de la semana 45 está listo</span><span style="font:400 13px Inter;color:{{ t.text2 }}">Mira cómo te fue con cada hábito.</span></span><span style="width:18px;height:18px;display:inline-flex;color:{{ t.primaryText }}">{{ ic.chevronRight }}</span></button>
+          </sc-if>
+          <sc-if value="{{ hasHabits }}" hint-placeholder-val="{{ true }}">
+            <div style="padding:14px 16px;background:{{ t.surface }};border:1px solid {{ t.border }};border-radius:12px;display:flex;gap:14px;align-items:center">
+              <div style="position:relative;width:56px;height:56px;flex:none"><svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="{{ t.track }}" style="stroke-width:7"></circle><circle cx="32" cy="32" r="26" fill="none" stroke="{{ t.primary }}" transform="rotate(-90 32 32)" style="stroke-width:7;stroke-dasharray:163.36;stroke-dashoffset:{{ sumOffset }};stroke-linecap:round;transition:stroke-dashoffset 200ms cubic-bezier(.2,0,0,1)"></circle></svg><span style="position:absolute;inset:0;display:grid;place-items:center;font:600 13px Inter;font-variant-numeric:tabular-nums">{{ sumPct }}</span></div>
+              <div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:600 15px/20px Inter">{{ sumTitle }}</span><span style="font:400 13px/18px Inter;color:{{ sumMsgC }}">{{ sumMsg }}</span></div>
+            </div>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;padding:12px 4px 0"><span style="font:700 18px/26px 'Plus Jakarta Sans',sans-serif">Hábitos a implementar</span><button onClick="{{ newHabit }}" style="height:36px;padding:0 10px;border:none;background:transparent;color:{{ t.primaryText }};font:600 14px Inter;display:flex;align-items:center;gap:6px;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ ic.plus }}</span>Crear</button></div>
+            <sc-for list="{{ cards }}" as="h" hint-placeholder-count="3">
+              <article style="background:{{ t.surface }};border:1px solid {{ h.cardBd }};border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;transition:border-color 200ms">
+                <div style="display:flex;gap:12px;align-items:flex-start">
+                  <button aria-label="{{ h.ctrlAria }}" onClick="{{ h.onCtrl }}" style="width:44px;height:44px;border-radius:50%;flex:none;border:{{ h.ctrlBd }};background:{{ h.ctrlBg }};color:{{ h.ctrlFg }};display:grid;place-items:center;cursor:pointer;padding:0;transition:background 150ms,transform 150ms cubic-bezier(.2,0,0,1);transform:scale({{ h.ctrlScale }})"><span style="width:22px;height:22px;display:inline-flex">{{ h.ctrlIcon }}</span></button>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:2px"><span style="font:600 16px/22px Inter">{{ h.title }}</span><span style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font:500 12px/16px Inter;color:{{ t.text2 }}"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:{{ h.catColor }}"></span>{{ h.cat }}</span><sc-if value="{{ h.time }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;color:{{ t.infoText }}"><span style="width:13px;height:13px;display:inline-flex">{{ ic.calendar }}</span>{{ h.time }}</span></sc-if></span></div>
+                  <span aria-label="Racha: {{ h.streak }} días" style="display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 8px 0 6px;border-radius:999px;background:{{ h.flameBg }};color:{{ h.flameFg }};font:600 13px Inter;font-variant-numeric:tabular-nums;flex:none;transition:background 200ms"><span style="width:{{ h.flameSize }};height:{{ h.flameSize }};display:inline-flex;color:{{ h.flameIc }};transition:width 200ms,height 200ms">{{ ic.flame }}</span>{{ h.streak }}</span>
+                </div>
+                <sc-if value="{{ h.isQty }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <div style="display:flex;align-items:center;border:1px solid {{ t.border }};border-radius:8px;height:44px"><button aria-label="Restar {{ h.stepLabel }}" onClick="{{ h.onMinus }}" style="width:44px;height:42px;border:none;background:transparent;color:{{ t.text2 }};display:grid;place-items:center;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.minus }}</span></button><span style="min-width:64px;text-align:center;font:600 16px Inter;font-variant-numeric:tabular-nums">{{ h.valueShort }}</span><button aria-label="Sumar {{ h.stepLabel }}" onClick="{{ h.onPlus }}" style="width:44px;height:42px;border:none;background:transparent;color:{{ t.primaryText }};display:grid;place-items:center;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.plus }}</span></button></div>
+                    <button onClick="{{ h.onQuick }}" style="height:44px;padding:0 14px;border-radius:999px;border:1px solid {{ t.border }};background:{{ t.sunken }};color:{{ t.text }};font:600 13px Inter;cursor:pointer">{{ h.quickLabel }}</button>
+                  </div>
+                </sc-if>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <div role="progressbar" aria-label="{{ h.progressAria }}" style="position:relative;height:8px;border-radius:4px;background:{{ t.track }}"><span style="position:absolute;left:0;top:0;bottom:0;width:{{ h.pct }};border-radius:4px;background:{{ h.fill }};transition:width 200ms cubic-bezier(.2,0,0,1),background 200ms"></span><sc-if value="{{ h.showMin }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{ h.minPct }};top:-3px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:{{ t.text }};box-shadow:0 0 0 2px {{ t.surface }}"></span></sc-if><span style="position:absolute;right:0;top:-3px;width:2px;height:14px;border-radius:1px;background:{{ t.text3 }};box-shadow:0 0 0 2px {{ t.surface }}"></span></div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                    <span style="font:400 12px/16px Inter;color:{{ t.text2 }};font-variant-numeric:tabular-nums"><strong style="font-weight:600;color:{{ t.text }}">{{ h.valueLabel }}</strong> · {{ h.targetLabel }}</span>
+                    <span style="display:flex;gap:6px;flex-wrap:wrap">
+                      <sc-if value="{{ h.unsynced }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:999px;white-space:nowrap;background:{{ t.infoSoft }};color:{{ t.infoText }};font:500 12px Inter"><span style="width:13px;height:13px;display:inline-flex">{{ ic.cloudoff }}</span>Sin sincronizar</span></sc-if>
+                      <span style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:999px;white-space:nowrap;background:{{ h.stBg }};color:{{ h.stFg }};font:500 12px Inter"><span style="width:13px;height:13px;display:inline-flex">{{ h.stIcon }}</span>{{ h.stLabel }}</span>
+                    </span>
+                  </div>
+                </div>
+                <sc-if value="{{ h.isCal }}" hint-placeholder-val="{{ false }}"><button onClick="{{ h.onSession }}" style="height:44px;border-radius:8px;border:none;background:{{ h.calBg }};color:{{ h.calFg }};font:600 14px Inter;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ h.calIcon }}</span>{{ h.calLabel }}</button></sc-if>
+              </article>
+            </sc-for>
+          </sc-if>
+          <sc-if value="{{ noHabits }}" hint-placeholder-val="{{ false }}">
+            <div style="margin:40px 8px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px">
+              <div style="width:112px;height:112px;border-radius:50%;background:{{ t.primarySoft }};display:grid;place-items:center"><svg width="60" height="60" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:1.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="1.8" fill="{{ t.ember }}"></circle></svg></div>
+              <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">Aún no tienes hábitos</span>
+              <span style="font:400 15px/22px Inter;color:{{ t.text2 }};max-width:280px">Empieza con uno pequeño. Lo que cuenta es cumplir el mínimo cada día.</span>
+              <button onClick="{{ newHabit }}" style="height:48px;padding:0 24px;border:none;border-radius:8px;background:{{ t.primary }};color:{{ t.onPrimary }};font:600 15px Inter;display:flex;align-items:center;gap:8px;cursor:pointer"><span style="width:20px;height:20px;display:inline-flex">{{ ic.plus }}</span>Crear hábito</button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isSesLocked }}" hint-placeholder-val="{{ false }}">
+        <div style="margin:40px 24px 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px">
+          <div style="width:112px;height:112px;border-radius:50%;background:{{ t.infoSoft }};display:grid;place-items:center;color:{{ t.infoText }}"><span style="width:48px;height:48px;display:inline-flex">{{ ic.calendar }}</span></div>
+          <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif">Sesiones necesita tu calendario</span>
+          <span style="font:400 15px/22px Inter;color:{{ t.text2 }};max-width:300px">Cada sesión suma tiempo real a un hábito vinculado a un bloque de Google Calendar.</span>
+          <button onClick="{{ connectFromSes }}" style="height:48px;padding:0 24px;border:none;border-radius:8px;background:{{ t.primary }};color:{{ t.onPrimary }};font:600 15px Inter;display:flex;align-items:center;gap:8px;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.calendar }}</span>Conectar Google Calendar</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isSesStart }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:8px 16px 24px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;flex-direction:column;gap:2px;padding:0 4px"><span style="font:700 24px/32px 'Plus Jakarta Sans',sans-serif">Sesiones</span><span style="font:400 14px/20px Inter;color:{{ t.text2 }}">Tiempo real en tus hábitos de calendario</span></div>
+          <div style="padding:14px;border-radius:12px;background:{{ t.primarySoft }};display:flex;gap:10px;align-items:center"><span style="width:20px;height:20px;display:inline-flex;color:{{ t.primaryText }}">{{ ic.calendar }}</span><div style="flex:1;display:flex;flex-direction:column"><span style="font:500 12px Inter;color:{{ t.primaryText }}">Bloque en curso · 8:00–12:00</span><span style="font:600 15px Inter">Socia invisible</span></div></div>
+          <div style="display:flex;justify-content:space-between;padding:6px 4px 0"><span style="font:600 15px Inter">Hábito</span><span style="font:500 12px Inter;color:{{ t.text2 }}">Obligatorio</span></div>
+          <div role="radiogroup" style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ sesOpts }}" as="o" hint-placeholder-count="1"><button role="radio" aria-checked="{{ o.sel }}" onClick="{{ o.go }}" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:{{ o.bd }};background:{{ t.surface }};text-align:left;cursor:pointer;min-height:64px;color:{{ t.text }}"><span style="width:22px;height:22px;border-radius:50%;border:{{ o.rbd }};display:grid;place-items:center;flex:none"><span style="width:10px;height:10px;border-radius:50%;background:{{ o.dot }}"></span></span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font:600 15px Inter">{{ o.title }}</span><span style="font:400 12px Inter;color:{{ t.text2 }}">{{ o.sub }}</span></span></button></sc-for>
+          </div>
+          <div style="padding:6px 4px 0;font:600 15px Inter">Configuración de enfoque</div>
+          <div role="radiogroup" style="display:flex;gap:8px"><sc-for list="{{ cfgOpts }}" as="c" hint-placeholder-count="2"><button role="radio" aria-checked="{{ c.sel }}" onClick="{{ c.go }}" style="height:44px;padding:0 16px;border-radius:999px;border:{{ c.bd }};background:{{ c.bg }};color:{{ c.fg }};font:600 14px Inter;cursor:pointer">{{ c.l }}</button></sc-for></div>
+          <span style="font:400 13px/18px Inter;color:{{ t.text2 }};padding:0 4px">{{ cfgDetail }}</span>
+          <button onClick="{{ startSession }}" style="height:52px;border-radius:8px;border:none;background:{{ t.primary }};color:{{ t.onPrimary }};font:600 16px Inter;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;margin-top:4px"><span style="width:18px;height:18px;display:inline-flex">{{ ic.play }}</span>{{ startLabel }}</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isSesRun }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;align-items:center;padding:16px 24px 24px;gap:18px">
+          <span style="display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;background:{{ t.surface }};border:1px solid {{ t.border }};font:500 13px Inter"><span style="width:8px;height:8px;border-radius:50%;background:#2E90FA"></span>Socia invisible · Trabajo</span>
+          <div role="timer" aria-live="polite" aria-label="{{ timerAria }}" style="position:relative;width:280px;height:280px">
+            <svg width="280" height="280" viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="124" fill="none" stroke="{{ t.track }}" style="stroke-width:14"></circle><circle cx="140" cy="140" r="124" fill="none" stroke="{{ ringColor }}" transform="rotate(-90 140 140)" style="stroke-width:14;stroke-dasharray:779.1;stroke-dashoffset:{{ ringOffset }};stroke-linecap:round;transition:stroke 250ms"></circle></svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><span style="display:inline-flex;align-items:center;gap:6px;font:600 14px Inter;color:{{ phaseColor }};text-transform:uppercase;letter-spacing:.08em">{{ phaseLabel }}</span><span style="font:600 60px/68px Inter;font-variant-numeric:tabular-nums;letter-spacing:-0.03em">{{ clock }}</span><span style="font:500 14px Inter;color:{{ t.text2 }}">{{ cycleLabel }}</span></div>
+          </div>
+          <span style="font:400 15px/22px Inter;color:{{ t.text2 }};text-align:center;max-width:300px">{{ runHint }}</span>
+          <div style="display:flex;align-items:center;justify-content:center;gap:20px">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><button aria-label="Terminar sesión" onClick="{{ endSession }}" style="width:60px;height:60px;border-radius:50%;border:1px solid {{ t.border }};background:{{ t.surface }};color:{{ t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:20px;height:20px;display:inline-flex">{{ ic.stop }}</span></button><span style="font:500 12px Inter;color:{{ t.text2 }}">Terminar</span></div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><button aria-label="{{ mainLabel }}" onClick="{{ togglePause }}" style="width:80px;height:80px;border-radius:50%;border:none;background:{{ ringColor }};color:{{ mainFg }};display:grid;place-items:center;cursor:pointer"><span style="width:28px;height:28px;display:inline-flex">{{ mainIcon }}</span></button><span style="font:500 12px Inter;color:{{ t.text2 }}">{{ mainLabel }}</span></div>
+            <sc-if value="{{ isBreak }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><button aria-label="Saltar descanso" onClick="{{ skipBreak }}" style="width:60px;height:60px;border-radius:50%;border:1px solid {{ t.border }};background:{{ t.surface }};color:{{ t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:20px;height:20px;display:inline-flex">{{ ic.skip }}</span></button><span style="font:500 12px Inter;color:{{ t.text2 }}">Saltar descanso</span></div></sc-if>
+          </div>
+          <div style="width:100%;padding:14px;border-radius:12px;background:{{ t.surface }};border:1px solid {{ t.border }};display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;font:500 13px Inter;color:{{ t.text2 }}"><span>Hoy en Socia invisible</span><span style="color:{{ t.text }};font-weight:600;font-variant-numeric:tabular-nums">{{ liveProg }}</span></div>
+            <div style="position:relative;height:8px;border-radius:4px;background:{{ t.track }}"><span style="position:absolute;left:0;top:0;bottom:0;width:{{ livePct }};border-radius:4px;background:{{ liveFill }}"></span><span style="position:absolute;left:75%;top:-3px;width:2px;height:14px;margin-left:-1px;background:{{ t.text }};box-shadow:0 0 0 2px {{ t.surface }}"></span></div>
+            <span style="font:400 12px Inter;color:{{ t.text2 }}">mín 3 h · obj 4 h</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isSesSum }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;padding:24px 16px;gap:14px">
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px">
+            <span style="width:72px;height:72px;border-radius:50%;background:{{ t.success }};color:{{ t.onSuccess }};display:grid;place-items:center"><span style="width:36px;height:36px;display:inline-flex">{{ ic.check }}</span></span>
+            <span style="font:700 24px/32px 'Plus Jakarta Sans',sans-serif">Sesión completada</span>
+            <span style="font:400 15px/22px Inter;color:{{ t.text2 }};max-width:300px">{{ sumBody }}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div style="padding:14px;border-radius:12px;background:{{ t.surface }};border:1px solid {{ t.border }};display:flex;flex-direction:column;gap:4px"><span style="font:500 12px Inter;color:{{ t.text2 }}">Minutos de enfoque</span><span style="font:600 30px/36px Inter;font-variant-numeric:tabular-nums">{{ sesMin }}</span></div>
+            <div style="padding:14px;border-radius:12px;background:{{ t.goldSoft }};display:flex;flex-direction:column;gap:4px"><span style="font:500 12px Inter;color:{{ t.goldText }}">Monedas ganadas</span><span style="font:600 30px/36px Inter;font-variant-numeric:tabular-nums">+10</span></div>
+          </div>
+          <div style="padding:14px;border-radius:12px;background:{{ t.surface }};border:1px solid {{ t.border }};display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:600 15px Inter">Socia invisible</span><span style="display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:999px;background:{{ sumStBg }};color:{{ sumStFg }};font:500 12px Inter;white-space:nowrap">{{ sumStLabel }}</span></div>
+            <div style="position:relative;height:8px;border-radius:4px;background:{{ t.track }}"><span style="position:absolute;left:0;top:0;bottom:0;width:{{ livePct }};border-radius:4px;background:{{ liveFill }}"></span><span style="position:absolute;left:75%;top:-3px;width:2px;height:14px;margin-left:-1px;background:{{ t.text }};box-shadow:0 0 0 2px {{ t.surface }}"></span></div>
+            <span style="font:400 12px Inter;color:{{ t.text2 }};font-variant-numeric:tabular-nums"><strong style="color:{{ t.text }};font-weight:600">{{ liveProg }}</strong> · mín 3 h · obj 4 h</span>
+          </div>
+          <button onClick="{{ goHoy }}" style="height:52px;border-radius:8px;border:none;background:{{ t.primary }};color:{{ t.onPrimary }};font:600 16px Inter;cursor:pointer;margin-top:8px">Volver a Hoy</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isReport }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:8px 16px 24px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between"><span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:{{ t.primarySoft }};color:{{ t.primaryText }};font:600 12px Inter">Domingo 8 nov · cierre de semana</span><button aria-label="Cerrar reporte" onClick="{{ closeReport }}" style="width:44px;height:44px;margin-right:-10px;border:none;background:transparent;color:{{ t.text2 }};display:grid;place-items:center;cursor:pointer"><span style="width:20px;height:20px;display:inline-flex">{{ ic.x }}</span></button></div>
+          <div style="display:flex;flex-direction:column;gap:4px"><span style="font:700 28px/36px 'Plus Jakarta Sans',sans-serif">Tu semana 45</span><span style="font:400 15px Inter;color:{{ t.text2 }}">2 al 8 de noviembre</span></div>
+          <div style="background:{{ t.surface }};border:1px solid {{ t.border }};border-radius:12px;padding:16px;display:flex;gap:14px;align-items:center"><span style="font:600 32px Inter;font-variant-numeric:tabular-nums;color:{{ t.successText }}">81 %</span><span style="font:400 14px/20px Inter;color:{{ t.text2 }}">Cumpliste el mínimo en el 81 % de tus días programados. Eso es lo que construye el hábito.</span></div>
+          <div style="background:{{ t.surface }};border:1px solid {{ t.border }};border-radius:12px">
+            <sc-for list="{{ reportRows }}" as="r" hint-placeholder-count="3"><div style="display:flex;gap:12px;padding:12px 14px;border-top:{{ r.bt }}"><span style="width:28px;height:28px;border-radius:8px;background:{{ r.bg }};color:{{ r.fg }};display:grid;place-items:center;flex:none"><span style="width:15px;height:15px;display:inline-flex">{{ r.icon }}</span></span><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font:600 14px Inter">{{ r.name }}</span><span style="font:400 13px/18px Inter;color:{{ t.text2 }}">{{ r.line }}</span></div></div></sc-for>
+          </div>
+          <div style="padding:14px;border-radius:12px;background:{{ t.goldSoft }};display:flex;justify-content:space-between;align-items:center"><span style="font:500 14px Inter;color:{{ t.goldText }}">Monedas de la semana</span><span style="font:600 20px Inter;font-variant-numeric:tabular-nums">+86</span></div>
+          <button onClick="{{ closeReport }}" style="height:52px;border-radius:8px;border:none;background:{{ t.primary }};color:{{ t.onPrimary }};font:600 16px Inter;cursor:pointer">Empezar la semana 46</button>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ showMini }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;left:12px;right:12px;bottom:92px;height:60px;border-radius:12px;background:{{ t.elev }};border:1px solid {{ t.border }};display:flex;align-items:center;gap:12px;padding:0 6px 0 14px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:3">
+        <span style="width:10px;height:10px;border-radius:50%;background:{{ ringColor }};flex:none"></span>
+        <button onClick="{{ openRun }}" style="flex:1;min-width:0;display:flex;flex-direction:column;border:none;background:transparent;text-align:left;cursor:pointer;color:{{ t.text }};padding:0"><span style="font:600 14px/18px Inter">Socia invisible</span><span style="font:500 12px/16px Inter;color:{{ phaseColor }}">{{ phaseLabel }} · {{ cycleLabel }}</span></button>
+        <span style="font:600 20px Inter;font-variant-numeric:tabular-nums">{{ clock }}</span>
+        <button aria-label="{{ mainLabel }}" onClick="{{ togglePause }}" style="width:44px;height:44px;border-radius:50%;border:none;background:{{ t.sunken }};color:{{ t.text }};display:grid;place-items:center;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ mainIcon }}</span></button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+      <div role="status" aria-live="polite" style="position:absolute;left:12px;right:12px;bottom:{{ toastBottom }};background:{{ t.toastBg }};color:{{ t.toastFg }};border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 12px 24px rgba(0,0,0,.22);z-index:4"><span style="width:18px;height:18px;display:inline-flex;color:{{ toastIc }};flex:none">{{ toastIcon }}</span><span style="flex:1;font:500 14px/20px Inter">{{ toast }}</span><sc-if value="{{ toastCoins }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:4px;font:700 14px Inter;color:{{ t.gold }};white-space:nowrap">{{ toastCoins }}</span></sc-if></div>
+    </sc-if>
+
+    <sc-if value="{{ showNav }}" hint-placeholder-val="{{ false }}">
+      <nav style="height:84px;flex:none;padding:6px 4px 22px;background:{{ t.surface }};border-top:1px solid {{ t.border }};display:grid;grid-template-columns:repeat(5,1fr)">
+        <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5"><button aria-current="{{ n.cur }}" onClick="{{ n.go }}" style="border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:{{ n.fg }};padding:0;cursor:pointer"><span style="width:56px;height:30px;border-radius:999px;background:{{ n.bg }};display:grid;place-items:center;transition:background 150ms"><span style="width:22px;height:22px;display:inline-flex">{{ n.icon }}</span></span><span style="font:{{ n.font }};line-height:14px">{{ n.l }}</span></button></sc-for>
+      </nav>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = this.initial();
+
+  initial() {
+    return { screen: 'ob1', flow: 1, dark: false, offline: false, syncing: false, coins: 0, coinFlash: false, habits: [], cal: false, toast: null, ses: null, sesHabit: 'socia', cfg: '50/10', reportReady: false, speed: 60, obLang: 'es', obWeek: 'Lunes', formMode: 'ob', form: { title: 'Agua', unit: 'L', min: 1.5, goal: 2, touched: false }, lastSes: null, pulse: null };
+  }
+
+  seed() {
+    return [
+      { id: 'socia', title: 'Socia invisible', cat: 'Trabajo', catColor: '#2E90FA', type: 'cal', unit: 'min', v: 130, m: 180, g: 240, step: 15, streak: 6, time: 'Hoy 8:00–12:00', unsynced: false, doneMin: false, doneGoal: false },
+      { id: 'agua', title: 'Agua', cat: 'Salud', catColor: '#0BA5C4', type: 'qty', unit: 'L', v: 1, m: 1.5, g: 2, step: 0.25, streak: 14, unsynced: false, doneMin: false, doneGoal: false },
+      { id: 'lectura', title: 'Lectura', cat: 'Personal', catColor: '#CA8504', type: 'check', unit: 'veces', v: 0, m: 1, g: 1, step: 1, streak: 30, unsynced: false, doneMin: false, doneGoal: false }
+    ];
+  }
+
+  componentDidMount() {
+    this._iv = setInterval(() => this.tick(), 250);
+  }
+  componentWillUnmount() { clearInterval(this._iv); clearTimeout(this._tt); clearTimeout(this._st); }
+
+  tick() {
+    const s = this.state.ses;
+    if (!s || s.paused) return;
+    const dt = 0.25 * this.state.speed;
+    let { phase, remaining, cycle, focused } = s;
+    remaining -= dt;
+    if (phase === 'focus') focused += dt;
+    if (remaining <= 0) {
+      if (phase === 'focus') {
+        if (cycle < s.cycles) { phase = 'break'; remaining = s.breakLen; this.toast('Ciclo completo. Toca descanso.', 'ok'); }
+        else { this.setState({ ses: { ...s, focused } }, () => this.finish()); return; }
+      } else { phase = 'focus'; cycle += 1; remaining = s.focusLen; this.toast(`Empieza el ciclo ${cycle} de ${s.cycles}.`, 'ok'); }
+    }
+    this.setState({ ses: { ...s, phase, remaining: Math.max(0, remaining), cycle, focused } });
+  }
+
+  toast(text, kind = 'ok', coins = null) {
+    clearTimeout(this._tt);
+    this.setState({ toast: { text, kind, coins } });
+    this._tt = setTimeout(() => this.setState({ toast: null }), 3200);
+  }
+
+  addCoins(n) {
+    this.setState((st) => ({ coins: st.coins + n, coinFlash: true }));
+    setTimeout(() => this.setState({ coinFlash: false }), 600);
+  }
+
+  log(id, delta) {
+    const h = this.state.habits.find((x) => x.id === id);
+    if (!h) return;
+    const before = h.v;
+    let after = Math.max(0, Math.round((before + delta) * 100) / 100);
+    if (h.type === 'check') after = before >= 1 ? 0 : 1;
+    const upd = { ...h, v: after, unsynced: this.state.offline ? true : h.unsynced };
+    let msg = null, coins = 0;
+    if (before < h.m && after >= h.m && !h.doneMin) { upd.doneMin = true; upd.streak = h.streak + 1; coins += 2; msg = `Cumpliste el mínimo de ${h.title}. Eso es lo que construye el hábito.`; }
+    if (before < h.g && after >= h.g && !h.doneGoal && h.g > h.m) { upd.doneGoal = true; coins += 5; msg = `Objetivo completo en ${h.title}.`; }
+    if (h.type === 'check' && after === 1 && !h.doneGoal) { upd.doneGoal = true; }
+    this.setState((st) => ({ habits: st.habits.map((x) => (x.id === id ? upd : x)), pulse: id }));
+    setTimeout(() => this.setState({ pulse: null }), 160);
+    if (coins) this.addCoins(coins);
+    if (msg) this.toast(this.state.offline ? msg + ' Se sincroniza al volver.' : msg, 'ok', coins ? `+${coins}` : null);
+    else if (this.state.offline) this.toast('Guardado en este dispositivo. Se sincroniza al volver.', 'off');
+  }
+
+  setOffline(off) {
+    if (off) { this.setState({ offline: true }); this.toast('Sin conexión. Puedes seguir registrando.', 'off'); return; }
+    const pending = this.state.habits.some((h) => h.unsynced);
+    this.setState({ offline: false, syncing: pending });
+    if (pending) {
+      clearTimeout(this._st);
+      this._st = setTimeout(() => { this.setState((st) => ({ syncing: false, habits: st.habits.map((h) => ({ ...h, unsynced: false })) })); this.toast('Sincronizado. Todo al día.', 'sync'); }, 1600);
+    }
+  }
+
+  finish() {
+    const s = this.state.ses; if (!s) return;
+    const mins = Math.round(s.focused / 60);
+    const h = this.state.habits.find((x) => x.id === s.habitId);
+    this.setState({ ses: null, screen: 'sesSum', lastSes: { mins, habitId: s.habitId } });
+    if (h) this.log(h.id, mins);
+    this.addCoins(10);
+  }
+
+  startFlow(n) {
+    const base = { ...this.initial(), dark: this.state.dark, speed: this.state.speed, flow: n };
+    if (n === 1) return this.setState(base);
+    const habits = this.seed();
+    const o = { ...base, habits, cal: true, coins: 120 };
+    if (n === 2) return this.setState({ ...o, screen: 'hoy' });
+    if (n === 3) return this.setState({ ...o, screen: 'sesStart' });
+    if (n === 4) return this.setState({ ...o, screen: 'hoy' });
+    if (n === 5) return this.setState({ ...o, screen: 'hoy', reportReady: true });
+  }
+
+  fmt(h, v) {
+    if (h.unit === 'L') return v.toLocaleString('es-CO', { maximumFractionDigits: 2 }) + ' L';
+    if (h.unit === 'min') { const hh = Math.floor(v / 60), mm = Math.round(v % 60); return hh ? `${hh} h${mm ? ' ' + mm + ' min' : ''}` : `${mm} min`; }
+    return v >= 1 ? 'Hecho' : 'Sin registrar';
+  }
+
+  renderVals() {
+    const st = this.state;
+    const ic = this.icons();
+    const T = st.dark
+      ? { bg: '#0B1220', surface: '#121A2B', elev: '#18233A', sunken: '#1C2840', border: '#24314D', track: '#24314D', text: '#F2F4F7', text2: '#98A2B3', text3: '#7D8799', primary: '#2DB7B1', onPrimary: '#06201F', primarySoft: '#103337', primaryText: '#4FD1CB', ember: '#FF8A5C', emberText: '#FF9C75', emberSoft: '#3A2219', gold: '#F5C35C', goldRing: '#D9A23A', goldText: '#F5C35C', goldSoft: '#352B16', success: '#4CC38A', onSuccess: '#05261A', successText: '#5FD39B', successSoft: '#12302A', achieve: '#3BD98F', onAchieve: '#05261A', warningText: '#E9A949', warningSoft: '#352812', danger: '#F2666A', dangerText: '#FF8589', infoText: '#8CB0FF', infoSoft: '#16244A', toastBg: '#F2F4F7', toastFg: '#101828', toastOk: '#1B7A4C' }
+      : { bg: '#F7F8FA', surface: '#FFFFFF', elev: '#FFFFFF', sunken: '#F1F3F6', border: '#E4E7EC', track: '#EBEEF2', text: '#101828', text2: '#475467', text3: '#667085', primary: '#0E7C7B', onPrimary: '#FFFFFF', primarySoft: '#E4F2F1', primaryText: '#0E7C7B', ember: '#F26B3A', emberText: '#B8441A', emberSoft: '#FDEEE7', gold: '#F2B53A', goldRing: '#D99A1E', goldText: '#8A5A00', goldSoft: '#FDF4DE', success: '#2FA36B', onSuccess: '#FFFFFF', successText: '#1B7A4C', successSoft: '#E5F5EC', achieve: '#0B7D49', onAchieve: '#FFFFFF', warningText: '#8F5A0E', warningSoft: '#FBF1E1', danger: '#E5484D', dangerText: '#C4323A', infoText: '#2B62D9', infoSoft: '#E8F0FF', toastBg: '#101828', toastFg: '#F2F4F7', toastOk: '#4CC38A' };
+    const t = T;
+    const go = (screen, extra = {}) => () => this.setState({ screen, ...extra });
+    const sc = st.screen;
+
+    const flowsDef = [
+      ['Bienvenida', ['Elige idioma y semana; toca Continuar.', 'Ajusta tu primer hábito y toca Crear y continuar.', 'Conecta el calendario o sigue sin él.']],
+      ['Crear un hábito y registrarlo', ['En Hoy, toca Crear.', 'Escribe el título y ajusta mínimo y objetivo.', 'Guarda y registra con + o el acceso rápido hasta el mínimo.']],
+      ['Iniciar y completar una sesión', ['Elige hábito y configuración; toca Iniciar.', 'Pausa, reanuda o salta el descanso.', 'Al terminar verás el resumen y las monedas.']],
+      ['Registro sin conexión', ['Activa Simular sin conexión.', 'Registra Agua: queda pendiente de sincronizar.', 'Desactívalo y mira la sincronización.']],
+      ['Abrir el reporte semanal', ['Toca el aviso del reporte en Hoy (o Simular cierre).', 'Revisa tu semana y empieza la siguiente.']]
+    ];
+    const flows = flowsDef.map(([title, steps], i) => ({ n: i + 1, title, steps, active: st.flow === i + 1, cta: st.flow === i + 1 ? 'Reiniciar' : 'Empezar', go: () => this.startFlow(i + 1), bd: st.flow === i + 1 ? '1.5px solid #0E7C7B' : '1px solid #E4E7EC', nbg: st.flow === i + 1 ? '#0E7C7B' : '#F1F3F6', nfg: st.flow === i + 1 ? '#FFFFFF' : '#475467' }));
+
+    const habits = st.habits;
+    const okCount = habits.filter((h) => h.v >= h.m).length;
+    const pct = habits.length ? okCount / habits.length : 0;
+    const pendingCount = habits.filter((h) => h.unsynced).length;
+
+    const cards = habits.map((h) => {
+      const s = h.v >= h.g ? 'goal' : h.v >= h.m ? 'min' : h.v > 0 ? 'progress' : 'pending';
+      const M = { pending: [t.text2, t.sunken, ic.circle, 'Pendiente', 'transparent', t.text3, '2px solid ' + t.border, h.type === 'check' ? null : null, t.primary], progress: [t.primaryText, t.primarySoft, ic.clock, 'En progreso', 'transparent', t.primaryText, '2px solid ' + t.primary, ic.plus, t.primary], min: [t.successText, t.successSoft, ic.check, 'Mínimo cumplido', t.success, t.onSuccess, 'none', ic.check, t.success], goal: [t.onAchieve, t.achieve, ic.checkcheck, 'Objetivo cumplido', t.achieve, t.onAchieve, 'none', ic.checkcheck, t.achieve] }[s];
+      const inSes = st.ses && st.ses.habitId === h.id;
+      const mid = h.streak >= 7, big = h.streak >= 30;
+      const stepLabel = h.unit === 'L' ? '250 ml' : h.unit === 'min' ? h.step + ' min' : '1';
+      return {
+        ...h, time: h.time || false, isQty: h.type === 'qty', isCal: h.type === 'cal',
+        cardBd: st.pulse === h.id ? t.primary : t.border, ctrlScale: st.pulse === h.id ? 0.9 : 1,
+        stFg: M[0], stBg: M[1], stIcon: M[2], stLabel: M[3], ctrlBg: M[4], ctrlFg: M[5], ctrlBd: M[6], ctrlIcon: M[7] || (h.type === 'check' ? null : ic.plus), fill: M[8],
+        ctrlAria: h.type === 'check' ? (h.v ? `Desmarcar ${h.title}` : `Marcar ${h.title} como hecho`) : `Sumar ${stepLabel} a ${h.title}`,
+        onCtrl: () => (h.type === 'cal' ? this.setState({ screen: st.ses ? 'sesRun' : 'sesStart', sesHabit: h.id }) : this.log(h.id, h.step)),
+        onPlus: () => this.log(h.id, h.step), onMinus: () => this.log(h.id, -h.step), onQuick: () => this.log(h.id, h.step * 2),
+        quickLabel: h.unit === 'L' ? '+500 ml' : `+${h.step * 2}`, stepLabel,
+        valueShort: this.fmt(h, h.v), valueLabel: this.fmt(h, h.v),
+        targetLabel: h.type === 'check' ? '1 vez al día' : `mín ${this.fmt(h, h.m)} · obj ${this.fmt(h, h.g)}`,
+        pct: Math.min(h.v / h.g, 1) * 100 + '%', minPct: (h.m / h.g) * 100 + '%', showMin: h.m < h.g,
+        progressAria: `${h.title}: ${this.fmt(h, h.v)}`,
+        flameSize: big ? '18px' : mid ? '16px' : '14px', flameBg: h.streak === 0 ? 'transparent' : mid ? t.emberSoft : 'transparent', flameFg: h.streak ? t.emberText : t.text3, flameIc: h.streak ? t.ember : t.text3,
+        calLabel: inSes ? 'Ver sesión en curso' : 'Iniciar sesión', calIcon: inSes ? ic.timer : ic.play, calBg: inSes ? t.emberSoft : t.primary, calFg: inSes ? t.emberText : t.onPrimary,
+        onSession: () => this.setState({ screen: st.ses ? 'sesRun' : 'sesStart', sesHabit: h.id })
+      };
+    });
+
+    const f = st.form;
+    const unitStep = { L: 0.25, min: 5, veces: 1 };
+    const fh = { unit: f.unit };
+    const rangeErr = f.unit !== 'veces' && f.goal < f.min;
+    const titleErr = f.touched && !f.title.trim();
+    const canSave = f.title.trim() && !rangeErr;
+    const setForm = (p) => this.setState((s2) => ({ form: { ...s2.form, ...p } }));
+    const saveHabit = () => {
+      if (!canSave) { setForm({ touched: true }); return; }
+      const type = f.unit === 'veces' ? 'check' : 'qty';
+      const h = { id: 'h' + Date.now(), title: f.title.trim(), cat: 'Salud', catColor: '#0BA5C4', type, unit: f.unit, v: 0, m: type === 'check' ? 1 : f.min, g: type === 'check' ? 1 : f.goal, step: unitStep[f.unit], streak: 0, unsynced: st.offline, doneMin: false, doneGoal: false };
+      const ob = st.formMode === 'ob';
+      this.setState((s2) => ({ habits: [...s2.habits, h], screen: ob ? 'ob3' : 'hoy' }));
+      if (!ob) this.toast(`Hábito "${h.title}" creado. Regístralo cuando lo hagas.`, 'ok');
+    };
+
+    const ses = st.ses;
+    const len = ses ? (ses.phase === 'focus' ? ses.focusLen : ses.breakLen) : 1;
+    const rem = ses ? ses.remaining : 0;
+    const mm = String(Math.floor(rem / 60)).padStart(2, '0'), ss = String(Math.floor(rem % 60)).padStart(2, '0');
+    const isBreak = !!ses && ses.phase === 'break';
+    const socia = habits.find((h) => h.id === (ses ? ses.habitId : st.lastSes ? st.lastSes.habitId : 'socia')) || habits.find((h) => h.type === 'cal');
+    const liveV = socia ? socia.v + (ses ? ses.focused / 60 : 0) : 0;
+    const liveH = socia || { unit: 'min', m: 180, g: 240 };
+
+    const navItems = [['Hoy', ic.home, 'hoy'], ['Calendario', ic.calendar, null], ['Sesiones', ic.timer, 'ses'], ['Dashboard', ic.chart, null], ['Más', ic.more, null]];
+    const activeNav = ['hoy', 'report'].includes(sc) ? 0 : ['sesStart', 'sesRun', 'sesSum', 'sesLocked'].includes(sc) ? 2 : -1;
+    const nav = navItems.map(([l, icon, dest], i) => ({ l, icon, cur: i === activeNav ? 'page' : 'false', fg: i === activeNav ? t.primaryText : t.text2, bg: i === activeNav ? t.primarySoft : 'transparent', font: i === activeNav ? '600 11px Inter' : '500 11px Inter',
+      go: () => { if (dest === 'hoy') this.setState({ screen: 'hoy' }); else if (dest === 'ses') this.setState({ screen: st.ses ? 'sesRun' : st.cal ? 'sesStart' : 'sesLocked' }); else this.toast(`${l} está diseñado en el lienzo; fuera de este prototipo.`, 'info'); } }));
+
+    const calHabits = habits.filter((h) => h.type === 'cal');
+    const syncState = st.offline ? 'off' : st.syncing ? 'syncing' : 'ok';
+    const toastMap = { ok: [ic.check, t.toastOk], off: [ic.cloudoff, t.warningText], sync: [ic.cloudcheck, t.toastOk], info: [ic.info, t.toastFg] };
+    const tk = st.toast ? toastMap[st.toast.kind] : [null, null];
+    const onboarding = ['ob1', 'ob3'].includes(sc) || (sc === 'create' && st.formMode === 'ob');
+    const showNav = !onboarding;
+
+    return {
+      ic, t, flows,
+      toggleOffline: () => this.setOffline(!st.offline), offlineAria: st.offline ? 'true' : 'false', offlineBg: st.offline ? '#0E7C7B' : '#98A2B3', offlineX: st.offline ? '21px' : '3px',
+      toggleTheme: () => this.setState({ dark: !st.dark }), darkAria: st.dark ? 'true' : 'false', darkBg: st.dark ? '#0E7C7B' : '#98A2B3', darkX: st.dark ? '21px' : '3px',
+      speeds: [['×60', 60], ['Real', 1]].map(([l, v]) => ({ l, sel: st.speed === v ? 'true' : 'false', bg: st.speed === v ? '#FFFFFF' : 'transparent', fg: st.speed === v ? '#101828' : '#475467', sh: st.speed === v ? '0 1px 2px rgba(16,24,40,.12)' : 'none', go: () => this.setState({ speed: v }) })),
+      triggerReport: () => { if (!st.habits.length) this.startFlow(5); else this.setState({ reportReady: true, screen: 'hoy', flow: 5 }); },
+      clockTime: '9:41', wifiOp: st.offline ? 0.25 : 0.9,
+      showHeader: !onboarding, weekName: 'Semana 46', weekRange: '9 al 15 nov',
+      syncIcon: syncState === 'off' ? ic.cloudoff : syncState === 'syncing' ? ic.refresh : ic.cloudcheck, syncColor: syncState === 'off' ? t.warningText : syncState === 'syncing' ? t.infoText : t.text2, syncRot: syncState === 'syncing' ? 360 : 0,
+      syncLabel: syncState === 'off' ? `Sin conexión, ${pendingCount} pendientes` : syncState === 'syncing' ? 'Sincronizando' : 'Sincronizado',
+      coins: st.coins, coinBg: st.coinFlash ? t.goldSoft : t.surface, coinBd: st.coinFlash ? t.gold : t.border,
+      offline: st.offline, pendingNote: pendingCount ? ` ${pendingCount} pendiente${pendingCount > 1 ? 's' : ''}.` : '',
+
+      isOb1: sc === 'ob1', isOb3: sc === 'ob3', isCreate: sc === 'create', isHoy: sc === 'hoy', isSesLocked: sc === 'sesLocked', isSesStart: sc === 'sesStart', isSesRun: sc === 'sesRun' && !!ses, isSesSum: sc === 'sesSum', isReport: sc === 'report',
+      skipOb: () => this.setState({ screen: 'hoy' }),
+      langOpts: [['Español', 'es'], ['English', 'en']].map(([l, v]) => ({ l, sel: st.obLang === v ? 'true' : 'false', bg: st.obLang === v ? t.surface : 'transparent', fg: st.obLang === v ? t.text : t.text2, sh: st.obLang === v ? '0 1px 2px rgba(16,24,40,.12)' : 'none', go: () => this.setState({ obLang: v }) })),
+      weekOpts: ['Lunes', 'Domingo', 'Sábado'].map((l) => ({ l, sel: st.obWeek === l ? 'true' : 'false', bd: st.obWeek === l ? '1px solid transparent' : '1px solid ' + t.border, bg: st.obWeek === l ? t.primarySoft : t.surface, fg: st.obWeek === l ? t.primaryText : t.text, go: () => this.setState({ obWeek: l }) })),
+      toOb2: () => this.setState({ screen: 'create', formMode: 'ob', form: { title: 'Agua', unit: 'L', min: 1.5, goal: 2, touched: false } }),
+      connectCal: () => { this.setState((s2) => ({ cal: true, screen: 'hoy', habits: s2.habits.some((h) => h.id === 'socia') ? s2.habits : [this.seed()[0], ...s2.habits] })); this.toast('Calendario conectado. Vinculamos "Socia invisible" a tu bloque de 8:00 a 12:00.', 'ok'); },
+      finishOb: () => this.setState({ screen: 'hoy' }),
+
+      createOb: st.formMode === 'ob', createNew: st.formMode !== 'ob', createTitle: st.formMode === 'ob' ? 'Tu primer hábito' : 'Nuevo hábito',
+      form: f, onTitle: (e) => setForm({ title: e.target.value, touched: true }), titleErr, titleInvalid: titleErr ? 'true' : 'false', titleBd: titleErr ? '1.5px solid ' + t.danger : '1px solid ' + t.border,
+      unitOpts: [['Litros', 'L'], ['Minutos', 'min'], ['Una vez al día', 'veces']].map(([l, u]) => ({ l, sel: f.unit === u ? 'true' : 'false', bd: f.unit === u ? '1px solid transparent' : '1px solid ' + t.border, bg: f.unit === u ? t.primarySoft : t.surface, fg: f.unit === u ? t.primaryText : t.text, go: () => setForm(u === 'L' ? { unit: u, min: 1.5, goal: 2 } : u === 'min' ? { unit: u, min: 10, goal: 30 } : { unit: u }) })),
+      showRange: f.unit !== 'veces', rangeErr,
+      steppers: [['Mínimo', 'min'], ['Objetivo', 'goal']].map(([l, k]) => ({ l, v: this.fmt(fh, f[k]), bd: rangeErr && k === 'goal' ? '1.5px solid ' + t.danger : '1px solid ' + t.border, minusAria: `Bajar ${l.toLowerCase()}`, plusAria: `Subir ${l.toLowerCase()}`, dec: () => setForm({ [k]: Math.max(unitStep[f.unit], Math.round((f[k] - unitStep[f.unit]) * 100) / 100) }), inc: () => setForm({ [k]: Math.round((f[k] + unitStep[f.unit]) * 100) / 100 }) })),
+      previewTitle: f.title.trim() || 'Título del hábito', previewMin: f.goal ? Math.min(f.min / f.goal, 1) * 100 + '%' : '0%',
+      previewTarget: f.unit === 'veces' ? 'Sin registrar · 1 vez al día' : `${this.fmt(fh, 0)} · mín ${this.fmt(fh, f.min)} · obj ${this.fmt(fh, f.goal)}`,
+      saveHabit, saveOp: canSave ? 1 : 0.5, saveDisabledAria: canSave ? 'false' : 'true', saveLabel: st.formMode === 'ob' ? 'Crear y continuar' : 'Guardar hábito',
+
+      todayLabel: 'Lunes, 9 de noviembre', reportReady: st.reportReady && sc === 'hoy', openReport: () => this.setState({ screen: 'report' }),
+      hasHabits: habits.length > 0, noHabits: habits.length === 0, cards, newHabit: () => this.setState({ screen: 'create', formMode: 'new', form: { title: '', unit: 'L', min: 1.5, goal: 2, touched: false } }),
+      sumOffset: 163.36 * (1 - pct), sumPct: Math.round(pct * 100) + ' %', sumTitle: `${okCount} de ${habits.length} con el mínimo cumplido`,
+      sumMsg: okCount === habits.length && habits.length ? 'Todo al mínimo hoy. Así se construye.' : okCount ? `Cumpliste el mínimo en ${okCount}. Eso es lo que construye el hábito.` : 'Un registro pequeño ya cuenta.', sumMsgC: okCount ? t.successText : t.text2,
+
+      connectFromSes: () => { this.setState((s2) => ({ cal: true, screen: 'sesStart', habits: s2.habits.some((h) => h.id === 'socia') ? s2.habits : [this.seed()[0], ...s2.habits] })); this.toast('Calendario conectado.', 'ok'); },
+      sesOpts: calHabits.map((h) => { const sel = st.sesHabit === h.id || calHabits.length === 1; return { title: h.title, sub: `${h.cat} · ${this.fmt(h, h.v)} de ${this.fmt(h, h.m)}`, sel: sel ? 'true' : 'false', bd: sel ? '2px solid ' + t.primary : '1px solid ' + t.border, rbd: sel ? '2px solid ' + t.primary : '2px solid ' + t.text3, dot: sel ? t.primary : 'transparent', go: () => this.setState({ sesHabit: h.id }) }; }),
+      cfgOpts: ['25/5', '50/10'].map((l) => ({ l, sel: st.cfg === l ? 'true' : 'false', bd: st.cfg === l ? '1px solid transparent' : '1px solid ' + t.border, bg: st.cfg === l ? t.primarySoft : t.surface, fg: st.cfg === l ? t.primaryText : t.text, go: () => this.setState({ cfg: l }) })),
+      cfgDetail: st.cfg === '25/5' ? '25 min de enfoque, 5 de descanso, 2 ciclos en este prototipo.' : '50 min de enfoque, 10 de descanso, 2 ciclos en este prototipo.',
+      startLabel: 'Iniciar',
+      startSession: () => { const [fo, br] = st.cfg === '25/5' ? [25, 5] : [50, 10]; this.setState({ screen: 'sesRun', ses: { habitId: (calHabits.find((h) => h.id === st.sesHabit) || calHabits[0]).id, phase: 'focus', focusLen: fo * 60, breakLen: br * 60, remaining: fo * 60, cycle: 1, cycles: 2, paused: false, focused: 0 } }); },
+
+      clock: `${mm}:${ss}`, ringColor: isBreak ? t.primary : ses && ses.paused ? t.text3 : t.ember, phaseColor: isBreak ? t.primaryText : t.emberText,
+      ringOffset: 779.1 * (1 - rem / len), phaseLabel: ses ? (ses.paused ? 'En pausa' : isBreak ? 'Descanso' : 'Enfoque') : '', cycleLabel: ses ? `Ciclo ${ses.cycle} de ${ses.cycles}` : '',
+      timerAria: ses ? `${isBreak ? 'Descanso' : 'Enfoque'}, ciclo ${ses.cycle} de ${ses.cycles}` : '',
+      runHint: isBreak ? 'Levántate, estira, toma agua. El descanso también cuenta.' : 'Bloque 8:00–12:00. Lo que enfoques se suma a Socia invisible.',
+      isBreak, mainIcon: ses && ses.paused ? ic.play : ic.pause, mainLabel: ses && ses.paused ? 'Reanudar' : 'Pausar', mainFg: isBreak ? t.onPrimary : '#1A0A04',
+      togglePause: () => st.ses && this.setState({ ses: { ...st.ses, paused: !st.ses.paused } }),
+      skipBreak: () => st.ses && this.setState({ ses: { ...st.ses, phase: 'focus', cycle: st.ses.cycle + 1, remaining: st.ses.focusLen } }),
+      endSession: () => this.finish(),
+      liveProg: this.fmt(liveH, liveV), livePct: Math.min(liveV / liveH.g, 1) * 100 + '%', liveFill: liveV >= liveH.m ? t.success : t.primary,
+      showMini: !!ses && sc !== 'sesRun' && showNav, openRun: () => this.setState({ screen: 'sesRun' }),
+      sesMin: st.lastSes ? st.lastSes.mins : 0,
+      sumBody: liveV >= liveH.m ? 'Cumpliste el mínimo de Socia invisible. Eso es lo que construye el hábito.' : `Sumaste tiempo real a Socia invisible. Te faltan ${this.fmt(liveH, Math.max(0, liveH.m - liveV))} para el mínimo.`,
+      sumStBg: liveV >= liveH.m ? t.successSoft : t.primarySoft, sumStFg: liveV >= liveH.m ? t.successText : t.primaryText, sumStLabel: liveV >= liveH.m ? 'Mínimo cumplido' : 'En progreso',
+
+      reportRows: [['Agua', 'Mínimo 1,5 L, promedio 1,6 L. Cumplido.', 'ok'], ['Socia invisible', '17 h de 20 h planeadas · 4 de 5 días con el mínimo.', 'ok'], ['Lectura', '6 de 7 días con tus 10 páginas.', 'ok'], ['Dejar de fumar', '5 de 7 días. Gran progreso, sigue la próxima semana.', 'near']].map(([name, line, k], i) => ({ name, line, bt: i ? '1px solid ' + t.border : 'none', bg: k === 'ok' ? t.successSoft : t.warningSoft, fg: k === 'ok' ? t.successText : t.warningText, icon: k === 'ok' ? ic.check : ic.clock })),
+      closeReport: () => this.setState({ screen: 'hoy', reportReady: false }),
+      goHoy: go('hoy'),
+
+      toast: st.toast ? st.toast.text : false, toastCoins: st.toast && st.toast.coins ? st.toast.coins : false, toastIcon: tk[0], toastIc: tk[1], toastBottom: showNav ? (st.ses && sc !== 'sesRun' ? '160px' : '96px') : '24px',
+      showNav, nav
+    };
+  }
+
+  icons() {
+    if (this._ic) return this._ic;
+    const D = {
+      check: [['path', { d: 'M20 6 9 17l-5-5' }]],
+      checkcheck: [['path', { d: 'M18 6 7 17l-5-5' }], ['path', { d: 'm22 10-7.5 7.5L13 16' }]],
+      plus: [['path', { d: 'M5 12h14' }], ['path', { d: 'M12 5v14' }]],
+      minus: [['path', { d: 'M5 12h14' }]],
+      x: [['path', { d: 'M18 6 6 18' }], ['path', { d: 'm6 6 12 12' }]],
+      flame: [['path', { d: 'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z' }]],
+      play: [['polygon', { points: '6 3 20 12 6 21 6 3' }]],
+      pause: [['rect', { x: 14, y: 4, width: 4, height: 16, rx: 1 }], ['rect', { x: 6, y: 4, width: 4, height: 16, rx: 1 }]],
+      stop: [['rect', { x: 5, y: 5, width: 14, height: 14, rx: 2 }]],
+      skip: [['polygon', { points: '5 4 15 12 5 20 5 4' }], ['line', { x1: 19, x2: 19, y1: 5, y2: 19 }]],
+      calendar: [['rect', { x: 3, y: 4, width: 18, height: 18, rx: 2 }], ['path', { d: 'M16 2v4' }], ['path', { d: 'M8 2v4' }], ['path', { d: 'M3 10h18' }]],
+      home: [['path', { d: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8' }], ['path', { d: 'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' }]],
+      timer: [['line', { x1: 10, x2: 14, y1: 2, y2: 2 }], ['line', { x1: 12, x2: 15, y1: 14, y2: 11 }], ['circle', { cx: 12, cy: 14, r: 8 }]],
+      chart: [['path', { d: 'M3 3v16a2 2 0 0 0 2 2h16' }], ['path', { d: 'M18 17V9' }], ['path', { d: 'M13 17V5' }], ['path', { d: 'M8 17v-3' }]],
+      more: [['circle', { cx: 12, cy: 12, r: 1 }], ['circle', { cx: 19, cy: 12, r: 1 }], ['circle', { cx: 5, cy: 12, r: 1 }]],
+      cloudcheck: [['path', { d: 'M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z' }], ['path', { d: 'm9.5 13.5 2 2 3.5-3.5' }]],
+      cloudoff: [['path', { d: 'm2 2 20 20' }], ['path', { d: 'M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193' }], ['path', { d: 'M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07' }]],
+      refresh: [['path', { d: 'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8' }], ['path', { d: 'M21 3v5h-5' }], ['path', { d: 'M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16' }], ['path', { d: 'M8 16H3v5' }]],
+      clock: [['circle', { cx: 12, cy: 12, r: 10 }], ['polyline', { points: '12 6 12 12 16 14' }]],
+      circle: [['circle', { cx: 12, cy: 12, r: 9 }]],
+      info: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 16v-4' }], ['path', { d: 'M12 8h.01' }]],
+      alert: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 8v4' }], ['path', { d: 'M12 16h.01' }]],
+      chevronRight: [['path', { d: 'm9 18 6-6-6-6' }]]
+    };
+    const ic = {};
+    for (const k in D) ic[k] = React.createElement('svg', { width: '100%', height: '100%', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }, D[k].map(([tag, a], i) => React.createElement(tag, { key: i, ...a })));
+    return (this._ic = ic);
+  }
+}
+</script>
+</body>
+</html>
