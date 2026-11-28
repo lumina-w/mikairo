@@ -1,0 +1,64 @@
+---
+import Chip from '@atoms/Chip.astro';
+import IconTile from '@atoms/IconTile.astro';
+import type { LandingContent } from '@content/types';
+import CoinChip from './CoinChip.astro';
+
+interface Props {
+  copy: LandingContent['benefits']['streaks'];
+}
+
+const { copy } = Astro.props;
+---
+
+<div class="demo">
+  <div class="row">
+    <Chip variant="streak-lg" tone="ember" icon="flame">14 {copy.days}</Chip>
+    <CoinChip amount={130} reward={10} size="lg" />
+  </div>
+  <div class="shield">
+    <IconTile icon="shield" size={40} iconSize={20} tone="gold" />
+    <div class="text">
+      <span class="title">{copy.shieldTitle}</span>
+      <span class="desc">{copy.shieldDesc}</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .demo {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .shield {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .title {
+    font: 600 15px var(--k-font-sans);
+  }
+  .desc {
+    font: 400 13px/18px var(--k-font-sans);
+    color: var(--k-text-2);
+    text-wrap: pretty;
+  }
+</style>

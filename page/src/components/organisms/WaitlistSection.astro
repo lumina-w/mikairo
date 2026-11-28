@@ -1,0 +1,36 @@
+---
+import ButtonLink from '@atoms/ButtonLink.astro';
+import Section from '@atoms/Section.astro';
+import SectionTitle from '@atoms/SectionTitle.astro';
+import type { LandingContent, SiteContent } from '@content/types';
+import CheckList from '@molecules/CheckList.astro';
+import { WAITLIST_URL } from '@utils/constants';
+
+interface Props {
+  site: SiteContent;
+  content: LandingContent['waitlist'];
+}
+
+const { site, content } = Astro.props;
+---
+
+<Section labelledby="waitlist-title" class="center">
+  <SectionTitle id="waitlist-title">{site.cta}</SectionTitle>
+  <CheckList items={content.points} tone="primary" layout="inline" />
+  <ButtonLink href={WAITLIST_URL} size="wide" shadow ariaLabel={site.ctaAria} cta="waitlist">{site.cta}</ButtonLink>
+  <span class="support">{content.support}</span>
+</Section>
+
+<style>
+  .center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 24px;
+  }
+  .support {
+    font: 400 14px/20px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+</style>

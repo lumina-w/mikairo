@@ -1,0 +1,43 @@
+name: CI
+
+# Thin caller. Logic in lumina-w/agents (shared-ci-astro.yml,
+# shared-security-audit-node.yml, shared-gitleaks.yml).
+on:
+  pull_request:
+    branches: [main, stg, dev]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    uses: lumina-w/agents/.github/workflows/shared-ci-astro.yml@v4
+    with:
+      runner-label: '["self-hosted", "build", "lumina-w"]'
+
+  # pnpm audit (high + critical only), blocking.
+  audit:
+    uses: lumina-w/agents/.github/workflows/shared-security-audit-node.yml@v4
+    with:
+      runner-label: '["self-hosted", "build", "lumina-w"]'
+      package-manager: pnpm
+      node-version-file: .nvmrc
+      blocking: true
+
+  gitleaks:
+    uses: lumina-w/agents/.github/workflows/shared-gitleaks.yml@v4
+    # gitleaks-action lists the PR's commits to scan only the diff, which
+    # needs pull-requests: read. GITLEAKS_LICENSE has to exist in both the
+    # Actions and the Dependabot secret stores (see shared-gitleaks.yml).
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      runner-label: '["self-hosted", "build", "lumina-w"]'
+    secrets:
+      GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}

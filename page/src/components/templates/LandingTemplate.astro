@@ -1,0 +1,94 @@
+---
+import type { LocaleContent } from '@content';
+import BenefitsSection from '@organisms/BenefitsSection.astro';
+import ClosingSection from '@organisms/ClosingSection.astro';
+import CookieConsent from '@organisms/CookieConsent.astro';
+import DifferentiatorSection from '@organisms/DifferentiatorSection.astro';
+import FaqSection from '@organisms/FaqSection.astro';
+import ForWhoSection from '@organisms/ForWhoSection.astro';
+import FounderSection from '@organisms/FounderSection.astro';
+import Hero from '@organisms/Hero.astro';
+import HowItWorksSection from '@organisms/HowItWorksSection.astro';
+import ProblemsSection from '@organisms/ProblemsSection.astro';
+import SiteFooter from '@organisms/SiteFooter.astro';
+import SiteHeader from '@organisms/SiteHeader.astro';
+import WaitlistSection from '@organisms/WaitlistSection.astro';
+import WhatsNextSection from '@organisms/WhatsNextSection.astro';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { APP_NAME, COMPANY_NAME, SITE_URL } from '@utils/constants';
+import { PATHS, pathFor, type Locale } from '@utils/routes';
+
+interface Props {
+  locale: Locale;
+  content: LocaleContent;
+}
+
+const { locale, content } = Astro.props;
+const { site, landing: l } = content;
+const home = pathFor(locale, 'home');
+const langHrefs = { es: PATHS.es.home, en: PATHS.en.home };
+const nav = [
+  { label: l.nav.howItWorks, href: `#${l.ids.howItWorks}` },
+  { label: l.nav.benefits, href: `#${l.ids.benefits}` },
+  { label: l.nav.whatsNext, href: `#${l.ids.whatsNext}` },
+  { label: l.nav.faq, href: `#${l.ids.faq}` },
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: APP_NAME,
+    applicationCategory: 'LifestyleApplication',
+    operatingSystem: 'Web',
+    inLanguage: ['es', 'en'],
+    url: new URL(home, SITE_URL).href,
+    description: l.meta.description,
+    publisher: { '@type': 'Organization', name: COMPANY_NAME },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: l.faq.items.map((q) => ({
+      '@type': 'Question',
+      name: q.question,
+      acceptedAnswer: { '@type': 'Answer', text: q.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout locale={locale} meta={l.meta} site={site} page="home" jsonLd={jsonLd}>
+  <SiteHeader site={site} locale={locale} homeHref={home} langHrefs={langHrefs} nav={nav} />
+  <main id="main" tabindex="-1" class="main">
+    <Hero site={site} hero={l.hero} mockup={l.mockup} />
+    <ProblemsSection content={l.problems} />
+    <HowItWorksSection id={l.ids.howItWorks} content={l.howItWorks} />
+    <BenefitsSection id={l.ids.benefits} site={site} content={l.benefits} mockup={l.mockup} support={l.hero.support} />
+    <DifferentiatorSection content={l.differentiator} />
+    <ForWhoSection content={l.forWho} />
+    <FounderSection id={l.ids.founder} content={l.founder} />
+    <WhatsNextSection id={l.ids.whatsNext} content={l.whatsNext} />
+    <WaitlistSection site={site} content={l.waitlist} />
+    <FaqSection id={l.ids.faq} content={l.faq} />
+    <ClosingSection site={site} content={l.closing} />
+  </main>
+  <SiteFooter site={site} locale={locale} ids={l.ids} langHrefs={langHrefs} />
+  <div class="bar-space" aria-hidden="true"></div>
+  <CookieConsent slot="overlay" site={site} privacyHref={pathFor(locale, 'privacy')} stickyBar />
+</BaseLayout>
+
+<style>
+  .main {
+    outline: none;
+  }
+  /* Room for the sticky mobile bar so it never covers the footer. */
+  .bar-space {
+    height: 88px;
+    background: var(--k-surface);
+  }
+  @media (min-width: 768px) {
+    .bar-space {
+      display: none;
+    }
+  }
+</style>

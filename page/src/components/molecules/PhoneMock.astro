@@ -1,0 +1,378 @@
+---
+import Chip from '@atoms/Chip.astro';
+import Dot from '@atoms/Dot.astro';
+import Icon from '@atoms/Icon.astro';
+import IconTile from '@atoms/IconTile.astro';
+import type { LandingContent } from '@content/types';
+import type { IconName } from '@utils/icons';
+import CoinChip from './CoinChip.astro';
+
+/**
+ * Phone "Today" screen of the hero illustration (decorative). On load the
+ * water habit reaches its minimum: the bar fills, the value and state swap
+ * and the streak goes from 13 to 14 (CSS only, reduced motion respected).
+ */
+interface Props {
+  mockup: LandingContent['mockup'];
+  class?: string;
+}
+
+const { mockup, class: className } = Astro.props;
+const tabs: IconName[] = ['home', 'calendar', 'timer', 'chart', 'more'];
+---
+
+<div class:list={['phone', className]}>
+  <div class="screen">
+    <div class="status"><span>9:41</span><span class="notch"></span><span class="spacer"></span></div>
+    <div class="top">
+      <div class="day">
+        <span class="today">{mockup.today}</span>
+        <span class="date">{mockup.date}</span>
+      </div>
+      <CoinChip amount={120} size="sm" />
+    </div>
+    <div class="summary">
+      <span class="summary-title">{mockup.summary}</span>
+      <div class="segments">
+        <span class="seg seg--on"></span><span class="seg seg--on"></span><span class="seg seg--on"></span><span
+          class="seg"></span><span class="seg"></span>
+      </div>
+    </div>
+
+    <div class="habit">
+      <div class="row">
+        <IconTile icon="plus" size={30} iconSize={15} tone="primary" shape="circle" />
+        <div class="names">
+          <span class="name">{mockup.water}</span>
+          <span class="cat"><Dot color="health" size={6} />{mockup.health}</span>
+        </div>
+        <span class="streak">
+          <span class="streak-icon" data-anim><Icon name="flame" size={12} /></span>
+          <span class="swap"><span class="swap-out" data-anim>13</span><span class="swap-in" data-anim>14</span></span>
+        </span>
+      </div>
+      <div class="track">
+        <span class="fill" data-anim></span>
+        <span class="mark mark--min"></span>
+        <span class="mark mark--goal"></span>
+      </div>
+      <div class="meta">
+        <span class="value"
+          ><strong
+            ><span class="swap"
+              ><span class="swap-out swap-out--late" data-anim>{mockup.valueBefore}</span><span
+                class="swap-in swap-in--late"
+                data-anim>{mockup.valueAfter}</span
+              ></span
+            ></strong
+          > · {mockup.target}</span
+        >
+        <span class="swap">
+          <span class="swap-out swap-out--late" data-anim
+            ><Chip variant="status-xs" tone="neutral" icon="clock">{mockup.inProgress}</Chip></span
+          >
+          <span class="swap-in swap-in--late" data-anim
+            ><Chip variant="status-xs" tone="success" icon="check">{mockup.minMet}</Chip></span
+          >
+        </span>
+      </div>
+    </div>
+
+    <div class="habit">
+      <div class="row">
+        <IconTile icon="checkcheck" size={30} iconSize={15} tone="achieve-solid" shape="circle" />
+        <div class="names">
+          <span class="name">{mockup.read}</span>
+          <span class="cat"><Dot color="learning" size={6} />{mockup.learning}</span>
+        </div>
+        <Chip variant="streak-xs" tone="ember" icon="flame">9</Chip>
+      </div>
+      <div class="done"></div>
+      <div class="chip-row"><Chip variant="status-xs" tone="success" icon="checkcheck">{mockup.goalMet}</Chip></div>
+    </div>
+
+    <div class="habit">
+      <div class="row">
+        <span class="empty"></span>
+        <div class="names">
+          <span class="name name--clip">{mockup.proposal}</span>
+          <span class="cat cat--info"><Icon name="calendar" size={10} />9:00–11:00</span>
+        </div>
+      </div>
+      <span class="start"><Icon name="play" size={11} />{mockup.startSession}</span>
+    </div>
+
+    <div class="tabs">
+      {
+        tabs.map((t, i) => (
+          <span class:list={['tab', { 'tab--on': i === 0 }]}>
+            <Icon name={t} size={16} />
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .phone {
+    width: 262px;
+    height: 504px;
+    border-radius: 38px;
+    border: 7px solid var(--k-bezel);
+    background: var(--k-bg);
+    box-shadow: var(--k-shadow-lg);
+    overflow: hidden;
+  }
+  .screen {
+    position: relative;
+    height: 100%;
+    padding: 10px 12px 62px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow: hidden;
+  }
+  .status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font: 600 10px var(--k-font-sans);
+    padding: 0 6px;
+  }
+  .notch {
+    width: 64px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--k-bezel);
+  }
+  .spacer {
+    width: 20px;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 6px;
+    padding-top: 2px;
+  }
+  .day {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .today {
+    font: 700 19px/24px var(--k-font-display);
+  }
+  .date {
+    font: 500 10px var(--k-font-sans);
+    color: var(--k-text-2);
+    white-space: nowrap;
+  }
+  .summary {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .summary-title {
+    font: 600 11px var(--k-font-sans);
+  }
+  .segments {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+  }
+  .seg {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--k-track);
+  }
+  .seg--on {
+    background: var(--k-success);
+  }
+  .habit {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: 12px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .names {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .name {
+    font: 600 12.5px var(--k-font-sans);
+  }
+  .name--clip {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font: 500 9.5px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .cat--info {
+    color: var(--k-info-text);
+  }
+  .streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 22px;
+    padding: 0 7px 0 5px;
+    border-radius: 999px;
+    background: var(--k-ember-soft);
+    color: var(--k-ember-text);
+    font: 600 11px var(--k-font-sans);
+    font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+  .streak-icon {
+    width: 12px;
+    height: 12px;
+    display: inline-flex;
+    color: var(--k-ember);
+    animation: kPop 0.45s var(--k-ease) 2.1s both;
+  }
+  .swap {
+    display: inline-grid;
+  }
+  .swap > * {
+    grid-area: 1 / 1;
+  }
+  .swap-out {
+    animation: kOut 0.2s var(--k-ease) 2.1s both;
+  }
+  .swap-in {
+    animation: kIn 0.2s var(--k-ease) 2.1s both;
+  }
+  .swap-out--late {
+    animation-delay: 1.9s;
+  }
+  .swap-in--late {
+    animation-delay: 1.9s;
+  }
+  .track {
+    position: relative;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--k-track);
+  }
+  .fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 3px;
+    width: 75%;
+    background: var(--k-success);
+    animation: kFill 1.4s var(--k-ease) 0.6s both;
+  }
+  .mark {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 12px;
+    border-radius: 1px;
+    box-shadow: 0 0 0 2px var(--k-surface);
+  }
+  .mark--min {
+    left: 75%;
+    margin-left: -1px;
+    background: var(--k-text);
+  }
+  .mark--goal {
+    right: 0;
+    background: var(--k-text-3);
+  }
+  .meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .value {
+    font: 400 9.5px var(--k-font-sans);
+    color: var(--k-text-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .value strong {
+    font-weight: 600;
+    color: var(--k-text);
+  }
+  .done {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--k-achieve);
+  }
+  .chip-row {
+    display: flex;
+  }
+  .empty {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid var(--k-border);
+    flex: none;
+  }
+  .start {
+    height: 30px;
+    border-radius: 7px;
+    background: var(--k-primary);
+    color: var(--k-on-primary);
+    font: 600 11px var(--k-font-sans);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .tabs {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 54px;
+    background: var(--k-surface);
+    border-top: 1px solid var(--k-border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    padding-bottom: 6px;
+  }
+  .tab {
+    justify-self: center;
+    width: 40px;
+    height: 24px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--k-text-3);
+    display: grid;
+    place-items: center;
+  }
+  .tab--on {
+    background: var(--k-primary-soft);
+    color: var(--k-primary-text);
+  }
+</style>

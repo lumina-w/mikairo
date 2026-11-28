@@ -1,0 +1,39 @@
+---
+import type { LegalContent, SiteContent } from '@content/types';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import CookieConsent from '@organisms/CookieConsent.astro';
+import LegalArticle from '@organisms/LegalArticle.astro';
+import SiteFooter from '@organisms/SiteFooter.astro';
+import SiteHeader from '@organisms/SiteHeader.astro';
+import type { LocaleContent } from '@content';
+import { SITE_URL } from '@utils/constants';
+import { PATHS, pathFor, type Locale, type PageKey } from '@utils/routes';
+
+/** Legal page: sticky header, table of contents and article, shared footer. */
+interface Props {
+  locale: Locale;
+  page: Exclude<PageKey, 'home'>;
+  site: SiteContent;
+  content: LegalContent;
+  ids: LocaleContent['landing']['ids'];
+}
+
+const { locale, page, site, content, ids } = Astro.props;
+const home = pathFor(locale, 'home');
+const langHrefs = { es: PATHS.es[page], en: PATHS.en[page] };
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: site.home, item: new URL(home, SITE_URL).href },
+    { '@type': 'ListItem', position: 2, name: content.title, item: new URL(pathFor(locale, page), SITE_URL).href },
+  ],
+};
+---
+
+<BaseLayout locale={locale} meta={content.meta} site={site} page={page} jsonLd={[breadcrumb]}>
+  <SiteHeader site={site} locale={locale} homeHref={home} langHrefs={langHrefs} variant="legal" />
+  <LegalArticle content={content} />
+  <SiteFooter site={site} locale={locale} ids={ids} langHrefs={langHrefs} />
+  <CookieConsent slot="overlay" site={site} privacyHref={pathFor(locale, 'privacy')} />
+</BaseLayout>

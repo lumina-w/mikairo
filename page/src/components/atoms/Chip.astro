@@ -1,0 +1,130 @@
+---
+import Icon, { type IconSize } from './Icon.astro';
+import type { IconName } from '@utils/icons';
+
+/**
+ * Pill used for states, streaks and labels. Geometry comes from the design:
+ * - status-xs: 20 high, 10px text (phone mockup)
+ * - status-sm: 24 high, 12px text
+ * - streak-xs: 22 high, flame 12 (phone mockup)
+ * - streak-sm: 28 high, flame 16
+ * - streak-lg: 40 high, flame 24
+ * - tag: 24 high, no icon
+ * - badge: 28 high, 13px semibold
+ * - label: 32 high, outlined, with a category dot
+ */
+type Variant = 'status-xs' | 'status-sm' | 'streak-xs' | 'streak-sm' | 'streak-lg' | 'tag' | 'badge' | 'label';
+type Tone = 'neutral' | 'surface' | 'success' | 'info' | 'ember' | 'outline';
+
+interface Props {
+  variant: Variant;
+  tone: Tone;
+  icon?: IconName;
+  class?: string;
+}
+
+const { variant, tone, icon, class: className } = Astro.props;
+
+const ICON_SIZE: Record<Variant, IconSize> = {
+  'status-xs': 11,
+  'status-sm': 13,
+  'streak-xs': 12,
+  'streak-sm': 16,
+  'streak-lg': 24,
+  tag: 13,
+  badge: 14,
+  label: 13,
+};
+---
+
+<span class:list={['chip', `chip--${variant}`, `tone--${tone}`, className]}>
+  {icon && <Icon name={icon} size={ICON_SIZE[variant]} class="chip__icon" />}<slot />
+</span>
+
+<style>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .chip--status-xs {
+    gap: 4px;
+    height: 20px;
+    padding: 0 7px;
+    font: 500 10px var(--k-font-sans);
+  }
+  .chip--status-sm {
+    gap: 5px;
+    height: 24px;
+    padding: 0 8px;
+    font: 500 12px var(--k-font-sans);
+  }
+  .chip--streak-xs {
+    gap: 2px;
+    height: 22px;
+    padding: 0 7px 0 5px;
+    font: 600 11px var(--k-font-sans);
+    font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+  .chip--streak-sm {
+    gap: 3px;
+    height: 28px;
+    padding: 0 8px 0 6px;
+    font: 600 13px var(--k-font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip--streak-lg {
+    gap: 5px;
+    height: 40px;
+    padding: 0 14px 0 10px;
+    font: 600 16px var(--k-font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip--tag {
+    height: 24px;
+    padding: 0 9px;
+    font: 500 12px var(--k-font-sans);
+  }
+  .chip--badge {
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px;
+    font: 600 13px var(--k-font-sans);
+  }
+  .chip--label {
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    font: 500 13px var(--k-font-sans);
+  }
+  .tone--neutral {
+    background: var(--k-sunken);
+    color: var(--k-text-2);
+  }
+  .tone--surface {
+    background: var(--k-surface);
+    color: var(--k-text-2);
+  }
+  .tone--success {
+    background: var(--k-success-soft);
+    color: var(--k-success-text);
+  }
+  .tone--info {
+    background: var(--k-info-soft);
+    color: var(--k-info-text);
+  }
+  .tone--ember {
+    background: var(--k-ember-soft);
+    color: var(--k-ember-text);
+  }
+  .tone--ember .chip__icon {
+    color: var(--k-ember);
+  }
+  .tone--outline {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    color: var(--k-text);
+  }
+</style>

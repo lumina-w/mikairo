@@ -1,0 +1,88 @@
+---
+import ButtonLink from '@atoms/ButtonLink.astro';
+import SectionTitle from '@atoms/SectionTitle.astro';
+import type { LandingContent, SiteContent } from '@content/types';
+import DashboardMock from '@molecules/DashboardMock.astro';
+import PhoneMock from '@molecules/PhoneMock.astro';
+import { WAITLIST_URL } from '@utils/constants';
+
+interface Props {
+  site: SiteContent;
+  hero: LandingContent['hero'];
+  mockup: LandingContent['mockup'];
+}
+
+const { site, hero, mockup } = Astro.props;
+---
+
+<section class="hero" data-hero>
+  <div class="copy">
+    <SectionTitle level={1} size="display">
+      {hero.titleLead}{' '}<span class="accent">{hero.titleHighlight}</span>
+    </SectionTitle>
+    <p class="sub">{hero.subtitle}</p>
+    <div class="action">
+      <ButtonLink href={WAITLIST_URL} size="large" shadow ariaLabel={site.ctaAria} cta="hero" data-hero-cta="">
+        {site.cta}
+      </ButtonLink>
+      <span class="support">{hero.support}</span>
+    </div>
+  </div>
+  <div class="visual" aria-hidden="true">
+    <DashboardMock mockup={mockup} class="visual-dashboard" />
+    <PhoneMock mockup={mockup} class="visual-phone" />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+    gap: clamp(40px, 4.5cqi, 64px);
+    align-items: center;
+    padding: clamp(36px, 5.5cqi, 88px) var(--k-gutter) clamp(56px, 6cqi, 104px);
+  }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    min-width: 0;
+  }
+  .accent {
+    color: var(--k-primary-text);
+  }
+  .sub {
+    margin: 0;
+    font: 400 clamp(16px, 1.3cqi, 19px) / 1.55 var(--k-font-sans);
+    color: var(--k-text-2);
+    max-width: 540px;
+    text-wrap: pretty;
+  }
+  .action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .support {
+    font: 400 14px/20px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .visual {
+    position: relative;
+    height: 580px;
+    min-width: 0;
+  }
+  .visual .visual-dashboard {
+    position: absolute;
+    left: 100px;
+    top: 0;
+  }
+  .visual .visual-phone {
+    position: absolute;
+    left: 0;
+    top: 76px;
+  }
+</style>

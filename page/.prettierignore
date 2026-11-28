@@ -1,0 +1,15 @@
+dist/
+node_modules/
+.astro/
+.vercel/
+coverage/
+test-results/
+playwright-report/
+pnpm-lock.yaml
+# Generated icon geometry is kept one icon per line for review.
+src/utils/icons.ts
+# Docs are hand-wrapped; shared flow files must stay byte-identical across repos.
+*.md
+.github/
+.claude/
+.commitlintrc.json

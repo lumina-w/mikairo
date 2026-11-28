@@ -1,0 +1,40 @@
+---
+/** The Kairo ring with the ember dot. */
+interface Props {
+  size: 16 | 28 | 30;
+  class?: string;
+}
+
+const { size, class: className } = Astro.props;
+const mini = size === 16;
+---
+
+<svg
+  class:list={['mark', { 'mark--mini': mini }, className]}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  aria-hidden="true"
+  focusable="false"
+>
+  <circle class="ring" cx="12" cy="12" r="9" fill="none" transform="rotate(-53 12 12)"></circle>
+  <circle class="dot" cx="12" cy="3" r={mini ? 2.6 : 2.4}></circle>
+</svg>
+
+<style>
+  .mark {
+    flex: none;
+  }
+  .ring {
+    stroke: var(--k-primary);
+    stroke-width: 2.6;
+    stroke-dasharray: 45 56.55;
+    stroke-linecap: round;
+  }
+  .mark--mini .ring {
+    stroke-width: 2.8;
+  }
+  .dot {
+    fill: var(--k-ember);
+  }
+</style>

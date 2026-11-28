@@ -1,0 +1,68 @@
+---
+import Icon from '@atoms/Icon.astro';
+import type { IconName } from '@utils/icons';
+
+/** Footer column entry: a link, or plain text when `href` is missing. */
+interface Props {
+  label: string;
+  href?: string;
+  icon?: IconName;
+  external?: boolean;
+  newTab?: boolean;
+  event?: string;
+  eventChannel?: string;
+}
+
+const { label, href, icon, external = false, newTab = external, event, eventChannel } = Astro.props;
+---
+
+<li class="li">
+  {
+    href ? (
+      <a
+        href={href}
+        class="link"
+        target={newTab ? '_blank' : undefined}
+        rel={newTab ? 'noopener' : undefined}
+        data-event={event}
+        data-event-channel={eventChannel}
+      >
+        {icon && <Icon name={icon} size={18} class="lead" />}
+        <span>{label}</span>
+        {external && <Icon name="ext" size={14} class="trail" />}
+      </a>
+    ) : (
+      <span class="link link--text">
+        {icon && <Icon name={icon} size={18} class="lead" />}
+        {label}
+      </span>
+    )
+  }
+</li>
+
+<style>
+  .li {
+    display: flex;
+  }
+  .link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--k-text-2);
+    font: 400 15px/20px var(--k-font-sans);
+    text-decoration: none;
+    border-radius: 6px;
+  }
+  a.link:hover {
+    color: var(--k-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .lead {
+    color: var(--k-text-3);
+  }
+  .trail {
+    color: var(--k-text-3);
+  }
+</style>

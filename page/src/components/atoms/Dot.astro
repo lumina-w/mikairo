@@ -1,0 +1,39 @@
+---
+/** Category color dot of the product mockups. */
+interface Props {
+  color: 'health' | 'learning' | 'work' | 'wellbeing';
+  size: 6 | 8;
+}
+
+const { color, size } = Astro.props;
+---
+
+<span class:list={['dot', `dot--${size}`, `dot--${color}`]} aria-hidden="true"></span>
+
+<style>
+  .dot {
+    border-radius: 50%;
+    flex: none;
+    display: inline-block;
+  }
+  .dot--6 {
+    width: 6px;
+    height: 6px;
+  }
+  .dot--8 {
+    width: 8px;
+    height: 8px;
+  }
+  .dot--health {
+    background: var(--k-cat-health);
+  }
+  .dot--learning {
+    background: var(--k-cat-learning);
+  }
+  .dot--work {
+    background: var(--k-cat-work);
+  }
+  .dot--wellbeing {
+    background: var(--k-cat-wellbeing);
+  }
+</style>

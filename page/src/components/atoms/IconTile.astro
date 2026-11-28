@@ -1,0 +1,94 @@
+---
+import Icon, { type IconSize } from './Icon.astro';
+import type { IconName } from '@utils/icons';
+
+/** An icon centered in a tinted square or circle. */
+type Size = 28 | 30 | 32 | 36 | 40 | 44;
+type Tone = 'ember' | 'primary' | 'success' | 'warning' | 'gold' | 'info' | 'success-solid' | 'achieve-solid';
+
+interface Props {
+  icon: IconName;
+  size: Size;
+  iconSize: IconSize;
+  tone: Tone;
+  shape?: 'rounded' | 'circle';
+  class?: string;
+}
+
+const { icon, size, iconSize, tone, shape = 'rounded', class: className } = Astro.props;
+---
+
+<span class:list={['tile', `tile--${size}`, `tile--${shape}`, `tone--${tone}`, className]}>
+  <Icon name={icon} size={iconSize} />
+</span>
+
+<style>
+  .tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .tile--28 {
+    width: 28px;
+    height: 28px;
+  }
+  .tile--30 {
+    width: 30px;
+    height: 30px;
+  }
+  .tile--32 {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .tile--36 {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .tile--40 {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+  .tile--44 {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+  .tile--circle {
+    border-radius: 50%;
+  }
+  .tone--ember {
+    background: var(--k-ember-soft);
+    color: var(--k-ember-text);
+  }
+  .tone--primary {
+    background: var(--k-primary-soft);
+    color: var(--k-primary-text);
+  }
+  .tone--success {
+    background: var(--k-success-soft);
+    color: var(--k-success-text);
+  }
+  .tone--warning {
+    background: var(--k-warning-soft);
+    color: var(--k-warning-text);
+  }
+  .tone--gold {
+    background: var(--k-gold-soft);
+    color: var(--k-gold-text);
+  }
+  .tone--info {
+    background: var(--k-info-soft);
+    color: var(--k-info-text);
+  }
+  .tone--success-solid {
+    background: var(--k-success);
+    color: var(--k-on-success);
+  }
+  .tone--achieve-solid {
+    background: var(--k-achieve);
+    color: #fff;
+  }
+</style>

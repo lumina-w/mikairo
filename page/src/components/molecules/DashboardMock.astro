@@ -1,0 +1,185 @@
+---
+import BrandMark from '@atoms/BrandMark.astro';
+import Icon from '@atoms/Icon.astro';
+import type { LandingContent } from '@content/types';
+import { APP_NAME } from '@utils/constants';
+import type { IconName } from '@utils/icons';
+import Heatmap from './Heatmap.astro';
+import PlanBars from './PlanBars.astro';
+
+/** Desktop dashboard window of the hero illustration (decorative). */
+interface Props {
+  mockup: LandingContent['mockup'];
+  class?: string;
+}
+
+const { mockup, class: className } = Astro.props;
+const sideIcons: IconName[] = ['home', 'calendar', 'grid', 'timer', 'chart'];
+const activeIndex = 4;
+---
+
+<div class:list={['window', className]}>
+  <div class="side">
+    <div class="brand"><BrandMark size={16} /><span class="brand-name">{APP_NAME}</span></div>
+    {
+      mockup.sidebar.map((label, i) => (
+        <span class:list={['nav', { 'nav--on': i === activeIndex }]}>
+          <Icon name={sideIcons[i]!} size={13} />
+          {label}
+        </span>
+      ))
+    }
+  </div>
+  <div class="main">
+    <div class="head">
+      <span class="title">{mockup.dashboard}</span>
+      <span class="week">{mockup.week}</span>
+    </div>
+    <div class="kpis">
+      {
+        mockup.kpis.map((k) => (
+          <div class="kpi">
+            <span class="kpi-label">{k.label}</span>
+            <span class="kpi-value">{k.value}</span>
+          </div>
+        ))
+      }
+    </div>
+    <div class="panels">
+      <div class="panel panel--heat">
+        <span class="panel-title">{mockup.heatTitle}</span>
+        <Heatmap days={112} seed={31} size="sm" />
+      </div>
+      <div class="panel panel--plan">
+        <span class="panel-title panel-title--clip">{mockup.planTitle}</span>
+        <PlanBars rows={mockup.plan} size="sm" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .window {
+    width: 540px;
+    height: 400px;
+    border-radius: 14px;
+    border: 1px solid var(--k-border);
+    background: var(--k-bg);
+    box-shadow: var(--k-shadow-lg);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 118px 1fr;
+  }
+  .side {
+    background: var(--k-surface);
+    border-right: 1px solid var(--k-border);
+    padding: 14px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px 12px;
+  }
+  .brand-name {
+    font: 700 12px var(--k-font-display);
+  }
+  .nav {
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 7px;
+    font: 500 11px var(--k-font-sans);
+    background: transparent;
+    color: var(--k-text-2);
+    white-space: nowrap;
+  }
+  .nav--on {
+    font-weight: 600;
+    background: var(--k-primary-soft);
+    color: var(--k-primary-text);
+  }
+  .main {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .title {
+    font: 700 15px var(--k-font-display);
+  }
+  .week {
+    font: 500 10px var(--k-font-sans);
+    color: var(--k-text-2);
+    white-space: nowrap;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .kpi {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .kpi-label {
+    font: 500 9.5px var(--k-font-sans);
+    color: var(--k-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-value {
+    font: 600 18px/22px var(--k-font-sans);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .panels {
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+  }
+  .panel {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: 9px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel--heat {
+    gap: 8px;
+    flex: none;
+  }
+  .panel--plan {
+    gap: 7px;
+    flex: 1;
+    min-width: 0;
+  }
+  .panel-title {
+    font: 600 10.5px var(--k-font-sans);
+  }
+  .panel-title--clip {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+import BrandMark from '@atoms/BrandMark.astro';
+import { APP_NAME } from '@utils/constants';
+
+interface Props {
+  href: string;
+  label: string;
+  variant?: 'header' | 'footer';
+}
+
+const { href, label, variant = 'header' } = Astro.props;
+---
+
+<a href={href} aria-label={label} class:list={['logo', `logo--${variant}`]}>
+  <BrandMark size={variant === 'footer' ? 30 : 28} />
+  <span class="wordmark">{APP_NAME}</span>
+</a>
+
+<style>
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    text-decoration: none;
+    color: var(--k-text);
+    border-radius: 8px;
+    flex: none;
+  }
+  .wordmark {
+    font: 700 21px var(--k-font-display);
+    letter-spacing: -0.01em;
+  }
+  .logo--footer .wordmark {
+    font-size: 24px;
+  }
+</style>

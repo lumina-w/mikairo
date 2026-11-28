@@ -1,0 +1,55 @@
+---
+import type { LandingContent } from '@content/types';
+import PlanBars from './PlanBars.astro';
+
+interface Props {
+  copy: LandingContent['benefits']['planned'];
+  plan: LandingContent['mockup']['plan'];
+}
+
+const { copy, plan } = Astro.props;
+---
+
+<div class="demo">
+  <PlanBars rows={plan} size="md" />
+  <div class="legend">
+    <span class="key"><span class="sw sw--planned"></span>{copy.legendPlanned}</span>
+    <span class="key"><span class="sw sw--session"></span>{copy.legendSession}</span>
+    <span class="key"><span class="sw sw--manual"></span>{copy.legendManual}</span>
+  </div>
+</div>
+
+<style>
+  .demo {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font: 500 12px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .key {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sw {
+    width: 14px;
+    height: 8px;
+    border-radius: 2px;
+  }
+  .sw--planned {
+    border: 1px dashed var(--k-text-3);
+  }
+  .sw--session {
+    background: var(--k-primary);
+  }
+  .sw--manual {
+    background: var(--k-manual);
+  }
+</style>

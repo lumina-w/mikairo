@@ -1,0 +1,83 @@
+---
+import '@styles/global.css';
+import type { PageMeta, SiteContent } from '@content/types';
+import { APP_NAME, COMPANY_NAME, COMPANY_URL, SITE_URL, SUPPORT_EMAIL } from '@utils/constants';
+import { alternates, type Locale, type PageKey } from '@utils/routes';
+
+/**
+ * Document shell: metadata, alternates, theme bootstrap and the skip link.
+ * The theme script is an external file in `public/` so the CSP needs no
+ * inline-script hash; it runs before first paint to avoid a theme flash.
+ */
+interface Props {
+  locale: Locale;
+  meta: PageMeta;
+  site: SiteContent;
+  page?: PageKey;
+  /** Extra JSON-LD objects for this page. */
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+
+const { locale, meta, site, page, jsonLd = [], noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const langAlternates = page ? alternates(page) : [];
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: COMPANY_NAME,
+  url: COMPANY_URL,
+  email: SUPPORT_EMAIL,
+  brand: { '@type': 'Brand', name: APP_NAME },
+};
+const structured = [organization, ...jsonLd];
+---
+
+<!doctype html>
+<html lang={locale === 'es' ? 'es-CO' : 'en'} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline src="/theme-init.js"></script>
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <link rel="canonical" href={canonical} />
+    {langAlternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={new URL(a.path, SITE_URL).href} />)}
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/fonts/plus-jakarta-sans-latin-700-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={APP_NAME} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale === 'es' ? 'es_CO' : 'en_US'} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={meta.title} />
+    <meta name="twitter:description" content={meta.description} />
+    <script type="application/ld+json" set:html={JSON.stringify(structured)} />
+  </head>
+  <body>
+    <a href="#main" class="k-skip-link">{site.skipToContent}</a>
+    <div class="k-page">
+      <slot />
+    </div>
+    <slot name="overlay" />
+    <script>
+      import { initSite } from '@scripts/site';
+      initSite();
+    </script>
+  </body>
+</html>

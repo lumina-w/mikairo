@@ -1,0 +1,71 @@
+---
+import type { Locale } from '@utils/routes';
+
+/**
+ * ES / EN segmented switch. Each option links to the same page in the other
+ * locale; the language is carried by the URL only.
+ */
+interface Props {
+  locale: Locale;
+  hrefs: Record<Locale, string>;
+  label: string;
+  /** Location reported with `language_change`. */
+  location: string;
+  background?: 'surface' | 'bg';
+}
+
+const { locale, hrefs, label, location, background = 'surface' } = Astro.props;
+const options: { code: Locale; text: string; name: string }[] = [
+  { code: 'es', text: 'ES', name: 'Español' },
+  { code: 'en', text: 'EN', name: 'English' },
+];
+---
+
+<div role="group" aria-label={label} class:list={['lang', `lang--${background}`]}>
+  {
+    options.map((o) => (
+      <a
+        href={hrefs[o.code]}
+        hreflang={o.code}
+        lang={o.code}
+        aria-label={o.name}
+        aria-current={o.code === locale ? 'true' : undefined}
+        class:list={['opt', { 'opt--on': o.code === locale }]}
+        data-lang-switch={o.code === locale ? undefined : o.code}
+        data-lang-from={locale}
+        data-lang-location={location}
+      >
+        {o.text}
+      </a>
+    ))
+  }
+</div>
+
+<style>
+  .lang {
+    display: flex;
+    height: 44px;
+    border: 1px solid var(--k-border);
+    border-radius: 999px;
+    background: var(--k-surface);
+    padding: 2px;
+  }
+  .lang--bg {
+    background: var(--k-bg);
+  }
+  .opt {
+    min-width: 44px;
+    height: 38px;
+    border-radius: 999px;
+    display: inline-grid;
+    place-items: center;
+    background: transparent;
+    color: var(--k-text-2);
+    font: 600 13px var(--k-font-sans);
+    text-decoration: none;
+  }
+  .opt--on {
+    background: var(--k-primary-soft);
+    color: var(--k-primary-text);
+  }
+</style>

@@ -1,0 +1,100 @@
+---
+import ButtonLink from '@atoms/ButtonLink.astro';
+import Chip from '@atoms/Chip.astro';
+import Icon from '@atoms/Icon.astro';
+import Section from '@atoms/Section.astro';
+import SectionTitle from '@atoms/SectionTitle.astro';
+import type { LandingContent } from '@content/types';
+import FlowCard from '@molecules/FlowCard.astro';
+import { WAITLIST_URL } from '@utils/constants';
+import type { IconName } from '@utils/icons';
+
+interface Props {
+  id: string;
+  content: LandingContent['whatsNext'];
+}
+
+const { id, content: n } = Astro.props;
+const steps: { icon: IconName; tone: 'info' | 'primary' | 'ember' }[] = [
+  { icon: 'calendar', tone: 'info' },
+  { icon: 'listChecks', tone: 'primary' },
+  { icon: 'timer', tone: 'ember' },
+];
+---
+
+<Section id={id} labelledby="next-title" rhythm="compact">
+  <div class="next-card">
+    <div class="copy">
+      <Chip variant="badge" tone="info" icon="sparkle">{n.badge}</Chip>
+      <SectionTitle id="next-title">{n.title}</SectionTitle>
+      <p class="desc">{n.description}</p>
+      <ButtonLink href={WAITLIST_URL} size="medium" ariaLabel={n.ctaAria} cta="whats_next" class="cta">
+        {n.cta}
+      </ButtonLink>
+    </div>
+    <div class="flow" aria-hidden="true">
+      {
+        n.flow.map((step, i) => (
+          <Fragment>
+            {i > 0 && <Icon name="arrowRight" size={20} class="arrow" />}
+            <FlowCard icon={steps[i]!.icon} tone={steps[i]!.tone} label={step.label} value={step.value} />
+          </Fragment>
+        ))
+      }
+    </div>
+  </div>
+</Section>
+
+<style>
+  .next-card {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: 24px;
+    padding: clamp(24px, 4cqi, 56px);
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(28px, 4cqi, 56px);
+    align-items: center;
+  }
+  .copy {
+    flex: 1 1 320px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .desc {
+    margin: 0;
+    font: 400 clamp(16px, 1.3cqi, 19px) / 1.55 var(--k-font-sans);
+    color: var(--k-text-2);
+    text-wrap: pretty;
+  }
+  .copy .cta {
+    margin-top: 6px;
+  }
+  .flow {
+    flex: 1.2 1 360px;
+    min-width: 0;
+    background: var(--k-sunken);
+    border-radius: 16px;
+    padding: clamp(18px, 2.5cqi, 32px);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .flow .arrow {
+    align-self: center;
+    color: var(--k-text-3);
+    transform: rotate(90deg);
+  }
+  @media (min-width: 768px) {
+    .flow {
+      flex-direction: row;
+    }
+    .flow .arrow {
+      transform: none;
+    }
+  }
+</style>

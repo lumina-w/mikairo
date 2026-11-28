@@ -1,0 +1,40 @@
+---
+import Section from '@atoms/Section.astro';
+import SectionTitle from '@atoms/SectionTitle.astro';
+import type { LandingContent } from '@content/types';
+import FaqItem from '@molecules/FaqItem.astro';
+
+interface Props {
+  id: string;
+  content: LandingContent['faq'];
+}
+
+const { id, content } = Astro.props;
+---
+
+<Section id={id} labelledby="faq-title" class="split">
+  <SectionTitle id="faq-title" balance class="title">{content.title}</SectionTitle>
+  <div class="list" data-faq>
+    {content.items.map((q, i) => <FaqItem id={q.id} question={q.question} answer={q.answer} open={i === 0} />)}
+  </div>
+</Section>
+
+<style>
+  .split {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(24px, 5cqi, 72px);
+    align-items: flex-start;
+  }
+  .split .title {
+    flex: 1 1 260px;
+    max-width: 380px;
+  }
+  .list {
+    flex: 2 1 440px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--k-border);
+  }
+</style>

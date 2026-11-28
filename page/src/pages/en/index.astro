@@ -1,0 +1,8 @@
+---
+import LandingTemplate from '@templates/LandingTemplate.astro';
+import { getContent } from '@content';
+
+const content = getContent('en');
+---
+
+<LandingTemplate locale="en" content={content} />
