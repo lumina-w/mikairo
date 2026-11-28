@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import type { SyncState } from '@/shared/offline/sync-store';
 import { focusRing } from '@/shared/ui/atoms/button';
+import { Tooltip } from '@/shared/ui/molecules/tooltip';
 
 export interface SyncIndicatorProps {
   state: SyncState;
@@ -42,21 +43,19 @@ export const SyncIndicator = forwardRef<HTMLButtonElement, SyncIndicatorProps>(
             : CloudOff;
     const tone =
       effective === 'syncing'
-        ? 'text-info-text'
-        : effective === 'error'
-          ? 'text-danger-text'
-          : effective === 'synced'
-            ? 'text-ink-2'
-            : 'text-warning-text';
+        ? 'bg-warning-soft text-warning-text'
+        : effective === 'synced'
+          ? 'bg-success-soft text-success-text'
+          : 'bg-danger-soft text-danger-text';
 
-    return (
+    const indicator = (
       <button
         ref={ref}
         type="button"
         onClick={onClick}
         aria-label={showLabel ? undefined : label}
         className={cn(
-          'inline-flex min-h-tap min-w-tap flex-none items-center justify-center gap-2 rounded-control px-2 hover:bg-sunken',
+          'inline-flex min-h-tap min-w-tap flex-none items-center justify-center gap-2 rounded-control px-2 transition-colors duration-micro hover:brightness-95',
           tone,
           focusRing,
         )}
@@ -72,5 +71,7 @@ export const SyncIndicator = forwardRef<HTMLButtonElement, SyncIndicatorProps>(
         ) : null}
       </button>
     );
+
+    return showLabel ? indicator : <Tooltip content={label}>{indicator}</Tooltip>;
   },
 );

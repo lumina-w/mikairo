@@ -33,7 +33,7 @@ export function LoginPage() {
   const login = useLogin();
   const resend = useResendVerification();
   const [problem, setProblem] = useState<
-    'invalid' | 'unverified' | 'generic' | 'restoreExpired' | 'deletionKept' | null
+    'invalid' | 'unverified' | 'generic' | 'rateLimited' | 'restoreExpired' | 'deletionKept' | null
   >(null);
   const [purgeAfter, setPurgeAfter] = useState<string | null>(null);
   const form = useForm<LoginValues>({
@@ -49,13 +49,21 @@ export function LoginPage() {
       const result = await login.mutateAsync(values);
       if (result.authenticated) void navigate(next, { replace: true });
       else if (result.pendingFlow === 'verify_email') setProblem('unverified');
-      else setProblem('invalid');
+      else setProblem('generic');
     } catch (error) {
       if (isPendingDeletion(error) && isApiError(error) && error.purgeAfter) {
         setPurgeAfter(error.purgeAfter);
         return;
       }
-      setProblem(isApiError(error) && error.status === 400 ? 'invalid' : 'generic');
+      if (!isApiError(error)) {
+        setProblem('generic');
+      } else if (error.code === 'email_password_mismatch') {
+        setProblem('invalid');
+      } else if (error.code === 'too_many_login_attempts' || error.code === 'rate_limited') {
+        setProblem('rateLimited');
+      } else {
+        setProblem('generic');
+      }
     }
   });
 
@@ -76,6 +84,9 @@ export function LoginPage() {
         <Banner variant="error">{t('errors.invalidCredentials')}</Banner>
       ) : null}
       {problem === 'generic' ? <Banner variant="error">{t('errors.generic')}</Banner> : null}
+      {problem === 'rateLimited' ? (
+        <Banner variant="error">{t('errors.tooManyLoginAttempts')}</Banner>
+      ) : null}
       {problem === 'restoreExpired' ? (
         <Banner variant="warning">{t('restore.expired')}</Banner>
       ) : null}

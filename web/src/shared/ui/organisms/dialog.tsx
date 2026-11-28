@@ -19,6 +19,7 @@ export interface DialogProps {
   hideClose?: boolean;
   icon?: ReactNode;
   className?: string;
+  size?: 'default' | 'wide';
 }
 
 /**
@@ -38,6 +39,7 @@ export function Dialog({
   hideClose = false,
   icon,
   className,
+  size = 'default',
 }: DialogProps) {
   const { t } = useTranslation('common');
   const ref = useRef<HTMLDialogElement>(null);
@@ -84,6 +86,8 @@ export function Dialog({
         kind !== 'sheet' &&
           'fixed top-1/2 left-1/2 w-[min(22.5rem,calc(100vw-2rem))] -translate-1/2 animate-dialog-in rounded-sheet',
         kind === 'dialog' && 'md:w-[min(30rem,calc(100vw-2rem))]',
+        size === 'wide' &&
+          'h-[90dvh] md:h-[90dvh] md:max-h-[90dvh] md:w-[min(70rem,calc(100vw-2rem))]',
         className,
       )}
     >

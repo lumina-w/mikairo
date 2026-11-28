@@ -39,7 +39,7 @@ data access.
 `NumberWithUnit`, `Stepper`, `SegmentedControl`, `DayPicker`, `ColorPicker`,
 `RadioCard`, `PolicyLink`, `ExternalListRow`, `CategoryRow`, `CalendarDayRow`, `OrDivider`, `StepIndicator`, `FormSection`, `TimeChip`, `AddTimeChip`, `CategoryTag`, `PeriodCounter`,
 `KpiCard`, `Banner`, `ActionBanner`, `EmptyState`, `ListRow`, `ListSection`,
-`ListMessage`, `CoinCounter`, `SyncIndicator`, `StreakShieldSlots`, `HabitCardSkeleton`.
+`ListMessage`, `CoinCounter`, `SyncIndicator`, `Tooltip`, `StreakShieldSlots`, `HabitCardSkeleton`.
 
 `ListRow` takes an `iconTone` (`neutral`, `primary`, `success`, `gold`,
 `info`, `ember`, `danger`) for the tinted icon tiles of the shop activity and
@@ -49,7 +49,7 @@ the notices, an `onNavigate` callback for rows that are links, and `onClick` for
 
 `HabitCard` (check, quantity, multi, negative, calendar, plus the period
 row), `HeaderBar`, `BottomNav` (with the More sheet), `SideNav` (rail and
-sidebar), `Dialog` (sheet, alert, dialog on the native `<dialog>`),
+collapsible sidebar with profile), `Dialog` (sheet, alert, dialog on the native `<dialog>`),
 `ConfirmDialog`, `ToastRegion`, `UpdateBanner`, `FocusTimer`, `MiniTimer`
 (floating and header), `Heatmap`, `BarList`, `PlannedVsLogged`, `ChartCard`
 (table alternative), `DonutChart` and `TrendLine` (Recharts, loaded only by

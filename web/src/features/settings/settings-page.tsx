@@ -21,7 +21,6 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Route, Routes, useNavigate } from 'react-router';
 import { env } from '@/app/env/env';
-import { applyTheme } from '@/app/theme';
 import { useMe, useUpdateMe } from '@/features/account/use-me';
 import { useLogout } from '@/features/auth/use-auth';
 import { ImportWizard } from '@/features/imports/import-wizard';
@@ -64,7 +63,7 @@ function iconOf(Icon: typeof User) {
 
 /** Settings index (15a, 15h): profile, preferences, calendar, notifications and focus, data and privacy, app. */
 function SettingsIndex() {
-  const { t, i18n } = useTranslation(['settings', 'common', 'onboarding', 'auth']);
+  const { t } = useTranslation(['settings', 'common', 'onboarding', 'auth']);
   const navigate = useNavigate();
   const online = useOnline();
   const me = useMe();
@@ -98,20 +97,6 @@ function SettingsIndex() {
       </ListSection>
       <PanelSection id="prefs" title={t('sections.preferences')}>
         {!online ? <Banner variant="offline">{t('common:onlineOnly')}</Banner> : null}
-        <ControlGroup label={t('preferences.language')}>
-          <SegmentedControl
-            label={t('preferences.language')}
-            value={user.locale}
-            onChange={(locale) => {
-              void i18n.changeLanguage(locale);
-              save({ locale });
-            }}
-            options={[
-              { value: 'es', label: t('preferences.spanish') },
-              { value: 'en', label: t('preferences.english') },
-            ]}
-          />
-        </ControlGroup>
         <SelectField
           label={t('preferences.timezone')}
           value={user.timezone}
@@ -128,21 +113,6 @@ function SettingsIndex() {
               { value: '0', label: t('onboarding:step1.monday') },
               { value: '6', label: t('onboarding:step1.sunday') },
               { value: '5', label: t('onboarding:step1.saturday') },
-            ]}
-          />
-        </ControlGroup>
-        <ControlGroup label={t('preferences.theme')}>
-          <SegmentedControl
-            label={t('preferences.theme')}
-            value={user.theme}
-            onChange={(theme) => {
-              applyTheme(theme);
-              save({ theme });
-            }}
-            options={[
-              { value: 'light', label: t('preferences.light') },
-              { value: 'dark', label: t('preferences.dark') },
-              { value: 'system', label: t('preferences.system') },
             ]}
           />
         </ControlGroup>

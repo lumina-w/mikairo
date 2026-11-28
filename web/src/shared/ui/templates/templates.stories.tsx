@@ -28,6 +28,11 @@ export const Shell: Story = {
       sideNav={<SideNav />}
       header={
         <HeaderBar
+          locale="es"
+          theme="system"
+          preferencesPending={false}
+          onLocaleChange={() => undefined}
+          onThemeChange={() => undefined}
           weekTitle="Semana 46"
           weekRange="9 al 15 nov"
           coins={145}

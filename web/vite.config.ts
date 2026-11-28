@@ -86,7 +86,7 @@ function appNameInHtml(appName: string): Plugin {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
-  const appName = env.VITE_APP_NAME || 'Kairo';
+  const appName = env.VITE_APP_NAME || 'Mi Kairo';
 
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
     version: string;

@@ -10,6 +10,11 @@ const meta = {
     weekTitle: 'Semana 46',
     weekRange: '9 al 15 nov',
     coins: 145,
+    locale: 'es',
+    theme: 'system',
+    preferencesPending: false,
+    onLocaleChange: () => undefined,
+    onThemeChange: () => undefined,
     sync: { state: 'synced', online: true, pendingCount: 0 },
   },
 } satisfies Meta<typeof HeaderBar>;

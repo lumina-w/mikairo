@@ -18,8 +18,15 @@
   "header": {
     "week": "Week {{number}}",
     "weekRange": "{{start}} to {{end}}",
+    "changeLanguageTo": "Change language to {{language}}",
+    "changeThemeTo": "Change theme to {{theme}}",
     "coins_one": "{{count}} coin",
     "coins_other": "{{count}} coins"
+  },
+  "sidebar": {
+    "profile": "Profile",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
   },
   "sync": {
     "synced": "Synced",

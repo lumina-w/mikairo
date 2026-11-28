@@ -38,6 +38,7 @@ import { Stepper } from '@/shared/ui/molecules/stepper';
 import { TextAreaField, TextField } from '@/shared/ui/molecules/text-field';
 import { AddTimeChip, TimeChip } from '@/shared/ui/molecules/time-chip';
 import { HabitCard } from '@/shared/ui/organisms/habit-card';
+import { Dialog } from '@/shared/ui/organisms/dialog';
 import { toast } from '@/shared/ui/organisms/toast-store';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 import { Page } from '@/shared/ui/templates/page';
@@ -81,6 +82,7 @@ export function HabitFormPage() {
     <HabitForm
       key={habit.data?.updated_at ?? 'new'}
       id={id}
+      modal={!editing}
       initial={initial}
       updatedAt={habit.data?.updated_at}
     />
@@ -89,10 +91,12 @@ export function HabitFormPage() {
 
 function HabitForm({
   id,
+  modal = false,
   initial,
   updatedAt,
 }: {
   id?: string;
+  modal?: boolean;
   initial: HabitFormValues;
   updatedAt?: string;
 }) {
@@ -195,7 +199,7 @@ function HabitForm({
           reminders: formValues.reminders.map((time) => ({ local_time: time, enabled: true })),
         });
         toast.success(t('common:toast.habitCreated', { habit: created.title }));
-        await navigate('/today');
+        await navigate('/today', { replace: true });
       }
     } catch (problem) {
       if (isApiError(problem) && problem.code === 'stale_update') {
@@ -212,21 +216,23 @@ function HabitForm({
   });
 
   const title = id ? t('titleEdit') : t('titleNew');
-
-  return (
-    <Page
-      title={title}
-      actions={
-        <Inline variant="center">
-          <IconButton label={t('common:actions.close')} onClick={() => void navigate(-1)}>
-            <X size={20} strokeWidth={1.75} aria-hidden="true" />
-          </IconButton>
-          <Button type="submit" form="habit-form" loading={isSubmitting} disabled={!online}>
-            {t('save')}
-          </Button>
-        </Inline>
-      }
-    >
+  const saveButton = (
+    <Button type="submit" form="habit-form" loading={isSubmitting} disabled={!online}>
+      {t('save')}
+    </Button>
+  );
+  const pageActions = (
+    <Inline variant="center">
+      <IconButton label={t('common:actions.close')} onClick={() => void navigate(-1)}>
+        <X size={20} strokeWidth={1.75} aria-hidden="true" />
+      </IconButton>
+      {saveButton}
+    </Inline>
+  );
+  const content = (
+    <>
+      {/* eslint-disable-next-line no-restricted-syntax -- React hoists the modal page title. */}
+      {modal ? <title>{t('common:pageTitle', { page: title })}</title> : null}
       {!online ? <Banner variant="offline">{t('common:onlineOnly')}</Banner> : null}
       {stale ? <Banner variant="warning">{t('stale')}</Banner> : null}
       {id ? <SupportingText size="sm">{t('changesFrom')}</SupportingText> : null}
@@ -583,6 +589,27 @@ function HabitForm({
         onClose={() => setCategoryDialog(false)}
         onSaved={(category) => form.setValue('category', category.id)}
       />
+    </>
+  );
+
+  if (modal) {
+    return (
+      <Dialog
+        open
+        kind="sheet"
+        title={title}
+        onClose={() => void navigate('/today', { replace: true })}
+        footer={saveButton}
+        size="wide"
+      >
+        {content}
+      </Dialog>
+    );
+  }
+
+  return (
+    <Page title={title} actions={pageActions}>
+      {content}
     </Page>
   );
 }

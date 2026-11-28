@@ -15,6 +15,7 @@ import { useSyncEngine } from './use-sync-engine';
 import { UpdatePrompt } from './update-prompt';
 import { useAccountPreferences } from './use-account-preferences';
 import { useWeeklyReportAlert } from './use-weekly-report-alert';
+import { useMe } from '@/features/account/use-me';
 
 /** Signed-in shell container: route focus management plus the AppShell template. */
 export function AppShell() {
@@ -24,6 +25,7 @@ export function AppShell() {
   useSyncEngine();
   useWeeklyReportAlert();
   const [syncOpen, setSyncOpen] = useState(false);
+  const me = useMe();
 
   // Only a real route change moves focus to the new page heading (safe under StrictMode re-runs).
   useEffect(() => {
@@ -34,7 +36,13 @@ export function AppShell() {
 
   return (
     <AppShellTemplate
-      sideNav={<SideNav />}
+      sideNav={
+        <SideNav
+          profile={
+            me.data ? { displayName: me.data.display_name, email: me.data.email } : undefined
+          }
+        />
+      }
       header={
         <Header
           onSyncClick={() => setSyncOpen(true)}
