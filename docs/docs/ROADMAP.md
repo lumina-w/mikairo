@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 10-11-2026
+Last updated: 27-11-2026
 
 > **No Phase 2 work starts until every MVP item is complete.**
 
@@ -12,11 +12,10 @@ delivery.
 ## MVP
 
 Status: build phase. The backend side of product items 1 to 15 is built and
-merged into `kairo-back` `dev` (09-11-2026, every contract operation served);
-the PWA side of the same items is built in `kairo-front` PR 2
-(`feat/mvp-frontend`, 10-11-2026) on the visual design of `design/`. The
-items stay open until the owner confirms them against
-`quality/definition-of-done.md`; `kairo-page` is not built yet.
+merged into `kairo-back` `dev` (every contract operation served). The PWA
+side is built and merged into `kairo-front` `dev` on the visual design of
+`design/`. The landing is built in `kairo-page` `dev`. Product items stay
+open until confirmed against `quality/definition-of-done.md`.
 
 ### Foundations
 
@@ -36,11 +35,11 @@ items stay open until the owner confirms them against
       (`shared-ci-vite-react.yml`). Built in kairo-front PR 2 with its own
       `ci.yml` (lint, types, tests, build, budget, audit, gitleaks, e2e);
       the shared caller is not used yet
-- [ ] `kairo-page`: Astro skeleton with the TerraCore landing stack, localized
-      routes, waitlist form and function, WhatsApp contact, CI caller
-      (`shared-ci-astro.yml`), Vercel project (waits for the visual design)
+- [ ] `kairo-page`: landing, localized routes, external waitlist form and
+      WhatsApp contact built; legal review, remaining CI checks and Vercel
+      project pending (see `kairo-page/docs/ROADMAP.md`)
 - [ ] Product guide site at the root of `kairo-docs` (ADR 0014): built in
-      Spanish and English on `feat/product-guide-site` (10-11-2026); waits for
+      Spanish and English and merged into `dev`; waits for
       the Vercel project, the `DOCS_DOMAIN` record and the screenshots
 - [ ] Deployment: VPS Compose project for `stg`, proxy with TLS, backups
       (`deployment/vps-hostinger.md`). The scripts, the backup and restore
@@ -99,7 +98,7 @@ Starts only when every MVP checkbox above is checked. Listed, not designed.
   `source = integration`).
 - Microsoft Calendar integration (a new provider in `integrations`).
 - `.xlsx` import in addition to CSV.
-- Projects and tasks module connected to the calendar.
+- Projects and tasks module connected to calendar blocks and focus sessions.
 
 ## Phase 3 and later
 

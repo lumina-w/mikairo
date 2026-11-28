@@ -7,6 +7,11 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ## [Unreleased]
 
+### Changed
+
+- 27-11-2026: align the MVP roadmap with the merged frontend and built landing;
+  clarify that Phase 2 projects and tasks connect to focus sessions.
+
 ### Added
 
 - 10-11-2026: cancelling an account deletion by signing in during the grace
