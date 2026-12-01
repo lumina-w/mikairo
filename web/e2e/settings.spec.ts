@@ -20,7 +20,7 @@ test.describe('settings', () => {
       await expectAccessible(page);
     }
     await page.goto('/settings');
-    await page.getByRole('radio', { name: 'Oscuro' }).click();
+    await page.getByRole('button', { name: 'Cambiar tema a Oscuro' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 

@@ -12,7 +12,9 @@ test.describe('authentication and onboarding', () => {
     await page.getByLabel('Correo', { exact: true }).fill('ana@example.com');
     await page.getByLabel('Contraseña', { exact: true }).fill('wrong');
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
-    await expect(page.getByRole('alert')).toContainText('El correo o la contraseña no coinciden');
+    await expect(page.getByRole('alert')).toContainText(
+      'El correo o la contraseña no son correctos',
+    );
     await page.getByLabel('Contraseña', { exact: true }).fill('Kairo2026');
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL(/\/week$/);

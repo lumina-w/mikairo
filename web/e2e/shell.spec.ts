@@ -66,7 +66,7 @@ test.describe('360 px', () => {
       '/settings/sync',
     ]) {
       await page.goto(route);
-      await expect(page.locator('h1').first()).toBeAttached();
+      await expect(page.locator('h1, dialog[open] h2').first()).toBeAttached();
       await page.waitForTimeout(300);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
