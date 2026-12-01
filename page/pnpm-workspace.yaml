@@ -32,3 +32,6 @@ overrides:
   # compression (DoS via memory), reaches us only through serve, the static
   # server of the E2E run. Drop once serve ships a patched release.
   'compression@<1.8.2': '>=1.8.2'
+  # cross-spawn (GHSA-ghv9-86vm-4v8m), command injection on Windows when spawning batch
+  # files. Reaches us transitively through eslint. Drop once eslint moves to >=7.1.0.
+  'cross-spawn@<7.1.0': '>=7.1.0'
