@@ -26,3 +26,7 @@ its own.
 ## Phase 2 and later
 
 Not planned here. See the main roadmap.
+
+## Future proposal: shared product catalog
+
+- When approved, read public product facts at runtime without a redeploy, respecting Spanish and English, release availability and stale-data fallback. Display prices only when the product offer is approved and billing exists. See `kairo-docs/docs/ROADMAP.md`.
