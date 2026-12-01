@@ -1,0 +1,37 @@
+name: CD staging
+
+# Every push to `stg` (the daily dev -> stg promotion) builds the PWA bundle
+# and deploys dist/ to the `kairo-stg` FRONT_DIST_PATH on the VPS when
+# VPS_DEPLOY_ENABLED is 'true' in the `staging` GitHub Environment.
+
+on:
+  push:
+    branches: [stg]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-staging
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Check the branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          REF: ${{ github.ref }}
+        run: |
+          [[ "$REF" == "refs/heads/stg" ]] || { echo "::error::CD staging only runs on stg (got $REF)"; exit 1; }
+
+  deploy:
+    name: Deploy to staging
+    needs: guard
+    uses: ./.github/workflows/deploy-vps.yml
+    with:
+      environment: staging
+      target: stg
+      sha: ${{ github.sha }}

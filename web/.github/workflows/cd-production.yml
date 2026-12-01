@@ -1,0 +1,39 @@
+name: CD production
+
+# Every push to `main` (the stg -> main promotion, always merged by the owner
+# by hand) builds the PWA bundle and deploys dist/ to the `kairo-prod`
+# FRONT_DIST_PATH on the VPS when VPS_DEPLOY_ENABLED is 'true' in the
+# `production` GitHub Environment. Add required reviewers to `production` to
+# hold the deploy for an approval.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Check the branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          REF: ${{ github.ref }}
+        run: |
+          [[ "$REF" == "refs/heads/main" ]] || { echo "::error::CD production only runs on main (got $REF)"; exit 1; }
+
+  deploy:
+    name: Deploy to production
+    needs: guard
+    uses: ./.github/workflows/deploy-vps.yml
+    with:
+      environment: production
+      target: prod
+      sha: ${{ github.sha }}

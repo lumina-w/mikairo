@@ -1,0 +1,203 @@
+name: Deploy PWA to VPS
+
+# Reusable job called by cd-staging.yml and cd-production.yml.
+# Builds the static PWA bundle in CI, enforces the bundle budget, uploads the
+# tarball artifact, and when VPS_DEPLOY_ENABLED is 'true' in the target GitHub
+# Environment, syncs dist/ into FRONT_DIST_PATH on the Hostinger VPS while
+# preserving the bind-mounted directory inode for Nginx.
+#
+# Environment secrets:
+#   VPS_SSH_KEY          private SSH key of the VPS deploy user
+#   VPS_KNOWN_HOSTS      ssh-keyscan output for the VPS host
+#
+# Environment variables:
+#   VPS_DEPLOY_ENABLED   set to 'true' to run the SSH deploy (unset/false builds only)
+#   VPS_HOST             VPS hostname or IP
+#   VPS_USER             SSH user on the VPS
+#   VPS_SSH_PORT         SSH port (optional, defaults to 22)
+#   VPS_FRONT_DIST_PATH  absolute path to FRONT_DIST_PATH on the VPS
+#   VITE_APP_NAME        optional override (defaults to Kairo)
+#   VITE_API_BASE_URL    optional override (defaults to /api/v1)
+#   VITE_DEFAULT_LANGUAGE optional override (defaults to es)
+#   VITE_SUPPORT_EMAIL   optional override
+#   VITE_PRIVACY_POLICY_URL optional override
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: GitHub Environment name (staging or production)
+        type: string
+        required: true
+      target:
+        description: Target environment short name (stg or prod)
+        type: string
+        required: true
+      sha:
+        description: Full commit SHA being deployed
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and deploy ${{ inputs.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ inputs.environment }}
+    concurrency:
+      # One deploy per environment at a time; a newer one waits, never cancels.
+      group: deploy-front-${{ inputs.target }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build PWA bundle
+        env:
+          VITE_APP_NAME: ${{ vars.VITE_APP_NAME || 'Kairo' }}
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || '/api/v1' }}
+          VITE_DEFAULT_LANGUAGE: ${{ vars.VITE_DEFAULT_LANGUAGE || 'es' }}
+          VITE_SUPPORT_EMAIL: ${{ vars.VITE_SUPPORT_EMAIL || '' }}
+          VITE_PRIVACY_POLICY_URL: ${{ vars.VITE_PRIVACY_POLICY_URL || '' }}
+          VITE_MOCKS: ''
+        run: |
+          pnpm exec vite build
+          pnpm run size
+
+      - name: Package dist archive
+        env:
+          TARGET: ${{ inputs.target }}
+          SHA: ${{ inputs.sha }}
+        run: |
+          test -f dist/index.html
+          tar -czf "$RUNNER_TEMP/kairo-front-${TARGET}-${SHA}.tar.gz" -C dist .
+
+      - name: Upload dist archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: kairo-front-${{ inputs.target }}-${{ inputs.sha }}
+          path: ${{ runner.temp }}/kairo-front-${{ inputs.target }}-${{ inputs.sha }}.tar.gz
+          retention-days: 7
+
+      - name: Gate
+        id: gate
+        env:
+          ENABLED: ${{ vars.VPS_DEPLOY_ENABLED }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          if [[ "$ENABLED" == "true" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Deploy to $TARGET skipped: VPS_DEPLOY_ENABLED is not true in this environment"
+          fi
+
+      - name: Validate inputs
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          TARGET: ${{ inputs.target }}
+          SHA: ${{ inputs.sha }}
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_USER: ${{ vars.VPS_USER }}
+          VPS_SSH_PORT: ${{ vars.VPS_SSH_PORT }}
+          VPS_FRONT_DIST_PATH: ${{ vars.VPS_FRONT_DIST_PATH }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$TARGET" =~ ^(stg|prod)$ ]] || fail "target must be stg or prod"
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || fail "sha must be a full commit sha"
+          [[ "$VPS_HOST" =~ ^[A-Za-z0-9.-]+$ ]] || fail "vars.VPS_HOST is missing or invalid"
+          [[ "$VPS_USER" =~ ^[a-z_][a-z0-9_-]*$ ]] || fail "vars.VPS_USER is missing or invalid"
+          [[ "${VPS_SSH_PORT:-22}" =~ ^[0-9]{1,5}$ ]] || fail "vars.VPS_SSH_PORT is invalid"
+          [[ "$VPS_FRONT_DIST_PATH" =~ ^/[A-Za-z0-9._/-]+$ ]] || fail "vars.VPS_FRONT_DIST_PATH must be an absolute path"
+          [[ "$VPS_FRONT_DIST_PATH" != "/" && "$VPS_FRONT_DIST_PATH" != *".."* ]] || fail "vars.VPS_FRONT_DIST_PATH is unsafe"
+
+      - name: Configure SSH
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          [[ -n "$VPS_SSH_KEY" && -n "$VPS_KNOWN_HOSTS" ]] || { echo "::error::VPS_SSH_KEY and VPS_KNOWN_HOSTS are required"; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+          echo "SSH key fingerprint: $(ssh-keygen -lf ~/.ssh/deploy_key | awk '{print $2}')"
+
+      - name: Sync dist to VPS
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          TARGET: ${{ inputs.target }}
+          SHA: ${{ inputs.sha }}
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_USER: ${{ vars.VPS_USER }}
+          VPS_SSH_PORT: ${{ vars.VPS_SSH_PORT }}
+          VPS_FRONT_DIST_PATH: ${{ vars.VPS_FRONT_DIST_PATH }}
+        run: |
+          archive="$RUNNER_TEMP/kairo-front-${TARGET}-${SHA}.tar.gz"
+          # Every value was validated above (no quotes or shell metacharacters).
+          # Sync into the existing directory so the Nginx Docker bind mount keeps
+          # the same inode and serves the updated bundle immediately.
+          remote=$(cat <<EOF
+          set -Eeuo pipefail
+          dest='$VPS_FRONT_DIST_PATH'
+          parent="\$(dirname "\$dest")"
+          mkdir -p "\$parent" "\$dest"
+          exec 9>"\$parent/.front-deploy-$TARGET.lock"
+          flock -n 9
+          tmp="\$(mktemp -d "\$parent/.front-staging-$TARGET.XXXXXX")"
+          trap 'rm -rf "\$tmp"' EXIT
+          tar -xzf - -C "\$tmp"
+          test -f "\$tmp/index.html"
+          prev="\${dest}.previous"
+          if [ -f "\$dest/index.html" ]; then
+            rm -rf "\$prev"
+            cp -a "\$dest" "\$prev"
+          fi
+          if command -v rsync >/dev/null 2>&1; then
+            rsync -a --delete --delay-updates "\$tmp/" "\$dest/"
+          else
+            find "\$dest" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+            cp -a "\$tmp/." "\$dest/"
+          fi
+          printf '%s\n' '$SHA' > "\$parent/.front-deployed-$TARGET.sha"
+          EOF
+          )
+          ssh -i ~/.ssh/deploy_key -p "${VPS_SSH_PORT:-22}" \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 \
+            "$VPS_USER@$VPS_HOST" "$remote" < "$archive"
+
+      - name: Summary
+        if: always()
+        env:
+          TARGET: ${{ inputs.target }}
+          SHA: ${{ inputs.sha }}
+          STATUS: ${{ job.status }}
+          ENABLED: ${{ steps.gate.outputs.enabled }}
+        run: |
+          [[ "$ENABLED" == "true" ]] || STATUS="built only (VPS_DEPLOY_ENABLED is not true)"
+          {
+            echo "### Deploy frontend $TARGET: $STATUS"
+            echo ""
+            echo "- Commit: \`$SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
