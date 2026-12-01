@@ -34,3 +34,7 @@ its own.
 ## Phase 2 and later
 
 Not planned here. See the main roadmap.
+
+## Future proposal: shared product catalog
+
+- When this future work is approved, consume published product data at runtime without a redeploy. Handle stale or unavailable data and offline behavior, respect environment and language, and align any future paid-plan display with backend enforcement. No paid-plan UI is added to the MVP by this proposal. See `kairo-docs/docs/ROADMAP.md`.
