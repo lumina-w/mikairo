@@ -117,7 +117,7 @@ export function SideNav({ profile }: { profile?: ProfileSummary }) {
         <div className="mt-auto border-t border-border pt-4">
           <Link
             to="/settings"
-            aria-label={profileLabel}
+            aria-label={collapsed ? profileLabel : undefined}
             title={collapsed ? profileLabel : undefined}
             className={cn(
               'flex min-h-tap items-center justify-center gap-3 rounded-control px-2 hover:bg-sunken focus-visible:outline-2 focus-visible:outline-primary lg:justify-start',
