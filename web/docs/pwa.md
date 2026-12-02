@@ -3,8 +3,8 @@
 Last updated: 09-11-2026
 
 Manifest, service worker, caching, notifications and platform limitations of
-the Kairo PWA. Canonical context: `kairo-docs/docs/architecture/frontend-architecture.md`
-and `kairo-docs/docs/architecture/sessions-module.md`.
+the Mikairo PWA. Canonical context: `mikairo-docs/docs/architecture/frontend-architecture.md`
+and `mikairo-docs/docs/architecture/sessions-module.md`.
 
 ## Manifest
 
@@ -26,7 +26,7 @@ and `kairo-docs/docs/architecture/sessions-module.md`.
   offline opens the app.
 - No runtime caching of authenticated API responses: offline data comes from
   IndexedDB (`docs/offline.md`). `/api/v1/sync/*` is network only.
-- No `push` handler in the MVP; Web Push is Phase 2 (`kairo-docs/docs/ROADMAP.md`).
+- No `push` handler in the MVP; Web Push is Phase 2 (`mikairo-docs/docs/ROADMAP.md`).
 
 ## Storage
 

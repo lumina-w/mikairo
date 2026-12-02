@@ -22,7 +22,7 @@ the commit on dev. Example: feat(ui): add today view check-in
 
 ## Checklist
 
-- [ ] MVP only; every API call matches `kairo-docs/docs/api/openapi.yaml`
+- [ ] MVP only; every API call matches `mikairo-docs/docs/api/openapi.yaml`
 - [ ] Works offline (Dexie and outbox) or the UI says why it needs the network
 - [ ] User-facing strings in `es` and `en`
 - [ ] No token in JavaScript storage, no secrets in the bundle

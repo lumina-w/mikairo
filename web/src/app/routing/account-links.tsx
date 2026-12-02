@@ -1,7 +1,7 @@
 import { Navigate, useLocation, useParams } from 'react-router';
 
 /**
- * Links that kairo-back writes in its emails and allauth redirects
+ * Links that mikairo-back writes in its emails and allauth redirects
  * (`HEADLESS_FRONTEND_URLS`, allauth default paths) mapped to the screens of
  * the design routes. The key travels as a query parameter from here on.
  */

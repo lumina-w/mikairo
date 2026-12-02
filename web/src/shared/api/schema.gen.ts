@@ -421,7 +421,7 @@ export interface paths {
     };
     /**
      * Pending restore of an account pending deletion
-     * @description Kairo view. Answers the pending restore that a sign-in (email and password, or Google) on an account inside its deletion grace period left in this session: the date the account will be purged. The pending restore lives only in the server session (`httpOnly` cookie), never in a token the client handles.
+     * @description Mikairo view. Answers the pending restore that a sign-in (email and password, or Google) on an account inside its deletion grace period left in this session: the date the account will be purged. The pending restore lives only in the server session (`httpOnly` cookie), never in a token the client handles.
      *
      *     **Permission:** Public; needs the pending restore of this session.
      *
@@ -3296,7 +3296,7 @@ export interface components {
        */
       mode: 'all' | 'valid_only';
     };
-    /** @description django-allauth headless response envelope (`status`, `data`, `meta`) or error envelope (`status`, `errors[]` with `message`, `code`, `param`). Exact shapes: the allauth headless OpenAPI specification of the version pinned in kairo-back. */
+    /** @description django-allauth headless response envelope (`status`, `data`, `meta`) or error envelope (`status`, `errors[]` with `message`, `code`, `param`). Exact shapes: the allauth headless OpenAPI specification of the version pinned in mikairo-back. */
     AllauthEnvelope: {
       [key: string]: unknown;
     };

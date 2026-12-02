@@ -1,6 +1,6 @@
 /**
  * Rule mirror (frontend architecture: business rules needed offline). Pure
- * functions named after the rule ids of kairo-docs business-rules.md; the
+ * functions named after the rule ids of mikairo-docs business-rules.md; the
  * server evaluation replaces these estimates after every sync.
  */
 import type { HabitStatus } from '@/shared/ui/atoms/status-pill';

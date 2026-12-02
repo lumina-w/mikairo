@@ -4,7 +4,7 @@ name: CD production
 # by hand) builds the frontend Docker image, scans it with Trivy and pushes it
 # to GHCR as `main-<sha>` through lumina-w/agents (shared-cd-docker-publish.yml).
 # When KAIRO_BACK_DISPATCH_ENABLED is 'true' in the `production` GitHub
-# Environment, it also notifies lumina-w/kairo-back with `front-image-updated`
+# Environment, it also notifies lumina-w/mikairo-back with `front-image-updated`
 # so the VPS pulls the new digest.
 
 on:
@@ -47,6 +47,6 @@ jobs:
         VITE_SUPPORT_EMAIL=${{ vars.VITE_SUPPORT_EMAIL || '' }}
         VITE_PRIVACY_POLICY_URL=${{ vars.VITE_PRIVACY_POLICY_URL || '' }}
       dispatch-event: ${{ vars.KAIRO_BACK_DISPATCH_ENABLED == 'true' && 'front-image-updated' || '' }}
-      dispatch-target-repo: lumina-w/kairo-back
+      dispatch-target-repo: lumina-w/mikairo-back
     secrets:
       DISPATCH_TOKEN: ${{ secrets.KAIRO_BACK_DISPATCH_TOKEN }}

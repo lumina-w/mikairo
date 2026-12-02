@@ -6,7 +6,7 @@ import type { paths } from '@/shared/api/schema.gen';
 /**
  * django-allauth headless (`browser` client) endpoints of the contract. Their
  * bodies follow the allauth headless specification of the version pinned in
- * kairo-back (documented exception: `AllauthEnvelope`), so they are typed here
+ * mikairo-back (documented exception: `AllauthEnvelope`), so they are typed here
  * instead of in the generated schema.
  */
 export type AuthPath = Extract<keyof paths, `/auth/browser/v1/${string}`>;

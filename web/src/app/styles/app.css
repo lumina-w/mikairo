@@ -1,6 +1,6 @@
 /*
  * Tailwind v4 theme generated from the design handoff
- * (kairo-docs/docs/design/tokens/tailwind.config.ts). Every utility resolves to
+ * (mikairo-docs/docs/design/tokens/tailwind.config.ts). Every utility resolves to
  * a CSS variable of tokens.css, so light, dark and system themes switch
  * without `dark:` variants. Sizes are expressed in rem (same pixel values at
  * the default 16 px root) so text scales with the user's font size setting.

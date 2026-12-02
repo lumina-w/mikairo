@@ -10,7 +10,7 @@ RUN pnpm install --frozen-lockfile
 
 COPY . .
 
-ARG VITE_APP_NAME=Kairo
+ARG VITE_APP_NAME=Mikairo
 ARG VITE_API_BASE_URL=/api/v1
 ARG VITE_DEFAULT_LANGUAGE=es
 ARG VITE_SUPPORT_EMAIL=

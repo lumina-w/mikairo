@@ -3,7 +3,7 @@
 Last updated: 10-11-2026
 
 Client side of the sync protocol in
-`kairo-docs/docs/architecture/offline-sync.md` (rule R13), which is canonical.
+`mikairo-docs/docs/architecture/offline-sync.md` (rule R13), which is canonical.
 Code: `src/shared/offline/`.
 
 ## Dexie schema (version 1, `db.ts`)

@@ -1,25 +1,25 @@
 # CLAUDE.md
 
-Guidance for Claude Code when working in `kairo-front`, the React PWA of
-Kairo by Lúmina W. `AGENTS.md` carries the same rules in a
+Guidance for Claude Code when working in `mikairo-front`, the React PWA of
+Mikairo by Lúmina W. `AGENTS.md` carries the same rules in a
 generic form; the two never contradict each other. This file wins over
 `~/.claude/CLAUDE.md` where they overlap.
 
 ## Status
 
 Build phase (opened 09-11-2026). The visual design handoff is in
-`kairo-docs/docs/design/` and is the visual source of truth; the API contract
-(`contract/openapi.yaml`, copied from `kairo-docs`) is the data source of
+`mikairo-docs/docs/design/` and is the visual source of truth; the API contract
+(`contract/openapi.yaml`, copied from `mikairo-docs`) is the data source of
 truth. The MVP is built module by module on one branch.
 
 ## Read before acting
 
-1. `kairo-docs/docs/VARIABLES.md` (the `APP_NAME` rule).
-2. `kairo-docs/docs/product/mvp-scope.md`, `business-rules.md`, `glossary.md`.
-3. `kairo-docs/docs/architecture/frontend-architecture.md`,
+1. `mikairo-docs/docs/VARIABLES.md` (the `APP_NAME` rule).
+2. `mikairo-docs/docs/product/mvp-scope.md`, `business-rules.md`, `glossary.md`.
+3. `mikairo-docs/docs/architecture/frontend-architecture.md`,
    `offline-sync.md`, `sessions-module.md`, `i18n.md`.
-4. `kairo-docs/docs/api/openapi.yaml` for every call the change makes.
-5. `kairo-docs/docs/design/` (tokens, components, screens, motion,
+4. `mikairo-docs/docs/api/openapi.yaml` for every call the change makes.
+5. `mikairo-docs/docs/design/` (tokens, components, screens, motion,
    responsive, accessibility) for every visual change.
 6. This repository's `docs/` and the latest checkpoint.
 
@@ -28,7 +28,7 @@ truth. The MVP is built module by module on one branch.
 - The PWA: routes, views, components, local database, outbox, service worker
   configuration, translations of the app.
 - Never: server code, landing content, visual design decisions without a
-  design source, product-wide documentation (that is `kairo-docs`).
+  design source, product-wide documentation (that is `mikairo-docs`).
 
 ## Rules
 
@@ -48,7 +48,7 @@ truth. The MVP is built module by module on one branch.
 - **Rules mirror.** Client-side computations (period value, met, streak, at
   risk, week header) live in one pure module named after the rule ids, tested
   with the shared fixtures; the server result replaces them after sync.
-- **The product name** comes from `VITE_APP_NAME`; never hardcode "Kairo".
+- **The product name** comes from `VITE_APP_NAME`; never hardcode "Mikairo".
 - **No visual design invented here.** Only tokens of the handoff (no colors,
   sizes or spacing written by hand). States the handoff lacks are composed
   from existing components and tokens.
@@ -73,8 +73,8 @@ truth. The MVP is built module by module on one branch.
 | Unit and component tests | `pnpm test` (`pnpm test:coverage` for the thresholds) |
 | E2E with axe | `pnpm test:e2e` |
 | API types from the contract | `pnpm api:types`; `pnpm api:check` fails when they are stale |
-| Sync the contract from kairo-docs | `KAIRO_DOCS_DIR=../kairo-docs pnpm api:sync` |
-| Sync the handoff strings | `KAIRO_DOCS_DIR=../kairo-docs pnpm i18n:sync` |
+| Sync the contract from mikairo-docs | `KAIRO_DOCS_DIR=../mikairo-docs pnpm api:sync` |
+| Sync the handoff strings | `KAIRO_DOCS_DIR=../mikairo-docs pnpm i18n:sync` |
 | SVG assets to components | `pnpm svg:components` |
 | Bundle budget (200 KB gzip) | `pnpm size` after a build |
 | Storybook | `pnpm storybook` |
@@ -94,7 +94,7 @@ TerraCore code or content.
 
 ## Done criteria
 
-Documentation phase: `kairo-docs/docs/quality/definition-of-done.md`
+Documentation phase: `mikairo-docs/docs/quality/definition-of-done.md`
 ("For every change"). Build phase: the same document, "For application code".
 
 ## Git

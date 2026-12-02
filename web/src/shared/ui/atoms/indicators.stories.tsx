@@ -107,7 +107,7 @@ export const Brand: Story = {
   render: () => (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
-        <Isotype size={40} title="Kairo" />
+        <Isotype size={40} title="Mikairo" />
         <span className="text-primary">
           <Isotype size={40} variant="mono" />
         </span>

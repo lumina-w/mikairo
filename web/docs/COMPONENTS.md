@@ -3,7 +3,7 @@
 Last updated: 10-11-2026
 
 The UI kit follows atomic design in `src/shared/ui/`. Visual values come from
-the design handoff (`kairo-docs/docs/design/docs/components.md` and the
+the design handoff (`mikairo-docs/docs/design/docs/components.md` and the
 tokens); component examples are available in Storybook (`pnpm storybook`), grouped
 by level. A level only imports from the levels below it. Pages are the
 `src/features/<module>/` screens, which compose kit components and own the
@@ -73,7 +73,7 @@ sign-in (`ConfirmDialog`, design decision 14).
 
 ## Recent additions
 
-- Design gaps of 10-11-2026 (`kairo-docs/docs/design/decisions.md`):
+- Design gaps of 10-11-2026 (`mikairo-docs/docs/design/decisions.md`):
   `HabitCard` takes the check-in labels of the habit as its segment labels
   (the number when a label is missing) and its `quickAdds` (a value equal to
   the stepper step is not repeated); `StreakShieldCard` gets `max` from
