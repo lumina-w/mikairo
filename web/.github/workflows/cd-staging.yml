@@ -1,8 +1,11 @@
 name: CD staging
 
-# Every push to `stg` (the daily dev -> stg promotion) builds the PWA bundle
-# and deploys dist/ to the `kairo-stg` FRONT_DIST_PATH on the VPS when
-# VPS_DEPLOY_ENABLED is 'true' in the `staging` GitHub Environment.
+# Every push to `stg` (the daily dev -> stg promotion) builds the frontend
+# Docker image, scans it with Trivy and pushes it to GHCR as `stg-<sha>`
+# through lumina-w/agents (shared-cd-docker-publish.yml). When
+# KAIRO_BACK_DISPATCH_ENABLED is 'true' in the `staging` GitHub Environment,
+# it also notifies lumina-w/kairo-back with `front-image-updated` so the VPS
+# pulls the new digest.
 
 on:
   push:
@@ -27,11 +30,23 @@ jobs:
         run: |
           [[ "$REF" == "refs/heads/stg" ]] || { echo "::error::CD staging only runs on stg (got $REF)"; exit 1; }
 
-  deploy:
-    name: Deploy to staging
+  publish:
+    name: Build, scan and push image to GHCR
     needs: guard
-    uses: ./.github/workflows/deploy-vps.yml
+    uses: lumina-w/agents/.github/workflows/shared-cd-docker-publish.yml@v4
+    permissions:
+      contents: read
+      packages: write
     with:
+      tag-prefix: stg
       environment: staging
-      target: stg
-      sha: ${{ github.sha }}
+      build-args: |
+        VITE_APP_NAME=${{ vars.VITE_APP_NAME || 'Kairo' }}
+        VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL || '/api/v1' }}
+        VITE_DEFAULT_LANGUAGE=${{ vars.VITE_DEFAULT_LANGUAGE || 'es' }}
+        VITE_SUPPORT_EMAIL=${{ vars.VITE_SUPPORT_EMAIL || '' }}
+        VITE_PRIVACY_POLICY_URL=${{ vars.VITE_PRIVACY_POLICY_URL || '' }}
+      dispatch-event: ${{ vars.KAIRO_BACK_DISPATCH_ENABLED == 'true' && 'front-image-updated' || '' }}
+      dispatch-target-repo: lumina-w/kairo-back
+    secrets:
+      DISPATCH_TOKEN: ${{ secrets.KAIRO_BACK_DISPATCH_TOKEN }}

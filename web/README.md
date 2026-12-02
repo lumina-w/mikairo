@@ -48,7 +48,7 @@ modules (`me,wallet,...`) to mock only some, or leave it empty and set
 | Local data | Dexie.js (IndexedDB) with an outbox of pending changes | ADR 0003 |
 | Charts | Recharts; GitHub-style heatmap as an own component | ADR 0002 |
 | i18n | react-i18next, `es` and `en` | ADR 0008 |
-| Hosting | Static build served by the reverse proxy on the Hostinger VPS | ADR 0007 |
+| Hosting | Nginx Docker image published to GHCR and served behind the reverse proxy on the Hostinger VPS | ADR 0007 |
 
 ADRs live in `kairo-docs/docs/adr/`.
 

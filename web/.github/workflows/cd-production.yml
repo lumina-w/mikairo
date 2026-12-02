@@ -1,10 +1,11 @@
 name: CD production
 
 # Every push to `main` (the stg -> main promotion, always merged by the owner
-# by hand) builds the PWA bundle and deploys dist/ to the `kairo-prod`
-# FRONT_DIST_PATH on the VPS when VPS_DEPLOY_ENABLED is 'true' in the
-# `production` GitHub Environment. Add required reviewers to `production` to
-# hold the deploy for an approval.
+# by hand) builds the frontend Docker image, scans it with Trivy and pushes it
+# to GHCR as `main-<sha>` through lumina-w/agents (shared-cd-docker-publish.yml).
+# When KAIRO_BACK_DISPATCH_ENABLED is 'true' in the `production` GitHub
+# Environment, it also notifies lumina-w/kairo-back with `front-image-updated`
+# so the VPS pulls the new digest.
 
 on:
   push:
@@ -29,11 +30,23 @@ jobs:
         run: |
           [[ "$REF" == "refs/heads/main" ]] || { echo "::error::CD production only runs on main (got $REF)"; exit 1; }
 
-  deploy:
-    name: Deploy to production
+  publish:
+    name: Build, scan and push image to GHCR
     needs: guard
-    uses: ./.github/workflows/deploy-vps.yml
+    uses: lumina-w/agents/.github/workflows/shared-cd-docker-publish.yml@v4
+    permissions:
+      contents: read
+      packages: write
     with:
+      tag-prefix: main
       environment: production
-      target: prod
-      sha: ${{ github.sha }}
+      build-args: |
+        VITE_APP_NAME=${{ vars.VITE_APP_NAME || 'Kairo' }}
+        VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL || '/api/v1' }}
+        VITE_DEFAULT_LANGUAGE=${{ vars.VITE_DEFAULT_LANGUAGE || 'es' }}
+        VITE_SUPPORT_EMAIL=${{ vars.VITE_SUPPORT_EMAIL || '' }}
+        VITE_PRIVACY_POLICY_URL=${{ vars.VITE_PRIVACY_POLICY_URL || '' }}
+      dispatch-event: ${{ vars.KAIRO_BACK_DISPATCH_ENABLED == 'true' && 'front-image-updated' || '' }}
+      dispatch-target-repo: lumina-w/kairo-back
+    secrets:
+      DISPATCH_TOKEN: ${{ secrets.KAIRO_BACK_DISPATCH_TOKEN }}
