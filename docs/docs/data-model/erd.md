@@ -530,6 +530,7 @@ retention prune. Index on `sequence`.
 | Field | Type | Notes |
 |---|---|---|
 | `account_id` | uuid | Primary key; `User.id` of the purged account |
+| `account_created_at` | datetime, nullable | `User.created_at`, copied at purge so the tombstone keeps the account's age |
 | `erased_at` | datetime | Purge time; row kept 24 months |
 
 Written in the purge transaction, so `GET /accounts/{id}` answers a tombstone

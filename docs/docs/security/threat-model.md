@@ -119,7 +119,7 @@ boundary: it reaches Nginx through Cloudflare like any client.
 
 | Threat | Category | Mitigation | MVP |
 |---|---|---|---|
-| An outsider calls `/internal/` pretending to be Lúmina OS | Spoofing | Cloudflare Access service token at the edge, verified again by the application; Nginx location limited to Cloudflare ranges; JWT client assertion with audience, issuer and scopes (SR-27, SR-29) | Yes |
+| An outsider calls `/internal/` pretending to be Lúmina OS | Spoofing | Cloudflare Access service token at the edge; Nginx refuses requests without the Access assertion and Django verifies its signature; JWT client assertion with audience, issuer and scopes (SR-27, SR-29) | Yes |
 | A stolen user session or CSRF token is used on the namespace | Spoofing, Elevation | Only the service authentication class is accepted there; test with a valid session (SR-27) | Yes |
 | A captured request is replayed | Spoofing | 60 second lifetime and single-use `jti` in Redis, refused when Redis is down (SR-27) | Yes |
 | A staging key reads production, or the reverse | Elevation | Distinct keys, audiences and issuers per environment (SR-29) | Yes |

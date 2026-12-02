@@ -51,8 +51,9 @@ Mikairo implements LW-STD-IPI 1.0.0 with this profile:
   change other than the ones below, including a cancelled deletion, with
   `previous.status`), `account.deleted` (deletion requested), and
   `account.erased` (purge). They are written by the `commercial` service in
-  the same database transaction as the change, through account lifecycle
-  hooks of `core.registry`, so `accounts` does not import `commercial`.
+  the same database transaction as the change, through `pre_save`,
+  `post_save` and `post_delete` signals on `User` registered by
+  `commercial`, so `accounts` does not import `commercial`.
 - **Gap-free cursor:** `CommercialEvent.sequence` comes from its own
   PostgreSQL sequence. Writers take a transaction-level advisory lock with a
   key distinct from the sync lock of ADR 0013 before allocating it, and

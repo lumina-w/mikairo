@@ -165,9 +165,13 @@ security requirements of LW-STD-IPI 1.0.0 (section 5 of the standard in
   habit, log, focus, calendar, coin, import, report or notification content,
   IPs, user agents or tokens. Activity is served as daily counts only.
 - **SR-29 Isolation and limits.** A dedicated Nginx `location /internal/`
-  accepts only Cloudflare's published ranges, requires the
-  `Cf-Access-Jwt-Assertion` header, has its own `limit_req` zone and never
-  falls through to the PWA or `/api/`; the application adds a throttle scope
+  answers `404` to any request without the `Cf-Access-Jwt-Assertion` header,
+  allows only `GET` and `HEAD`, has its own `limit_req` zone and never falls
+  through to the PWA or `/api/`; Django then verifies that header's signature,
+  audience and issuer against Cloudflare Access (`CF_ACCESS_TEAM_DOMAIN`,
+  `CF_ACCESS_AUD`), so a request that reaches the origin without crossing
+  Access is refused. An IP allow-list of Cloudflare ranges is not used there:
+  `real_ip` rewrites `$remote_addr` to the visitor's address; the application adds a throttle scope
   `internal` per `kid`, a page size of 500 at most and a 5 second statement
   timeout. Only `GET` and `HEAD`. The namespace is absent from every public
   schema, answers `404` while `INTERNAL_COMMERCIAL_API_ENABLED` is off, and

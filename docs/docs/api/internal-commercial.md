@@ -50,9 +50,15 @@ accounts, which never expose contact data.
 | `account_type` | `individual` |
 | `status` | `active` (`is_active` and no `deleted_at`), `deleted` (`deleted_at` set, purge pending), `suspended` (`is_active` false and no `deleted_at`) |
 | `created_at` | `User.created_at` |
-| `updated_at` | latest change of a mapped field |
+| `updated_at` | `User.updated_at`, so it also moves when a field outside the contract changes |
 | `deleted_at` | `User.deleted_at` |
 | `erased` | `true` only for a `CommercialTombstone`; every other descriptive field is then `null` |
+
+`GET /accounts` lists accounts that still have a `User` row (with
+`include_deleted=true`, also those pending purge). Erased accounts are not
+listed: they appear only through `GET /accounts/{account_id}`, which answers
+the tombstone, and through the `account.erased` event. A consumer reconciling
+its replica asks for the detail of every account the list no longer returns.
 | `country`, `acquisition`, `contact`, `display_name` | always `null` |
 | `members_count` | `1` |
 | `current_plan_code` | `free` |
