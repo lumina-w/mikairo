@@ -43,7 +43,7 @@ loss is silent and only fixed by a full resync.
 - Writes that touch no pulled row (coins, freezes, exports, audit) are not
   affected.
 - A new code path that writes pulled rows inside `select_for_update` must take
-  the lock first (`core.models.lock_change_seq()` in `kairo-back`).
+  the lock first (`core.models.lock_change_seq()` in `mikairo-back`).
 
 ## Alternatives considered
 

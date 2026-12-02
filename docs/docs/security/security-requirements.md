@@ -5,7 +5,7 @@ Last updated: 10-11-2026
 Reference: OWASP Application Security Verification Standard (ASVS) level 2.
 Each requirement has an identifier `SR-n` referenced by the threat model and,
 later, by tests and the definition of done. Repository-specific rules are
-summarized in `kairo-back/docs/security.md` and `kairo-front/docs/architecture.md`.
+summarized in `mikairo-back/docs/security.md` and `mikairo-front/docs/architecture.md`.
 
 ## Identity and sessions
 
@@ -147,4 +147,4 @@ summarized in `kairo-back/docs/security.md` and `kairo-front/docs/architecture.m
 Each `SR` maps to at least one of: an automated test, a CI check, a
 configuration review item in `../quality/definition-of-done.md`, or a manual
 checklist item before release. The mapping table is created when the build
-phase starts and lives in `kairo-back/docs/security.md`.
+phase starts and lives in `mikairo-back/docs/security.md`.

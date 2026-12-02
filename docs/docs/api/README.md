@@ -2,13 +2,13 @@
 
 Last updated: 10-11-2026
 
-Conventions of the Kairo REST API. The API is **contract-first**:
+Conventions of the Mikairo REST API. The API is **contract-first**:
 `openapi.yaml` (OpenAPI 3.1) is the approved contract and the single source of
-truth; `endpoints.md` is its readable reference. `kairo-back` generates its
+truth; `endpoints.md` is its readable reference. `mikairo-back` generates its
 schema with drf-spectacular and a CI test fails when the generated schema
-differs from `openapi.yaml`; `kairo-front` consumes exactly what the contract
+differs from `openapi.yaml`; `mikairo-front` consumes exactly what the contract
 says. A change to an endpoint changes `openapi.yaml` and `endpoints.md` first,
-in `kairo-docs`.
+in `mikairo-docs`.
 
 ## Base URL and versioning
 
@@ -26,14 +26,14 @@ in `kairo-docs`.
   and resend, password recovery and change, reauthentication, Google login
   (start, callback and the provider signup that collects the Law 1581
   consent on a first Google login) and session management. `GET /api/v1/auth/csrf` is a
-  Kairo view that sets the CSRF cookie and returns the token.
+  Mikairo view that sets the CSRF cookie and returns the token.
 - Session cookie `httpOnly`, `Secure`, `SameSite=Lax`; every unsafe request
   sends `X-CSRFToken`. The client never handles a token.
 - **Documented exception**: the allauth headless endpoints answer with
   allauth's envelope (`status`, `data`, `meta`; errors as `errors[]` with
   `message`, `code`, `param`), not RFC 9457. They are marked
   `x-served-by: django-allauth-headless` in `openapi.yaml`, follow the allauth
-  headless specification of the version pinned in `kairo-back`, and are
+  headless specification of the version pinned in `mikairo-back`, and are
   excluded from the schema contract test (allauth views are not DRF views).
   One answer of the login endpoint is RFC 9457: `409 account_pending_deletion`.
 - **Cancelling an account deletion** (owner decision, 10-11-2026): a sign-in
@@ -46,7 +46,7 @@ in `kairo-docs`.
   `purge_after`, `POST /auth/restore` cancels the deletion and signs the user
   in, `DELETE /auth/restore` keeps the deletion. No restore token ever reaches
   the client.
-- Kairo endpoints answer `401 authentication_required` without a session and
+- Mikairo endpoints answer `401 authentication_required` without a session and
   `401 reauthentication_required` when an action needs a recent
   reauthentication (`DELETE /me`).
 - Roles: `user` (every API endpoint, own data only) and `admin` (`is_staff`,
@@ -172,7 +172,7 @@ milestone messages, import row messages, emails. Everything else is a code.
 - CORS allows only the PWA origin (`CORS_ALLOWED_ORIGINS`) with credentials.
   The landing never calls the API (SR-14).
 - HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy`; CSP for the
-  Django Admin (`kairo-back/docs/security.md`).
+  Django Admin (`mikairo-back/docs/security.md`).
 
 ## Health and metadata
 

@@ -5,7 +5,7 @@
 
 ## Context
 
-A single developer builds Kairo next to other products. The idea list
+A single developer builds Mikairo next to other products. The idea list
 (garden gamification, AI chatbot, push, PDF reports, more integrations) is
 long and attractive, and partial work on several fronts is how products never
 ship.

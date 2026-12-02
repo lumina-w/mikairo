@@ -52,7 +52,7 @@
     "askBody": "Te avisamos a la hora de tus recordatorios y cuando termina un ciclo de enfoque. Nada más.",
     "allow": "Permitir notificaciones",
     "blockedTitle": "Notificaciones bloqueadas",
-    "blockedBody": "Tu navegador no permite que Kairo te avise, así que tus recordatorios no sonarán. Para activarlas:",
+    "blockedBody": "Tu navegador no permite que Mikairo te avise, así que tus recordatorios no sonarán. Para activarlas:",
     "blockedSteps": [
       "1. Toca el candado junto a la dirección.",
       "2. Permisos → Notificaciones → Permitir.",
@@ -126,7 +126,7 @@
     "delete2Confirm": "Eliminar mi cuenta"
   },
   "app": {
-    "install": "Instalar Kairo",
+    "install": "Instalar Mikairo",
     "installHelp": "Acceso desde tu pantalla de inicio y uso sin conexión",
     "installBtn": "Instalar",
     "installed": "Instalada",

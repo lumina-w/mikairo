@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-If you find a vulnerability in Kairo or in this documentation, **do not open a
+If you find a vulnerability in Mikairo or in this documentation, **do not open a
 public issue**.
 
 Preferred channel: **GitHub Private Vulnerability Reporting**. In the

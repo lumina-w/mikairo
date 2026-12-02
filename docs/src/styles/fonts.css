@@ -1,4 +1,4 @@
-/* Self-hosted fonts of the design system, as kairo-front ships them (latin subset: es
+/* Self-hosted fonts of the design system, as mikairo-front ships them (latin subset: es
    and en need nothing else). No third party request, so the CSP keeps font-src 'self'.
    Plus Jakarta Sans 600/700 for headings, Inter 400/500/600 for UI and body, JetBrains
    Mono 500 for inline code. */

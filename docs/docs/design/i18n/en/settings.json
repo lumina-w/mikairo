@@ -52,7 +52,7 @@
     "askBody": "We’ll notify you at reminder times and when a focus cycle ends. Nothing else.",
     "allow": "Allow notifications",
     "blockedTitle": "Notifications blocked",
-    "blockedBody": "Your browser isn’t letting Kairo notify you, so reminders won’t go off. To turn them on:",
+    "blockedBody": "Your browser isn’t letting Mikairo notify you, so reminders won’t go off. To turn them on:",
     "blockedSteps": [
       "1. Tap the lock next to the address bar.",
       "2. Permissions → Notifications → Allow.",
@@ -126,7 +126,7 @@
     "delete2Confirm": "Delete my account"
   },
   "app": {
-    "install": "Install Kairo",
+    "install": "Install Mikairo",
     "installHelp": "Home screen access and offline use",
     "installBtn": "Install",
     "installed": "Installed",

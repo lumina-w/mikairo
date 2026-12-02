@@ -1,7 +1,7 @@
-/* Design tokens of the Kairo design system (docs/design), copied verbatim from the
-   tokens.css of kairo-front, the implementation of docs/design/tokens. Only this header
+/* Design tokens of the Mikairo design system (docs/design), copied verbatim from the
+   tokens.css of mikairo-front, the implementation of docs/design/tokens. Only this header
    comment changed (no em dash). Do not edit values here: change the design system first.
-   Original header: Kairo design tokens, generated from tokens.json. Import once at app root. */
+   Original header: Mikairo design tokens, generated from tokens.json. Import once at app root. */
 /* Theme switching: set data-theme="light" | "dark" on <html>. Without the attribute, the OS preference applies. */
 
 :root {

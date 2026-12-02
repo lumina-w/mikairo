@@ -1,21 +1,21 @@
 # AGENTS.md
 
-Rules for any coding or writing agent that edits `kairo-docs`. `CLAUDE.md`
+Rules for any coding or writing agent that edits `mikairo-docs`. `CLAUDE.md`
 holds the same rules for Claude Code with its specific sections; if the two
 ever differ, `CLAUDE.md` wins and this file is fixed in the same change.
 
 ## Scope of this repository
 
-Canonical documentation of Kairo (Lúmina W), in two parts (ADR 0014):
+Canonical documentation of Mikairo (Lúmina W), in two parts (ADR 0014):
 
 - `docs/`: the internal documentation (Markdown). The code repositories
-  (`kairo-back`, `kairo-front`, `kairo-page`) link here for everything
+  (`mikairo-back`, `mikairo-front`, `mikairo-page`) link here for everything
   product-wide.
 - The root: the product guide for end users, a static Astro site in Spanish
   and English served on Vercel at `DOCS_DOMAIN` (`src/`, `public/`, `e2e/` and
   the site configuration).
 
-No application code of Kairo, now or later: the guide site is the only code,
+No application code of Mikairo, now or later: the guide site is the only code,
 and it only renders documentation.
 
 ## Before any change
@@ -26,7 +26,7 @@ and it only renders documentation.
 - Read every document the one you change links to. Entity, rule and phase
   names must stay identical in all of them.
 - For the guide site, also read the "Guide site" section of `CLAUDE.md`,
-  `docs/design/` and the translation files of `kairo-front`
+  `docs/design/` and the translation files of `mikairo-front`
   (`src/shared/i18n/locales` and `src/shared/i18n/extra`), the source of the
   exact app copy.
 
@@ -37,7 +37,7 @@ and it only renders documentation.
 2. Everything committed is in English. No em dashes, no emojis.
 3. Security first: every feature names its data sensitivity and its access
    rule; security and privacy documents are checked against the threat model.
-4. No application code of Kairo; only the static guide site. No secrets and
+4. No application code of Mikairo; only the static guide site. No secrets and
    no real configuration values: the site may only carry the public product
    values of `docs/VARIABLES.md` as defaults of `PUBLIC_*` variables. The
    OpenAPI file is a design document.

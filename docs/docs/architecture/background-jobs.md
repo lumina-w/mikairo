@@ -2,7 +2,7 @@
 
 Last updated: 10-11-2026
 
-Celery tasks of `kairo-back`, their schedule and what they own. Redis is the
+Celery tasks of `mikairo-back`, their schedule and what they own. Redis is the
 broker and result backend; Celery Beat holds the schedule
 (`django-celery-beat`, database scheduler). Every task is idempotent and safe
 to re-run.

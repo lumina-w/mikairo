@@ -1,8 +1,8 @@
 version: 2
 
 # Documentation phase: GitHub Actions is the only ecosystem in this repo. The
-# package ecosystem of the stack (pip for kairo-back, npm with pnpm for
-# kairo-front and kairo-page) is added here with its first manifest, grouped
+# package ecosystem of the stack (pip for mikairo-back, npm with pnpm for
+# mikairo-front and mikairo-page) is added here with its first manifest, grouped
 # and with the chore(deps) prefix, as in the other Lumina W repos.
 #
 # No target-branch on purpose: Dependabot opens its PRs against the default

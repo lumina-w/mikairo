@@ -4,7 +4,7 @@ Last updated: 09-11-2026
 
 ## Vision
 
-Kairo helps a person build the
+Mikairo helps a person build the
 habits they want and quit the ones they do not, with honest measurement
 instead of streak theater. It connects what the person planned (calendar
 blocks), what they actually did (habit logs and focus sessions) and how that
@@ -33,7 +33,7 @@ adds up over time (dashboard, weekly report, milestones).
 - Speaks Spanish or English. Colombia is the first market, so privacy is
   framed by Law 1581 of 2012 (Habeas Data) and ready for GDPR.
 
-Kairo is a multi-user commercial product: each account is fully isolated and
+Mikairo is a multi-user commercial product: each account is fully isolated and
 there is no sharing between users in the MVP.
 
 ## Value proposition
@@ -56,7 +56,7 @@ there is no sharing between users in the MVP.
 6. **Bilingual from day one.** Spanish and English in the app, the emails and
    the landing.
 
-## What Kairo is not (in the MVP)
+## What Mikairo is not (in the MVP)
 
 - Not a calendar: it reads Google Calendar, it never writes to it.
 - Not a team or social product.

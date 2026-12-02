@@ -15,7 +15,7 @@ export const LOCALE: Record<Lang, string> = { es: 'es-CO', en: 'en' };
 // written anywhere else in the site (APP_NAME rule): components and pages read
 // APP_NAME, MDX prose uses <AppName /> and frontmatter uses the {app} placeholder.
 const env = import.meta.env;
-export const APP_NAME: string = env.PUBLIC_APP_NAME || 'Kairo';
+export const APP_NAME: string = env.PUBLIC_APP_NAME || 'Mikairo';
 export const APP_URL: string = env.PUBLIC_APP_URL || 'https://app.kairo.co';
 export const SUPPORT_EMAIL: string = env.PUBLIC_SUPPORT_EMAIL || 'contact@luminaw.co';
 export const CONTACT_WHATSAPP: string = env.PUBLIC_CONTACT_WHATSAPP || '573108283088';

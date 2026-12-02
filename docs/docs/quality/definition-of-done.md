@@ -2,7 +2,7 @@
 
 Last updated: 09-11-2026
 
-Applies to every change in the four Kairo repositories. An MVP item in
+Applies to every change in the four Mikairo repositories. An MVP item in
 `../product/mvp-scope.md` is done when all of its acceptance criteria meet
 this definition.
 
@@ -16,7 +16,7 @@ this definition.
 - [ ] No secrets, real configuration values or personal data in the diff.
 - [ ] Documentation updated in the same PR: the repository's own docs and, if
       the change touches rules, entities, endpoints or architecture, the
-      canonical document in `kairo-docs` (and the summaries in the other
+      canonical document in `mikairo-docs` (and the summaries in the other
       repositories when they mention it).
 - [ ] `CHANGELOG.md` entry under "Unreleased" when the change is visible to
       users or to readers of the repository.
@@ -36,8 +36,8 @@ this definition.
 - [ ] Timezone considered: any date computation uses the user's timezone and
       has a test around midnight or a DST change when relevant.
 - [ ] New environment variable: added to `.env.example` with a description
-      and to `kairo-back/docs/environment.md` or
-      `kairo-front/docs/architecture.md`; no value committed.
+      and to `mikairo-back/docs/environment.md` or
+      `mikairo-front/docs/architecture.md`; no value committed.
 - [ ] New or changed model: migration with a descriptive name, backward
       compatible for one release.
 - [ ] New or changed endpoint: `docs/api/openapi.yaml` and

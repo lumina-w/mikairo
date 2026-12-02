@@ -12,9 +12,9 @@ delivery.
 ## MVP
 
 Status: build phase. The backend side of product items 1 to 15 is built and
-merged into `kairo-back` `dev` (every contract operation served). The PWA
-side is built and merged into `kairo-front` `dev` on the visual design of
-`design/`. The landing is built in `kairo-page` `dev`. Product items stay
+merged into `mikairo-back` `dev` (every contract operation served). The PWA
+side is built and merged into `mikairo-front` `dev` on the visual design of
+`design/`. The landing is built in `mikairo-page` `dev`. Product items stay
 open until confirmed against `quality/definition-of-done.md`.
 
 ### Foundations
@@ -25,25 +25,25 @@ open until confirmed against `quality/definition-of-done.md`.
       (`PROMOTE_TOKEN`, `DEV_STANDARDS_DEPLOY_KEY`, `GITLEAKS_LICENSE`)
 - [x] API contract approved: `api/openapi.yaml`, `api/endpoints.md`,
       `data-model/erd.md` (approved by the owner 09-11-2026)
-- [x] `kairo-back`: Django project skeleton, apps of
+- [x] `mikairo-back`: Django project skeleton, apps of
       `architecture/backend-modules.md`, settings per environment, Docker
       files, CI (ruff, mypy, pytest with Postgres and Redis, pip-audit,
       bandit, schema contract test), `.env.example`, `accounts` with full
       authentication
-- [ ] `kairo-front`: Vite + React + TypeScript skeleton with pnpm, Tailwind,
+- [ ] `mikairo-front`: Vite + React + TypeScript skeleton with pnpm, Tailwind,
       vite-plugin-pwa, Dexie schema, react-i18next, CI caller
-      (`shared-ci-vite-react.yml`). Built in kairo-front PR 2 with its own
+      (`shared-ci-vite-react.yml`). Built in mikairo-front PR 2 with its own
       `ci.yml` (lint, types, tests, build, budget, audit, gitleaks, e2e);
       the shared caller is not used yet
-- [ ] `kairo-page`: landing, localized routes, external waitlist form and
+- [ ] `mikairo-page`: landing, localized routes, external waitlist form and
       WhatsApp contact built; legal review, remaining CI checks and Vercel
-      project pending (see `kairo-page/docs/ROADMAP.md`)
-- [ ] Product guide site at the root of `kairo-docs` (ADR 0014): built in
+      project pending (see `mikairo-page/docs/ROADMAP.md`)
+- [ ] Product guide site at the root of `mikairo-docs` (ADR 0014): built in
       Spanish and English and merged into `dev`; waits for
       the Vercel project, the `DOCS_DOMAIN` record and the screenshots
 - [ ] Deployment: VPS Compose project for `stg`, proxy with TLS, backups
       (`deployment/vps-hostinger.md`). The scripts, the backup and restore
-      tests and the CD workflows are in `kairo-back` `dev` (10-11-2026); the
+      tests and the CD workflows are in `mikairo-back` `dev` (10-11-2026); the
       item waits for the VPS, the Cloudflare rules and the GitHub
       environments with the deploy secrets
 

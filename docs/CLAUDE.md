@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-Guidance for Claude Code when working in `kairo-docs`, the canonical
-documentation repository of Kairo by Lúmina W.
+Guidance for Claude Code when working in `mikairo-docs`, the canonical
+documentation repository of Mikairo by Lúmina W.
 `AGENTS.md` carries the same rules for any other agent; the two files never
 contradict each other, and this file wins over `~/.claude/CLAUDE.md` where they
 overlap.
@@ -10,14 +10,14 @@ overlap.
 
 - The single source of truth for the product scope, architecture, data model,
   API design, security, privacy, deployment, quality, roadmap, checkpoints and
-  ADRs of Kairo. The code repositories (`kairo-back`, `kairo-front`,
-  `kairo-page`) link here and never duplicate these documents.
+  ADRs of Mikairo. The code repositories (`mikairo-back`, `mikairo-front`,
+  `mikairo-page`) link here and never duplicate these documents.
 - Two parts (ADR 0014, owner decision of 10-11-2026):
   - `docs/`: the internal documentation above, Markdown kept by hand.
   - The root: the product guide for end users, a static Astro site served on
     Vercel at `DOCS_DOMAIN` (`docs/VARIABLES.md`), in Spanish and English
     (`src/`, `public/`, `e2e/` and the site configuration files).
-- No application code of Kairo, now or later. The guide site is the only code
+- No application code of Mikairo, now or later. The guide site is the only code
   here, and it only renders documentation.
 
 ## Read before acting
@@ -31,7 +31,7 @@ overlap.
    names of entities, rules and phases stay identical across files.
 6. For the guide site: "Guide site" below, `docs/design/` (tokens, components,
    accessibility, responsive) and, for product copy, the translation files of
-   `kairo-front` (`src/shared/i18n/locales` and `src/shared/i18n/extra`, es and
+   `mikairo-front` (`src/shared/i18n/locales` and `src/shared/i18n/extra`, es and
    en), which hold the exact names of screens, buttons and messages.
 
 ## Rules
@@ -48,7 +48,7 @@ overlap.
   `FocusSession`, ...), rule names and phase names are the ones in
   `docs/product/glossary.md` and `docs/data-model/erd.md`. A rename happens in
   every file in the same change.
-- **No application code of Kairo; only the static guide site.** No endpoints,
+- **No application code of Mikairo; only the static guide site.** No endpoints,
   models, migrations or app components. The site's components, styles and
   configuration exist only to render the guide. `docs/api/openapi.yaml` is a
   design document, not a served specification.
@@ -128,7 +128,7 @@ CI (`.github/workflows/ci.yml`) runs `ci` (`shared-ci-astro.yml` of
 ### Design system
 
 - `src/styles/tokens.css` is a verbatim copy of the design tokens (the
-  `tokens.css` of `kairo-front`, the implementation of `docs/design/tokens`);
+  `tokens.css` of `mikairo-front`, the implementation of `docs/design/tokens`);
   only its header comment differs. `src/styles/scale.css` transcribes the type
   scale, spacing and layout sizes of `docs/design/tokens/tailwind.config.ts`.
   Components use only `var(--k-*)` names: no color literal outside
@@ -137,7 +137,7 @@ CI (`.github/workflows/ci.yml`) runs `ci` (`shared-ci-astro.yml` of
   Header, BottomSheet, Button, IconButton, StatusPill, Banner, EmptyState,
   KpiCard, SegmentedControl, TextField as search) or compose them (Steps,
   Fields, Cards, Shot, the table look). Text on `primary-soft` uses
-  `primary-hover`, as in `kairo-front`, because `primary-text` on
+  `primary-hover`, as in `mikairo-front`, because `primary-text` on
   `primary-soft` is 4.36:1.
 - Fonts are self-hosted through `@fontsource` (Inter, Plus Jakarta Sans,
   JetBrains Mono); icons are Lucide at stroke 1.75 through `astro-icon`; the
@@ -146,7 +146,7 @@ CI (`.github/workflows/ci.yml`) runs `ci` (`shared-ci-astro.yml` of
 ### The product name
 
 `APP_NAME` in `src/utils/constants.ts` is the only place that holds it (fed by
-`PUBLIC_APP_NAME`, default "Kairo"). MDX prose writes `<AppName />`,
+`PUBLIC_APP_NAME`, default "Mikairo"). MDX prose writes `<AppName />`,
 frontmatter writes `{app}`, components read the constant, the support mailbox
 is `<SupportEmail />`. A test fails if the name appears anywhere else in the
 site.
@@ -160,7 +160,7 @@ site.
   and the design decisions in `docs/design/decisions.md` (where a rule and the
   handoff differ, the rule wins).
 - App names, buttons and messages are quoted exactly as the PWA shows them, in
-  bold for controls and in quotes for messages, from the `kairo-front`
+  bold for controls and in quotes for messages, from the `mikairo-front`
   translation files. Never invent app copy.
 - Spanish of Colombia with "tú", sentence case, no exclamation marks; the same
   structure and facts in both languages. No em dash and no emojis anywhere.
@@ -187,7 +187,7 @@ site.
 
 **Never do:** push to `dev`, `stg` or `main`; merge anything; commit secrets or
 real configuration values; copy TerraCore content; document or plan Phase 2
-work outside `docs/ROADMAP.md`; create application code of Kairo; present a
+work outside `docs/ROADMAP.md`; create application code of Mikairo; present a
 Phase 2 item as available in the guide; add a script or form that calls
 another origin without updating the CSP in `vercel.json`.
 

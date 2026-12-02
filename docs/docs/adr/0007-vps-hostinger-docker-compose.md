@@ -6,7 +6,7 @@
 ## Context
 
 Lúmina W runs its products on Hostinger VPS instances with Docker Compose, a
-reverse proxy with TLS and daily PostgreSQL backups. Kairo's MVP has modest
+reverse proxy with TLS and daily PostgreSQL backups. Mikairo's MVP has modest
 traffic and a single operator.
 
 ## Decision

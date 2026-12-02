@@ -13,7 +13,7 @@ step is pending, and the decisions they needed are taken.
 
 ## 1. GitHub: secrets of the four repositories
 
-In `kairo-docs`, `kairo-back`, `kairo-front` and `kairo-page`
+In `mikairo-docs`, `mikairo-back`, `mikairo-front` and `mikairo-page`
 (Settings, Secrets and variables, Actions):
 
 | Secret | Used by |
@@ -34,16 +34,16 @@ They are not copied here: that file is the only source.
 
 Done on 10-11-2026 for `dev`, through the manual `repo-sync.yml` workflow of
 `lumina-w/agents`, which applies that file to the repositories of its
-`.github/repo-sync.config.yml` (the four Kairo repositories since agents
+`.github/repo-sync.config.yml` (the four Mikairo repositories since agents
 PR 36; `BRANCH_PROTECTION_TOKEN` covers them):
 
 - Default branch `dev`, squash and merge commits allowed, no rebase, head
   branches deleted on merge (agents PR 37 added the default branch).
-- `dev` of `kairo-back`: the checks of `flow.json` that its workflows produce,
+- `dev` of `mikairo-back`: the checks of `flow.json` that its workflows produce,
   plus its two own jobs, `Types, Redis tests and coverage` and `Deploy scripts
   (shellcheck, compose config, backup and restore tests)`, listed in
   `extra_required_checks` of that config file (owner decision).
-- `dev` of `kairo-docs`, `kairo-front` and `kairo-page`: the checks their
+- `dev` of `mikairo-docs`, `mikairo-front` and `mikairo-page`: the checks their
   workflows produce today (pull request title, base, commit format, secret
   scan); the stack CI and audit checks join with their first application
   code, on the next run of `repo-sync.yml`.
@@ -58,10 +58,10 @@ pull request into `dev` before its checks finish (it happened on 10-11-2026).
 Check: a pull request into `dev` shows its required checks as "Expected" or
 pending and does not merge until they are green.
 
-## 3. GitHub: environments of `kairo-back`
+## 3. GitHub: environments of `mikairo-back`
 
 Create the environments `staging` and `production` (Settings, Environments)
-with the secrets and variables listed in `kairo-back/docs/deployment.md`,
+with the secrets and variables listed in `mikairo-back/docs/deployment.md`,
 "CD workflows" (`VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER`,
 `VPS_SSH_PORT`, `VPS_DEPLOY_PATH`, `VPS_DEPLOY_ENABLED`).
 
@@ -82,27 +82,27 @@ Zone of `PRODUCT_DOMAIN`, with the subdomains of `../VARIABLES.md`:
   the other Lúmina W products work), with the same SSL/TLS mode and ACME
   exception as staging.
 - `PRODUCT_DOMAIN` and `STAGING_SITE_DOMAIN`: the records Vercel asks for
-  when the landing project exists (`kairo-page`).
+  when the landing project exists (`mikairo-page`).
 - `DOCS_DOMAIN`: the record Vercel asks for when the guide site project
-  exists (the root of `kairo-docs`, ADR 0014). The Vercel project builds with
+  exists (the root of `mikairo-docs`, ADR 0014). The Vercel project builds with
   the Astro preset (`pnpm run build`, output `dist`) from `main`, with
   `PUBLIC_*` values only where they differ from the defaults of `.env.example`.
 - Email records of `PRODUCT_DOMAIN` (SPF, DKIM, DMARC) from Brevo.
 
 ## 5. VPS (Hostinger)
 
-Follow `kairo-back/docs/deployment.md`, "First setup of an environment",
+Follow `mikairo-back/docs/deployment.md`, "First setup of an environment",
 once for `stg` and once for `prod`. On top of it:
 
 - A deploy user, member of the `docker` group, owner of the clone, with a
-  read-only deploy key for `kairo-back` and `docker login ghcr.io` with a
+  read-only deploy key for `mikairo-back` and `docker login ghcr.io` with a
   read-only packages token. Its private SSH key goes to `VPS_SSH_KEY` (step 3)
   and the VPS host key to `VPS_KNOWN_HOSTS`.
 - Firewall (SR-23 in `../security/security-requirements.md`): 80, 443 and SSH
   open; 8080 and 8443 open only to Cloudflare's published proxy ranges.
 - In `deploy/.env.stg`, `PROXY_HTTP_PORT=8080` and `PROXY_HTTPS_PORT=8443`.
 - `deploy/scripts/cloudflare-ips.sh <env>` before the first deploy (part of
-  the first setup in `kairo-back/docs/deployment.md`), so nginx restores the
+  the first setup in `mikairo-back/docs/deployment.md`), so nginx restores the
   visitor's address from the start.
 - Then set `VPS_DEPLOY_ENABLED` to `true` in each environment.
 
@@ -120,7 +120,7 @@ A third-party account (free tier) watching `https://<APP_DOMAIN>/api/v1/health`
 
 ## After the setup
 
-- Rehearse a restore on staging (`kairo-back/docs/deployment.md`, "Restore")
+- Rehearse a restore on staging (`mikairo-back/docs/deployment.md`, "Restore")
   and record the date in the checkpoint (SR-25).
 - Run the manual release checks on staging (`../ROADMAP.md`, "Quality and
   release").

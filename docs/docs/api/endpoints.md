@@ -23,7 +23,7 @@ errors and permissions per operation live there). All paths are under
 
 ## Auth
 
-`/auth/csrf` and `/auth/restore` are Kairo views (RFC 9457 errors). Every other path is served by django-allauth
+`/auth/csrf` and `/auth/restore` are Mikairo views (RFC 9457 errors). Every other path is served by django-allauth
 headless (`browser` client, mounted at `/api/v1/auth/`), with allauth's own
 envelope instead of RFC 9457 (`README.md`, "Authentication").
 

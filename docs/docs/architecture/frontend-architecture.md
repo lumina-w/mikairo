@@ -2,11 +2,11 @@
 
 Last updated: 10-11-2026
 
-`kairo-front` is an offline-first PWA built with React, Vite, TypeScript,
+`mikairo-front` is an offline-first PWA built with React, Vite, TypeScript,
 Tailwind, vite-plugin-pwa, Dexie.js (IndexedDB), Recharts and react-i18next.
 This document describes routes, state, the offline layer, the service worker
 and the caching strategy. No visual design is specified here; the functional
-component inventory is in `kairo-front/docs/COMPONENTS.md`. Screens and
+component inventory is in `mikairo-front/docs/COMPONENTS.md`. Screens and
 application containers compose shared Atomic Design components without native
 HTML elements or inline styling; the frontend lint configuration enforces this
 boundary.
@@ -95,7 +95,7 @@ sequenceDiagram
   reload restores it.
 - Reminders are local notifications scheduled by the client from the habit's
   reminder times in the user's timezone. On iOS they require the installed PWA
-  and are best effort (`kairo-front/docs/pwa.md`).
+  and are best effort (`mikairo-front/docs/pwa.md`).
 - Device alerts follow the synced preferences of the account
   (`User.notify_focus_phase_end`, `User.notify_weekly_report`, read from the
   cached `/me` and written with `PATCH /me`), not a device-only setting. The
@@ -145,7 +145,7 @@ comes from IndexedDB, which is cleared on logout and on account switch.
 - IndexedDB holds the signed-in user's data only; logging in as a different
   account wipes it after asking when there are unsynced changes.
 - No secrets in the bundle: only `VITE_*` public configuration
-  (`kairo-front/docs/architecture.md`).
+  (`mikairo-front/docs/architecture.md`).
 
 ## Internationalization
 

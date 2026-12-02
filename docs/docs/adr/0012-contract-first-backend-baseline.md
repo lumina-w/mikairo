@@ -5,7 +5,7 @@
 
 ## Context
 
-The build phase of `kairo-back` starts from a brief that fixes the stack, the
+The build phase of `mikairo-back` starts from a brief that fixes the stack, the
 app layout, the endpoints and the rules of the MVP. The frontend consumes the
 API exactly as documented, so the contract has to be closed and approved
 before any code, and the backend has to prove in CI that it still matches.
@@ -15,7 +15,7 @@ rules) differ from the brief; the brief wins.
 ## Decision
 
 - **Contract first.** `docs/api/openapi.yaml` (OpenAPI 3.1) is the single
-  source of truth. `kairo-back` generates its schema with drf-spectacular and a
+  source of truth. `mikairo-back` generates its schema with drf-spectacular and a
   test fails when the generated schema differs from the approved file. The
   django-allauth headless endpoints are documented but excluded from that
   test, because they are not DRF views and keep allauth's response envelope.
@@ -42,8 +42,8 @@ rules) differ from the brief; the brief wins.
 
 ## Consequences
 
-- Any endpoint change starts in `kairo-docs` and reaches `kairo-back` and
-  `kairo-front` through the same file; drift fails CI.
+- Any endpoint change starts in `mikairo-docs` and reaches `mikairo-back` and
+  `mikairo-front` through the same file; drift fails CI.
 - The auth endpoints follow allauth's specification and versioning; upgrading
   allauth requires checking its headless changelog against
   `docs/api/endpoints.md`.

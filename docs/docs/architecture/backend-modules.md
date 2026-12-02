@@ -2,9 +2,9 @@
 
 Last updated: 09-11-2026
 
-Django apps of `kairo-back`, their responsibilities and the rules they own.
+Django apps of `mikairo-back`, their responsibilities and the rules they own.
 App names are final; the per-repository view (layout, tooling) is in
-`kairo-back/docs/architecture.md`. Decision record:
+`mikairo-back/docs/architecture.md`. Decision record:
 `../adr/0012-contract-first-backend-baseline.md`.
 
 ## Layering

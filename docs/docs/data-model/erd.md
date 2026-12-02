@@ -2,9 +2,9 @@
 
 Last updated: 10-11-2026
 
-Entity relationship diagram and field reference of Kairo. It is the contract
-the Django models of `kairo-back` implement and the shape the Dexie tables of
-`kairo-front` mirror. The API representation of each entity is in
+Entity relationship diagram and field reference of Mikairo. It is the contract
+the Django models of `mikairo-back` implement and the shape the Dexie tables of
+`mikairo-front` mirror. The API representation of each entity is in
 `../api/openapi.yaml`; the rules that read and write these fields are in
 `../product/business-rules.md`. Conventions:
 
@@ -238,7 +238,7 @@ periods are not evaluated, and turning it back on (or unarchiving) resumes the
 evaluation from that local day without evaluating the paused days. The
 service keeps the paused date ranges of the habit so a later re-evaluation
 (R4, R5) skips them too; how they are stored is an implementation detail of
-`kairo-back` and is not exposed by the API.
+`mikairo-back` and is not exposed by the API.
 
 Why the fields beyond the minimum: `consecutive_met_periods` and
 `consolidation_from` make R8 a cache read instead of a history scan;

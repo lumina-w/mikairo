@@ -2,7 +2,7 @@
 
 Last updated: 09-11-2026
 
-Kairo is three deployable pieces plus a documentation repository. The backend
+Mikairo is three deployable pieces plus a documentation repository. The backend
 is a Django REST API with background workers; the frontend is an offline-first
 React PWA; the landing is a static Astro site. Decisions and their reasons are
 in `../adr/`.
@@ -11,13 +11,13 @@ in `../adr/`.
 
 ```mermaid
 C4Context
-    title Kairo system context
+    title Mikairo system context
     Person(user, "User", "Tracks habits on phone and desktop, in es or en")
-    System(kairo, "Kairo", "Habit tracking PWA with focus sessions, read-only calendar link, dashboard and gamification")
+    System(kairo, "Mikairo", "Habit tracking PWA with focus sessions, read-only calendar link, dashboard and gamification")
     System_Ext(google_cal, "Google Calendar API", "Read-only source of calendar blocks (OAuth 2.0)")
     System_Ext(google_id, "Google Identity", "OAuth 2.0 sign-in")
     System_Ext(brevo, "Brevo", "Transactional email: verification, password recovery, deletion confirmation")
-    System_Ext(landing, "Landing (kairo-page)", "Public static site on Vercel with a waitlist")
+    System_Ext(landing, "Landing (mikairo-page)", "Public static site on Vercel with a waitlist")
     Rel(user, kairo, "Uses", "HTTPS, installed PWA")
     Rel(user, landing, "Reads, joins the waitlist", "HTTPS")
     Rel(kairo, google_cal, "Reads events incrementally", "HTTPS, syncToken")
@@ -29,7 +29,7 @@ C4Context
 
 ```mermaid
 C4Container
-    title Kairo containers
+    title Mikairo containers
     Person(user, "User")
     System_Boundary(vps, "Hostinger VPS (Docker Compose)") {
         Container(proxy, "Reverse proxy", "Nginx", "TLS termination, security headers, rate limiting, static assets")
@@ -74,10 +74,10 @@ C4Container
 
 | Repository | Owns | Never contains |
 |---|---|---|
-| `kairo-back` | Django project, apps, Celery tasks, OpenAPI implementation, Docker files for the API stack | Frontend assets, landing content |
-| `kairo-front` | PWA source, service worker config, IndexedDB schema, translations of the app | Server code, secrets |
-| `kairo-page` | Landing pages, legal pages, SEO assets, landing translations | Application code, user data |
-| `kairo-docs` | Everything product-wide: scope, rules, architecture, data model, API design, security, privacy, deployment, roadmap, ADRs | Code |
+| `mikairo-back` | Django project, apps, Celery tasks, OpenAPI implementation, Docker files for the API stack | Frontend assets, landing content |
+| `mikairo-front` | PWA source, service worker config, IndexedDB schema, translations of the app | Server code, secrets |
+| `mikairo-page` | Landing pages, legal pages, SEO assets, landing translations | Application code, user data |
+| `mikairo-docs` | Everything product-wide: scope, rules, architecture, data model, API design, security, privacy, deployment, roadmap, ADRs | Code |
 
 ## Request flow examples
 

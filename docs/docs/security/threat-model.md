@@ -2,7 +2,7 @@
 
 Last updated: 10-11-2026
 
-STRIDE analysis of Kairo's MVP architecture (`../architecture/overview.md`).
+STRIDE analysis of Mikairo's MVP architecture (`../architecture/overview.md`).
 Each threat lists the mitigation and whether it is required for the MVP.
 Requirements referenced as `SR-n` are in `security-requirements.md`.
 
@@ -95,7 +95,7 @@ flowchart LR
 | Token theft from the database or backups | Information disclosure | Tokens encrypted at rest with a key outside the database (`CALENDAR_TOKEN_ENCRYPTION_KEY`), key versioning and rotation task; backups encrypted (SR-11) | Yes |
 | Over-scoped permissions | Elevation | Only `calendar.readonly`; scopes stored and verified after exchange; a connection with write scopes is refused | Yes |
 | Tokens leaked in logs or API responses | Information disclosure | Tokens never serialized or logged; structured logging with denylist of fields (SR-12) | Yes |
-| Using Kairo as a proxy to read someone else's calendar | Elevation | The connection belongs to the authenticated user; no endpoint reads a connection by id across users | Yes |
+| Using Mikairo as a proxy to read someone else's calendar | Elevation | The connection belongs to the authenticated user; no endpoint reads a connection by id across users | Yes |
 | Stale consent after the user revokes at Google | Spoofing | `invalid_grant` sets `reauth_required`; cached events deleted when the connection is removed | Yes |
 | Calendar titles exposed to another device or user | Information disclosure | Same per-user scoping; cached events wiped from IndexedDB on logout | Yes |
 

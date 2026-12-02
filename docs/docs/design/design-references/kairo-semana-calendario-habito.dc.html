@@ -16,7 +16,7 @@
 <section id="t4" style="padding:48px 56px 64px;display:flex;flex-direction:column;gap:32px">
   <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
     <a href="#t4" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 8px;background:#101828;color:#fff;border-radius:4px;text-decoration:none">4</a>
-    <span style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#101828">Kairo MVP · 4. Semana · 5. Calendario · 6. Crear y editar · 7. Detalle de hábito</span>
+    <span style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#101828">Mikairo MVP · 4. Semana · 5. Calendario · 6. Crear y editar · 7. Detalle de hábito</span>
   </div>
 
   <sc-for list="{{ groups }}" as="gr" hint-placeholder-count="2">
@@ -30,7 +30,7 @@
 
               <sc-if value="{{ sc.f.desktop }}" hint-placeholder-val="{{ false }}">
                 <nav style="background:{{ sc.t.surface }};border-right:1px solid {{ sc.t.border }};padding:20px 12px;display:flex;flex-direction:column;gap:2px">
-                  <div style="display:flex;align-items:center;gap:10px;padding:4px 8px 20px"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ sc.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ sc.t.ember }}"></circle></svg><span style="font:700 18px 'Plus Jakarta Sans',sans-serif">Kairo</span></div>
+                  <div style="display:flex;align-items:center;gap:10px;padding:4px 8px 20px"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ sc.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ sc.t.ember }}"></circle></svg><span style="font:700 18px 'Plus Jakarta Sans',sans-serif">Mikairo</span></div>
                   <sc-for list="{{ sc.side }}" as="n" hint-placeholder-count="8">
                     <sc-if value="{{ n.sep }}" hint-placeholder-val="{{ false }}"><span style="height:1px;background:{{ n.t.border }};margin:8px"></span></sc-if>
                     <button aria-current="{{ n.cur }}" style="height:44px;border:none;border-radius:8px;background:{{ n.bg }};color:{{ n.fg }};display:flex;align-items:center;gap:12px;padding:0 12px;font:{{ n.font }};cursor:pointer;text-align:left"><span style="width:20px;height:20px;display:inline-flex">{{ n.icon }}</span>{{ n.l }}</button>

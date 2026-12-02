@@ -16,7 +16,7 @@
 <section id="t7" style="padding:48px 56px 64px;display:flex;flex-direction:column;gap:32px">
   <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
     <a href="#t7" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 8px;background:#101828;color:#fff;border-radius:4px;text-decoration:none">7</a>
-    <span style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#101828">Kairo MVP · 3. Hoy y 8. Sesiones en escritorio y tablet</span>
+    <span style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#101828">Mikairo MVP · 3. Hoy y 8. Sesiones en escritorio y tablet</span>
     <span style="font:400 13px Inter;color:#475467">Versión móvil en <a href="kairo-direccion-visual.dc.html#1b">1b–1k</a>.</span>
   </div>
   <div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
@@ -25,7 +25,7 @@
         <div style="display:flex;align-items:baseline;gap:8px;font-size:12px;color:#475467;white-space:nowrap"><a href="#{{ sc.id }}" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#101828;border-radius:5px;text-decoration:none">{{ sc.id }}</a>{{ sc.label }}</div>
         <div data-screen-label="{{ sc.id }} {{ sc.label }}" style="width:{{ sc.w }};height:{{ sc.h }};border-radius:12px;overflow:hidden;background:{{ sc.t.bg }};box-shadow:0 24px 60px rgba(16,24,40,.2);display:grid;grid-template-columns:{{ sc.frameCols }};font-family:Inter,sans-serif;color:{{ sc.t.text }}">
           <nav style="background:{{ sc.t.surface }};border-right:1px solid {{ sc.t.border }};padding:20px {{ sc.navPadX }};display:flex;flex-direction:column;gap:2px;align-items:{{ sc.navAlign }}">
-            <div style="display:flex;align-items:center;gap:10px;padding:4px 8px 20px"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ sc.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ sc.t.ember }}"></circle></svg><sc-if value="{{ sc.wide }}" hint-placeholder-val="{{ true }}"><span style="font:700 18px 'Plus Jakarta Sans',sans-serif">Kairo</span></sc-if></div>
+            <div style="display:flex;align-items:center;gap:10px;padding:4px 8px 20px"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ sc.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ sc.t.ember }}"></circle></svg><sc-if value="{{ sc.wide }}" hint-placeholder-val="{{ true }}"><span style="font:700 18px 'Plus Jakarta Sans',sans-serif">Mikairo</span></sc-if></div>
             <sc-for list="{{ sc.side }}" as="n" hint-placeholder-count="8">
               <sc-if value="{{ n.sep }}" hint-placeholder-val="{{ false }}"><span style="height:1px;background:{{ n.t.border }};margin:8px;align-self:stretch"></span></sc-if>
               <button aria-current="{{ n.cur }}" aria-label="{{ n.l }}" style="height:44px;min-width:44px;border:none;border-radius:8px;background:{{ n.bg }};color:{{ n.fg }};display:flex;align-items:center;justify-content:{{ n.jc }};gap:12px;padding:0 12px;font:{{ n.font }};cursor:pointer;text-align:left;align-self:stretch"><span style="width:20px;height:20px;display:inline-flex;flex:none">{{ n.icon }}</span><sc-if value="{{ n.wide }}" hint-placeholder-val="{{ true }}"><span>{{ n.l }}</span></sc-if></button>

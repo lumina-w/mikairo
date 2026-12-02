@@ -2,7 +2,7 @@
 
 Last updated: 10-11-2026
 
-Canonical names used in every Kairo document and in code. Entity and field
+Canonical names used in every Mikairo document and in code. Entity and field
 names match `../data-model/erd.md`. A rename happens everywhere in one change.
 
 | Term | Definition |

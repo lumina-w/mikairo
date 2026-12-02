@@ -5,7 +5,7 @@
 
 ## Context
 
-Kairo needs a multi-user REST API with strict per-user isolation, rich
+Mikairo needs a multi-user REST API with strict per-user isolation, rich
 business rules evaluated on a schedule, OAuth integrations, bilingual
 server-generated text and a team of one developer who already runs a Django
 product in production at Lúmina W.

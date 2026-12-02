@@ -16,7 +16,7 @@
 <section id="t3" style="padding:48px 56px 64px;display:flex;flex-direction:column;gap:32px">
   <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
     <a href="#t3" style="font:600 11px ui-monospace,Menlo,monospace;padding:3px 8px;background:#101828;color:#fff;border-radius:4px;text-decoration:none">3</a>
-    <span style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#101828">Kairo MVP · 1. Autenticación y 2. Bienvenida</span>
+    <span style="font:700 20px 'Plus Jakarta Sans',sans-serif;color:#101828">Mikairo MVP · 1. Autenticación y 2. Bienvenida</span>
     <span style="font:400 13px Inter;color:#475467">Componentes de <a href="kairo-componentes.dc.html">la librería (2a y 2b)</a>.</span>
   </div>
 
@@ -31,7 +31,7 @@
 
               <sc-if value="{{ sc.brand }}" hint-placeholder-val="{{ false }}">
                 <div style="background:{{ sc.t.brandBg }};padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;color:#FFFFFF">
-                  <div style="display:flex;align-items:center;gap:12px"><svg width="36" height="36" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#FFFFFF" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="#F26B3A"></circle></svg><span style="font:700 26px 'Plus Jakarta Sans',sans-serif">Kairo</span></div>
+                  <div style="display:flex;align-items:center;gap:12px"><svg width="36" height="36" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#FFFFFF" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="#F26B3A"></circle></svg><span style="font:700 26px 'Plus Jakarta Sans',sans-serif">Mikairo</span></div>
                   <div style="display:flex;flex-direction:column;gap:20px;max-width:520px">
                     <span style="font:700 48px/56px 'Plus Jakarta Sans',sans-serif;letter-spacing:-0.02em;text-wrap:pretty">Constancia mínima, progreso real.</span>
                     <span style="font:400 18px/28px Inter;color:rgba(255,255,255,.88);text-wrap:pretty">Cumple el mínimo de tus hábitos cada día y mide si de verdad haces lo que planeas en tu calendario.</span>
@@ -58,7 +58,7 @@
                         </div>
                         <button style="height:44px;padding:0 4px 0 12px;border:none;background:transparent;color:{{ sc.t.text2 }};font:600 14px Inter;cursor:pointer">Saltar</button>
                       </sc-if>
-                      <sc-if value="{{ sc.logoTop }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px"><svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ sc.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ sc.t.ember }}"></circle></svg><span style="font:700 18px 'Plus Jakarta Sans',sans-serif">Kairo</span></span></sc-if>
+                      <sc-if value="{{ sc.logoTop }}" hint-placeholder-val="{{ false }}"><span style="display:flex;align-items:center;gap:8px"><svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="{{ sc.t.primary }}" transform="rotate(-53 12 12)" style="stroke-width:2.6;stroke-dasharray:45 56.55;stroke-linecap:round"></circle><circle cx="12" cy="3" r="2.4" fill="{{ sc.t.ember }}"></circle></svg><span style="font:700 18px 'Plus Jakarta Sans',sans-serif">Mikairo</span></span></sc-if>
                       <sc-if value="{{ sc.lang }}" hint-placeholder-val="{{ false }}"><button aria-label="Idioma: español. Cambiar a inglés" style="height:44px;padding:0 10px;margin-right:-10px;border:none;background:transparent;color:{{ sc.t.text2 }};display:flex;align-items:center;gap:6px;font:600 13px Inter;cursor:pointer"><span style="width:18px;height:18px;display:inline-flex">{{ ic.globe }}</span>ES</button></sc-if>
                     </div>
 
@@ -271,7 +271,7 @@ class Component extends DCLogic {
 
     const steps = (t, n) => [0, 1, 2].map((i) => ({ c: i < n ? t.primary : t.track }));
     const ob = (t, n, o) => ({ ...base(t), isAuth: false, stepper: true, stepLabel: `Paso ${n} de 3`, steps: steps(t, n), ...o });
-    const step1 = (t) => ob(t, 1, { isStep1: true, title: 'Hagamos Kairo tuyo', sub: 'Tres datos para que tus días y semanas cuadren con tu vida.' });
+    const step1 = (t) => ob(t, 1, { isStep1: true, title: 'Hagamos Mikairo tuyo', sub: 'Tres datos para que tus días y semanas cuadren con tu vida.' });
     const step2 = (t) => ob(t, 2, { isStep2: true, title: 'Tu primer hábito', sub: 'Empieza con uno pequeño. Lo importante es cumplir el mínimo.' });
     const csv = (t) => ob(t, 2, { isCsv: true, back: true, stepper: false, title: 'Importar desde CSV', sub: 'Usa la plantilla: una fila por hábito con categoría, tipo, unidad, mínimo y objetivo.' });
     const step3 = (t) => ob(t, 3, { isStep3: true, title: 'Conecta tu calendario', sub: 'Opcional, pero es lo que permite medir el tiempo real que dedicas a lo que planeas.' });

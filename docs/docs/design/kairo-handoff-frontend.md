@@ -1,4 +1,4 @@
-# Kairo MVP · Nota de handoff para frontend (React + Tailwind)
+# Mikairo MVP · Nota de handoff para frontend (React + Tailwind)
 
 Fuente visual: `kairo-direccion-visual.dc.html` (guía), `kairo-componentes.dc.html` (librería) y las pantallas `kairo-*.dc.html`. Todo valor de este documento sale de ahí.
 

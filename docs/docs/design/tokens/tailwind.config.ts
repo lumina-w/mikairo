@@ -1,6 +1,6 @@
 import type { Config } from 'tailwindcss';
 
-// Kairo Tailwind theme. All colors resolve to CSS variables from tokens.css,
+// Mikairo Tailwind theme. All colors resolve to CSS variables from tokens.css,
 // so light/dark/system switching needs no Tailwind "dark:" variants for color.
 const v = (name: string) => `var(--k-${name})`;
 

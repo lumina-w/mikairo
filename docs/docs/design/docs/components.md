@@ -35,7 +35,7 @@ Props: `children`. Reads the global stores (session, sync, coins).
 - **Inactive item:** `text-ink-2`, weight 500.
 
 ### `Sidebar` / `SideRail` (≥ 768)
-- **Content:** logo (26 px isotype + "Kairo" 18/700 display), then items Today, Week, Calendar, Sessions, Dashboard, a divider, then Archive, Categories, Settings.
+- **Content:** logo (26 px isotype + "Mikairo" 18/700 display), then items Today, Week, Calendar, Sessions, Dashboard, a divider, then Archive, Categories, Settings.
 - **Items:** 44 px high, 8 px radius, 20 px icon, 14 px label. Active state is the same as `BottomNav`.
 - **Rail variant:** hides labels; each item keeps its `aria-label`.
 

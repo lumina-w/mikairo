@@ -1,6 +1,6 @@
 // Open and closed groups of the guide navigation. The sidebar and the bottom sheet share
 // one remembered state per browser; the group of the current page always starts open.
-const KEY = 'kairo-docs-nav';
+const KEY = 'mikairo-docs-nav';
 
 function readOpen(): string[] {
   try {

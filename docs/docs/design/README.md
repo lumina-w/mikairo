@@ -1,7 +1,7 @@
-# Handoff: Kairo PWA — MVP frontend
+# Handoff: Mikairo PWA — MVP frontend
 
 ## Overview
-Kairo (working name, by Lúmina W) is a PWA for building, tracking and measuring habits. Its principle is **"minimum consistency, real progress"**: what counts is hitting a habit's *minimum* every period, not perfection.
+Mikairo (working name, by Lúmina W) is a PWA for building, tracking and measuring habits. Its principle is **"minimum consistency, real progress"**: what counts is hitting a habit's *minimum* every period, not perfection.
 
 The MVP scope:
 - **Habits to build:** check, quantity, multi-log or calendar-linked.
@@ -78,7 +78,7 @@ Setup steps:
 | bg / surface / elevated | `#F7F8FA` / `#FFFFFF` / `#FFFFFF` | `#0B1220` / `#121A2B` / `#18233A` |
 | border / sunken | `#E4E7EC` / `#F1F3F6` | `#24314D` / `#1C2840` |
 | text / text-2 / text-3 | `#101828` / `#475467` / `#667085` | `#F2F4F7` / `#98A2B3` / `#7D8799` |
-| primary (Kairo Teal) | `#0E7C7B` | `#2DB7B1` (text `#4FD1CB`) |
+| primary (Mikairo Teal) | `#0E7C7B` | `#2DB7B1` (text `#4FD1CB`) |
 | ember (streaks, active session) | `#F26B3A`, text `#B8441A` | `#FF8A5C`, text `#FF9C75` |
 | gold (coins, shield) | `#F2B53A`, text `#8A5A00` | `#F5C35C` |
 | success (minimum) / achieve (goal) | `#2FA36B` / `#0B7D49` | `#4CC38A` / `#3BD98F` |

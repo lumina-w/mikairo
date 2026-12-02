@@ -1,10 +1,10 @@
-# kairo-docs
+# mikairo-docs
 
-Canonical documentation of **Kairo**, a habit tracking PWA by
+Canonical documentation of **Mikairo**, a habit tracking PWA by
 Lúmina W. This repository is the single source of truth for the product scope,
 the architecture, the data model, the API design, the security and privacy
 requirements, the deployment plan, the roadmap and the decision records. The
-three code repositories (`kairo-back`, `kairo-front`, `kairo-page`) keep only
+three code repositories (`mikairo-back`, `mikairo-front`, `mikairo-page`) keep only
 repository-specific documentation and link here.
 
 Last updated: 10-11-2026
@@ -22,7 +22,7 @@ This repository has two parts (ADR 0014):
 Name, domains, contact and other product-wide values are declared in
 [`docs/VARIABLES.md`](docs/VARIABLES.md).
 
-## What Kairo is
+## What Mikairo is
 
 A progressive web app (mobile and desktop) to create, track and measure
 positive habits (to build) and negative habits (to quit). Habits can optionally
@@ -39,10 +39,10 @@ Full description: [`docs/product/overview.md`](docs/product/overview.md) and
 
 | Repository | Role | Stack |
 |---|---|---|
-| [`kairo-back`](https://github.com/lumina-w/kairo-back) | REST API, background jobs, calendar connectors | Django, Django REST Framework, PostgreSQL, Celery, Redis, django-allauth |
-| [`kairo-front`](https://github.com/lumina-w/kairo-front) | Offline-first PWA | React, Vite, TypeScript, Tailwind, vite-plugin-pwa, Dexie.js, Recharts, react-i18next |
-| [`kairo-page`](https://github.com/lumina-w/kairo-page) | Public landing page | Astro (static), Tailwind, pnpm, Vitest, Playwright, Vercel (same stack as `terracore-page`) |
-| `kairo-docs` (this repo) | Canonical documentation and the product guide site | Markdown, Mermaid, OpenAPI 3.1; guide site in Astro (static, MDX), pnpm, Vitest, Playwright, Vercel |
+| [`mikairo-back`](https://github.com/lumina-w/mikairo-back) | REST API, background jobs, calendar connectors | Django, Django REST Framework, PostgreSQL, Celery, Redis, django-allauth |
+| [`mikairo-front`](https://github.com/lumina-w/mikairo-front) | Offline-first PWA | React, Vite, TypeScript, Tailwind, vite-plugin-pwa, Dexie.js, Recharts, react-i18next |
+| [`mikairo-page`](https://github.com/lumina-w/mikairo-page) | Public landing page | Astro (static), Tailwind, pnpm, Vitest, Playwright, Vercel (same stack as `terracore-page`) |
+| `mikairo-docs` (this repo) | Canonical documentation and the product guide site | Markdown, Mermaid, OpenAPI 3.1; guide site in Astro (static, MDX), pnpm, Vitest, Playwright, Vercel |
 
 ## Map of this repository
 
@@ -65,7 +65,7 @@ Full description: [`docs/product/overview.md`](docs/product/overview.md) and
 
 ## Conventions
 
-- Everything in the Kairo repositories is written in English. Product copy
+- Everything in the Mikairo repositories is written in English. Product copy
   ships in Spanish and English from day one (`docs/architecture/i18n.md`).
 - Diagrams are Mermaid, inside the Markdown files.
 - Git flow, commits and pull requests follow the Lúmina W standard defined by
@@ -77,7 +77,7 @@ Full description: [`docs/product/overview.md`](docs/product/overview.md) and
 
 ## Relationship with TerraCore
 
-Kairo reuses the repository layout, naming (`-back`, `-front`, `-page`,
+Mikairo reuses the repository layout, naming (`-back`, `-front`, `-page`,
 `-docs`), git flow and shared tooling of the TerraCore repositories of the same
 organization. It does not share code, data, infrastructure accounts or product
 content with TerraCore. Nothing in this repository describes TerraCore.

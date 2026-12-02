@@ -5,7 +5,7 @@ Last updated: 10-11-2026
 Every rule has an identifier (`R1`, `R2`, ...) that other documents and tests
 reference: a test that covers a rule carries its id in its name
 (`test_r3_...`). Rules are implemented in the `services/` packages of
-`kairo-back` (`../architecture/backend-modules.md`), never in views or
+`mikairo-back` (`../architecture/backend-modules.md`), never in views or
 serializers. Field names are the ones of `../data-model/erd.md`. All
 computations happen in the user's timezone unless a rule says otherwise.
 

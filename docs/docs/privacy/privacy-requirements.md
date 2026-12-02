@@ -2,7 +2,7 @@
 
 Last updated: 10-11-2026
 
-Kairo processes personal data of individuals in Colombia first, so the
+Mikairo processes personal data of individuals in Colombia first, so the
 baseline is **Law 1581 of 2012** (Habeas Data) with Decree 1377 of 2013, and
 the design is **prepared for GDPR** so European users can be served later
 without re-architecture. This document lists requirements, not legal advice.
@@ -31,11 +31,11 @@ product-specific legal drafting (decided on 09-11-2026).
 | Audit events (hashed IP, user agent, action) | System | Security | Legitimate interest of the controller to secure the service, disclosed in the policy | Legitimate interest (art. 6.1.f) | 1 year |
 | Export archives | User request | Portability | Consent | Legal obligation (art. 20) | 72 hours |
 | Device id | PWA | Sync diagnostics and rate limiting | Consent | Legitimate interest | Until logout |
-| Waitlist entry (name, email, consent time, page, language, user agent; no IP) | Landing form | Notify about the opening of Kairo | Explicit consent in the form | Consent (art. 6.1.a) | Until the user asks to leave or 12 months after launch, whichever comes first |
+| Waitlist entry (name, email, consent time, page, language, user agent; no IP) | Landing form | Notify about the opening of Mikairo | Explicit consent in the form | Consent (art. 6.1.a) | Until the user asks to leave or 12 months after launch, whichever comes first |
 
 No analytics, advertising or profiling third parties in the app. The landing
 may use privacy-respecting analytics only with a consent banner
-(`kairo-page/docs/seo.md`).
+(`mikairo-page/docs/seo.md`).
 
 ## Rights and how the product serves them
 
