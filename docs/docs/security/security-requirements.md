@@ -1,6 +1,6 @@
 # Security requirements
 
-Last updated: 10-11-2026
+Last updated: 01-12-2026
 
 Reference: OWASP Application Security Verification Standard (ASVS) level 2.
 Each requirement has an identifier `SR-n` referenced by the threat model and,
@@ -141,6 +141,40 @@ summarized in `mikairo-back/docs/security.md` and `mikairo-front/docs/architectu
   retention 30 days, restore rehearsed quarterly and documented.
 - **SR-26 Email authenticity.** SPF, DKIM and DMARC configured for the
   sending domain through Brevo.
+
+## Internal commercial API
+
+Requirements of the namespace Lúmina OS reads
+(`../api/internal-commercial.md`, ADR 0015). They implement the mandatory
+security requirements of LW-STD-IPI 1.0.0 (section 5 of the standard in
+`@lumina-w/dev-standards`).
+
+- **SR-27 Service authentication.** Every request carries a JWT client
+  assertion signed by Lúmina OS (EdDSA or ES256), verified with the public
+  keys of `INTERNAL_COMMERCIAL_PUBLIC_KEYS` by `kid`: audience
+  `mikairo:<environment>`, issuer `lumina-os:<environment>`, lifetime of 60
+  seconds at most, 30 seconds of clock skew, single-use `jti` cached in
+  Redis for 120 seconds (refused if Redis is unavailable). Before it, the
+  Cloudflare Access assertion is verified. Sessions, CSRF tokens and any
+  other credential are refused on the namespace; tests cover no token,
+  expired, wrong audience, wrong issuer, unknown key, replayed `jti`, missing
+  scope and a valid user session.
+- **SR-28 Allowlisted output.** Dedicated serializers return exactly the
+  fields of the contract; a test asserts the key set of every response.
+  Never served: email, display name, timezone, locale, consent fields, any
+  habit, log, focus, calendar, coin, import, report or notification content,
+  IPs, user agents or tokens. Activity is served as daily counts only.
+- **SR-29 Isolation and limits.** A dedicated Nginx `location /internal/`
+  accepts only Cloudflare's published ranges, requires the
+  `Cf-Access-Jwt-Assertion` header, has its own `limit_req` zone and never
+  falls through to the PWA or `/api/`; the application adds a throttle scope
+  `internal` per `kid`, a page size of 500 at most and a 5 second statement
+  timeout. Only `GET` and `HEAD`. The namespace is absent from every public
+  schema, answers `404` while `INTERNAL_COMMERCIAL_API_ENABLED` is off, and
+  staging and production use distinct keys, audiences and issuers.
+- **SR-30 Access log.** Every request writes an `InternalAccessLog` row
+  (`kid`, HMAC of the `jti`, scope, path, status, record count, latency),
+  kept 1 year; tokens are never logged (SR-12).
 
 ## Verification
 

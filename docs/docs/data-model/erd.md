@@ -1,6 +1,6 @@
 # Data model
 
-Last updated: 10-11-2026
+Last updated: 01-12-2026
 
 Entity relationship diagram and field reference of Mikairo. It is the contract
 the Django models of `mikairo-back` implement and the shape the Dexie tables of
@@ -503,6 +503,62 @@ every stored payload matches the schema.
 | `rows` | json | Normalized valid rows, needed by confirm; deleted at confirm or expiry |
 | `created_ids` | array of uuid | Habits created at confirm |
 | `expires_at` | datetime | `created_at + IMPORT_TTL_HOURS` (24) |
+
+## Internal commercial integration
+
+Entities of the `commercial` app (ADR 0015, `../api/internal-commercial.md`).
+None has a foreign key to `User`: they must survive the purge, and they
+store the account id as a plain UUID. None stores personal or habit data.
+
+### CommercialEvent
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | uuid | `event_id` in the contract |
+| `sequence` | bigint | Own PostgreSQL sequence, allocated under an advisory lock distinct from the sync lock (ADR 0015); unique |
+| `type` | enum | `account.created`, `account.updated`, `account.deleted`, `account.erased` |
+| `account_id` | uuid | `User.id` at the time of the event; no FK |
+| `occurred_at` | datetime | Commit time of the change |
+| `data` | json | Account snapshot of the contract (`previous` for status changes, `synthetic` at go-live); empty for `account.erased` |
+| `created_at` | datetime | Purged after 180 days by `prune_commercial_data` |
+
+Append-only: the application never updates or deletes a row except the
+retention prune. Index on `sequence`.
+
+### CommercialTombstone
+
+| Field | Type | Notes |
+|---|---|---|
+| `account_id` | uuid | Primary key; `User.id` of the purged account |
+| `erased_at` | datetime | Purge time; row kept 24 months |
+
+Written in the purge transaction, so `GET /accounts/{id}` answers a tombstone
+instead of `404`.
+
+### ActivityDaily
+
+| Field | Type | Notes |
+|---|---|---|
+| `date` | date | Primary key; day cut at `America/Bogota` |
+| `registered_users`, `new_users`, `active_users_1d`, `active_users_7d`, `active_users_30d`, `active_accounts_30d` | integer | Definitions in `../api/internal-commercial.md` |
+| `features` | json | List of `{key, active_accounts_30d, events_1d}` |
+| `computed_at` | datetime | Kept 25 months |
+
+Counts only; no user id is stored.
+
+### InternalAccessLog
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | bigint | Internal |
+| `kid` | string | Key id of the assertion |
+| `jti_hash` | string | HMAC-SHA256 of the `jti` with `AUDIT_HASH_KEY`; never the token |
+| `scope` | string | Scope required by the endpoint |
+| `path` | string | Path without query values |
+| `status` | integer | HTTP status answered |
+| `record_count` | integer | Items returned |
+| `latency_ms` | integer | |
+| `created_at` | datetime | Kept 1 year (SR-30) |
 
 ## Indexes worth planning
 

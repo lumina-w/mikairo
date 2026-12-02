@@ -1,6 +1,6 @@
 # Privacy requirements
 
-Last updated: 10-11-2026
+Last updated: 01-12-2026
 
 Mikairo processes personal data of individuals in Colombia first, so the
 baseline is **Law 1581 of 2012** (Habeas Data) with Decree 1377 of 2013, and
@@ -17,6 +17,11 @@ product-specific legal drafting (decided on 09-11-2026).
   (transactional email), Google (OAuth and calendar API, as an independent
   controller for its own services). Processing agreements or terms are
   reviewed and listed in the privacy policy.
+- **Internal systems of the controller:** Lúmina OS, the back-office of
+  Lúmina W, receives pseudonymous account facts and daily activity counts
+  through the internal commercial API (ADR 0015). It is not a third party;
+  its hosting provider (Railway) and the edge provider (Cloudflare) are
+  processors and are listed in the policy.
 
 ## Data inventory
 
@@ -31,9 +36,12 @@ product-specific legal drafting (decided on 09-11-2026).
 | Audit events (hashed IP, user agent, action) | System | Security | Legitimate interest of the controller to secure the service, disclosed in the policy | Legitimate interest (art. 6.1.f) | 1 year |
 | Export archives | User request | Portability | Consent | Legal obligation (art. 20) | 72 hours |
 | Device id | PWA | Sync diagnostics and rate limiting | Consent | Legitimate interest | Until logout |
+| Account lifecycle facts (random account id, registration time, deletion request and purge times, status) and daily activity counts with no user id | System | Commercial and operational analytics of the controller in Lúmina OS | Authorization given at registration, with this purpose named in the policy (update pending, see below) | Legitimate interest (art. 6.1.f) | In Mikairo: events 180 days, tombstone 24 months, daily counts 25 months; in Lúmina OS: per the Lúmina W integration standard |
 | Waitlist entry (name, email, consent time, page, language, user agent; no IP) | Landing form | Notify about the opening of Mikairo | Explicit consent in the form | Consent (art. 6.1.a) | Until the user asks to leave or 12 months after launch, whichever comes first |
 
-No analytics, advertising or profiling third parties in the app. The landing
+No analytics, advertising or profiling third parties in the app. The
+controller's own commercial analytics (Lúmina OS) receive no personal,
+habit or health data and involve no third party beyond the processors above. The landing
 may use privacy-respecting analytics only with a consent banner
 (`mikairo-page/docs/seo.md`).
 
@@ -111,6 +119,9 @@ staff by need.
   jurisdiction with an adequate level of protection or sign standard clauses).
 - Brevo (EU-based) and Google (global): covered by their terms; listed in the
   policy as transfers.
+- Railway (Lúmina OS hosting, region to confirm) and Cloudflare (global edge):
+  listed in the policy as transfers before the internal commercial API is
+  enabled in production.
 
 ## Policy documents (to be written in the landing, both languages)
 
@@ -121,6 +132,13 @@ staff by need.
 - Terms of service.
 - Cookie notice (the app uses only strictly necessary cookies; the landing's
   analytics, if any, need consent).
+- Update for the internal commercial integration (ADR 0015): add the purpose
+  "commercial and operational analytics of the controller", the data of the
+  inventory row above, and Railway and Cloudflare as processors. Decree 1377
+  of 2013 requires communicating substantial changes of the policy before
+  applying them, and step 4 of the consent flow asks for renewed acceptance.
+  The namespace stays off in production until this is published (MVP item
+  16). Legal review pending.
 
 ## Registration with the national database (RNBD)
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 27-11-2026
+Last updated: 01-12-2026
 
 > **No Phase 2 work starts until every MVP item is complete.**
 
@@ -46,6 +46,11 @@ open until confirmed against `quality/definition-of-done.md`.
       tests and the CD workflows are in `mikairo-back` `dev` (10-11-2026); the
       item waits for the VPS, the Cloudflare rules and the GitHub
       environments with the deploy secrets
+
+- [ ] Internal commercial integration with Lúmina OS (product item 16, ADR
+      0015, pilot of LW-STD-IPI 1.0.0): design approved 01-12-2026;
+      `mikairo-back` implementation, Cloudflare Access rule and privacy
+      policy update pending
 
 ### Product items (numbering follows `product/mvp-scope.md`)
 

@@ -1,6 +1,6 @@
 # Background jobs
 
-Last updated: 10-11-2026
+Last updated: 01-12-2026
 
 Celery tasks of `mikairo-back`, their schedule and what they own. Redis is the
 broker and result backend; Celery Beat holds the schedule
@@ -18,9 +18,11 @@ to re-run.
 | `reevaluate_from(habit_id, period_start)` | On demand, after an edit of a closed period (log, session, freeze) | `tracking` | Recomputes that period and the later ones, coin adjustments, milestone revocations | R5, R9, R18, R19 |
 | `send_email(template, user_id, context)` | On demand | `accounts` | Through django-anymail (Brevo), in the user's locale, retries on transient failures | MVP items 1, 15 |
 | `build_data_export(export_id)` | On demand | `accounts` | JSON and CSV ZIP (formula-neutralized cells), stored outside the web root, email when ready | MVP item 15 |
-| `purge_deleted_accounts()` | Daily at 03:00 UTC | `accounts` | Deletes accounts past `purge_after`: revokes calendar tokens, deletes user data, keeps only anonymized `AuditLog` rows | Privacy |
+| `purge_deleted_accounts()` | Daily at 03:00 UTC | `accounts` | Deletes accounts past `purge_after`: revokes calendar tokens, deletes user data, keeps only anonymized `AuditLog` rows, and writes `account.erased` plus a `CommercialTombstone` in the same transaction (ADR 0015) | Privacy |
 | `cleanup_expired()` | Daily at 04:30 UTC | `accounts`, `imports`, `core` | Deletes expired exports (files and rows), expired import jobs, idempotency records older than 24 h, used OAuth states | Security |
 | `purge_tombstones()` | Daily at 04:00 UTC | `tracking`, `focus` | Deletes tombstones and soft-deleted rows older than `TOMBSTONE_RETENTION_DAYS` | `offline-sync.md` |
+| `snapshot_daily_activity()` | Daily at 05:30 UTC (00:30 in `America/Bogota`) | `commercial` | Computes the `ActivityDaily` row of the previous Bogota day from the selectors of `tracking`, `focus`, `integrations`, `imports` and `gamification`; upsert by date, so a re-run fixes a missed day | ADR 0015 |
+| `prune_commercial_data()` | Daily at 04:45 UTC | `commercial` | Deletes `CommercialEvent` rows older than 180 days, `CommercialTombstone` older than 24 months, `ActivityDaily` older than 25 months and `InternalAccessLog` older than 1 year | ADR 0015 |
 | `rotate_token_encryption()` | Manual | `integrations` | Re-encrypts every token with the newest MultiFernet key | Security |
 
 Celery Beat (`django-celery-beat`, database scheduler) is a single instance;

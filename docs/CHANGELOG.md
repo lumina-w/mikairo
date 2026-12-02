@@ -14,6 +14,13 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 01-12-2026: internal commercial integration with Lúmina OS, pilot of the
+  Lúmina W Internal Product Integration Standard 1.0.0 (owner decision): ADR
+  0015, MVP item 16, `api/internal-commercial.md`, entities
+  `CommercialEvent`, `CommercialTombstone`, `ActivityDaily` and
+  `InternalAccessLog`, tasks `snapshot_daily_activity` and
+  `prune_commercial_data`, SR-27 to SR-30, a threat model section (review
+  for a new integration) and the privacy policy update it requires.
 - 10-11-2026: cancelling an account deletion by signing in during the grace
   period (owner decision): the login answers `409 account_pending_deletion`
   with `purge_after` and the Google callback returns

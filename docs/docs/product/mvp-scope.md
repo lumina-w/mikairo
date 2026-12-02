@@ -1,6 +1,6 @@
 # MVP scope
 
-Last updated: 10-11-2026
+Last updated: 01-12-2026
 
 The MVP is the only scope under construction. Each item below has acceptance
 criteria; an item is done when every criterion holds, is covered by tests
@@ -264,6 +264,29 @@ was except the Google Calendar connection, and declining keeps it scheduled
 and signs the user out (owner decision, 10-11-2026); the sensitive data
 consent is withdrawn or given again with a switch in Settings, with a
 confirmation before withdrawing, and withdrawing deletes no data.
+
+## 16. Internal commercial integration (operational)
+
+Not an end-user feature: the company's back-office, Lúmina OS, reads account
+and activity facts of Mikairo through the internal API of the Lúmina W
+Internal Product Integration Standard (LW-STD-IPI 1.0.0). Added by the owner
+on 01-12-2026; design in `../adr/0015-internal-commercial-integration-with-lumina-os.md`.
+
+- Internal read-only namespace `/internal/commercial/v1/` with the `accounts`,
+  `events` and `activity` capabilities (`../api/internal-commercial.md`).
+- Account lifecycle events recorded at the source, including the purge.
+- Daily activity aggregates (registered, new and active users, feature
+  adoption), counts only.
+
+Acceptance criteria: the standard's contract test kit passes against
+staging; every negative authentication case of SR-27 is refused; no response
+contains a field outside the contract or any personal, habit, log, focus,
+calendar or coin data (SR-28); every registration, deletion request,
+cancelled deletion and purge produces exactly one event in the same
+transaction as the change; the purge leaves only a tombstone; the namespace
+answers `404` while `INTERNAL_COMMERCIAL_API_ENABLED` is off, and it is not
+enabled in production before the privacy policy names the new purpose
+(`../privacy/privacy-requirements.md`).
 
 ## Out of the MVP
 

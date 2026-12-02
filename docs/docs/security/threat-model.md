@@ -1,6 +1,6 @@
 # Threat model
 
-Last updated: 10-11-2026
+Last updated: 01-12-2026
 
 STRIDE analysis of Mikairo's MVP architecture (`../architecture/overview.md`).
 Each threat lists the mitigation and whether it is required for the MVP.
@@ -17,7 +17,8 @@ Requirements referenced as `SR-n` are in `security-requirements.md`.
 | Focus sessions and timestamps | Medium | Behavioral profile |
 | Coins and streaks | Low | Integrity matters for trust, not confidentiality |
 | Export archives | High | Everything above in one file |
-| Infrastructure secrets | Critical | Database, Redis, encryption key, Brevo key, OAuth client secret |
+| Infrastructure secrets | Critical | Database, Redis, encryption key, Brevo key, OAuth client secret, Lúmina OS verification keys and Cloudflare Access settings |
+| Account lifecycle events and activity counts | Medium | Business-confidential; pseudonymous ids, no personal data |
 
 ## Trust boundaries
 
@@ -109,6 +110,26 @@ flowchart LR
 | Residual data after account deletion | Information disclosure | Deletion job removes rows and files, revokes tokens; anonymized audit event only; backups age out per retention | Yes |
 | Restoring someone else's account pending deletion (forged, replayed or fixated restore) | Spoofing, Elevation | A restore is offered only after valid credentials or a verified Google login, inside the grace period; the pending restore lives in the server session, never in a URL or response body, with the session key rotated when it is created; single use, 10 minutes, bound to the user and the deletion it was issued for; CSRF header and `SameSite=Lax` on the restore; rate limited (`account_restore`); `account_restore` audited (SR-5, SR-16) | Yes |
 | Revealing that an account is pending deletion | Information disclosure | Only answered after the credentials are verified; a wrong password answers like any failed login and counts toward the lockout | Yes |
+
+### Internal commercial API (Lúmina OS)
+
+The only cross-user read path (`../api/internal-commercial.md`, ADR 0015).
+Lúmina OS is an internal system of the same controller, outside this trust
+boundary: it reaches Nginx through Cloudflare like any client.
+
+| Threat | Category | Mitigation | MVP |
+|---|---|---|---|
+| An outsider calls `/internal/` pretending to be Lúmina OS | Spoofing | Cloudflare Access service token at the edge, verified again by the application; Nginx location limited to Cloudflare ranges; JWT client assertion with audience, issuer and scopes (SR-27, SR-29) | Yes |
+| A stolen user session or CSRF token is used on the namespace | Spoofing, Elevation | Only the service authentication class is accepted there; test with a valid session (SR-27) | Yes |
+| A captured request is replayed | Spoofing | 60 second lifetime and single-use `jti` in Redis, refused when Redis is down (SR-27) | Yes |
+| A staging key reads production, or the reverse | Elevation | Distinct keys, audiences and issuers per environment (SR-29) | Yes |
+| Habit, health-adjacent or personal data leaks through the namespace | Information disclosure | Allowlisted serializers and key-set tests; activity only as counts; no contact data for individual accounts (SR-28) | Yes |
+| The namespace is advertised by a public schema | Information disclosure | Excluded from every schema; test (SR-29) | Yes |
+| Lúmina OS (or an attacker with its key) floods the API | Denial of service | Edge and Nginx rate limits, `internal` throttle per `kid`, page cap, statement timeout (SR-29) | Yes |
+| Account events are skipped or invented | Tampering | Events written in the same transaction as the change; gap-free sequence under an advisory lock; append-only table (ADR 0015) | Yes |
+| Erased account data survives in the outbox | Information disclosure | Events carry no personal data; the tombstone keeps only the random id and the erasure time; retention prune (ADR 0015) | Yes |
+| No trace of what Lúmina OS read | Repudiation | `InternalAccessLog` per request (SR-30) | Yes |
+| The Lúmina OS signing key leaks | Spoofing | Read-only scopes; revocation by removing the `kid` from configuration; rotation with two keys; Cloudflare Access still required | Yes |
 
 ### Infrastructure and operations
 

@@ -1,6 +1,6 @@
 # Backend modules
 
-Last updated: 09-11-2026
+Last updated: 01-12-2026
 
 Django apps of `mikairo-back`, their responsibilities and the rules they own.
 App names are final; the per-repository view (layout, tooling) is in
@@ -48,6 +48,7 @@ flowchart TB
     reports --> tracking
     reports --> gamification
     imports --> habits
+    commercial --> core
 ```
 
 | App | Responsibility | Owns (entities) | Rules |
@@ -63,6 +64,7 @@ flowchart TB
 | `notifications` | In-app notifications; reminders are exposed by `habits` and fired by the client | `Notification` | |
 | `reports` | Weekly report generation and the dashboard selectors | `WeeklyReport` | R10, R11, R17 |
 | `imports` | CSV template, upload validation and preview, confirm | `ImportJob` | R20 |
+| `commercial` | Internal commercial API for Lúmina OS (`/internal/commercial/v1/`): service assertion authentication, scopes, account and activity selectors across users (counts and allowlisted fields only), the outbox writer fed by the account lifecycle hooks of `core.registry`, daily activity snapshot. Reads other apps only through their selectors | `CommercialEvent`, `CommercialTombstone`, `ActivityDaily`, `InternalAccessLog` | ADR 0015, SR-27 to SR-30 |
 
 Why sync lives in `tracking`: it only writes logs and sessions and needs the
 evaluation services right after applying them; `focus` exposes a service the
@@ -86,6 +88,10 @@ sync service calls for sessions.
 - **Email**: Brevo through django-anymail.
 - **Background jobs**: Celery with Redis and celery-beat
   (`background-jobs.md`).
+- **Internal commercial API**: the only cross-user read path of the API. Its
+  views never use `OwnerScopedMixin` or the session authentication, and the
+  public views never use its authentication class
+  (`../adr/0015-internal-commercial-integration-with-lumina-os.md`).
 - **Admin**: Django Admin at `ADMIN_URL_PATH`, `is_staff` only, network
   restricted by the proxy, CSP headers; it shows only what support needs.
 

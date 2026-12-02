@@ -1,6 +1,6 @@
 # Glossary
 
-Last updated: 10-11-2026
+Last updated: 01-12-2026
 
 Canonical names used in every Mikairo document and in code. Entity and field
 names match `../data-model/erd.md`. A rename happens everywhere in one change.
@@ -53,3 +53,5 @@ names match `../data-model/erd.md`. A rename happens everywhere in one change.
 | **Onboarding** | The first-run steps after sign in; finished once per account (`User.onboarding_completed_at`). |
 | **MVP** | The only scope under construction until it is complete. Defined in `mvp-scope.md`. |
 | **Phase 2 / Phase 3+** | Everything else, listed only in `../ROADMAP.md`. |
+| **Lúmina OS** | The internal back-office of Lúmina W. It reads account and activity facts of Mikairo through the internal commercial API; it is not part of the product and users never see it. |
+| **Internal commercial API** | The read-only namespace `/internal/commercial/v1/` that only Lúmina OS can call (ADR 0015, `../api/internal-commercial.md`). Not the public API. |
