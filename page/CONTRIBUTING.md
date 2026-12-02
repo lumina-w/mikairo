@@ -1,4 +1,4 @@
-# Contributing to kairo-page
+# Contributing to mikairo-page
 
 This repository follows the Lúmina W standard shared by the TerraCore
 repositories: the git flow, commit format and PR rules come from
@@ -46,9 +46,9 @@ single line the TerraCore repositories carry.
 
 ## Review checklist
 
-- Scope: the change stays inside the MVP (`kairo-docs/docs/product/mvp-scope.md`).
+- Scope: the change stays inside the MVP (`mikairo-docs/docs/product/mvp-scope.md`).
 - Claims: the page only presents what the MVP does
-  (`kairo-docs/docs/product/mvp-scope.md`).
+  (`mikairo-docs/docs/product/mvp-scope.md`).
 - CSP: any new external origin is added to `vercel.json` in the same PR.
 - Language: English in code and docs; page copy in `es` and `en`; no em
   dash in any rendered string.
@@ -59,7 +59,7 @@ single line the TerraCore repositories carry.
 ## Definition of done
 
 Documentation phase: every item of the review checklist holds and internal
-links resolve. Build phase: `kairo-docs/docs/quality/definition-of-done.md`,
+links resolve. Build phase: `mikairo-docs/docs/quality/definition-of-done.md`,
 plus the landing commands (format check, lint, typecheck, unit tests, build,
 and E2E when markup or navigation changed) passing locally and in CI. The commands are
 placeholders in `CLAUDE.md` until the project exists.

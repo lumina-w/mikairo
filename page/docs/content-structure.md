@@ -4,7 +4,7 @@ Last updated: 10-11-2026
 
 Sections of the landing in order, as the owner's design defines them. The
 final copy lives in `src/content/es.ts` and `src/content/en.ts`. Every claim
-must be true of the MVP (`kairo-docs/docs/product/mvp-scope.md`); the only
+must be true of the MVP (`mikairo-docs/docs/product/mvp-scope.md`); the only
 future feature shown is labeled "coming soon". Each section exists in `es`
 and `en`.
 
@@ -44,7 +44,7 @@ the hero CTA scrolls out of view.
 
 | Page | Goal | Source |
 |---|---|---|
-| Privacy policy | Data processing policy with the content Decree 1377 of 2013 requires, GDPR-ready, covering the app and the waitlist | Standard template adapted to `kairo-docs/docs/privacy/privacy-requirements.md` |
+| Privacy policy | Data processing policy with the content Decree 1377 of 2013 requires, GDPR-ready, covering the app and the waitlist | Standard template adapted to `mikairo-docs/docs/privacy/privacy-requirements.md` |
 | Habeas Data (personal data processing policy) | Controller, purposes, rights, inquiry and claim procedure (Law 1581, arts. 14 and 15), validity; the NIT and the effective date are pending and render as placeholders | Owner's design, pending legal review |
 | Terms of service | Conditions of use | Standard template |
 | 404 | Recover lost visitors | None |

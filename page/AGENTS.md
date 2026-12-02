@@ -1,19 +1,19 @@
 # AGENTS.md
 
-Rules for any coding agent that edits `kairo-page`. `CLAUDE.md` holds the
+Rules for any coding agent that edits `mikairo-page`. `CLAUDE.md` holds the
 same rules for Claude Code; if the two ever differ, `CLAUDE.md` wins and this
 file is fixed in the same change.
 
 ## Scope
 
-The static Astro landing of Kairo. Status: build phase, built from the
+The static Astro landing of Mikairo. Status: build phase, built from the
 owner's design.
 
 ## Before any change
 
-Read `kairo-docs/docs/VARIABLES.md`, `kairo-docs/docs/product/overview.md`,
-`kairo-docs/docs/product/mvp-scope.md`,
-`kairo-docs/docs/privacy/privacy-requirements.md`, then this repository's
+Read `mikairo-docs/docs/VARIABLES.md`, `mikairo-docs/docs/product/overview.md`,
+`mikairo-docs/docs/product/mvp-scope.md`,
+`mikairo-docs/docs/privacy/privacy-requirements.md`, then this repository's
 `docs/` and latest checkpoint.
 
 ## Rules

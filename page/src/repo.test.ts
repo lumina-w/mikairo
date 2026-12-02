@@ -32,7 +32,9 @@ describe('repository rules', () => {
   });
 
   it('never hardcodes the product name in components', () => {
-    const offenders = files(join(ROOT, 'src/components')).filter((f) => />\s*Kairo\s*</.test(readFileSync(f, 'utf8')));
+    const offenders = files(join(ROOT, 'src/components')).filter((f) =>
+      />\s*Mikairo\s*</.test(readFileSync(f, 'utf8')),
+    );
     expect(offenders).toEqual([]);
   });
 

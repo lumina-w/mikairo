@@ -1,6 +1,6 @@
-# Kairo
+# Mikairo
 
-> Kairo is a habit tracking web app by Lúmina W S.A.S. (Colombia). It connects
+> Mikairo is a habit tracking web app by Lúmina W S.A.S. (Colombia). It connects
 > habits to your calendar, sets a minimum and a goal for each habit, and
 > measures real progress with focus sessions, streaks and weekly reports.
 > It is in early access through a waitlist.

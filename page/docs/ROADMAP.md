@@ -1,4 +1,4 @@
-# Roadmap (kairo-page)
+# Roadmap (mikairo-page)
 
 Last updated: 10-11-2026
 
@@ -6,7 +6,7 @@ Last updated: 10-11-2026
 
 Landing part of the roadmap. The full roadmap, with Phase 2, Phase 3+ and the
 backlog of ideas, is
-[`kairo-docs/docs/ROADMAP.md`](https://github.com/lumina-w/kairo-docs/blob/main/docs/ROADMAP.md);
+[`mikairo-docs/docs/ROADMAP.md`](https://github.com/lumina-w/mikairo-docs/blob/main/docs/ROADMAP.md);
 this file only lists what changes in this repository and never adds items of
 its own.
 
@@ -29,4 +29,4 @@ Not planned here. See the main roadmap.
 
 ## Future proposal: shared product catalog
 
-- When approved, read public product facts at runtime without a redeploy, respecting Spanish and English, release availability and stale-data fallback. Display prices only when the product offer is approved and billing exists. See `kairo-docs/docs/ROADMAP.md`.
+- When approved, read public product facts at runtime without a redeploy, respecting Spanish and English, release availability and stale-data fallback. Display prices only when the product offer is approved and billing exists. See `mikairo-docs/docs/ROADMAP.md`.

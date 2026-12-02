@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-Guidance for Claude Code when working in `kairo-page`, the Astro landing of
-Kairo by Lúmina W. `AGENTS.md` carries the same rules in a
+Guidance for Claude Code when working in `mikairo-page`, the Astro landing of
+Mikairo by Lúmina W. `AGENTS.md` carries the same rules in a
 generic form; the two never contradict each other. This file wins over
 `~/.claude/CLAUDE.md` where they overlap.
 
@@ -14,10 +14,10 @@ owner.
 
 ## Read before acting
 
-1. `kairo-docs/docs/VARIABLES.md` (name, domains, WhatsApp contact).
-2. `kairo-docs/docs/product/overview.md` and `mvp-scope.md`: the landing only
+1. `mikairo-docs/docs/VARIABLES.md` (name, domains, WhatsApp contact).
+2. `mikairo-docs/docs/product/overview.md` and `mvp-scope.md`: the landing only
    promises what the MVP does.
-3. `kairo-docs/docs/privacy/privacy-requirements.md` for the legal pages.
+3. `mikairo-docs/docs/privacy/privacy-requirements.md` for the legal pages.
 4. This repository's `docs/content-structure.md`, `docs/seo.md`,
    `docs/i18n.md`, `docs/architecture.md` and the latest checkpoint.
 
@@ -26,9 +26,9 @@ owner.
 - Static pages, legal pages, SEO assets, landing translations, the cookie
   consent with GA4, the external waitlist form link and the WhatsApp contact
   link.
-- Never: application code of the PWA, calls to the Kairo API, personal data
+- Never: application code of the PWA, calls to the Mikairo API, personal data
   on the landing itself (the waitlist is an external form), concrete prices,
-  product-wide documentation (that is `kairo-docs`).
+  product-wide documentation (that is `mikairo-docs`).
 
 ## Rules
 
@@ -55,7 +55,7 @@ owner.
   in `vercel.json`; any new external origin updates the CSP in the same PR;
   no third-party script without consent where the privacy policy requires it.
 - **The product name** comes from one constant fed by `PUBLIC_APP_NAME`;
-  never hardcode "Kairo" in components.
+  never hardcode "Mikairo" in components.
 - **Copy and design are not invented here.** Page copy lives in
   `src/content/es.ts` and `en.ts` and comes from the owner's design; legal
   texts are standard templates pending legal review.
@@ -88,7 +88,7 @@ content.
 
 ## Done criteria
 
-Documentation phase: `kairo-docs/docs/quality/definition-of-done.md`
+Documentation phase: `mikairo-docs/docs/quality/definition-of-done.md`
 ("For every change"). Build phase: the same document plus the commands above
 passing locally and in CI.
 

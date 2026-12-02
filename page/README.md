@@ -1,6 +1,6 @@
-# kairo-page
+# mikairo-page
 
-Public landing page of **Kairo**, the habit tracking PWA by
+Public landing page of **Mikairo**, the habit tracking PWA by
 Lúmina W.
 
 Last updated: 10-11-2026
@@ -9,7 +9,7 @@ Last updated: 10-11-2026
 404, in Spanish and English) is built from the owner's design. Commands are
 in [`CLAUDE.md`](CLAUDE.md).
 
-## Role within Kairo
+## Role within Mikairo
 
 - Explains the product, answers objections (offline, calendar, privacy) and
   sends visitors to the waitlist form; the app is not open to the public yet.
@@ -18,7 +18,7 @@ in [`CLAUDE.md`](CLAUDE.md).
   waitlist.
 - Hosts the legal pages: privacy policy and Habeas Data authorization (Law
   1581 of 2012, GDPR-ready) and terms of service, in Spanish and English.
-- Never calls the Kairo API and stores no personal data: the waitlist is an
+- Never calls the Mikairo API and stores no personal data: the waitlist is an
   external Google Form and analytics (GA4) only loads after cookie consent.
 
 ## Stack
@@ -41,7 +41,7 @@ Same stack as the TerraCore landing (`terracore-page`), by decision:
 ## Documentation
 
 Landing-specific documents only. Everything product-wide is in
-[`kairo-docs`](https://github.com/lumina-w/kairo-docs).
+[`mikairo-docs`](https://github.com/lumina-w/mikairo-docs).
 
 | Document | Content |
 |---|---|
@@ -53,7 +53,7 @@ Landing-specific documents only. Everything product-wide is in
 | [`docs/checkpoints/`](docs/checkpoints/) | Landing part of each dated checkpoint |
 | [`docs/adr/`](docs/adr/) | Index of the ADRs that affect this repository |
 
-Product-wide values (name, domains, contact, WhatsApp): `kairo-docs/docs/VARIABLES.md`.
+Product-wide values (name, domains, contact, WhatsApp): `mikairo-docs/docs/VARIABLES.md`.
 
 ## Working here
 
