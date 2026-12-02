@@ -1,6 +1,6 @@
 # 0015. Internal commercial integration with Lúmina OS
 
-- Status: Accepted (owner decision, 01-12-2026)
+- Status: Accepted (owner decision, 01-12-2026); amended 02-12-2026 (see "Amendment")
 - Date: 01-12-2026
 
 ## Context
@@ -119,3 +119,27 @@ Mikairo implements LW-STD-IPI 1.0.0 with this profile:
   too expensive to compute per call.
 - Push events from Mikairo to Lúmina OS: rejected by the standard (ADR-002 of
   LW-STD-IPI); Lúmina OS pulls.
+
+## Amendment (02-12-2026, owner decision)
+
+LW-STD-IPI 1.1.0 (ADR-013 in `@lumina-w/dev-standards`): Lúmina OS now runs
+on the same VPS as Mikairo, behind the shared edge, and Mikairo's DNS is not
+behind Cloudflare, so Cloudflare Access cannot be the edge layer. It replaces
+the **Edge layer** decision above:
+
+- **Edge layer:** the private Docker network `luminaw-os-mikairo`
+  (172.30.50.0/24), created by root, joined only by Lúmina OS production
+  (`web`, `sync`) and Mikairo's production proxy. The proxy serves
+  `/internal/` on port 8081 (`deploy/nginx/templates/30-internal.conf.template`
+  in mikairo-back) only to that subnet, which is never trusted for `X-Real-IP`,
+  sets `Host` to `APP_DOMAIN` and adds `X-Kairo-Internal-Hop: 1`. With
+  `INTERNAL_COMMERCIAL_EDGE=private-network`, Django refuses any internal
+  request without that header; every public location clears it. The shared
+  edge answers `404` to `/internal/` on the public hostname. Traffic on that
+  network never leaves the host, so it is plain HTTP; the service assertion
+  stays mandatory.
+- **Production only:** the internal API runs only between production
+  environments. Staging keeps `INTERNAL_COMMERCIAL_API_ENABLED` off and has no
+  private network. The contract test runs in CI.
+- The Cloudflare Access mode (`INTERNAL_COMMERCIAL_EDGE=cloudflare-access`,
+  the default) stays in the code for a deployment off the VPS.

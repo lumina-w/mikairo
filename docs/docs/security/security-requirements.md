@@ -155,7 +155,9 @@ security requirements of LW-STD-IPI 1.0.0 (section 5 of the standard in
   `mikairo:<environment>`, issuer `lumina-os:<environment>`, lifetime of 60
   seconds at most, 30 seconds of clock skew, single-use `jti` cached in
   Redis for 120 seconds (refused if Redis is unavailable). Before it, the
-  Cloudflare Access assertion is verified. Sessions, CSRF tokens and any
+  network layer is verified: on the shared VPS (`INTERNAL_COMMERCIAL_EDGE=private-network`,
+  ADR 0015 amendment) the `X-Kairo-Internal-Hop` header that only the private
+  proxy server sets; otherwise the Cloudflare Access assertion. Sessions, CSRF tokens and any
   other credential are refused on the namespace; tests cover no token,
   expired, wrong audience, wrong issuer, unknown key, replayed `jti`, missing
   scope and a valid user session.
@@ -164,18 +166,22 @@ security requirements of LW-STD-IPI 1.0.0 (section 5 of the standard in
   Never served: email, display name, timezone, locale, consent fields, any
   habit, log, focus, calendar, coin, import, report or notification content,
   IPs, user agents or tokens. Activity is served as daily counts only.
-- **SR-29 Isolation and limits.** A dedicated Nginx `location /internal/`
-  answers `404` to any request without the `Cf-Access-Jwt-Assertion` header,
-  allows only `GET` and `HEAD`, has its own `limit_req` zone and never falls
-  through to the PWA or `/api/`; Django then verifies that header's signature,
-  audience and issuer against Cloudflare Access (`CF_ACCESS_TEAM_DOMAIN`,
-  `CF_ACCESS_AUD`), so a request that reaches the origin without crossing
-  Access is refused. An IP allow-list of Cloudflare ranges is not used there:
-  `real_ip` rewrites `$remote_addr` to the visitor's address; the application adds a throttle scope
+- **SR-29 Isolation and limits.** Production on the shared VPS (ADR 0015
+  amendment): the shared edge answers `404` to `/internal/` on the public
+  hostname, and the public Nginx `location /internal/` also answers `404`
+  without an Access header and clears `X-Kairo-Internal-Hop`. Lúmina OS
+  reaches a separate Nginx server on port 8081, only on the private network
+  `luminaw-os-mikairo`, which allows only that subnet (`allow
+  INTERNAL_SUBNET; deny all`), only `GET` and `HEAD`, has its own
+  `limit_req` zone, serves nothing but `/internal/` and adds the hop header
+  Django requires. With `INTERNAL_COMMERCIAL_EDGE=cloudflare-access` (off the
+  VPS), Django instead verifies the `Cf-Access-Jwt-Assertion` signature,
+  audience and issuer (`CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`). The
+  application adds a throttle scope
   `internal` per `kid`, a page size of 500 at most and a 5 second statement
   timeout. Only `GET` and `HEAD`. The namespace is absent from every public
-  schema, answers `404` while `INTERNAL_COMMERCIAL_API_ENABLED` is off, and
-  staging and production use distinct keys, audiences and issuers.
+  schema, answers `404` while `INTERNAL_COMMERCIAL_API_ENABLED` is off, and is
+  enabled only in production (staging keeps it off).
 - **SR-30 Access log.** Every request writes an `InternalAccessLog` row
   (`kid`, HMAC of the `jti`, scope, path, status, record count, latency),
   kept 1 year; tokens are never logged (SR-12).

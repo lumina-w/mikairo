@@ -20,8 +20,10 @@ of its paths appear in `openapi.yaml`.
 
 ## Base URL and switch
 
-- `https://APP_DOMAIN/internal/commercial/v1/` (production) and
-  `https://STAGING_APP_DOMAIN/internal/commercial/v1/` (staging).
+- Production only: `http://mikairo-production-nginx:8081/internal/commercial/v1/`
+  on the private network `luminaw-os-mikairo` (ADR 0015 amendment). The public
+  hostname answers `404` under `/internal/`. Staging does not serve the
+  namespace.
 - `INTERNAL_COMMERCIAL_API_ENABLED` (default off). While off, every path of
   the namespace answers `404` with no body detail.
 
@@ -115,6 +117,8 @@ and an `InternalAccessLog` row per request.
 |---|---|
 | `INTERNAL_COMMERCIAL_API_ENABLED` | Feature flag, default off |
 | `INTERNAL_COMMERCIAL_PUBLIC_KEYS` | Lúmina OS verification keys by `kid` (JSON), at least two during a rotation |
-| `INTERNAL_COMMERCIAL_AUDIENCE` | `mikairo:stg` or `mikairo:prod` |
-| `INTERNAL_COMMERCIAL_ISSUER` | `lumina-os:stg` or `lumina-os:prod` |
-| `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` | Verification of the Cloudflare Access assertion |
+| `INTERNAL_COMMERCIAL_AUDIENCE` | `mikairo:prod` |
+| `INTERNAL_COMMERCIAL_ISSUER` | `lumina-os:prod` |
+| `INTERNAL_COMMERCIAL_EDGE` | `private-network` on the shared VPS; `cloudflare-access` (default) off it |
+| `INTERNAL_NETWORK`, `INTERNAL_SUBNET` | Deploy variables: `luminaw-os-mikairo`, `172.30.50.0/24` |
+| `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` | `cloudflare-access` mode only: verification of the Access assertion |

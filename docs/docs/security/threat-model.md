@@ -17,7 +17,7 @@ Requirements referenced as `SR-n` are in `security-requirements.md`.
 | Focus sessions and timestamps | Medium | Behavioral profile |
 | Coins and streaks | Low | Integrity matters for trust, not confidentiality |
 | Export archives | High | Everything above in one file |
-| Infrastructure secrets | Critical | Database, Redis, encryption key, Brevo key, OAuth client secret, Lúmina OS verification keys and Cloudflare Access settings |
+| Infrastructure secrets | Critical | Database, Redis, encryption key, Brevo key, OAuth client secret, Lúmina OS verification keys and, off the VPS, Cloudflare Access settings |
 | Account lifecycle events and activity counts | Medium | Business-confidential; pseudonymous ids, no personal data |
 
 ## Trust boundaries
@@ -119,17 +119,17 @@ boundary: it reaches Nginx through Cloudflare like any client.
 
 | Threat | Category | Mitigation | MVP |
 |---|---|---|---|
-| An outsider calls `/internal/` pretending to be Lúmina OS | Spoofing | Cloudflare Access service token at the edge; Nginx refuses requests without the Access assertion and Django verifies its signature; JWT client assertion with audience, issuer and scopes (SR-27, SR-29) | Yes |
+| An outsider calls `/internal/` pretending to be Lúmina OS | Spoofing | On the shared VPS: the edge answers `404` on the public hostname, the namespace is served only on a private network to Lúmina OS (subnet allow-list) and Django requires the proxy hop header (ADR 0015 amendment); JWT client assertion with audience, issuer and scopes (SR-27, SR-29) | Yes |
 | A stolen user session or CSRF token is used on the namespace | Spoofing, Elevation | Only the service authentication class is accepted there; test with a valid session (SR-27) | Yes |
 | A captured request is replayed | Spoofing | 60 second lifetime and single-use `jti` in Redis, refused when Redis is down (SR-27) | Yes |
-| A staging key reads production, or the reverse | Elevation | Distinct keys, audiences and issuers per environment (SR-29) | Yes |
+| A staging key reads production, or the reverse | Elevation | Only production serves the namespace; audience and issuer are `mikairo:prod` and `lumina-os:prod` (SR-29) | Yes |
 | Habit, health-adjacent or personal data leaks through the namespace | Information disclosure | Allowlisted serializers and key-set tests; activity only as counts; no contact data for individual accounts (SR-28) | Yes |
 | The namespace is advertised by a public schema | Information disclosure | Excluded from every schema; test (SR-29) | Yes |
 | Lúmina OS (or an attacker with its key) floods the API | Denial of service | Edge and Nginx rate limits, `internal` throttle per `kid`, page cap, statement timeout (SR-29) | Yes |
 | Account events are skipped or invented | Tampering | Events written in the same transaction as the change; gap-free sequence under an advisory lock; append-only table (ADR 0015) | Yes |
 | Erased account data survives in the outbox | Information disclosure | Events carry no personal data; the tombstone keeps only the random id and the erasure time; retention prune (ADR 0015) | Yes |
 | No trace of what Lúmina OS read | Repudiation | `InternalAccessLog` per request (SR-30) | Yes |
-| The Lúmina OS signing key leaks | Spoofing | Read-only scopes; revocation by removing the `kid` from configuration; rotation with two keys; Cloudflare Access still required | Yes |
+| The Lúmina OS signing key leaks | Spoofing | Read-only scopes; revocation by removing the `kid` from configuration; rotation with two keys; the caller must also be on the private network | Yes |
 
 ### Infrastructure and operations
 

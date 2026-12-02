@@ -9,6 +9,10 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Changed
 
+- 02-12-2026: ADR 0015 amendment (LW-STD-IPI 1.1.0, ADR-013): the internal
+  API is served only in production, over the private network
+  `luminaw-os-mikairo` to Lúmina OS instead of Cloudflare Access; SR-27,
+  SR-29, the API reference and the threat model follow.
 - 27-11-2026: align the MVP roadmap with the merged frontend and built landing;
   clarify that Phase 2 projects and tasks connect to focus sessions.
 
