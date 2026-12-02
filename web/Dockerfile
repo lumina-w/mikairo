@@ -24,7 +24,8 @@ ENV VITE_APP_NAME=$VITE_APP_NAME \
 
 RUN pnpm exec vite build && pnpm run size
 
-FROM nginx:1.27-alpine AS final
+FROM nginx:alpine AS final
+RUN apk upgrade --no-cache
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 
