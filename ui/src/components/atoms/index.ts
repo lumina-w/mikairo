@@ -1,16 +1,19 @@
 export { Button, IconButton } from './button';
 export type { ButtonProps, ButtonSize, ButtonVariant, IconButtonProps } from './button';
-export { Checkbox, Radio, Switch, TextInput } from './form-controls';
+export { Checkbox, Radio, Select, Switch, TextInput } from './form-controls';
 export { TextInput as Input, Textarea, TimeInput } from './form-controls';
 export type {
   CheckboxProps,
   InputProps,
   RadioProps,
+  SelectProps,
   SwitchProps,
   TextInputProps,
   TextareaProps,
   TimeInputProps,
 } from './form-controls';
+export { Separator } from './separator';
+export type { SeparatorProps } from './separator';
 export { Chip } from './chip';
 export type { ChipProps } from './chip';
 export { Icon } from './icon';

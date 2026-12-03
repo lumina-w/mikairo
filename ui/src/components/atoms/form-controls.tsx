@@ -2,8 +2,10 @@ import {
   forwardRef,
   type InputHTMLAttributes,
   type ReactNode,
+  type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { cn } from '../../lib/cn';
 
 interface FieldControlProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -18,6 +20,30 @@ export interface TextInputProps extends FieldControlProps {
 }
 
 export type InputProps = TextInputProps;
+
+export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+  invalid?: boolean;
+  dense?: boolean;
+}
+
+export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
+  { className, invalid = false, dense = false, children, ...props },
+  ref,
+) {
+  return (
+    <span className={cn('mk-select-wrap', className)}>
+      <select
+        aria-invalid={invalid || undefined}
+        className={cn('mk-select', dense && 'mk-select--dense', invalid && 'mk-select--invalid')}
+        ref={ref}
+        {...props}
+      >
+        {children}
+      </select>
+      <ChevronDown aria-hidden="true" className="mk-select__icon" />
+    </span>
+  );
+});
 
 export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
   {

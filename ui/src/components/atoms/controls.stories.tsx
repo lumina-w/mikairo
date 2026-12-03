@@ -7,6 +7,8 @@ import {
   Checkbox,
   IconButton,
   Radio,
+  Select,
+  Separator,
   Switch,
   Textarea,
   TextInput,
@@ -47,6 +49,10 @@ export const FormControls: Story = {
         <TextInput aria-label="Nombre del hábito" placeholder="Nombre del hábito" />
         <Textarea aria-label="Descripción" placeholder="Descripción" />
         <TimeInput aria-label="Hora del recordatorio" />
+        <Select aria-label="Frecuencia" defaultValue="daily">
+          <option value="daily">Cada día</option>
+          <option value="weekly">Cada semana</option>
+        </Select>
         <Checkbox label="Repetir cada semana" defaultChecked />
         <Radio label="Meta diaria" name="goal-type" defaultChecked />
         <Switch
@@ -61,4 +67,18 @@ export const FormControls: Story = {
       </div>
     );
   },
+};
+
+export const Separators: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-4">
+        <span>Hoy</span>
+        <Separator orientation="vertical" />
+        <span>Mañana</span>
+      </div>
+      <Separator />
+      <span>Después</span>
+    </div>
+  ),
 };

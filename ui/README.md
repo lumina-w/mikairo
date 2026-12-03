@@ -44,7 +44,7 @@ Lucide is the only icon family for general interface icons. Use `lucide-react` i
 
 ## Atoms and approved component
 
-The atom set includes controls (`Button`, `IconButton`, `Input`, `Textarea`, `TimeInput`, `Checkbox`, `Radio`, `Switch`, `Chip`), field labels and messages, text and accessibility helpers, layout primitives, page primitives (`Eyebrow`, `PendingValue`, `Section`, `SectionTitle`), configurable documentation text (`AppName`, `SupportEmail`), status and progress indicators, surfaces, actions and brand assets. `Icon` wraps Lucide at a fixed 1.75 stroke width. Import general icon components from `lucide-react`; do not write SVG markup by hand. Astro consumers use Lucide's official Astro adapter for Astro-native views. Original Mikairo and vendor brand marks remain named SVG asset imports.
+The atom set includes controls (`Button`, `IconButton`, `Input`, `Textarea`, `TimeInput`, `Select`, `Checkbox`, `Radio`, `Switch`, `Chip`), horizontal and vertical `Separator`, field labels and messages, text and accessibility helpers, layout primitives, page primitives (`Eyebrow`, `PendingValue`, `Section`, `SectionTitle`), configurable documentation text (`AppName`, `SupportEmail`), status and progress indicators, surfaces, actions and brand assets. `Icon` wraps Lucide at a fixed 1.75 stroke width. Import general icon components from `lucide-react`; do not write SVG markup by hand. Astro consumers use Lucide's official Astro adapter for Astro-native views. Original Mikairo and vendor brand marks remain named SVG asset imports.
 
 ## Component visuals
 
