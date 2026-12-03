@@ -9,6 +9,8 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Changed
 
+- 02-12-2026: ADR 0014 amended with the owner: the guide site is at
+  `docs.mikairo.co`.
 - 02-12-2026: the product domain is `mikairo.co` (owner): `VARIABLES.md`
   domains, the site and app URLs, `robots.txt`, the API servers and the
   problem `type` base URI move from `kairo.co` to `mikairo.co`.

@@ -1,6 +1,7 @@
 # 0014. Product guide site at the root of mikairo-docs
 
-- Status: Accepted (owner decision, 10-11-2026)
+- Status: Accepted (owner decision, 10-11-2026); amended 02-12-2026 (owner:
+  the domain is `mikairo.co`)
 - Date: 10-11-2026
 
 ## Context
@@ -21,7 +22,7 @@ and its rules forbade any code.
   site with the product guide for end users (`src/`, `public/`, `e2e/` and the
   site configuration). No application code of Mikairo lives here; the guide site
   is the only code.
-- **Hosting.** Vercel, static output, at `DOCS_DOMAIN` (`docs.kairo.co`,
+- **Hosting.** Vercel, static output, at `DOCS_DOMAIN` (`docs.mikairo.co`,
   `docs/VARIABLES.md`), with strict security headers and CSP in
   `vercel.json`, a sitemap, `robots.txt` and a client-side search index.
 - **Languages.** Spanish and English with the same pages under `/es/` and
