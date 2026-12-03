@@ -44,7 +44,11 @@ Lucide is the only icon family for general interface icons. Use `lucide-react` i
 
 ## Atoms and approved component
 
-The atom set includes controls (`Button`, `IconButton`, `TextInput`, `Checkbox`, `Radio`, `Switch`, `Chip`), indicators (`StatusPill`, `ProgressBar`, `StreakFlame`, `CategoryDot`, `Skeleton`), surfaces (`Card`, `SkipLink`), brand (`MikairoLogo`, `MikairoIsotype`) and `Icon`. General interface icons use Lucide at a fixed 1.75 stroke width. Import icon components from `lucide-react`; do not write SVG markup by hand. Astro consumers use Lucide's official Astro adapter for Astro-native views.
+The atom set includes controls (`Button`, `IconButton`, `Input`, `Textarea`, `TimeInput`, `Checkbox`, `Radio`, `Switch`, `Chip`), field labels and messages, text and accessibility helpers, layout primitives, status and progress indicators, surfaces, actions and brand assets. `Icon` wraps Lucide at a fixed 1.75 stroke width. Import general icon components from `lucide-react`; do not write SVG markup by hand. Astro consumers use Lucide's official Astro adapter for Astro-native views. Original Mikairo and vendor brand marks remain named SVG asset imports.
+
+## Component visuals
+
+Components with surfaces and controls use the shared radius tokens; square corners are not part of the Mikairo visual language. Interactive surfaces use the shared shadow and motion tokens, with transitions for state changes and reduced-motion support for animation. New components must follow this rule and existing atoms are being aligned to it.
 
 `MikairoLoader` animates the Mikairo mark for indeterminate loading states. The ring rotates and the Ember dot travels from the center to its endpoint. It accepts a localized `label`, optional pixel `size`, and `className`. Reduced-motion preferences show a static mark. It contains no product logic and uses the shared primary and Ember tokens.
 

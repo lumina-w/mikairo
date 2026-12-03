@@ -48,6 +48,7 @@
   --spacing-rail: var(--mk-size-rail);
 
   --radius-control: var(--mk-radius-control);
+  --radius-sm: var(--mk-radius-sm);
   --radius-card: var(--mk-radius-card);
   --radius-sheet: var(--mk-radius-sheet);
 
@@ -136,7 +137,7 @@
   --shadow-md: var(--mk-shadow-md);
   --shadow-lg: var(--mk-shadow-lg);
   --shadow-float: var(--mk-shadow-float);
-  --shadow-focus: 0 0 0 3px var(--mk-color-focus-ring);
+  --shadow-focus: var(--mk-shadow-focus);
 
   --animate-check-pop: check-pop var(--mk-motion-duration-micro) var(--mk-motion-easing-standard);
   --animate-flame-grow: flame-grow var(--mk-motion-duration-base) var(--mk-motion-easing-standard);

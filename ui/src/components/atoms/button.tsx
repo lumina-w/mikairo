@@ -1,13 +1,15 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dangerGhost';
+export type ButtonVariant =
+  'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'dangerGhost' | 'ember';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
+  loadingLabel?: ReactNode;
   leadingIcon?: ReactNode;
   trailingIcon?: ReactNode;
 }
@@ -16,6 +18,7 @@ export function Button({
   variant = 'primary',
   size = 'lg',
   loading = false,
+  loadingLabel,
   disabled,
   leadingIcon,
   trailingIcon,
@@ -26,13 +29,19 @@ export function Button({
   return (
     <button
       aria-busy={loading || undefined}
-      className={cn('mk-button', `mk-button--${variant}`, `mk-button--${size}`, className)}
+      className={cn(
+        'mk-button',
+        `mk-button--${variant}`,
+        `mk-button--${size}`,
+        loading && 'mk-button--loading',
+        className,
+      )}
       disabled={disabled || loading}
       type="button"
       {...props}
     >
       {loading ? <span aria-hidden="true" className="mk-button__spinner" /> : leadingIcon}
-      <span>{children}</span>
+      <span>{loading && loadingLabel ? loadingLabel : children}</span>
       {!loading && trailingIcon}
     </button>
   );
@@ -40,15 +49,15 @@ export function Button({
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   label: string;
-  variant?: Extract<ButtonVariant, 'secondary' | 'ghost' | 'dangerGhost'>;
-  size?: 'sm' | 'md' | 'lg';
+  variant?: Extract<ButtonVariant, 'secondary' | 'outline' | 'ghost' | 'dangerGhost'>;
+  size?: 'md' | 'lg';
   children: ReactNode;
 }
 
 export function IconButton({
   label,
   variant = 'ghost',
-  size = 'lg',
+  size = 'md',
   className,
   ...props
 }: IconButtonProps) {

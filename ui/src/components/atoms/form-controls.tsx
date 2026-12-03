@@ -1,4 +1,9 @@
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import {
+  forwardRef,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type TextareaHTMLAttributes,
+} from 'react';
 import { cn } from '../../lib/cn';
 
 interface FieldControlProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -8,27 +13,85 @@ interface FieldControlProps extends InputHTMLAttributes<HTMLInputElement> {
 export interface TextInputProps extends FieldControlProps {
   leadingAdornment?: ReactNode;
   trailingAdornment?: ReactNode;
+  dense?: boolean;
+  inputClassName?: string;
 }
 
-export function TextInput({
-  className,
-  invalid = false,
-  leadingAdornment,
-  trailingAdornment,
-  ...props
-}: TextInputProps) {
+export type InputProps = TextInputProps;
+
+export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
+  {
+    className,
+    inputClassName,
+    invalid = false,
+    dense = false,
+    leadingAdornment,
+    trailingAdornment,
+    ...props
+  },
+  ref,
+) {
   return (
     <span className={cn('mk-input-wrap', className)}>
       {leadingAdornment && <span className="mk-input__adornment">{leadingAdornment}</span>}
       <input
         aria-invalid={invalid || undefined}
-        className={cn('mk-input', invalid && 'mk-input--invalid')}
+        className={cn(
+          'mk-input',
+          dense && 'mk-input--dense',
+          invalid && 'mk-input--invalid',
+          inputClassName,
+        )}
+        ref={ref}
         {...props}
       />
       {trailingAdornment && <span className="mk-input__adornment">{trailingAdornment}</span>}
     </span>
   );
+});
+
+export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  invalid?: boolean;
+  dense?: boolean;
 }
+
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
+  { className, invalid = false, dense = false, ...props },
+  ref,
+) {
+  return (
+    <textarea
+      aria-invalid={invalid || undefined}
+      className={cn(
+        'mk-textarea',
+        dense && 'mk-textarea--dense',
+        invalid && 'mk-textarea--invalid',
+        className,
+      )}
+      ref={ref}
+      {...props}
+    />
+  );
+});
+
+export interface TimeInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
+  invalid?: boolean;
+}
+
+export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(function TimeInput(
+  { className, invalid = false, ...props },
+  ref,
+) {
+  return (
+    <input
+      aria-invalid={invalid || undefined}
+      className={cn('mk-time-input', invalid && 'mk-time-input--invalid', className)}
+      ref={ref}
+      type="time"
+      {...props}
+    />
+  );
+});
 
 export interface CheckboxProps extends Omit<FieldControlProps, 'type'> {
   label?: ReactNode;

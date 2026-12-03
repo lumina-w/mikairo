@@ -1,7 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Check, X } from 'lucide-react';
-import { Button, Chip, Checkbox, IconButton, Radio, Switch, TextInput } from './index';
+import {
+  Button,
+  Chip,
+  Checkbox,
+  IconButton,
+  Radio,
+  Switch,
+  Textarea,
+  TextInput,
+  TimeInput,
+} from './index';
 import { Icon } from './icon';
 
 const meta = {
@@ -18,8 +28,10 @@ export const Buttons: Story = {
     <div className="flex flex-wrap items-center gap-3">
       <Button leadingIcon={<Icon icon={Check} />}>Guardar</Button>
       <Button variant="secondary">Cancelar</Button>
+      <Button variant="outline">Ver horario</Button>
       <Button variant="ghost">Ver detalles</Button>
       <Button variant="danger">Eliminar</Button>
+      <Button variant="ember">Enfoque</Button>
       <IconButton label="Cerrar">
         <Icon icon={X} />
       </IconButton>
@@ -33,6 +45,8 @@ export const FormControls: Story = {
     return (
       <div className="flex flex-col gap-4">
         <TextInput aria-label="Nombre del hábito" placeholder="Nombre del hábito" />
+        <Textarea aria-label="Descripción" placeholder="Descripción" />
+        <TimeInput aria-label="Hora del recordatorio" />
         <Checkbox label="Repetir cada semana" defaultChecked />
         <Radio label="Meta diaria" name="goal-type" defaultChecked />
         <Switch
