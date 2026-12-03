@@ -1,0 +1,50 @@
+# Local container stack for mikairo-front.
+# Copy .env.example to .env.development.local first (optional; defaults proxy
+# /api to a local mikairo-back on the host).
+#
+#   docker compose up --build                    # Vite dev server with HMR on :5173
+#   docker compose --profile preview up --build  # Production Nginx bundle on :8080
+
+services:
+  front:
+    build:
+      context: .
+      target: dev
+    image: mikairo-front:local
+    env_file:
+      - path: .env.development.local
+        required: false
+    environment:
+      # Inside the container, localhost is the container itself; reach the host's
+      # mikairo-back through host.docker.internal.
+      VITE_DEV_API_PROXY: ${VITE_DEV_API_PROXY:-http://host.docker.internal:8000}
+    ports:
+      - '127.0.0.1:5173:5173'
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  preview:
+    build:
+      context: .
+      target: final
+    image: mikairo-front:preview
+    ports:
+      - '127.0.0.1:8080:80'
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    profiles: ['preview']
+
+volumes:
+  node_modules:

@@ -20,6 +20,16 @@ cp .env.example .env.development.local
 pnpm dev
 ```
 
+Or with Docker:
+
+```bash
+cp .env.example .env.development.local
+docker compose up --build
+```
+
+Use `docker compose --profile preview up --build` to serve the production Nginx
+bundle locally on `http://127.0.0.1:8080`.
+
 `VITE_MOCKS=all` serves every API module from the contract examples; list
 modules (`me,wallet,...`) to mock only some, or leave it empty and set
 `VITE_DEV_API_PROXY` to use a local `mikairo-back`. Every command is listed in
@@ -27,7 +37,8 @@ modules (`me,wallet,...`) to mock only some, or leave it empty and set
 
 ## Role within Mikairo
 
-- The only client of the `mikairo-back` API (`/api/v1/`, same origin).
+- The authenticated client of the `mikairo-back` API (`/api/v1/`, same origin)
+  and consumer of the public product catalog (`/api/v1/public/*`).
 - Works offline: reads from IndexedDB, writes through an outbox, syncs when
   the connection returns.
 - Renders the Today, Week, Monthly calendar, Sessions, Dashboard, Archive and

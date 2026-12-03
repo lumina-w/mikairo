@@ -43,7 +43,9 @@
     "sync": "Sincronización"
   },
   "app": {
-    "iosHelp": "En iPhone o iPad: abre el menú Compartir de Safari y elige \"Agregar a inicio\". Las notificaciones solo funcionan con la app instalada."
+    "iosHelp": "En iPhone o iPad: abre el menú Compartir de Safari y elige \"Agregar a inicio\". Las notificaciones solo funcionan con la app instalada.",
+    "docs": "Guía de uso",
+    "support": "Soporte"
   },
   "notifications": {
     "noReminders": "Aún no tienes recordatorios. Agrégalos al crear o editar un hábito.",
