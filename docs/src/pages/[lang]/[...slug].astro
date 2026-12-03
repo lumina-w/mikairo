@@ -15,6 +15,7 @@ import Shot from '@molecules/Shot.astro';
 import Cards from '@molecules/Cards.astro';
 import Card from '@molecules/Card.astro';
 import DocTable from '@molecules/DocTable.astro';
+import PlansMatrix from '@molecules/PlansMatrix.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('guide');
@@ -61,6 +62,7 @@ const summary = withApp(entry.data.summary);
         Shot,
         Cards,
         Card,
+        PlansMatrix,
         table: DocTable,
       }}
     />

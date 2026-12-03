@@ -7,15 +7,12 @@ import PageHeader from '@molecules/PageHeader.astro';
 import SectionCard from '@molecules/SectionCard.astro';
 import type { ResolvedGroup } from '@utils/guide';
 import {
-  APP_URL,
-  GAMIFICATION,
-  LAST_REVIEWED,
-  SUPPORT_EMAIL,
-  longDate,
-  pageUrl,
-  waLink,
-  type Lang,
-} from '@utils/constants';
+  loadCatalog,
+  resolveAnnouncement,
+  resolveGamification,
+  resolveProductLinks,
+} from '@utils/catalog';
+import { LAST_REVIEWED, longDate, pageUrl, type Lang } from '@utils/constants';
 import { ui } from '@i18n/ui';
 
 interface Props {
@@ -23,6 +20,10 @@ interface Props {
   groups: ResolvedGroup[];
 }
 const { lang, groups } = Astro.props;
+const catalog = await loadCatalog();
+const gamification = resolveGamification(catalog);
+const links = resolveProductLinks(catalog);
+const announcement = resolveAnnouncement(catalog, lang);
 const t = ui(lang);
 const start = groups[0];
 const rest = groups.slice(1);
@@ -30,6 +31,22 @@ const firstPage = start?.pages[0]?.id;
 ---
 
 <div class="home">
+  {
+    announcement && (
+      <Banner tone="info" icon="info">
+        <p>
+          {announcement.text}
+          {announcement.ctaLabel && announcement.ctaUrl && (
+            <>
+              {' '}
+              <a href={announcement.ctaUrl}>{announcement.ctaLabel}</a>
+            </>
+          )}
+        </p>
+      </Banner>
+    )
+  }
+
   <PageHeader
     title={t.homeTitle}
     subtitle={t.homeSubtitle}
@@ -42,24 +59,24 @@ const firstPage = start?.pages[0]?.id;
         </Button>
       )
     }
-    <Button href={APP_URL} variant="secondary" icon="log-in">{t.openApp}</Button>
+    <Button href={links.appUrl} variant="secondary" icon="log-in">{t.openApp}</Button>
   </PageHeader>
 
   <section class="tiles">
     <KpiCard
       label={t.kpiCoinsMin}
-      value={String(GAMIFICATION.coinsPerMinimum)}
+      value={String(gamification.coinsPerMinimum)}
       icon="coins"
       coins
     />
     <KpiCard
       label={t.kpiCoinsGoal}
-      value={`+${GAMIFICATION.coinsPerTarget}`}
+      value={`+${gamification.coinsPerTarget}`}
       icon="check-check"
       coins
     />
-    <KpiCard label={t.kpiShield} value={String(GAMIFICATION.freezePrice)} icon="shield" coins />
-    <KpiCard label={t.kpiArchive} value={String(GAMIFICATION.consolidation)} icon="archive" />
+    <KpiCard label={t.kpiShield} value={String(gamification.freezePrice)} icon="shield" coins />
+    <KpiCard label={t.kpiArchive} value={String(gamification.consolidation)} icon="archive" />
   </section>
 
   {
@@ -88,7 +105,8 @@ const firstPage = start?.pages[0]?.id;
     <p>
       <strong>{t.helpTitle}</strong>
       {t.helpBody}
-      <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> · <a href={waLink(lang)}>WhatsApp</a>
+      <a href={`mailto:${links.supportEmail}`}>{links.supportEmail}</a> ·{' '}
+      <a href={links.whatsappHref(lang)}>WhatsApp</a>
     </p>
   </Banner>
 </div>

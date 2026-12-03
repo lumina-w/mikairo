@@ -1,0 +1,299 @@
+---
+import {
+  formatPlanPrice,
+  loadCatalog,
+  resolvePlans,
+  resolveProductLinks,
+  type CatalogPlan,
+} from '@utils/catalog';
+import type { Lang } from '@utils/constants';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const catalog = await loadCatalog();
+const plans = resolvePlans(catalog);
+const { appUrl } = resolveProductLinks(catalog);
+const defaultCurrency: 'COP' | 'USD' = lang === 'es' ? 'COP' : 'USD';
+const CURRENCIES: ('COP' | 'USD')[] = ['COP', 'USD'];
+
+const labels =
+  lang === 'es'
+    ? {
+        free: 'Gratis',
+        monthly: 'Mensual',
+        yearly: 'Anual',
+        included: 'Incluido',
+        excluded: 'No incluido',
+      }
+    : {
+        free: 'Free',
+        monthly: 'Monthly',
+        yearly: 'Yearly',
+        included: 'Included',
+        excluded: 'Not included',
+      };
+
+function findPrice(plan: CatalogPlan, currency: 'COP' | 'USD', interval: 'month' | 'year') {
+  return (plan.prices ?? []).find((p) => p.currency === currency && p.interval === interval) ?? null;
+}
+---
+
+<div class="plans-grid" data-plans-matrix>
+  {
+    plans.map((plan) => {
+      const name = plan.name[lang] || plan.code;
+      const description = plan.description[lang] || '';
+      const badge = plan.badge?.[lang] || null;
+      const ctaLabel = plan.cta_label[lang] || name;
+      const isFree = plan.pricing_mode === 'free';
+      const limits = plan.limits ?? [];
+
+      return (
+        <section class:list={['plan-card', { 'plan-card--featured': plan.is_featured }]}>
+          <header class="plan-header">
+            <div class="plan-title-row">
+              <h3 class="plan-name">{name}</h3>
+              {badge && <span class="plan-badge">{badge}</span>}
+            </div>
+            <p class="plan-desc">{description}</p>
+          </header>
+
+          {isFree ? (
+            <div class="plan-free">
+              {CURRENCIES.map((currency) => (
+                <span data-plan-currency={currency} hidden={currency !== defaultCurrency}>
+                  {labels.free} ({currency === 'COP' ? '$0 COP' : '$0 USD'})
+                </span>
+              ))}
+            </div>
+          ) : (
+            <div class="plan-prices">
+              {CURRENCIES.map((currency) => {
+                const month = findPrice(plan, currency, 'month');
+                const year = findPrice(plan, currency, 'year');
+                return (
+                  <div
+                    class="currency-group"
+                    data-plan-currency={currency}
+                    hidden={currency !== defaultCurrency}
+                  >
+                    {month && (
+                      <div class="price-row">
+                        <span class="price-label">{labels.monthly}</span>
+                        <div class="price-values">
+                          <strong>
+                            {formatPlanPrice(month.launch_amount ?? month.amount, currency, lang)}
+                          </strong>
+                          {month.launch_amount && month.launch_amount !== month.amount && (
+                            <s class="price-regular">
+                              {formatPlanPrice(month.amount, currency, lang)}
+                            </s>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    {year && (
+                      <div class="price-row">
+                        <span class="price-label">{labels.yearly}</span>
+                        <div class="price-values">
+                          <strong>
+                            {formatPlanPrice(year.launch_amount ?? year.amount, currency, lang)}
+                          </strong>
+                          {year.launch_amount && year.launch_amount !== year.amount && (
+                            <s class="price-regular">
+                              {formatPlanPrice(year.amount, currency, lang)}
+                            </s>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {limits.length > 0 && (
+            <ul class="plan-limits">
+              {limits.map((limit) => {
+                const included = limit.value_type === 'boolean' ? Boolean(limit.value) : true;
+                return (
+                  <li class:list={['limit-row', { 'limit-row--excluded': !included }]}>
+                    <span class="limit-mark" aria-label={included ? labels.included : labels.excluded}>
+                      {included ? '✓' : '–'}
+                    </span>
+                    <span>{limit.label[lang] || limit.key}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          <a class="plan-cta" href={appUrl} target="_blank" rel="noopener">
+            {ctaLabel}
+          </a>
+        </section>
+      );
+    })
+  }
+</div>
+
+<script>
+  function detectDocsCurrency(): 'COP' | 'USD' {
+    try {
+      const param = new URLSearchParams(window.location.search).get('currency')?.toUpperCase();
+      if (param === 'COP' || param === 'USD') return param;
+    } catch {
+      // ignore
+    }
+    try {
+      if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'America/Bogota') return 'COP';
+    } catch {
+      // ignore
+    }
+    const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
+    if (langs.some((l) => typeof l === 'string' && /(^|[-_])co$/i.test(l.trim()))) return 'COP';
+    return 'USD';
+  }
+
+  const matrix = document.querySelector<HTMLElement>('[data-plans-matrix]');
+  if (matrix) {
+    const active = detectDocsCurrency();
+    for (const el of matrix.querySelectorAll<HTMLElement>('[data-plan-currency]')) {
+      el.hidden = el.dataset.planCurrency !== active;
+    }
+  }
+</script>
+
+<style>
+  .plans-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+  }
+  .plan-card {
+    border: 1px solid var(--k-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    background: var(--k-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .plan-card--featured {
+    border-color: var(--k-primary);
+    box-shadow: var(--k-shadow-md);
+  }
+  .plan-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .plan-name {
+    margin: 0 !important;
+    font-size: 1.2rem;
+  }
+  .plan-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--k-primary-soft);
+    color: var(--k-primary-text);
+  }
+  .plan-desc {
+    margin: 0.35rem 0 0 !important;
+    font-size: 0.92rem;
+    color: var(--k-text-2);
+  }
+  .plan-free {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--k-text);
+  }
+  .plan-prices {
+    padding: 0.75rem;
+    border-radius: 10px;
+    background: var(--k-sunken);
+  }
+  .currency-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .currency-group[hidden],
+  [data-plan-currency][hidden] {
+    display: none;
+  }
+  .price-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .price-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--k-text-3);
+  }
+  .price-values {
+    font-size: 0.95rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: baseline;
+  }
+  .price-regular {
+    font-size: 0.82rem;
+    color: var(--k-text-3);
+  }
+  .plan-limits {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1;
+  }
+  .limit-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    font-size: 0.92rem;
+  }
+  .limit-row--excluded {
+    color: var(--k-text-3);
+  }
+  .limit-mark {
+    font-weight: 700;
+    color: var(--k-primary-text);
+    width: 1rem;
+    flex: none;
+    text-align: center;
+  }
+  .limit-row--excluded .limit-mark {
+    color: var(--k-text-3);
+  }
+  .plan-cta {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none !important;
+    background: var(--k-primary);
+    color: var(--k-on-primary) !important;
+  }
+  .plan-cta:hover {
+    background: var(--k-primary-hover);
+  }
+</style>
