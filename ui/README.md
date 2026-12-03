@@ -65,6 +65,29 @@ import { MikairoLoader } from '@lumina-w/kairo-ui';
 
 React consumers import the component directly. Astro consumers render it with `@astrojs/react` and omit client directives, so the loader is server-rendered without client hydration. React components in Astro require that integration to be configured. Astro sites can import only `tokens.css`, `fonts.css`, and `loader.css`; they do not need the Tailwind preflight in `styles.css`.
 
+## Astro landing components
+
+Astro-native reusable presentation components are exported from `@lumina-w/kairo-ui/astro/*` and do not require the React integration. They ship as `.astro` source so Astro compiles them in the consuming site.
+
+The atom set includes `BrandMark`, `ButtonLink`, `Chip`, `Dot`, `Eyebrow`, `Icon`, `IconTile`, `PendingValue`, `Section`, `SectionTitle`, and `Switch`. The molecule set includes `BenefitCard`, `CheckList`, `FaqItem`, `ForWhoCard`, `FlowCard`, `FooterLink`, `HelpBox`, `HighlightQuote`, `ProblemCard`, and `StepItem`.
+
+```astro
+---
+import ButtonLink from '@lumina-w/kairo-ui/astro/ButtonLink.astro';
+import Section from '@lumina-w/kairo-ui/astro/Section.astro';
+import SectionTitle from '@lumina-w/kairo-ui/astro/SectionTitle.astro';
+---
+
+<Section labelledby="features-title">
+  <SectionTitle id="features-title">Features</SectionTitle>
+  <ButtonLink href="/signup" size="medium" external={false}>Get started</ButtonLink>
+</Section>
+```
+
+These components use Mikairo design tokens and `@lucide/astro`. Landing content, product demonstrations, routing, and business behavior remain in the landing repository and compose the shared components.
+
+Run `pnpm run storybook:astro` to browse the Astro landing component catalogs at `http://localhost:6007`. Build the static catalog with `pnpm run build-storybook:astro`.
+
 ## Development
 
 Requires Node 24 LTS and `pnpm@11.10.0`.

@@ -1,0 +1,58 @@
+---
+import Icon from '../Icon.astro';
+
+/** "Questions? Write to us" strip at the end of a legal page. */
+interface Props {
+  text: string;
+  email: string;
+}
+
+const { text, email } = Astro.props;
+---
+
+<div class="help">
+  <span class="text">{text}</span>
+  <a href={`mailto:${email}`} class="mail" data-event-channel="email"
+    ><Icon name="mail" size={18} class="icon" />{email}</a
+  >
+</div>
+
+<style>
+  .help {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    border-radius: var(--mk-radius-card);
+    box-shadow: var(--mk-shadow-sm);
+    background: var(--mk-color-primary-soft);
+  }
+  .text {
+    font: 500 15px/22px var(--mk-font-family-sans);
+    color: var(--mk-color-text-primary);
+  }
+  .mail {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-radius: var(--mk-radius-control);
+    box-shadow: var(--mk-shadow-sm);
+    transition: background-color var(--mk-motion-duration-micro) var(--mk-motion-easing-standard), box-shadow var(--mk-motion-duration-micro) var(--mk-motion-easing-standard);
+    background: var(--mk-color-surface);
+    border: 1px solid var(--mk-color-border);
+    color: var(--mk-color-text-primary);
+    font: 600 14px var(--mk-font-family-sans);
+    text-decoration: none;
+  }
+  .mail:hover {
+    color: var(--mk-color-text-primary);
+    background: var(--mk-color-sunken);
+  }
+  .icon {
+    color: var(--mk-color-primary-text);
+  }
+</style>

@@ -34,7 +34,8 @@
     "./logo/*": "./dist/logo/*",
     "./icons/*": "./dist/icons/*",
     "./illustrations/*": "./dist/illustrations/*",
-    "./pwa/*": "./dist/pwa/*"
+    "./pwa/*": "./dist/pwa/*",
+    "./astro/*": "./dist/astro/*"
   },
   "files": [
     "dist"
@@ -49,7 +50,9 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "storybook": "storybook dev -p 6006",
+    "storybook:astro": "storybook dev --config-dir .storybook-astro --port 6007 --host 127.0.0.1",
     "build-storybook": "storybook build",
+    "build-storybook:astro": "storybook build --config-dir .storybook-astro --output-dir storybook-astro-static",
     "preview-storybook": "vite preview --outDir storybook-static --port 6006 --strictPort",
     "test:a11y": "playwright test",
     "audit": "pnpm audit --audit-level=high"
@@ -57,10 +60,13 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@eslint/js": "10.0.1",
+    "@lucide/astro": "^1.70.0",
     "@playwright/test": "1.63.0",
+    "@storybook-astro/framework": "^1.19.1",
     "@storybook/addon-a11y": "10.6.6",
     "@storybook/addon-docs": "10.6.6",
     "@storybook/addon-themes": "10.6.6",
+    "@storybook/builder-vite": "10.6.6",
     "@storybook/react-vite": "10.6.6",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "10.4.2",
@@ -72,6 +78,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "@vitest/coverage-v8": "5.1.0",
+    "astro": "^7.4.14",
     "axe-core": "4.14.0",
     "eslint": "10.14.0",
     "eslint-config-prettier": "10.1.8",
@@ -87,12 +94,14 @@
     "semantic-release": "25.0.9",
     "storybook": "10.6.6",
     "tailwindcss": "4.3.5",
+    "ts-dedent": "^2.3.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2",
     "vite": "8.3.7",
     "vitest": "5.1.0"
   },
   "peerDependencies": {
+    "@lucide/astro": "^1.70.0",
     "lucide-react": "^1.70.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

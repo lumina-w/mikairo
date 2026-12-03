@@ -1,0 +1,118 @@
+---
+import { ExternalLink } from '@lucide/astro';
+
+/**
+ * Primary call to action rendered as a link. Every waitlist CTA opens the
+ * external form in a new tab and shows the external link icon.
+ *
+ * Sizes follow the design: compact 44/16/15, medium 52/22/16, large 56/24/17,
+ * wide 56/26/17 and block (full width, 52 high).
+ */
+interface Props {
+  href: string;
+  size: 'compact' | 'medium' | 'large' | 'wide' | 'block';
+  ariaLabel?: string;
+  /** `waitlist_click` location for analytics. */
+  cta?: string;
+  shadow?: boolean;
+  external?: boolean;
+  tabindex?: string;
+  class?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const {
+  href,
+  size,
+  ariaLabel,
+  cta,
+  shadow = false,
+  external = true,
+  tabindex,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={['btn', `btn--${size}`, { 'btn--shadow': shadow }, className]}
+  aria-label={ariaLabel}
+  data-cta={cta}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
+  tabindex={tabindex}
+  {...rest}
+>
+  <slot />
+  {external && <ExternalLink size={size === 'compact' ? 16 : 18} strokeWidth={1.75} aria-hidden="true" />}
+</a>
+
+<style>
+  .btn {
+    border-radius: var(--mk-radius-control);
+    background: var(--mk-color-primary);
+    color: var(--mk-color-on-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: var(--mk-shadow-sm);
+    transition:
+      background-color var(--mk-motion-duration-micro) var(--mk-motion-easing-standard),
+      box-shadow var(--mk-motion-duration-micro) var(--mk-motion-easing-standard),
+      transform var(--mk-motion-duration-micro) var(--mk-motion-easing-standard);
+  }
+  .btn:hover {
+    background: var(--mk-color-primary-hover);
+    color: var(--mk-color-on-primary);
+    box-shadow: var(--mk-shadow-md);
+    transform: translateY(-1px);
+  }
+  .btn--compact {
+    height: 44px;
+    padding: 0 16px;
+    font: 600 15px var(--mk-font-family-sans);
+    gap: 8px;
+  }
+  .btn--medium {
+    height: 52px;
+    padding: 0 22px;
+    font: 600 16px var(--mk-font-family-sans);
+  }
+  .btn--large {
+    height: 56px;
+    padding: 0 24px;
+    font: 600 17px var(--mk-font-family-sans);
+  }
+  .btn--wide {
+    height: 56px;
+    padding: 0 26px;
+    font: 600 17px var(--mk-font-family-sans);
+  }
+  .btn--block {
+    height: 52px;
+    display: flex;
+    justify-content: center;
+    font: 600 16px var(--mk-font-family-sans);
+  }
+  .btn--shadow {
+    box-shadow: var(--mk-shadow-md);
+  }
+  .btn:focus-visible {
+    outline: none;
+    box-shadow: var(--mk-shadow-focus);
+  }
+  .btn--shadow:focus-visible {
+    box-shadow: var(--mk-shadow-focus);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn {
+      transition: none;
+    }
+    .btn:hover {
+      transform: none;
+    }
+  }
+</style>

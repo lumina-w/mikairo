@@ -1,0 +1,28 @@
+---
+import BrandMark from '../../src/astro/BrandMark.astro';
+import Icon from '../../src/astro/Icon.astro';
+import { iconNames } from '../../src/astro/icons.js';
+---
+
+<main class="catalog">
+  <header class="catalog-header">
+    <p class="catalog-eyebrow">Foundations</p>
+    <h1>Brand assets</h1>
+    <p>Reusable Mikairo marks and the shared Lucide icon set.</p>
+  </header>
+
+  <section class="catalog-section">
+    <h2>Logo and mark</h2>
+    <div class="brand-grid">
+      <div class="brand-sample"><BrandMark size={30} /><span>Isotype</span></div>
+      <div class="brand-sample brand-inverse"><BrandMark size={30} /><span>Isotype</span></div>
+    </div>
+  </section>
+
+  <section class="catalog-section">
+    <h2>Icons</h2>
+    <div class="icon-grid">
+      {iconNames.map((name) => <div class="icon-sample"><Icon name={name} size={22} /><span>{name}</span></div>)}
+    </div>
+  </section>
+</main>

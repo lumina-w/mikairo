@@ -1,0 +1,42 @@
+---
+import tokens from '../../src/tokens/tokens.json';
+const colors = Object.entries(tokens.color.light);
+const spaces = Object.entries(tokens.space);
+---
+
+<main class="catalog">
+  <header class="catalog-header">
+    <p class="catalog-eyebrow">Foundations</p>
+    <h1>Design tokens</h1>
+    <p>Color, type, spacing, radius and shadow values used by Mikairo UI.</p>
+  </header>
+
+  <section class="catalog-section">
+    <h2>Color palette</h2>
+    <div class="swatches">
+      {colors.map(([name, value]) => (
+        <article class="swatch">
+          <span class="swatch-color" style={`--swatch: ${value}`} />
+          <span class="swatch-name">{name}</span>
+          <code>{value}</code>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="catalog-section">
+    <h2>Spacing</h2>
+    <div class="token-list">
+      {spaces.map(([name, value]) => (
+        <div class="token-row"><code>--mk-space-{name}</code><span class="space-sample" style={`--space: ${value}`} /><code>{value}</code></div>
+      ))}
+    </div>
+  </section>
+
+  <section class="catalog-section type-samples">
+    <h2>Typography</h2>
+    <p class="display-sample">Make time for what matters.</p>
+    <p class="body-sample">A calmer way to build routines and keep your plans moving.</p>
+    <p class="mono-sample">--mk-font-family-mono · 08:42</p>
+  </section>
+</main>
