@@ -9,6 +9,9 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Changed
 
+- 02-12-2026: the product domain is `mikairo.co` (owner): `VARIABLES.md`
+  domains, the site and app URLs, `robots.txt`, the API servers and the
+  problem `type` base URI move from `kairo.co` to `mikairo.co`.
 - 02-12-2026: LW-STD-IPI Phase 4: the internal API reference cites standard
   1.2.0 and contract 1.0.2, documents paging by `(updated_at, id)` with its
   index, ties, malformed parameters, the `updated_since` limitation and

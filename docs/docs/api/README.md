@@ -104,7 +104,7 @@ documented per endpoint; there is no free `ordering` parameter.
 
 ```json
 {
-  "type": "https://kairo.co/problems/validation_error",
+  "type": "https://mikairo.co/problems/validation_error",
   "title": "Validation error",
   "status": 400,
   "detail": "One or more fields are invalid.",

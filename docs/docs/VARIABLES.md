@@ -20,11 +20,11 @@ Last updated: 10-11-2026
 
 | Variable | Value | Status | Notes |
 |---|---|---|---|
-| `PRODUCT_DOMAIN` | `kairo.co` | Final (09-11-2026) | Registered domain. The landing (Vercel) is served here. Email is sent from this domain (SPF, DKIM, DMARC through Brevo). |
-| `APP_DOMAIN` | `app.kairo.co` | Final (10-11-2026) | PWA and API on the same origin, on the Hostinger VPS. Same pattern as the other Lúmina W products. |
-| `STAGING_APP_DOMAIN` | `stg.kairo.co` | Final (10-11-2026) | Staging PWA and API, on the same VPS as production. |
-| `DOCS_DOMAIN` | `docs.kairo.co` | Final (10-11-2026) | Product guide site for end users (Vercel, static), built from the root of `mikairo-docs` (ADR 0014). |
-| `STAGING_SITE_DOMAIN` | `www-stg.kairo.co` | Final (10-11-2026) | Staging landing (Vercel preview built from `stg`). |
+| `PRODUCT_DOMAIN` | `mikairo.co` | Final (02-12-2026, owner; was `kairo.co`) | Registered domain. The landing (Vercel) is served here. Email is sent from this domain (SPF, DKIM, DMARC through Brevo). |
+| `APP_DOMAIN` | `app.mikairo.co` | Final (02-12-2026) | PWA and API on the same origin, on the Hostinger VPS. Same pattern as the other Lúmina W products. |
+| `STAGING_APP_DOMAIN` | `stg.mikairo.co` | Final (02-12-2026) | Staging PWA and API, on the same VPS as production. |
+| `DOCS_DOMAIN` | `docs.mikairo.co` | Final (02-12-2026) | Product guide site for end users (Vercel, static), built from the root of `mikairo-docs` (ADR 0014). |
+| `STAGING_SITE_DOMAIN` | `www-stg.mikairo.co` | Final (02-12-2026) | Staging landing (Vercel preview built from `stg`). |
 | `SUPPORT_EMAIL` | `contact@luminaw.co` | Final for now (09-11-2026) | Support, privacy and security mailbox until a product mailbox exists. |
 | `CONTACT_WHATSAPP` | `573108283088` | Final | Lúmina W WhatsApp, digits only with the country code, no `+`. Same number the Lúmina W landing (`luminaw-page`) links to. |
 | `WHATSAPP_DEFAULT_MESSAGE` | es: "Quiero saber más sobre Mikairo"; en: "I want to know more about Mikairo" | Final | Prefilled text of the landing's WhatsApp link (`https://wa.me/<CONTACT_WHATSAPP>?text=<message>`), built from `PRODUCT_NAME`. |
