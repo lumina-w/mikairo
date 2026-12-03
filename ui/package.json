@@ -25,13 +25,23 @@
     },
     "./tokens.css": "./dist/tokens.css",
     "./theme.css": "./dist/theme.css",
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./loader.css": "./dist/loader.css",
+    "./fonts.css": "./dist/fonts.css",
+    "./fonts/*": "./dist/fonts/*",
+    "./assets": "./dist/assets/index.js",
+    "./brand/*": "./dist/brand/*",
+    "./logo/*": "./dist/logo/*",
+    "./icons/*": "./dist/icons/*",
+    "./illustrations/*": "./dist/illustrations/*",
+    "./pwa/*": "./dist/pwa/*"
   },
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs",
+    "build": "node scripts/generate-tokens.mjs && vite build && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs",
+    "tokens:build": "node scripts/generate-tokens.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",

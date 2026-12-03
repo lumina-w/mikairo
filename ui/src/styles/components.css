@@ -1,0 +1,71 @@
+.mk-loader {
+  display: inline-grid;
+  flex: none;
+  height: var(--mk-loader-size, 24px);
+  place-items: center;
+  width: var(--mk-loader-size, 24px);
+}
+
+.mk-loader__mark {
+  animation: mk-loader-rotate var(--mk-motion-duration-sync, 1400ms) linear infinite;
+  display: block;
+  height: 100%;
+  position: relative;
+  width: 100%;
+}
+
+.mk-loader__ring {
+  background-color: var(--mk-color-primary);
+  inset: 0;
+  mask: url('../assets/brand/kairo-loader-ring.svg') center / contain no-repeat;
+  position: absolute;
+}
+
+.mk-loader__dot {
+  animation: mk-loader-dot-in 450ms var(--mk-motion-easing-standard) both;
+  background-color: var(--mk-color-accent-ember);
+  border-radius: 50%;
+  height: 20%;
+  left: 50%;
+  opacity: 0;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  width: 20%;
+}
+
+@keyframes mk-loader-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mk-loader-dot-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  65% {
+    opacity: 1;
+    top: 12.5%;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    top: 12.5%;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-loader__mark,
+  .mk-loader__dot {
+    animation: none;
+  }
+
+  .mk-loader__dot {
+    opacity: 1;
+    top: 12.5%;
+    transform: translate(-50%, -50%);
+  }
+}

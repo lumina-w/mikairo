@@ -1,17 +1,59 @@
-# Kairo UI
+# Mikairo UI
 
-Kairo's product Design System package: `@lumina-w/kairo-ui`.
+Product design system package: `@lumina-w/kairo-ui`. It is the source of truth for Mikairo's design tokens, brand assets, font files, and approved reusable UI components.
 
-This repository is initialized from the Lúmina W React Design System standard. Its package structure, build tooling, Storybook, accessibility tooling and release configuration are prepared. Component definitions and implementations are intentionally pending product-owner decisions.
+## Scope
 
-## Current scope
+- Tokens and assets come from `src/tokens/tokens.json` and `src/assets/`.
+- `src/styles/tokens.css` is generated from the token source. Do not edit it by hand.
+- `MikairoLoader` is the first approved component. Other product components remain pending owner definition.
+- No product or business logic belongs in this package.
+- Package publication remains disabled until the owner approves it.
 
-- Component inventory and specifications: pending product-owner definition.
-- Product design tokens: carried over from the current Kairo design handoff and subject to the product owner's review.
-- Components: none implemented yet.
-- Publication: disabled while the package is private and incomplete.
+## Naming
 
-Before adding components, define their names, responsibilities, variants, states, accessibility behavior and public props with the product owner. Use the current product design documentation in `mikairo-docs/docs/design/docs/components.md` and its decision records as source material, then record the approved component scope here.
+Token source groups use `color`, `font`, `space`, `size`, `radius`, `shadow`, `motion`, `breakpoint`, `layout`, and `zIndex`. The spacing base is 4 px. Breakpoints are 360, 768, 1024, and 1440 px; the page, reading-content, modal, and onboarding container widths are 1200, 720, 480, and 560 px. Generated CSS variables use the `--mk-` prefix and kebab case:
+
+- `--mk-color-primary`, `--mk-color-text-secondary`
+- `--mk-font-family-sans`, `--mk-font-size-lg`, `--mk-line-height-lg`, `--mk-font-weight-semibold`
+- `--mk-space-4`, `--mk-size-header`, `--mk-radius-card`
+- `--mk-shadow-md`, `--mk-motion-duration-base`, `--mk-motion-easing-standard`
+- `--mk-breakpoint-md`, `--mk-container-page`, `--mk-z-index-modal`
+
+Color names describe use, not a product-specific hue. `primary` is Mikairo Teal. Light and dark values are selected through `data-theme="light|dark"`; if no explicit theme exists, the operating-system preference applies. Existing `--k-*` names are emitted as compatibility aliases during migration.
+
+Run `pnpm run tokens:build` after editing the JSON source. Breakpoints are also mapped to Tailwind's `sm`, `md`, `lg`, and `xl`; CSS media queries must use their literal values because custom properties cannot be used in media conditions.
+
+## Fonts and assets
+
+Fonts are self-hosted WOFF2 files for Inter 400/500/600, Plus Jakarta Sans 600/700, and JetBrains Mono 500. Import `@lumina-w/kairo-ui/fonts.css` to load them without a font CDN, or import `@lumina-w/kairo-ui/styles.css` for fonts, tokens, Tailwind theme, and component styles together.
+
+Brand marks, custom SVG icons, illustrations, and PWA icons are exported as URL strings, so consumers import named assets instead of maintaining handwritten SVG markup:
+
+```ts
+import { favicon, kairoIsotype } from '@lumina-w/kairo-ui/assets';
+
+const navbarMark = kairoIsotype;
+```
+
+The `assets/pwa/manifest.webmanifest` and `assets/pwa/head-snippet.html` files provide the PWA metadata reference. Product-specific names, route values, and descriptions remain in each consuming product's manifest.
+
+## Icons
+
+Lucide is the only icon family for general interface icons. Use `lucide-react` in React and the official `@lucide/astro` package in Astro. Keep the icon family, size scale, and 1.75 stroke width consistent. Mikairo's logo, favicon, custom marks, coins, progress markers, and illustrations remain the supplied brand SVG assets, not replacements from Lucide. See the [official Lucide packages](https://lucide.dev/packages).
+
+## Approved component
+
+`MikairoLoader` animates the Mikairo mark for indeterminate loading states. The ring rotates and the Ember dot travels from the center to its endpoint. It accepts a localized `label`, optional pixel `size`, and `className`. Reduced-motion preferences show a static mark. It contains no product logic and uses the shared primary and Ember tokens.
+
+```tsx
+import '@lumina-w/kairo-ui/styles.css';
+import { MikairoLoader } from '@lumina-w/kairo-ui';
+
+<MikairoLoader label="Loading" size={28} />;
+```
+
+React consumers import the component directly. Astro consumers render it with `@astrojs/react` and omit client directives, so the loader is server-rendered without client hydration. React components in Astro require that integration to be configured. Astro sites can import only `tokens.css`, `fonts.css`, and `loader.css`; they do not need the Tailwind preflight in `styles.css`.
 
 ## Development
 
@@ -19,6 +61,7 @@ Requires Node 24 LTS and `pnpm@11.10.0`.
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm run tokens:build
 pnpm run format:check
 pnpm run lint
 pnpm run typecheck
@@ -26,15 +69,7 @@ pnpm run build
 pnpm run build-storybook
 ```
 
-Unit and accessibility checks will be enabled with the approved component specifications and their tests and stories. The library is configured to emit tree-shakeable ESM modules, TypeScript declarations, CSS tokens (`./tokens.css`), Tailwind v4 theme variables (`./theme.css`) and precompiled styles (`./styles.css`). React and React DOM remain peer dependencies. The package stays private until a release is explicitly enabled.
-
-## Engineering standards
-
-- Work on a scoped branch from `main` and open a pull request to `main`.
-- Use Conventional Commits with a required scope, a lowercase subject and no trailing period.
-- CI checks formatting, lint, types, library build, Storybook build and the package tarball.
-- Shared workflows check commit messages, pull request titles, secrets and high severity dependency vulnerabilities.
-- Unit, SSR and accessibility gates are pending the product owner's component specifications. Releases and package publication remain disabled.
+Unit and accessibility checks remain gated on approved component specifications and tests. React and React DOM remain peer dependencies.
 
 ## References
 
