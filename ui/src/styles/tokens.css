@@ -195,6 +195,7 @@
   --mk-z-index-header: 10;
   --mk-z-index-mini-timer: 20;
   --mk-z-index-toast: 30;
+  --mk-z-index-tooltip: 35;
   --mk-z-index-sheet: 40;
   --mk-z-index-modal: 50;
   --k-bg: var(--mk-color-background);
