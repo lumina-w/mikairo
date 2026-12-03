@@ -175,6 +175,90 @@
 .mk-icon {
   flex: none;
 }
+
+.mk-eyebrow {
+  color: var(--mk-color-primary-hover);
+  font-size: var(--mk-font-size-sm);
+  font-weight: var(--mk-font-weight-semibold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mk-pending-value {
+  background: var(--mk-color-warning-soft);
+  border-radius: var(--mk-radius-control);
+  color: var(--mk-color-warning-text);
+  padding: var(--mk-space-1) var(--mk-space-2);
+}
+.mk-pending-value--sm {
+  font: var(--mk-font-weight-medium) var(--mk-font-size-xs) var(--mk-font-family-mono);
+}
+.mk-pending-value--md {
+  font: var(--mk-font-weight-medium) var(--mk-font-size-sm) var(--mk-font-family-mono);
+}
+
+.mk-section {
+  padding-inline: var(--mk-layout-page-gutter);
+}
+.mk-section--default {
+  padding-block: var(--mk-layout-section-spacing);
+}
+.mk-section--compact {
+  padding-block: clamp(48px, 6cqi, 96px);
+}
+.mk-section--none {
+  padding-block: 0;
+}
+.mk-section--divider {
+  border-top: 1px solid var(--mk-color-border);
+}
+
+.mk-section-title {
+  font-family: var(--mk-font-family-display);
+  font-weight: var(--mk-font-weight-bold);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.mk-section-title--section {
+  font-size: clamp(30px, 3cqi, 44px);
+  line-height: 1.15;
+}
+.mk-section-title--founder {
+  font-size: clamp(30px, 3.2cqi, 46px);
+  line-height: 1.15;
+}
+.mk-section-title--closing {
+  font-size: clamp(30px, 3.6cqi, 52px);
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+.mk-section-title--display {
+  font-size: clamp(34px, 4cqi, 58px);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.mk-section-title--balance {
+  text-wrap: balance;
+}
+
+.mk-app-name {
+  display: inline;
+}
+.mk-support-email {
+  color: var(--mk-color-primary-hover);
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.15em;
+  transition: color var(--mk-motion-duration-micro) var(--mk-motion-easing-standard);
+}
+.mk-support-email:hover {
+  color: var(--mk-color-primary);
+}
+.mk-support-email:focus-visible {
+  border-radius: var(--mk-radius-sm);
+  outline: 2px solid var(--mk-color-primary);
+  outline-offset: 2px;
+}
 .mk-icon--xs {
   height: var(--mk-size-icon-xs);
   width: var(--mk-size-icon-xs);

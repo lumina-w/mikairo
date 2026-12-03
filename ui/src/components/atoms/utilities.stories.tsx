@@ -2,21 +2,27 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Check, Flame, Info } from 'lucide-react';
 import {
   ActionLink,
+  AppName,
   Center,
   DayStatusMark,
   EmphasisText,
+  Eyebrow,
   FieldLabel,
   FieldMessage,
   IconBadge,
   Inline,
   Note,
+  PendingValue,
   Pill,
   ProgressRing,
   RequiredNote,
+  Section,
+  SectionTitle,
   Stack,
   StatusText,
   StreakPill,
   SupportingText,
+  SupportEmail,
   TransactionAmount,
   UnreadIndicator,
   VisuallyHidden,
@@ -83,5 +89,23 @@ export const CompositionAndActions: Story = {
       <VisuallyHidden>Texto disponible para lectores de pantalla</VisuallyHidden>
       <Check aria-hidden="true" />
     </Stack>
+  ),
+};
+
+export const PageAndDocumentationPrimitives: Story = {
+  render: () => (
+    <Section aria-labelledby="sample-section-title" rhythm="compact">
+      <Stack gap="3">
+        <Eyebrow>Tu espacio de enfoque</Eyebrow>
+        <SectionTitle id="sample-section-title" size="section">
+          Organiza tu semana
+        </SectionTitle>
+        <SupportingText>
+          <AppName name="Mi Kairo" /> mantiene tu información organizada.
+        </SupportingText>
+        <PendingValue>VARIABLE_PENDIENTE</PendingValue>
+        <SupportEmail email="contact@example.com">Contactar soporte</SupportEmail>
+      </Stack>
+    </Section>
   ),
 };

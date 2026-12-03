@@ -70,3 +70,12 @@ export { HiddenFileInput } from './hidden-file-input';
 export type { HiddenFileInputProps } from './hidden-file-input';
 export { GoogleMark } from './google-mark';
 export type { GoogleMarkProps } from './google-mark';
+export { AppName, SupportEmail } from './brand-content';
+export type { AppNameProps, SupportEmailProps } from './brand-content';
+export { Eyebrow, PendingValue, Section, SectionTitle } from './page-primitives';
+export type {
+  EyebrowProps,
+  PendingValueProps,
+  SectionProps,
+  SectionTitleProps,
+} from './page-primitives';
