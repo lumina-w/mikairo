@@ -8,7 +8,7 @@ Product design system package: `@lumina-w/kairo-ui`. It is the source of truth f
 - `src/styles/tokens.css` is generated from the token source. Do not edit it by hand.
 - `MikairoLoader` is the first composed component. The atoms in `src/components/atoms/` follow the approved design handoff. Further components require an existing product specification or owner approval.
 - No product or business logic belongs in this package.
-- Package publication remains disabled until the owner approves it.
+- The package is published privately to GitHub Packages by semantic-release from `main`.
 
 ## Naming
 
@@ -79,7 +79,7 @@ pnpm run build
 pnpm run build-storybook
 ```
 
-Unit and accessibility checks remain gated on approved component specifications and tests. React and React DOM remain peer dependencies.
+Vitest covers component behavior, and Playwright with axe checks the Storybook organisms for WCAG A/AA violations. React and React DOM remain peer dependencies.
 
 ## References
 

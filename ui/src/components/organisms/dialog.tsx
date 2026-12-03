@@ -60,6 +60,7 @@ export function Dialog({
   return (
     <dialog
       ref={dialogRef}
+      role={kind === 'alert' ? 'alertdialog' : 'dialog'}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       aria-modal="true"

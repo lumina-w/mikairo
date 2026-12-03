@@ -7,7 +7,7 @@ import { Dialog } from './dialog';
 import { ToastRegion } from './toast-region';
 
 const meta = {
-  title: 'Organisms/Dialogs',
+  title: 'Organisms/Overlays and feedback',
   parameters: { layout: 'centered' },
 } satisfies Meta;
 

@@ -29,6 +29,9 @@ jobs:
       - run: pnpm run format:check
       - run: pnpm run lint
       - run: pnpm run typecheck
+      - run: pnpm test
       - run: pnpm run build
       - run: pnpm run build-storybook
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run test:a11y
       - run: pnpm pack --dry-run

@@ -10,6 +10,7 @@ import {
 import { cn } from '../../lib/cn';
 import { Button } from '../atoms/button';
 import { Icon } from '../atoms/icon';
+import { VisuallyHidden } from '../atoms/text';
 
 export type ToastTone = 'success' | 'info' | 'warning' | 'error';
 
@@ -73,31 +74,40 @@ export function ToastRegion({
     onDismiss();
   };
 
+  // Hover and focus pause auto-dismiss so the notification remains readable.
+  /* eslint-disable jsx-a11y/no-static-element-interactions */
   return (
-    // Hover and focus pause auto-dismiss so the notification remains readable.
-    /* eslint-disable-next-line jsx-a11y/no-static-element-interactions */
-    <div
-      aria-atomic="true"
-      aria-live={tone === 'error' ? 'assertive' : 'polite'}
-      className={cn('mk-toast-region', `mk-toast-region--${tone}`, className)}
-      onBlur={handleBlur}
-      onFocus={pause}
-      onMouseEnter={pause}
-      onMouseLeave={resume}
-      role={tone === 'error' ? 'alert' : 'status'}
-    >
-      <Icon className="mk-toast-region__icon" icon={IconComponent} size="md" />
-      <div className="mk-toast-region__message">{message}</div>
-      {action ? (
-        <Button
-          className="mk-toast-region__action"
-          onClick={handleAction}
-          size="sm"
-          variant="ghost"
-        >
-          {action.label}
-        </Button>
-      ) : null}
-    </div>
+    <>
+      <VisuallyHidden
+        aria-atomic="true"
+        aria-live={tone === 'error' ? 'assertive' : 'polite'}
+        role={tone === 'error' ? 'alert' : 'status'}
+      >
+        {message}
+      </VisuallyHidden>
+      <div
+        className={cn('mk-toast-region', `mk-toast-region--${tone}`, className)}
+        onBlur={handleBlur}
+        onFocus={pause}
+        onMouseEnter={pause}
+        onMouseLeave={resume}
+      >
+        <Icon className="mk-toast-region__icon" icon={IconComponent} size="md" />
+        <div aria-hidden="true" className="mk-toast-region__message">
+          {message}
+        </div>
+        {action ? (
+          <Button
+            className="mk-toast-region__action"
+            onClick={handleAction}
+            size="sm"
+            variant="ghost"
+          >
+            {action.label}
+          </Button>
+        ) : null}
+      </div>
+    </>
   );
+  /* eslint-enable jsx-a11y/no-static-element-interactions */
 }
