@@ -4,6 +4,7 @@ import { Button } from '../atoms/button';
 import { Inline } from '../atoms/layout';
 import { ConfirmDialog } from './confirm-dialog';
 import { Dialog } from './dialog';
+import { ToastRegion } from './toast-region';
 
 const meta = {
   title: 'Organisms/Dialogs',
@@ -67,6 +68,26 @@ export const Confirmation: Story = {
           onConfirm={() => setOpen(false)}
           open={open}
           title="Remove this item?"
+        />
+      </>
+    );
+  },
+};
+
+export const Toasts: Story = {
+  render: function Render() {
+    const [message, setMessage] = useState<string | null>(null);
+
+    return (
+      <>
+        <Button onClick={() => setMessage('Your changes have been saved.')} variant="secondary">
+          Show notification
+        </Button>
+        <ToastRegion
+          action={{ label: 'Undo', onAction: () => setMessage('The change was undone.') }}
+          message={message}
+          onDismiss={() => setMessage(null)}
+          tone="success"
         />
       </>
     );

@@ -48,7 +48,7 @@ The atom set includes controls (`Button`, `IconButton`, `Input`, `Textarea`, `Ti
 
 The molecule set composes these atoms into shared patterns: `AccordionItem`, `Banner`, `EmptyState`, `TextField`, `SelectField`, `TimeField`, `SearchField`, `CheckboxField`, `RadioGroup`, `RadioField`, `SegmentedControl`, `KpiCard`, `LinkListRow`, `ButtonListRow`, `StaticListRow`, `ListGroup`, `PageHeader`, `StepList`, and `Tooltip`.
 
-The organism set currently contains `Dialog` and `ConfirmDialog`, reusable compositions for modal content and confirmation actions. Product-specific page sections, navigation routes, and business behavior remain in their owning product repositories.
+The organism set currently contains `Dialog`, `ConfirmDialog`, and `ToastRegion`: reusable modal, confirmation, and notification compositions. Toast content, action, duration, and dismissal are controlled by the consuming product. Product-specific page sections, navigation routes, and business behavior remain in their owning product repositories.
 
 ## Component visuals
 
