@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MikairoLoader } from './mikairo-loader';
 
 const meta = {
-  title: 'Brand/MikairoLoader',
+  title: 'Molecules/MikairoLoader',
   component: MikairoLoader,
   args: { label: 'Loading Mikairo content' },
   parameters: { layout: 'centered' },

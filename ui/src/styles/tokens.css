@@ -129,6 +129,7 @@
   --mk-space-8: 32px;
   --mk-space-10: 40px;
   --mk-space-12: 48px;
+  --mk-space-2-5: 10px;
   --mk-size-icon-xs: 12px;
   --mk-size-icon-sm: 16px;
   --mk-size-icon-md: 20px;
@@ -144,6 +145,20 @@
   --mk-size-sidebar: 240px;
   --mk-size-rail: 72px;
   --mk-size-mini-timer: 60px;
+  --mk-size-icon-status: 13px;
+  --mk-size-status-pill: 24px;
+  --mk-size-switch-height: 26px;
+  --mk-size-switch-thumb: 20px;
+  --mk-size-day-status-sm: 30px;
+  --mk-size-day-status: 44px;
+  --mk-size-progress-track: 8px;
+  --mk-size-progress-marker-width: 2px;
+  --mk-size-progress-marker-height: 14px;
+  --mk-size-category-dot: 8px;
+  --mk-size-indicator-dot: 8px;
+  --mk-size-icon-day-status: 18px;
+  --mk-size-icon-day-status-sm: 14px;
+  --mk-radius-sm: 6px;
   --mk-radius-control: 8px;
   --mk-radius-card: 12px;
   --mk-radius-sheet: 16px;
@@ -152,9 +167,12 @@
   --mk-shadow-md: 0 4px 12px -2px rgb(16 24 40 / 0.10), 0 2px 4px -2px rgb(16 24 40 / 0.06);
   --mk-shadow-lg: 0 20px 32px -8px rgb(16 24 40 / 0.16), 0 6px 10px -4px rgb(16 24 40 / 0.06);
   --mk-shadow-float: 0 8px 24px rgb(16 24 40 / 0.18);
+  --mk-shadow-focus: 0 0 0 3px var(--mk-color-focus-ring);
+  --mk-shadow-marker: 0 0 0 2px var(--mk-color-surface);
   --mk-motion-duration-micro: 150ms;
   --mk-motion-duration-base: 200ms;
   --mk-motion-duration-sheet: 250ms;
+  --mk-motion-duration-brand-intro: 450ms;
   --mk-motion-duration-skeleton: 1200ms;
   --mk-motion-duration-sync: 1400ms;
   --mk-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -177,6 +195,7 @@
   --mk-z-index-header: 10;
   --mk-z-index-mini-timer: 20;
   --mk-z-index-toast: 30;
+  --mk-z-index-tooltip: 35;
   --mk-z-index-sheet: 40;
   --mk-z-index-modal: 50;
   --k-bg: var(--mk-color-background);
@@ -256,6 +275,7 @@
   --k-font-display: var(--mk-font-family-display);
   --k-font-sans: var(--mk-font-family-sans);
   --k-font-mono: var(--mk-font-family-mono);
+  --k-radius-sm: var(--mk-radius-sm);
   --k-radius-control: var(--mk-radius-control);
   --k-radius-card: var(--mk-radius-card);
   --k-radius-sheet: var(--mk-radius-sheet);
@@ -264,6 +284,8 @@
   --k-shadow-md: var(--mk-shadow-md);
   --k-shadow-lg: var(--mk-shadow-lg);
   --k-shadow-float: var(--mk-shadow-float);
+  --k-shadow-focus: var(--mk-shadow-focus);
+  --k-shadow-marker: var(--mk-shadow-marker);
   --k-dur-micro: var(--mk-motion-duration-micro);
   --k-dur-base: var(--mk-motion-duration-base);
   --k-dur-sheet: var(--mk-motion-duration-sheet);
@@ -330,10 +352,12 @@
   --mk-color-heatmap-2: #17676A;
   --mk-color-heatmap-3: #1F9692;
   --mk-color-heatmap-4: #43CCC6;
-  --mk-shadow-sm: none;
-  --mk-shadow-md: none;
+  --mk-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.28);
+  --mk-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.34), 0 2px 4px -2px rgb(0 0 0 / 0.20);
   --mk-shadow-lg: 0 20px 32px -8px rgb(0 0 0 / 0.4);
   --mk-shadow-float: 0 8px 24px rgb(0 0 0 / 0.35);
+  --mk-shadow-focus: 0 0 0 3px var(--mk-color-focus-ring);
+  --mk-shadow-marker: 0 0 0 2px var(--mk-color-surface);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -397,10 +421,12 @@
   --mk-color-heatmap-2: #17676A;
   --mk-color-heatmap-3: #1F9692;
   --mk-color-heatmap-4: #43CCC6;
-  --mk-shadow-sm: none;
-  --mk-shadow-md: none;
+  --mk-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.28);
+  --mk-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.34), 0 2px 4px -2px rgb(0 0 0 / 0.20);
   --mk-shadow-lg: 0 20px 32px -8px rgb(0 0 0 / 0.4);
   --mk-shadow-float: 0 8px 24px rgb(0 0 0 / 0.35);
+  --mk-shadow-focus: 0 0 0 3px var(--mk-color-focus-ring);
+  --mk-shadow-marker: 0 0 0 2px var(--mk-color-surface);
   }
 }
 

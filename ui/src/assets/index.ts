@@ -17,6 +17,7 @@ import coinIcon from './icons/coin.svg?url';
 import coinOutlineIcon from './icons/coin-outline.svg?url';
 import kairoMarkIcon from './icons/kairo-mark.svg?url';
 import progressMarkersIcon from './icons/progress-markers.svg?url';
+import googleMark from './icons/google-mark.svg?url';
 import emptyArchiveIllustration from './illustrations/empty-archive.svg?url';
 import emptyDashboardIllustration from './illustrations/empty-dashboard.svg?url';
 import emptySessionsIllustration from './illustrations/empty-sessions.svg?url';
@@ -48,6 +49,7 @@ export {
   coinOutlineIcon,
   kairoMarkIcon,
   progressMarkersIcon,
+  googleMark,
   emptyArchiveIllustration,
   emptyDashboardIllustration,
   emptySessionsIllustration,

@@ -6,9 +6,9 @@ Product design system package: `@lumina-w/kairo-ui`. It is the source of truth f
 
 - Tokens and assets come from `src/tokens/tokens.json` and `src/assets/`.
 - `src/styles/tokens.css` is generated from the token source. Do not edit it by hand.
-- `MikairoLoader` is the first approved component. Other product components remain pending owner definition.
+- `MikairoLoader` is the first composed component. The atoms in `src/components/atoms/` follow the approved design handoff. Further components require an existing product specification or owner approval.
 - No product or business logic belongs in this package.
-- Package publication remains disabled until the owner approves it.
+- The package is published privately to GitHub Packages by semantic-release from `main`.
 
 ## Naming
 
@@ -42,7 +42,17 @@ The `assets/pwa/manifest.webmanifest` and `assets/pwa/head-snippet.html` files p
 
 Lucide is the only icon family for general interface icons. Use `lucide-react` in React and the official `@lucide/astro` package in Astro. Keep the icon family, size scale, and 1.75 stroke width consistent. Mikairo's logo, favicon, custom marks, coins, progress markers, and illustrations remain the supplied brand SVG assets, not replacements from Lucide. See the [official Lucide packages](https://lucide.dev/packages).
 
-## Approved component
+## Atoms and approved component
+
+The atom set includes controls (`Button`, `IconButton`, `Input`, `Textarea`, `TimeInput`, `Select`, `Checkbox`, `Radio`, `Switch`, `Chip`), horizontal and vertical `Separator`, field labels and messages, text and accessibility helpers, layout primitives, page primitives (`Eyebrow`, `PendingValue`, `Section`, `SectionTitle`), configurable documentation text (`AppName`, `SupportEmail`), status and progress indicators, surfaces, actions and brand assets. `Icon` wraps Lucide at a fixed 1.75 stroke width. Import general icon components from `lucide-react`; do not write SVG markup by hand. Astro consumers use Lucide's official Astro adapter for Astro-native views. Original Mikairo and vendor brand marks remain named SVG asset imports.
+
+The molecule set composes these atoms into shared patterns: `AccordionItem`, `Banner`, `EmptyState`, `TextField`, `SelectField`, `TimeField`, `SearchField`, `CheckboxField`, `RadioGroup`, `RadioField`, `SegmentedControl`, `KpiCard`, `LinkListRow`, `ButtonListRow`, `StaticListRow`, `ListGroup`, `PageHeader`, `StepList`, and `Tooltip`.
+
+The organism set currently contains `Dialog`, `ConfirmDialog`, and `ToastRegion`: reusable modal, confirmation, and notification compositions. Toast content, action, duration, and dismissal are controlled by the consuming product. Product-specific page sections, navigation routes, and business behavior remain in their owning product repositories.
+
+## Component visuals
+
+Components with surfaces and controls use the shared radius tokens; square corners are not part of the Mikairo visual language. Interactive surfaces use the shared shadow and motion tokens, with transitions for state changes and reduced-motion support for animation. New components must follow this rule and existing atoms are being aligned to it.
 
 `MikairoLoader` animates the Mikairo mark for indeterminate loading states. The ring rotates and the Ember dot travels from the center to its endpoint. It accepts a localized `label`, optional pixel `size`, and `className`. Reduced-motion preferences show a static mark. It contains no product logic and uses the shared primary and Ember tokens.
 
@@ -69,7 +79,7 @@ pnpm run build
 pnpm run build-storybook
 ```
 
-Unit and accessibility checks remain gated on approved component specifications and tests. React and React DOM remain peer dependencies.
+Vitest covers component behavior, and Playwright with axe checks the Storybook organisms for WCAG A/AA violations. React and React DOM remain peer dependencies.
 
 ## References
 
