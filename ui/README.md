@@ -28,6 +28,14 @@ pnpm run build-storybook
 
 Unit and accessibility checks will be enabled with the approved component specifications and their tests and stories. The library is configured to emit tree-shakeable ESM modules, TypeScript declarations, CSS tokens (`./tokens.css`), Tailwind v4 theme variables (`./theme.css`) and precompiled styles (`./styles.css`). React and React DOM remain peer dependencies. The package stays private until a release is explicitly enabled.
 
+## Engineering standards
+
+- Work on a scoped branch from `main` and open a pull request to `main`.
+- Use Conventional Commits with a required scope, a lowercase subject and no trailing period.
+- CI checks formatting, lint, types, library build, Storybook build and the package tarball.
+- Shared workflows check commit messages, pull request titles, secrets and high severity dependency vulnerabilities.
+- Unit, SSR and accessibility gates are pending the product owner's component specifications. Releases and package publication remain disabled.
+
 ## References
 
 - Corporate standard: [React Design System Standard](https://github.com/lumina-w/engineering-standards/blob/main/docs/engineering-standard/react-design-system-standard.md)
