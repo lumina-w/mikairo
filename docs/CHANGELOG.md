@@ -9,6 +9,12 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Changed
 
+- 02-12-2026: LW-STD-IPI Phase 4: the internal API reference cites standard
+  1.2.0 and contract 1.0.2, documents paging by `(updated_at, id)` with its
+  index, ties, malformed parameters, the `updated_since` limitation and
+  measured latency, the `internal_api_report` command and
+  `INTERNAL_GATEWAY`; SR-29 denies the private network's gateway. The
+  account mapping table is whole again.
 - 02-12-2026: ADR 0015 amendment (LW-STD-IPI 1.1.0, ADR-013): the internal
   API is served only in production, over the private network
   `luminaw-os-mikairo` to Lúmina OS instead of Cloudflare Access; SR-27,

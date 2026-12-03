@@ -1,12 +1,12 @@
 # Internal commercial API
 
-Last updated: 01-12-2026
+Last updated: 02-12-2026
 
 Mikairo's profile of the Lúmina W internal commercial API: the read-only
 namespace Lúmina OS uses to read account and activity facts. The contract
 and the rules are not defined here; they are the Internal Product Integration
-Standard (LW-STD-IPI) 1.0.0 and its OpenAPI contract v1.0.0 in
-`@lumina-w/dev-standards` at tag `v0.7.1`:
+Standard (LW-STD-IPI) 1.2.0 and its OpenAPI contract v1.0.2 in
+`@lumina-w/dev-standards` at tag `v0.9.0`:
 
 - Standard: `docs/internal-product-integration/standard.md`.
 - Contract: `contracts/internal-commercial/v1/openapi.yaml` and `SHA256SUMS`.
@@ -55,16 +55,32 @@ accounts, which never expose contact data.
 | `updated_at` | `User.updated_at`, so it also moves when a field outside the contract changes |
 | `deleted_at` | `User.deleted_at` |
 | `erased` | `true` only for a `CommercialTombstone`; every other descriptive field is then `null` |
+| `country`, `acquisition`, `contact`, `display_name` | always `null`: Mikairo does not collect them for this purpose, and `null` means unknown, never zero or empty |
+| `members_count` | `1` |
+| `current_plan_code` | `free` |
+| `current_subscription_status` | `free` |
 
 `GET /accounts` lists accounts that still have a `User` row (with
 `include_deleted=true`, also those pending purge). Erased accounts are not
 listed: they appear only through `GET /accounts/{account_id}`, which answers
 the tombstone, and through the `account.erased` event. A consumer reconciling
 its replica asks for the detail of every account the list no longer returns.
-| `country`, `acquisition`, `contact`, `display_name` | always `null` |
-| `members_count` | `1` |
-| `current_plan_code` | `free` |
-| `current_subscription_status` | `free` |
+
+### Paging and incremental sync
+
+- Order `(updated_at, id)`, backed by the index `user_updated_at_id_idx`. The
+  opaque cursor holds the last pair, so accounts that share an `updated_at`
+  are never skipped or repeated across a page boundary.
+- `limit` 1 to 500 (default 100). A malformed `limit`, cursor, `updated_since`
+  or date answers `400` (`invalid_parameter` or `invalid_cursor`).
+- An account changed during a walk moves past the cursor and comes back on a
+  later page with its newest state.
+- Known limitation: a row whose transaction commits after a later-stamped row
+  was read can be missed by `updated_since`. The gap-free event feed and the
+  daily full reconciliation in Lúmina OS cover it.
+- Measured on 50 000 synthetic users (PostgreSQL 16): about 0.5 to 1 ms per
+  page with the index, against 22 to 27 ms without it; the query count per
+  page does not depend on `limit`.
 
 ## Events
 
@@ -105,11 +121,21 @@ Qualifying actions: a `HabitLog` created or edited by the user, a
 ## Security
 
 SR-27 to SR-30 (`../security/security-requirements.md`) and the "Internal
-commercial API" section of `../security/threat-model.md`. In short: Cloudflare
-Access service token at the edge, a dedicated Nginx location restricted to
-Cloudflare's ranges with its own rate limit, then a JWT client assertion
-from Lúmina OS (audience `mikairo:<environment>`), scopes, a single-use `jti`
-and an `InternalAccessLog` row per request.
+commercial API" section of `../security/threat-model.md`. In short: a private
+Nginx server on port 8081, published on no host port, that allows only the
+private network's subnet and denies its gateway (the VPS host), with its own
+rate limit and a hop header Django requires; then a JWT client assertion from
+Lúmina OS (audience `mikairo:prod`), scopes, a single-use `jti` and an
+`InternalAccessLog` row per request.
+
+## Operations
+
+`python manage.py internal_api_report --hours 24 --slow-ms 1000` prints, as
+JSON from `InternalAccessLog`, the volume, error rate, `401`, `403`, `429`
+and `5xx` counts, p50 and p95 latency, the slowest requests and counts per
+key and path. It exits 1 on an anomaly (any `5xx`, `429`, slow request or
+request without a valid key, or 10 or more authentication failures), so a
+scheduled run can alert. With no traffic, rates are `null`, not zero.
 
 ## Configuration (names only)
 
@@ -120,5 +146,5 @@ and an `InternalAccessLog` row per request.
 | `INTERNAL_COMMERCIAL_AUDIENCE` | `mikairo:prod` |
 | `INTERNAL_COMMERCIAL_ISSUER` | `lumina-os:prod` |
 | `INTERNAL_COMMERCIAL_EDGE` | `private-network` on the shared VPS; `cloudflare-access` (default) off it |
-| `INTERNAL_NETWORK`, `INTERNAL_SUBNET` | Deploy variables: `luminaw-os-mikairo`, `172.30.50.0/24` |
+| `INTERNAL_NETWORK`, `INTERNAL_SUBNET`, `INTERNAL_GATEWAY` | Deploy variables: `luminaw-os-mikairo`, `172.30.50.0/24` and its gateway (usually `172.30.50.1`), set together |
 | `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` | `cloudflare-access` mode only: verification of the Access assertion |

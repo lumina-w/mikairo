@@ -171,8 +171,8 @@ security requirements of LW-STD-IPI 1.0.0 (section 5 of the standard in
   hostname, and the public Nginx `location /internal/` also answers `404`
   without an Access header and clears `X-Kairo-Internal-Hop`. Lúmina OS
   reaches a separate Nginx server on port 8081, only on the private network
-  `luminaw-os-mikairo`, which allows only that subnet (`allow
-  INTERNAL_SUBNET; deny all`), only `GET` and `HEAD`, has its own
+  `luminaw-os-mikairo`, which allows only that subnet minus its gateway, the
+  VPS host (`deny INTERNAL_GATEWAY; allow INTERNAL_SUBNET; deny all`), only `GET` and `HEAD`, has its own
   `limit_req` zone, serves nothing but `/internal/` and adds the hop header
   Django requires. With `INTERNAL_COMMERCIAL_EDGE=cloudflare-access` (off the
   VPS), Django instead verifies the `Cf-Access-Jwt-Assertion` signature,
