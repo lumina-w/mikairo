@@ -2,6 +2,7 @@ import { initConsent } from './consent';
 import { initEvents } from './events';
 import { initFaq } from './faq';
 import { initMenu } from './menu';
+import { initPricing } from './pricing';
 import { initStickyBar } from './sticky-bar';
 import { initTheme } from './theme';
 import { initToc } from './toc';
@@ -12,6 +13,7 @@ export function initSite(): void {
   initTheme();
   initMenu();
   initFaq();
+  initPricing();
   initStickyBar();
   initToc();
   initEvents();

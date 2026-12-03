@@ -18,8 +18,10 @@ in [`CLAUDE.md`](CLAUDE.md).
   waitlist.
 - Hosts the legal pages: privacy policy and Habeas Data authorization (Law
   1581 of 2012, GDPR-ready) and terms of service, in Spanish and English.
-- Never calls the Mikairo API and stores no personal data: the waitlist is an
-  external Google Form and analytics (GA4) only loads after cookie consent.
+- Never calls the Mikairo API from the browser and stores no personal data: the
+  waitlist is an external Google Form, analytics (GA4) only loads after cookie
+  consent, and public catalog data (`/api/v1/public/*`) is fetched at build time
+  when `CATALOG_API_URL` is configured (falling back to local copy).
 
 ## Stack
 

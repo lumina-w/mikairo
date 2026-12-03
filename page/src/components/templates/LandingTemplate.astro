@@ -9,6 +9,7 @@ import ForWhoSection from '@organisms/ForWhoSection.astro';
 import FounderSection from '@organisms/FounderSection.astro';
 import Hero from '@organisms/Hero.astro';
 import HowItWorksSection from '@organisms/HowItWorksSection.astro';
+import PricingSection from '@organisms/PricingSection.astro';
 import ProblemsSection from '@organisms/ProblemsSection.astro';
 import SiteFooter from '@organisms/SiteFooter.astro';
 import SiteHeader from '@organisms/SiteHeader.astro';
@@ -30,6 +31,7 @@ const langHrefs = { es: PATHS.es.home, en: PATHS.en.home };
 const nav = [
   { label: l.nav.howItWorks, href: `#${l.ids.howItWorks}` },
   { label: l.nav.benefits, href: `#${l.ids.benefits}` },
+  { label: l.nav.pricing, href: `#${l.ids.pricing}` },
   { label: l.nav.whatsNext, href: `#${l.ids.whatsNext}` },
   { label: l.nav.faq, href: `#${l.ids.faq}` },
 ];
@@ -67,6 +69,7 @@ const jsonLd = [
     <DifferentiatorSection content={l.differentiator} />
     <ForWhoSection content={l.forWho} />
     <FounderSection id={l.ids.founder} content={l.founder} />
+    <PricingSection id={l.ids.pricing} locale={locale} content={l.pricing} />
     <WhatsNextSection id={l.ids.whatsNext} content={l.whatsNext} />
     <WaitlistSection site={site} content={l.waitlist} />
     <FaqSection id={l.ids.faq} content={l.faq} />
