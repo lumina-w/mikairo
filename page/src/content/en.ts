@@ -279,7 +279,7 @@ export const landing: LandingContent = {
 const legalCommon = {
   toc: 'On this page',
   help: 'Questions about your data? Write to us.',
-  updated: 'Last updated: November 10, 2026',
+  updated: 'Last updated: December 3, 2026',
 };
 
 export const dataProtection: LegalContent = {
@@ -297,7 +297,9 @@ export const dataProtection: LegalContent = {
     {
       id: 'controller',
       title: 'Data controller',
-      paragraphs: [`${COMPANY_NAME} is responsible for the personal data collected through kairo.co and app.kairo.co.`],
+      paragraphs: [
+        `${COMPANY_NAME} is responsible for the personal data collected through mikairo.co and app.mikairo.co.`,
+      ],
       fields: [
         { label: 'Company', value: COMPANY_NAME },
         { label: 'Tax ID (NIT)', value: 'NIT', placeholder: true },
@@ -314,6 +316,7 @@ export const dataProtection: LegalContent = {
         `Provide ${A}: account, habits, sessions and reports.`,
         'Read your calendar, only if you connect it. We never modify it.',
         'Measure site usage with Google Analytics, if you allow it.',
+        `To analyze internally the commercial evolution of ${COMPANY_SHORT_NAME}'s products (number of accounts, statuses, plans and aggregated usage), with an internal id and no contact details. If you delete your account, only a record that does not identify you remains in that analysis.`,
         'Answer inquiries, claims and requests.',
       ],
     },
@@ -369,12 +372,14 @@ export const privacy: LegalContent = {
   crumb: 'Legal · Privacy',
   title: 'Privacy policy',
   law: 'Law 1581 of 2012 · GDPR',
-  intro: `This policy summarizes which personal data we process on kairo.co and in ${A}, what we use it for and how you can control it. The legal detail is in the Personal Data Processing Policy (Data Protection).`,
+  intro: `This policy summarizes which personal data we process on mikairo.co and in ${A}, what we use it for and how you can control it. The legal detail is in the Personal Data Processing Policy (Data Protection).`,
   sections: [
     {
       id: 'controller',
       title: 'Who processes your data',
-      paragraphs: [`${COMPANY_NAME} is responsible for the personal data collected through kairo.co and app.kairo.co.`],
+      paragraphs: [
+        `${COMPANY_NAME} is responsible for the personal data collected through mikairo.co and app.mikairo.co.`,
+      ],
       fields: [
         { label: 'Company', value: COMPANY_NAME },
         { label: 'Tax ID (NIT)', value: 'NIT', placeholder: true },
@@ -391,6 +396,7 @@ export const privacy: LegalContent = {
         `${A}: your account, habits, entries, focus sessions and reports.`,
         'Calendar: read-only access to your events, if you choose to connect it.',
         'Website: anonymous usage data from Google Analytics, only if you accept it.',
+        `Internal analytics: account data without contact details (an internal id, the account's status and dates, the plan) and aggregated daily usage counts, so ${COMPANY_SHORT_NAME} can analyze the commercial evolution of its products.`,
       ],
     },
     {
@@ -406,6 +412,7 @@ export const privacy: LegalContent = {
       title: 'Who we share data with',
       paragraphs: [
         'We never sell your data. We only share it with providers that help us run the service, such as hosting, the waitlist form and analytics, under agreements that require them to protect it.',
+        `${COMPANY_NAME}, the controller of ${A}, also uses an internal tool for the commercial analysis of its products. That tool receives only the data described in "Internal analytics", over a private network inside the same server, and never your name, email, habits or calendar. It is not a transfer to third parties.`,
       ],
     },
     {
@@ -432,11 +439,11 @@ export const terms: LegalContent = {
   help: 'Questions about these terms? Write to us.',
   meta: {
     title: `Terms of use · ${A}`,
-    description: `Terms of use of kairo.co and ${A}, by ${COMPANY_NAME}.`,
+    description: `Terms of use of mikairo.co and ${A}, by ${COMPANY_NAME}.`,
   },
   crumb: 'Legal · Terms',
   title: 'Terms of use',
-  intro: `These terms govern the use of kairo.co and ${A}. By using the site or the app you accept them.`,
+  intro: `These terms govern the use of mikairo.co and ${A}. By using the site or the app you accept them.`,
   sections: [
     {
       id: 'service',

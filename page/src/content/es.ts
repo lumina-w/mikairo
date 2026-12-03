@@ -280,7 +280,7 @@ export const landing: LandingContent = {
 const legalCommon = {
   toc: 'En esta página',
   help: '¿Dudas sobre tus datos? Escríbenos.',
-  updated: 'Última actualización: 10 de noviembre de 2026',
+  updated: 'Última actualización: 3 de diciembre de 2026',
 };
 
 export const dataProtection: LegalContent = {
@@ -299,7 +299,7 @@ export const dataProtection: LegalContent = {
       id: 'responsable',
       title: 'Responsable',
       paragraphs: [
-        `${COMPANY_NAME} es responsable de los datos personales recolectados a través de kairo.co y app.kairo.co.`,
+        `${COMPANY_NAME} es responsable de los datos personales recolectados a través de mikairo.co y app.mikairo.co.`,
       ],
       fields: [
         { label: 'Razón social', value: COMPANY_NAME },
@@ -317,6 +317,7 @@ export const dataProtection: LegalContent = {
         `Prestar el servicio de ${A}: cuenta, hábitos, sesiones y reportes.`,
         'Leer tu calendario, solo si lo conectas. Nunca lo modificamos.',
         'Medir el uso del sitio con Google Analytics, si lo autorizas.',
+        `Analizar internamente la evolución comercial de los productos de ${COMPANY_SHORT_NAME} (cantidad de cuentas, estados, planes y uso agregado), con un identificador interno y sin datos de contacto. Si eliminas tu cuenta, en ese análisis solo queda un registro sin datos que te identifiquen.`,
         'Atender consultas, reclamos y solicitudes.',
       ],
     },
@@ -375,13 +376,13 @@ export const privacy: LegalContent = {
   crumb: 'Legal · Privacidad',
   title: 'Política de privacidad',
   law: 'Ley 1581 de 2012 · RGPD',
-  intro: `Esta política resume qué datos personales tratamos en kairo.co y en ${A}, para qué los usamos y cómo puedes controlarlos. El detalle legal está en la Política de Tratamiento de Datos Personales (Habeas Data).`,
+  intro: `Esta política resume qué datos personales tratamos en mikairo.co y en ${A}, para qué los usamos y cómo puedes controlarlos. El detalle legal está en la Política de Tratamiento de Datos Personales (Habeas Data).`,
   sections: [
     {
       id: 'responsable',
       title: 'Quién trata tus datos',
       paragraphs: [
-        `${COMPANY_NAME} es responsable de los datos personales recolectados a través de kairo.co y app.kairo.co.`,
+        `${COMPANY_NAME} es responsable de los datos personales recolectados a través de mikairo.co y app.mikairo.co.`,
       ],
       fields: [
         { label: 'Razón social', value: COMPANY_NAME },
@@ -399,6 +400,7 @@ export const privacy: LegalContent = {
         `${A}: tu cuenta, tus hábitos, registros, sesiones de enfoque y reportes.`,
         'Calendario: solo lectura de tus eventos, si decides conectarlo.',
         'Sitio web: datos de uso anónimos de Google Analytics, solo si lo aceptas.',
+        `Análisis interno: datos de tu cuenta sin información de contacto (un identificador interno, el estado y las fechas de la cuenta, el plan) y conteos diarios de uso agregados, para que ${COMPANY_SHORT_NAME} analice la evolución comercial de sus productos.`,
       ],
     },
     {
@@ -414,6 +416,7 @@ export const privacy: LegalContent = {
       title: 'Con quién compartimos datos',
       paragraphs: [
         'No vendemos tus datos. Solo los compartimos con proveedores que nos ayudan a prestar el servicio, como el alojamiento, el formulario de la lista de espera y la analítica, bajo acuerdos que los obligan a protegerlos.',
+        `${COMPANY_NAME}, responsable de ${A}, usa además una herramienta interna de análisis comercial de sus productos. Esa herramienta recibe solo los datos descritos en "Análisis interno", por una red privada dentro del mismo servidor, y nunca tu nombre, tu correo, tus hábitos ni tu calendario. No es una transferencia a terceros.`,
       ],
     },
     {
@@ -440,11 +443,11 @@ export const terms: LegalContent = {
   help: '¿Dudas sobre estos términos? Escríbenos.',
   meta: {
     title: `Términos de uso · ${A}`,
-    description: `Condiciones de uso de kairo.co y de ${A}, de ${COMPANY_NAME}.`,
+    description: `Condiciones de uso de mikairo.co y de ${A}, de ${COMPANY_NAME}.`,
   },
   crumb: 'Legal · Términos',
   title: 'Términos de uso',
-  intro: `Estos términos regulan el uso de kairo.co y de ${A}. Al usar el sitio o la app los aceptas.`,
+  intro: `Estos términos regulan el uso de mikairo.co y de ${A}. Al usar el sitio o la app los aceptas.`,
   sections: [
     {
       id: 'servicio',
