@@ -6,7 +6,7 @@ Product design system package: `@lumina-w/kairo-ui`. It is the source of truth f
 
 - Tokens and assets come from `src/tokens/tokens.json` and `src/assets/`.
 - `src/styles/tokens.css` is generated from the token source. Do not edit it by hand.
-- `MikairoLoader` is the first approved component. Other product components remain pending owner definition.
+- `MikairoLoader` is the first composed component. The atoms in `src/components/atoms/` follow the approved design handoff. Further components require an existing product specification or owner approval.
 - No product or business logic belongs in this package.
 - Package publication remains disabled until the owner approves it.
 
@@ -42,7 +42,9 @@ The `assets/pwa/manifest.webmanifest` and `assets/pwa/head-snippet.html` files p
 
 Lucide is the only icon family for general interface icons. Use `lucide-react` in React and the official `@lucide/astro` package in Astro. Keep the icon family, size scale, and 1.75 stroke width consistent. Mikairo's logo, favicon, custom marks, coins, progress markers, and illustrations remain the supplied brand SVG assets, not replacements from Lucide. See the [official Lucide packages](https://lucide.dev/packages).
 
-## Approved component
+## Atoms and approved component
+
+The first atom set includes `Button`, `IconButton`, `TextInput`, `Checkbox`, `Radio`, `Switch`, `Chip`, and `Icon`. General interface icons use Lucide at a fixed 1.75 stroke width. Import icon components from `lucide-react`; do not write SVG markup by hand. Astro consumers use Lucide's official Astro adapter for Astro-native views.
 
 `MikairoLoader` animates the Mikairo mark for indeterminate loading states. The ring rotates and the Ember dot travels from the center to its endpoint. It accepts a localized `label`, optional pixel `size`, and `className`. Reduced-motion preferences show a static mark. It contains no product logic and uses the shared primary and Ember tokens.
 
