@@ -272,6 +272,265 @@
   color: var(--mk-color-primary-hover);
 }
 
+.mk-status-pill {
+  align-items: center;
+  border-radius: var(--mk-radius-full);
+  display: inline-flex;
+  flex: none;
+  font-size: var(--mk-font-size-xs);
+  font-weight: var(--mk-font-weight-medium);
+  gap: var(--mk-space-1);
+  min-height: 24px;
+  padding: 0 var(--mk-space-2);
+  white-space: nowrap;
+}
+.mk-status-pill__icon {
+  display: inline-flex;
+  height: 13px;
+  width: 13px;
+}
+.mk-status-pill__icon svg {
+  height: 100%;
+  width: 100%;
+}
+.mk-status-pill--pending,
+.mk-status-pill--missed {
+  background: var(--mk-color-sunken);
+  color: var(--mk-color-text-secondary);
+}
+.mk-status-pill--in-progress {
+  background: var(--mk-color-primary-soft);
+  color: var(--mk-color-primary-hover);
+}
+.mk-status-pill--min-met {
+  background: var(--mk-color-success-soft);
+  color: var(--mk-color-success-text);
+}
+.mk-status-pill--goal-met {
+  background: var(--mk-color-achievement);
+  color: var(--mk-color-on-achievement);
+}
+.mk-status-pill--protected {
+  background: var(--mk-color-accent-gold-subtle);
+  color: var(--mk-color-accent-gold-text);
+}
+.mk-status-pill--pending-sync {
+  background: var(--mk-color-info-soft);
+  color: var(--mk-color-info-text);
+}
+.mk-status-pill--at-risk {
+  background: var(--mk-color-warning-soft);
+  color: var(--mk-color-warning-text);
+}
+
+.mk-progress {
+  display: block;
+  width: 100%;
+}
+.mk-progress__track {
+  background: var(--mk-color-track);
+  border-radius: var(--mk-radius-full);
+  display: block;
+  height: 8px;
+  position: relative;
+}
+.mk-progress__fill {
+  background: var(--mk-progress-color, var(--mk-color-primary));
+  border-radius: inherit;
+  height: 100%;
+  left: 0;
+  position: absolute;
+  top: 0;
+  transition: width var(--mk-motion-duration-base) var(--mk-motion-easing-standard);
+  width: var(--mk-progress-value, 0%);
+}
+.mk-progress__minimum,
+.mk-progress__goal {
+  background: var(--mk-color-text-primary);
+  box-shadow: 0 0 0 2px var(--mk-color-surface);
+  height: 14px;
+  position: absolute;
+  top: -3px;
+  width: 2px;
+}
+.mk-progress__minimum {
+  left: var(--mk-progress-min);
+}
+.mk-progress__goal {
+  right: 0;
+}
+.mk-progress--success {
+  --mk-progress-color: var(--mk-color-success);
+}
+.mk-progress--achieve {
+  --mk-progress-color: var(--mk-color-achievement);
+}
+.mk-progress--muted {
+  --mk-progress-color: var(--mk-color-text-tertiary);
+}
+.mk-progress--gold {
+  --mk-progress-color: var(--mk-color-accent-gold);
+}
+
+.mk-streak-flame {
+  align-items: center;
+  color: var(--mk-color-text-tertiary);
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+}
+.mk-streak-flame--active {
+  color: var(--mk-color-accent-ember);
+}
+.mk-streak-flame--xs svg {
+  height: 14px;
+  width: 14px;
+}
+.mk-streak-flame--sm {
+  background: var(--mk-color-accent-ember-subtle);
+  border-radius: var(--mk-radius-full);
+  padding: 2px;
+}
+.mk-streak-flame--sm svg {
+  height: 16px;
+  width: 16px;
+}
+.mk-streak-flame--md {
+  background: var(--mk-color-accent-ember-subtle);
+  border-radius: var(--mk-radius-full);
+  gap: 3px;
+  padding: 3px 6px;
+}
+.mk-streak-flame--md svg {
+  height: 20px;
+  width: 20px;
+}
+.mk-streak-flame--lg {
+  background: var(--mk-color-accent-ember-subtle);
+  border-radius: var(--mk-radius-full);
+  gap: 4px;
+  padding: 4px 8px;
+}
+.mk-streak-flame--lg svg {
+  height: 26px;
+  width: 26px;
+}
+.mk-streak-flame__count {
+  color: var(--mk-color-accent-ember-text);
+  font-size: var(--mk-font-size-base);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--mk-font-weight-semibold);
+}
+.mk-streak-flame--lg .mk-streak-flame__count {
+  font-size: var(--mk-font-size-xl);
+}
+
+.mk-category-dot {
+  background: var(--mk-category-color, var(--mk-color-category-slate));
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  height: 8px;
+  width: 8px;
+}
+.mk-category-dot--blue {
+  --mk-category-color: var(--mk-color-category-blue);
+}
+.mk-category-dot--indigo {
+  --mk-category-color: var(--mk-color-category-indigo);
+}
+.mk-category-dot--violet {
+  --mk-category-color: var(--mk-color-category-violet);
+}
+.mk-category-dot--fuchsia {
+  --mk-category-color: var(--mk-color-category-fuchsia);
+}
+.mk-category-dot--rose {
+  --mk-category-color: var(--mk-color-category-rose);
+}
+.mk-category-dot--orange {
+  --mk-category-color: var(--mk-color-category-orange);
+}
+.mk-category-dot--amber {
+  --mk-category-color: var(--mk-color-category-amber);
+}
+.mk-category-dot--lime {
+  --mk-category-color: var(--mk-color-category-lime);
+}
+.mk-category-dot--green {
+  --mk-category-color: var(--mk-color-category-green);
+}
+.mk-category-dot--teal {
+  --mk-category-color: var(--mk-color-category-teal);
+}
+.mk-category-dot--cyan {
+  --mk-category-color: var(--mk-color-category-cyan);
+}
+.mk-category-dot--slate {
+  --mk-category-color: var(--mk-color-category-slate);
+}
+
+.mk-card {
+  background: var(--mk-color-surface);
+  border: 1px solid var(--mk-color-border);
+  border-radius: var(--mk-radius-card);
+}
+.mk-card--sm {
+  padding: var(--mk-space-3);
+}
+.mk-card--md {
+  padding: var(--mk-space-4);
+}
+.mk-card--lg {
+  padding: var(--mk-space-6);
+}
+.mk-skeleton {
+  animation: mk-skeleton-pulse var(--mk-motion-duration-skeleton) ease-in-out infinite;
+  background: var(--mk-color-skeleton);
+  display: block;
+}
+.mk-skeleton--text {
+  border-radius: var(--mk-radius-control);
+  height: 1em;
+}
+.mk-skeleton--circle {
+  border-radius: 50%;
+}
+.mk-skeleton--block {
+  border-radius: var(--mk-radius-control);
+}
+@keyframes mk-skeleton-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+.mk-brand-mark {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+.mk-brand-logo {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.mk-skip-link {
+  background: var(--mk-color-surface);
+  border: 1px solid var(--mk-color-border);
+  border-radius: var(--mk-radius-control);
+  color: var(--mk-color-text-primary);
+  left: var(--mk-space-4);
+  padding: var(--mk-space-2) var(--mk-space-3);
+  position: fixed;
+  top: var(--mk-space-2);
+  transform: translateY(-200%);
+  z-index: var(--mk-z-index-header);
+}
+.mk-skip-link:focus {
+  transform: translateY(0);
+}
+
 .mk-loader {
   display: inline-grid;
   flex: none;
@@ -339,6 +598,11 @@
   .mk-switch__thumb,
   .mk-button__spinner {
     animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+  .mk-progress__fill,
+  .mk-skeleton {
+    animation: none;
     transition-duration: 0.01ms;
   }
   .mk-loader__mark,
