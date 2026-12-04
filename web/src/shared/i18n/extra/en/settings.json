@@ -43,7 +43,9 @@
     "sync": "Sync"
   },
   "app": {
-    "iosHelp": "On iPhone or iPad: open Safari's Share menu and choose \"Add to Home Screen\". Notifications only work in the installed app."
+    "iosHelp": "On iPhone or iPad: open Safari's Share menu and choose \"Add to Home Screen\". Notifications only work in the installed app.",
+    "docs": "User guide",
+    "support": "Support"
   },
   "notifications": {
     "noReminders": "You have no reminders yet. Add them when you create or edit a habit.",

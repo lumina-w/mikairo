@@ -86,7 +86,7 @@ function appNameInHtml(appName: string): Plugin {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
-  const appName = env.VITE_APP_NAME || 'Mikairo';
+  const appName = env.VITE_APP_NAME || 'Mi Kairo';
 
   const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
     version: string;
@@ -161,7 +161,7 @@ export default defineConfig(({ mode }) => {
       }),
     ],
     server: {
-      port: 5173,
+      port: 5174,
       proxy: env.VITE_DEV_API_PROXY
         ? { '/api': { target: env.VITE_DEV_API_PROXY, changeOrigin: false } }
         : undefined,

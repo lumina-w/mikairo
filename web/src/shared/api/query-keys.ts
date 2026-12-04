@@ -7,6 +7,12 @@ export const queryKeys = {
     all: ['meta'] as const,
     enums: () => ['meta', 'enums'] as const,
   },
+  catalog: {
+    all: ['catalog'] as const,
+    product: (lang: string) => ['catalog', 'product', lang] as const,
+    parameters: () => ['catalog', 'parameters'] as const,
+    plans: (lang: string) => ['catalog', 'plans', lang] as const,
+  },
   me: {
     all: ['me'] as const,
     detail: () => ['me', 'detail'] as const,

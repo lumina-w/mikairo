@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22.23.4-alpine AS build
+FROM node:22.23.4-alpine AS deps
 WORKDIR /app
 
 RUN corepack enable
@@ -8,6 +8,11 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
+FROM deps AS dev
+EXPOSE 5174
+CMD ["pnpm", "dev", "--host", "0.0.0.0"]
+
+FROM deps AS build
 COPY . .
 
 ARG VITE_APP_NAME=Mikairo
