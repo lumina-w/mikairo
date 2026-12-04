@@ -37,7 +37,9 @@ const labels =
       };
 
 function findPrice(plan: CatalogPlan, currency: 'COP' | 'USD', interval: 'month' | 'year') {
-  return (plan.prices ?? []).find((p) => p.currency === currency && p.interval === interval) ?? null;
+  return (
+    (plan.prices ?? []).find((p) => p.currency === currency && p.interval === interval) ?? null
+  );
 }
 ---
 
@@ -122,7 +124,10 @@ function findPrice(plan: CatalogPlan, currency: 'COP' | 'USD', interval: 'month'
                 const included = limit.value_type === 'boolean' ? Boolean(limit.value) : true;
                 return (
                   <li class:list={['limit-row', { 'limit-row--excluded': !included }]}>
-                    <span class="limit-mark" aria-label={included ? labels.included : labels.excluded}>
+                    <span
+                      class="limit-mark"
+                      aria-label={included ? labels.included : labels.excluded}
+                    >
                       {included ? '✓' : '–'}
                     </span>
                     <span>{limit.label[lang] || limit.key}</span>
