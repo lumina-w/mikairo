@@ -1,6 +1,14 @@
 import { getContent } from '@content';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { clearCatalogCache, fetchCatalog, loadCatalog, mergeCatalogContent, type CatalogSnapshot } from './catalog';
+import {
+  clearCatalogCache,
+  fetchCatalog,
+  formatPlanAmount,
+  loadCatalog,
+  mergeCatalogContent,
+  type CatalogPlan,
+  type CatalogSnapshot,
+} from './catalog';
 
 const SAMPLE_CATALOG: CatalogSnapshot = {
   product: {
@@ -169,5 +177,80 @@ describe('mergeCatalogContent', () => {
     const base = getContent('es');
     const merged = mergeCatalogContent(base, { ...SAMPLE_CATALOG, faqs: [] }, 'es');
     expect(merged.landing.faq.items).toEqual(base.landing.faq.items);
+  });
+});
+
+describe('formatPlanAmount', () => {
+  it('rounds COP amounts with the locale grouping', () => {
+    expect(formatPlanAmount('19900.00', 'COP', 'es')).toBe('$19.900 COP');
+    expect(formatPlanAmount('19900.00', 'COP', 'en')).toBe('$19,900 COP');
+  });
+
+  it('keeps USD cents only when the amount has them', () => {
+    expect(formatPlanAmount('4.00', 'USD', 'en')).toBe('$4 USD');
+    expect(formatPlanAmount('4.50', 'USD', 'es')).toBe('$4.50 USD');
+  });
+
+  it('returns a non-numeric amount untouched', () => {
+    expect(formatPlanAmount('n/a', 'USD', 'en')).toBe('n/a');
+  });
+});
+
+describe('mergeCatalogContent plans', () => {
+  const plan = (overrides: Partial<CatalogPlan>): CatalogPlan => ({
+    code: 'free',
+    status: 'active',
+    is_featured: false,
+    sort_order: 0,
+    name: { es: 'Gratis', en: 'Free' },
+    description: { es: 'Para empezar', en: 'To start' },
+    badge: null,
+    pricing_mode: 'free',
+    prices: [],
+    limits: [],
+    feature_codes: [],
+    cta_label: { es: 'Empezar', en: 'Start' },
+    updated_at: '2026-12-02T00:00:00Z',
+    ...overrides,
+  });
+
+  it('orders plans and keeps only monthly or yearly prices in COP or USD', () => {
+    const base = getContent('en');
+    const merged = mergeCatalogContent(
+      base,
+      {
+        ...SAMPLE_CATALOG,
+        plans: [
+          plan({
+            code: 'pro',
+            sort_order: 2,
+            is_featured: true,
+            badge: { es: 'Popular', en: 'Popular' },
+            pricing_mode: 'paid',
+            prices: [
+              { currency: 'USD', interval: 'month', amount: '4.00', launch_amount: '2.00' },
+              { currency: 'USD', interval: 'one_time', amount: '40.00', launch_amount: null },
+              { currency: 'EUR', interval: 'year', amount: '30.00', launch_amount: null },
+            ],
+            limits: [
+              { key: 'habits', value: null, value_type: 'integer', label: { es: 'Habitos', en: 'Habits' } },
+              { key: 'export', value: false, value_type: 'boolean', label: { es: 'Exportar', en: 'Export' } },
+            ],
+          }),
+          plan({ sort_order: 1, cta_label: { es: '', en: '' } }),
+        ],
+      },
+      'en',
+    );
+    const [free, pro] = merged.landing.pricing.plans;
+    expect([free.code, pro.code]).toEqual(['free', 'pro']);
+    expect(free.ctaLabel).toBe(base.site.cta);
+    expect(pro.badge).toBe('Popular');
+    expect(pro.isFeatured).toBe(true);
+    expect(pro.prices).toEqual([{ currency: 'USD', interval: 'month', amount: '4.00', launchAmount: '2.00' }]);
+    expect(pro.limits).toEqual([
+      { key: 'habits', included: true, label: 'Habits' },
+      { key: 'export', included: false, label: 'Export' },
+    ]);
   });
 });
