@@ -26,9 +26,10 @@ owner.
 - Static pages, legal pages, SEO assets, landing translations, the cookie
   consent with GA4, the external waitlist form link and the WhatsApp contact
   link.
-- Never: application code of the PWA, calls to the Mikairo API, personal data
-  on the landing itself (the waitlist is an external form), concrete prices,
-  product-wide documentation (that is `mikairo-docs`).
+- Never: application code of the PWA, client-side calls to the Mikairo API
+  (build-time public catalog fetch via `CATALOG_API_URL` is allowed with local
+  fallback), personal data on the landing itself (the waitlist is an external
+  form), concrete prices, product-wide documentation (that is `mikairo-docs`).
 
 ## Rules
 

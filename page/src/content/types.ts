@@ -10,6 +10,31 @@ export interface Labelled {
   value: string;
 }
 
+export interface PricingPlanPrice {
+  currency: 'COP' | 'USD';
+  interval: 'month' | 'year';
+  amount: string;
+  launchAmount: string | null;
+}
+
+export interface PricingPlanLimit {
+  key: string;
+  included: boolean;
+  label: string;
+}
+
+export interface PricingPlan {
+  code: string;
+  name: string;
+  description: string;
+  badge: string | null;
+  isFeatured: boolean;
+  pricingMode: string;
+  prices: PricingPlanPrice[];
+  limits: PricingPlanLimit[];
+  ctaLabel: string;
+}
+
 /** Shared chrome: header, footer, cookie consent and the waitlist CTA. */
 export interface SiteContent {
   locale: Locale;
@@ -65,8 +90,8 @@ export interface SiteContent {
 export interface LandingContent {
   meta: PageMeta;
   /** Section ids, localized (also the targets of the header and footer links). */
-  ids: { howItWorks: string; benefits: string; whatsNext: string; faq: string; founder: string };
-  nav: { howItWorks: string; benefits: string; whatsNext: string; faq: string };
+  ids: { howItWorks: string; benefits: string; pricing: string; whatsNext: string; faq: string; founder: string };
+  nav: { howItWorks: string; benefits: string; pricing: string; whatsNext: string; faq: string };
   hero: {
     titleLead: string;
     titleHighlight: string;
@@ -157,6 +182,23 @@ export interface LandingContent {
     cta: string;
     ctaAria: string;
     flow: Labelled[];
+  };
+  pricing: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    monthly: string;
+    yearly: string;
+    yearlyBadge: string;
+    freeLabel: string;
+    perMonth: string;
+    perYear: string;
+    regularPrefix: string;
+    billingAria: string;
+    currencyAria: string;
+    includedLabel: string;
+    excludedLabel: string;
+    plans: PricingPlan[];
   };
   waitlist: { points: string[]; support: string };
   faq: { title: string; items: { id: string; question: string; answer: string }[] };
