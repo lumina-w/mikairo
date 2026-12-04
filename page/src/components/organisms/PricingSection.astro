@@ -40,86 +40,91 @@ function getPrice(
 <Section id={id} labelledby="pricing-title" class="pricing">
   <div class="pricing-wrap" data-pricing-root>
     <header class="header">
-    <span class="eyebrow">{content.eyebrow}</span>
-    <SectionTitle id="pricing-title" balance>{content.title}</SectionTitle>
-    <p class="subtitle">{content.subtitle}</p>
+      <span class="eyebrow">{content.eyebrow}</span>
+      <SectionTitle id="pricing-title" balance>{content.title}</SectionTitle>
+      <p class="subtitle">{content.subtitle}</p>
 
-    <div class="controls" data-pricing-controls data-default-currency={defaultCurrency} data-default-interval={defaultInterval}>
-      <div class="segmented" role="group" aria-label={content.billingAria}>
-        <button type="button" class="seg-btn" data-pricing-interval="month" aria-pressed="true">
-          {content.monthly}
-        </button>
-        <button type="button" class="seg-btn" data-pricing-interval="year" aria-pressed="false">
-          {content.yearly}
-          <span class="save-pill">{content.yearlyBadge}</span>
-        </button>
+      <div
+        class="controls"
+        data-pricing-controls
+        data-default-currency={defaultCurrency}
+        data-default-interval={defaultInterval}
+      >
+        <div class="segmented" role="group" aria-label={content.billingAria}>
+          <button type="button" class="seg-btn" data-pricing-interval="month" aria-pressed="true">
+            {content.monthly}
+          </button>
+          <button type="button" class="seg-btn" data-pricing-interval="year" aria-pressed="false">
+            {content.yearly}
+            <span class="save-pill">{content.yearlyBadge}</span>
+          </button>
+        </div>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <div class="grid">
-    {
-      content.plans.map((plan) => (
-        <article class:list={['card', { 'card--featured': plan.isFeatured }]}>
-          <div class="card-top">
-            <div class="name-row">
-              <h3 class="plan-name">{plan.name}</h3>
-              {plan.badge && <span class="badge">{plan.badge}</span>}
+    <div class="grid">
+      {
+        content.plans.map((plan) => (
+          <article class:list={['card', { 'card--featured': plan.isFeatured }]}>
+            <div class="card-top">
+              <div class="name-row">
+                <h3 class="plan-name">{plan.name}</h3>
+                {plan.badge && <span class="badge">{plan.badge}</span>}
+              </div>
+              <p class="plan-desc">{plan.description}</p>
             </div>
-            <p class="plan-desc">{plan.description}</p>
-          </div>
 
-          <div class="price-block">
-            {CURRENCIES.flatMap((currency) =>
-              INTERVALS.map((interval) => {
-                const slotKey = `${currency}:${interval}`;
-                const price = getPrice(plan, currency, interval);
-                const isFree = plan.pricingMode === 'free' || (price && Number.parseFloat(price.amount) === 0);
-                const activeAmount = price?.launchAmount ?? price?.amount ?? '0.00';
-                const hasLaunch = Boolean(price?.launchAmount && price.launchAmount !== price.amount);
-                const periodLabel = interval === 'year' ? content.perYear : content.perMonth;
+            <div class="price-block">
+              {CURRENCIES.flatMap((currency) =>
+                INTERVALS.map((interval) => {
+                  const slotKey = `${currency}:${interval}`;
+                  const price = getPrice(plan, currency, interval);
+                  const isFree = plan.pricingMode === 'free' || (price && Number.parseFloat(price.amount) === 0);
+                  const activeAmount = price?.launchAmount ?? price?.amount ?? '0.00';
+                  const hasLaunch = Boolean(price?.launchAmount && price.launchAmount !== price.amount);
+                  const periodLabel = interval === 'year' ? content.perYear : content.perMonth;
 
-                return (
-                  <div class="price-slot" data-price-slot={slotKey} hidden={slotKey !== defaultKey}>
-                    <div class="price-main">
-                      <span class="amount">
-                        {isFree ? content.freeLabel : formatPlanAmount(activeAmount, currency, locale)}
-                      </span>
-                      {!isFree && <span class="period">{periodLabel}</span>}
-                    </div>
-                    {hasLaunch && price && (
-                      <div class="price-regular">
-                        <span>{content.regularPrefix}:</span>
-                        <s>{formatPlanAmount(price.amount, currency, locale)}</s>
+                  return (
+                    <div class="price-slot" data-price-slot={slotKey} hidden={slotKey !== defaultKey}>
+                      <div class="price-main">
+                        <span class="amount">
+                          {isFree ? content.freeLabel : formatPlanAmount(activeAmount, currency, locale)}
+                        </span>
+                        {!isFree && <span class="period">{periodLabel}</span>}
                       </div>
-                    )}
-                  </div>
-                );
-              }),
-            )}
-          </div>
+                      {hasLaunch && price && (
+                        <div class="price-regular">
+                          <span>{content.regularPrefix}:</span>
+                          <s>{formatPlanAmount(price.amount, currency, locale)}</s>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }),
+              )}
+            </div>
 
-          <ul class="limits">
-            {plan.limits.map((limit) => (
-              <li class:list={['limit-item', { 'limit-item--excluded': !limit.included }]}>
-                <span class="limit-icon" aria-hidden="true">
-                  <Icon name={limit.included ? 'check' : 'minus'} size={16} />
-                </span>
-                <span class="sr-only">{limit.included ? content.includedLabel : content.excludedLabel}:</span>
-                <span>{limit.label}</span>
-              </li>
-            ))}
-          </ul>
+            <ul class="limits">
+              {plan.limits.map((limit) => (
+                <li class:list={['limit-item', { 'limit-item--excluded': !limit.included }]}>
+                  <span class="limit-icon" aria-hidden="true">
+                    <Icon name={limit.included ? 'check' : 'minus'} size={16} />
+                  </span>
+                  <span class="sr-only">{limit.included ? content.includedLabel : content.excludedLabel}:</span>
+                  <span>{limit.label}</span>
+                </li>
+              ))}
+            </ul>
 
-          <div class="card-cta">
-            <ButtonLink href={planHref} size="block" shadow={plan.isFeatured} external cta={`pricing_${plan.code}`}>
-              {plan.ctaLabel}
-            </ButtonLink>
-          </div>
-        </article>
-      ))
-    }
-  </div>
+            <div class="card-cta">
+              <ButtonLink href={planHref} size="block" shadow={plan.isFeatured} external cta={`pricing_${plan.code}`}>
+                {plan.ctaLabel}
+              </ButtonLink>
+            </div>
+          </article>
+        ))
+      }
+    </div>
   </div>
 </Section>
 
@@ -180,7 +185,9 @@ function getPrice(
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: background 150ms var(--k-ease), color 150ms var(--k-ease);
+    transition:
+      background 150ms var(--k-ease),
+      color 150ms var(--k-ease);
   }
   .seg-btn:hover {
     color: var(--k-text);

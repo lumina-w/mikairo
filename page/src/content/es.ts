@@ -70,7 +70,13 @@ export const landing: LandingContent = {
     faq: 'preguntas',
     founder: 'por-que-kairo',
   },
-  nav: { howItWorks: 'Cómo funciona', benefits: 'Beneficios', pricing: 'Planes', whatsNext: 'Lo que viene', faq: 'Preguntas' },
+  nav: {
+    howItWorks: 'Cómo funciona',
+    benefits: 'Beneficios',
+    pricing: 'Planes',
+    whatsNext: 'Lo que viene',
+    faq: 'Preguntas',
+  },
   hero: {
     titleLead: 'Tu calendario dice lo que planeas.',
     titleHighlight: `${A} te muestra lo que cumples.`,

@@ -247,7 +247,14 @@ export function mergeCatalogContent(
             pricingMode: plan.pricing_mode,
             prices: plan.prices
               .filter(
-                (p): p is { currency: 'COP' | 'USD'; interval: 'month' | 'year'; amount: string; launch_amount: string | null } =>
+                (
+                  p,
+                ): p is {
+                  currency: 'COP' | 'USD';
+                  interval: 'month' | 'year';
+                  amount: string;
+                  launch_amount: string | null;
+                } =>
                   (p.currency === 'COP' || p.currency === 'USD') && (p.interval === 'month' || p.interval === 'year'),
               )
               .map((p) => ({
