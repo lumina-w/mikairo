@@ -161,7 +161,7 @@ export default defineConfig(({ mode }) => {
       }),
     ],
     server: {
-      port: 5173,
+      port: 5174,
       proxy: env.VITE_DEV_API_PROXY
         ? { '/api': { target: env.VITE_DEV_API_PROXY, changeOrigin: false } }
         : undefined,

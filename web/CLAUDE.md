@@ -65,9 +65,9 @@ truth. The MVP is built module by module on one branch.
 
 | What | Command |
 |---|---|
-| Dev server (mocks per `VITE_MOCKS`) | `pnpm dev` |
-| Dev server in Docker (HMR on `:5173`) | `docker compose up --build` |
-| Production Nginx preview in Docker (`:8080`) | `docker compose --profile preview up --build` |
+| Dev server (mocks per `VITE_MOCKS`) | `pnpm dev` (`http://mikairo-front.localhost:5174`) |
+| Dev server in Docker (HMR at `http://mikairo-front.localhost:5174`) | `docker compose up --build` |
+| Production Nginx preview in Docker (`http://mikairo-front.localhost:8080`) | `docker compose --profile preview up --build` |
 | Build | `pnpm build` (typecheck plus `vite build`) |
 | Lint | `pnpm lint` |
 | Format check | `pnpm format:check` |

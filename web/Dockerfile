@@ -9,7 +9,7 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
 FROM deps AS dev
-EXPOSE 5173
+EXPOSE 5174
 CMD ["pnpm", "dev", "--host", "0.0.0.0"]
 
 FROM deps AS build

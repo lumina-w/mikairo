@@ -28,7 +28,7 @@ docker compose up --build
 ```
 
 Use `docker compose --profile preview up --build` to serve the production Nginx
-bundle locally on `http://127.0.0.1:8080`.
+bundle locally on `http://mikairo-front.localhost:8080`. The Vite app is at `http://mikairo-front.localhost:5174`.
 
 `VITE_MOCKS=all` serves every API module from the contract examples; list
 modules (`me,wallet,...`) to mock only some, or leave it empty and set

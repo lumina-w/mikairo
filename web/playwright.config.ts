@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
  * contract (VITE_MOCKS=all). When a module's backend exists, its spec also
  * runs against the real API with E2E_BASE_URL pointing at the local stack.
  */
-const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:5174';
+const baseURL = process.env.E2E_BASE_URL ?? 'http://mikairo-front.localhost:5174';
 
 export default defineConfig({
   testDir: './e2e',
