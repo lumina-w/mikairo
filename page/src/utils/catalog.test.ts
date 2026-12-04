@@ -13,12 +13,12 @@ import {
 const SAMPLE_CATALOG: CatalogSnapshot = {
   product: {
     slug: 'mikairo',
-    name: 'Mi Kairo',
+    name: 'Mikairo',
     availability: 'open',
     waitlist_url: null,
-    app_url: 'https://app.kairo.co',
-    docs_url: 'https://docs.kairo.co',
-    support_email: 'support@kairo.co',
+    app_url: 'https://app.mikairo.co',
+    docs_url: 'https://docs.mikairo.co',
+    support_email: 'support@mikairo.co',
     contact_whatsapp: null,
     supported_locales: ['es', 'en'],
     tagline: { es: 'Tagline ES', en: 'Tagline EN' },
