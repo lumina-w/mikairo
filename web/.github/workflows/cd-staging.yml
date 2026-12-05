@@ -22,7 +22,7 @@ concurrency:
 jobs:
   guard:
     name: Check the branch
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, build, mikairo]
     timeout-minutes: 2
     steps:
       - env:
@@ -38,6 +38,7 @@ jobs:
       contents: read
       packages: write
     with:
+      runner-label: '["self-hosted", "image", "mikairo"]'
       tag-prefix: stg
       environment: staging
       build-args: |
