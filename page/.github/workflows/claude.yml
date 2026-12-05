@@ -28,11 +28,13 @@ jobs:
       actions: read
     secrets: inherit
     with:
+      # Private repo: GitHub-hosted runners are blocked, so it uses the build runner like ci.yml.
+      runner-label: '["self-hosted", "build", "lumina-w"]'
       docs_repo: mikairo-docs
       toolchain: pnpm
       node_version_file: .nvmrc
       install_command: pnpm install --frozen-lockfile
-      setup_command: pnpm exec playwright install --with-deps chromium
+      setup_command: pnpm exec playwright install chromium
       verify_commands: |
         pnpm run typecheck
         pnpm run lint
