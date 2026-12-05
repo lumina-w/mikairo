@@ -95,8 +95,9 @@ Pending, in GitHub settings (needs admin rights):
 4. Secrets: `PROMOTE_TOKEN` (organization), `DEV_STANDARDS_DEPLOY_KEY` (a
    read-only deploy key of `dev-standards`, in the Actions and Dependabot
    stores), `GITLEAKS_LICENSE` (Actions and Dependabot stores).
-5. Give this repository access to the organization's self-hosted runner group
-   (`["self-hosted", "build", "lumina-w"]`).
+5. Give this repository access to the runner group `mikairo-build`
+   (`["self-hosted", "build", "mikairo"]`; `docs/runner-standard.md` in
+   `lumina-w/engineering-standards`).
 
 When the application code arrives:
 

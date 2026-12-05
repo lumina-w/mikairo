@@ -18,13 +18,13 @@ jobs:
   ci:
     uses: lumina-w/agents/.github/workflows/shared-ci-astro.yml@v4
     with:
-      runner-label: '["self-hosted", "build", "lumina-w"]'
+      runner-label: '["self-hosted", "build", "mikairo"]'
 
   # pnpm audit (high + critical only), blocking.
   audit:
     uses: lumina-w/agents/.github/workflows/shared-security-audit-node.yml@v4
     with:
-      runner-label: '["self-hosted", "build", "lumina-w"]'
+      runner-label: '["self-hosted", "build", "mikairo"]'
       package-manager: pnpm
       node-version-file: .nvmrc
       blocking: true
@@ -38,6 +38,6 @@ jobs:
       contents: read
       pull-requests: read
     with:
-      runner-label: '["self-hosted", "build", "lumina-w"]'
+      runner-label: '["self-hosted", "build", "mikairo"]'
     secrets:
       GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
