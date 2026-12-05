@@ -4,7 +4,7 @@ import type { LandingContent, LegalContent, NotFoundContent, SiteContent } from 
 export const site: SiteContent = {
   locale: 'es',
   cta: 'Únete a la lista de espera',
-  ctaAria: 'Únete a la lista de espera (abre un formulario en una pestaña nueva)',
+  ctaAria: 'Únete a la lista de espera',
   login: 'Iniciar sesión',
   loginAria: `Iniciar sesión en ${A}`,
   skipToContent: 'Saltar al contenido',
@@ -242,7 +242,7 @@ export const landing: LandingContent = {
     description:
       'Proyectos y tareas conectados a tus bloques del calendario: sabrás qué hacer en cada sesión, no solo cuánto tiempo trabajaste.',
     cta: 'Quiero acceso anticipado',
-    ctaAria: 'Quiero acceso anticipado (abre un formulario en una pestaña nueva)',
+    ctaAria: 'Quiero acceso anticipado',
     flow: [
       { label: 'Bloque del calendario', value: 'Martes · 9:00–11:00' },
       { label: 'Tarea', value: 'Redactar propuesta' },
