@@ -113,11 +113,11 @@ Vitest covers component behavior, and Playwright with axe checks the Storybook o
 
 Each product reserves the same three targets: primary catalog, optional secondary catalog, and static preview.
 
-| Product UI | Reserved ports | Local hostname |
-| --- | --- | --- |
-| `blog-w-ui` | `6010-6012` | `blog-w-ui.localhost` |
-| `luminaw-os-ui` | `6013-6015` | `luminaw-os-ui.localhost` |
-| `okroot-ui` | `6016-6018` | `okroot-ui.localhost` |
-| `terracore-ui` | `6019-6021` | `terracore-ui.localhost` |
-| `wavival-dev-ui` | `6022-6024` | `wavival-dev-ui.localhost` |
-| `nullbreach-ui` | `6025-6027` | `nullbreach-ui.localhost` |
+| Product UI       | Reserved ports | Local hostname             |
+| ---------------- | -------------- | -------------------------- |
+| `blog-w-ui`      | `6010-6012`    | `blog-w-ui.localhost`      |
+| `luminaw-os-ui`  | `6013-6015`    | `luminaw-os-ui.localhost`  |
+| `okroot-ui`      | `6016-6018`    | `okroot-ui.localhost`      |
+| `terracore-ui`   | `6019-6021`    | `terracore-ui.localhost`   |
+| `wavival-dev-ui` | `6022-6024`    | `wavival-dev-ui.localhost` |
+| `nullbreach-ui`  | `6025-6027`    | `nullbreach-ui.localhost`  |
