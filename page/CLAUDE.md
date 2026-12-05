@@ -75,7 +75,7 @@ owner.
 | Unit tests | `pnpm run test` (Vitest); `pnpm run test:coverage` in CI |
 | E2E | `pnpm run test:e2e` (Playwright, builds with a test GA id so the cookie banner shows) |
 
-CI runs them through the shared workflow `shared-ci-astro.yml`. `qa.yml` runs the QA agent (`lumina-w/agents` `qa-agent.yml`) when an issue gets `testing-qa-ready`: it validates what is on `dev`, closes the issue when it passes and files a `bug` + `dev-ft-ready` issue when it fails.
+CI runs them through the shared workflow `shared-ci-astro.yml`. `qa.yml` runs the QA agent (`lumina-w/agents` `qa-agent.yml`) when an issue gets `testing-qa-ready`: it validates what is on `dev`, closes the issue when it passes and files a `bug` + `dev-ft-ready` issue when it fails. `claude.yml` runs the dev agent (`lumina-w/agents` `dev-agent.yml`): an issue labeled `dev-ft-ready` or `dev-ft-small` becomes a PR against `dev`, `@claude` on a PR asks it to iterate, and a failed CI on its own PR (label `dev-agent`) triggers up to two fix rounds. It may only run the done-criteria commands of this file.
 
 ## Working here
 
