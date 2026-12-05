@@ -5,7 +5,7 @@
  */
 const env = import.meta.env;
 
-export const APP_NAME: string = env.PUBLIC_APP_NAME || 'Mikairo';
+export const APP_NAME: string = env.PUBLIC_APP_NAME || 'Mi Kairo';
 export const SITE_URL: string = (env.PUBLIC_SITE_URL || 'https://kairo.co').replace(/\/+$/, '');
 export const APP_URL: string | undefined =
   (env.PUBLIC_APP_URL || (env.DEV ? 'http://localhost:5175' : '')).replace(/\/+$/, '') || undefined;

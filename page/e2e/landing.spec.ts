@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 test('Spanish home renders the hero and every section', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveTitle(/Mikairo/);
+  await expect(page).toHaveTitle(/Mi Kairo/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'es-CO');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Tu calendario dice lo que planeas.');
   for (const id of ['como-funciona', 'beneficios', 'lo-que-viene', 'preguntas', 'por-que-kairo']) {
