@@ -47,12 +47,7 @@ design layers, as in the reference landing.
 ## Data and calls
 
 - The landing never calls the Mikairo API and has no database of its own.
-- **Waitlist.** Every waitlist CTA links to an external Google Form
-  (`PUBLIC_WAITLIST_URL`) that opens in a new tab, as the owner's design
-  defines. The header links to the PWA login at `PUBLIC_APP_URL` (localhost
-  port 5175 during local development, Mikairo's own app domain in production).
-  The landing has no form, no Vercel Function and no database, so it stores no
-  personal data; the form owner (Lúmina W) holds the entries.
+- **Waitlist.** The landing form sends directly to Lúmina OS with a server-verified Turnstile challenge. Preview and local builds disable submission. The header links to the PWA login at `PUBLIC_APP_URL`.
 - **Analytics.** GA4 (`PUBLIC_ANALYTICS_ID`) loads only after the visitor
   accepts analytics cookies in the banner or the preferences panel; the
   choice is stored in `localStorage` (`kairo-consent`), never in a cookie.
@@ -70,10 +65,10 @@ Build time (bundled into the static site):
 | Variable | Description |
 |---|---|
 | `PUBLIC_APP_NAME` | Product name; the single place for it in the landing |
-| `PUBLIC_APP_URL` | Mikairo PWA origin for the header login; defaults to `http://localhost:5175` during development and must be set to Mikairo's own host for production builds |
+| `PUBLIC_APP_URL` | Mikairo PWA origin for the header login; uses `http://mikairo-front.localhost:5174` in `.env.local` during development and must be set to Mikairo's own host for production builds |
 | `PUBLIC_SITE_URL` | Canonical site URL (`https://kairo.co`), used by Astro `site` and the sitemap |
 | `PUBLIC_SUPPORT_EMAIL` | Support and privacy mailbox shown in the footer and legal pages (`contact@luminaw.co`) |
-| `PUBLIC_WAITLIST_URL` | External waitlist form opened by every CTA |
+| `PUBLIC_LEAD_API_URL`, `PUBLIC_LEAD_SITE_ORIGIN`, `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_TURNSTILE_SCRIPT_URL` | Production lead endpoint, exact site origin and public anti-bot configuration |
 | `PUBLIC_ANALYTICS_ID` | Optional GA4 measurement id; empty disables analytics and the cookie banner |
 | `CONTACT_WHATSAPP` | Lúmina W WhatsApp, digits only with the country code; feeds `WHATSAPP_NUMBER` and `waLink()` |
 
