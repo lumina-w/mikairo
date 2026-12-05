@@ -30,7 +30,7 @@ jobs:
       contents: read
       pull-requests: read
     with:
-      runner-label: ubuntu-latest
+      runner-label: '["self-hosted", "build", "mikairo"]'
     secrets:
       GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
 

@@ -95,8 +95,12 @@ Pending, in GitHub settings (needs admin rights):
 4. Secrets: `PROMOTE_TOKEN` (organization), `DEV_STANDARDS_DEPLOY_KEY` (a
    read-only deploy key of `dev-standards`, in the Actions and Dependabot
    stores), `GITLEAKS_LICENSE` (Actions and Dependabot stores).
-5. Give this repository access to the organization's self-hosted runner group
-   (`["self-hosted", "build", "lumina-w"]`).
+5. Give this repository access to the runner group `mikairo-build`, which
+   holds the build runners (`["self-hosted", "build", "mikairo"]`) and the
+   image runners (`["self-hosted", "image", "mikairo"]`). The repo is
+   private, so no job uses GitHub-hosted runners: the e2e job and the image
+   publish need Docker or `apt-get` and run on the image runner, everything
+   else on the build runner.
 
 When the application code arrives:
 

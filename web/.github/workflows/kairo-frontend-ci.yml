@@ -9,8 +9,7 @@ permissions:
 jobs:
   quality:
     name: Lint, types, tests and build
-    # Org runner when the CI_RUNNER_LABELS variable is set (JSON array), GitHub-hosted otherwise.
-    runs-on: ${{ vars.CI_RUNNER_LABELS && fromJSON(vars.CI_RUNNER_LABELS) || 'ubuntu-latest' }}
+    runs-on: [self-hosted, build, mikairo]
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -34,8 +33,9 @@ jobs:
 
   e2e:
     name: End-to-end and accessibility
-    runs-on: ${{ vars.CI_RUNNER_LABELS && fromJSON(vars.CI_RUNNER_LABELS) || 'ubuntu-latest' }}
+    runs-on: [self-hosted, image, mikairo]
     timeout-minutes: 20
+    # Image runner: Playwright's --with-deps needs apt-get (sudo), which the build runner lacks.
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -57,7 +57,7 @@ jobs:
 
   gate:
     name: gate
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, build, mikairo]
     needs: [quality, e2e]
     if: always()
     steps:

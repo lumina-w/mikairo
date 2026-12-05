@@ -21,11 +21,13 @@ jobs:
       actions: read
     secrets: inherit
     with:
+      # Private repo: the Mikairo build runner (no sudo, so Playwright without --with-deps).
+      runner-label: '["self-hosted", "build", "mikairo"]'
       docs_repo: mikairo-docs
       toolchain: pnpm
       node_version_file: .nvmrc
       install_command: pnpm install --frozen-lockfile
-      setup_command: pnpm exec playwright install --with-deps chromium
+      setup_command: pnpm exec playwright install chromium
       verify_commands: |
         pnpm run api:check
         pnpm run lint
