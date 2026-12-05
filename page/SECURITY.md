@@ -18,19 +18,18 @@ until the fix lands.
 
 ## Scope of this repository
 
-A static landing on Vercel with one Vercel Function for the waitlist (no code
+A static landing on Vercel with an OS-backed waitlist (no server code
 yet). Areas of interest once it exists:
 
 - Script injection, open redirects or a CSP weakness.
-- The waitlist function: injection, enumeration of registered emails, spam,
+- The OS waitlist endpoint: injection, enumeration of registered emails, spam,
   bypass of the honeypot or the consent requirement.
 - Secrets or private values in the bundle or the git history.
 - Third-party scripts loaded without the consent the privacy policy requires.
 
 ## Principles
 
-- Static output; the only server code is the waitlist function, which stores
-  name, email and consent (no IP) with a server-only key.
+- Static output; the waitlist submits to OS, where the challenge is verified and the lead is stored.
 - Only `PUBLIC_*` variables reach the client; `.env` is never committed.
 - Security headers and a strict CSP in `vercel.json`.
 - Secret scanning and dependency audits in CI once code exists.
