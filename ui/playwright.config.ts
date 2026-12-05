@@ -7,11 +7,11 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:6006',
+    baseURL: 'http://mikairo-ui.localhost:6007',
   },
   webServer: {
     command: 'pnpm run preview-storybook --host 127.0.0.1',
-    url: 'http://127.0.0.1:6006',
+    url: 'http://mikairo-ui.localhost:6007',
     reuseExistingServer: !process.env.CI,
     timeout: 60000,
   },

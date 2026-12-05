@@ -86,7 +86,7 @@ import SectionTitle from '@lumina-w/kairo-ui/astro/SectionTitle.astro';
 
 These components use Mikairo design tokens and `@lucide/astro`. Landing content, product demonstrations, routing, and business behavior remain in the landing repository and compose the shared components.
 
-Run `pnpm run storybook:astro` to browse the Astro landing component catalogs at `http://localhost:6007`. Build the static catalog with `pnpm run build-storybook:astro`.
+Run `pnpm run storybook` for the React catalog at `http://mikairo-ui.localhost:6007`, or `pnpm run storybook:astro` for the Astro landing component catalogs at `http://mikairo-ui.localhost:6008`. The React static preview is at `http://mikairo-ui.localhost:6009`. These are three separate targets: React Storybook, Astro Storybook, and the built React preview. Other UI repositories have their own reserved host and port in the table below.
 
 ## Development
 
@@ -108,3 +108,16 @@ Vitest covers component behavior, and Playwright with axe checks the Storybook o
 
 - Corporate standard: [React Design System Standard](https://github.com/lumina-w/engineering-standards/blob/main/docs/engineering-standard/react-design-system-standard.md)
 - Product design handoff: [`mikairo-docs/docs/design/`](https://github.com/lumina-w/mikairo-docs/tree/main/docs/design)
+
+## Reserved local UI slots
+
+Each product reserves the same three targets: primary catalog, optional secondary catalog, and static preview.
+
+| Product UI | Reserved ports | Local hostname |
+| --- | --- | --- |
+| `blog-w-ui` | `6010-6012` | `blog-w-ui.localhost` |
+| `luminaw-os-ui` | `6013-6015` | `luminaw-os-ui.localhost` |
+| `okroot-ui` | `6016-6018` | `okroot-ui.localhost` |
+| `terracore-ui` | `6019-6021` | `terracore-ui.localhost` |
+| `wavival-dev-ui` | `6022-6024` | `wavival-dev-ui.localhost` |
+| `nullbreach-ui` | `6025-6027` | `nullbreach-ui.localhost` |
