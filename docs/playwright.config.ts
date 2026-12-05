@@ -6,7 +6,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:4321', trace: 'on-first-retry' },
+  use: { baseURL: 'http://mikairo-docs.localhost:4402', trace: 'on-first-retry' },
   projects: [
     {
       name: 'desktop',
@@ -22,7 +22,7 @@ export default defineConfig({
   webServer: {
     // `serve` streams the real dist/404.html like Vercel does; `astro preview` does not.
     command: 'pnpm run build && pnpm run preview:e2e',
-    url: 'http://localhost:4321/',
+    url: 'http://mikairo-docs.localhost:4402/',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

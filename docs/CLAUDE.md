@@ -78,7 +78,7 @@ The internal docs in `docs/` have no toolchain yet.
 | What | Command |
 |---|---|
 | Install | `pnpm install --frozen-lockfile` |
-| Dev server | `pnpm run dev` (localhost:4321) |
+| Dev server | `pnpm run dev` (`http://mikairo-docs.localhost:4402`) |
 | Format check | `pnpm run format:check` (Prettier; `docs/` and root Markdown are ignored) |
 | Lint | `pnpm run lint` (ESLint, Astro and TypeScript) |
 | Typecheck | `pnpm run typecheck` (`astro check`) |
