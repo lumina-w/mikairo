@@ -66,7 +66,7 @@
   color: var(--mk-color-primary-hover);
 }
 .mk-button--danger {
-  background: var(--mk-color-danger-strong);
+  background: color-mix(in srgb, var(--mk-color-danger-strong), black 5%);
   color: var(--mk-color-white);
 }
 .mk-button--dangerGhost {
@@ -1899,12 +1899,12 @@
 .mk-toast-region {
   align-items: center;
   animation: mk-toast-enter var(--mk-motion-duration-base) var(--mk-motion-easing-standard) both;
-  background: var(--mk-color-toast-bg);
+  background: var(--mk-color-toast-background);
   border: 1px solid var(--mk-color-border);
   border-radius: var(--mk-radius-card);
   bottom: var(--mk-space-6);
   box-shadow: var(--mk-shadow-float);
-  color: var(--mk-color-toast-fg);
+  color: var(--mk-color-toast-foreground);
   display: flex;
   gap: var(--mk-space-3);
   inset-inline: var(--mk-space-3);
@@ -1936,7 +1936,7 @@
   min-width: 0;
 }
 .mk-toast-region__action {
-  color: var(--mk-color-toast-fg);
+  color: var(--mk-color-toast-foreground);
   flex: none;
   min-height: var(--mk-size-tap);
   padding-inline: var(--mk-space-2);

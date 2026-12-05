@@ -1,0 +1,91 @@
+---
+import Icon from '../Icon.astro';
+
+/** Accordion item. The open state lives in `aria-expanded`; `faq.ts` toggles it. */
+interface Props {
+  id: string;
+  question: string;
+  answer: string;
+  open?: boolean;
+}
+
+const { id, question, answer, open = false } = Astro.props;
+const buttonId = `faq-${id}`;
+const panelId = `faq-${id}-panel`;
+---
+
+<div class="item" data-faq-item>
+  <h3 class="heading">
+    <button
+      type="button"
+      id={buttonId}
+      class="trigger"
+      aria-expanded={open ? 'true' : 'false'}
+      aria-controls={panelId}
+      data-faq-trigger={id}
+    >
+      {question}
+      <span class="sign">
+        <Icon name="plus" size={18} class="sign-plus" />
+        <Icon name="minus" size={18} class="sign-minus" />
+      </span>
+    </button>
+  </h3>
+  <div id={panelId} role="region" aria-labelledby={buttonId} class="panel" hidden={!open}>
+    {answer}
+  </div>
+</div>
+
+<style>
+  .item {
+    border-bottom: 1px solid var(--mk-color-border);
+  }
+  .heading {
+    margin: 0;
+  }
+  .trigger {
+    width: 100%;
+    min-height: 64px;
+    padding: 16px 4px;
+    border: none;
+    background: transparent;
+    color: var(--mk-color-text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+    font: 600 clamp(16px, 1.3cqi, 18px) / 1.4 var(--mk-font-family-sans);
+    cursor: pointer;
+    border-radius: var(--mk-radius-control);
+    transition: color var(--mk-motion-duration-micro) var(--mk-motion-easing-standard), background-color var(--mk-motion-duration-micro) var(--mk-motion-easing-standard);
+  }
+  .trigger:hover {
+    color: var(--mk-color-primary-text);
+  }
+  .sign {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--mk-radius-full);
+    background: var(--mk-color-sunken);
+    color: var(--mk-color-text-primary);
+    display: grid;
+    place-items: center;
+    flex: none;
+    transition: background var(--mk-motion-duration-micro) var(--mk-motion-easing-standard), color var(--mk-motion-duration-micro) var(--mk-motion-easing-standard);
+  }
+  .trigger[aria-expanded='true'] .sign {
+    background: var(--mk-color-primary);
+    color: var(--mk-color-on-primary);
+  }
+  .trigger[aria-expanded='true'] .sign-plus,
+  .trigger[aria-expanded='false'] .sign-minus {
+    display: none;
+  }
+  .panel {
+    padding: 0 52px 20px 4px;
+    font: 400 16px/26px var(--mk-font-family-sans);
+    color: var(--mk-color-text-secondary);
+    text-wrap: pretty;
+  }
+</style>
