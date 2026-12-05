@@ -4,7 +4,7 @@ import type { LandingContent, LegalContent, NotFoundContent, SiteContent } from 
 export const site: SiteContent = {
   locale: 'en',
   cta: 'Join the waitlist',
-  ctaAria: 'Join the waitlist (opens a form in a new tab)',
+  ctaAria: 'Join the waitlist',
   login: 'Log in',
   loginAria: `Log in to ${A}`,
   skipToContent: 'Skip to content',
@@ -236,7 +236,7 @@ export const landing: LandingContent = {
     description:
       "Projects and tasks connected to your calendar blocks: you'll know what to do in each session, not just how long you worked.",
     cta: 'I want early access',
-    ctaAria: 'I want early access (opens a form in a new tab)',
+    ctaAria: 'I want early access',
     flow: [
       { label: 'Calendar block', value: 'Tuesday · 9:00–11:00' },
       { label: 'Task', value: 'Draft the proposal' },

@@ -28,11 +28,13 @@ jobs:
       actions: read
     secrets: inherit
     with:
+      # Private repo: GitHub-hosted runners are blocked, so it uses the product build runner (group mikairo-build).
+      runner-label: '["self-hosted", "build", "mikairo"]'
       docs_repo: mikairo-docs
       toolchain: pnpm
       node_version_file: .nvmrc
       install_command: pnpm install --frozen-lockfile
-      setup_command: pnpm exec playwright install --with-deps chromium
+      setup_command: pnpm exec playwright install chromium
       verify_commands: |
         pnpm run typecheck
         pnpm run lint
