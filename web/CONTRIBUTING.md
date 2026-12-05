@@ -98,9 +98,9 @@ Pending, in GitHub settings (needs admin rights):
 5. Give this repository access to the runner group `mikairo-build`, which
    holds the build runners (`["self-hosted", "build", "mikairo"]`) and the
    image runners (`["self-hosted", "image", "mikairo"]`). The repo is
-   private, so no job uses GitHub-hosted runners: the e2e job and the image
-   publish need Docker or `apt-get` and run on the image runner, everything
-   else on the build runner.
+   private, so no job uses GitHub-hosted runners: the quality job uses the
+   image runner for memory, and the e2e job and image publish use it for
+   `apt-get` or Docker. Other jobs run on the build runner.
 
 When the application code arrives:
 
