@@ -11,6 +11,7 @@ jobs:
   commitlint:
     uses: lumina-w/agents/.github/workflows/shared-commitlint.yml@v4
     with:
+      runner-label: '["self-hosted", "build", "mikairo"]'
       config-file: .commitlintrc.json
       dev-standards-ref: v0.9.0
       node-version: '24'
