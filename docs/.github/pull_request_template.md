@@ -1,7 +1,7 @@
 <!--
 PR title: Conventional Commits with a mandatory scope, in English, at most 72
-characters, no em dash. PRs into dev are squash-merged, so the title becomes
-the commit on dev. Example: docs(docs): add offline sync protocol
+characters, no em dash. PRs into dev are merged with a merge commit that
+carries the title. Example: docs(docs): add offline sync protocol
 -->
 
 ## What
