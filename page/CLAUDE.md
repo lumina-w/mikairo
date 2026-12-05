@@ -104,7 +104,7 @@ passing locally and in CI.
 <!-- shared-git-flow:end -->
 
 `.commitlintrc.json` extends `@lumina-w/dev-standards/commitlint` and the
-shared flow callers of `lumina-w/agents` live in `.github/workflows/`,
+shared flow callers of `lumina-w/engineering-standards` live in `.github/workflows/`,
 byte-identical to the other Lúmina W repos. Local hooks: run
 `bash <path to dev-standards>/setup.sh` once per clone. GitHub settings that
 are still pending: `CONTRIBUTING.md`.
