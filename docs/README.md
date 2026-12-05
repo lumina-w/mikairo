@@ -22,6 +22,9 @@ This repository has two parts (ADR 0014):
 Name, domains, contact and other product-wide values are declared in
 [`docs/VARIABLES.md`](docs/VARIABLES.md).
 
+Run the guide site with `pnpm run dev` and
+open `http://mikairo-docs.localhost:4402`.
+
 ## What Mikairo is
 
 A progressive web app (mobile and desktop) to create, track and measure
