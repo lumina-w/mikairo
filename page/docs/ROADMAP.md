@@ -17,7 +17,7 @@ its own.
 - [ ] Vercel project (production from `main`, preview from `stg`), `vercel.json` with headers and CSP
 - [x] Visual design delivered by the owner
 - [x] Home page sections of `docs/content-structure.md`, with final copy from the owner
-- [x] Waitlist: external Google Form linked from every CTA (the design replaced `api/waitlist.ts`)
+- [x] Waitlist: landing form submitted directly to OS
 - [x] WhatsApp contact link with the prefilled message (footer, as in the design)
 - [ ] Legal pages in both languages from standard templates (MVP item 15): built; NIT, effective date and legal review pending
 - [x] SEO: metadata, JSON-LD, sitemap, robots, llms.txt
