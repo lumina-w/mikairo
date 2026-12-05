@@ -9,7 +9,8 @@ permissions:
 jobs:
   quality:
     name: Lint, types, tests and build
-    runs-on: [self-hosted, build, mikairo]
+    # Type-aware lint needs more memory than the build runner provides.
+    runs-on: [self-hosted, image, mikairo]
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
