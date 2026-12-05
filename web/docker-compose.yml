@@ -2,8 +2,14 @@
 # Copy .env.example to .env.development.local first (optional; defaults proxy
 # /api to a local mikairo-back on the host).
 #
-#   docker compose up --build                    # Vite dev server with HMR on :5174
+#   docker compose up --build -V                 # Vite dev server with HMR on :5174
 #   docker compose --profile preview up --build  # Production Nginx bundle on :8080
+#
+# Dependencies live in the image (installed at build time from
+# pnpm-lock.yaml). The anonymous volume at /app/node_modules keeps the bind
+# mount from hiding them, and -V (--renew-anon-volumes) refills it from the
+# freshly built image, so a lockfile change takes effect on the next
+# `up --build -V` instead of being masked by an old volume.
 
 services:
   front:
@@ -22,7 +28,7 @@ services:
       - '127.0.0.1:5174:5174'
     volumes:
       - .:/app
-      - node_modules:/app/node_modules
+      - /app/node_modules
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     restart: unless-stopped
@@ -45,6 +51,3 @@ services:
     security_opt:
       - no-new-privileges:true
     profiles: ['preview']
-
-volumes:
-  node_modules:
