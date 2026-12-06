@@ -24,7 +24,7 @@ Or with Docker:
 
 ```bash
 cp .env.example .env.development.local
-docker compose up --build
+docker compose up --build -V
 ```
 
 Use `docker compose --profile preview up --build` to serve the production Nginx
