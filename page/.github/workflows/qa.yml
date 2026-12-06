@@ -22,7 +22,7 @@ jobs:
     secrets: inherit
     with:
       # Private repo: GitHub-hosted runners are blocked, so it uses the product build runner (group mikairo-build).
-      runner-label: '["self-hosted", "build", "mikairo"]'
+      runner-label: ubuntu-latest
       docs_repo: mikairo-docs
       toolchain: pnpm
       node_version_file: .nvmrc
