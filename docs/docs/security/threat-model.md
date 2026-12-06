@@ -136,7 +136,7 @@ boundary: it reaches Nginx through Cloudflare like any client.
 | Threat | Category | Mitigation | MVP |
 |---|---|---|---|
 | Secrets committed to git | Information disclosure | gitleaks in CI, GitHub push protection, `.env` ignored, documentation forbids real values | Yes |
-| Vulnerable dependencies | Elevation | `pip-audit`, `npm audit` or `pnpm audit`, Dependabot, CodeQL (informational) in CI | Yes |
+| Vulnerable dependencies | Elevation | `pip-audit`, `npm audit` or `pnpm audit`, CodeQL (informational) in CI | Yes |
 | Container escape or lateral movement on the VPS | Elevation | Non-root containers, no Docker socket in app containers, database and Redis not exposed outside the Compose network, firewall allowing 80/443/SSH only (`../deployment/vps-hostinger.md`) | Yes |
 | Admin panel exposed to the internet | Spoofing | Admin path only reachable from the VPS network (SSH tunnel); `is_staff` plus strong password | Yes |
 | Backup loss or tampering | Repudiation, Denial of service | Daily encrypted PostgreSQL backups, off-VPS copy, restore rehearsal documented | Yes |
