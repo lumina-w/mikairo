@@ -13,7 +13,7 @@ import {
 const SAMPLE_CATALOG: CatalogSnapshot = {
   product: {
     slug: 'mikairo',
-    name: 'Mikairo',
+    name: 'Mi Kairo',
     availability: 'open',
     waitlist_url: null,
     app_url: 'https://app.mikairo.co',
