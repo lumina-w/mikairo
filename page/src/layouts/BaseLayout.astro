@@ -31,12 +31,24 @@ const organization = {
   brand: { '@type': 'Brand', name: APP_NAME },
 };
 const structured = [organization, ...jsonLd];
+function configuredOrigin(value: string | undefined): string {
+  try {
+    const url = new URL(value || '');
+    return process.env.VERCEL_ENV === 'production' && url.protocol === 'https:' ? url.origin : '';
+  } catch {
+    return '';
+  }
+}
+const leadOrigin = configuredOrigin(import.meta.env.PUBLIC_LEAD_API_URL);
+const challengeOrigin = configuredOrigin(import.meta.env.PUBLIC_TURNSTILE_SCRIPT_URL);
+const csp = `default-src 'self'; script-src 'self' https://www.googletagmanager.com ${challengeOrigin}; style-src 'self'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com ${leadOrigin} ${challengeOrigin}; frame-src ${challengeOrigin || "'none'"}; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests`;
 ---
 
 <!doctype html>
 <html lang={locale === 'es' ? 'es-CO' : 'en'} data-theme="light">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline src="/theme-init.js"></script>
     <title>{meta.title}</title>

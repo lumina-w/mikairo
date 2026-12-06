@@ -24,12 +24,12 @@ owner.
 ## Scope
 
 - Static pages, legal pages, SEO assets, landing translations, the cookie
-  consent with GA4, the external waitlist form link and the WhatsApp contact
+  consent with GA4, the OS-backed waitlist form and the WhatsApp contact
   link.
 - Never: application code of the PWA, client-side calls to the Mikairo API
   (build-time public catalog fetch via `CATALOG_API_URL` is allowed with local
-  fallback), personal data on the landing itself (the waitlist is an external
-  form), concrete prices, product-wide documentation (that is `mikairo-docs`).
+  fallback), hard-coded plan prices, product-wide documentation (that is
+  `mikairo-docs`).
 
 ## Rules
 
@@ -67,7 +67,7 @@ owner.
 
 | What | Command |
 |---|---|
-| Dev server | `pnpm run dev` |
+| Dev server | `pnpm run dev` (`http://mikairo-page.localhost:4321`) |
 | Build | `pnpm run build` |
 | Typecheck | `pnpm run typecheck` (astro check) |
 | Lint | `pnpm run lint` |
@@ -104,7 +104,7 @@ passing locally and in CI.
 <!-- shared-git-flow:end -->
 
 `.commitlintrc.json` extends `@lumina-w/dev-standards/commitlint` and the
-shared flow callers of `lumina-w/agents` live in `.github/workflows/`,
+shared flow callers of `lumina-w/engineering-standards` live in `.github/workflows/`,
 byte-identical to the other Lúmina W repos. Local hooks: run
 `bash <path to dev-standards>/setup.sh` once per clone. GitHub settings that
 are still pending: `CONTRIBUTING.md`.

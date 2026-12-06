@@ -2,8 +2,7 @@
 import Icon from './Icon.astro';
 
 /**
- * Primary call to action rendered as a link. Every waitlist CTA opens the
- * external form in a new tab and shows the external link icon.
+ * Primary call to action rendered as a link. Waitlist CTAs lead to the form.
  *
  * Sizes follow the design: compact 44/16/15, medium 52/22/16, large 56/24/17,
  * wide 56/26/17 and block (full width, 52 high).
@@ -32,20 +31,27 @@ const {
   class: className,
   ...rest
 } = Astro.props;
+const isWaitlist = href === '#lista-espera';
+const destination = isWaitlist
+  ? Astro.url.pathname.startsWith('/en/')
+    ? '/en/#lista-espera'
+    : '/#lista-espera'
+  : href;
+const isExternal = isWaitlist ? false : external;
 ---
 
 <a
-  href={href}
+  href={destination}
   class:list={['btn', `btn--${size}`, { 'btn--shadow': shadow }, className]}
   aria-label={ariaLabel}
   data-cta={cta}
-  target={external ? '_blank' : undefined}
-  rel={external ? 'noopener' : undefined}
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener' : undefined}
   tabindex={tabindex}
   {...rest}
 >
   <slot />
-  {external && <Icon name="ext" size={size === 'compact' ? 16 : 18} />}
+  {isExternal && <Icon name="ext" size={size === 'compact' ? 16 : 18} />}
 </a>
 
 <style>

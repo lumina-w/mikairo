@@ -18,8 +18,8 @@ in [`CLAUDE.md`](CLAUDE.md).
   waitlist.
 - Hosts the legal pages: privacy policy and Habeas Data authorization (Law
   1581 of 2012, GDPR-ready) and terms of service, in Spanish and English.
-- Never calls the Mikairo API from the browser and stores no personal data: the
-  waitlist is an external Google Form, analytics (GA4) only loads after cookie
+- Never calls the Mikairo API from the browser and stores no personal data on the landing: the
+  waitlist submits directly to Lúmina OS, analytics (GA4) only loads after cookie
   consent, and public catalog data (`/api/v1/public/*`) is fetched at build time
   when `CATALOG_API_URL` is configured (falling back to local copy).
 
@@ -63,3 +63,5 @@ Product-wide values (name, domains, contact, WhatsApp): `mikairo-docs/docs/VARIA
 - Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - Vulnerability reports: [`SECURITY.md`](SECURITY.md).
 - License: proprietary, all rights reserved ([`LICENSE`](LICENSE)).
+
+The waitlist needs `PUBLIC_LEAD_API_URL`, `PUBLIC_LEAD_SITE_ORIGIN`, `PUBLIC_TURNSTILE_SITE_KEY` and `PUBLIC_TURNSTILE_SCRIPT_URL` in Production. Local and Preview builds cannot submit.

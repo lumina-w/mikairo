@@ -47,5 +47,9 @@ describe('repository rules', () => {
     expect(csp).not.toContain('unsafe-eval');
     expect(csp).toContain("script-src 'self' https://www.googletagmanager.com");
     expect(csp).toContain("frame-ancestors 'none'");
+    const layout = readFileSync(join(ROOT, 'src/layouts/BaseLayout.astro'), 'utf8');
+    expect(layout).toContain('http-equiv="Content-Security-Policy"');
+    expect(layout).toContain('configuredOrigin(import.meta.env.PUBLIC_LEAD_API_URL)');
+    expect(layout).toContain('configuredOrigin(import.meta.env.PUBLIC_TURNSTILE_SCRIPT_URL)');
   });
 });

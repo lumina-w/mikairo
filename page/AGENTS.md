@@ -31,7 +31,7 @@ Read `mikairo-docs/docs/VARIABLES.md`, `mikairo-docs/docs/product/overview.md`,
 5. Product name from `PUBLIC_APP_NAME`, never hardcoded.
 6. Do not invent final copy or visual design; follow the owner's design and
    `docs/content-structure.md`, and ask for the rest. No concrete prices; the
-   conversion paths are the external waitlist form and the WhatsApp
+   conversion paths are the OS-backed waitlist form and the WhatsApp
    contact.
 7. Conventional Commits with a mandatory scope, branch
    `<type>/<short-kebab-case-description>` from `dev`, one PR per task into
