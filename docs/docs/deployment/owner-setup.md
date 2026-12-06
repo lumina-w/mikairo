@@ -19,7 +19,7 @@ In `mikairo-docs`, `mikairo-back`, `mikairo-front` and `mikairo-page`
 | Secret | Used by |
 |---|---|
 | `PROMOTE_TOKEN` | `automerge-dev.yml` and `promote-dev-to-stg.yml` (shared git flow) |
-| `GITLEAKS_LICENSE` | `ci.yml`, `gitleaks` job. Also in the Dependabot secret store, or Dependabot PRs fail the scan |
+| `GITLEAKS_LICENSE` | `ci.yml`, `gitleaks` job |
 | `DEV_STANDARDS_DEPLOY_KEY` | `commit-lint.yml` and `pr-title.yml` (reads `@lumina-w/dev-standards`) |
 
 The default branch of each repository is `dev`: set by `repo-sync.yml`
