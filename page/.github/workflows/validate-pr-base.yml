@@ -13,4 +13,4 @@ jobs:
   validate-base:
     uses: lumina-w/engineering-standards/.github/workflows/shared-validate-pr-base.yml@v0.14.0
     with:
-      runner-label: '["self-hosted", "build", "mikairo"]'
+      runner-label: ubuntu-latest
