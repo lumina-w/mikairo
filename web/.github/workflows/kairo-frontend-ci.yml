@@ -10,7 +10,7 @@ jobs:
   quality:
     name: Lint, types, tests and build
     # Type-aware lint needs more memory than the build runner provides.
-    runs-on: [self-hosted, image, mikairo]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
 
   e2e:
     name: End-to-end and accessibility
-    runs-on: [self-hosted, image, mikairo]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     # Image runner: Playwright's --with-deps needs apt-get (sudo), which the build runner lacks.
     steps:
@@ -60,7 +60,7 @@ jobs:
     name: Docker build (frontend)
     # Proves on every pull request that the image CD publishes still builds.
     # Image runner: it has Docker.
-    runs-on: [self-hosted, image, mikairo]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -75,7 +75,7 @@ jobs:
 
   gate:
     name: gate
-    runs-on: [self-hosted, build, mikairo]
+    runs-on: ubuntu-latest
     needs: [quality, e2e, docker-build]
     if: always()
     steps:
