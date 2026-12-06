@@ -97,10 +97,12 @@ Pending, in GitHub settings (needs admin rights):
    stores), `GITLEAKS_LICENSE` (Actions and Dependabot stores).
 5. Give this repository access to the runner group `mikairo-build`, which
    holds the build runners (`["self-hosted", "build", "mikairo"]`) and the
-   image runners (`["self-hosted", "image", "mikairo"]`). The repo is
-   private, so no job uses GitHub-hosted runners: the quality job uses the
+   image runners (`["self-hosted", "image", "mikairo"]`). While the repo is
+   private, no job uses GitHub-hosted runners: the quality job uses the
    image runner for memory, and the e2e job and image publish use it for
-   `apt-get` or Docker. Other jobs run on the build runner.
+   `apt-get` or Docker. Other jobs run on the build runner. Since 2026-12-06
+   the repo is public for a while (owner decision) and every job runs on
+   `ubuntu-latest`.
 
 When the application code arrives:
 
