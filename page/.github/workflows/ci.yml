@@ -16,13 +16,13 @@ concurrency:
 
 jobs:
   ci:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-ci-astro.yml@v0.28.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-ci-astro.yml@v0.29.0
     with:
       runner-label: ubuntu-latest
 
   # pnpm audit (high + critical only), blocking.
   audit:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-node.yml@v0.28.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-node.yml@v0.29.0
     with:
       runner-label: ubuntu-latest
       package-manager: pnpm
@@ -30,7 +30,7 @@ jobs:
       blocking: true
 
   gitleaks:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v0.28.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v0.29.0
     # gitleaks-action lists the PR's commits to scan only the diff, which
     # needs pull-requests: read. GITLEAKS_LICENSE has to exist in both the
     # Actions and the Dependabot secret stores (see shared-gitleaks.yml).
