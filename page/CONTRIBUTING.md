@@ -3,7 +3,7 @@
 This repository follows the Lúmina W standard shared by the TerraCore
 repositories: the git flow, commit format and PR rules come from
 `@lumina-w/dev-standards`, and CI checks run through the reusable workflows of
-`lumina-w/agents`. Full text of the flow: `.claude/shared-git-flow.md`.
+`lumina-w/engineering-standards`. Full text of the flow: `.claude/shared-git-flow.md`.
 
 ## Branches
 
@@ -72,7 +72,7 @@ Done on 09-11-2026:
 - The six shared flow callers (`automerge-dev.yml`, `commit-lint.yml`,
   `pr-title.yml`, `validate-pr-base.yml`, `delete-merged-branches.yml`,
   `promote-dev-to-stg.yml`) copied byte-identical from the other Lúmina W
-  repos, pinned to `lumina-w/agents@v4` and to `dev-standards-ref: v0.6.0`.
+  repos, pinned to `lumina-w/engineering-standards@v0.14.0` and to `dev-standards-ref: v0.6.0`.
 - `ci.yml` with the gitleaks job, and `dependabot.yml` for GitHub Actions.
 - `.commitlintrc.json` extending `@lumina-w/dev-standards/commitlint` and
   `.claude/shared-git-flow.md` copied from `@lumina-w/dev-standards`.
@@ -91,7 +91,7 @@ Pending, in GitHub settings (needs admin rights):
    it.
 2. Turn on "Allow auto-merge" and "Automatically delete head branches".
 3. Apply branch protection from `rules/flow.json` of `@lumina-w/dev-standards`
-   (by the `repo-sync` workflow of `lumina-w/agents`, or by hand).
+   (by the `repo-sync` workflow of `lumina-w/engineering-standards`, or by hand).
 4. Secrets: `PROMOTE_TOKEN` (organization), `DEV_STANDARDS_DEPLOY_KEY` (a
    read-only deploy key of `dev-standards`, in the Actions and Dependabot
    stores), `GITLEAKS_LICENSE` (Actions and Dependabot stores).

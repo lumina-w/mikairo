@@ -35,7 +35,7 @@ habit app, in Spanish and English.
 
 ## Performance and quality targets
 
-Lighthouse CI on every PR (shared workflow of `lumina-w/agents`), mobile
+Lighthouse CI on every PR (shared workflow of `lumina-w/engineering-standards`), mobile
 profile:
 
 | Category | Target |
