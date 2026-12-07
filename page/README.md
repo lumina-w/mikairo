@@ -1,7 +1,9 @@
-# mikairo-page
+# Mi Kairo Landing Page
 
-Public landing page of **Mikairo**, the habit tracking PWA by
-Lúmina W.
+Mi Kairo Landing Page: marketing site of the Mi Kairo habit tracker.
+
+Repository `mikairo-page`: the public landing page of **Mikairo**, the habit
+tracking PWA by Lúmina W.
 
 Last updated: 10-11-2026
 
