@@ -1,0 +1,21 @@
+name: Auto-merge
+
+# Thin caller. Logic in lumina-w/engineering-standards (automerge-main.yml): arms
+# auto-merge on ready PRs into main once the required checks pass.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, ready_for_review, synchronize]
+
+permissions: {}
+
+jobs:
+  automerge:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: lumina-w/engineering-standards/.github/workflows/automerge-main.yml@v1.12.0
+    with:
+      runner-label: ubuntu-latest
+    secrets:
+      AUTOMERGE_APP_PRIVATE_KEY: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY }}
