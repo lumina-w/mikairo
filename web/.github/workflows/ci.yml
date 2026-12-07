@@ -1,6 +1,6 @@
 name: CI
 
-# Secret scan through the shared workflow of lumina-w/agents, plus the stack
+# Secret scan through the shared workflow of lumina-w/engineering-standards, plus the stack
 # gates of this repository: contract types, lint, format, types, unit and
 # component tests with coverage, build with the bundle budget, dependency
 # audit and end-to-end tests with accessibility checks. Runs on pull requests
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   gitleaks:
     if: github.event_name == 'pull_request'
-    uses: lumina-w/agents/.github/workflows/shared-gitleaks.yml@v4
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v1.5.0
     # gitleaks-action lists the PR's commits to scan only the diff, which
     # needs pull-requests: read. GITLEAKS_LICENSE has to exist in both the
     # Actions and the Dependabot secret stores (see shared-gitleaks.yml).

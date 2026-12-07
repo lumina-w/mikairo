@@ -81,6 +81,6 @@ Implementation notes:
 
 ## Installability checks
 
-Lighthouse CI (shared workflow of `lumina-w/agents`) verifies installability,
+Lighthouse CI (shared workflow of `lumina-w/engineering-standards`) verifies installability,
 a registered service worker and an offline-capable shell on every PR once the
 project exists.
