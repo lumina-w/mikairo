@@ -2,7 +2,7 @@ name: CD staging
 
 # Every push to `stg` (the daily dev -> stg promotion) builds the frontend
 # Docker image, scans it with Trivy and pushes it to GHCR as `stg-<sha>`
-# through lumina-w/agents (shared-cd-docker-publish.yml). When
+# through lumina-w/engineering-standards (shared-cd-docker-publish.yml). When
 # KAIRO_BACK_DISPATCH_ENABLED is 'true' in the `staging` GitHub Environment,
 # it also notifies lumina-w/mikairo-back with `front-image-updated` so the VPS
 # pulls the new digest.
@@ -33,7 +33,7 @@ jobs:
   publish:
     name: Build, scan and push image to GHCR
     needs: guard
-    uses: lumina-w/agents/.github/workflows/shared-cd-docker-publish.yml@v4
+    uses: lumina-w/engineering-standards/.github/workflows/shared-cd-docker-publish.yml@v1.5.0
     permissions:
       contents: read
       packages: write
