@@ -72,7 +72,7 @@ Full description: [`docs/product/overview.md`](docs/product/overview.md) and
   ships in Spanish and English from day one (`docs/architecture/i18n.md`).
 - Diagrams are Mermaid, inside the Markdown files.
 - Git flow, commits and pull requests follow the Lúmina W standard defined by
-  `@lumina-w/dev-standards` and run in CI by `lumina-w/agents`. See
+  `@lumina-w/dev-standards` and run in CI by `lumina-w/engineering-standards`. See
   [`CONTRIBUTING.md`](CONTRIBUTING.md).
 - Instructions for AI agents: [`CLAUDE.md`](CLAUDE.md) and
   [`AGENTS.md`](AGENTS.md).

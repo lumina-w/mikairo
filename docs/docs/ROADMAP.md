@@ -20,9 +20,9 @@ open until confirmed against `quality/definition-of-done.md`.
 ### Foundations
 
 - [ ] Repository setup: `dev` and `stg` branches (created 09-11-2026),
-      shared workflow callers of `lumina-w/agents` (added 09-11-2026), default
+      shared workflow callers of `lumina-w/engineering-standards`, default
       branch `dev`, branch protection from `@lumina-w/dev-standards`, secrets
-      (`PROMOTE_TOKEN`, `DEV_STANDARDS_DEPLOY_KEY`, `GITLEAKS_LICENSE`)
+      (`AUTOMERGE_APP_PRIVATE_KEY`, `GITLEAKS_LICENSE`)
 - [x] API contract approved: `api/openapi.yaml`, `api/endpoints.md`,
       `data-model/erd.md` (approved by the owner 09-11-2026)
 - [x] `mikairo-back`: Django project skeleton, apps of
