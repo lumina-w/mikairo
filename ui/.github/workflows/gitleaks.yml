@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   gitleaks:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v1.1.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v1.2.0
     with:
       runner-label: ubuntu-latest
     secrets:
