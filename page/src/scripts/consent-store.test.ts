@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parseConsent, readConsent, serializeConsent, writeConsent } from './consent-store';
+import { parseConsent, readConsent, serializeConsent, writeConsent } from '@/scripts/consent-store';
 
 describe('consent store', () => {
   it('round-trips a decision', () => {

@@ -1,4 +1,4 @@
-import { track } from './analytics';
+import { track } from '@/scripts/analytics';
 
 export type Theme = 'light' | 'dark';
 const THEME_KEY = 'kairo-theme';

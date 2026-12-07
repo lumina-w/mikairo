@@ -1,4 +1,4 @@
-import { track } from './analytics';
+import { track } from '@/scripts/analytics';
 
 /** Click analytics declared in the markup through data attributes. */
 export function initEvents(): void {

@@ -1,7 +1,7 @@
 import { loadCatalog, mergeCatalogContent } from '@utils/catalog';
 import type { Locale } from '@utils/routes';
-import * as en from './en';
-import * as es from './es';
+import * as en from '@/content/en';
+import * as es from '@/content/es';
 
 const CONTENT = { es, en } as const;
 
@@ -17,4 +17,4 @@ export async function getContentWithCatalog(locale: Locale): Promise<LocaleConte
   return mergeCatalogContent(base, catalog, locale);
 }
 
-export type * from './types';
+export type * from '@/content/types';

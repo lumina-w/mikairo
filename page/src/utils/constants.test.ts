@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatPhone, waLink } from './constants';
+import { formatPhone, waLink } from '@/utils/constants';
 
 describe('waLink', () => {
   it('encodes the Spanish message like the design link', () => {
