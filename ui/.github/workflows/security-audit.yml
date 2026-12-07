@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   audit:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-node.yml@v1.7.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-node.yml@v1.8.0
     with:
       runner-label: ubuntu-latest
       package-manager: pnpm
