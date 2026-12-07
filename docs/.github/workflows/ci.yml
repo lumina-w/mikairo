@@ -1,6 +1,6 @@
 name: CI
 
-# Thin caller. Logic in lumina-w/agents (shared-ci-astro.yml,
+# Thin caller. Logic in lumina-w/engineering-standards (shared-ci-astro.yml,
 # shared-security-audit-node.yml, shared-gitleaks.yml).
 # The repository root holds the product guide site (Astro, ADR 0014); `ci` runs
 # its gates (format, lint, typecheck, tests, build) and ends in `ci / gate`.
@@ -19,13 +19,13 @@ concurrency:
 
 jobs:
   ci:
-    uses: lumina-w/agents/.github/workflows/shared-ci-astro.yml@v4
+    uses: lumina-w/engineering-standards/.github/workflows/shared-ci-astro.yml@v1.5.0
     with:
       runner-label: ubuntu-latest
 
   # pnpm audit (high + critical only), blocking.
   audit:
-    uses: lumina-w/agents/.github/workflows/shared-security-audit-node.yml@v4
+    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-node.yml@v1.5.0
     with:
       runner-label: ubuntu-latest
       package-manager: pnpm
@@ -33,7 +33,7 @@ jobs:
       blocking: true
 
   gitleaks:
-    uses: lumina-w/agents/.github/workflows/shared-gitleaks.yml@v4
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v1.5.0
     # gitleaks-action lists the PR's commits to scan only the diff, which
     # needs pull-requests: read. GITLEAKS_LICENSE has to exist in both the
     # Actions and the Dependabot secret stores (see shared-gitleaks.yml).

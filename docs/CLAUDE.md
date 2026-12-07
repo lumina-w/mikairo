@@ -89,7 +89,7 @@ The internal docs in `docs/` have no toolchain yet.
 | Markdown lint, Mermaid render, OpenAPI lint, link check of `docs/` | `TBD` |
 
 CI (`.github/workflows/ci.yml`) runs `ci` (`shared-ci-astro.yml` of
-`lumina-w/agents`, ending in `ci / gate`), `audit`
+`lumina-w/engineering-standards`, ending in `ci / gate`), `audit`
 (`shared-security-audit-node.yml` with pnpm, blocking) and `gitleaks`.
 
 ## Done criteria
@@ -202,7 +202,7 @@ another origin without updating the CSP in `vercel.json`.
 <!-- shared-git-flow:end -->
 
 `.commitlintrc.json` extends `@lumina-w/dev-standards/commitlint` and the
-shared flow callers of `lumina-w/agents` live in `.github/workflows/`,
+shared flow callers of `lumina-w/engineering-standards` live in `.github/workflows/`,
 byte-identical to the other Lúmina W repos. Local hooks: run
 `bash <path to dev-standards>/setup.sh` once per clone. GitHub settings that
 are still pending: `CONTRIBUTING.md`.
