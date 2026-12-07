@@ -9,3 +9,4 @@ contract/openapi.yaml
 public/mockServiceWorker.js
 src/shared/i18n/locales
 *.md
+.agents/
