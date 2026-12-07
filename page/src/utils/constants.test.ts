@@ -5,11 +5,11 @@ describe('waLink', () => {
   it('encodes the Spanish message like the design link', () => {
     expect(
       waLink(
-        'Hola, vengo de la página de Mikairo y quiero saber más sobre Mikairo y la lista de espera.',
+        'Hola, vengo de la página de Mi Kairo y quiero saber más sobre Mi Kairo y la lista de espera.',
         '573108283088',
       ),
     ).toBe(
-      'https://wa.me/573108283088?text=Hola%2C%20vengo%20de%20la%20p%C3%A1gina%20de%20Mikairo%20y%20quiero%20saber%20m%C3%A1s%20sobre%20Mikairo%20y%20la%20lista%20de%20espera.',
+      'https://wa.me/573108283088?text=Hola%2C%20vengo%20de%20la%20p%C3%A1gina%20de%20Mi%20Kairo%20y%20quiero%20saber%20m%C3%A1s%20sobre%20Mi%20Kairo%20y%20la%20lista%20de%20espera.',
     );
   });
 
