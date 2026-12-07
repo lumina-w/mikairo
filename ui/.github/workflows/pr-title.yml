@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   pr-title:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-pr-title.yml@v1.6.0
+    uses: lumina-w/engineering-standards/.github/workflows/shared-pr-title.yml@v1.7.0
     with:
       runner-label: ubuntu-latest
       config-file: .commitlintrc.json
