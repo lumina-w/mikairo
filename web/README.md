@@ -1,6 +1,8 @@
-# mikairo-front
+# Mi Kairo Frontend
 
-Offline-first progressive web app of **Mikairo**, the habit
+Mi Kairo Frontend: offline-first habit tracking PWA for mobile and desktop.
+
+Repository `mikairo-front`. Offline-first progressive web app of **Mikairo**, the habit
 tracking product by Lúmina W, for mobile and desktop.
 
 Last updated: 10-11-2026
