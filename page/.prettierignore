@@ -12,4 +12,5 @@ src/utils/icons.ts
 *.md
 .github/
 .claude/
+.agents/
 .commitlintrc.json

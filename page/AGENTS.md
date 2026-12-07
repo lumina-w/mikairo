@@ -4,6 +4,10 @@ Rules for any coding agent that edits `mikairo-page`. `CLAUDE.md` holds the
 same rules for Claude Code; if the two ever differ, `CLAUDE.md` wins and this
 file is fixed in the same change.
 
+The organization-wide agent standard applies too: `.agents/agent-standard.md`,
+a byte-for-byte copy from `lumina-w/engineering-standards` that is never
+edited here. This file's rules win where they are more specific.
+
 ## Scope
 
 The static Astro landing of Mikairo. Status: build phase, built from the
