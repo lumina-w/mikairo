@@ -13,11 +13,15 @@ import { Banner } from '@/shared/ui/molecules/banner';
 import { TextField } from '@/shared/ui/molecules/text-field';
 import { AuthTemplate } from '@/shared/ui/templates/auth-template';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
-import { ConsentFields } from './consent-fields';
-import { PendingDeletionDialog } from './pending-deletion-dialog';
-import { consentParams, providerSignupSchema, type ProviderSignupValues } from './schemas';
-import { useAuthSession, useProviderSignup } from './use-auth';
-import { usePendingRestore } from './use-restore';
+import { ConsentFields } from '@/features/auth/consent-fields';
+import { PendingDeletionDialog } from '@/features/auth/pending-deletion-dialog';
+import {
+  consentParams,
+  providerSignupSchema,
+  type ProviderSignupValues,
+} from '@/features/auth/schemas';
+import { useAuthSession, useProviderSignup } from '@/features/auth/use-auth';
+import { usePendingRestore } from '@/features/auth/use-restore';
 
 /** Google matched an account pending deletion: offer to cancel it (owner decision, 10-11-2026). */
 function GooglePendingDeletion({ next }: { next: string }) {

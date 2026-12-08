@@ -1,7 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { cn } from '@/shared/lib/cn';
 
-import type { HeatLevel } from './heat-level';
+import type { HeatLevel } from '@/shared/ui/organisms/heat-level';
 
 export type { HeatLevel };
 

@@ -19,9 +19,13 @@ import {
   useCoinTransactions,
   useFreezeOffers,
   usePurchaseFreeze,
-} from './use-gamification';
-import { milestoneVariant, nextThreshold, useMilestoneQueue } from './use-milestones';
-import { useWallet } from './use-wallet';
+} from '@/features/gamification/use-gamification';
+import {
+  milestoneVariant,
+  nextThreshold,
+  useMilestoneQueue,
+} from '@/features/gamification/use-milestones';
+import { useWallet } from '@/features/gamification/use-wallet';
 
 type S = components['schemas'];
 

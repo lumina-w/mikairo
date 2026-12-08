@@ -75,8 +75,8 @@ truth. The MVP is built module by module on one branch.
 | Unit and component tests | `pnpm test` (`pnpm test:coverage` for the thresholds) |
 | E2E with axe | `pnpm test:e2e` |
 | API types from the contract | `pnpm api:types`; `pnpm api:check` fails when they are stale |
-| Sync the contract from mikairo-docs | `KAIRO_DOCS_DIR=../mikairo-docs pnpm api:sync` |
-| Sync the handoff strings | `KAIRO_DOCS_DIR=../mikairo-docs pnpm i18n:sync` |
+| Sync the contract from mikairo-docs | `KAIRO_DOCS_DIR=../mikairo-docs pnpm api:sync` | <!-- allow-parent-path: sibling mikairo-docs checkout -->
+| Sync the handoff strings | `KAIRO_DOCS_DIR=../mikairo-docs pnpm i18n:sync` | <!-- allow-parent-path: sibling mikairo-docs checkout -->
 | SVG assets to components | `pnpm svg:components` |
 | Bundle budget (200 KB gzip) | `pnpm size` after a build |
 | Storybook | `pnpm storybook` |

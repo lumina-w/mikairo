@@ -7,7 +7,7 @@ import { errorReference } from '@/shared/lib/error-reference';
 import { Button } from '@/shared/ui/atoms/button';
 import { ActionLink } from '@/shared/ui/atoms/action-link';
 import { ErrorPage } from '@/shared/ui/templates/error-page';
-import { NotFoundPage } from './not-found-page';
+import { NotFoundPage } from '@/app/errors/not-found-page';
 
 /** General error boundary of the router (artboard 16d). Never shows the raw error to the user. */
 export function RouteError() {

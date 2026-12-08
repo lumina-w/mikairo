@@ -2,10 +2,10 @@ import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { components } from '@/shared/api/schema.gen';
 import { setupMockServer } from '@/test/msw';
-import { db, wipeLocalData } from './db';
-import { pendingCount, pendingHabitIds, writeLocal } from './outbox';
-import { deviceId, localOwner, runSync, setLocalOwner } from './sync-engine';
-import { useSyncStore } from './sync-store';
+import { db, wipeLocalData } from '@/shared/offline/db';
+import { pendingCount, pendingHabitIds, writeLocal } from '@/shared/offline/outbox';
+import { deviceId, localOwner, runSync, setLocalOwner } from '@/shared/offline/sync-engine';
+import { useSyncStore } from '@/shared/offline/sync-store';
 
 type HabitLog = components['schemas']['HabitLog'];
 

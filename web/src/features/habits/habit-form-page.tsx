@@ -53,9 +53,9 @@ import {
   usesCheckinLabels,
   usesQuickAdds,
   type HabitFormValues,
-} from './habit-form-schema';
-import { useCreateHabit, useHabit, useUpdateHabit } from './use-habits';
-import { useReminders, useSaveReminders } from './use-reminders';
+} from '@/features/habits/habit-form-schema';
+import { useCreateHabit, useHabit, useUpdateHabit } from '@/features/habits/use-habits';
+import { useReminders, useSaveReminders } from '@/features/habits/use-reminders';
 
 const UNITS = ['times', 'minutes', 'hours', 'liters', 'milliliters', 'grams', 'check'] as const;
 

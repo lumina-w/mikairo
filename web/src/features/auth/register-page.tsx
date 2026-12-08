@@ -13,11 +13,16 @@ import { Button } from '@/shared/ui/atoms/button';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { PasswordField, TextField } from '@/shared/ui/molecules/text-field';
 import { AuthTemplate } from '@/shared/ui/templates/auth-template';
-import { ConsentFields } from './consent-fields';
-import { GoogleButton } from './google-button';
+import { ConsentFields } from '@/features/auth/consent-fields';
+import { GoogleButton } from '@/features/auth/google-button';
 import { OrDivider } from '@/shared/ui/molecules/or-divider';
-import { consentParams, passwordRules, registerSchema, type RegisterValues } from './schemas';
-import { useSignup } from './use-auth';
+import {
+  consentParams,
+  passwordRules,
+  registerSchema,
+  type RegisterValues,
+} from '@/features/auth/schemas';
+import { useSignup } from '@/features/auth/use-auth';
 
 /**
  * Register (artboard 3d) with live password rules. Adds the separate consent

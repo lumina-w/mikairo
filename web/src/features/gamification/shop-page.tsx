@@ -27,8 +27,8 @@ import {
   useCoinTransactions,
   useFreezeOffers,
   usePurchaseFreeze,
-} from './use-gamification';
-import { useWallet } from './use-wallet';
+} from '@/features/gamification/use-gamification';
+import { useWallet } from '@/features/gamification/use-wallet';
 
 const SHOP_ERRORS = new Set([
   'insufficient_coins',

@@ -6,8 +6,8 @@
  * the default 16 px root) so text scales with the user's font size setting.
  */
 @import 'tailwindcss';
-@import '../../shared/ui/styles/tokens.css' layer(base);
-@import './fonts.css';
+@import '../../shared/ui/styles/tokens.css' layer(base); /* allow-parent-path: prettier-plugin-tailwindcss loads this stylesheet without the @/ alias */
+@import './fonts.css'; /* allow-parent-path: prettier-plugin-tailwindcss loads this stylesheet without the @/ alias */
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 

@@ -2,7 +2,7 @@ import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persi
 import type { Query } from '@tanstack/react-query';
 
 /** Dexie loads in its own chunk, in parallel with the first screen, instead of in the entry bundle. */
-const database = () => import('./db').then((module) => module.db);
+const database = () => import('@/shared/offline/db').then((module) => module.db);
 
 /** Starts loading the database chunk at bootstrap, before the persisted cache is restored. */
 export function warmQueryPersister(): void {

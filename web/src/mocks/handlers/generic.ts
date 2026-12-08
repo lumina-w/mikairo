@@ -1,6 +1,6 @@
 import { http as rawHttp, HttpResponse, type RequestHandler } from 'msw';
 import { env, type MockModule } from '@/app/env/env';
-import examples from '../examples.gen.json';
+import examples from '@/mocks/examples.gen.json';
 
 type Examples = Record<
   string,

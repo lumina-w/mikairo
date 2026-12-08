@@ -4,8 +4,8 @@ import { mockSession } from '@/mocks/state';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
 import { Route, Routes } from 'react-router';
-import { GoogleCallbackPage } from './google-callback-page';
-import { LoginPage } from './login-page';
+import { GoogleCallbackPage } from '@/features/auth/google-callback-page';
+import { LoginPage } from '@/features/auth/login-page';
 
 setupMockServer();
 

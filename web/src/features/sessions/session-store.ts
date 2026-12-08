@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { components } from '@/shared/api/schema.gen';
 import { db } from '@/shared/offline/db';
 import { writeLocal } from '@/shared/offline/outbox';
-import { computeTimer, type TimerConfig, type TimerInput } from './timer';
+import { computeTimer, type TimerConfig, type TimerInput } from '@/features/sessions/timer';
 
 type FocusSession = components['schemas']['FocusSession'];
 

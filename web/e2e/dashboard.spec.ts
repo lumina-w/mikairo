@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from './fixtures';
+import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('dashboard', () => {
   test('shows the KPIs and charts, filters and navigates periods', async ({ page }) => {

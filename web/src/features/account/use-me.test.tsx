@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { useWallet } from '@/features/gamification/use-wallet';
 import { setupMockServer } from '@/test/msw';
-import { useMe, useUpdateMe } from './use-me';
+import { useMe, useUpdateMe } from '@/features/account/use-me';
 
 setupMockServer();
 

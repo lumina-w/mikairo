@@ -22,7 +22,7 @@ import {
   useNotifications,
   useReadAllNotifications,
   useReadNotification,
-} from './use-notifications';
+} from '@/features/notifications/use-notifications';
 
 const icons: Record<AppNotification['type'], { icon: typeof Bell; tone: ListRowIconTone }> = {
   milestone: { icon: Medal, tone: 'ember' },

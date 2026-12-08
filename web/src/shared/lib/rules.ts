@@ -4,8 +4,8 @@
  * server evaluation replaces these estimates after every sync.
  */
 import type { HabitStatus } from '@/shared/ui/atoms/status-pill';
-import { addDaysLocal, weekStartFor, type LocalDate, type WeekStartDay } from './dates';
-import { sumDecimal } from './format';
+import { addDaysLocal, weekStartFor, type LocalDate, type WeekStartDay } from '@/shared/lib/dates';
+import { sumDecimal } from '@/shared/lib/format';
 
 /** R3: plain positive habit, today's status from its value, minimum and target. */
 export function r3DayStatus(

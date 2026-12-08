@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { useSyncStore } from '@/shared/offline/sync-store';
-import { useOnline } from './use-online';
-import { useReducedMotion } from './use-reduced-motion';
+import { useOnline } from '@/shared/hooks/use-online';
+import { useReducedMotion } from '@/shared/hooks/use-reduced-motion';
 
 describe('cross-cutting hooks', () => {
   it('follows the browser connectivity events', () => {

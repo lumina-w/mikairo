@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from './fixtures';
+import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('app shell', () => {
   test('opens Today with the week header, coins and navigation', async ({ page }, testInfo) => {

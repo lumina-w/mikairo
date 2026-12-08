@@ -1,6 +1,6 @@
-import type { HabitCardData } from './habit-card';
-import type { HeatCell } from './heatmap';
-import { heatLevel } from './heat-level';
+import type { HabitCardData } from '@/shared/ui/organisms/habit-card';
+import type { HeatCell } from '@/shared/ui/organisms/heatmap';
+import { heatLevel } from '@/shared/ui/organisms/heat-level';
 
 /** Illustrative data for stories and tests only (the app starts empty). */
 export const habitFixtures: Record<string, HabitCardData> = {

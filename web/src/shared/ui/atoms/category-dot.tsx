@@ -1,4 +1,4 @@
-import { categoryTone, type CategoryColor } from './category-colors';
+import { categoryTone, type CategoryColor } from '@/shared/ui/atoms/category-colors';
 
 export type { CategoryColor };
 

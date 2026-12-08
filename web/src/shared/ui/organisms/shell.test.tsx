@@ -2,13 +2,13 @@ import { act, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '@/test/axe';
 import { renderUi } from '@/test/render';
-import { BottomNav } from './bottom-nav';
-import { Dialog } from './dialog';
-import { HeaderBar } from './header-bar';
-import { SideNav } from './side-nav';
-import { ToastRegion } from './toast-region';
-import { toast, useToastStore } from './toast-store';
-import { UpdateBanner } from './update-banner';
+import { BottomNav } from '@/shared/ui/organisms/bottom-nav';
+import { Dialog } from '@/shared/ui/organisms/dialog';
+import { HeaderBar } from '@/shared/ui/organisms/header-bar';
+import { SideNav } from '@/shared/ui/organisms/side-nav';
+import { ToastRegion } from '@/shared/ui/organisms/toast-region';
+import { toast, useToastStore } from '@/shared/ui/organisms/toast-store';
+import { UpdateBanner } from '@/shared/ui/organisms/update-banner';
 
 // jsdom lacks the modal dialog API.
 HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
