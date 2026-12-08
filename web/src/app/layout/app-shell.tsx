@@ -6,15 +6,15 @@ import { BottomNav } from '@/shared/ui/organisms/bottom-nav';
 import { SideNav } from '@/shared/ui/organisms/side-nav';
 import { ToastRegion } from '@/shared/ui/organisms/toast-region';
 import { AppShellTemplate } from '@/shared/ui/templates/app-shell-template';
-import { Header } from './header';
-import { MilestoneQueue } from './milestone-queue';
-import { SessionRunner, ShellMiniTimer } from './session-runner';
-import { SessionExpired } from './session-expired';
-import { SyncSheet } from './sync-sheet';
-import { useSyncEngine } from './use-sync-engine';
-import { UpdatePrompt } from './update-prompt';
-import { useAccountPreferences } from './use-account-preferences';
-import { useWeeklyReportAlert } from './use-weekly-report-alert';
+import { Header } from '@/app/layout/header';
+import { MilestoneQueue } from '@/app/layout/milestone-queue';
+import { SessionRunner, ShellMiniTimer } from '@/app/layout/session-runner';
+import { SessionExpired } from '@/app/layout/session-expired';
+import { SyncSheet } from '@/app/layout/sync-sheet';
+import { useSyncEngine } from '@/app/layout/use-sync-engine';
+import { UpdatePrompt } from '@/app/layout/update-prompt';
+import { useAccountPreferences } from '@/app/layout/use-account-preferences';
+import { useWeeklyReportAlert } from '@/app/layout/use-weekly-report-alert';
 import { useMe } from '@/features/account/use-me';
 
 /** Signed-in shell container: route focus management plus the AppShell template. */

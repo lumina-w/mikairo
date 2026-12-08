@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from './fixtures';
+import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('categories and habits', () => {
   test('creates a category and validates the habit form before saving', async ({ page }) => {

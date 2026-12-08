@@ -1,6 +1,6 @@
-import { useSessionStore } from './session-store';
-import { computeTimer, type TimerState } from './timer';
-import { useNow } from './use-now';
+import { useSessionStore } from '@/features/sessions/session-store';
+import { computeTimer, type TimerState } from '@/features/sessions/timer';
+import { useNow } from '@/features/sessions/use-now';
 
 /** Current state of the running session, recomputed every second from timestamps. */
 export function useRunningSession(): { state: TimerState | null; habitTitle: string } {

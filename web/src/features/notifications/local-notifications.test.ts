@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { alertEnabled, nextWeeklyReportAlert, weeklyReportAlertDue } from './local-notifications';
+import {
+  alertEnabled,
+  nextWeeklyReportAlert,
+  weeklyReportAlertDue,
+} from '@/features/notifications/local-notifications';
 
 const ZONE = 'America/Bogota'; // UTC-5, no daylight saving
 

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Plus, Settings } from 'lucide-react';
-import { Button, IconButton, type ButtonVariant } from './button';
+import { Button, IconButton, type ButtonVariant } from '@/shared/ui/atoms/button';
 
 const meta = { title: 'Atoms/Button', component: Button } satisfies Meta<typeof Button>;
 export default meta;

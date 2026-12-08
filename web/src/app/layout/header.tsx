@@ -7,7 +7,7 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { useSyncStore } from '@/shared/offline/sync-store';
 import { HeaderBar } from '@/shared/ui/organisms/header-bar';
 import { toast } from '@/shared/ui/organisms/toast-store';
-import { useWeekLabel } from './use-week-label';
+import { useWeekLabel } from '@/app/layout/use-week-label';
 
 /** Header container: wires the account, wallet and sync state into the HeaderBar organism. */
 export function Header({

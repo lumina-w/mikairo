@@ -1,9 +1,9 @@
 import createClient from 'openapi-fetch';
 import { env } from '@/app/env/env';
 import { i18n } from '@/shared/i18n/i18n';
-import { UNSAFE_METHODS, getCsrfToken, resetCsrfToken } from './csrf';
-import { networkError, toApiError } from './problem';
-import type { paths } from './schema.gen';
+import { UNSAFE_METHODS, getCsrfToken, resetCsrfToken } from '@/shared/api/csrf';
+import { networkError, toApiError } from '@/shared/api/problem';
+import type { paths } from '@/shared/api/schema.gen';
 
 /** Fired on a 401 outside the auth endpoints so the app can show "session expired" (16b). */
 export const apiEvents = new EventTarget();

@@ -1,7 +1,7 @@
 import { cn } from '@/shared/lib/cn';
 import { clamp } from '@/shared/lib/format';
 
-import { progressTone, type ProgressTone } from './progress-tone';
+import { progressTone, type ProgressTone } from '@/shared/ui/atoms/progress-tone';
 
 export type { ProgressTone };
 

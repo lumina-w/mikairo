@@ -45,7 +45,7 @@ import {
   usePendingHabits,
   useToday,
   type TodayHabit,
-} from './use-today';
+} from '@/features/today/use-today';
 
 function cardKind(item: TodayHabit): HabitCardData['kind'] {
   if (item.habit.kind === 'negative') return 'negative';

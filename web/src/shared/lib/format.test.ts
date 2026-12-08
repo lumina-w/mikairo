@@ -7,9 +7,9 @@ import {
   splitMinutes,
   sumDecimal,
   unitSymbolKey,
-} from './format';
-import { cn } from './cn';
-import { deepMerge } from './deep-merge';
+} from '@/shared/lib/format';
+import { cn } from '@/shared/lib/cn';
+import { deepMerge } from '@/shared/lib/deep-merge';
 
 describe('number formatting', () => {
   it('follows the locale separators of the design', () => {
@@ -58,7 +58,7 @@ describe('helpers', () => {
 
 describe('safeNext', () => {
   it('keeps same-origin paths only', async () => {
-    const { safeNext } = await import('./safe-next');
+    const { safeNext } = await import('@/shared/lib/safe-next');
     expect(safeNext('/week')).toBe('/week');
     expect(safeNext('//evil.example')).toBe('/today');
     expect(safeNext('/\\evil.example')).toBe('/today');

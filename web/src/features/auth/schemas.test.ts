@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loginSchema, recoverSchema, registerSchema, resetSchema } from './schemas';
+import { loginSchema, recoverSchema, registerSchema, resetSchema } from '@/features/auth/schemas';
 
 // Test values only, never real credentials (gitleaks reads password-like literals as keys).
 const VALID_PASSWORD = 'clave123456789'; // gitleaks:allow

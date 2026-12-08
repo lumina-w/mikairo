@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from './fixtures';
+import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('weekly report', () => {
   test('opens from the Today banner and shows every section', async ({ page }) => {

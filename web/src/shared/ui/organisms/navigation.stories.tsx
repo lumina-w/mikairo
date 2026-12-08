@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BottomNav } from './bottom-nav';
-import { HeaderBar } from './header-bar';
-import { SideNav } from './side-nav';
+import { BottomNav } from '@/shared/ui/organisms/bottom-nav';
+import { HeaderBar } from '@/shared/ui/organisms/header-bar';
+import { SideNav } from '@/shared/ui/organisms/side-nav';
 
 const meta = {
   title: 'Organisms/Navigation',

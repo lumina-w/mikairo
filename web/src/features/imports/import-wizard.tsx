@@ -17,7 +17,7 @@ import {
   useConfirmImport,
   useUploadImport,
   type ImportJob,
-} from './use-imports';
+} from '@/features/imports/use-imports';
 
 /**
  * CSV import in three steps (15f, 3j): template, upload with client checks,

@@ -14,7 +14,7 @@ import {
   formatInstant,
   hourIn,
   timeIn,
-} from './dates';
+} from '@/shared/lib/dates';
 
 describe('R1 local dates', () => {
   it('uses the account timezone for today, not the device', () => {

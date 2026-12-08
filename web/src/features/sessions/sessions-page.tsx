@@ -51,9 +51,9 @@ import { Dialog } from '@/shared/ui/organisms/dialog';
 import { toast } from '@/shared/ui/organisms/toast-store';
 import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
-import { useSessionStore } from './session-store';
-import { plannedEnd, type TimerConfig } from './timer';
-import { useFocusPresets } from './use-presets';
+import { useSessionStore } from '@/features/sessions/session-store';
+import { plannedEnd, type TimerConfig } from '@/features/sessions/timer';
+import { useFocusPresets } from '@/features/sessions/use-presets';
 import type { Habit } from '@/features/habits/use-habits';
 
 /** R15 preconditions checked on the client too; the server answers the same codes. */

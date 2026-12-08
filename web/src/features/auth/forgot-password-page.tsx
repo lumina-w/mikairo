@@ -7,8 +7,8 @@ import { Button } from '@/shared/ui/atoms/button';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { TextField } from '@/shared/ui/molecules/text-field';
 import { AuthTemplate } from '@/shared/ui/templates/auth-template';
-import { recoverSchema, type RecoverValues } from './schemas';
-import { usePasswordRequest } from './use-auth';
+import { recoverSchema, type RecoverValues } from '@/features/auth/schemas';
+import { usePasswordRequest } from '@/features/auth/use-auth';
 
 /** Recover (3f): the success message never reveals whether the account exists. */
 export function ForgotPasswordPage() {

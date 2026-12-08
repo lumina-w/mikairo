@@ -5,7 +5,7 @@ import {
   MilestoneConsolidatedIllustration,
   MilestoneStreakIllustration,
 } from '@/shared/ui/atoms/svg.gen';
-import { Dialog } from './dialog';
+import { Dialog } from '@/shared/ui/organisms/dialog';
 
 export type MilestoneVariant = 'build' | 'quit' | 'consolidated';
 

@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from './fixtures';
+import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('focus sessions', () => {
   test('starts, pauses, keeps running on other screens and ends with a summary', async ({

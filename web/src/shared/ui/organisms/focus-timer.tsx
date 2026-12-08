@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/shared/lib/cn';
 import { useReducedMotion } from '@/shared/hooks/use-reduced-motion';
-import { formatClock } from './format-clock';
+import { formatClock } from '@/shared/ui/organisms/format-clock';
 
 export type FocusPhase = 'focus' | 'break';
 

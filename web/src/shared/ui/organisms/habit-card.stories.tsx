@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { HabitStatus } from '@/shared/ui/atoms/status-pill';
-import { habitFixtures } from './fixtures';
-import { HabitCard } from './habit-card';
+import { habitFixtures } from '@/shared/ui/organisms/fixtures';
+import { HabitCard } from '@/shared/ui/organisms/habit-card';
 
 const meta = {
   title: 'Organisms/HabitCard',

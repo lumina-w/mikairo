@@ -1,8 +1,8 @@
 import { HttpResponse } from 'msw';
 import type { components } from '@/shared/api/schema.gen';
 import { addDaysLocal, todayIn, weekInfo, type LocalDate } from '@/shared/lib/dates';
-import { example } from '../examples';
-import { http } from '../http';
+import { example } from '@/mocks/examples';
+import { http } from '@/mocks/http';
 
 type S = components['schemas'];
 type Period = S['DashboardPeriod'];

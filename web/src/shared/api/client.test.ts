@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { UNAUTHORIZED_EVENT, apiEvents, apiFetch, unwrap } from './client';
-import { resetCsrfToken } from './csrf';
+import { UNAUTHORIZED_EVENT, apiEvents, apiFetch, unwrap } from '@/shared/api/client';
+import { resetCsrfToken } from '@/shared/api/csrf';
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {

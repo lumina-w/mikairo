@@ -10,7 +10,7 @@ import { EmptyState } from '@/shared/ui/molecules/empty-state';
 import { WeeklyReportContent } from '@/shared/ui/templates/weekly-report-content';
 import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
-import { useWeeklyReport } from './use-report';
+import { useWeeklyReport } from '@/features/report/use-report';
 
 /** Weekly report (10a, 10b): summary, coins and focus, one line per habit, planned versus focus. Online only. */
 export function ReportPage() {

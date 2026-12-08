@@ -42,7 +42,7 @@ import {
   useDashboard,
   type DashboardPeriod,
   type HabitKind,
-} from './use-dashboard';
+} from '@/features/dashboard/use-dashboard';
 
 const PERIODS: readonly DashboardPeriod[] = ['week', 'month', 'quarter'];
 const KINDS = { all: undefined, build: 'positive', quit: 'negative' } as const satisfies Record<

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { db, wipeLocalData } from './db';
-import { queryPersister, shouldPersistQuery } from './query-persister';
+import { db, wipeLocalData } from '@/shared/offline/db';
+import { queryPersister, shouldPersistQuery } from '@/shared/offline/query-persister';
 import type { Query } from '@tanstack/react-query';
 
 function query(key: unknown[], status: 'success' | 'error' = 'success') {

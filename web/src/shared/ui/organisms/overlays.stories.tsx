@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { Button } from '@/shared/ui/atoms/button';
-import { ConfirmDialog } from './confirm-dialog';
-import { Dialog } from './dialog';
-import { FocusTimer } from './focus-timer';
-import { MilestoneDialog } from './milestone-dialog';
-import { MiniTimer } from './mini-timer';
-import { StreakShieldCard } from './streak-shield-card';
-import { UpdateBanner } from './update-banner';
+import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
+import { Dialog } from '@/shared/ui/organisms/dialog';
+import { FocusTimer } from '@/shared/ui/organisms/focus-timer';
+import { MilestoneDialog } from '@/shared/ui/organisms/milestone-dialog';
+import { MiniTimer } from '@/shared/ui/organisms/mini-timer';
+import { StreakShieldCard } from '@/shared/ui/organisms/streak-shield-card';
+import { UpdateBanner } from '@/shared/ui/organisms/update-banner';
 
 const meta = {
   title: 'Organisms/Overlays and timer',
