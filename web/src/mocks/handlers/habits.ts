@@ -1,7 +1,7 @@
 import { HttpResponse } from 'msw';
 import type { components } from '@/shared/api/schema.gen';
-import { example } from '../examples';
-import { http, problem } from '../http';
+import { example } from '@/mocks/examples';
+import { http, problem } from '@/mocks/http';
 
 type Category = components['schemas']['Category'];
 type Habit = components['schemas']['Habit'];

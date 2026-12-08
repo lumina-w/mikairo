@@ -41,8 +41,8 @@ import {
   useHabitSessions,
   useHabitStats,
   type PeriodResult,
-} from './use-habit-detail';
-import { useArchiveHabit, useDeleteHabit, useHabit } from './use-habits';
+} from '@/features/habits/use-habit-detail';
+import { useArchiveHabit, useDeleteHabit, useHabit } from '@/features/habits/use-habits';
 
 const WEEKS = 26;
 

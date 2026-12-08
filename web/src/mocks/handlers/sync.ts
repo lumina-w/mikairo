@@ -1,7 +1,7 @@
 import { HttpResponse } from 'msw';
-import { http } from '../http';
-import { gamificationDb } from './gamification';
-import { mockDb } from './habits';
+import { http } from '@/mocks/http';
+import { gamificationDb } from '@/mocks/handlers/gamification';
+import { mockDb } from '@/mocks/handlers/habits';
 
 /**
  * Sync mocks: every pushed operation is applied (the server version is the

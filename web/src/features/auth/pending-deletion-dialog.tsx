@@ -2,7 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { deviceTimeZone, formatInstant } from '@/shared/lib/dates';
 import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { toast } from '@/shared/ui/organisms/toast-store';
-import { isRestoreUnavailable, useDiscardRestore, useRestoreAccount } from './use-restore';
+import {
+  isRestoreUnavailable,
+  useDiscardRestore,
+  useRestoreAccount,
+} from '@/features/auth/use-restore';
 
 /**
  * A sign-in on an account pending deletion (owner decision, 10-11-2026),

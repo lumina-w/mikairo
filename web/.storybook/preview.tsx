@@ -2,8 +2,8 @@ import { withThemeByDataAttribute } from '@storybook/addon-themes';
 import type { Decorator, Preview } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
-import { initTestI18n } from '../src/test/i18n';
-import '../src/app/styles/app.css';
+import { initTestI18n } from '@/test/i18n';
+import '@/app/styles/app.css';
 
 const i18n = initTestI18n('es');
 

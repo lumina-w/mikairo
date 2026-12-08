@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import 'fake-indexeddb/auto';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
-import { initTestI18n } from './i18n';
+import { initTestI18n } from '@/test/i18n';
 
 initTestI18n();
 

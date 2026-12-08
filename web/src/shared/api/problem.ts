@@ -1,4 +1,4 @@
-import type { components } from './schema.gen';
+import type { components } from '@/shared/api/schema.gen';
 
 export type ErrorCode = components['schemas']['ErrorCode'];
 export type Problem = components['schemas']['Problem'];

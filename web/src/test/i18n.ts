@@ -3,15 +3,15 @@ import { i18n, i18nOptions, namespaces } from '@/shared/i18n/i18n';
 import { deepMerge } from '@/shared/lib/deep-merge';
 
 type Module = { default: Record<string, unknown> };
-const base = import.meta.glob<Module>('../shared/i18n/locales/*/*.json', { eager: true });
-const extra = import.meta.glob<Module>('../shared/i18n/extra/*/*.json', { eager: true });
+const base = import.meta.glob<Module>('/src/shared/i18n/locales/*/*.json', { eager: true });
+const extra = import.meta.glob<Module>('/src/shared/i18n/extra/*/*.json', { eager: true });
 
 function resourcesFor(lng: string): Record<string, Record<string, unknown>> {
   const result: Record<string, Record<string, unknown>> = {};
   for (const ns of namespaces) {
     result[ns] = deepMerge(
-      base[`../shared/i18n/locales/${lng}/${ns}.json`]?.default ?? {},
-      extra[`../shared/i18n/extra/${lng}/${ns}.json`]?.default ?? {},
+      base[`/src/shared/i18n/locales/${lng}/${ns}.json`]?.default ?? {},
+      extra[`/src/shared/i18n/extra/${lng}/${ns}.json`]?.default ?? {},
     );
   }
   return result;

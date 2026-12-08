@@ -1,5 +1,5 @@
 import type { components } from '@/shared/api/schema.gen';
-import { db, type OutboxEntry, type SyncEntity } from './db';
+import { db, type OutboxEntry, type SyncEntity } from '@/shared/offline/db';
 
 type HabitLog = components['schemas']['HabitLog'];
 type FocusSession = components['schemas']['FocusSession'];

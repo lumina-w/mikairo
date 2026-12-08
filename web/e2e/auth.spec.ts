@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from './fixtures';
+import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('authentication and onboarding', () => {
   test('shows the credentials error, then signs in and returns to the requested page', async ({

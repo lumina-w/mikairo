@@ -1,5 +1,5 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
-import { isApiError } from './problem';
+import { isApiError } from '@/shared/api/problem';
 
 export type GlobalErrorHandler = (error: unknown) => void;
 

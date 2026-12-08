@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Checkbox } from './checkbox';
-import { Input, Textarea } from './input';
-import { FieldMessage, Label } from './label';
-import { Radio } from './radio';
-import { Switch } from './switch';
+import { Checkbox } from '@/shared/ui/atoms/checkbox';
+import { Input, Textarea } from '@/shared/ui/atoms/input';
+import { FieldMessage, Label } from '@/shared/ui/atoms/label';
+import { Radio } from '@/shared/ui/atoms/radio';
+import { Switch } from '@/shared/ui/atoms/switch';
 
 const meta = { title: 'Atoms/Form controls', component: Input } satisfies Meta<typeof Input>;
 export default meta;

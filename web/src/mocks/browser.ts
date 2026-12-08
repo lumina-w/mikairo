@@ -1,5 +1,5 @@
 import { setupWorker } from 'msw/browser';
-import { activeHandlers } from './handlers';
+import { activeHandlers } from '@/mocks/handlers';
 
 /** Starts the MSW worker in the browser for the modules listed in VITE_MOCKS. */
 export async function startMocks(): Promise<void> {

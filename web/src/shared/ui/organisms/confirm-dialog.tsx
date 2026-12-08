@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/atoms/button';
-import { Dialog } from './dialog';
+import { Dialog } from '@/shared/ui/organisms/dialog';
 
 /**
  * Confirmation (Feedback: ConfirmDialog): alertdialog, initial focus on the

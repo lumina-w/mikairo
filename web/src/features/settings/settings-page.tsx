@@ -41,23 +41,25 @@ import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 import { SettingsTemplate } from '@/shared/ui/templates/settings-template';
-import { SettingsCalendar } from './settings-calendar';
-import { useInstallPrompt } from './use-install-prompt';
+import { SettingsCalendar } from '@/features/settings/settings-calendar';
+import { useInstallPrompt } from '@/features/settings/use-install-prompt';
 
 const SettingsNotifications = lazy(() =>
-  import('./settings-notifications').then((m) => ({ default: m.SettingsNotifications })),
+  import('@/features/settings/settings-notifications').then((m) => ({
+    default: m.SettingsNotifications,
+  })),
 );
 const SettingsFocus = lazy(() =>
-  import('./settings-focus').then((m) => ({ default: m.SettingsFocus })),
+  import('@/features/settings/settings-focus').then((m) => ({ default: m.SettingsFocus })),
 );
 const SettingsPrivacy = lazy(() =>
-  import('./settings-privacy').then((m) => ({ default: m.SettingsPrivacy })),
+  import('@/features/settings/settings-privacy').then((m) => ({ default: m.SettingsPrivacy })),
 );
 const SettingsSessions = lazy(() =>
-  import('./settings-sessions').then((m) => ({ default: m.SettingsSessions })),
+  import('@/features/settings/settings-sessions').then((m) => ({ default: m.SettingsSessions })),
 );
 const SettingsSync = lazy(() =>
-  import('./settings-sync').then((m) => ({ default: m.SettingsSync })),
+  import('@/features/settings/settings-sync').then((m) => ({ default: m.SettingsSync })),
 );
 
 function iconOf(Icon: typeof User) {

@@ -3,8 +3,8 @@ import { NotFoundPage } from '@/app/errors/not-found-page';
 import { RouteError } from '@/app/errors/route-error';
 import { i18n, initI18n } from '@/shared/i18n/i18n';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
-import { ProviderLink, ResetPasswordLink, VerifyEmailLink } from './account-links';
-import { RequireAuth, RequireGuest, RequireOnboarded } from './guards';
+import { ProviderLink, ResetPasswordLink, VerifyEmailLink } from '@/app/routing/account-links';
+import { RequireAuth, RequireGuest, RequireOnboarded } from '@/app/routing/guards';
 
 type PageModule = Record<string, React.ComponentType>;
 

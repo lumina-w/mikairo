@@ -6,7 +6,7 @@ import {
   normalizeCheckinLabels,
   toHabitBody,
   type HabitFormValues,
-} from './habit-form-schema';
+} from '@/features/habits/habit-form-schema';
 
 const values = (patch: Partial<HabitFormValues>): HabitFormValues => ({
   ...habitFormDefaults,

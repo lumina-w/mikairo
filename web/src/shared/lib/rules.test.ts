@@ -8,7 +8,7 @@ import {
   r9NextMilestone,
   stepFor,
   type ProgressLog,
-} from './rules';
+} from '@/shared/lib/rules';
 
 const log = (local_date: string, patch: Partial<ProgressLog> = {}): ProgressLog => ({
   local_date,

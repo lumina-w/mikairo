@@ -11,7 +11,7 @@ import {
   type WeekStartDay,
 } from '@/shared/lib/dates';
 import { formatPercent } from '@/shared/lib/format';
-import { heatLevel } from './heat-level';
+import { heatLevel } from '@/shared/ui/organisms/heat-level';
 
 const heatBg = ['bg-heat-0', 'bg-heat-1', 'bg-heat-2', 'bg-heat-3', 'bg-heat-4'] as const;
 

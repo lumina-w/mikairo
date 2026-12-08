@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { lastClosedWeek } from '@/mocks/handlers/reports';
 import { setupMockServer } from '@/test/msw';
 import { habitVerdict, reportDaysRatio } from '@/shared/lib/report-presentation';
-import { useWeeklyReport, type WeeklyReportHabit } from './use-report';
+import { useWeeklyReport, type WeeklyReportHabit } from '@/features/report/use-report';
 
 setupMockServer();
 

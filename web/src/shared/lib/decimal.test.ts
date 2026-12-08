@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDecimal } from './decimal';
+import { parseDecimal } from '@/shared/lib/decimal';
 
 describe('parseDecimal', () => {
   it('reads the locale separators', () => {

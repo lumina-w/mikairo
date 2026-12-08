@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { categoryColors } from './category-colors';
-import { CategoryDot } from './category-dot';
-import { Chip } from './chip';
-import { Isotype, Logo } from './logo';
-import { ProgressBar } from './progress-bar';
-import { Skeleton } from './skeleton';
-import { StatusPill, type PillKind } from './status-pill';
-import { StreakFlame } from './streak-flame';
-import * as Svg from './svg.gen';
+import { categoryColors } from '@/shared/ui/atoms/category-colors';
+import { CategoryDot } from '@/shared/ui/atoms/category-dot';
+import { Chip } from '@/shared/ui/atoms/chip';
+import { Isotype, Logo } from '@/shared/ui/atoms/logo';
+import { ProgressBar } from '@/shared/ui/atoms/progress-bar';
+import { Skeleton } from '@/shared/ui/atoms/skeleton';
+import { StatusPill, type PillKind } from '@/shared/ui/atoms/status-pill';
+import { StreakFlame } from '@/shared/ui/atoms/streak-flame';
+import * as Svg from '@/shared/ui/atoms/svg.gen';
 
 const meta = {
   title: 'Atoms/Indicators',

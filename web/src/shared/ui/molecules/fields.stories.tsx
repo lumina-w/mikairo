@@ -1,15 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import type { CategoryColor } from '@/shared/ui/atoms/category-dot';
-import { ColorPicker } from './color-picker';
-import { DayPicker } from './day-picker';
-import { NumberWithUnit } from './number-with-unit';
-import { RadioCard } from './radio-card';
-import { SegmentedControl } from './segmented-control';
-import { SelectField } from './select-field';
-import { Stepper } from './stepper';
-import { PasswordField, TextAreaField, TextField } from './text-field';
-import { AddTimeChip, TimeChip } from './time-chip';
+import { ColorPicker } from '@/shared/ui/molecules/color-picker';
+import { DayPicker } from '@/shared/ui/molecules/day-picker';
+import { NumberWithUnit } from '@/shared/ui/molecules/number-with-unit';
+import { RadioCard } from '@/shared/ui/molecules/radio-card';
+import { SegmentedControl } from '@/shared/ui/molecules/segmented-control';
+import { SelectField } from '@/shared/ui/molecules/select-field';
+import { Stepper } from '@/shared/ui/molecules/stepper';
+import { PasswordField, TextAreaField, TextField } from '@/shared/ui/molecules/text-field';
+import { AddTimeChip, TimeChip } from '@/shared/ui/molecules/time-chip';
 
 const meta = {
   title: 'Molecules/Fields',

@@ -7,7 +7,7 @@ import { VerifyEmailArt } from '@/shared/ui/molecules/app-illustrations';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { toast } from '@/shared/ui/organisms/toast-store';
 import { AuthTemplate } from '@/shared/ui/templates/auth-template';
-import { useResendVerification, useVerifyEmail } from './use-auth';
+import { useResendVerification, useVerifyEmail } from '@/features/auth/use-auth';
 
 const COOLDOWN_SECONDS = 60;
 

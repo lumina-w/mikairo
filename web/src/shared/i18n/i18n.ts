@@ -3,12 +3,12 @@ import resourcesToBackend from 'i18next-resources-to-backend';
 import { initReactI18next } from 'react-i18next';
 import { env } from '@/app/env/env';
 import { deepMerge } from '@/shared/lib/deep-merge';
-import enCommonExtra from './extra/en/common.json';
-import esCommonExtra from './extra/es/common.json';
-import enCommon from './locales/en/common.json';
-import enErrors from './locales/en/errors.json';
-import esCommon from './locales/es/common.json';
-import esErrors from './locales/es/errors.json';
+import enCommonExtra from '@/shared/i18n/extra/en/common.json';
+import esCommonExtra from '@/shared/i18n/extra/es/common.json';
+import enCommon from '@/shared/i18n/locales/en/common.json';
+import enErrors from '@/shared/i18n/locales/en/errors.json';
+import esCommon from '@/shared/i18n/locales/es/common.json';
+import esErrors from '@/shared/i18n/locales/es/errors.json';
 
 export const languages = ['es', 'en'] as const;
 export type Language = (typeof languages)[number];

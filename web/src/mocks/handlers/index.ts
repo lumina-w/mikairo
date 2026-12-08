@@ -1,14 +1,14 @@
 import type { RequestHandler } from 'msw';
 import { env, type MockModule } from '@/app/env/env';
-import { authHandlers } from './auth';
-import { catalogHandlers } from './catalog';
-import { dashboardHandlers } from './dashboard';
-import { gamificationHandlers } from './gamification';
-import { exampleHandlers } from './generic';
-import { categoryHabitHandlers } from './habits';
-import { meHandlers } from './me';
-import { reportHandlers } from './reports';
-import { syncHandlers } from './sync';
+import { authHandlers } from '@/mocks/handlers/auth';
+import { catalogHandlers } from '@/mocks/handlers/catalog';
+import { dashboardHandlers } from '@/mocks/handlers/dashboard';
+import { gamificationHandlers } from '@/mocks/handlers/gamification';
+import { exampleHandlers } from '@/mocks/handlers/generic';
+import { categoryHabitHandlers } from '@/mocks/handlers/habits';
+import { meHandlers } from '@/mocks/handlers/me';
+import { reportHandlers } from '@/mocks/handlers/reports';
+import { syncHandlers } from '@/mocks/handlers/sync';
 
 /** Stateful handlers by module; the contract example handlers answer everything else. */
 const stateful: { module: MockModule; handlers: RequestHandler[] }[] = [

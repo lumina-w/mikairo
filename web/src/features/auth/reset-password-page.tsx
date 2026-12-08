@@ -10,8 +10,8 @@ import { Banner } from '@/shared/ui/molecules/banner';
 import { PasswordField } from '@/shared/ui/molecules/text-field';
 import { toast } from '@/shared/ui/organisms/toast-store';
 import { AuthTemplate } from '@/shared/ui/templates/auth-template';
-import { resetSchema, type ResetValues } from './schemas';
-import { checkResetKey, usePasswordReset } from './use-auth';
+import { resetSchema, type ResetValues } from '@/features/auth/schemas';
+import { checkResetKey, usePasswordReset } from '@/features/auth/use-auth';
 
 /** Reset (3g): validates the emailed key first; an expired key links back to recover. */
 export function ResetPasswordPage() {

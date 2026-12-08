@@ -7,12 +7,12 @@ import { applyTheme, storedTheme } from '@/app/theme';
 import { createQueryClient } from '@/shared/api/query-client';
 import { initI18n } from '@/shared/i18n/i18n';
 import { warmQueryPersister } from '@/shared/offline/query-persister';
-import './app/styles/app.css';
+import '@/app/styles/app.css';
 
 async function bootstrap(): Promise<void> {
   // Static check on the build-time value so production builds drop the mocks entirely.
   if (import.meta.env.VITE_MOCKS) {
-    const { startMocks } = await import('./mocks/browser');
+    const { startMocks } = await import('@/mocks/browser');
     await startMocks();
   }
   applyTheme(storedTheme());

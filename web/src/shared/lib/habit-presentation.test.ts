@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkinLabel, quickAddsOf, showsInToday } from './habit-presentation';
+import { checkinLabel, quickAddsOf, showsInToday } from '@/shared/lib/habit-presentation';
 
 describe('habit presentation fields', () => {
   it('names each check-in by its label, or by its number when the label is missing', () => {

@@ -1,4 +1,4 @@
-import examples from './examples.gen.json';
+import examples from '@/mocks/examples.gen.json';
 
 type Examples = Record<
   string,

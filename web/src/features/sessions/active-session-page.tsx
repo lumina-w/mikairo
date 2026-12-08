@@ -14,8 +14,8 @@ import { FocusTimer } from '@/shared/ui/organisms/focus-timer';
 import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
-import { useSessionStore } from './session-store';
-import { useRunningSession } from './use-running-session';
+import { useSessionStore } from '@/features/sessions/session-store';
+import { useRunningSession } from '@/features/sessions/use-running-session';
 
 function useTimerSize(): 280 | 400 {
   return useMediaQuery(DESKTOP_QUERY) ? 400 : 280;
