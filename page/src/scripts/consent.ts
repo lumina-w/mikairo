@@ -1,4 +1,10 @@
-import { configureAnalytics, disableAnalytics, enableAnalytics, isAnalyticsAvailable, track } from '@/scripts/analytics';
+import {
+  configureAnalytics,
+  disableAnalytics,
+  enableAnalytics,
+  isAnalyticsAvailable,
+  track,
+} from '@/scripts/analytics';
 import { readConsent, writeConsent } from '@/scripts/consent-store';
 
 type Origin = 'banner' | 'footer';
