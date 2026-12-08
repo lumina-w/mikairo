@@ -12,7 +12,7 @@ Standard (LW-STD-IPI) 1.2.0 and its OpenAPI contract v1.0.2 in
 - Contract: `contracts/internal-commercial/v1/openapi.yaml` and `SHA256SUMS`.
 
 This page only records the choices the standard leaves to each product.
-Decision record: `../adr/0015-internal-commercial-integration-with-lumina-os.md`.
+Decision record: `/docs/adr/0015-internal-commercial-integration-with-lumina-os.md`.
 This namespace is separate from the public API of `README.md` and
 `openapi.yaml`: none of the conventions of `README.md` (session
 authentication, CSRF, `Idempotency-Key`, user scoping) apply to it, and none
@@ -98,7 +98,7 @@ technique as ADR 0013).
 ## Activity
 
 One `ActivityDaily` row per day, cut at `America/Bogota`, computed by
-`snapshot_daily_activity` (`../architecture/background-jobs.md`).
+`snapshot_daily_activity` (`/docs/architecture/background-jobs.md`).
 
 | Field | Definition |
 |---|---|
@@ -120,8 +120,8 @@ Qualifying actions: a `HabitLog` created or edited by the user, a
 
 ## Security
 
-SR-27 to SR-30 (`../security/security-requirements.md`) and the "Internal
-commercial API" section of `../security/threat-model.md`. In short: a private
+SR-27 to SR-30 (`/docs/security/security-requirements.md`) and the "Internal
+commercial API" section of `/docs/security/threat-model.md`. In short: a private
 Nginx server on port 8081, published on no host port, that allows only the
 private network's subnet and denies its gateway (the VPS host), with its own
 rate limit and a hop header Django requires; then a JWT client assertion from

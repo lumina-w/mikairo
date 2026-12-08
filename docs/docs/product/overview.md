@@ -64,7 +64,7 @@ there is no sharing between users in the MVP.
 - Not a task manager (projects and tasks are Phase 2).
 - Not a paid-tier product yet (plans and limits are Phase 3+).
 
-Everything outside the MVP is listed, and only listed, in `../ROADMAP.md`.
+Everything outside the MVP is listed, and only listed, in `/docs/ROADMAP.md`.
 
 ## How the pieces fit
 
@@ -90,5 +90,5 @@ flowchart LR
 - The weekly report, the week header, the milestones and the automatic archive
   behave exactly as specified, in the user's timezone.
 - The threat model mitigations marked "MVP" in
-  `../security/threat-model.md` are in place.
+  `/docs/security/threat-model.md` are in place.
 - Export and account deletion work end to end.

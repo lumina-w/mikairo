@@ -4,12 +4,12 @@ Last updated: 01-12-2026
 
 The MVP is the only scope under construction. Each item below has acceptance
 criteria; an item is done when every criterion holds, is covered by tests
-(`../quality/testing-strategy.md`) and meets the definition of done
-(`../quality/definition-of-done.md`). Anything not listed here is out of the
-MVP and lives only in `../ROADMAP.md`.
+(`/docs/quality/testing-strategy.md`) and meets the definition of done
+(`/docs/quality/definition-of-done.md`). Anything not listed here is out of the
+MVP and lives only in `/docs/ROADMAP.md`.
 
 Rules referenced here are detailed in `business-rules.md`. Entities are in
-`../data-model/erd.md`. The app starts empty: there is no default data.
+`/docs/data-model/erd.md`. The app starts empty: there is no default data.
 
 ## 1. Accounts
 
@@ -33,7 +33,7 @@ Acceptance criteria:
 - Every API call that reads or writes user data is scoped to the
   authenticated user; a request for another user's object by id answers 404.
 - Sessions use `httpOnly` cookies with CSRF protection
-  (`../security/security-requirements.md`).
+  (`/docs/security/security-requirements.md`).
 
 ## 2. Categories
 
@@ -97,7 +97,7 @@ Acceptance criteria:
   is accepted once and never duplicated (rule R13).
 - Two devices editing the same log keep the version with the latest
   `updated_at`; the losing version is recorded in the sync report, not lost
-  silently (`../architecture/offline-sync.md`).
+  silently (`/docs/architecture/offline-sync.md`).
 - Dashboard figures recompute after each successful sync.
 
 ## 5. Compliance rules
@@ -117,7 +117,7 @@ user's timezone.
 - It leaves the Today view; it can still be logged and evaluated unless the
   user turns "keep logging" off (rule R8).
 
-Acceptance criteria: rule R8; the nightly job (`../architecture/background-jobs.md`)
+Acceptance criteria: rule R8; the nightly job (`/docs/architecture/background-jobs.md`)
 archives at most once per habit and notifies in-app.
 
 ## 7. Milestones
@@ -160,7 +160,7 @@ Acceptance criteria: rule R12; localized dates (es, en).
 - The connector layer is designed so Microsoft Calendar and Google Fit can be
   added in Phase 2 without changing the core.
 
-Acceptance criteria: `../architecture/calendar-integration.md`; minimal scopes
+Acceptance criteria: `/docs/architecture/calendar-integration.md`; minimal scopes
 (`calendar.readonly` plus `openid email` when used for sign-in); a `410 Gone`
 from Google triggers a full resync; disconnecting revokes the token and deletes
 the cached events; rule R14 for orphaned blocks.
@@ -189,7 +189,7 @@ the cached events; rule R14 for orphaned blocks.
 - Manual time is a session with source `manual`; source `timer` is
   preferred.
 
-Acceptance criteria: `../architecture/sessions-module.md`, rules R15 to R17.
+Acceptance criteria: `/docs/architecture/sessions-module.md`, rules R15 to R17.
 
 ## 12. Views (functional description only, no visual design)
 
@@ -239,7 +239,7 @@ language.
 - A streak freeze purchasable with coins that saves one missed period.
 - Coin amounts and the freeze price are configurable settings
   (`COINS_PER_MINIMUM` 5, `COINS_PER_TARGET` 5, `STREAK_FREEZE_PRICE` 100,
-  `../VARIABLES.md`). A freeze is applied by the user to a closed,
+  `/docs/VARIABLES.md`). A freeze is applied by the user to a closed,
   failed period within 48 hours. A user holds at most
   `STREAK_FREEZE_MAX_AVAILABLE` (3) available freezes.
 
@@ -254,7 +254,7 @@ Acceptance criteria: rules R18 and R19; every coin movement is a
 - Privacy policy aligned with Colombian Law 1581 of 2012 (Habeas Data) and
   prepared for GDPR.
 
-Acceptance criteria: `../privacy/privacy-requirements.md`; export is a
+Acceptance criteria: `/docs/privacy/privacy-requirements.md`; export is a
 downloadable archive (JSON plus CSV) produced by a background job; deletion
 requires a recent reauthentication and typing the account email, revokes
 calendar tokens at once and removes the user's data within
@@ -270,10 +270,10 @@ confirmation before withdrawing, and withdrawing deletes no data.
 Not an end-user feature: the company's back-office, Lúmina OS, reads account
 and activity facts of Mikairo through the internal API of the Lúmina W
 Internal Product Integration Standard (LW-STD-IPI 1.0.0). Added by the owner
-on 01-12-2026; design in `../adr/0015-internal-commercial-integration-with-lumina-os.md`.
+on 01-12-2026; design in `/docs/adr/0015-internal-commercial-integration-with-lumina-os.md`.
 
 - Internal read-only namespace `/internal/commercial/v1/` with the `accounts`,
-  `events` and `activity` capabilities (`../api/internal-commercial.md`).
+  `events` and `activity` capabilities (`/docs/api/internal-commercial.md`).
 - Account lifecycle events recorded at the source, including the purge.
 - Daily activity aggregates (registered, new and active users, feature
   adoption), counts only.
@@ -286,9 +286,9 @@ cancelled deletion and purge produces exactly one event in the same
 transaction as the change; the purge leaves only a tombstone; the namespace
 answers `404` while `INTERNAL_COMMERCIAL_API_ENABLED` is off, and it is not
 enabled in production before the privacy policy names the new purpose
-(`../privacy/privacy-requirements.md`).
+(`/docs/privacy/privacy-requirements.md`).
 
 ## Out of the MVP
 
-Phase 2, Phase 3+ and the backlog are only in `../ROADMAP.md`. Nothing there
+Phase 2, Phase 3+ and the backlog are only in `/docs/ROADMAP.md`. Nothing there
 is designed, estimated or started before every item above is done.

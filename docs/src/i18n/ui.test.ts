@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ui } from './ui';
+import { ui } from '@/i18n/ui';
 import { APP_NAME } from '@utils/constants';
 
 describe('site chrome strings', () => {

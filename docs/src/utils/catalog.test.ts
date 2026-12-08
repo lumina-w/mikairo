@@ -7,8 +7,8 @@ import {
   resolveGamification,
   resolveProductLinks,
   type DocsCatalogSnapshot,
-} from './catalog';
-import { APP_URL, GAMIFICATION, SUPPORT_EMAIL } from './constants';
+} from '@/utils/catalog';
+import { APP_URL, GAMIFICATION, SUPPORT_EMAIL } from '@/utils/constants';
 
 const SAMPLE_SNAPSHOT: DocsCatalogSnapshot = {
   product: {

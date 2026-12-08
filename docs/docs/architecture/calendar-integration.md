@@ -82,7 +82,7 @@ sequenceDiagram
 - `access_type=offline` and `prompt=consent` on first connection to obtain a
   refresh token. `state` is signed and single-use; PKCE is used.
 - The redirect URI is a fixed path under `APP_DOMAIN`, registered in the
-  Google Cloud project (`../deployment/vps-hostinger.md`, environment
+  Google Cloud project (`/docs/deployment/vps-hostinger.md`, environment
   variables).
 
 ## Token storage
@@ -141,7 +141,7 @@ sequenceDiagram
 `CalendarEventSeries` and `CalendarEventInstance` hold only what the product
 needs: external ids, title, recurrence text, start, end, all-day flag and
 status. No attendees, description, attachments or location. Titles are
-personal data and are treated as such (`../privacy/privacy-requirements.md`).
+personal data and are treated as such (`/docs/privacy/privacy-requirements.md`).
 
 ## Linking habits to series
 

@@ -5,7 +5,7 @@ Last updated: 01-12-2026
 Django apps of `mikairo-back`, their responsibilities and the rules they own.
 App names are final; the per-repository view (layout, tooling) is in
 `mikairo-back/docs/architecture.md`. Decision record:
-`../adr/0012-contract-first-backend-baseline.md`.
+`/docs/adr/0012-contract-first-backend-baseline.md`.
 
 ## Layering
 
@@ -14,7 +14,7 @@ Each app follows the same layout:
 - `models.py`: persistence and simple invariants (constraints, choices).
 - `serializers.py`: input validation and output shape only; explicit
   `fields`, server-computed fields read-only.
-- `services/`: business rules (`../product/business-rules.md`), the only
+- `services/`: business rules (`/docs/product/business-rules.md`), the only
   layer that writes more than one model in a transaction. One module per use
   case when it helps (`services/evaluation.py`, `services/streaks.py`).
 - `selectors/`: read-side queries that are more than a filtered queryset
@@ -53,7 +53,7 @@ flowchart TB
 
 | App | Responsibility | Owns (entities) | Rules |
 |---|---|---|---|
-| `core` | Base model (UUID pk, timestamps, `change_seq`), owner-scoped querysets, reusable permission classes, RFC 9457 exception handler and error codes, pagination classes, throttle scopes, `Idempotency-Key` handling, MultiFernet helpers, structured logging filters, audit service, `/health` and `/meta/enums` | `AuditLog`, `IdempotencyRecord` | `../api/README.md` |
+| `core` | Base model (UUID pk, timestamps, `change_seq`), owner-scoped querysets, reusable permission classes, RFC 9457 exception handler and error codes, pagination classes, throttle scopes, `Idempotency-Key` handling, MultiFernet helpers, structured logging filters, audit service, `/health` and `/meta/enums` | `AuditLog`, `IdempotencyRecord` | `/docs/api/README.md` |
 | `accounts` | Custom `User` (email login), allauth headless adapters and signup form (consent fields), `/me`, export, account deletion and purge, `/auth/csrf` | `User`, `DataExport` | R1, R12, privacy |
 | `categories` | Categories, palette, reassignment on delete | `Category` | |
 | `habits` | Habits, configuration versions, reminders, archive and unarchive, validations, stats and history selectors | `Habit`, `HabitConfigVersion`, `Reminder` | R2, R6, R7, R8, R14 |
@@ -75,11 +75,11 @@ sync service calls for sessions.
 - **Authentication**: django-allauth headless (`browser` client), email and
   Google, mandatory email verification, session cookies `httpOnly`, `Secure`,
   `SameSite=Lax`, CSRF; Argon2id password hashing
-  (`../adr/0010-session-auth-httponly-cookies.md`).
+  (`/docs/adr/0010-session-auth-httponly-cookies.md`).
 - **Contract**: drf-spectacular generates the schema; a test compares it with
-  `../api/openapi.yaml` (allauth paths excluded).
+  `/docs/api/openapi.yaml` (allauth paths excluded).
 - **Errors**: RFC 9457 with a stable `code` everywhere except allauth
-  (`../api/README.md`).
+  (`/docs/api/README.md`).
 - **Translations**: Django `gettext` for every server-generated string; the
   locale comes from the account or `Accept-Language`.
 - **Secrets at rest**: OAuth tokens encrypted with `MultiFernet`
@@ -91,7 +91,7 @@ sync service calls for sessions.
 - **Internal commercial API**: the only cross-user read path of the API. Its
   views never use `OwnerScopedMixin` or the session authentication, and the
   public views never use its authentication class
-  (`../adr/0015-internal-commercial-integration-with-lumina-os.md`).
+  (`/docs/adr/0015-internal-commercial-integration-with-lumina-os.md`).
 - **Admin**: Django Admin at `ADMIN_URL_PATH`, `is_staff` only, network
   restricted by the proxy, CSP headers; it shows only what support needs.
 

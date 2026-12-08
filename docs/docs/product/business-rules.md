@@ -5,8 +5,8 @@ Last updated: 10-11-2026
 Every rule has an identifier (`R1`, `R2`, ...) that other documents and tests
 reference: a test that covers a rule carries its id in its name
 (`test_r3_...`). Rules are implemented in the `services/` packages of
-`mikairo-back` (`../architecture/backend-modules.md`), never in views or
-serializers. Field names are the ones of `../data-model/erd.md`. All
+`mikairo-back` (`/docs/architecture/backend-modules.md`), never in views or
+serializers. Field names are the ones of `/docs/data-model/erd.md`. All
 computations happen in the user's timezone unless a rule says otherwise.
 
 ## Time and periods
@@ -42,7 +42,7 @@ Edge cases:
 - Weekly: seven days starting on the user's `week_start_day`.
 - Monthly: the calendar month in the user's timezone.
 - A period closes at the user's local midnight after its last day. The
-  hourly evaluation job (`../architecture/background-jobs.md`) evaluates every
+  hourly evaluation job (`/docs/architecture/background-jobs.md`) evaluates every
   closed, not yet evaluated period.
 
 ## Compliance
@@ -247,7 +247,7 @@ met. Quit smoking: 5 of 7 days."
   `not_found` (never reveals ownership).
 - An `updated_at` more than 24 hours in the future is replaced by the server
   time and the item is flagged `clock_skew`.
-- Protocol detail in `../architecture/offline-sync.md`.
+- Protocol detail in `/docs/architecture/offline-sync.md`.
 
 Edge cases:
 
@@ -319,7 +319,7 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
 
 ### R18. Coins
 
-- Settings (server configuration, `../VARIABLES.md`): `COINS_PER_MINIMUM`
+- Settings (server configuration, `/docs/VARIABLES.md`): `COINS_PER_MINIMUM`
   for a period that closes `met_minimum`, and `COINS_PER_TARGET` extra when it
   also closes `met_target`. A clean period of a negative habit is
   `met_minimum`.

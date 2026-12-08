@@ -5,7 +5,7 @@ import {
   SUPPORT_EMAIL,
   WHATSAPP_MESSAGE,
   type Lang,
-} from './constants';
+} from '@/utils/constants';
 
 export interface LocalizedText {
   es: string;

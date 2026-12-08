@@ -5,7 +5,7 @@ Last updated: 09-11-2026
 Mikairo is three deployable pieces plus a documentation repository. The backend
 is a Django REST API with background workers; the frontend is an offline-first
 React PWA; the landing is a static Astro site. Decisions and their reasons are
-in `../adr/`.
+in `/docs/adr`.
 
 ## System context (C4 level 1)
 
@@ -62,13 +62,13 @@ C4Container
 
 | Property | How it is achieved | Detail |
 |---|---|---|
-| Per-user data isolation | Every model carries `user` (FK); every queryset starts from `request.user`; object lookups by id are scoped to the user and answer 404 otherwise | `../security/security-requirements.md` |
+| Per-user data isolation | Every model carries `user` (FK); every queryset starts from `request.user`; object lookups by id are scoped to the user and answer 404 otherwise | `/docs/security/security-requirements.md` |
 | Offline-first | The PWA reads from IndexedDB, writes to an outbox and syncs logs and sessions through `/api/v1/sync/` with idempotent client-generated ids | `offline-sync.md`, `frontend-architecture.md` |
-| Timezone correctness | Dates computed in the user's IANA timezone; `local_date` stored on logs | `../product/business-rules.md` R1 |
+| Timezone correctness | Dates computed in the user's IANA timezone; `local_date` stored on logs | `/docs/product/business-rules.md` R1 |
 | Extensible connectors | `integrations` app with a provider interface; Google Calendar is the first implementation | `calendar-integration.md` |
 | Bilingual | Django translations on the server, react-i18next on the client, Astro i18n routing on the landing | `i18n.md` |
-| Security baseline | Session cookies `httpOnly` + CSRF, encrypted OAuth tokens, ASVS level 2 checklist, secret scanning and audits in CI | `../security/` |
-| Operability | Docker Compose on one VPS, automatic TLS, daily PostgreSQL backups with tested restore | `../deployment/vps-hostinger.md` |
+| Security baseline | Session cookies `httpOnly` + CSRF, encrypted OAuth tokens, ASVS level 2 checklist, secret scanning and audits in CI | `/docs/security` |
+| Operability | Docker Compose on one VPS, automatic TLS, daily PostgreSQL backups with tested restore | `/docs/deployment/vps-hostinger.md` |
 
 ## Repositories and boundaries
 

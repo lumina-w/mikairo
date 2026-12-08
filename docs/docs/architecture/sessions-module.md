@@ -3,8 +3,8 @@
 Last updated: 10-11-2026
 
 The pomodoro-style focus session module (`focus` app). Implements MVP item 11
-and rules R15, R16 and R17 of `../product/business-rules.md`. Endpoints:
-`/focus/*` in `../api/openapi.yaml`.
+and rules R15, R16 and R17 of `/docs/product/business-rules.md`. Endpoints:
+`/focus/*` in `/docs/api/openapi.yaml`.
 
 ## Preconditions (R15)
 
@@ -84,7 +84,7 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
 - iOS limitations, stated in the app and the landing FAQ: notifications need
   the PWA installed (iOS 16.4+) and background timers are not guaranteed;
   reopening the app catches up from the timestamps, so no focus time is lost.
-- Server push is Phase 2 and is only listed in `../ROADMAP.md`.
+- Server push is Phase 2 and is only listed in `/docs/ROADMAP.md`.
 
 ## Dashboard and report contributions (R17)
 

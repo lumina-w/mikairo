@@ -4,7 +4,7 @@ Last updated: 10-11-2026
 
 How the PWA and the API keep the user's data consistent across devices with
 intermittent connectivity. Implements rule R13 of
-`../product/business-rules.md`. Endpoint shapes: `../api/openapi.yaml`
+`/docs/product/business-rules.md`. Endpoint shapes: `/docs/api/openapi.yaml`
 (`pushSync`, `pullSync`).
 
 ## Principles
@@ -23,7 +23,7 @@ intermittent connectivity. Implements rule R13 of
    every insert, update and soft delete. Writers of pulled rows are
    serialized so sequence values commit in order, and a pull never returns
    or passes a value above the committed watermark
-   (`../adr/0013-serialized-change-seq-for-sync-pull.md`).
+   (`/docs/adr/0013-serialized-change-seq-for-sync-pull.md`).
 
 ## What syncs how
 
@@ -47,7 +47,7 @@ intermittent connectivity. Implements rule R13 of
   `{ "changes": [ { "entity", "id", "op": "upsert" | "delete", "change_seq", "data" } ], "next_cursor", "has_more" }`.
   Without a cursor it returns a full snapshot (live rows only). Deletions are
   tombstones kept `TOMBSTONE_RETENTION_DAYS` (90): soft deletes on the row
-  itself, hard deletes as `SyncTombstone` rows (`../data-model/erd.md`). The
+  itself, hard deletes as `SyncTombstone` rows (`/docs/data-model/erd.md`). The
   cursor is opaque and carries the last `change_seq` and its issue time; a
   cursor stops at the committed watermark (ADR 0013), so a slow transaction
   that commits later is never skipped. A cursor issued more than
@@ -127,4 +127,4 @@ flowchart TD
   owned by another user answers `not_found` and never reveals ownership.
 - Payload size and operation count are capped; the client splits large
   outboxes.
-- Threats and mitigations: `../security/threat-model.md` (offline sync).
+- Threats and mitigations: `/docs/security/threat-model.md` (offline sync).

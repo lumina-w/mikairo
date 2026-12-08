@@ -16,7 +16,7 @@ import {
   switchLang,
   waLink,
   withApp,
-} from './constants';
+} from '@/utils/constants';
 
 const CONTENT = join(process.cwd(), 'src/content/guide');
 const mdxIds = (dir: string): string[] =>
