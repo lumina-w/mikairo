@@ -2,7 +2,7 @@
 
 Last updated: 01-12-2026
 
-STRIDE analysis of Mikairo's MVP architecture (`../architecture/overview.md`).
+STRIDE analysis of Mikairo's MVP architecture (`/docs/architecture/overview.md`).
 Each threat lists the mitigation and whether it is required for the MVP.
 Requirements referenced as `SR-n` are in `security-requirements.md`.
 
@@ -104,7 +104,7 @@ flowchart LR
 
 | Threat | Category | Mitigation | MVP |
 |---|---|---|---|
-| Inference of health conditions from habit titles and relapses by an insider or a breach | Information disclosure | Minimize what staff can see; encryption in transit and of backups; access audited; data classified as sensitive in the privacy policy (Law 1581 "datos sensibles") with explicit consent (`../privacy/privacy-requirements.md`) | Yes |
+| Inference of health conditions from habit titles and relapses by an insider or a breach | Information disclosure | Minimize what staff can see; encryption in transit and of backups; access audited; data classified as sensitive in the privacy policy (Law 1581 "datos sensibles") with explicit consent (`/docs/privacy/privacy-requirements.md`) | Yes |
 | Leaking in analytics or error tracking | Information disclosure | No third-party analytics in the app; error reports scrub titles, notes and emails (SR-12) | Yes |
 | Export archive downloaded by someone else | Information disclosure | Signed, single-use, expiring download token; download requires the session; archive deleted after expiry | Yes |
 | Residual data after account deletion | Information disclosure | Deletion job removes rows and files, revokes tokens; anonymized audit event only; backups age out per retention | Yes |
@@ -113,7 +113,7 @@ flowchart LR
 
 ### Internal commercial API (Lúmina OS)
 
-The only cross-user read path (`../api/internal-commercial.md`, ADR 0015).
+The only cross-user read path (`/docs/api/internal-commercial.md`, ADR 0015).
 Lúmina OS is an internal system of the same controller, outside this trust
 boundary: it reaches Nginx through Cloudflare like any client.
 
@@ -137,7 +137,7 @@ boundary: it reaches Nginx through Cloudflare like any client.
 |---|---|---|---|
 | Secrets committed to git | Information disclosure | gitleaks in CI, GitHub push protection, `.env` ignored, documentation forbids real values | Yes |
 | Vulnerable dependencies | Elevation | `pip-audit`, `npm audit` or `pnpm audit`, CodeQL (informational) in CI | Yes |
-| Container escape or lateral movement on the VPS | Elevation | Non-root containers, no Docker socket in app containers, database and Redis not exposed outside the Compose network, firewall allowing 80/443/SSH only (`../deployment/vps-hostinger.md`) | Yes |
+| Container escape or lateral movement on the VPS | Elevation | Non-root containers, no Docker socket in app containers, database and Redis not exposed outside the Compose network, firewall allowing 80/443/SSH only (`/docs/deployment/vps-hostinger.md`) | Yes |
 | Admin panel exposed to the internet | Spoofing | Admin path only reachable from the VPS network (SSH tunnel); `is_staff` plus strong password | Yes |
 | Backup loss or tampering | Repudiation, Denial of service | Daily encrypted PostgreSQL backups, off-VPS copy, restore rehearsal documented | Yes |
 | Waitlist spam or abuse of the landing function | Denial of service, Tampering | Honeypot and minimum fill time, server validation, unique `(product, email)`, Vercel rate limits, no IP stored | Yes |

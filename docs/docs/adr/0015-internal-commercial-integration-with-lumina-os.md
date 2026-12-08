@@ -21,7 +21,7 @@ are hard-purged after the grace period (MVP item 15), and today it has no
 machine-to-machine authentication and no history of account lifecycle
 changes.
 
-ADR 0009 keeps everything outside `../product/mvp-scope.md` out of
+ADR 0009 keeps everything outside `/docs/product/mvp-scope.md` out of
 construction. This integration adds no end-user behavior; it is an
 operational requirement of the company, and the owner added it to the MVP
 scope as item 16.

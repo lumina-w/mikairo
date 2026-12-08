@@ -6,7 +6,7 @@
 ## Context
 
 `GET /sync/pull` returns the rows whose `change_seq` is greater than the
-client's cursor (`../architecture/offline-sync.md`). `change_seq` comes from
+client's cursor (`/docs/architecture/offline-sync.md`). `change_seq` comes from
 one PostgreSQL sequence, and sequence values are handed out when a row is
 written, not when its transaction commits. Two concurrent transactions can
 therefore commit out of order: a slow transaction takes 10, a fast one takes

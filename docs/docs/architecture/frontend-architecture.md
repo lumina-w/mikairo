@@ -57,7 +57,7 @@ Three layers, each with one job:
 
 Business rule computations that the UI needs offline (period value, met /
 met target, streak, at risk, week header) live in a pure TypeScript module
-mirroring `../product/business-rules.md`, with the same identifiers (R3, R5,
+mirroring `/docs/product/business-rules.md`, with the same identifiers (R3, R5,
 ...) in test names. The server remains the source of truth: after a sync, the
 server-computed evaluations replace local estimates.
 

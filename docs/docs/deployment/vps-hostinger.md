@@ -47,7 +47,7 @@ flowchart TB
 
 ## Reverse proxy and TLS
 
-- Nginx (decided on 09-11-2026, `../adr/0007-vps-hostinger-docker-compose.md`).
+- Nginx (decided on 09-11-2026, `/docs/adr/0007-vps-hostinger-docker-compose.md`).
   Each Compose project has its own Nginx container; the production one
   publishes 80 and 443. The staging one publishes its own ports, 8080 and
   8443 (`PROXY_HTTP_PORT`, `PROXY_HTTPS_PORT` in the staging env file;
@@ -67,7 +67,7 @@ flowchart TB
   audit hashes use that address (SR-7).
 - TLS from Let's Encrypt through ACME with automatic renewal (certbot or an
   ACME companion container), HTTP redirected to HTTPS, HSTS.
-- Security headers from `../security/security-requirements.md` SR-9 set at
+- Security headers from `/docs/security/security-requirements.md` SR-9 set at
   the proxy for the PWA, and by Django for API responses.
 - Rate limiting zones: auth endpoints (login, register, recovery), sync,
   everything else. Body size limit 2 MB for sync, 10 MB for CSV import.

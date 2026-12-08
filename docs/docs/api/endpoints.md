@@ -119,7 +119,7 @@ One call per screen; all computed in the user's timezone.
 | POST | `/sync/push` | Batch of up to 500 log and session operations, `Idempotency-Key`; per item `applied`, `duplicate`, `conflict` or `rejected` | `payload_too_large`, `idempotency_key_required`; per item `habit_logging_off` among others | R8, R13 |
 | GET | `/sync/pull?cursor=&limit=` | Changes since the cursor (categories, habits, reminders, logs, sessions, presets, period results, milestones, notifications), tombstones included | `invalid_cursor`, `sync_cursor_expired` | R13 |
 
-Protocol: `../architecture/offline-sync.md`.
+Protocol: `/docs/architecture/offline-sync.md`.
 
 ## Dashboard
 

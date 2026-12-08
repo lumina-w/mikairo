@@ -16,7 +16,7 @@ to a local table and an outbox, replayed to `/api/v1/sync/` when online.
 Client-generated UUIDs (`client_id`) make the push idempotent; conflicts
 resolve by last-write-wins on `updated_at` with the losing version shown to
 the user. Dashboards compute from local data and are replaced by server
-aggregates after sync. Protocol in `../architecture/offline-sync.md`.
+aggregates after sync. Protocol in `/docs/architecture/offline-sync.md`.
 
 ## Consequences
 

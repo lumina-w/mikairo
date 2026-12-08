@@ -30,7 +30,7 @@ rules) differ from the brief; the brief wins.
   `beat`, `postgres`, `redis` and healthchecks.
 - **Apps.** `core`, `accounts`, `categories`, `habits`, `tracking`, `focus`,
   `integrations`, `gamification`, `notifications`, `reports`, `imports`, with
-  `services/` and `selectors/` packages (`../architecture/backend-modules.md`).
+  `services/` and `selectors/` packages (`/docs/architecture/backend-modules.md`).
   This replaces the earlier `logs`, `sessions` and `sync` apps.
 - **Client ids.** `HabitLog` and `FocusSession` use the client-generated UUID
   as their primary key, refining ADR 0003 (no separate `client_id`).

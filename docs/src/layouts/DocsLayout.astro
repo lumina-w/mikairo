@@ -1,5 +1,5 @@
 ---
-import BaseLayout from './BaseLayout.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 import Sidebar from '@organisms/Sidebar.astro';
 import Header from '@organisms/Header.astro';
 import MobileHeader from '@organisms/MobileHeader.astro';
@@ -53,10 +53,10 @@ const t = ui(lang);
 </BaseLayout>
 
 <script>
-  import '../scripts/sheet';
-  import '../scripts/nav';
-  import '../scripts/search';
-  import '../scripts/toc';
+  import '@/scripts/sheet';
+  import '@/scripts/nav';
+  import '@/scripts/search';
+  import '@/scripts/toc';
 </script>
 
 <style>

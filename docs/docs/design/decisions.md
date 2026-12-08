@@ -6,8 +6,8 @@ Where the visual design handoff of this folder (first delivery, 09-11-2026)
 differs from the product rules, the owner decided which one wins. Each entry
 names the design text, the decision, its date and the source that rules. The
 handoff files themselves are not edited: when they disagree with an entry
-below, the entry wins. Rules are in `../product/business-rules.md`, the
-contract in `../api/openapi.yaml`.
+below, the entry wins. Rules are in `/docs/product/business-rules.md`, the
+contract in `/docs/api/openapi.yaml`.
 
 ## 1. Coins and the streak freeze
 
@@ -27,7 +27,7 @@ contract in `../api/openapi.yaml`.
   (`freeze_limit_reached`). The PWA reads every amount from `GET /meta/enums`
   and `GET /wallet` instead of the design numbers.
 - **Date:** 10-11-2026.
-- **Source:** R18, R19, `../VARIABLES.md`.
+- **Source:** R18, R19, `/docs/VARIABLES.md`.
 
 ## 2. Onboarding completion
 
@@ -36,7 +36,7 @@ contract in `../api/openapi.yaml`.
   nullable), set with `PATCH /me` `{"onboarding_completed": true}`. A user
   without it is sent to `/welcome/1` after sign in.
 - **Date:** 10-11-2026.
-- **Source:** `../api/openapi.yaml` (`User`, `UserUpdate`).
+- **Source:** `/docs/api/openapi.yaml` (`User`, `UserUpdate`).
 
 ## 3. Category colors
 
@@ -48,7 +48,7 @@ contract in `../api/openapi.yaml`.
   colors of the earlier palette move `red` to `rose`, `yellow` to `indigo`
   and `pink` to `fuchsia`.
 - **Date:** 10-11-2026.
-- **Source:** `../api/openapi.yaml` (`CategoryColor`).
+- **Source:** `/docs/api/openapi.yaml` (`CategoryColor`).
 
 ## 4. Check-in segments and quick adds
 
@@ -58,7 +58,7 @@ contract in `../api/openapi.yaml`.
   versioned rule fields: `Habit.checkin_labels` (one label per check-in, 1 to
   24 characters) and `Habit.quick_adds` (1 to 4 values, positive habits only).
 - **Date:** 10-11-2026.
-- **Source:** R3, `../api/openapi.yaml` (`Habit`, `HabitCreate`,
+- **Source:** R3, `/docs/api/openapi.yaml` (`Habit`, `HabitCreate`,
   `HabitUpdate`).
 
 ## 5. Weekly report: best streak and share of days
@@ -71,7 +71,7 @@ contract in `../api/openapi.yaml`.
   timing of R11: generated right after the week closes, at local midnight,
   never at 19:00 of the last day (see entry 9 for the alert).
 - **Date:** 10-11-2026.
-- **Source:** R11, `../api/openapi.yaml` (`WeeklyReportPayload`,
+- **Source:** R11, `/docs/api/openapi.yaml` (`WeeklyReportPayload`,
   `WeeklyReportHabit`).
 
 ## 6. Today week strip
@@ -80,7 +80,7 @@ contract in `../api/openapi.yaml`.
 - **Decision:** `GET /today` returns `week_days` (seven days with `due`,
   `met` and `completion_rate`), so the PWA needs no extra `GET /week` call.
 - **Date:** 10-11-2026.
-- **Source:** R12, `../api/openapi.yaml` (`Today`).
+- **Source:** R12, `/docs/api/openapi.yaml` (`Today`).
 
 ## 7. Events this week per calendar
 
@@ -88,8 +88,8 @@ contract in `../api/openapi.yaml`.
   ("{{count}} eventos esta semana").
 - **Decision:** adopted as `CalendarSource.events_this_week`.
 - **Date:** 10-11-2026.
-- **Source:** `../api/openapi.yaml` (`CalendarSource`),
-  `../architecture/calendar-integration.md`.
+- **Source:** `/docs/api/openapi.yaml` (`CalendarSource`),
+  `/docs/architecture/calendar-integration.md`.
 
 ## 8. Account deletion confirmation
 
@@ -99,8 +99,8 @@ contract in `../api/openapi.yaml`.
 - **Decision:** superseded. The user types the account email
   (`confirm_email` of `DELETE /me`) after a recent reauthentication.
 - **Date:** 10-11-2026.
-- **Source:** `../product/mvp-scope.md` item 15,
-  `../privacy/privacy-requirements.md`, `../api/openapi.yaml`
+- **Source:** `/docs/product/mvp-scope.md` item 15,
+  `/docs/privacy/privacy-requirements.md`, `/docs/api/openapi.yaml`
   (`AccountDeletionRequest`).
 
 ## 9. Device alerts
@@ -114,8 +114,8 @@ contract in `../api/openapi.yaml`.
   new week, when the report already exists; its label follows the user's week
   start day instead of "Domingo, 19:00".
 - **Date:** 10-11-2026.
-- **Source:** R11, `../api/openapi.yaml` (`User`),
-  `../architecture/frontend-architecture.md`.
+- **Source:** R11, `/docs/api/openapi.yaml` (`User`),
+  `/docs/architecture/frontend-architecture.md`.
 
 ## 10. Archived habits and "keep logging"
 
@@ -142,7 +142,7 @@ contract in `../api/openapi.yaml`.
 - **Decision:** superseded. Passwords need at least 12 characters and no
   composition rules; the signup and reset screens show only the length rule.
 - **Date:** 10-11-2026.
-- **Source:** SR-3 in `../security/security-requirements.md`.
+- **Source:** SR-3 in `/docs/security/security-requirements.md`.
 
 ## 12. Calendar disconnect help
 
@@ -168,8 +168,8 @@ contract in `../api/openapi.yaml`.
   no data. Withdrawing opens a `ConfirmDialog` first; giving it again saves
   at once. No new tokens or components.
 - **Date:** 10-11-2026.
-- **Source:** `../privacy/privacy-requirements.md` (consent flow, item 5),
-  `../api/openapi.yaml` (`UserUpdate`).
+- **Source:** `/docs/privacy/privacy-requirements.md` (consent flow, item 5),
+  `/docs/api/openapi.yaml` (`UserUpdate`).
 
 ## 14. Cancelling an account deletion at sign-in
 
@@ -179,5 +179,5 @@ contract in `../api/openapi.yaml`.
   and the date, with **Cancelar la eliminación** and **Salir**. It reuses the
   auth template, buttons and dialog of the handoff.
 - **Date:** 10-11-2026.
-- **Source:** `../privacy/privacy-requirements.md` ("Account deletion and its
-  cancellation"), `../api/openapi.yaml` (`/auth/restore`).
+- **Source:** `/docs/privacy/privacy-requirements.md` ("Account deletion and its
+  cancellation"), `/docs/api/openapi.yaml` (`/auth/restore`).
