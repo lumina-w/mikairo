@@ -2,8 +2,8 @@ import { Pause, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { cn } from '@/shared/lib/cn';
-import type { FocusPhase } from './focus-timer';
-import { formatClock } from './format-clock';
+import type { FocusPhase } from '@/shared/ui/organisms/focus-timer';
+import { formatClock } from '@/shared/ui/organisms/format-clock';
 
 export interface MiniTimerProps {
   habitTitle: string;

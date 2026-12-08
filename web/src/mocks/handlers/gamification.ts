@@ -1,10 +1,10 @@
 import { HttpResponse } from 'msw';
 import type { components } from '@/shared/api/schema.gen';
 import { addDaysLocal, todayIn } from '@/shared/lib/dates';
-import { example } from '../examples';
-import { http, problem } from '../http';
-import { mockSeenMilestones } from '../state';
-import { lastClosedWeek } from './reports';
+import { example } from '@/mocks/examples';
+import { http, problem } from '@/mocks/http';
+import { mockSeenMilestones } from '@/mocks/state';
+import { lastClosedWeek } from '@/mocks/handlers/reports';
 
 type S = components['schemas'];
 type Cursor<T> = { next: null; previous: null; results: T[] };

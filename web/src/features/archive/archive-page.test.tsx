@@ -5,7 +5,7 @@ import { mockSession } from '@/mocks/state';
 import { db, wipeLocalData } from '@/shared/offline/db';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
-import { ArchivePage } from './archive-page';
+import { ArchivePage } from '@/features/archive/archive-page';
 
 setupMockServer();
 

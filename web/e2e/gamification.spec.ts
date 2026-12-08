@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from './fixtures';
+import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('shop and streak freeze', () => {
   test('buys a freeze and applies it to a missed period (R19)', async ({ page }) => {

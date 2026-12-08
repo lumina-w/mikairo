@@ -4,9 +4,9 @@ import { newIdempotencyKey } from '@/shared/api/idempotency';
 import { isApiError } from '@/shared/api/problem';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
-import { db, type OutboxEntry } from './db';
-import { onOutboxChange } from './outbox';
-import { useSyncStore } from './sync-store';
+import { db, type OutboxEntry } from '@/shared/offline/db';
+import { onOutboxChange } from '@/shared/offline/outbox';
+import { useSyncStore } from '@/shared/offline/sync-store';
 
 type SyncResult = components['schemas']['SyncResult'];
 type SyncChange = components['schemas']['SyncChange'];

@@ -7,13 +7,13 @@ import { DayPicker } from '@/shared/ui/molecules/day-picker';
 import { SegmentedControl } from '@/shared/ui/molecules/segmented-control';
 import { Stepper } from '@/shared/ui/molecules/stepper';
 import { PasswordField, TextField } from '@/shared/ui/molecules/text-field';
-import { habitFixtures, heatWeeks } from './fixtures';
-import { FocusTimer } from './focus-timer';
-import { formatClock } from './format-clock';
-import { HabitCard } from './habit-card';
-import { heatLevel } from './heat-level';
-import { Heatmap } from './heatmap';
-import { StreakShieldCard } from './streak-shield-card';
+import { habitFixtures, heatWeeks } from '@/shared/ui/organisms/fixtures';
+import { FocusTimer } from '@/shared/ui/organisms/focus-timer';
+import { formatClock } from '@/shared/ui/organisms/format-clock';
+import { HabitCard } from '@/shared/ui/organisms/habit-card';
+import { heatLevel } from '@/shared/ui/organisms/heat-level';
+import { Heatmap } from '@/shared/ui/organisms/heatmap';
+import { StreakShieldCard } from '@/shared/ui/organisms/streak-shield-card';
 
 describe('HabitCard', () => {
   it('logs quantities with labelled steppers and quick adds', async () => {

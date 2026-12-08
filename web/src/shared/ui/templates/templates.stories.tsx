@@ -6,13 +6,13 @@ import { habitFixtures } from '@/shared/ui/organisms/fixtures';
 import { BottomNav } from '@/shared/ui/organisms/bottom-nav';
 import { HeaderBar } from '@/shared/ui/organisms/header-bar';
 import { SideNav } from '@/shared/ui/organisms/side-nav';
-import { AppShellTemplate } from './app-shell-template';
-import { AuthTemplate } from './auth-template';
-import { ErrorPage } from './error-page';
-import { OnboardingTemplate } from './onboarding-template';
-import { Page } from './page';
-import { PageSkeleton } from './page-skeleton';
-import { SettingsTemplate } from './settings-template';
+import { AppShellTemplate } from '@/shared/ui/templates/app-shell-template';
+import { AuthTemplate } from '@/shared/ui/templates/auth-template';
+import { ErrorPage } from '@/shared/ui/templates/error-page';
+import { OnboardingTemplate } from '@/shared/ui/templates/onboarding-template';
+import { Page } from '@/shared/ui/templates/page';
+import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { SettingsTemplate } from '@/shared/ui/templates/settings-template';
 
 const meta = {
   title: 'Templates/Layouts',

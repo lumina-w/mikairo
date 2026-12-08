@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { server } from '@/mocks/node';
 import { setupMockServer } from '@/test/msw';
-import { usePublicParameters, usePublicPlans, usePublicProduct } from './catalog';
+import { usePublicParameters, usePublicPlans, usePublicProduct } from '@/shared/api/catalog';
 
 setupMockServer();
 

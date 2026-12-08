@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { example } from '@/mocks/examples';
-import { applyPatch, needsOnboarding, type User } from './use-me';
+import { applyPatch, needsOnboarding, type User } from '@/features/account/use-me';
 
 const user = (patch: Partial<User>): User => ({ ...example<User>('getMe'), ...patch });
 

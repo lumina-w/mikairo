@@ -15,7 +15,7 @@ import { Button, IconButton } from '@/shared/ui/atoms/button';
 import { ActionBanner } from '@/shared/ui/molecules/banner';
 import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
-import { useWeek } from './use-week';
+import { useWeek } from '@/features/week/use-week';
 import type { Week } from '@/shared/lib/week-completion';
 import { WeekTable } from '@/shared/ui/organisms/week-table';
 

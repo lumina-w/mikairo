@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from './fixtures';
+import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('today and offline logging', () => {
   test('logs offline, shows the pending state and syncs when the connection returns', async ({

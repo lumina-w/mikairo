@@ -38,7 +38,11 @@ import { HabitCard, type HabitCardData } from '@/shared/ui/organisms/habit-card'
 import { toast } from '@/shared/ui/organisms/toast-store';
 import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
-import { logsFromArchive, useArchiveLogActions, useArchivedLogs } from './use-archive-logging';
+import {
+  logsFromArchive,
+  useArchiveLogActions,
+  useArchivedLogs,
+} from '@/features/archive/use-archive-logging';
 
 /**
  * Card variant of an archived habit. Sessions list active habits only, so a

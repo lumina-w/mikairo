@@ -1,8 +1,8 @@
 import { HttpResponse } from 'msw';
 import type { components } from '@/shared/api/schema.gen';
 import { addDaysLocal, todayIn, weekInfo } from '@/shared/lib/dates';
-import { example } from '../examples';
-import { http, problem } from '../http';
+import { example } from '@/mocks/examples';
+import { http, problem } from '@/mocks/http';
 
 type S = components['schemas'];
 

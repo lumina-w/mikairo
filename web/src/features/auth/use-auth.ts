@@ -7,8 +7,8 @@ import { queryKeys } from '@/shared/api/query-keys';
 import { i18n } from '@/shared/i18n/i18n';
 import { deviceTimeZone } from '@/shared/lib/dates';
 import { wipeLocalData } from '@/shared/offline/db';
-import { allauth, submitGoogleRedirect } from './allauth';
-import type { LoginValues, ProviderSignupValues, RegisterValues } from './schemas';
+import { allauth, submitGoogleRedirect } from '@/features/auth/allauth';
+import type { LoginValues, ProviderSignupValues, RegisterValues } from '@/features/auth/schemas';
 
 /**
  * After any sign-in, the session check runs again right away, whether or not

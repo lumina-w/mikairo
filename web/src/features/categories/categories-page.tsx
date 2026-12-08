@@ -15,8 +15,12 @@ import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { toast } from '@/shared/ui/organisms/toast-store';
 import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
-import { CategoryFormDialog } from './category-form-dialog';
-import { useCategories, useDeleteCategory, type Category } from './use-categories';
+import { CategoryFormDialog } from '@/features/categories/category-form-dialog';
+import {
+  useCategories,
+  useDeleteCategory,
+  type Category,
+} from '@/features/categories/use-categories';
 
 /** Categories (13a), edit sheet (13b) and delete with reassignment (13c). Edited online. */
 export function CategoriesPage() {

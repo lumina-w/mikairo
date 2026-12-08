@@ -12,13 +12,13 @@ import { Banner } from '@/shared/ui/molecules/banner';
 import { PasswordField, TextField } from '@/shared/ui/molecules/text-field';
 import { AuthTemplate } from '@/shared/ui/templates/auth-template';
 import { toast } from '@/shared/ui/organisms/toast-store';
-import { GoogleButton } from './google-button';
+import { GoogleButton } from '@/features/auth/google-button';
 import { OrDivider } from '@/shared/ui/molecules/or-divider';
-import { LanguageSwitch } from './language-switch';
-import { PendingDeletionDialog } from './pending-deletion-dialog';
-import { loginSchema, type LoginValues } from './schemas';
-import { useLogin, useResendVerification } from './use-auth';
-import { isPendingDeletion } from './use-restore';
+import { LanguageSwitch } from '@/features/auth/language-switch';
+import { PendingDeletionDialog } from '@/features/auth/pending-deletion-dialog';
+import { loginSchema, type LoginValues } from '@/features/auth/schemas';
+import { useLogin, useResendVerification } from '@/features/auth/use-auth';
+import { isPendingDeletion } from '@/features/auth/use-restore';
 import { safeNext } from '@/shared/lib/safe-next';
 
 /**

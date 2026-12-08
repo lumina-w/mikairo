@@ -5,8 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { i18n } from '@/shared/i18n/i18n';
 import { errorReference } from '@/shared/lib/error-reference';
 import { setupMockServer } from '@/test/msw';
-import { useAccountPreferences } from './use-account-preferences';
-import { useWeekLabel } from './use-week-label';
+import { useAccountPreferences } from '@/app/layout/use-account-preferences';
+import { useWeekLabel } from '@/app/layout/use-week-label';
 
 setupMockServer();
 

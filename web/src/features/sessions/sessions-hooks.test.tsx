@@ -7,10 +7,10 @@ import { useWeek } from '@/features/week/use-week';
 import { useSyncEngine } from '@/app/layout/use-sync-engine';
 import { db, wipeLocalData } from '@/shared/offline/db';
 import { setupMockServer } from '@/test/msw';
-import { useSessionStore } from './session-store';
-import { useNow } from './use-now';
-import { useDeletePreset, useFocusPresets, useSavePreset } from './use-presets';
-import { useRunningSession } from './use-running-session';
+import { useSessionStore } from '@/features/sessions/session-store';
+import { useNow } from '@/features/sessions/use-now';
+import { useDeletePreset, useFocusPresets, useSavePreset } from '@/features/sessions/use-presets';
+import { useRunningSession } from '@/features/sessions/use-running-session';
 
 setupMockServer();
 

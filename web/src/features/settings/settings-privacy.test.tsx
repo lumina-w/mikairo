@@ -6,7 +6,7 @@ import { mockSession } from '@/mocks/state';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
 import { useToastStore } from '@/shared/ui/organisms/toast-store';
-import { SettingsPrivacy } from './settings-privacy';
+import { SettingsPrivacy } from '@/features/settings/settings-privacy';
 
 const server = setupMockServer();
 

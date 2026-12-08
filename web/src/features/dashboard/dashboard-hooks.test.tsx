@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { useMediaQuery } from '@/shared/hooks/use-media-query';
 import { setupMockServer } from '@/test/msw';
-import { anchorFor, quarterOf, useDashboard } from './use-dashboard';
+import { anchorFor, quarterOf, useDashboard } from '@/features/dashboard/use-dashboard';
 
 setupMockServer();
 

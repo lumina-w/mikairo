@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from './fixtures';
+import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('week and calendar', () => {
   test('shows the week grid with accessible cells and navigates weeks', async ({ page }) => {

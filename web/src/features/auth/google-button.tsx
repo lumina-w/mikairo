@@ -2,7 +2,7 @@ import { GoogleMark } from '@/shared/ui/atoms/google-mark';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/ui/atoms/button';
-import { startGoogleSignIn } from './use-auth';
+import { startGoogleSignIn } from '@/features/auth/use-auth';
 
 export function GoogleButton({ next }: { next?: string }) {
   const { t } = useTranslation('auth');

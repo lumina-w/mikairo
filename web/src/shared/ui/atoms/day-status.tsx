@@ -1,4 +1,4 @@
-import { dayStatusStyle, type DayStatus } from './day-status-style';
+import { dayStatusStyle, type DayStatus } from '@/shared/ui/atoms/day-status-style';
 import { cn } from '@/shared/lib/cn';
 
 export function DayStatusMark({ status, size = 'md' }: { status: DayStatus; size?: 'sm' | 'md' }) {

@@ -1,8 +1,8 @@
 import { HttpResponse } from 'msw';
 import type { components } from '@/shared/api/schema.gen';
-import { example } from '../examples';
-import { http, problem } from '../http';
-import { mockSession } from '../state';
+import { example } from '@/mocks/examples';
+import { http, problem } from '@/mocks/http';
+import { mockSession } from '@/mocks/state';
 
 type User = components['schemas']['User'];
 

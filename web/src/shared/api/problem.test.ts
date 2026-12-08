@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError, isApiError, networkError, toApiError } from './problem';
+import { ApiError, isApiError, networkError, toApiError } from '@/shared/api/problem';
 
 describe('RFC 9457 errors', () => {
   it('keeps code, field errors and the current version', () => {

@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { env } from '@/app/env/env';
-import { networkError, toApiError } from './problem';
-import { queryKeys } from './query-keys';
+import { networkError, toApiError } from '@/shared/api/problem';
+import { queryKeys } from '@/shared/api/query-keys';
 
 export type CatalogLang = 'es' | 'en';
 

@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BarList } from './bar-list';
-import { ChartCard } from './chart-card';
-import { DonutChart } from './charts/donut-chart';
-import { TrendLine } from './charts/trend-line';
-import { heatWeeks } from './fixtures';
-import { Heatmap } from './heatmap';
-import { PlannedVsLogged } from './planned-vs-logged';
+import { BarList } from '@/shared/ui/organisms/bar-list';
+import { ChartCard } from '@/shared/ui/organisms/chart-card';
+import { DonutChart } from '@/shared/ui/organisms/charts/donut-chart';
+import { TrendLine } from '@/shared/ui/organisms/charts/trend-line';
+import { heatWeeks } from '@/shared/ui/organisms/fixtures';
+import { Heatmap } from '@/shared/ui/organisms/heatmap';
+import { PlannedVsLogged } from '@/shared/ui/organisms/planned-vs-logged';
 
 const meta = {
   title: 'Organisms/Data viz',

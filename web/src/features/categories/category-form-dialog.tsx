@@ -8,7 +8,11 @@ import type { CategoryColor } from '@/shared/ui/atoms/category-dot';
 import { ColorPicker } from '@/shared/ui/molecules/color-picker';
 import { TextField } from '@/shared/ui/molecules/text-field';
 import { Dialog } from '@/shared/ui/organisms/dialog';
-import { useCreateCategory, useUpdateCategory, type Category } from './use-categories';
+import {
+  useCreateCategory,
+  useUpdateCategory,
+  type Category,
+} from '@/features/categories/use-categories';
 
 interface Props {
   open: boolean;

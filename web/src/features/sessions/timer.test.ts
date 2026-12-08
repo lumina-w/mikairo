@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeTimer, plannedEnd, type TimerInput } from './timer';
+import { computeTimer, plannedEnd, type TimerInput } from '@/features/sessions/timer';
 
 const start = Date.UTC(2026, 10, 9, 14, 0, 0);
 const min = 60_000;
