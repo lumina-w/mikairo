@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import * as en from './en';
-import * as es from './es';
+import * as en from '@/content/en';
+import * as es from '@/content/es';
 
 const EM_DASH = String.fromCharCode(0x2014);
 

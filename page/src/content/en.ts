@@ -1,5 +1,5 @@
 import { APP_NAME as A, COMPANY_NAME, COMPANY_SHORT_NAME, SUPPORT_EMAIL } from '@utils/constants';
-import type { LandingContent, LegalContent, NotFoundContent, SiteContent } from './types';
+import type { LandingContent, LegalContent, NotFoundContent, SiteContent } from '@/content/types';
 
 export const site: SiteContent = {
   locale: 'en',

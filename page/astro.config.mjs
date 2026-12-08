@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
-import { PATHS } from './src/utils/routes.ts';
+import { PATHS } from '@/utils/routes.ts';
 
 // Config runs in Node at build time, not through Vite, so it reads process.env
 // directly rather than import.meta.env.

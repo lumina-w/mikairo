@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { acceptNoCookies, stubAnalytics } from './helpers';
+import { acceptNoCookies, stubAnalytics } from '@e2e/helpers';
 
 const WAITLIST = '/#lista-espera';
 

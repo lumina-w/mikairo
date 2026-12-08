@@ -8,7 +8,7 @@ import {
   mergeCatalogContent,
   type CatalogPlan,
   type CatalogSnapshot,
-} from './catalog';
+} from '@/utils/catalog';
 
 const SAMPLE_CATALOG: CatalogSnapshot = {
   product: {

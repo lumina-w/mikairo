@@ -1,4 +1,4 @@
-import { track } from './analytics';
+import { track } from '@/scripts/analytics';
 
 /** Single-open accordion: opening a question closes the one before. */
 export function initFaq(): void {

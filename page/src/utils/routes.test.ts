@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PATHS, alternates, otherLocale, pathFor } from './routes';
+import { PATHS, alternates, otherLocale, pathFor } from '@/utils/routes';
 
 describe('routes', () => {
   it('keeps Spanish at the root and English under /en/', () => {

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { stubAnalytics } from './helpers';
+import { stubAnalytics } from '@e2e/helpers';
 
 test.beforeEach(async ({ page }) => {
   await stubAnalytics(page);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { heatLevels } from './heatmap';
+import { heatLevels } from '@/utils/heatmap';
 
 describe('heatLevels', () => {
   it('returns one level per day, within 0 to 4', () => {

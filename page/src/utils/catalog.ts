@@ -1,5 +1,5 @@
 import type { LocaleContent } from '@content';
-import type { Locale } from './routes';
+import type { Locale } from '@/utils/routes';
 
 export interface LocalizedText {
   es: string;
