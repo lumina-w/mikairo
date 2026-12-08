@@ -43,7 +43,7 @@
     "dexie-react-hooks": "4.4.0",
     "i18next": "27.2.11",
     "i18next-resources-to-backend": "1.2.4",
-    "lucide-react": "1.70.0",
+    "lucide-react": "1.88.0",
     "openapi-fetch": "0.17.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
