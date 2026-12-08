@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   paths:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-no-parent-paths.yml@v1.15.3
+    uses: lumina-w/engineering-standards/.github/workflows/shared-no-parent-paths.yml@v1.15.4
     with:
       runner-label: ubuntu-latest
       # Design handoff sample: its JSON imports mirror the locale folders next to it, outside any build.
