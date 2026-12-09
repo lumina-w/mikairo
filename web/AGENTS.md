@@ -30,7 +30,7 @@ checkpoint.
 
 ## Rules
 
-1. MVP only; non-MVP ideas go to `mikairo-docs/docs/ROADMAP.md`.
+1. MVP only; non-MVP ideas go to `mikairo-docs/docs/roadmap.md`.
 2. English in everything committed; every user-facing string translated to
    `es` and `en`; no em dashes, no emojis.
 3. Offline first: read from Dexie, write through the outbox with `client_id`

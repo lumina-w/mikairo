@@ -154,4 +154,4 @@ Reviewed on 10-11-2026 against `mikairo-docs/docs/security/threat-model.md`:
 ## Not built here in the MVP
 
 Web Push handler, PDF, garden, AI chatbot, `.xlsx` import, Microsoft Calendar,
-Google Fit, projects and tasks. Listed only in `mikairo-docs/docs/ROADMAP.md`.
+Google Fit, projects and tasks. Listed only in `mikairo-docs/docs/roadmap.md`.
