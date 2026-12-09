@@ -53,7 +53,7 @@ Landing-specific documents only. Everything product-wide is in
 | [`docs/content-structure.md`](docs/content-structure.md) | Sections and the goal of each one (no final copy, no design) |
 | [`docs/seo.md`](docs/seo.md) | Metadata, structured data, sitemap, performance targets |
 | [`docs/i18n.md`](docs/i18n.md) | Localized routes and content |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Landing part of the roadmap |
+| [`docs/roadmap.md`](docs/roadmap.md) | Landing part of the roadmap |
 | [`docs/checkpoints/`](docs/checkpoints/) | Landing part of each dated checkpoint |
 | [`docs/adr/`](docs/adr/) | Index of the ADRs that affect this repository |
 
