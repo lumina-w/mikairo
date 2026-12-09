@@ -77,7 +77,7 @@ Frontend-specific documents only. Everything product-wide is in
 | [`docs/COMPONENTS.md`](docs/COMPONENTS.md) | Functional component inventory per view (name and responsibility only) |
 | [`docs/i18n.md`](docs/i18n.md) | Namespaces, keys, formatting |
 | [`docs/pwa.md`](docs/pwa.md) | Manifest, service worker, caching, notifications, iOS limitations |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Frontend part of the roadmap |
+| [`docs/roadmap.md`](docs/roadmap.md) | Frontend part of the roadmap |
 | [`docs/checkpoints/`](docs/checkpoints/) | Frontend part of each dated checkpoint |
 | [`docs/adr/`](docs/adr/) | Index of the ADRs that affect this repository |
 
