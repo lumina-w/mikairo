@@ -64,7 +64,7 @@ there is no sharing between users in the MVP.
 - Not a task manager (projects and tasks are Phase 2).
 - Not a paid-tier product yet (plans and limits are Phase 3+).
 
-Everything outside the MVP is listed, and only listed, in `/docs/ROADMAP.md`.
+Everything outside the MVP is listed, and only listed, in `/docs/roadmap.md`.
 
 ## How the pieces fit
 

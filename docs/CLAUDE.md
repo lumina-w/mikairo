@@ -25,7 +25,7 @@ overlap.
 1. `docs/VARIABLES.md`: product-wide values and the `APP_NAME` rule.
 2. `docs/product/mvp-scope.md` and `docs/product/business-rules.md`: the scope
    boundary and the rules every other document must agree with.
-3. `docs/ROADMAP.md`: what is MVP and what is not.
+3. `docs/roadmap.md`: what is MVP and what is not.
 4. `docs/checkpoints/` (latest file) and `.claude/CHECKPOINT.md`: current state.
 5. The document you are about to change, and every document it links to, so
    names of entities, rules and phases stay identical across files.
@@ -37,7 +37,7 @@ overlap.
 ## Rules
 
 - **MVP only.** Anything outside `docs/product/mvp-scope.md` is documented in
-  `docs/ROADMAP.md` (Phase 2, Phase 3+ or Backlog of ideas) and nowhere else.
+  `docs/roadmap.md` (Phase 2, Phase 3+ or Backlog of ideas) and nowhere else.
   No Phase 2 work starts until every MVP item is complete.
 - **English only** for everything committed. Product copy is bilingual (es, en)
   by design, but this repository documents it in English.
@@ -187,7 +187,7 @@ site.
 
 **Never do:** push to `dev`, `stg` or `main`; merge anything; commit secrets or
 real configuration values; copy TerraCore content; document or plan Phase 2
-work outside `docs/ROADMAP.md`; create application code of Mikairo; present a
+work outside `docs/roadmap.md`; create application code of Mikairo; present a
 Phase 2 item as available in the guide; add a script or form that calls
 another origin without updating the CSP in `vercel.json`.
 

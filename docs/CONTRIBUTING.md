@@ -122,7 +122,7 @@ single line the TerraCore repositories carry.
 ## Review checklist
 
 - Scope: the change stays inside the MVP, or it only touches
-  `docs/ROADMAP.md`.
+  `docs/roadmap.md`.
 - Consistency: entity, rule and phase names match `docs/product/glossary.md`
   and `docs/data-model/erd.md`; the three code repositories are updated in the
   same task when they summarize the changed content.

@@ -122,5 +122,5 @@ A third-party account (free tier) watching `https://<APP_DOMAIN>/api/v1/health`
 
 - Rehearse a restore on staging (`mikairo-back/docs/deployment.md`, "Restore")
   and record the date in the checkpoint (SR-25).
-- Run the manual release checks on staging (`/docs/ROADMAP.md`, "Quality and
+- Run the manual release checks on staging (`/docs/roadmap.md`, "Quality and
   release").
