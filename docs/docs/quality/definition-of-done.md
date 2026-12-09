@@ -8,7 +8,7 @@ this definition.
 
 ## For every change
 
-- [ ] Scope: inside the MVP, or only `docs/ROADMAP.md` changed.
+- [ ] Scope: inside the MVP, or only `docs/roadmap.md` changed.
 - [ ] Branch and PR follow the shared git flow (`.claude/shared-git-flow.md`):
       branch from `dev`, Conventional Commit title with scope, body with What,
       Why, Test plan, Not verified.
@@ -50,7 +50,7 @@ this definition.
 ## For a release (MVP)
 
 - [ ] Every item of `/docs/product/mvp-scope.md` checked off in
-      `/docs/ROADMAP.md`.
+      `/docs/roadmap.md`.
 - [ ] Manual checks of `testing-strategy.md` executed on staging and recorded
       in a checkpoint.
 - [ ] Threat model mitigations marked MVP verified; backup restore rehearsed.

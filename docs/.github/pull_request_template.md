@@ -23,6 +23,6 @@ carries the title. Example: docs(docs): add offline sync protocol
 ## Checklist
 
 - [ ] Everything added is in English and uses the variables of `docs/VARIABLES.md`
-- [ ] No Phase 2 work: anything outside the MVP went to `docs/ROADMAP.md` only
+- [ ] No Phase 2 work: anything outside the MVP went to `docs/roadmap.md` only
 - [ ] No secrets, real configuration values or TerraCore internals in the diff
 - [ ] Documentation affected by this change is updated in this same PR

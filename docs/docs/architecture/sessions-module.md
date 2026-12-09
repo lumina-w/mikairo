@@ -84,7 +84,7 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
 - iOS limitations, stated in the app and the landing FAQ: notifications need
   the PWA installed (iOS 16.4+) and background timers are not guaranteed;
   reopening the app catches up from the timestamps, so no focus time is lost.
-- Server push is Phase 2 and is only listed in `/docs/ROADMAP.md`.
+- Server push is Phase 2 and is only listed in `/docs/roadmap.md`.
 
 ## Dashboard and report contributions (R17)
 

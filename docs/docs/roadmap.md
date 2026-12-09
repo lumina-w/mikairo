@@ -63,7 +63,7 @@ open until confirmed against `quality/definition-of-done.md`.
       the shared caller is not used yet
 - [ ] `mikairo-page`: landing, localized routes, external waitlist form and
       WhatsApp contact built; legal review, remaining CI checks and Vercel
-      project pending (see `mikairo-page/docs/ROADMAP.md`)
+      project pending (see `mikairo-page/docs/roadmap.md`)
 - [ ] Product guide site at the root of `mikairo-docs` (ADR 0014): built in
       Spanish and English and merged into `dev`; waits for
       the Vercel project, the `DOCS_DOMAIN` record and the screenshots
@@ -209,6 +209,7 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 ### Settings and metadata
 
 - [ ] Website `https://docs.mikairo.co` does not respond (repo-sync 47955380805: "does not respond, left unchanged").
+  The zone `mikairo.co` in Cloudflare has no `docs` record at all, while `astro.config.mjs` builds for `https://docs.mikairo.co`. Missing: add `docs.mikairo.co` to this repository's Vercel project and create the CNAME that Vercel gives in Cloudflare. Depends on: the owner (Vercel team `luminaw` and Cloudflare DNS).
 
 ### Security testing (Docs)
 

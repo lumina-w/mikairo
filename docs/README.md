@@ -10,7 +10,7 @@ repository-specific documentation and link here.
 Last updated: 10-11-2026
 
 **Status: build phase** (latest state in `docs/checkpoints/`). The MVP is the
-only thing in scope until it is complete (`docs/ROADMAP.md`).
+only thing in scope until it is complete (`docs/roadmap.md`).
 
 This repository has two parts (ADR 0014):
 
@@ -60,7 +60,7 @@ Full description: [`docs/product/overview.md`](docs/product/overview.md) and
 | `docs/privacy/` | Privacy requirements (Colombian Law 1581 of 2012, GDPR-ready) |
 | `docs/deployment/vps-hostinger.md` | Topology, Docker Compose, reverse proxy, TLS, backups, restore, updates |
 | `docs/quality/` | Testing strategy and definition of done |
-| `docs/ROADMAP.md` | MVP checklist, Phase 2, Phase 3+, backlog of ideas |
+| `docs/roadmap.md` | MVP checklist, Phase 2, Phase 3+, backlog of ideas |
 | `docs/checkpoints/` | Dated project state snapshots, one file per date (`DD-MM-YYYY.md`) |
 | `docs/adr/` | Architecture Decision Records, numbered from `0001` |
 | `src/`, `public/`, `e2e/` | Product guide site: content in `src/content/guide/<lang>/`, navigation in `src/utils/constants.ts`, design tokens in `src/styles/`, Playwright specs in `e2e/` |

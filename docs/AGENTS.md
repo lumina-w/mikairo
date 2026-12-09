@@ -21,7 +21,7 @@ and it only renders documentation.
 ## Before any change
 
 - Read `docs/VARIABLES.md`, `docs/product/mvp-scope.md`,
-  `docs/product/business-rules.md`, `docs/ROADMAP.md` and the latest file in
+  `docs/product/business-rules.md`, `docs/roadmap.md` and the latest file in
   `docs/checkpoints/`.
 - Read every document the one you change links to. Entity, rule and phase
   names must stay identical in all of them.
@@ -32,7 +32,7 @@ and it only renders documentation.
 
 ## Rules
 
-1. MVP only. Non-MVP ideas go to `docs/ROADMAP.md` and nowhere else. Nothing
+1. MVP only. Non-MVP ideas go to `docs/roadmap.md` and nowhere else. Nothing
    from Phase 2 starts until every MVP item is complete.
 2. Everything committed is in English. No em dashes, no emojis.
 3. Security first: every feature names its data sensitivity and its access

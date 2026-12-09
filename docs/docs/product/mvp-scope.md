@@ -6,7 +6,7 @@ The MVP is the only scope under construction. Each item below has acceptance
 criteria; an item is done when every criterion holds, is covered by tests
 (`/docs/quality/testing-strategy.md`) and meets the definition of done
 (`/docs/quality/definition-of-done.md`). Anything not listed here is out of the
-MVP and lives only in `/docs/ROADMAP.md`.
+MVP and lives only in `/docs/roadmap.md`.
 
 Rules referenced here are detailed in `business-rules.md`. Entities are in
 `/docs/data-model/erd.md`. The app starts empty: there is no default data.
@@ -290,5 +290,5 @@ enabled in production before the privacy policy names the new purpose
 
 ## Out of the MVP
 
-Phase 2, Phase 3+ and the backlog are only in `/docs/ROADMAP.md`. Nothing there
+Phase 2, Phase 3+ and the backlog are only in `/docs/roadmap.md`. Nothing there
 is designed, estimated or started before every item above is done.

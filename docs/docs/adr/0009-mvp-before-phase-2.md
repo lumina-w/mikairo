@@ -13,7 +13,7 @@ ship.
 ## Decision
 
 The MVP defined in `/docs/product/mvp-scope.md` is the only scope under
-construction. Everything else is written in `/docs/ROADMAP.md` under Phase 2,
+construction. Everything else is written in `/docs/roadmap.md` under Phase 2,
 Phase 3+ or Backlog of ideas, and nowhere else: no design documents, no
 estimates, no placeholder code, no "future-proof" fields beyond the ones this
 documentation names (the `integration` source value, the connector interface).
