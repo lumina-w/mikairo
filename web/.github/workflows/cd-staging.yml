@@ -33,7 +33,7 @@ jobs:
   publish:
     name: Build, scan and push image to GHCR
     needs: guard
-    uses: lumina-w/engineering-standards/.github/workflows/shared-cd-docker-publish.yml@v1.15.7
+    uses: lumina-w/engineering-standards/.github/workflows/shared-cd-docker-publish.yml@v1.15.8
     permissions:
       contents: read
       packages: write
