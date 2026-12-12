@@ -1,0 +1,57 @@
+---
+import Chip from '@atoms/Chip.astro';
+
+interface Props {
+  number: string;
+  title: string;
+  description: string;
+  optionalLabel?: string;
+}
+
+const { number, title, description, optionalLabel } = Astro.props;
+---
+
+<li class="step">
+  <div class="head">
+    <span class="num">{number}</span>
+    {
+      optionalLabel && (
+        <Chip variant="tag" tone="neutral">
+          {optionalLabel}
+        </Chip>
+      )
+    }
+  </div>
+  <h3 class="title">{title}</h3>
+  <p class="desc">{description}</p>
+</li>
+
+<style>
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 20px;
+    border-top: 2px solid var(--k-primary);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .num {
+    font: 500 14px var(--k-font-mono);
+    color: var(--k-primary-text);
+  }
+  .title {
+    margin: 0;
+    font: 700 22px/30px var(--k-font-display);
+  }
+  .desc {
+    margin: 0;
+    font: 400 16px/24px var(--k-font-sans);
+    color: var(--k-text-2);
+    text-wrap: pretty;
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+import Icon from '@atoms/Icon.astro';
+
+/** Accordion item. The open state lives in `aria-expanded`; `faq.ts` toggles it. */
+interface Props {
+  id: string;
+  question: string;
+  answer: string;
+  open?: boolean;
+}
+
+const { id, question, answer, open = false } = Astro.props;
+const buttonId = `faq-${id}`;
+const panelId = `faq-${id}-panel`;
+---
+
+<div class="item" data-faq-item>
+  <h3 class="heading">
+    <button
+      type="button"
+      id={buttonId}
+      class="trigger"
+      aria-expanded={open ? 'true' : 'false'}
+      aria-controls={panelId}
+      data-faq-trigger={id}
+    >
+      {question}
+      <span class="sign">
+        <Icon name="plus" size={18} class="sign-plus" />
+        <Icon name="minus" size={18} class="sign-minus" />
+      </span>
+    </button>
+  </h3>
+  <div id={panelId} role="region" aria-labelledby={buttonId} class="panel" hidden={!open}>
+    {answer}
+  </div>
+</div>
+
+<style>
+  .item {
+    border-bottom: 1px solid var(--k-border);
+  }
+  .heading {
+    margin: 0;
+  }
+  .trigger {
+    width: 100%;
+    min-height: 64px;
+    padding: 16px 4px;
+    border: none;
+    background: transparent;
+    color: var(--k-text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+    font: 600 clamp(16px, 1.3cqi, 18px) / 1.4 var(--k-font-sans);
+    cursor: pointer;
+    border-radius: 8px;
+  }
+  .trigger:hover {
+    color: var(--k-primary-text);
+  }
+  .sign {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--k-sunken);
+    color: var(--k-text);
+    display: grid;
+    place-items: center;
+    flex: none;
+    transition: background 150ms var(--k-ease);
+  }
+  .trigger[aria-expanded='true'] .sign {
+    background: var(--k-primary);
+    color: var(--k-on-primary);
+  }
+  .trigger[aria-expanded='true'] .sign-plus,
+  .trigger[aria-expanded='false'] .sign-minus {
+    display: none;
+  }
+  .panel {
+    padding: 0 52px 20px 4px;
+    font: 400 16px/26px var(--k-font-sans);
+    color: var(--k-text-2);
+    text-wrap: pretty;
+  }
+</style>

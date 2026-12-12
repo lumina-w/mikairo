@@ -1,0 +1,35 @@
+---
+import { FILLED_ICONS, ICONS, type IconName } from '@utils/icons';
+
+export type IconSize = 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 20 | 22 | 24 | 56;
+
+interface Props {
+  name: IconName;
+  size: IconSize;
+  class?: string;
+}
+
+const { name, size, class: className } = Astro.props;
+const shapes: [string, Record<string, string | number>][] = ICONS[name];
+const filled = FILLED_ICONS.has(name);
+---
+
+<span class:list={['k-icon', `k-icon--${size}`, className]}>
+  <svg
+    viewBox="0 0 24 24"
+    fill={filled ? 'currentColor' : 'none'}
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    {
+      shapes.map(([Tag, attrs]) => {
+        const El = Tag as 'path';
+        return <El {...attrs} />;
+      })
+    }
+  </svg>
+</span>

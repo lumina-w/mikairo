@@ -1,0 +1,100 @@
+---
+import PendingValue from '@atoms/PendingValue.astro';
+import SectionTitle from '@atoms/SectionTitle.astro';
+import type { LegalContent } from '@content/types';
+import HelpBox from '@molecules/HelpBox.astro';
+import LegalSection from '@molecules/LegalSection.astro';
+import LegalToc from '@molecules/LegalToc.astro';
+import LegalTocDetails from '@molecules/LegalTocDetails.astro';
+import { LEGAL_EFFECTIVE_DATE, SUPPORT_EMAIL } from '@utils/constants';
+
+interface Props {
+  content: LegalContent;
+}
+
+const { content: c } = Astro.props;
+const toc = c.sections.map((s) => ({ id: s.id, title: s.title }));
+---
+
+<main id="main" class="main" tabindex="-1">
+  <div class="toc-wrap"><LegalToc label={c.toc} sections={toc} /></div>
+  <article class="article">
+    <div class="intro">
+      <span class="crumb">{c.crumb}</span>
+      <SectionTitle level={1} balance>{c.title}</SectionTitle>
+      <div class="meta">
+        <span>{c.updated}</span>
+        {c.law && <span>{c.law}</span>}
+        {
+          c.since && (
+            <span class="since">
+              {c.since}
+              {LEGAL_EFFECTIVE_DATE ? LEGAL_EFFECTIVE_DATE : <PendingValue size="sm">FECHA_VIGENCIA</PendingValue>}
+            </span>
+          )
+        }
+      </div>
+      <p class="lead">{c.intro}</p>
+    </div>
+    <LegalTocDetails label={c.toc} sections={toc} class="toc-details" />
+    {c.sections.map((s, i) => <LegalSection section={s} number={i + 1} />)}
+    <HelpBox text={c.help} email={SUPPORT_EMAIL} />
+  </article>
+</main>
+
+<style>
+  .main {
+    padding: clamp(32px, 5cqi, 72px) max(20px, calc((100cqi - 1200px) / 2)) clamp(56px, 6cqi, 96px);
+    display: flex;
+    gap: 64px;
+    align-items: flex-start;
+    outline: none;
+  }
+  .toc-wrap {
+    display: none;
+  }
+  .article {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .crumb {
+    font: 500 13px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font: 400 14px/20px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .since {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .lead {
+    margin: 0;
+    font: 400 17px/28px var(--k-font-sans);
+    color: var(--k-text-2);
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 1024px) {
+    .toc-wrap {
+      display: contents;
+    }
+    .article .toc-details {
+      display: none;
+    }
+  }
+</style>

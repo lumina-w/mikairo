@@ -1,0 +1,34 @@
+---
+import Section from '@atoms/Section.astro';
+import SectionTitle from '@atoms/SectionTitle.astro';
+import type { LandingContent } from '@content/types';
+import ForWhoCard from '@molecules/ForWhoCard.astro';
+import type { IconName } from '@utils/icons';
+
+interface Props {
+  content: LandingContent['forWho'];
+}
+
+const { content } = Astro.props;
+const icons: IconName[] = ['laptop', 'cap', 'repeat'];
+---
+
+<Section labelledby="forwho-title" class="stack">
+  <SectionTitle id="forwho-title">{content.title}</SectionTitle>
+  <div class="cards">
+    {content.items.map((text, i) => <ForWhoCard icon={icons[i]!} text={text} />)}
+  </div>
+</Section>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(28px, 3cqi, 40px);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 20px;
+  }
+</style>

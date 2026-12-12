@@ -1,0 +1,50 @@
+---
+import IconTile from '@atoms/IconTile.astro';
+import type { IconName } from '@utils/icons';
+
+/** One step of the "what's next" flow (calendar block, task, session). */
+interface Props {
+  icon: IconName;
+  tone: 'info' | 'primary' | 'ember';
+  label: string;
+  value: string;
+}
+
+const { icon, tone, label, value } = Astro.props;
+---
+
+<div class:list={['card', `card--${tone}`]}>
+  <IconTile icon={icon} size={32} iconSize={17} tone={tone} />
+  <span class="label">{label}</span>
+  <span class="value">{value}</span>
+</div>
+
+<style>
+  .card {
+    flex: 1 1 0;
+    min-width: 0;
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card--info {
+    border-top: 3px solid var(--k-info);
+  }
+  .card--primary {
+    border-top: 3px solid var(--k-primary);
+  }
+  .card--ember {
+    border-top: 3px solid var(--k-ember);
+  }
+  .label {
+    font: 500 12px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .value {
+    font: 600 14px/20px var(--k-font-sans);
+  }
+</style>
