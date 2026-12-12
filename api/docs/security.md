@@ -83,7 +83,7 @@ and how each one is met today. Threats are in
 
 Where each check of the internal product integration standard runs. Tests
 are under `api/commercial/tests/`; `deploy/tests/run.sh` runs in the CI
-`deploy-scripts` job.
+`deploy / scripts` job.
 
 | Check | Covered by |
 |---|---|
