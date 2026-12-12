@@ -1,0 +1,155 @@
+{
+  "app": {
+    "name": "{{appName}}",
+    "tagline": "Constancia mínima, progreso real."
+  },
+  "nav": {
+    "today": "Hoy",
+    "week": "Semana",
+    "calendar": "Calendario",
+    "sessions": "Sesiones",
+    "dashboard": "Dashboard",
+    "more": "Más",
+    "archive": "Archivo",
+    "categories": "Categorías",
+    "settings": "Ajustes",
+    "shop": "Tienda"
+  },
+  "header": {
+    "week": "Semana {{number}}",
+    "weekRange": "{{start}} al {{end}}",
+    "changeLanguageTo": "Cambiar idioma a {{language}}",
+    "changeThemeTo": "Cambiar tema a {{theme}}",
+    "coins_one": "{{count}} moneda",
+    "coins_other": "{{count}} monedas"
+  },
+  "sidebar": {
+    "profile": "Perfil",
+    "collapse": "Contraer barra lateral",
+    "expand": "Expandir barra lateral"
+  },
+  "sync": {
+    "synced": "Sincronizado",
+    "syncedAgo": "Sincronizado hace {{time}}",
+    "syncing": "Sincronizando…",
+    "syncingCount_one": "Sincronizando {{count}} registro",
+    "syncingCount_other": "Sincronizando {{count}} registros",
+    "pending_one": "{{count}} registro pendiente",
+    "pending_other": "{{count}} registros pendientes",
+    "pendingBadge": "Sin sincronizar",
+    "error": "No se pudo sincronizar",
+    "retry": "Reintentar",
+    "offlineBanner": "Sin conexión. Tus registros se guardan en este dispositivo y se sincronizan al volver.",
+    "offlineSaved": "Guardado en este dispositivo. Se sincroniza al volver la conexión.",
+    "allDone": "Sincronizado. Todo al día.",
+    "errorBanner_one": "No pudimos sincronizar {{count}} registro. Sigue guardado en este dispositivo.",
+    "errorBanner_other": "No pudimos sincronizar {{count}} registros. Siguen guardados en este dispositivo."
+  },
+  "status": {
+    "pending": "Pendiente",
+    "inProgress": "En progreso",
+    "minMet": "Mínimo cumplido",
+    "goalMet": "Objetivo cumplido",
+    "missed": "No cumplido",
+    "protected": "Protegido",
+    "doneToday": "Hecho hoy",
+    "notScheduled": "No programado",
+    "scheduled": "Programado",
+    "pendingToday": "Pendiente hoy",
+    "cleanDay": "Día limpio",
+    "relapse": "Recaída",
+    "atRisk": "En riesgo"
+  },
+  "units": {
+    "L": "L",
+    "ml": "ml",
+    "g": "g",
+    "min": "min",
+    "h": "h",
+    "times": "veces",
+    "litres": "Litros",
+    "grams": "Gramos",
+    "minutes": "Minutos",
+    "hours": "Horas",
+    "timesLabel": "Veces",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días"
+  },
+  "target": {
+    "min": "mín {{value}}",
+    "goal": "obj {{value}}",
+    "minGoal": "mín {{min}} · obj {{goal}}",
+    "perWeek": "por semana",
+    "perMonth": "por mes",
+    "onceADay": "1 vez al día"
+  },
+  "streak": {
+    "aria_one": "Racha: {{count}} día",
+    "aria_other": "Racha: {{count}} días",
+    "best": "Mejor racha",
+    "current": "Racha actual"
+  },
+  "weekdays": {
+    "short": [
+      "L",
+      "M",
+      "X",
+      "J",
+      "V",
+      "S",
+      "D"
+    ],
+    "long": [
+      "Lunes",
+      "Martes",
+      "Miércoles",
+      "Jueves",
+      "Viernes",
+      "Sábado",
+      "Domingo"
+    ]
+  },
+  "periods": {
+    "day": "Día",
+    "week": "Semana",
+    "month": "Mes",
+    "quarter": "Trimestre",
+    "thisWeek": "esta semana",
+    "thisMonth": "este mes",
+    "previous": "Periodo anterior",
+    "next": "Periodo siguiente",
+    "backToCurrent": "Ir a esta semana"
+  },
+  "actions": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "back": "Volver",
+    "continue": "Continuar",
+    "skip": "Saltar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "archive": "Archivar",
+    "undo": "Deshacer",
+    "change": "Cambiar",
+    "add": "Agregar",
+    "create": "Crear",
+    "viewAsTable": "Ver como tabla",
+    "viewAsList": "Ver como lista",
+    "retry": "Reintentar",
+    "reload": "Recargar",
+    "goToToday": "Ir a Hoy",
+    "optional": "(opcional)",
+    "required": "Obligatorio"
+  },
+  "coins": {
+    "earned": "+{{count}} monedas",
+    "balance": "Saldo: {{count}}"
+  },
+  "toast": {
+    "logged": "{{habit}} registrado. +{{coins}} monedas",
+    "minMet": "Cumpliste el mínimo de {{habit}}. Eso es lo que construye el hábito.",
+    "goalMet": "Objetivo completo en {{habit}}.",
+    "habitCreated": "Hábito \"{{habit}}\" creado. Regístralo cuando lo hagas."
+  }
+}

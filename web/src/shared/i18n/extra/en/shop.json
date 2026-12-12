@@ -1,0 +1,40 @@
+{
+  "earn": {
+    "min": "+{{coins}} when a period closes with the minimum",
+    "goal": "+{{coins}} more when it reaches the goal"
+  },
+  "shield": {
+    "ownedCount_one": "You have {{count}} shield",
+    "ownedCount_other": "You have {{count}} shields",
+    "body": "Covers a period you missed. You apply it, up to 48 hours after the period closes.",
+    "apply": "Use a shield",
+    "applyTitle": "Use a shield on {{habit}}?",
+    "applyBody": "It covers the period of {{date}}. Your streak continues and that period earns no coins.",
+    "applied": "Shield used. Your {{habit}} streak stays at {{count}}.",
+    "available": "You can protect this period until {{deadline}}.",
+    "maxReached": "You already have the most shields you can hold ({{max}}). Use one to buy another."
+  },
+  "history": {
+    "adjustment": "Adjustment",
+    "empty": "No activity yet."
+  },
+  "earnTitle": "How to earn coins",
+  "offers": {
+    "title": "Periods you can protect",
+    "until": "Until {{deadline}}",
+    "none": "There are no missed periods you can protect.",
+    "period": "Period of {{date}}",
+    "noFreezes": "Buy a shield to use it here.",
+    "todayTitle": "You can protect your {{habit}} streak"
+  },
+  "errors": {
+    "insufficient_coins": "You do not have enough coins.",
+    "freeze_not_available": "You have no shields available.",
+    "freeze_window_closed": "The 48 hours to protect that period are over.",
+    "period_already_protected": "That period is already protected.",
+    "period_not_failed": "That period was met.",
+    "period_not_closed": "That period has not closed yet.",
+    "generic": "We could not complete the action. Try again.",
+    "freeze_limit_reached": "You already have the most shields you can hold. Use one to buy another."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Semana",
+  "previous": "Semana anterior",
+  "next": "Semana siguiente",
+  "backToCurrent": "Ir a esta semana",
+  "tableLabel": "Cumplimiento por hábito y día",
+  "total": "Total",
+  "dayRow": "Día",
+  "quitSection": "Hábitos a dejar",
+  "cellAria": "{{habit}}, {{day}} {{date}}: {{status}}",
+  "legend": {
+    "min": "Mínimo",
+    "goal": "Objetivo",
+    "missed": "No cumplido",
+    "protected": "Protegido",
+    "pendingToday": "Pendiente hoy",
+    "scheduled": "Programado"
+  }
+}

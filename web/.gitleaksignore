@@ -1,0 +1,11 @@
+# Findings gitleaks reports in the history of dev, accepted as false positives.
+# Format: <commit>:<file>:<rule id>:<line>. Each entry names one past commit;
+# new code marks a test literal with "gitleaks:allow" instead.
+#
+# 1783847 (MVP squash, mikairo-front PR 2): test passwords in auth schema tests
+# (moved to constants marked gitleaks:allow in b333758, PR 3) and minified
+# React/Storybook code in a removed static Storybook bundle. The old commit
+# stays in the history every dev -> stg promotion scans.
+17838474659bfb7078bd7891fe8e6816e44fb89d:src/features/auth/schemas.test.ts:generic-api-key:28
+17838474659bfb7078bd7891fe8e6816e44fb89d:src/features/auth/schemas.test.ts:generic-api-key:47
+17838474659bfb7078bd7891fe8e6816e44fb89d:storybook-static/assets/iframe-DYYT3SjC.js:generic-api-key:1041

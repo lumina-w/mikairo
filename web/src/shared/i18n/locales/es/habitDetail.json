@@ -1,0 +1,41 @@
+{
+  "edit": "Editar hábito",
+  "linkedTo": "{{days}} · {{start}}–{{end}}",
+  "kpi": {
+    "current": "Racha actual",
+    "best": "Mejor racha",
+    "completion": "Cumplimiento",
+    "next": "Próximo hito",
+    "since": "Desde el {{date}}",
+    "last90": "Últimos 90 días",
+    "remaining_one": "Te falta {{count}}",
+    "remaining_other": "Te faltan {{count}}"
+  },
+  "heatmap": {
+    "title": "Últimos 6 meses",
+    "completion": "{{percent}} de cumplimiento",
+    "less": "Menos",
+    "more": "Más",
+    "notScheduled": "No programado"
+  },
+  "planned": {
+    "title": "Semana {{number}} · planeado vs. registrado",
+    "split": "{{session}} en sesión · {{manual}} manual"
+  },
+  "history": {
+    "title": "Historial",
+    "session": "Sesión",
+    "manual": "Manual",
+    "added": "Añadido {{time}}"
+  },
+  "actions": {
+    "archive": "Archivar",
+    "delete": "Eliminar"
+  },
+  "deleteDialog": {
+    "title": "¿Eliminar {{habit}}?",
+    "body": "Se borran el hábito, sus {{count}} registros y sus rachas. No se puede deshacer. Si solo quieres pausarlo, archívalo: conservas todo tu historial.",
+    "confirm": "Eliminar definitivamente",
+    "archiveInstead": "Archivar en su lugar"
+  }
+}
