@@ -26,7 +26,7 @@ and how each one is met today. Threats are in
    Anonymous clients are counted by the last `X-Forwarded-For` hop, the one
    nginx appends (`NUM_PROXIES = 1`), so a forged header does not escape the
    limits; behind Cloudflare nginx restores the visitor's address only from
-   Cloudflare's ranges (`docs/deployment.md`, "Behind Cloudflare").
+   Cloudflare's ranges (`deploy/DEPLOYMENT.md`, "Behind Cloudflare").
 6. **OAuth (SR-10).** PKCE, signed single-use `state`, exact redirect URI,
    minimal scopes (`openid email profile` for sign-in; `calendar.readonly`
    for the calendar module).
@@ -82,7 +82,7 @@ and how each one is met today. Threats are in
 ## LW-STD-IPI conformance tests (section 17)
 
 Where each check of the internal product integration standard runs. Tests
-are under `backend/commercial/tests/`; `deploy/tests/run.sh` runs in the CI
+are under `api/commercial/tests/`; `deploy/tests/run.sh` runs in the CI
 `deploy-scripts` job.
 
 | Check | Covered by |

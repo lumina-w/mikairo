@@ -16,7 +16,7 @@ decision, consequences, alternatives considered. Dates are `DD-MM-YYYY`.
 | [0008](0008-i18n-from-day-one.md) | Spanish and English from day one | Accepted |
 | [0009](0009-mvp-before-phase-2.md) | No Phase 2 work before the MVP is complete | Accepted |
 | [0010](0010-session-auth-httponly-cookies.md) | Session authentication with httpOnly cookies and CSRF (django-allauth) | Accepted |
-| [0011](0011-four-repositories-shared-standards.md) | Four repositories mirroring the TerraCore layout and the Lúmina W shared standards | Accepted |
+| [0011](0011-four-repositories-shared-standards.md) | Four repositories mirroring the TerraCore layout and the Lúmina W shared standards | Superseded by 0018 (`api/docs/adr/`) |
 | [0012](0012-contract-first-backend-baseline.md) | Contract-first API and backend baseline | Accepted |
 | [0013](0013-serialized-change-seq-for-sync-pull.md) | Serialized `change_seq` allocation for the sync pull | Accepted |
 | [0014](0014-product-guide-site-in-kairo-docs.md) | Product guide site at the root of mikairo-docs | Accepted |

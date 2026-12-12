@@ -4,8 +4,8 @@ Last updated: 10-11-2026
 
 How the API stack is deployed, backed up and restored on the Hostinger VPS.
 The plan and its decisions are in
-[`mikairo-docs/docs/deployment/vps-hostinger.md`](https://github.com/lumina-w/mikairo-docs/blob/dev/docs/deployment/vps-hostinger.md)
-(SR-23 to SR-25 in `mikairo-docs/docs/security/security-requirements.md`);
+[`docs/docs/deployment/vps-hostinger.md`](../docs/docs/deployment/vps-hostinger.md)
+(SR-23 to SR-25 in `docs/docs/security/security-requirements.md`);
 this file is the operator view of what `deploy/` implements. No hostname, IP
 or account identifier appears here on purpose.
 
@@ -260,21 +260,24 @@ the local PostgreSQL, so dump, encryption, checksum and restore are real;
 deploy steps are recorded and failures injected. The client tools must be of
 the server's major version (on the VPS they run inside the `db` container);
 when the local ones are newer, `FAKE_PG_IMAGE=postgres:16` takes them from
-the server image. CI runs it in the `deploy-scripts` job with shellcheck and
+the server image. CI runs it in the `deploy / scripts` job with shellcheck and
 `docker compose config`.
 
 ## CD workflows
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `cd-staging.yml` | push to `stg` (the daily promotion), or by hand | Builds, scans (Trivy, fails on a fixable CRITICAL) and pushes `stg-<sha>` to GHCR with `shared-cd-docker-publish.yml` of `lumina-w/agents`, then deploys that digest to `kairo-stg` |
-| `cd-production.yml` | push to `main` (merged by the owner by hand), or by hand | Same with `main-<sha>`, deployed to `kairo-prod` |
-| `deploy-vps.yml` | called by both | On the `mikairo-vps` runner: `mikairo-deploy back <env> <sha> <digest>` as `deploy`, which checks out the commit that built the image (refused if it is not on `stg` or `main`) and runs `deploy/scripts/deploy.sh <env> <digest>` |
-| `deploy-front-vps.yml` | called by `deploy-on-dispatch.yml` | On the `mikairo-vps` runner: `mikairo-deploy front <env> <digest>` as `deploy`, which runs `deploy/scripts/deploy-front.sh <env> <digest>` |
+| `cd.yml` | push to `stg` (the daily promotion) or `main` (merged by the owner by hand), or by hand | When `api/`, `web/`, `deploy/` or the workspace root changed: builds, scans (Trivy, fails on a fixable CRITICAL) and pushes `ghcr.io/lumina-w/mikairo-api` and `ghcr.io/lumina-w/mikairo-web` tagged `<branch>-<sha>`, then deploys both digests to `kairo-stg` or `kairo-prod` |
+| `cd.yml`, job `Deploy to the VPS` | after both images are pushed | On the `mikairo-vps` runner, as `deploy`: `mikairo-deploy back <env> <sha> <digest>`, which checks out the commit that built the image (refused if it is not on `stg` or `main`) and runs `deploy/scripts/deploy.sh <env> <digest>`, then `mikairo-deploy front <env> <digest>`, which runs `deploy/scripts/deploy-front.sh <env> <digest>` |
+| `release.yml` | push to `stg` or `main` | Versions each component that changed (`api-vX.Y.Z`, `web-vX.Y.Z`, ...) and puts the version tag on the digests the CD built |
 
-- A manual run with the `digest` input redeploys an image already in GHCR
-  without building (the way to go back to an earlier image from GitHub;
-  `deploy.sh <env> --rollback` does the same on the VPS).
+- The image repositories are `mikairo-api` and `mikairo-web` (before the
+  monorepo: `mikairo-back` and `mikairo-front`). `API_IMAGE_REPOSITORY` and
+  `FRONT_IMAGE_REPOSITORY` in `deploy/.env.stg` and `deploy/.env.prod` on the
+  VPS must name them; with the old values the deploy fails closed on the pull.
+- To go back to an earlier image: `deploy.sh <env> --rollback` on the VPS, or
+  `deploy.sh <env> <older digest>` (`deploy-front.sh` for the web image). A
+  manual run of `cd.yml` always builds the branch head.
 - The deploy job binds the GitHub Environment `staging` or `production`; add
   required reviewers to `production` to hold production deploys for an
   approval. One deploy per environment runs at a time; a newer one waits.
@@ -309,7 +312,8 @@ so no pull request reaches it. It runs as the system user `mikairo-runner`,
 which is not in the `docker` group and cannot read the clones: the only thing
 it may run is `/usr/local/sbin/mikairo-deploy`, as `deploy`. The clones are
 fixed at `/opt/mikairo/staging/mikairo-back` and
-`/opt/mikairo/production/mikairo-back`.
+`/opt/mikairo/production/mikairo-back` (the folder keeps the old repository
+name; `deploy/runner/mikairo-deploy` holds it).
 
 Setup, as root on the VPS:
 

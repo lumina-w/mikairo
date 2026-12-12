@@ -3,12 +3,13 @@
 Last updated: 10-11-2026
 
 Conventions of the Mikairo REST API. The API is **contract-first**:
-`openapi.yaml` (OpenAPI 3.1) is the approved contract and the single source of
-truth; `endpoints.md` is its readable reference. `mikairo-back` generates its
-schema with drf-spectacular and a CI test fails when the generated schema
-differs from `openapi.yaml`; `mikairo-front` consumes exactly what the contract
-says. A change to an endpoint changes `openapi.yaml` and `endpoints.md` first,
-in `mikairo-docs`.
+`api/openapi.yaml` (OpenAPI 3.1, at the repository root's `api/` folder) is
+the approved contract and the single source of truth; this folder no longer
+holds a copy (ADR 0018). `endpoints.md` is its readable reference. The api
+generates its schema with drf-spectacular and a CI test fails when the
+generated schema differs from the contract; `web` generates its types from
+it. A change to an endpoint changes `api/openapi.yaml` and `endpoints.md`
+first.
 
 ## Base URL and versioning
 

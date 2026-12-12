@@ -2,26 +2,25 @@
 
 Last updated: 10-11-2026
 
-The API contract of Mikairo is designed and approved in `mikairo-docs`, the single
-source of truth (ADR 0012, contract first).
+The API contract of Mikairo is `api/openapi.yaml`, the single source of truth
+(ADR 0012, contract first; ADR 0018 moved it from `mikairo-docs` into the
+monorepo, where it is the only copy).
 
 | Document | Location |
 |---|---|
-| Conventions (versioning `/api/v1/`, session auth and CSRF, pagination, RFC 9457 errors, rate limiting, idempotency) | [`mikairo-docs/docs/api/README.md`](https://github.com/lumina-w/mikairo-docs/blob/main/docs/api/README.md) |
-| OpenAPI 3.1 contract | [`mikairo-docs/docs/api/openapi.yaml`](https://github.com/lumina-w/mikairo-docs/blob/main/docs/api/openapi.yaml) |
-| Readable reference by resource | [`mikairo-docs/docs/api/endpoints.md`](https://github.com/lumina-w/mikairo-docs/blob/main/docs/api/endpoints.md) |
-| Sync protocol | [`mikairo-docs/docs/architecture/offline-sync.md`](https://github.com/lumina-w/mikairo-docs/blob/main/docs/architecture/offline-sync.md) |
+| OpenAPI 3.1 contract | [`api/openapi.yaml`](../openapi.yaml) |
+| Conventions (versioning `/api/v1/`, session auth and CSRF, pagination, RFC 9457 errors, rate limiting, idempotency) | [`docs/docs/api/README.md`](../../docs/docs/api/README.md) |
+| Readable reference by resource | [`docs/docs/api/endpoints.md`](../../docs/docs/api/endpoints.md) |
+| Sync protocol | [`docs/docs/architecture/offline-sync.md`](../../docs/docs/architecture/offline-sync.md) |
 
-## The copy in this repository
-
-`contract/openapi.yaml` is a byte-identical copy of the `mikairo-docs` file,
-checked by its `SHA256SUMS`. It exists so CI can test the contract without
-access to another private repository. It is never edited here.
+A change to an endpoint edits `api/openapi.yaml` first, in the pull request
+that implements it; `web` regenerates its types from it (`pnpm run
+web:types`) and CI fails when they are stale.
 
 ## Contract test
 
-`backend/core/tests/test_contract.py` generates the schema with
-drf-spectacular and compares it with the copy (`backend/core/contract.py`):
+`api/core/tests/test_contract.py` generates the schema with
+drf-spectacular and compares it with the contract (`api/core/contract.py`):
 
 - every operation served (allauth headless excluded, it has its own
   specification) must exist in the contract with the same `operationId`,
@@ -46,10 +45,9 @@ every environment (`stg` included, never on a landing):
   authentication set on the views). Anonymous answers `401`, a non-staff user
   `403`. A developer signs in to the PWA with a staff account (or through the
   admin over the SSH tunnel) and opens the route on the same host.
-- Source: `backend/core/reference/openapi.yaml`, a byte-identical copy of
-  `contract/openapi.yaml` (the image is built from `backend/`, so `contract/`
-  is not in it; `core/tests/test_api_reference.py` fails when the two
-  differ). The contract is served instead of the drf-spectacular output
+- Source: `api/openapi.yaml`, copied into the image with the rest of `api/`
+  (`core/tests/test_api_reference.py` checks the served file is the
+  contract). The contract is served instead of the drf-spectacular output
   because it is the approved, complete reference, the allauth headless
   endpoints included. `core/services/api_reference.py` replaces `servers`
   with the current host (so "Try it out" never leaves the environment) and

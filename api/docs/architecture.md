@@ -14,15 +14,16 @@ disagree, `mikairo-docs` wins and this file is fixed.
 ## Repository layout
 
 ```
-mikairo-back/
-  contract/            # byte-identical copy of the approved OpenAPI contract (docs/api.md)
-  docker-compose.yml   # local stack: api, worker, beat, postgres, redis
-  deploy/              # VPS stack (compose, nginx), deploy, backup, restore, certificate scripts (docs/deployment.md)
-  pyproject.toml       # ruff, black, mypy, pytest, coverage, bandit configuration
-  backend/
-    Dockerfile         # multi-stage, non-root (uid 10001), healthcheck on /api/v1/health
+mikairo/               # the monorepo; web/, ui/, page/ and docs/ are the other components
+  compose.yml          # local stack: api, worker, beat, postgres, redis
+  deploy/              # VPS stack (compose, nginx), deploy, backup, restore, certificate scripts (deploy/DEPLOYMENT.md)
+  api/
+    Dockerfile         # multi-stage (uv), built from the repository root, non-root (uid 10001), healthcheck on /api/v1/health
     manage.py
-    requirements/      # base.in/dev.in (direct pins) compiled to hashed base.txt/dev.txt
+    pyproject.toml     # dependencies (uv) and ruff, black, mypy, pytest, coverage, bandit configuration
+    uv.lock            # the only lockfile, hashed
+    openapi.yaml       # the approved OpenAPI contract (docs/api.md)
+    contract/          # contracts vendored from engineering-standards (catalog, internal-commercial)
     config/            # settings (base, local, test, ci alias, production), urls, celery, wsgi, asgi
     core/              # shared building blocks (below), AuditLog, IdempotencyRecord, /health, /meta/enums
     accounts/          # User, DataExport, allauth adapters and signup form, /me, export, deletion
@@ -198,7 +199,7 @@ new logs and sessions (`422 habit_logging_off`, also per item in
 - Every user-facing string through `gettext`; machine values untranslated.
 - Settings from the environment only (`docs/environment.md`); the product name
   from `APP_NAME`.
-- Dependencies: direct pins in `backend/requirements/base.in` and `dev.in`, compiled by pip-tools into fully pinned, hashed `base.txt` and `dev.txt`. They install only when the image is built (`deps` and `dev` stages of `backend/Dockerfile`), never at container start.
+- Dependencies: direct pins in `api/pyproject.toml` (`[project] dependencies` and the `dev` dependency group), locked with hashes in `api/uv.lock`. They install only when the image is built (`uv sync --frozen` in the `deps` and `dev` stages of `api/Dockerfile`), never at container start.
 
 ## What is not built here in the MVP
 

@@ -1,24 +1,23 @@
-# API contract (vendored)
+# API contracts
 
-`openapi.yaml` is a byte-identical copy of `docs/api/openapi.yaml` in
-`lumina-w/mikairo-docs`, the approved contract (ADR 0012). Never edit it here:
-change it in `mikairo-docs` first, then copy it into this folder in the PR that
-implements the change.
+The product contract is `api/openapi.yaml` (OpenAPI 3.1), the only copy in the
+repository (ADR 0018; before the monorepo it was copied from `mikairo-docs`,
+ADR 0012). A change to an endpoint changes it first, in the pull request that
+implements the change. It is also the reference served at `/api/v1/schema/`
+(`core/services/api_reference.py`), and `web` generates its types and mock
+examples from it (`pnpm run web:types`).
 
-`backend/core/reference/openapi.yaml` is a second byte-identical copy: it is
-the reference served at `/api/v1/schema/` (the image is built from `backend/`,
-which does not contain this folder). Refresh both together;
-`backend/core/tests/test_api_reference.py` fails when they differ.
+`core/tests/test_contract.py` compares the schema drf-spectacular generates
+with that file:
 
-`backend/core/tests/test_contract.py` compares the schema drf-spectacular
-generates with this file:
-
-- Every operation the backend serves (allauth headless excluded) must exist in
+- Every operation the api serves (allauth headless excluded) must exist in
   the contract with the same parameters, request body and 2xx responses
   (properties, required fields, types, enums and nullability).
-- Contract operations the backend does not serve yet are reported as pending.
-  The test becomes strict on completeness with `CONTRACT_REQUIRE_COMPLETE=1`,
-  which the last module of the MVP turns on in CI.
+- Contract operations the api does not serve yet are reported as pending. The
+  test is strict on completeness with `CONTRACT_REQUIRE_COMPLETE=1`, which CI
+  sets.
 
-Source: `lumina-w/mikairo-docs` branch `docs/deletion-cancel-and-consent` (SHA-256 of the file in
-`SHA256SUMS`).
+This folder holds the contracts vendored from outside the product:
+`catalog/v1/` and `internal-commercial/v1/` (from
+`lumina-w/engineering-standards`), each checked by the contract test of its
+app.

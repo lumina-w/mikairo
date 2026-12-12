@@ -130,8 +130,8 @@ structured facts shared across two or more surfaces belong in the catalog.
 - **Product name rule:** `product.name` defaults from `settings.APP_NAME` when
   empty; no hardcoded product name in code.
 - **Contract-first:** the full OpenAPI 3.1 contract lives in
-  `contract/catalog/v1/openapi.yaml` (with `SHA256SUMS`), tested separately
-  from the authenticated app schema in `contract/openapi.yaml`.
+  `api/contract/catalog/v1/openapi.yaml` (with `SHA256SUMS`), tested separately
+  from the authenticated app schema in `api/openapi.yaml`.
 
 ### 5. Consumer integration pattern (Vercel / Astro)
 

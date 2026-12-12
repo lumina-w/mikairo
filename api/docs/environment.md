@@ -6,7 +6,7 @@ Variables the backend will read. Names and descriptions only: values live in
 the VPS `.env` files and the CI secret stores, never in a repository. When the
 project exists, `.env.example` carries the same names with placeholder values,
 and every change here updates it in the same PR. Deployment view:
-`mikairo-docs/docs/deployment/vps-hostinger.md`.
+`docs/docs/deployment/vps-hostinger.md`.
 
 Legend: **S** secret, **C** configuration (not secret), **R** required in
 production.
@@ -106,8 +106,8 @@ production.
 
 A local Lúmina OS (luminaw-os-back) pulls this stack's internal APIs with fictitious data only:
 
-1. Start luminaw-os-back, then this stack with the overlay: put `COMPOSE_FILE=docker-compose.yml:docker-compose.override.yml:docker-compose.os.yml` in `.env` (Compose reads it there, and naming files replaces the automatic override) and run `docker compose up -d`. The api joins the OS network `os-net` as `mikairo-api`, which `ALLOWED_HOSTS` in `.env.example` already accepts.
-2. In `.env`: `INTERNAL_COMMERCIAL_API_ENABLED=true`, `INTERNAL_CATALOG_API_ENABLED=true`, `INTERNAL_COMMERCIAL_PUBLIC_KEYS` with the entry `python manage.py integrations_signing_key` prints in luminaw-os-back, `CF_ACCESS_AUD` empty, and `PRIVACY_POLICY_VERSION=2` so the demo accounts accept a version that covers the internal analytics purpose.
+1. Start luminaw-os-back, then this stack with the overlay: put `COMPOSE_FILE=compose.yml:compose.os.yml` in `.env.local` and run `pnpm run dev:stack`. The api joins the OS network `os-net` as `mikairo-api`, which `ALLOWED_HOSTS` in `.env.example` already accepts.
+2. In `.env.local`: `INTERNAL_COMMERCIAL_API_ENABLED=true`, `INTERNAL_CATALOG_API_ENABLED=true`, `INTERNAL_COMMERCIAL_PUBLIC_KEYS` with the entry `python manage.py integrations_signing_key` prints in luminaw-os-back, `CF_ACCESS_AUD` empty, and `PRIVACY_POLICY_VERSION=2` so the demo accounts accept a version that covers the internal analytics purpose.
 3. `docker compose exec api python manage.py seed_commercial_demo` creates 120 consenting accounts on `demo.example.com` with habit and focus activity over the last 90 days, and their daily snapshots. It runs only with `DEBUG` on and only adds missing accounts.
 
 ## Sync, exports and limits
@@ -125,7 +125,7 @@ A local Lúmina OS (luminaw-os-back) pulls this stack's internal APIs with ficti
 ## Deployment, proxy and backups
 
 Read by `deploy/compose.yml` and `deploy/scripts/` from `deploy/.env.<env>`
-on the VPS (template: `deploy/env.example`; runbook: `docs/deployment.md`).
+on the VPS (template: `deploy/env.example`; runbook: `deploy/DEPLOYMENT.md`).
 The application never reads them.
 
 | Variable | Kind | Description |

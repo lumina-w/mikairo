@@ -4,7 +4,7 @@ Pending work on this repository. Each item says what is missing and who it depen
 
 > **No Phase 2 work starts until every MVP item is complete.**
 
-Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, [`mikairo-docs/docs/roadmap.md`](https://github.com/lumina-w/mikairo-docs/blob/main/docs/roadmap.md).
+Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, [`docs/docs/roadmap.md`](../../docs/docs/roadmap.md).
 
 ## Contents
 
@@ -12,6 +12,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 - [MVP (backend deliverables)](#mvp-backend-deliverables)
 - [Production operations](#production-operations)
 - [Phase 2 and later](#phase-2-and-later)
+- [Monorepo migration](#monorepo-migration)
 - [Engineering standards adoption (audit 2026-12-07)](#engineering-standards-adoption-audit-2026-12-07)
   - [1. Agent and git flow text](#1-agent-and-git-flow-text)
   - [2. Enforcement layers](#2-enforcement-layers)
@@ -29,7 +30,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 
 ## MVP (backend deliverables)
 
-- [ ] Repository setup: `dev` and `stg`, branch protection (required checks on `dev`), GitHub environments `staging` and `production` with the deploy secrets and variables (`docs/deployment.md`), `@lumina-w/dev-standards`, CI callers (`shared-ci-django.yml`, gitleaks, pip-audit, commitlint, PR title, base validation)
+- [ ] Repository setup: `dev` and `stg`, branch protection (required checks on `dev`), GitHub environments `staging` and `production` with the deploy secrets and variables (`deploy/DEPLOYMENT.md`), `@lumina-w/dev-standards`, CI (`ci.yml` with `gate`, gitleaks, commitlint, PR title, base validation)
 
 ## Production operations
 
@@ -40,6 +41,62 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 
 Not planned here. See the main roadmap.
 
+## Monorepo migration
+
+Branch `chore/monorepo-prep` (ADR 0018). Plan and cross-product status: the
+owner's `roadmap-monorepo.md`.
+
+Status (12-12-2026): done on the branch, verified locally, not merged.
+`backend/` is `api/` (uv, Python 3.15, image built from the repository root);
+`mikairo-front`, `mikairo-ui`, `mikairo-page` and `mikairo-docs` are imported
+into `web/`, `ui/`, `page/` and `docs/` with their history since 12-11-2026;
+one pnpm workspace; one contract (`api/openapi.yaml`); `ci.yml` with `gate`,
+`cd.yml`, `release.yml`, `security.yml`.
+
+Next (agent):
+
+- [ ] Sort `docs/docs/`: code-tied documents next to the code (`api/docs/`,
+  `web/docs/`), business and historic material to Lúmina OS, and take the
+  folder out of the public guide component.
+- [ ] `web/`, `ui/`, `page/` and `docs/` still carry the `CLAUDE.md`,
+  `AGENTS.md` and `README.md` of their old repositories (sibling checkouts,
+  per-repository CI and Renovate): rewrite them as component guides.
+- [ ] `web` and `page` do not consume `@mikairo/ui` yet; they keep their own
+  copies of tokens and components.
+- [ ] `docker-compose.override.yml` at the root is stale (it mounts
+  `./backend`) and Compose loads it by default; the root scripts name the
+  files they use, so they are not affected. Delete it.
+- [ ] Not run locally: Playwright suites (`web`, `ui`, `page`, `docs`),
+  gitleaks, shellcheck, Trivy, `deploy/tests/run.sh`. CI runs them on the
+  pull request.
+
+Waiting on the owner:
+
+- [ ] Before the first promotion to `stg`: set `API_IMAGE_REPOSITORY` to
+  `ghcr.io/lumina-w/mikairo-api` and `FRONT_IMAGE_REPOSITORY` to
+  `ghcr.io/lumina-w/mikairo-web` in `deploy/.env.stg` and `deploy/.env.prod`
+  on the VPS, and let the `deploy` user pull the two new packages. The deploy
+  fails closed until then.
+- [ ] Branch protection of `dev`, `stg` and `main`: required check `gate`
+  instead of the old `ci / ...`, `Types, Redis tests and coverage` and
+  `audit / ...` checks.
+- [ ] The runner group of `mikairo-vps` must admit `cd.yml` (it replaces
+  `cd-staging.yml`, `cd-production.yml` and `deploy-on-dispatch.yml`).
+- [ ] GitHub Environments `staging` and `production` of this repository: the
+  `VITE_*` variables the front repository had (`VITE_APP_NAME`,
+  `VITE_API_BASE_URL`, `VITE_DEFAULT_LANGUAGE`, `VITE_SUPPORT_EMAIL`,
+  `VITE_PRIVACY_POLICY_URL`).
+- [ ] Vercel: relink the landing and the guide to this repository with Root
+  Directory `page` and `docs` and `npx turbo-ignore` as the ignored build
+  step.
+- [ ] Close the open pull requests of `mikairo-front`, `mikairo-ui`,
+  `mikairo-page` and `mikairo-docs` and archive them; rename this repository
+  to `mikairo` (then the VPS checkout folder and
+  `deploy/runner/mikairo-deploy`).
+- [ ] Unpushed local work in the old clones is not in the import (stashes in
+  `mikairo-back` and `mikairo-docs`, local branches in `mikairo-back`,
+  `mikairo-page`, `mikairo-docs` and `mikairo-ui`).
+
 ## Engineering standards adoption (audit 2026-12-07)
 
 Read-only audit of this repository against engineering-standards v1.14.1, taken on 2026-12-08 (UTC). Each item is a gap to close, normally through the repository's `Adopt engineering-standards` issue. Branch protection details (reviews, admins, push allowlist) could not be read and are not listed.
@@ -47,18 +104,16 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 ### 1. Agent and git flow text
 
 - [ ] `CLAUDE.md` imports only `@.claude/shared-git-flow.md` (line 159); no `@AGENTS.md`, no `@.agents/agent-standard.md` - add both imports.
-- [ ] Formatters: no Prettier; `.pre-commit-config.yaml` runs `end-of-file-fixer` and `trailing-whitespace` with no `exclude` for `.agents/` - exclude `^\.agents/`.
 
 ### 2. Enforcement layers
 
-- [ ] Layer 1: no root `package.json` and no `.devcontainer/install-standards.sh`; `.pre-commit-config.yaml` only has ruff/black/bandit - add the dev container installer.
+- [ ] Layer 1: no `.devcontainer/install-standards.sh` - add the dev container installer.
 - [ ] Layer 2: `.claude/settings.json` registers only SessionStart/PreCompact/SessionEnd checkpoint hooks, none of `guard_protected_commit.sh`, `guard_branch_scoped_git.sh`, `guard_merge_confirmation.sh` - run `setup.sh --claude`.
 - [ ] Layer 3 code owner review off on dev (consequence of CODEOWNERS, see section 4). Other protection fields not verifiable (403).
 
 ### 3. Path standard
 
-- [ ] No `shared-no-parent-paths.yml` caller - add a `paths` job and make it required.
-- [ ] `pyproject.toml` has no `ban-relative-imports = "all"` / `TID252`; 224 relative imports in `backend/` (excluding migrations), e.g. `backend/tracking/services/export.py:3 from ..models import` - enable TID252 and rewrite.
+- [ ] `pyproject.toml` has no `ban-relative-imports = "all"` / `TID252`; 224 relative imports in `api/` (excluding migrations), e.g. `api/tracking/services/export.py:3 from ..models import` - enable TID252 and rewrite.
 
 ### 4. Pull request flow into dev (wiring)
 
@@ -69,19 +124,14 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 ### 5. Promotion and release
 
 - [ ] `promote-dev-to-stg` fails on every scheduled run since 12-05 (47555339243, 47686503998, 47947048243); last success 12-04 (47402407191). Run 47947048243: "Promotion PR #104 left open", failing check `review / Claude Code Review`. stg/main still hold 13 `lumina-w/agents@v4` refs - make Claude Code Review skip `lumina-w-automerge` promotion PRs (or fix its permission), then let promotion run.
-- [ ] No `release.yml` calling `shared-release-flow.yml` with `RELEASE_APP_PRIVATE_KEY`; no tags, no releases (`GET /tags` empty) - add the caller from `docs/shared-workflows.md`.
 
 ### 6. Delivery
 
-- [ ] No `images` job calling `shared-release-image-tags.yml` (v1.13.0 Adoption) - add it with the release caller.
 - [ ] Staging deploy is off: run 47693960565 "Deploy to stg skipped: VPS_DEPLOY_ENABLED is not true"; gate variable is `VPS_DEPLOY_ENABLED`, not `DEPLOY_ENABLED_STG`/`DEPLOY_ENABLED_PROD` - enable staging (production already deploys).
 
 ### 7. Container dependencies
 
-- [ ] Python installs with `pip` from `backend/requirements/{base,dev}.txt` (pip-tools hashes); no `uv.lock` - move to `pyproject.toml` + `uv.lock` + `uv sync --frozen`.
-- [ ] `backend/.dockerignore` does not exclude `.env*` (nor `.git`, `.venv`) - add them.
-- [ ] Python version duplicated: Dockerfile `FROM python:3.15-slim@...` hard-coded, `.python-version` = `3.12`, CI `python-version: '3.12'` - pass `ARG PYTHON_VERSION` via `python-version-file: .python-version`.
-- [ ] Host installs in workflows: `deploy-scripts` job `sudo apt-get install age shellcheck postgresql-client`; `claude.yml`/`qa.yml` `install_command: pip install -r backend/requirements/dev.txt` - run them in the dev image.
+- [ ] Host installs in workflows: `deploy / scripts` job `sudo apt-get install age shellcheck postgresql-client`; `claude.yml`/`qa.yml` install the export of `api/uv.lock` with pip on the runner - run them in the dev image.
 - [ ] No `.devcontainer/devcontainer.json` - add one attached to the compose `dev` service.
 
 ### 8. AI agents
@@ -90,12 +140,11 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 
 ### 10. Environment and API reference
 
-- [ ] Local hostnames: `.env.example` uses `mikairo-back.localhost` / `mikairo-front.localhost`, standard pattern is `api.mikairo.localhost` / `app.mikairo.localhost`; DB comment uses `localhost:5432` instead of `55400` - align with `rules/environments.json`.
-- [ ] Committed contract is `contract/openapi.yaml` (hand-written, contract-first), not a generated root `openapi.yaml` checked against `spectacular --file -` - align with API reference section 2/5.
+- [ ] The contract `api/openapi.yaml` is hand-written (contract-first), not generated and checked against `spectacular --file -`; `pnpm run api:openapi` is "not applicable" - align with API reference section 2/5 or record the exception.
 
 ### Documentation standard
 
-- [ ] `docs/runbooks/` missing (required for backend; `docs_check.py` error) - move `docs/deployment.md` procedures into runbooks.
+- [ ] `docs/runbooks/` missing (required for backend; `docs_check.py` error) - the procedures are in `deploy/DEPLOYMENT.md`.
 - [ ] README opens with `# mikairo-back`, not `# Mi Kairo Backend`, does not repeat the GitHub description, has no badges and not the template sections - rewrite from `templates/docs/README.md`.
 - [ ] Markdown files without a generated table of contents (README, AGENTS, CLAUDE, CONTRIBUTING, SECURITY, PR template, `docs/*`) - run `docs_toc.py --fix`.
 - [ ] AGENTS.md lacks the template sections (Commands, Architecture map, Conventions, Testing, Constraints, Related repositories); commands live in `CLAUDE.md ## Commands` (line 93); CLAUDE.md has no Critical section - restructure per templates.
@@ -111,5 +160,4 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 ### Security testing (App)
 
 - [ ] gitleaks runs only on `pull_request` (standard: every PR and push) - add push.
-- [ ] `pip-audit`/`bandit` only on PRs to dev/stg/main, no weekly schedule - add Monday 06:00 UTC.
 - [ ] No `shared-dast-zap.yml` caller (baseline after staging deploy, full weekly against staging), no `DAST_AUTH_*` test account - add (staging deploy must be on first).
