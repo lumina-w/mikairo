@@ -1,0 +1,31 @@
+---
+// Field reference: a surface card with a title row and one row per <Field>.
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<section class="fields">
+  <p class="head">{title}</p>
+  <div><slot /></div>
+</section>
+
+<style>
+  .fields {
+    margin: var(--k-space-4) 0;
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: var(--k-radius-card);
+    overflow: hidden;
+  }
+  .head {
+    margin: 0;
+    padding: var(--k-space-4) var(--k-space-5);
+    border-bottom: 1px solid var(--k-border);
+    font-family: var(--k-font-display);
+    font-size: var(--k-text-base);
+    line-height: var(--k-leading-base);
+    font-weight: var(--k-weight-semibold);
+  }
+</style>

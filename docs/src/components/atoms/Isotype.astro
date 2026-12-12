@@ -1,0 +1,43 @@
+---
+// Brand isotype (docs/design/assets/logo/kairo-isotype.svg, inlined as the design asks):
+// a 286 degree arc, stroke 2.6 in a 24 grid with round caps from -53 degrees, and an
+// Ember dot (r 2.4) at 12 o'clock. Colors come from the tokens of the same values.
+interface Props {
+  size?: number;
+}
+const { size = 26 } = Astro.props;
+---
+
+<svg
+  class="isotype"
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  aria-hidden="true"
+  focusable="false"
+>
+  <circle
+    cx="12"
+    cy="12"
+    r="9"
+    fill="none"
+    class="arc"
+    stroke-width="2.6"
+    stroke-linecap="round"
+    stroke-dasharray="45 56.55"
+    transform="rotate(-53 12 12)"></circle>
+  <circle cx="12" cy="3" r="2.4" class="dot"></circle>
+</svg>
+
+<style>
+  .isotype {
+    display: block;
+    flex: none;
+  }
+  .arc {
+    stroke: var(--k-primary);
+  }
+  .dot {
+    fill: var(--k-ember);
+  }
+</style>

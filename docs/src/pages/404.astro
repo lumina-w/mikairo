@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import EmptyState from '@molecules/EmptyState.astro';
+import Button from '@atoms/Button.astro';
+import { LANGS, pageUrl } from '@utils/constants';
+
+// One 404 for both languages: the static host serves it for any unknown path, so it
+// cannot know the language; it speaks both and links to both homes.
+---
+
+<BaseLayout lang="es" title="Página no encontrada / Page not found" noindex alternates={false}>
+  <main id="main" class="nf">
+    <EmptyState icon="compass">
+      <h1 class="title">
+        <span lang="es-CO">Esta página no existe</span>
+        <span lang="en">This page doesn't exist</span>
+      </h1>
+      <p lang="es-CO">Puede que el enlace haya cambiado. Vuelve al inicio de la guía.</p>
+      <p lang="en">The link may have changed. Go back to the guide home.</p>
+      <div class="actions">
+        {
+          LANGS.map((l) => (
+            <Button href={pageUrl(l)} variant="secondary" icon="house" lang={l}>
+              {l === 'es' ? 'Ir al inicio' : 'Go to the home page'}
+            </Button>
+          ))
+        }
+      </div>
+    </EmptyState>
+  </main>
+</BaseLayout>
+
+<style>
+  .nf {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--k-space-6) var(--k-space-4);
+  }
+  .title {
+    margin: 0 0 var(--k-space-2);
+    display: flex;
+    flex-direction: column;
+    font-family: var(--k-font-display);
+    font-size: var(--k-text-xl);
+    line-height: var(--k-leading-xl);
+    font-weight: var(--k-weight-bold);
+    color: var(--k-text);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--k-space-2);
+    margin-top: var(--k-space-4);
+  }
+</style>

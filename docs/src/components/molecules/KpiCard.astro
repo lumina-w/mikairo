@@ -1,0 +1,56 @@
+---
+import Icon from '@atoms/Icon.astro';
+
+// KpiCard of the design system: label row 12/500 text-2 with a 14 px icon, value 28/34
+// 600 tabular. The coins variant uses the gold surface.
+interface Props {
+  label: string;
+  value: string;
+  icon?: string;
+  coins?: boolean;
+}
+const { label, value, icon, coins = false } = Astro.props;
+---
+
+<div class:list={['kpi', { coins }]}>
+  <span class="label">
+    {icon && <Icon name={icon} size={14} />}
+    <span>{label}</span>
+  </span>
+  <span class="value">{value}</span>
+</div>
+
+<style>
+  .kpi {
+    display: flex;
+    flex-direction: column;
+    gap: var(--k-space-2);
+    padding: var(--k-space-4);
+    border: 1px solid var(--k-border);
+    border-radius: var(--k-radius-card);
+    background: var(--k-surface);
+  }
+  .coins {
+    background: var(--k-gold-soft);
+  }
+  .label {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    font-weight: var(--k-weight-medium);
+    color: var(--k-text-2);
+  }
+  .coins .label {
+    color: var(--k-gold-text);
+  }
+  .value {
+    font-size: var(--k-text-kpi);
+    line-height: var(--k-leading-kpi);
+    font-weight: var(--k-weight-semibold);
+    letter-spacing: var(--k-tracking-kpi);
+    font-variant-numeric: tabular-nums;
+    color: var(--k-text);
+  }
+</style>

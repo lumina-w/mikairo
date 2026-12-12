@@ -1,0 +1,63 @@
+/* Scale tokens of the design system (docs/design), transcribed as they are from
+   docs/design/tokens/tailwind.config.ts (fontSize, spacing, borderRadius, boxShadow,
+   transition) and the token summary of docs/design/README.md (4 px spacing base, hit
+   target, weights). tokens.css holds colors, fonts, radii and motion; this file only
+   names the remaining values so components never write a size by hand.
+   Breakpoints (CSS variables cannot be used in media queries, so components write
+   them literally): md 768px, lg 1024px, xl 1440px (docs/design/docs/responsive.md). */
+
+:root {
+  /* Type scale: size / line height (fontSize). */
+  --k-text-xs: 12px;
+  --k-leading-xs: 16px;
+  --k-text-sm: 14px;
+  --k-leading-sm: 20px;
+  --k-text-base: 16px;
+  --k-leading-base: 24px;
+  --k-text-lg: 18px;
+  --k-leading-lg: 26px;
+  --k-text-xl: 20px;
+  --k-leading-xl: 28px;
+  --k-text-2xl: 24px;
+  --k-leading-2xl: 32px;
+  --k-text-3xl: 30px;
+  --k-leading-3xl: 38px;
+  --k-text-4xl: 36px;
+  --k-leading-4xl: 44px;
+  --k-text-kpi: 28px;
+  --k-leading-kpi: 34px;
+  --k-tracking-kpi: -0.02em;
+  --k-tracking-label: 0.08em;
+
+  /* Weights: Plus Jakarta Sans 600/700 for headings, Inter 400/500/600 for UI. */
+  --k-weight-regular: 400;
+  --k-weight-medium: 500;
+  --k-weight-semibold: 600;
+  --k-weight-bold: 700;
+
+  /* Spacing: 4 px base (4, 8, 12, 16, 20, 24, 32, 40, 48). */
+  --k-space-1: 4px;
+  --k-space-2: 8px;
+  --k-space-3: 12px;
+  --k-space-4: 16px;
+  --k-space-5: 20px;
+  --k-space-6: 24px;
+  --k-space-8: 32px;
+  --k-space-10: 40px;
+  --k-space-12: 48px;
+
+  /* Layout sizes (spacing). */
+  --k-tap: 44px;
+  --k-header: 56px;
+  --k-header-lg: 64px;
+  --k-nav: 84px;
+  --k-sidebar: 240px;
+  --k-rail: 72px;
+
+  /* Radii: 8 control, 12 card, 16 sheet (tokens.css), full chip. */
+  --k-radius-full: 9999px;
+
+  /* Focus rings (boxShadow focus and the button ring of components.md). */
+  --k-shadow-focus: 0 0 0 3px var(--k-focus-ring);
+  --k-ring-button: 0 0 0 2px var(--k-bg), 0 0 0 4px var(--k-primary);
+}

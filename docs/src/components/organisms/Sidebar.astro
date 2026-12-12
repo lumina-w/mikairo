@@ -1,0 +1,95 @@
+---
+import Icon from '@atoms/Icon.astro';
+import Brand from '@molecules/Brand.astro';
+import LangSwitch from '@molecules/LangSwitch.astro';
+import NavLinks from '@molecules/NavLinks.astro';
+import type { ResolvedGroup } from '@utils/guide';
+import { APP_URL, SUPPORT_EMAIL, type Lang } from '@utils/constants';
+import { ui } from '@i18n/ui';
+
+// Desktop navigation (1024 px and up): the design's 240 px Sidebar with the logo, the
+// language switch, the guide groups, a divider and the links to the app and support.
+interface Props {
+  groups: ResolvedGroup[];
+  lang: Lang;
+  current?: string;
+}
+const { groups, lang, current } = Astro.props;
+const t = ui(lang);
+---
+
+<aside class="sidebar">
+  <div class="brand"><Brand lang={lang} /></div>
+  <div class="lang"><LangSwitch lang={lang} /></div>
+  <div class="scroll">
+    <NavLinks groups={groups} lang={lang} current={current} place="sidebar" />
+  </div>
+  <div class="foot">
+    <a class="foot-link" href={APP_URL}>
+      <Icon name="log-in" size={20} />
+      <span>{t.openApp}</span>
+    </a>
+    <a class="foot-link" href={`mailto:${SUPPORT_EMAIL}`}>
+      <Icon name="mail" size={20} />
+      <span>{t.writeUs}</span>
+    </a>
+  </div>
+</aside>
+
+<style>
+  .sidebar {
+    display: none;
+    width: var(--k-sidebar);
+    flex: none;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-direction: column;
+    background: var(--k-surface);
+    border-right: 1px solid var(--k-border);
+  }
+  @media (min-width: 1024px) {
+    .sidebar {
+      display: flex;
+    }
+  }
+  .brand {
+    height: var(--k-header-lg);
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding: 0 var(--k-space-5);
+  }
+  .lang {
+    padding: 0 var(--k-space-4) var(--k-space-3);
+  }
+  .scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--k-space-2) var(--k-space-3) var(--k-space-4);
+  }
+  .foot {
+    flex: none;
+    padding: var(--k-space-3);
+    border-top: 1px solid var(--k-border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .foot-link {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-height: var(--k-tap);
+    padding: 0 var(--k-space-3);
+    border-radius: var(--k-radius-control);
+    font-size: var(--k-text-sm);
+    font-weight: var(--k-weight-medium);
+    color: var(--k-text-2);
+    text-decoration: none;
+  }
+  .foot-link:hover {
+    background: var(--k-sunken);
+    color: var(--k-text);
+  }
+</style>

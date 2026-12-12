@@ -1,0 +1,80 @@
+---
+import Icon from '@atoms/Icon.astro';
+
+// Banner of docs/design/docs/components.md: full-width inline block, 12 px radius, body
+// text always ink, the icon in the variant's -text color. `warning` is the offline
+// variant (warning-soft, cloud-off icon by default).
+interface Props {
+  tone?: 'info' | 'success' | 'warning' | 'error';
+  icon?: string;
+}
+const { tone = 'info', icon } = Astro.props;
+const DEFAULT_ICON = {
+  info: 'info',
+  success: 'circle-check',
+  warning: 'cloud-off',
+  error: 'circle-alert',
+};
+---
+
+<div class:list={['banner', `tone-${tone}`]} role={tone === 'error' ? 'alert' : 'note'}>
+  <span class="ic"><Icon name={icon ?? DEFAULT_ICON[tone]} size={18} /></span>
+  <div class="body"><slot /></div>
+</div>
+
+<style>
+  .banner {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--k-space-3);
+    padding: var(--k-space-3) var(--k-space-4);
+    margin: var(--k-space-4) 0;
+    border-radius: var(--k-radius-card);
+    background: var(--bg);
+    color: var(--k-text);
+    font-size: var(--k-text-sm);
+    line-height: var(--k-leading-sm);
+  }
+  .ic {
+    display: flex;
+    margin-top: 1px;
+    color: var(--ic);
+  }
+  .body {
+    flex: 1;
+    min-width: 0;
+  }
+  .body :global(p) {
+    margin: 0;
+  }
+  .body :global(p + p),
+  .body :global(p + ul),
+  .body :global(ul + p) {
+    margin-top: var(--k-space-2);
+  }
+  .body :global(ul) {
+    margin: 0;
+    padding-left: var(--k-space-5);
+  }
+  .body :global(a) {
+    color: var(--k-text);
+    font-weight: var(--k-weight-semibold);
+    text-decoration: underline;
+  }
+  .tone-info {
+    --bg: var(--k-info-soft);
+    --ic: var(--k-info-text);
+  }
+  .tone-success {
+    --bg: var(--k-success-soft);
+    --ic: var(--k-success-text);
+  }
+  .tone-warning {
+    --bg: var(--k-warning-soft);
+    --ic: var(--k-warning-text);
+  }
+  .tone-error {
+    --bg: var(--k-danger-soft);
+    --ic: var(--k-danger-text);
+  }
+</style>

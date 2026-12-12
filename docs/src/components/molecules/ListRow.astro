@@ -1,0 +1,81 @@
+---
+import Icon from '@atoms/Icon.astro';
+
+// One row of a grouped list: 44 px minimum, a 20 px icon in a primary-soft tile, the
+// title 14/600 with a 12 px text-2 line, and a chevron when it is a link.
+interface Props {
+  icon?: string;
+  title: string;
+  meta?: string;
+  href?: string;
+}
+const { icon, title, meta, href } = Astro.props;
+---
+
+<li class="li">
+  <a href={href} class="row">
+    {
+      icon && (
+        <span class="chip">
+          <Icon name={icon} size={20} />
+        </span>
+      )
+    }
+    <span class="text">
+      <span class="title">{title}</span>
+      {meta && <span class="meta">{meta}</span>}
+    </span>
+    <span class="go"><Icon name="chevron-right" size={16} /></span>
+  </a>
+</li>
+
+<style>
+  .li + .li {
+    border-top: 1px solid var(--k-border);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-height: var(--k-tap);
+    padding: var(--k-space-3) var(--k-space-5);
+    color: var(--k-text);
+    text-decoration: none;
+  }
+  .row:hover {
+    background: var(--k-sunken);
+    color: var(--k-text);
+  }
+  .chip {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: var(--k-radius-control);
+    background: var(--k-primary-soft);
+    color: var(--k-primary-hover);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .title {
+    font-size: var(--k-text-sm);
+    line-height: var(--k-leading-sm);
+    font-weight: var(--k-weight-semibold);
+  }
+  .meta {
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    color: var(--k-text-2);
+  }
+  .go {
+    display: flex;
+    color: var(--k-text-3);
+  }
+</style>

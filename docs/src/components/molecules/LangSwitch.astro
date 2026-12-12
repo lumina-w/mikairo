@@ -1,0 +1,63 @@
+---
+import { LANGS, switchLang, type Lang } from '@utils/constants';
+import { ui } from '@i18n/ui';
+
+// Language switch in the look of the design's SegmentedControl (sunken track, 4 px
+// padding, selected option on surface with weight 600). Options are links to the same
+// page in the other language, so it works without JavaScript.
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const path = Astro.url.pathname;
+const t = ui(lang);
+---
+
+<nav class="seg" aria-label={t.languageLabel}>
+  {
+    LANGS.map((l) => (
+      <a
+        href={switchLang(path, l)}
+        hreflang={l}
+        lang={l}
+        class:list={['opt', { on: l === lang }]}
+        aria-current={l === lang ? 'true' : undefined}
+        data-lang-link={l}
+      >
+        {ui(l).languageName}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .seg {
+    display: flex;
+    gap: var(--k-space-1);
+    padding: var(--k-space-1);
+    border-radius: 10px;
+    background: var(--k-sunken);
+  }
+  .opt {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 var(--k-space-3);
+    border-radius: var(--k-radius-control);
+    font-size: var(--k-text-sm);
+    font-weight: var(--k-weight-medium);
+    color: var(--k-text-2);
+    text-decoration: none;
+  }
+  .opt:hover {
+    color: var(--k-text);
+  }
+  .on {
+    background: var(--k-surface);
+    box-shadow: var(--k-shadow-sm);
+    color: var(--k-text);
+    font-weight: var(--k-weight-semibold);
+  }
+</style>

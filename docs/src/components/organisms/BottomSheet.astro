@@ -1,0 +1,133 @@
+---
+import IconButton from '@atoms/IconButton.astro';
+import LangSwitch from '@molecules/LangSwitch.astro';
+import NavLinks from '@molecules/NavLinks.astro';
+import SearchField from '@molecules/SearchField.astro';
+import type { ResolvedGroup } from '@utils/guide';
+import type { Lang } from '@utils/constants';
+import { ui } from '@i18n/ui';
+
+// BottomSheet of the design system holding the guide menu below 1024 px: elevated
+// surface, 16 px top radius, 36 x 4 handle, a title row with a 44 px close button, then
+// search, the language switch and the page list. Focus trap and Escape in scripts/sheet.ts.
+interface Props {
+  groups: ResolvedGroup[];
+  lang: Lang;
+  current?: string;
+}
+const { groups, lang, current } = Astro.props;
+const t = ui(lang);
+---
+
+<div class="sheet-root" id="guide-sheet" data-sheet hidden>
+  <div class="scrim" data-sheet-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" data-sheet-panel>
+    <span class="handle" aria-hidden="true"></span>
+    <div class="bar">
+      <h2 class="title" id="sheet-title">{t.menuTitle}</h2>
+      <IconButton icon="x" label={t.closeMenu} data-sheet-close />
+    </div>
+    <div class="content">
+      <SearchField lang={lang} id="search-sheet" />
+      <LangSwitch lang={lang} />
+      <NavLinks groups={groups} lang={lang} current={current} place="sheet" />
+    </div>
+  </div>
+</div>
+
+<style>
+  .sheet-root {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+  }
+  .sheet-root[hidden] {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .sheet-root {
+      display: none;
+    }
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--k-scrim);
+    animation: fade var(--k-dur-micro) linear;
+  }
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--k-space-3);
+    padding: var(--k-space-3) var(--k-space-5) var(--k-space-8);
+    background: var(--k-elevated);
+    border-radius: var(--k-radius-sheet) var(--k-radius-sheet) 0 0;
+    box-shadow: var(--k-shadow-lg);
+    animation: sheet-in var(--k-dur-sheet) var(--k-ease);
+  }
+  @media (min-width: 768px) {
+    .sheet {
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      top: 50%;
+      width: min(480px, calc(100vw - var(--k-space-12)));
+      transform: translate(-50%, -50%);
+      border-radius: var(--k-radius-sheet);
+      animation: none;
+    }
+    .handle {
+      display: none;
+    }
+  }
+  .handle {
+    align-self: center;
+    width: 36px;
+    height: 4px;
+    flex: none;
+    border-radius: var(--k-radius-full);
+    background: var(--k-border);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-2);
+  }
+  .title {
+    margin: 0;
+    font-family: var(--k-font-display);
+    font-size: var(--k-text-lg);
+    line-height: var(--k-leading-lg);
+    font-weight: var(--k-weight-bold);
+  }
+  .content {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--k-space-4);
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(16px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>

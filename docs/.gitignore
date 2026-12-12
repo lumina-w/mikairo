@@ -1,0 +1,32 @@
+# Dependencies of the guide site
+node_modules/
+
+# Build and test output
+dist/
+.astro/
+.vercel/
+coverage/
+test-results/
+playwright-report/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Claude Code local settings and hook symlinks from @lumina-w/dev-standards
+.claude/settings.local.json
+.claude/worktrees/
+.claude/hooks/guard_protected_commit.sh
+.claude/hooks/guard_branch_scoped_git.sh
+.claude/hooks/guard_merge_confirmation.sh
