@@ -1,0 +1,121 @@
+[project]
+name = "mikairo-api"
+version = "0.1.0"
+description = "Mi Kairo API (Django REST Framework)."
+requires-python = ">=3.15,<3.16"
+# Runtime dependencies, installed in the `deps` stage of Dockerfile. uv.lock
+# pins every direct and transitive version with hashes; the image installs
+# from it with `uv sync --frozen`. Change a dependency here, run
+# `pnpm --filter api run deps:lock`, then rebuild with `pnpm run setup`.
+dependencies = [
+    "Django==5.2.19",
+    "djangorestframework==3.18.3",
+    "django-allauth[socialaccount]==65.21.1",
+    "drf-spectacular==0.30.0",
+    "drf-spectacular-sidecar==2026.10.1",
+    "django-environ==0.14.0",
+    "django-anymail[brevo]==15.2",
+    "argon2-cffi==25.1.0",
+    "django-cors-headers==4.9.0",
+    "django-filter==26.2",
+    "cryptography==50.0.2",
+    "PyJWT==2.15.1",
+    "celery[redis]==5.7.0",
+    "django-celery-beat==2.9.0",
+    "psycopg[binary]==3.3.8",
+    "gunicorn==26.2.0",
+    "whitenoise==6.12.0",
+]
+
+[dependency-groups]
+# Tooling and tests, installed in the `dev` stage only.
+dev = [
+    "ruff==0.16.0",
+    "black==26.10.1",
+    "mypy==1.19.1",
+    "django-stubs[compatible-mypy]==5.2.9",
+    "djangorestframework-stubs==3.16.9",
+    "types-PyYAML==6.0.12.20261103",
+    "pytest==9.2.0",
+    "pytest-django==4.14.0",
+    "factory-boy==3.3.3",
+    "coverage==7.17.2",
+    "pytest-cov==7.1.0",
+    "pip-audit==2.10.1",
+    "bandit==1.9.4",
+    "pre-commit==4.7.0",
+    "PyYAML==6.0.4",
+]
+
+[tool.uv]
+# An application, not a package: uv installs the dependencies only.
+package = false
+# The images are Linux; the lock does not carry other platforms.
+environments = ["sys_platform == 'linux'"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+extend-exclude = "/migrations/"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ", "S", "C4", "SIM", "RUF", "TID"]
+ignore = [
+    "E501",   # black owns line length
+    "RUF012", # Django and DRF class attributes are mutable by design
+    "DJ001",  # nullable text fields are deliberate: the contract returns null, not ""
+]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106", "S311"]
+"conftest.py" = ["S101", "S105"]
+"config/settings/*.py" = ["F403", "F405"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["config", "core", "accounts", "categories", "habits", "tracking", "integrations", "focus", "gamification", "notifications", "reports", "imports", "commercial", "catalog", "conftest"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "."
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+strict_optional = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+check_untyped_defs = true
+disallow_untyped_defs = false
+ignore_missing_imports = true
+exclude = ["/migrations/", "/tests/"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["."]
+testpaths = ["."]
+python_files = ["test_*.py"]
+addopts = "--strict-markers -p no:cacheprovider"
+markers = [
+    "redis: needs a real Redis server (REDIS_URL); skipped when it is not set",
+]
+filterwarnings = ["error::DeprecationWarning:accounts.*", "error::DeprecationWarning:core.*"]
+
+[tool.coverage.run]
+source = ["."]
+branch = true
+omit = ["*/migrations/*", "*/tests/*", "config/*", "manage.py", "conftest.py"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.bandit]
+exclude_dirs = ["*/tests", "*/migrations"]
