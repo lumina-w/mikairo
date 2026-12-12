@@ -1,0 +1,78 @@
+---
+import BenefitCard from '../../src/astro/molecules/BenefitCard.astro';
+import CheckList from '../../src/astro/molecules/CheckList.astro';
+import FaqItem from '../../src/astro/molecules/FaqItem.astro';
+import ForWhoCard from '../../src/astro/molecules/ForWhoCard.astro';
+import FlowCard from '../../src/astro/molecules/FlowCard.astro';
+import FooterLink from '../../src/astro/molecules/FooterLink.astro';
+import HelpBox from '../../src/astro/molecules/HelpBox.astro';
+import HighlightQuote from '../../src/astro/molecules/HighlightQuote.astro';
+import ProblemCard from '../../src/astro/molecules/ProblemCard.astro';
+import StepItem from '../../src/astro/molecules/StepItem.astro';
+---
+
+<main class="showcase">
+  <header>
+    <span class="eyebrow">Atomic Design · Molecules</span>
+    <h1>Mikairo Landing Molecules</h1>
+    <p>Reusable compositions built from the landing atoms.</p>
+  </header>
+
+  <div class="grid">
+    <section class="sample">
+      <h2>Benefit card</h2>
+      <BenefitCard title="Build a routine" description="Bring your habits and plans into one clear view.">
+        <div class="demo-content">Weekly progress preview</div>
+      </BenefitCard>
+    </section>
+    <section class="sample">
+      <h2>Checklist</h2>
+      <CheckList items={['Track recurring habits', 'Plan focused sessions']} tone="success" layout="column" />
+    </section>
+    <section class="sample">
+      <h2>FAQ item</h2>
+      <FaqItem id="storybook" question="Can I change my plan later?" answer="Yes. Your preferences can be updated at any time." open />
+    </section>
+    <section class="sample">
+      <h2>For who</h2>
+      <ForWhoCard icon="target" text="People who want a calmer way to plan their week." />
+    </section>
+    <section class="sample">
+      <h2>Flow card</h2>
+      <FlowCard icon="calendar" tone="info" label="Next up" value="Plan the week" />
+    </section>
+    <section class="sample">
+      <h2>Footer link</h2>
+      <ul class="link-list"><FooterLink label="Product guide" href="#" /></ul>
+    </section>
+    <section class="sample">
+      <h2>Help box</h2>
+      <HelpBox text="Need a hand? Write to us." email="hello@kairo.co" />
+    </section>
+    <section class="sample">
+      <h2>Quote</h2>
+      <HighlightQuote quote="Small steps are easier to keep." author="Mikairo" />
+    </section>
+    <section class="sample">
+      <h2>Problem card</h2>
+      <ProblemCard icon="layers" text="Too many lists make it hard to see what matters." />
+    </section>
+    <section class="sample">
+      <h2>Step item</h2>
+      <ol class="steps"><StepItem number="01" title="Choose a focus" description="Start with one thing that matters today." optionalLabel="Optional" /></ol>
+    </section>
+  </div>
+</main>
+
+<style>
+  .showcase { max-width: var(--mk-container-page); margin: 0 auto; color: var(--mk-color-text-primary); font-family: var(--mk-font-family-sans); }
+  header { margin: 0 0 var(--mk-space-8); }
+  header p { color: var(--mk-color-text-secondary); }
+  .eyebrow { color: var(--mk-color-primary); font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { margin: var(--mk-space-2) 0; font: 700 clamp(30px, 4vw, 44px)/1.1 var(--mk-font-family-display); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--mk-space-4); }
+  .sample { display: grid; align-content: start; gap: var(--mk-space-4); min-width: 0; padding: var(--mk-space-6); border: 1px solid var(--mk-color-border); border-radius: var(--mk-radius-card); background: var(--mk-color-surface); box-shadow: var(--mk-shadow-sm); }
+  h2 { margin: 0; font: 600 15px/1.4 var(--mk-font-family-sans); }
+  .demo-content { padding: var(--mk-space-4); border-radius: var(--mk-radius-control); background: var(--mk-color-sunken); color: var(--mk-color-text-secondary); }
+  .link-list, .steps { margin: 0; padding: 0; list-style: none; }
+</style>
