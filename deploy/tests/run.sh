@@ -66,8 +66,8 @@ cat >"$deploy/.env.stg" <<EOF
 APP_NAME=Mikairo
 APP_DOMAIN=app.example.test
 ADMIN_URL_PATH=ops/
-API_IMAGE_REPOSITORY=registry.example.test/mikairo-back
-FRONT_IMAGE_REPOSITORY=registry.example.test/mikairo-front
+API_IMAGE_REPOSITORY=registry.example.test/mikairo-api
+FRONT_IMAGE_REPOSITORY=registry.example.test/mikairo-web
 POSTGRES_DB=$db
 POSTGRES_USER=$PGUSER
 POSTGRES_PASSWORD="not used by the fake"
