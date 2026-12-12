@@ -2145,7 +2145,7 @@ export interface components {
     Problem: {
       /**
        * Format: uri
-       * @description `https://kairo.co/problems/<code>`, documentation only.
+       * @description `https://mikairo.co/problems/<code>`, documentation only.
        */
       type: string;
       title: string;
@@ -3310,7 +3310,7 @@ export interface components {
       content: {
         /**
          * @example {
-         *       "type": "https://kairo.co/problems/validation_error",
+         *       "type": "https://mikairo.co/problems/validation_error",
          *       "title": "Validation error",
          *       "status": 400,
          *       "detail": "One or more fields are invalid.",
@@ -3337,7 +3337,7 @@ export interface components {
       content: {
         /**
          * @example {
-         *       "type": "https://kairo.co/problems/authentication_required",
+         *       "type": "https://mikairo.co/problems/authentication_required",
          *       "title": "Authentication required",
          *       "status": 401,
          *       "code": "authentication_required"
@@ -3354,7 +3354,7 @@ export interface components {
       content: {
         /**
          * @example {
-         *       "type": "https://kairo.co/problems/permission_denied",
+         *       "type": "https://mikairo.co/problems/permission_denied",
          *       "title": "Permission denied",
          *       "status": 403,
          *       "code": "permission_denied"
@@ -3371,7 +3371,7 @@ export interface components {
       content: {
         /**
          * @example {
-         *       "type": "https://kairo.co/problems/not_found",
+         *       "type": "https://mikairo.co/problems/not_found",
          *       "title": "Not found",
          *       "status": 404,
          *       "code": "not_found"
@@ -3388,7 +3388,7 @@ export interface components {
       content: {
         /**
          * @example {
-         *       "type": "https://kairo.co/problems/stale_update",
+         *       "type": "https://mikairo.co/problems/stale_update",
          *       "title": "Stale update",
          *       "status": 409,
          *       "code": "stale_update"
@@ -3405,7 +3405,7 @@ export interface components {
       content: {
         /**
          * @example {
-         *       "type": "https://kairo.co/problems/export_expired",
+         *       "type": "https://mikairo.co/problems/export_expired",
          *       "title": "Export expired",
          *       "status": 410,
          *       "code": "export_expired"
@@ -3422,7 +3422,7 @@ export interface components {
       content: {
         /**
          * @example {
-         *       "type": "https://kairo.co/problems/payload_too_large",
+         *       "type": "https://mikairo.co/problems/payload_too_large",
          *       "title": "Payload too large",
          *       "status": 413,
          *       "code": "payload_too_large"
@@ -3439,7 +3439,7 @@ export interface components {
       content: {
         /**
          * @example {
-         *       "type": "https://kairo.co/problems/unsupported_media_type",
+         *       "type": "https://mikairo.co/problems/unsupported_media_type",
          *       "title": "Unsupported media type",
          *       "status": 415,
          *       "code": "unsupported_media_type"
@@ -3456,7 +3456,7 @@ export interface components {
       content: {
         /**
          * @example {
-         *       "type": "https://kairo.co/problems/insufficient_coins",
+         *       "type": "https://mikairo.co/problems/insufficient_coins",
          *       "title": "Insufficient coins",
          *       "status": 422,
          *       "code": "insufficient_coins"
@@ -3475,7 +3475,7 @@ export interface components {
       content: {
         /**
          * @example {
-         *       "type": "https://kairo.co/problems/rate_limited",
+         *       "type": "https://mikairo.co/problems/rate_limited",
          *       "title": "Rate limited",
          *       "status": 429,
          *       "code": "rate_limited"
@@ -3731,7 +3731,7 @@ export interface operations {
         content: {
           /**
            * @example {
-           *       "type": "https://kairo.co/problems/account_pending_deletion",
+           *       "type": "https://mikairo.co/problems/account_pending_deletion",
            *       "title": "Account pending deletion",
            *       "status": 409,
            *       "detail": "Your account will be deleted on the date shown. You can cancel the deletion.",
@@ -5415,7 +5415,7 @@ export interface operations {
         content: {
           /**
            * @example {
-           *       "next": "https://app.kairo.co/api/v1/logs?cursor=cD0yMDI2LTExLTA5",
+           *       "next": "https://app.mikairo.co/api/v1/logs?cursor=cD0yMDI2LTExLTA5",
            *       "previous": null,
            *       "results": [
            *         {
@@ -7075,7 +7075,7 @@ export interface operations {
         content: {
           /**
            * @example {
-           *       "next": "https://app.kairo.co/api/v1/focus/sessions?cursor=cD0yMDI2LTExLTA5",
+           *       "next": "https://app.mikairo.co/api/v1/focus/sessions?cursor=cD0yMDI2LTExLTA5",
            *       "previous": null,
            *       "results": [
            *         {
@@ -7425,7 +7425,7 @@ export interface operations {
         content: {
           /**
            * @example {
-           *       "next": "https://app.kairo.co/api/v1/wallet/transactions?cursor=cD0yMDI2LTExLTA5",
+           *       "next": "https://app.mikairo.co/api/v1/wallet/transactions?cursor=cD0yMDI2LTExLTA5",
            *       "previous": null,
            *       "results": [
            *         {
@@ -7598,7 +7598,7 @@ export interface operations {
         content: {
           /**
            * @example {
-           *       "next": "https://app.kairo.co/api/v1/notifications?cursor=cD0yMDI2LTExLTA5",
+           *       "next": "https://app.mikairo.co/api/v1/notifications?cursor=cD0yMDI2LTExLTA5",
            *       "previous": null,
            *       "results": [
            *         {

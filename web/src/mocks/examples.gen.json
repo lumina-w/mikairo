@@ -89,7 +89,7 @@
     "path": "/auth/browser/v1/auth/login",
     "responses": {
       "409": {
-        "type": "https://kairo.co/problems/account_pending_deletion",
+        "type": "https://mikairo.co/problems/account_pending_deletion",
         "title": "Account pending deletion",
         "status": 409,
         "detail": "Your account will be deleted on the date shown. You can cancel the deletion.",
@@ -778,7 +778,7 @@
     "path": "/logs",
     "responses": {
       "200": {
-        "next": "https://app.kairo.co/api/v1/logs?cursor=cD0yMDI2LTExLTA5",
+        "next": "https://app.mikairo.co/api/v1/logs?cursor=cD0yMDI2LTExLTA5",
         "previous": null,
         "results": [
           {
@@ -1618,7 +1618,7 @@
     "path": "/focus/sessions",
     "responses": {
       "200": {
-        "next": "https://app.kairo.co/api/v1/focus/sessions?cursor=cD0yMDI2LTExLTA5",
+        "next": "https://app.mikairo.co/api/v1/focus/sessions?cursor=cD0yMDI2LTExLTA5",
         "previous": null,
         "results": [
           {
@@ -1783,7 +1783,7 @@
     "path": "/wallet/transactions",
     "responses": {
       "200": {
-        "next": "https://app.kairo.co/api/v1/wallet/transactions?cursor=cD0yMDI2LTExLTA5",
+        "next": "https://app.mikairo.co/api/v1/wallet/transactions?cursor=cD0yMDI2LTExLTA5",
         "previous": null,
         "results": [
           {
@@ -1871,7 +1871,7 @@
     "path": "/notifications",
     "responses": {
       "200": {
-        "next": "https://app.kairo.co/api/v1/notifications?cursor=cD0yMDI2LTExLTA5",
+        "next": "https://app.mikairo.co/api/v1/notifications?cursor=cD0yMDI2LTExLTA5",
         "previous": null,
         "results": [
           {

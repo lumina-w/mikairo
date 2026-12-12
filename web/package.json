@@ -1,11 +1,10 @@
 {
-  "name": "mikairo-front",
+  "name": "web",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "packageManager": "pnpm@10.34.9",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=24 <25"
   },
   "scripts": {
     "dev": "vite",
@@ -19,15 +18,17 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "api:sync": "node scripts/sync-contract.mjs",
-    "api:types": "openapi-typescript contract/openapi.yaml -o src/shared/api/schema.gen.ts && node scripts/gen-mock-examples.mjs && prettier --write src/shared/api/schema.gen.ts src/mocks/examples.gen.json > /dev/null",
+    "api:types": "openapi-typescript \"$(git rev-parse --show-toplevel)/api/openapi.yaml\" -o src/shared/api/schema.gen.ts && node scripts/gen-mock-examples.mjs && prettier --write src/shared/api/schema.gen.ts src/mocks/examples.gen.json > /dev/null",
     "api:check": "pnpm run api:types && git diff --exit-code -- src/shared/api/schema.gen.ts src/mocks/examples.gen.json",
     "i18n:sync": "node scripts/sync-locales.mjs",
     "size": "node scripts/check-bundle-size.mjs",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build",
     "audit": "pnpm audit --audit-level=high",
-    "svg:components": "node scripts/gen-svg-components.mjs && prettier --write src/shared/ui/atoms/svg.gen.tsx > /dev/null"
+    "svg:components": "node scripts/gen-svg-components.mjs && prettier --write src/shared/ui/atoms/svg.gen.tsx > /dev/null",
+    "lint:fix": "eslint . --fix",
+    "test:unit": "vitest run",
+    "storybook:build": "storybook build",
+    "clean": "rm -rf dist dev-dist coverage storybook-static playwright-report test-results .turbo node_modules"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.1",
@@ -103,16 +104,5 @@
     "workerDirectory": [
       "public"
     ]
-  },
-  "pnpm": {
-    "overrides": {
-      "cross-spawn": ">=7.1.0",
-      "ws": ">=8.23.0"
-    },
-    "peerDependencyRules": {
-      "allowedVersions": {
-        "eslint-plugin-jsx-a11y>eslint": "10"
-      }
-    }
   }
 }

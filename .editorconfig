@@ -2,14 +2,16 @@ root = true
 
 [*]
 indent_style = space
-indent_size = 4
+indent_size = 2
 end_of_line = lf
 charset = utf-8
 trim_trailing_whitespace = true
 insert_final_newline = true
 
-[*.{yml,yaml,json,toml,html,txt}]
-indent_size = 2
+# api and the deploy scripts keep four spaces; everything else (the
+# JavaScript components, YAML, JSON) uses two.
+[*.{py,sh,toml,cfg,ini,conf,template}]
+indent_size = 4
 
 [*.md]
 indent_size = 2

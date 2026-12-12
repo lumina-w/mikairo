@@ -1,19 +1,10 @@
 {
-  "name": "@lumina-w/kairo-ui",
-  "version": "0.1.0",
-  "private": false,
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/lumina-w/mikairo-ui.git"
-  },
+  "name": "@mikairo/ui",
+  "version": "1.1.0",
+  "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.10.0",
   "engines": {
     "node": ">=24 <25"
-  },
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
   },
   "sideEffects": [
     "**/*.css"
@@ -51,11 +42,14 @@
     "test:coverage": "vitest run --coverage",
     "storybook": "storybook dev --host 127.0.0.1 -p 6007",
     "storybook:astro": "storybook dev --config-dir .storybook-astro --port 6008 --host 127.0.0.1",
-    "build-storybook": "storybook build",
-    "build-storybook:astro": "storybook build --config-dir .storybook-astro --output-dir storybook-astro-static",
     "preview-storybook": "vite preview --outDir storybook-static --port 6009 --strictPort",
     "test:a11y": "playwright test",
-    "audit": "pnpm audit --audit-level=high"
+    "audit": "pnpm audit --audit-level=high",
+    "storybook:build": "storybook build && storybook build --config-dir .storybook-astro --output-dir storybook-astro-static",
+    "dev": "storybook dev --host 127.0.0.1 -p 6007",
+    "lint:fix": "eslint . --fix",
+    "test:unit": "vitest run",
+    "clean": "rm -rf dist coverage storybook-static storybook-astro-static playwright-report test-results .turbo node_modules"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -91,7 +85,6 @@
     "prettier": "3.10.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "semantic-release": "25.0.9",
     "storybook": "10.6.6",
     "tailwindcss": "4.3.5",
     "ts-dedent": "^2.3.0",

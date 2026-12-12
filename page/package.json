@@ -1,12 +1,11 @@
 {
-  "name": "mikairo-page",
+  "name": "page",
   "type": "module",
   "version": "0.1.0",
   "private": true,
   "license": "UNLICENSED",
-  "packageManager": "pnpm@11.29.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=24 <25"
   },
   "scripts": {
     "dev": "astro dev --host 127.0.0.1 --port 4321",
@@ -20,7 +19,10 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lint:fix": "eslint . --fix",
+    "test:unit": "vitest run",
+    "clean": "rm -rf dist .astro coverage playwright-report test-results .turbo node_modules"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
