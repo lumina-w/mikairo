@@ -1,5 +1,5 @@
 /* Design tokens of the Mikairo design system (ui/docs/design), copied verbatim from the
-   tokens.css of mikairo-front, the implementation of ui/docs/design/tokens. Only this header
+   tokens.css of web, the implementation of ui/docs/design/tokens. Only this header
    comment changed (no em dash). Do not edit values here: change the design system first.
    Original header: Mikairo design tokens, generated from tokens.json. Import once at app root. */
 /* Theme switching: set data-theme="light" | "dark" on <html>. Without the attribute, the OS preference applies. */

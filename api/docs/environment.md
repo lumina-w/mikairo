@@ -89,7 +89,7 @@ production.
 | Variable | Kind | Description |
 |---|---|---|
 | `AUDIT_HASH_KEY` | S, R | HMAC key for the IP and user agent hashes of `AuditLog` (also hashes the `jti` in `InternalAccessLog`) |
-| `INTERNAL_COMMERCIAL_API_ENABLED` | C | Serves `/internal/commercial/v1/` for Lúmina OS (mikairo-docs ADR 0015), default `false`; while off the namespace answers `404`. Production refuses to start with it on unless the variables below are set (the Cloudflare Access pair only in `cloudflare-access` mode) |
+| `INTERNAL_COMMERCIAL_API_ENABLED` | C | Serves `/internal/commercial/v1/` for Lúmina OS (ADR 0015), default `false`; while off the namespace answers `404`. Production refuses to start with it on unless the variables below are set (the Cloudflare Access pair only in `cloudflare-access` mode) |
 | `INTERNAL_COMMERCIAL_PUBLIC_KEYS` | C | JSON object `{"<kid>": "<PEM public key>"}` of Lúmina OS (EdDSA or ES256); keep two during a rotation, remove a `kid` to revoke it |
 | `INTERNAL_COMMERCIAL_AUDIENCE`, `INTERNAL_COMMERCIAL_ISSUER` | C | `mikairo:<env>` and `lumina-os:<env>` with `env` one of `dev`, `stg`, `prod`; distinct per environment |
 | `INTERNAL_COMMERCIAL_CONSENT_POLICY_VERSION` | C | First `PRIVACY_POLICY_VERSION` that names the internal analytics purpose, default `2`. `/accounts`, `/accounts/{id}` and `/events` serve only accounts whose accepted version runs from it to the current one, and only tombstones of accounts that had accepted; `/activity/daily` counts every user |

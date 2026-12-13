@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Guidance for Claude Code when working in the Mikairo monorepo by Lúmina W
-(repository `mikairo-back` until the owner renames it to `mikairo`).
+(repository `mikairo`).
 `AGENTS.md` carries the same rules in a generic form for other agents; the two
 never contradict each other. This file wins over `~/.claude/CLAUDE.md` where
 they overlap.
@@ -149,7 +149,8 @@ gate, inside the `dev` image), `api / production image`, `web / verify`,
 `ui / verify`, `page / verify`, `docs / verify`, `workspace` (frozen lockfile,
 script descriptions, Turborepo, `pnpm audit`), `deploy / scripts` (shellcheck,
 `docker compose config`, deploy, backup and restore tests) and `gitleaks`.
-`gate` is the only required check. `security.yml` audits `api/uv.lock` and
+`gate` is the only required check. `security-node.yml` audits the pnpm
+lockfile (`audit / pnpm-audit`, blocking at high). `security.yml` audits `api/uv.lock` and
 runs bandit (blocking, also weekly); `codeql.yml` analyzes Python and
 JavaScript. CD (`cd.yml`, push to `stg` or `main`): builds, scans and pushes
 `ghcr.io/lumina-w/mikairo-api` and `mikairo-web` by digest, then one job on

@@ -1,4 +1,4 @@
-# Contributing to mikairo-back
+# Contributing to Mi Kairo
 
 This repository follows the Lúmina W standard shared by the TerraCore
 repositories: the git flow, commit format and PR rules come from

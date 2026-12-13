@@ -1,4 +1,4 @@
-"""Facts the internal commercial API serves to Lúmina OS (mikairo-docs ADR 0015).
+"""Facts the internal commercial API serves to Lúmina OS (ADR 0015).
 
 No model here has a foreign key to `User`: the rows must outlive the purge,
 and they never hold personal or habit data.

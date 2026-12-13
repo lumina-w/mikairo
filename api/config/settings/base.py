@@ -216,7 +216,7 @@ SOCIALACCOUNT_PROVIDERS = {
 }
 HEADLESS_ONLY = True
 HEADLESS_CLIENTS = ("browser",)
-# Email links point at the PWA routes of mikairo-docs frontend-architecture.md;
+# Email links point at the PWA routes of web/docs/frontend-architecture.md;
 # the key travels as a query parameter (allauth url-encodes it there).
 HEADLESS_FRONTEND_URLS = {
     "account_confirm_email": f"{APP_URL}/verify-email?key={{key}}",

@@ -82,8 +82,8 @@ flowchart TB
 - Deployment pulls the image by digest, runs migrations, restarts `api`,
   `worker` and `beat`, reloads the proxy and runs a health check
   (`GET /api/v1/health`), in a script executed by the CD workflow over SSH or
-  by a self-hosted runner. The script and its runbook are in `mikairo-back`
-  (`deploy/scripts/deploy.sh`, `deploy/docs.md`); a failed health check
+  by a self-hosted runner. The script and its runbook are in this repository
+  (`deploy/scripts/deploy.sh`, `deploy/DEPLOYMENT.md`); a failed health check
   starts the previous digest again.
 - Rollback: redeploy the previous digest; migrations are written to be
   backward compatible for one release (expand then contract).
@@ -117,7 +117,7 @@ Frontend build variables (`VITE_*`) are public and listed in
 - Daily `pg_dump` (custom format) at a low-traffic hour (08:30 UTC for
   production, 09:00 UTC for staging), encrypted with `age` on the VPS before it
   is written, copied to off-VPS storage with rclone and checked, retention 30
-  days locally and remotely (`mikairo-back` `deploy/scripts/backup-db.sh`).
+  days locally and remotely (`deploy/scripts/backup-db.sh`).
 - Export archives and media (none in the MVP besides exports) are not backed
   up: exports are regenerable and expire in 72 hours.
 - The backup script logs success and failure; a failed backup creates an
@@ -130,7 +130,7 @@ Frontend build variables (`VITE_*`) are public and listed in
    counts of `User`, `Habit`, `HabitLog`.
 3. Keep in `CALENDAR_TOKEN_KEYS` the key the dump's tokens were encrypted
    with; without it, calendar connections become `reauth_required` and users
-   reconnect (data is not lost). `mikairo-back` `deploy/scripts/restore-db.sh`
+   reconnect (data is not lost). `deploy/scripts/restore-db.sh`
    checks the archive and the age identity before stopping anything and
    prints the row counts.
 4. Start `api`, run the health check, then `worker` and `beat`.

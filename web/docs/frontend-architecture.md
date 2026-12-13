@@ -2,7 +2,7 @@
 
 Last updated: 10-11-2026
 
-`mikairo-front` is an offline-first PWA built with React, Vite, TypeScript,
+`web` is an offline-first PWA built with React, Vite, TypeScript,
 Tailwind, vite-plugin-pwa, Dexie.js (IndexedDB), Recharts and react-i18next.
 This document describes routes, state, the offline layer, the service worker
 and the caching strategy. No visual design is specified here; the functional

@@ -1,6 +1,6 @@
 """Read queries of the internal commercial API, in the contract's shapes.
 
-The only cross-user reads of the API (mikairo-docs ADR 0015). They return
+The only cross-user reads of the API (ADR 0015). They return
 allowlisted dicts built by `account_snapshot`, never model instances.
 """
 

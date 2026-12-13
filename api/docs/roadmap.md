@@ -62,9 +62,12 @@ Next (agent):
   Adopting it is a design system task per component (`web/docs/roadmap.md`,
   `page/docs/roadmap.md`, `docs/roadmap.md`), declared as
   `"@mikairo/ui": "workspace:^1.1.0"`.
-- [ ] After the repository is renamed: one pass over the prose that still
-  names `mikairo-back`, `mikairo-front`, `mikairo-page`, `mikairo-docs` and
-  `mikairo-ui` (ADRs excluded), and `docs_repo` in `claude.yml` and `qa.yml`.
+- [ ] The repository is `lumina-w/mikairo` since 13-12-2026 and the prose
+  names the components. Left: sections 1 and 2 of
+  `deploy/docs/owner-setup.md` still describe the settings of four
+  repositories, `docs_repo: mikairo-docs` in `claude.yml` and `qa.yml`, and
+  the server folders `/opt/mikairo/<environment>/mikairo-back` (renaming them
+  is a change on the VPS, with `deploy/runner/mikairo-deploy`).
 - [ ] The dated checkpoints (09-11-2026, 10-11-2026) left this repository as
   historical material; they go to the internal documentation of Lúmina OS
   (`api/docs/products/mikairo/` in `lumina-w/luminaw`).

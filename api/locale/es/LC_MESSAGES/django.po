@@ -1,4 +1,4 @@
-# es translations of mikairo-back.
+# es translations of the api component.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
