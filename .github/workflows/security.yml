@@ -1,0 +1,31 @@
+# Dependency and code scanning of the api component, apart from ci.yml on
+# purpose: it also runs weekly, so an advisory published midweek does not wait
+# for the next push. The JavaScript workspace is audited in ci.yml (workspace).
+
+name: Security
+
+on:
+  push:
+    branches: [dev, stg, main]
+  pull_request:
+    branches: [dev, stg, main]
+  schedule:
+    # Mondays 06:00 UTC (01:00 COT).
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # pip-audit of api/uv.lock and bandit on the api code, both blocking.
+  audit:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-python.yml@v3.1.1
+    with:
+      runner-label: ubuntu-latest
+      python-version-file: api/.python-version
+      working-directory: api
+      uv-lock: true
+      bandit-path: api
+      bandit-exclude: '*/tests/*,*/migrations/*,*/.venv/*,*/venv/*,*/conftest.py'
+      bandit-blocking: true

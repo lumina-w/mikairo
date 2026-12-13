@@ -1,0 +1,10 @@
+{
+  "step3": {
+    "connectError": "No pudimos iniciar la conexión. Inténtalo de nuevo."
+  },
+  "step2": {
+    "quit": "Hábito a dejar",
+    "build": "Hábito a implementar",
+    "created": "Listo. Ya tienes tu primer hábito."
+  }
+}

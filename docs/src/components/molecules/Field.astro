@@ -1,0 +1,71 @@
+---
+import StatusPill from '@atoms/StatusPill.astro';
+import { langFromPath } from '@utils/constants';
+
+// One field of a form as the app labels it, with a StatusPill that says whether it is
+// required, optional or filled in by the app.
+interface Props {
+  name: string;
+  tag?: 'required' | 'optional' | 'automatic';
+}
+const { name, tag } = Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const LABEL = {
+  es: { required: 'Obligatorio', optional: 'Opcional', automatic: 'Automático' },
+  en: { required: 'Required', optional: 'Optional', automatic: 'Automatic' },
+}[lang];
+const STATUS = { required: 'in-progress', optional: 'pending', automatic: 'pending-sync' } as const;
+const ICON = { required: 'asterisk', optional: 'circle-dashed', automatic: 'sparkles' };
+---
+
+<div class="field">
+  <div class="top">
+    <span class="name">{name}</span>
+    {
+      tag && (
+        <StatusPill status={STATUS[tag]} icon={ICON[tag]}>
+          {LABEL[tag]}
+        </StatusPill>
+      )
+    }
+  </div>
+  <div class="desc"><slot /></div>
+</div>
+
+<style>
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--k-space-1);
+    padding: var(--k-space-3) var(--k-space-5);
+    border-bottom: 1px solid var(--k-border);
+  }
+  .field:last-child {
+    border-bottom: none;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    flex-wrap: wrap;
+  }
+  .name {
+    font-size: var(--k-text-sm);
+    line-height: var(--k-leading-sm);
+    font-weight: var(--k-weight-semibold);
+  }
+  .desc {
+    font-size: var(--k-text-sm);
+    line-height: var(--k-leading-sm);
+    color: var(--k-text-2);
+  }
+  .desc :global(p) {
+    margin: 0;
+  }
+  .desc :global(p + p) {
+    margin-top: var(--k-space-2);
+  }
+  .desc :global(strong) {
+    color: var(--k-text);
+  }
+</style>

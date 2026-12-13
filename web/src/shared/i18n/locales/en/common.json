@@ -1,0 +1,155 @@
+{
+  "app": {
+    "name": "{{appName}}",
+    "tagline": "Minimum consistency, real progress."
+  },
+  "nav": {
+    "today": "Today",
+    "week": "Week",
+    "calendar": "Calendar",
+    "sessions": "Sessions",
+    "dashboard": "Dashboard",
+    "more": "More",
+    "archive": "Archive",
+    "categories": "Categories",
+    "settings": "Settings",
+    "shop": "Shop"
+  },
+  "header": {
+    "week": "Week {{number}}",
+    "weekRange": "{{start}} to {{end}}",
+    "changeLanguageTo": "Change language to {{language}}",
+    "changeThemeTo": "Change theme to {{theme}}",
+    "coins_one": "{{count}} coin",
+    "coins_other": "{{count}} coins"
+  },
+  "sidebar": {
+    "profile": "Profile",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
+  },
+  "sync": {
+    "synced": "Synced",
+    "syncedAgo": "Synced {{time}} ago",
+    "syncing": "Syncing…",
+    "syncingCount_one": "Syncing {{count}} log",
+    "syncingCount_other": "Syncing {{count}} logs",
+    "pending_one": "{{count}} log pending",
+    "pending_other": "{{count}} logs pending",
+    "pendingBadge": "Not synced",
+    "error": "Couldn’t sync",
+    "retry": "Retry",
+    "offlineBanner": "You’re offline. Your logs are saved on this device and sync when you reconnect.",
+    "offlineSaved": "Saved on this device. It will sync when you’re back online.",
+    "allDone": "Synced. You’re all caught up.",
+    "errorBanner_one": "We couldn’t sync {{count}} log. It’s still saved on this device.",
+    "errorBanner_other": "We couldn’t sync {{count}} logs. They’re still saved on this device."
+  },
+  "status": {
+    "pending": "Pending",
+    "inProgress": "In progress",
+    "minMet": "Minimum met",
+    "goalMet": "Goal reached",
+    "missed": "Missed",
+    "protected": "Protected",
+    "doneToday": "Done today",
+    "notScheduled": "Not scheduled",
+    "scheduled": "Scheduled",
+    "pendingToday": "Pending today",
+    "cleanDay": "Clean day",
+    "relapse": "Relapse",
+    "atRisk": "At risk"
+  },
+  "units": {
+    "L": "L",
+    "ml": "ml",
+    "g": "g",
+    "min": "min",
+    "h": "h",
+    "times": "times",
+    "litres": "Litres",
+    "grams": "Grams",
+    "minutes": "Minutes",
+    "hours": "Hours",
+    "timesLabel": "Times",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
+  },
+  "target": {
+    "min": "min {{value}}",
+    "goal": "goal {{value}}",
+    "minGoal": "min {{min}} · goal {{goal}}",
+    "perWeek": "per week",
+    "perMonth": "per month",
+    "onceADay": "once a day"
+  },
+  "streak": {
+    "aria_one": "Streak: {{count}} day",
+    "aria_other": "Streak: {{count}} days",
+    "best": "Best streak",
+    "current": "Current streak"
+  },
+  "weekdays": {
+    "short": [
+      "M",
+      "T",
+      "W",
+      "T",
+      "F",
+      "S",
+      "S"
+    ],
+    "long": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ]
+  },
+  "periods": {
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "quarter": "Quarter",
+    "thisWeek": "this week",
+    "thisMonth": "this month",
+    "previous": "Previous period",
+    "next": "Next period",
+    "backToCurrent": "Go to this week"
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "continue": "Continue",
+    "skip": "Skip",
+    "edit": "Edit",
+    "delete": "Delete",
+    "archive": "Archive",
+    "undo": "Undo",
+    "change": "Change",
+    "add": "Add",
+    "create": "Create",
+    "viewAsTable": "View as table",
+    "viewAsList": "View as list",
+    "retry": "Retry",
+    "reload": "Reload",
+    "goToToday": "Go to Today",
+    "optional": "(optional)",
+    "required": "Required"
+  },
+  "coins": {
+    "earned": "+{{count}} coins",
+    "balance": "Balance: {{count}}"
+  },
+  "toast": {
+    "logged": "{{habit}} logged. +{{coins}} coins",
+    "minMet": "You hit the minimum for {{habit}}. That’s what builds the habit.",
+    "goalMet": "Goal reached for {{habit}}.",
+    "habitCreated": "Habit \"{{habit}}\" created. Log it when you do it."
+  }
+}

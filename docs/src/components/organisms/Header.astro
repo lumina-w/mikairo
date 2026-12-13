@@ -1,0 +1,94 @@
+---
+import Icon from '@atoms/Icon.astro';
+import Button from '@atoms/Button.astro';
+import SearchField from '@molecules/SearchField.astro';
+import { APP_URL, type Lang } from '@utils/constants';
+import { ui } from '@i18n/ui';
+
+// Desktop Header of the design system (1024 px and up): 64 px, surface with a bottom
+// border. Left, the group (12/500 text-2) and the page title (14/600) on one line, like
+// the week label; right, the search field and the button to open the app.
+interface Props {
+  lang: Lang;
+  group?: string;
+  title: string;
+}
+const { lang, group, title } = Astro.props;
+const t = ui(lang);
+---
+
+<header class="header">
+  <p class="where">
+    {
+      group && (
+        <>
+          <span class="group">{group}</span>
+          <span class="sep">
+            <Icon name="chevron-right" size={14} />
+          </span>
+        </>
+      )
+    }
+    <span class="title">{title}</span>
+  </p>
+  <div class="right">
+    <div class="search"><SearchField lang={lang} id="search-header" /></div>
+    <Button href={APP_URL} variant="primary" size={40} icon="log-in">{t.openApp}</Button>
+  </div>
+</header>
+
+<style>
+  .header {
+    display: none;
+    height: var(--k-header-lg);
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-4);
+    padding: 0 var(--k-space-10);
+    background: var(--k-surface);
+    border-bottom: 1px solid var(--k-border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  @media (min-width: 1024px) {
+    .header {
+      display: flex;
+    }
+  }
+  .where {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: var(--k-space-2);
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .group {
+    font-size: var(--k-text-xs);
+    font-weight: var(--k-weight-medium);
+    color: var(--k-text-2);
+  }
+  .sep {
+    display: flex;
+    align-self: center;
+    color: var(--k-text-3);
+  }
+  .title {
+    font-size: var(--k-text-sm);
+    font-weight: var(--k-weight-semibold);
+    color: var(--k-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .right {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    flex: none;
+  }
+  .search {
+    width: 320px;
+  }
+</style>

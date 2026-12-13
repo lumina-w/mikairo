@@ -1,0 +1,40 @@
+{
+  "earn": {
+    "min": "+{{coins}} al cerrar un periodo con el mínimo",
+    "goal": "+{{coins}} más si llega al objetivo"
+  },
+  "shield": {
+    "ownedCount_one": "Tienes {{count}} protector",
+    "ownedCount_other": "Tienes {{count}} protectores",
+    "body": "Cubre un periodo que no se cumplió. Lo aplicas tú, hasta 48 horas después del cierre del periodo.",
+    "apply": "Usar protector",
+    "applyTitle": "¿Usar un protector en {{habit}}?",
+    "applyBody": "Cubre el periodo del {{date}}. Tu racha sigue y ese periodo no suma monedas.",
+    "applied": "Protector usado. Tu racha de {{habit}} sigue en {{count}}.",
+    "available": "Puedes proteger este periodo hasta el {{deadline}}.",
+    "maxReached": "Ya tienes el máximo de protectores ({{max}}). Usa uno para poder comprar otro."
+  },
+  "history": {
+    "adjustment": "Ajuste",
+    "empty": "Todavía no hay movimientos."
+  },
+  "earnTitle": "Cómo ganar monedas",
+  "offers": {
+    "title": "Periodos que puedes proteger",
+    "until": "Hasta el {{deadline}}",
+    "none": "No hay periodos sin cumplir que puedas proteger.",
+    "period": "Periodo del {{date}}",
+    "noFreezes": "Compra un protector para usarlo aquí.",
+    "todayTitle": "Puedes proteger tu racha de {{habit}}"
+  },
+  "errors": {
+    "insufficient_coins": "No tienes monedas suficientes.",
+    "freeze_not_available": "No tienes protectores disponibles.",
+    "freeze_window_closed": "Ya pasaron las 48 horas para proteger ese periodo.",
+    "period_already_protected": "Ese periodo ya está protegido.",
+    "period_not_failed": "Ese periodo sí se cumplió.",
+    "period_not_closed": "Ese periodo todavía no ha cerrado.",
+    "generic": "No pudimos completar la acción. Vuelve a intentarlo.",
+    "freeze_limit_reached": "Ya tienes el máximo de protectores. Usa uno para poder comprar otro."
+  }
+}

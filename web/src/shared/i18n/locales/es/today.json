@@ -1,0 +1,73 @@
+{
+  "greeting": {
+    "morning": "Buenos días, {{name}}",
+    "afternoon": "Buenas tardes, {{name}}",
+    "evening": "Buenas noches, {{name}}"
+  },
+  "summary": {
+    "title": "{{done}} de {{total}} con el mínimo cumplido",
+    "pending_one": "{{count}} pendiente para hoy",
+    "pending_other": "{{count}} pendientes para hoy",
+    "encourage": "Cumpliste el mínimo en {{count}}. Eso es lo que construye el hábito.",
+    "allDone": "Todo al mínimo hoy. Así se construye.",
+    "none": "Un registro pequeño ya cuenta."
+  },
+  "blocks": {
+    "title": "Bloques de hoy",
+    "live": "En curso · {{logged}} de {{min}} mín",
+    "inSession": "En sesión · enfoque {{time}}",
+    "startsIn": "Empieza en {{time}}"
+  },
+  "sections": {
+    "build": "Hábitos a implementar",
+    "quit": "Hábitos a dejar",
+    "doneToday": "Cumplidos hoy",
+    "pendingCount_one": "{{count}} pendiente",
+    "pendingCount_other": "{{count}} pendientes"
+  },
+  "card": {
+    "log": "Registrar {{habit}}",
+    "markDone": "Marcar {{habit}} como hecho",
+    "unmark": "Desmarcar {{habit}}",
+    "add": "Sumar {{amount}}",
+    "subtract": "Restar {{amount}}",
+    "startSession": "Iniciar sesión",
+    "viewSession": "Ver sesión en curso",
+    "todayBlock": "Hoy {{start}}–{{end}}",
+    "segments": {
+      "morning": "Mañana",
+      "afternoon": "Tarde",
+      "evening": "Noche"
+    },
+    "periodCount": "{{done}}/{{target}} {{period}}",
+    "cleanDay": "Día limpio",
+    "relapse": "Registrar recaída",
+    "daysWithout": "días sin {{what}}",
+    "nextMilestone": "próximo hito: {{days}} días",
+    "missedMsg": "Hoy no se pudo. Mañana cuenta de nuevo.",
+    "protectedMsg": "Tu protector cubrió este día. La racha sigue en {{count}}.",
+    "goalMsg": "Objetivo completo. +{{coins}} monedas."
+  },
+  "relapseDialog": {
+    "title": "¿Registrar una recaída?",
+    "body": "Tu racha de {{count}} días vuelve a cero. Lo que lograste no se borra: queda en tu historial y en tu mejor racha.",
+    "confirm": "Registrar recaída"
+  },
+  "reportBanner": {
+    "title": "Tu reporte de la semana {{number}} está listo",
+    "body": "Mira cómo te fue con cada hábito."
+  },
+  "empty": {
+    "title": "Aún no tienes hábitos",
+    "body": "Empieza con uno pequeño. Lo que cuenta es cumplir el mínimo cada día.",
+    "cta": "Crear hábito",
+    "import": "Importar desde CSV"
+  },
+  "miniTimer": {
+    "focus": "Enfoque · ciclo {{cycle}} de {{total}}",
+    "break": "Descanso · luego ciclo {{next}}",
+    "pause": "Pausar sesión",
+    "resume": "Reanudar sesión",
+    "open": "Abrir sesión"
+  }
+}

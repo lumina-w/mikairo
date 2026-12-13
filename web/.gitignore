@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+dev-dist/
+.vite/
+*.tsbuildinfo
+
+# Tests and reports
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.lighthouseci/
+
+# Environment
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings and hook symlinks from @lumina-w/dev-standards
+.claude/settings.local.json
+.claude/worktrees/
+.claude/hooks/guard_protected_commit.sh
+.claude/hooks/guard_branch_scoped_git.sh
+.claude/hooks/guard_merge_confirmation.sh
+
+# Storybook build output (pnpm build-storybook)
+storybook-static/

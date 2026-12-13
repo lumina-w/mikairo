@@ -1,0 +1,16 @@
+html {
+  background: var(--k-bg);
+  color: var(--k-text);
+  font-family: var(--k-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+a {
+  color: var(--k-primary-text);
+}
+a:hover {
+  color: var(--k-primary-hover);
+}
+:focus-visible {
+  outline: 2px solid var(--k-primary);
+  outline-offset: 2px;
+}

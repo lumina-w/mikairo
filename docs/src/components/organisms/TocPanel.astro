@@ -1,0 +1,79 @@
+---
+import { ui } from '@i18n/ui';
+import type { Lang } from '@utils/constants';
+
+// "On this page": a surface card with the h2 links of the page; scripts/toc.ts marks
+// the section being read with the active item style of the Sidebar.
+interface Props {
+  lang: Lang;
+  headings: { depth: number; slug: string; text: string }[];
+  place: 'inline' | 'side';
+}
+const { lang, place } = Astro.props;
+const items = Astro.props.headings.filter((h) => h.depth === 2);
+const t = ui(lang);
+---
+
+{
+  items.length > 1 && (
+    <nav class="toc" aria-labelledby={`toc-title-${place}`}>
+      <p class="title" id={`toc-title-${place}`}>
+        {t.onThisPage}
+      </p>
+      <ul class="links">
+        {items.map((h) => (
+          <li>
+            <a href={`#${h.slug}`} data-toc-link={h.slug}>
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<style>
+  .toc {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: var(--k-radius-card);
+    padding: var(--k-space-3);
+  }
+  .title {
+    margin: 0;
+    padding: var(--k-space-1) var(--k-space-3) var(--k-space-2);
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    font-weight: var(--k-weight-semibold);
+    letter-spacing: var(--k-tracking-label);
+    text-transform: uppercase;
+    color: var(--k-text-2);
+  }
+  .links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .links a {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: var(--k-space-1) var(--k-space-3);
+    border-radius: var(--k-radius-control);
+    font-size: var(--k-text-sm);
+    line-height: var(--k-leading-sm);
+    font-weight: var(--k-weight-medium);
+    color: var(--k-text-2);
+    text-decoration: none;
+  }
+  .links a:hover {
+    background: var(--k-sunken);
+    color: var(--k-text);
+  }
+  .links a[aria-current='true'] {
+    background: var(--k-primary-soft);
+    color: var(--k-primary-hover);
+    font-weight: var(--k-weight-semibold);
+  }
+</style>

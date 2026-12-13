@@ -1,0 +1,59 @@
+---
+/** Frame of a benefit: title, description and a product demo in the slot. */
+interface Props {
+  title: string;
+  description: string;
+  wide?: boolean;
+}
+
+const { title, description, wide = false } = Astro.props;
+---
+
+<article class:list={['card', { 'card--wide': wide }]}>
+  <div class="intro">
+    <h3 class="title">{title}</h3>
+    <p class="desc">{description}</p>
+  </div>
+  <slot />
+</article>
+
+<style>
+  .card {
+    flex: 1 1 320px;
+    min-width: 0;
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: 16px;
+    padding: clamp(20px, 2cqi, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .card--wide {
+    flex: 2 1 560px;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .title {
+    margin: 0;
+    font: 700 21px/28px var(--k-font-display);
+  }
+  .desc {
+    margin: 0;
+    font: 400 16px/24px var(--k-font-sans);
+    color: var(--k-text-2);
+    text-wrap: pretty;
+  }
+  .card--wide .desc {
+    max-width: 520px;
+  }
+  /* The demo panel of every benefit sits at the bottom of its card. */
+  .card > :global(.demo) {
+    margin-top: auto;
+    background: var(--k-sunken);
+    border-radius: 12px;
+  }
+</style>

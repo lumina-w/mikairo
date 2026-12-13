@@ -1,0 +1,70 @@
+---
+title: 'Import CSV'
+summary: 'Create many habits at once from a CSV file: download the template, upload it, check the errors and confirm.'
+icon: file-up
+---
+
+If you already have your habits in a spreadsheet, you can create them all at once with a CSV file. The app checks each row with the same rules as the habit form and creates nothing until you confirm. Importing needs an internet connection.
+
+## Where it is
+
+- In **Settings**, under **Import CSV**: "One row per habit. Rows with errors are skipped; you can fix them and upload again."
+- In step 2 of the first steps: **I'd rather import a CSV**.
+- In **Today**, when you have no habits yet: **Import from CSV**.
+
+## Step by step
+
+<Steps>
+  <Step title="Download the template">
+    In **Download the template**, tap **Download template**. It is a CSV with the headers and one
+    example row commented with #.
+  </Step>
+  <Step title="Fill in one row per habit">
+    Open it in your spreadsheet, fill in your habits and save it as CSV in UTF-8.
+  </Step>
+  <Step title="Upload your file">In **Upload your file**, tap **Choose CSV file**.</Step>
+  <Step title="Review and confirm">
+    You see how many rows there are, for example "12 rows · 10 ready · 2 with errors", and a table
+    with **Habit**, **Type**, **Minimum** and **Status** (**Ready** or **Error**). Each error tells
+    you the row, the field and what to fix.
+  </Step>
+  <Step title="Tap Import">
+    The button says how many are created, for example **Import 10 habits**. You see "We imported 10
+    habits." Rows with errors are not created: fix them and upload the file again.
+  </Step>
+</Steps>
+
+<Shot title="Import review with ready rows and rows with errors" screen="Import CSV" />
+
+## The template columns
+
+The headers are in English, like the values of the columns with options.
+
+| Column             | What goes in it                                                                    | Example     |
+| ------------------ | ---------------------------------------------------------------------------------- | ----------- |
+| `title`            | The habit title. Required.                                                         | Drink water |
+| `description`      | The description. Optional.                                                         |             |
+| `kind`             | `positive` (to build) or `negative` (to quit).                                     | positive    |
+| `category`         | The category name. If it doesn't exist, it is created when you confirm.            | Health      |
+| `unit`             | `check`, `times`, `minutes`, `hours`, `liters`, `milliliters` or `grams`.          | liters      |
+| `minimum`          | The minimum, with a dot for decimals.                                              | 1.5         |
+| `target`           | The goal, optional.                                                                | 2           |
+| `frequency`        | `daily`, `weekly` or `monthly`.                                                    | daily       |
+| `schedule_days`    | The days of a daily habit, from 1 (Monday) to 7 (Sunday), separated by semicolons. | 1;3;5       |
+| `times_per_period` | The times per period of a weekly or monthly habit.                                 | 3           |
+| `checkins_per_day` | The check-ins per day of a done / not done habit.                                  | 1           |
+| `reminders`        | The reminder times, as HH:MM, separated by semicolons.                             | 09:00;15:00 |
+
+## File rules
+
+- CSV format in UTF-8, up to 1 MB and 500 habit rows. If not: "The file is larger than 1 MB." or "Choose a .csv file."
+- Every imported habit is free. Links to Google Calendar are made later in the app: [Link habits to blocks](/en/google-calendar/link-habits/).
+- Error messages arrive in your language.
+- A review lasts 24 hours. If more time passes, upload the file again.
+- Offline you see "Importing needs an internet connection."
+
+## Next steps
+
+- [Create a habit](/en/habits/create/)
+- [Frequency](/en/habits/frequency/)
+- [Export your data](/en/data/export/)

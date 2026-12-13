@@ -1,0 +1,36 @@
+# Each JavaScript component runs its own pinned Prettier. api runs black in
+# its container, so the workstation needs no Python. Paths in {staged_files}
+# are relative to each job's root.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: format web
+      root: web/
+      glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,mdx,yaml,yml,html}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format ui
+      root: ui/
+      glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,mdx,astro,yaml,yml,html}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format page
+      root: page/
+      glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,mdx,astro,yaml,yml,html}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format docs
+      root: docs/
+      glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,mdx,astro,yaml,yml,html}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format api
+      root: api/
+      glob: '*.py'
+      run: bash "$(git rev-parse --show-toplevel)/scripts/api-container.sh" --write -- black --force-exclude '/migrations/' {staged_files}
+      stage_fixed: true
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: pnpm exec commitlint --edit {1}

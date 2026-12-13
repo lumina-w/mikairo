@@ -1,0 +1,83 @@
+---
+// One row of <Steps>: a 32 px primary-soft number disc, a 14/600 title and the body.
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<li class="step">
+  <span class="num" aria-hidden="true"></span>
+  <div class="text">
+    <span class="title">{title}</span>
+    <div class="body"><slot /></div>
+  </div>
+</li>
+
+<style>
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--k-space-3);
+    padding: var(--k-space-4) var(--k-space-5);
+    border-bottom: 1px solid var(--k-border);
+    counter-increment: step;
+  }
+  .step:last-child {
+    border-bottom: none;
+  }
+  .num {
+    width: var(--k-space-8);
+    height: var(--k-space-8);
+    flex: none;
+    border-radius: var(--k-radius-full);
+    background: var(--k-primary-soft);
+    color: var(--k-primary-hover);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--k-text-sm);
+    font-weight: var(--k-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+  .num::before {
+    content: counter(step);
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--k-space-1);
+    padding-top: var(--k-space-1);
+  }
+  .title {
+    font-size: var(--k-text-sm);
+    line-height: var(--k-leading-sm);
+    font-weight: var(--k-weight-semibold);
+  }
+  .body {
+    font-size: var(--k-text-sm);
+    line-height: var(--k-leading-sm);
+    color: var(--k-text-2);
+  }
+  .body:empty {
+    display: none;
+  }
+  .body :global(p) {
+    margin: 0;
+  }
+  .body :global(p + p),
+  .body :global(p + ul),
+  .body :global(ul + p) {
+    margin-top: var(--k-space-2);
+  }
+  .body :global(ul),
+  .body :global(ol) {
+    margin: var(--k-space-1) 0 0;
+    padding-left: var(--k-space-5);
+  }
+  .body :global(strong) {
+    color: var(--k-text);
+  }
+</style>

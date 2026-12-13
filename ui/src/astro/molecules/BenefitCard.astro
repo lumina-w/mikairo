@@ -1,0 +1,65 @@
+---
+/** Frame of a benefit: title, description and a product demo in the slot. */
+interface Props {
+  title: string;
+  description: string;
+  wide?: boolean;
+}
+
+const { title, description, wide = false } = Astro.props;
+---
+
+<article class:list={['card', { 'card--wide': wide }]}>
+  <div class="intro">
+    <h3 class="title">{title}</h3>
+    <p class="desc">{description}</p>
+  </div>
+  <slot />
+</article>
+
+<style>
+  .card {
+    flex: 1 1 320px;
+    min-width: 0;
+    background: var(--mk-color-surface);
+    border: 1px solid var(--mk-color-border);
+    border-radius: var(--mk-radius-card);
+    box-shadow: var(--mk-shadow-sm);
+    transition: box-shadow var(--mk-motion-duration-base) var(--mk-motion-easing-standard), transform var(--mk-motion-duration-base) var(--mk-motion-easing-standard);
+    padding: clamp(20px, 2cqi, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .card:hover {
+    box-shadow: var(--mk-shadow-md);
+    transform: translateY(-2px);
+  }
+  .card--wide {
+    flex: 2 1 560px;
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .title {
+    margin: 0;
+    font: 700 21px/28px var(--mk-font-family-display);
+  }
+  .desc {
+    margin: 0;
+    font: 400 16px/24px var(--mk-font-family-sans);
+    color: var(--mk-color-text-secondary);
+    text-wrap: pretty;
+  }
+  .card--wide .desc {
+    max-width: 520px;
+  }
+  /* The demo panel of every benefit sits at the bottom of its card. */
+  .card > :global(.demo) {
+    margin-top: auto;
+    background: var(--mk-color-sunken);
+    border-radius: var(--mk-radius-control);
+  }
+</style>

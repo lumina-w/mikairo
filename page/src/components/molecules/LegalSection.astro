@@ -1,0 +1,159 @@
+---
+import PendingValue from '@atoms/PendingValue.astro';
+import type { LegalSection } from '@content/types';
+
+interface Props {
+  section: LegalSection;
+  number: number;
+}
+
+const { section: s, number } = Astro.props;
+---
+
+<section id={s.id} class="section" data-toc-section>
+  <h2 class="title"><span class="num">{String(number).padStart(2, '0')}</span>{s.title}</h2>
+  {s.paragraphs.map((p) => <p class="p">{p}</p>)}
+  {
+    s.fields && (
+      <dl class="dl">
+        {s.fields.map((f) => (
+          <div class="dl-row">
+            <dt class="dt">{f.label}</dt>
+            <dd class="dd">{f.placeholder ? <PendingValue>{f.value}</PendingValue> : f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+  {
+    s.items && (
+      <ul class="ul">
+        {s.items.map((item) => (
+          <li class="li">{item}</li>
+        ))}
+      </ul>
+    )
+  }
+  {
+    s.steps && (
+      <ol class="steps">
+        {s.steps.map((st, i) => (
+          <li class="step">
+            <span class="step-num">{i + 1}</span>
+            <div class="step-text">
+              <span class="step-title">{st.title}</span>
+              <span class="step-desc">{st.description}</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</section>
+
+<style>
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 32px;
+    border-top: 1px solid var(--k-border);
+    scroll-margin-top: 96px;
+  }
+  .title {
+    margin: 0;
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    font: 700 clamp(21px, 1.8cqi, 26px) / 1.3 var(--k-font-display);
+  }
+  .num {
+    font: 500 14px var(--k-font-mono);
+    color: var(--k-primary-text);
+  }
+  .p {
+    margin: 0;
+    font: 400 17px/28px var(--k-font-sans);
+    color: var(--k-text);
+    text-wrap: pretty;
+  }
+  .dl {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--k-border);
+    border-radius: 12px;
+    background: var(--k-surface);
+  }
+  .dl-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 12px 16px;
+  }
+  .dl-row + .dl-row {
+    border-top: 1px solid var(--k-border);
+  }
+  .dt {
+    flex: 0 0 160px;
+    font: 500 14px/22px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .dd {
+    margin: 0;
+    flex: 1 1 200px;
+    font: 500 15px/22px var(--k-font-sans);
+  }
+  .ul {
+    margin: 0;
+    padding: 0 0 0 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font: 400 17px/28px var(--k-font-sans);
+  }
+  .li {
+    padding-left: 4px;
+  }
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .step {
+    display: flex;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--k-border);
+    border-radius: 12px;
+    background: var(--k-surface);
+  }
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--k-primary-soft);
+    color: var(--k-primary-text);
+    display: grid;
+    place-items: center;
+    font: 600 13px var(--k-font-sans);
+    flex: none;
+  }
+  .step-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .step-title {
+    font: 600 16px/24px var(--k-font-sans);
+  }
+  .step-desc {
+    font: 400 15px/24px var(--k-font-sans);
+    color: var(--k-text-2);
+    text-wrap: pretty;
+  }
+</style>

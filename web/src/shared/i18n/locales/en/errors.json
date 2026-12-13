@@ -1,0 +1,21 @@
+{
+  "notFound": {
+    "code": "404",
+    "title": "This page doesn’t exist",
+    "body": "The link may be broken or the habit may have been deleted.",
+    "cta": "Go to Today"
+  },
+  "general": {
+    "code": "Oops!",
+    "title": "Something went wrong",
+    "body": "It’s not your fault. Reload the page: your logs are safe on this device.",
+    "reload": "Reload",
+    "report": "Report the problem",
+    "ref": "Error {{status}} · ref {{ref}}"
+  },
+  "sessionExpired": {
+    "title": "Your session expired",
+    "body": "For security, please sign in again. Anything you logged offline is still on this device and syncs when you sign in.",
+    "cta": "Sign in"
+  }
+}

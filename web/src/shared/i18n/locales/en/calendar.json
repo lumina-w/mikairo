@@ -1,0 +1,21 @@
+{
+  "title": "Calendar",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "dayAria": "{{date}}: {{percent}} completion",
+  "selected": "selected",
+  "legendMin": "0%",
+  "legendMax": "100%",
+  "streaks": {
+    "title": "Streaks this month",
+    "help": "Each segment is a day. The number is the month’s longest streak. Red: logged relapse."
+  },
+  "day": {
+    "summary": "{{done}} of {{total}} at minimum · {{percent}}",
+    "habits": "Habits",
+    "logs": "Logs and sessions",
+    "blocks": "Calendar blocks",
+    "close": "Close details",
+    "relapseLogged": "relapse logged"
+  }
+}

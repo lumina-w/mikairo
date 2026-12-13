@@ -1,0 +1,53 @@
+---
+import Isotype from '@atoms/Isotype.astro';
+import { APP_NAME, pageUrl, type Lang } from '@utils/constants';
+import { ui } from '@i18n/ui';
+
+// Sidebar logo of the design system: 26 px isotype and the product name 18/700 display,
+// with the guide tagline under it.
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui(lang);
+---
+
+<a href={pageUrl(lang)} class="brand" title={t.homeLink}>
+  <Isotype size={26} />
+  <span class="names">
+    <span class="name">{APP_NAME}</span>
+    <span class="tag">{t.tagline}</span>
+  </span>
+</a>
+
+<style>
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-height: var(--k-tap);
+    min-width: 0;
+    color: var(--k-text);
+    text-decoration: none;
+  }
+  .brand:hover {
+    color: var(--k-text);
+  }
+  .names {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .name {
+    font-family: var(--k-font-display);
+    font-size: var(--k-text-lg);
+    line-height: var(--k-leading-lg);
+    font-weight: var(--k-weight-bold);
+  }
+  .tag {
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    font-weight: var(--k-weight-medium);
+    color: var(--k-text-2);
+  }
+</style>

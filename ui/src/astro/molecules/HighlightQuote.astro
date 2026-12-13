@@ -1,0 +1,39 @@
+---
+interface Props {
+  quote: string;
+  author: string;
+}
+
+const { quote, author } = Astro.props;
+---
+
+<figure class="quote">
+  <blockquote class="text">“{quote}”</blockquote>
+  <figcaption class="author">{author}</figcaption>
+</figure>
+
+<style>
+  .quote {
+    margin: 0;
+    flex: 1 1 300px;
+    min-width: 0;
+    border-left: 3px solid var(--mk-color-primary);
+    background: var(--mk-color-primary-soft);
+    border-radius: var(--mk-radius-card);
+    box-shadow: var(--mk-shadow-sm);
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .text {
+    margin: 0;
+    font: 600 18px/27px var(--mk-font-family-display);
+    text-wrap: pretty;
+  }
+  .author {
+    font: 500 13px/18px var(--mk-font-family-sans);
+    color: var(--mk-color-text-secondary);
+  }
+</style>

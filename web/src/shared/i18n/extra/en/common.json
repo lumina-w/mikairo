@@ -1,0 +1,45 @@
+{
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "mainNav": "Main",
+    "moreNav": "More sections",
+    "loading": "Loading",
+    "loadingPage": "Loading {{page}}",
+    "newWindow": "(opens in a new window)"
+  },
+  "pageTitle": "{{page}} · {{appName}}",
+  "more": {
+    "title": "More"
+  },
+  "sync": {
+    "offline": "Offline",
+    "offlinePending_one": "Offline, {{count}} pending",
+    "offlinePending_other": "Offline, {{count}} pending",
+    "sheetTitle": "Sync",
+    "pendingTitle": "Waiting to sync",
+    "nothingPending": "Nothing is waiting to sync.",
+    "lastSynced": "Last synced: {{time}}",
+    "neverSynced": "This device has not synced yet.",
+    "rejectedTitle": "Changes that were not applied",
+    "openReport": "See changes that were not applied"
+  },
+  "update": {
+    "title": "A new version is available",
+    "body": "Update to use the latest version. Your logs are safe on this device.",
+    "action": "Update now",
+    "later": "Later",
+    "waitingSession": "It will update when your focus session ends.",
+    "offlineReady": "Ready to use offline."
+  },
+  "rateLimited": "Too many attempts. Wait a moment and try again.",
+  "rateLimitedRetry": "Too many attempts. You can retry in {{seconds}} s.",
+  "networkError": "Can't reach the server. Check your connection and try again.",
+  "onlineOnly": "Needs an internet connection.",
+  "actions": {
+    "viewAsChart": "View as chart"
+  },
+  "alerts": {
+    "weeklyReportTitle": "Your weekly report is ready",
+    "weeklyReportBody": "See how week {{number}} went."
+  }
+}

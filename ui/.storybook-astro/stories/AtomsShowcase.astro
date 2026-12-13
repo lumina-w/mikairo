@@ -1,0 +1,79 @@
+---
+import BrandMark from '../../src/astro/BrandMark.astro';
+import ButtonLink from '../../src/astro/ButtonLink.astro';
+import Chip from '../../src/astro/Chip.astro';
+import Dot from '../../src/astro/Dot.astro';
+import Eyebrow from '../../src/astro/Eyebrow.astro';
+import Icon from '../../src/astro/Icon.astro';
+import IconTile from '../../src/astro/IconTile.astro';
+import PendingValue from '../../src/astro/PendingValue.astro';
+import Section from '../../src/astro/Section.astro';
+import SectionTitle from '../../src/astro/SectionTitle.astro';
+import Switch from '../../src/astro/Switch.astro';
+---
+
+<main class="showcase">
+  <header>
+    <Eyebrow>Atomic Design · Atoms</Eyebrow>
+    <SectionTitle level={1} size="display">Mikairo Landing Atoms</SectionTitle>
+    <p>Astro components shared by Mikairo's web surfaces.</p>
+  </header>
+
+  <div class="grid">
+    <section class="sample">
+      <h2>Brand</h2>
+      <div class="row"><BrandMark size={30} /><BrandMark size={16} /></div>
+    </section>
+    <section class="sample">
+      <h2>Actions</h2>
+      <div class="row">
+        <ButtonLink href="#" size="medium" external={false}>Join the waitlist</ButtonLink>
+        <ButtonLink href="#" size="compact" external>Learn more</ButtonLink>
+      </div>
+    </section>
+    <section class="sample">
+      <h2>Chips and status</h2>
+      <div class="row">
+        <Chip variant="badge" tone="success" icon="check">Saved</Chip>
+        <Chip variant="streak-sm" tone="ember" icon="flame">14 days</Chip>
+        <Chip variant="tag" tone="neutral">Upcoming</Chip>
+      </div>
+    </section>
+    <section class="sample">
+      <h2>Icons</h2>
+      <div class="row">
+        <Icon name="calendar" size={20} />
+        <IconTile icon="sparkle" size={40} iconSize={20} tone="primary" />
+        <IconTile icon="flame" size={40} iconSize={20} tone="ember" shape="circle" />
+        <Dot color="work" size={8} />
+      </div>
+    </section>
+    <section class="sample">
+      <h2>Text and layout</h2>
+      <Section divider={false} rhythm="none" class="section-demo">
+        <Eyebrow>Simple structure</Eyebrow>
+        <SectionTitle size="section">A shared section title</SectionTitle>
+      </Section>
+      <PendingValue>Owner review</PendingValue>
+    </section>
+    <section class="sample">
+      <h2>Control</h2>
+      <div class="row">
+        <span aria-checked="true" role="switch"><Switch /></span>
+        <span aria-checked="false" role="switch"><Switch /></span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<style>
+  .showcase { max-width: var(--mk-container-page); margin: 0 auto; color: var(--mk-color-text-primary); font-family: var(--mk-font-family-sans); }
+  header { margin: 0 0 var(--mk-space-8); }
+  header p { color: var(--mk-color-text-secondary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--mk-space-4); }
+  .sample { display: grid; align-content: start; gap: var(--mk-space-4); padding: var(--mk-space-6); border: 1px solid var(--mk-color-border); border-radius: var(--mk-radius-card); background: var(--mk-color-surface); box-shadow: var(--mk-shadow-sm); }
+  h2 { margin: 0; font: 600 15px/1.4 var(--mk-font-family-sans); }
+  .row { display: flex; min-height: 44px; align-items: center; flex-wrap: wrap; gap: var(--mk-space-3); }
+  .section-demo { display: grid; gap: var(--mk-space-2); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+</style>
