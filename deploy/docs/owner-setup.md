@@ -39,7 +39,7 @@ PR 36; `BRANCH_PROTECTION_TOKEN` covers them):
 
 - Default branch `dev`, squash and merge commits allowed, no rebase, head
   branches deleted on merge (agents PR 37 added the default branch).
-- `dev` of `mikairo-back`: the checks of `flow.json` that its workflows produce,
+- `dev` of `mikairo`: the checks of `flow.json` that its workflows produce,
   plus its two own jobs, `Types, Redis tests and coverage` and `Deploy scripts
   (shellcheck, compose config, backup and restore tests)`, listed in
   `extra_required_checks` of that config file (owner decision).
@@ -58,7 +58,7 @@ pull request into `dev` before its checks finish (it happened on 10-11-2026).
 Check: a pull request into `dev` shows its required checks as "Expected" or
 pending and does not merge until they are green.
 
-## 3. GitHub: environments of `mikairo-back`
+## 3. GitHub: environments of `mikairo`
 
 Create the environments `staging` and `production` (Settings, Environments)
 with the secrets and variables listed in `deploy/DEPLOYMENT.md`,
@@ -82,9 +82,9 @@ Zone of `PRODUCT_DOMAIN`, with the subdomains of `/docs/VARIABLES.md`:
   the other Lúmina W products work), with the same SSL/TLS mode and ACME
   exception as staging.
 - `PRODUCT_DOMAIN` and `STAGING_SITE_DOMAIN`: the records Vercel asks for
-  when the landing project exists (`mikairo-page`).
+  when the landing project exists (`page/`).
 - `DOCS_DOMAIN`: the record Vercel asks for when the guide site project
-  exists (the root of `mikairo-docs`, ADR 0014). The Vercel project builds with
+  exists (`docs/`, ADR 0014). The Vercel project builds with
   the Astro preset (`pnpm run build`, output `dist`) from `main`, with
   `PUBLIC_*` values only where they differ from the defaults of `.env.example`.
 - Email records of `PRODUCT_DOMAIN` (SPF, DKIM, DMARC) from Brevo.
@@ -95,7 +95,7 @@ Follow `deploy/DEPLOYMENT.md`, "First setup of an environment",
 once for `stg` and once for `prod`. On top of it:
 
 - A deploy user, member of the `docker` group, owner of the clone, with a
-  read-only deploy key for `mikairo-back` and `docker login ghcr.io` with a
+  read-only deploy key for `mikairo` and `docker login ghcr.io` with a
   read-only packages token. Its private SSH key goes to `VPS_SSH_KEY` (step 3)
   and the VPS host key to `VPS_KNOWN_HOSTS`.
 - Firewall (SR-23 in `/docs/security/security-requirements.md`): 80, 443 and SSH

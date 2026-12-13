@@ -1,7 +1,7 @@
 # Variables
 
-Single place for product-wide values. Every other document in the four Mikairo
-repositories uses the variable names below instead of hardcoding a value, so a
+Single place for product-wide values. Every other document in the Mikairo
+repository uses the variable names below instead of hardcoding a value, so a
 decision changes one line here and nothing else.
 
 Last updated: 10-11-2026
@@ -13,8 +13,8 @@ Last updated: 10-11-2026
 | `PRODUCT_NAME` | Mikairo | Final (09-11-2026) | Name shown to users. In code it comes from one setting, `APP_NAME` (see below). |
 | `PRODUCT_SLUG` | `kairo` | Final | Repository names, package names, Docker Compose project and service prefixes. |
 | `COMPANY_NAME` | Lúmina W | Final | Owner of the product. The legal entity name used in `LICENSE` is "Lúmina W S.A.S". |
-| `GITHUB_ORG` | `lumina-w` | Final | GitHub organization of the TerraCore repositories and the four Mikairo repositories. |
-| `DOCS_REPO` | `mikairo-docs` | Final | Canonical documentation repository. The other three repositories link here. |
+| `GITHUB_ORG` | `lumina-w` | Final | GitHub organization of the TerraCore repositories and the Mikairo repository. |
+| `DOCS_REPO` | `mikairo` | Final | Documentation lives in the single repository `GITHUB_ORG/mikairo`: internal documents next to each component (`api/docs/`, `web/docs/`, `ui/docs/`, `deploy/docs/`), public guide site in `docs/`. |
 
 ## Domains and contact
 
@@ -23,7 +23,7 @@ Last updated: 10-11-2026
 | `PRODUCT_DOMAIN` | `mikairo.co` | Final (02-12-2026, owner; was `kairo.co`) | Registered domain. The landing (Vercel) is served here. Email is sent from this domain (SPF, DKIM, DMARC through Brevo). |
 | `APP_DOMAIN` | `app.mikairo.co` | Final (02-12-2026) | PWA and API on the same origin, on the Hostinger VPS. Same pattern as the other Lúmina W products. |
 | `STAGING_APP_DOMAIN` | `stg.mikairo.co` | Final (02-12-2026) | Staging PWA and API, on the same VPS as production. |
-| `DOCS_DOMAIN` | `docs.mikairo.co` | Final (02-12-2026) | Product guide site for end users (Vercel, static), built from the root of `mikairo-docs` (ADR 0014). |
+| `DOCS_DOMAIN` | `docs.mikairo.co` | Final (02-12-2026) | Product guide site for end users (Vercel, static), built from `docs/` (ADR 0014). |
 | `STAGING_SITE_DOMAIN` | `www-stg.mikairo.co` | Final (02-12-2026) | Staging landing (Vercel preview built from `stg`). |
 | `SUPPORT_EMAIL` | `contact@luminaw.co` | Final for now (09-11-2026) | Support, privacy and security mailbox until a product mailbox exists. |
 | `CONTACT_WHATSAPP` | `573108283088` | Final | Lúmina W WhatsApp, digits only with the country code, no `+`. Same number the Lúmina W landing (`luminaw-page`) links to. |
@@ -66,14 +66,18 @@ Backend settings read from the environment (`api/docs/environment.md`).
 |---|---|---|---|
 | `PRIVACY_POLICY_VERSION` | Backend default `1` | Final (10-11-2026) | Version of the privacy policy the signup and the provider signup must accept (`privacy_policy_version`, Law 1581). Served to the PWA as `privacy_policy_version` in `GET /meta/enums`, so the frontend has no build variable for it. Raised when the policy text changes. |
 
-## Repositories
+## Repository
 
-| Role | Repository | Convention source |
+One repository, `GITHUB_ORG/mikairo` (ADR 0018), with one folder per component.
+
+| Role | Component folder | Notes |
 |---|---|---|
-| Backend (Django API) | `GITHUB_ORG/mikairo-back` | Same suffix as `terracore-back` |
-| Frontend (React PWA) | `GITHUB_ORG/mikairo-front` | Same suffix as `terracore-front` |
-| Landing (Astro site) | `GITHUB_ORG/mikairo-page` | Same suffix as `terracore-page` |
-| Documentation | `GITHUB_ORG/mikairo-docs` | Same suffix as `terracore-docs` |
+| Backend (Django API) | `api/` | Holds the product-wide internal documents in `api/docs/` |
+| Frontend (React PWA) | `web/` | |
+| Design system | `ui/` | |
+| Landing (Astro site) | `page/` | |
+| Product guide site | `docs/` | Public documentation for end users |
+| Deployment | `deploy/` | Compose stack, proxy, scripts and runbooks |
 
 ## One place for the product name in code
 
@@ -83,7 +87,7 @@ manifests and metadata never drift:
 - Backend: `APP_NAME` setting read from the environment.
 - Frontend: `VITE_APP_NAME` build variable.
 - Landing: one site constant fed by `PUBLIC_APP_NAME`.
-- Guide site (`mikairo-docs` root): one constant, `APP_NAME` in
+- Guide site (`docs/`): one constant, `APP_NAME` in
   `src/utils/constants.ts`, fed by `PUBLIC_APP_NAME`; MDX prose uses
   `<AppName />` and frontmatter the `{app}` placeholder.
 

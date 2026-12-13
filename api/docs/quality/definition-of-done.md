@@ -14,10 +14,10 @@ this definition.
       Why, Test plan, Not verified.
 - [ ] Everything committed is in English; no em dashes; dates `DD-MM-YYYY`.
 - [ ] No secrets, real configuration values or personal data in the diff.
-- [ ] Documentation updated in the same PR: the repository's own docs and, if
+- [ ] Documentation updated in the same PR: the component's own docs and, if
       the change touches rules, entities, endpoints or architecture, the
-      canonical document in `mikairo-docs` (and the summaries in the other
-      repositories when they mention it).
+      canonical document in `api/docs/` (and the summaries in the other
+      components when they mention it).
 - [ ] `CHANGELOG.md` entry under "Unreleased" when the change is visible to
       users or to readers of the repository.
 - [ ] `.claude/CHECKPOINT.md` overwritten with the new state.
