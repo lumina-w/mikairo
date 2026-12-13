@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Django command-line utility for mikairo-back."""
+"""Django command-line utility for the api component."""
 
 import os
 import sys

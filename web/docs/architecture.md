@@ -42,7 +42,7 @@ As in `web/docs/frontend-architecture.md`: `/today`,
 English identifiers; screen titles are translated. Each route is a lazy chunk
 that loads its translation namespaces together with its code.
 
-mikairo-back writes the allauth default paths in its emails and redirects
+`api` writes the allauth default paths in its emails and redirects
 (`HEADLESS_FRONTEND_URLS`); `src/app/routing/account-links.tsx` maps them to
 the design routes: `/account/verify-email/:key`, `/account/password/reset`,
 `/account/password/reset/key/:key`, `/account/signup` and

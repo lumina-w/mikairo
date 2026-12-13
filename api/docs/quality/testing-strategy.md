@@ -19,7 +19,7 @@ by `SR-n` (`/docs/security/security-requirements.md`).
 - Tests run offline: no call to Google or Brevo; providers are faked behind
   the connector interface.
 
-## Backend (`mikairo-back`)
+## Backend (`api`)
 
 | Layer | Tool | Scope |
 |---|---|---|
@@ -36,7 +36,7 @@ by `SR-n` (`/docs/security/security-requirements.md`).
 Coverage target for `services.py` modules: 90 percent lines; the rest is not
 gated by a number.
 
-## Frontend (`mikairo-front`)
+## Frontend (`web`)
 
 | Layer | Tool | Scope |
 |---|---|---|
@@ -48,7 +48,7 @@ gated by a number.
 | Static | ESLint, Prettier check, `tsc -b` | CI gate |
 | Security | pnpm audit (blocking at high), gitleaks | CI gate |
 
-## Landing (`mikairo-page`)
+## Landing (`page`)
 
 | Layer | Tool | Scope |
 |---|---|---|

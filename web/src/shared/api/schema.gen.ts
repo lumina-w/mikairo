@@ -3296,7 +3296,7 @@ export interface components {
        */
       mode: 'all' | 'valid_only';
     };
-    /** @description django-allauth headless response envelope (`status`, `data`, `meta`) or error envelope (`status`, `errors[]` with `message`, `code`, `param`). Exact shapes: the allauth headless OpenAPI specification of the version pinned in mikairo-back. */
+    /** @description django-allauth headless response envelope (`status`, `data`, `meta`) or error envelope (`status`, `errors[]` with `message`, `code`, `param`). Exact shapes: the allauth headless OpenAPI specification of the version pinned in `api`. */
     AllauthEnvelope: {
       [key: string]: unknown;
     };

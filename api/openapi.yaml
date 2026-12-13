@@ -1,12 +1,12 @@
-# Mikairo API contract (OpenAPI 3.1). Single source of truth for mikairo-back and mikairo-front.
-# Approved contract: mikairo-back's schema test compares the drf-spectacular schema with this file.
+# Mikairo API contract (OpenAPI 3.1). Single source of truth for api and web.
+# Approved contract: the schema test of api compares the drf-spectacular schema with this file.
 # Conventions: api/docs/reference/conventions.md. Readable reference: api/docs/reference/endpoints.md.
 # Domains are declared in api/docs/VARIABLES.md.
 openapi: 3.1.0
 info:
   title: Mikairo API
   version: 1.0.0-contract
-  summary: 'MVP REST API of Mikairo: the contract mikairo-back implements and mikairo-front consumes.'
+  summary: 'MVP REST API of Mikairo: the contract `api` implements and `web` consumes.'
   description: |-
     Contract-first specification of the Mikairo MVP API (single source of truth). Conventions: `README.md`; readable reference: `endpoints.md`.
 
@@ -9057,5 +9057,5 @@ components:
       type: object
       description: 'django-allauth headless response envelope (`status`, `data`, `meta`) or error envelope (`status`,
         `errors[]` with `message`, `code`, `param`). Exact shapes: the allauth headless OpenAPI specification of
-        the version pinned in mikairo-back.'
+        the version pinned in `api`.'
       additionalProperties: true

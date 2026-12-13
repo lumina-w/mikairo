@@ -38,20 +38,20 @@ open until confirmed against `quality/definition-of-done.md`.
       (`AUTOMERGE_APP_PRIVATE_KEY`, `GITLEAKS_LICENSE`)
 - [x] API contract approved: `api/openapi.yaml`, `api/endpoints.md`,
       `data-model/erd.md` (approved by the owner 09-11-2026)
-- [x] `mikairo-back`: Django project skeleton, apps of
+- [x] `api`: Django project skeleton, apps of
       `architecture/backend-modules.md`, settings per environment, Docker
       files, CI (ruff, mypy, pytest with Postgres and Redis, pip-audit,
       bandit, schema contract test), `.env.example`, `accounts` with full
       authentication
-- [ ] `mikairo-front`: Vite + React + TypeScript skeleton with pnpm, Tailwind,
+- [ ] `web`: Vite + React + TypeScript skeleton with pnpm, Tailwind,
       vite-plugin-pwa, Dexie schema, react-i18next, CI caller
       (`shared-ci-vite-react.yml`). Built in mikairo-front PR 2 with its own
       `ci.yml` (lint, types, tests, build, budget, audit, gitleaks, e2e);
       the shared caller is not used yet
-- [ ] `mikairo-page`: landing, localized routes, external waitlist form and
+- [ ] `page`: landing, localized routes, external waitlist form and
       WhatsApp contact built; legal review, remaining CI checks and Vercel
       project pending (see `page/docs/roadmap.md`)
-- [ ] Product guide site at the root of `mikairo-docs` (ADR 0014): built in
+- [ ] Product guide site in `docs/` (ADR 0014): built in
       Spanish and English and merged into `dev`; waits for
       the Vercel project, the `DOCS_DOMAIN` record and the screenshots
 - [ ] Deployment: VPS Compose project for `stg`, proxy with TLS, backups
@@ -62,7 +62,7 @@ open until confirmed against `quality/definition-of-done.md`.
 
 - [ ] Internal commercial integration with Lúmina OS (product item 16, ADR
       0015, pilot of LW-STD-IPI 1.0.0): design approved 01-12-2026;
-      `mikairo-back` implementation, Cloudflare Access rule and privacy
+      `api` implementation, Cloudflare Access rule and privacy
       policy update pending
 
 ### Product items (numbering follows `product/mvp-scope.md`)
