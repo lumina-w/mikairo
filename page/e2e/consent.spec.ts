@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 test('first visit shows the banner and loads no analytics until accepted', async ({ page }) => {
   const gaRequests: string[] = [];
   page.on('request', (r) => {
-    if (r.url().includes('googletagmanager.com')) gaRequests.push(r.url());
+    if (new URL(r.url()).hostname === 'www.googletagmanager.com') gaRequests.push(r.url());
   });
   await page.goto('/');
   const banner = page.getByRole('region', { name: 'Aviso de cookies' });
@@ -26,7 +26,7 @@ test('first visit shows the banner and loads no analytics until accepted', async
 test('rejecting keeps analytics off', async ({ page }) => {
   const gaRequests: string[] = [];
   page.on('request', (r) => {
-    if (r.url().includes('googletagmanager.com')) gaRequests.push(r.url());
+    if (new URL(r.url()).hostname === 'www.googletagmanager.com') gaRequests.push(r.url());
   });
   await page.goto('/');
   await page.getByRole('button', { name: 'Rechazar', exact: true }).click();
