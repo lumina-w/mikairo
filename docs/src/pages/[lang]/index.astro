@@ -1,0 +1,19 @@
+---
+import DocsLayout from '@layouts/DocsLayout.astro';
+import HomeTemplate from '@templates/HomeTemplate.astro';
+import { getNav } from '@utils/guide';
+import { LANGS, type Lang } from '@utils/constants';
+import { ui } from '@i18n/ui';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const groups = await getNav(lang);
+const t = ui(lang);
+---
+
+<DocsLayout lang={lang} title={t.homeTitle} description={t.siteDescription}>
+  <HomeTemplate lang={lang} groups={groups} />
+</DocsLayout>

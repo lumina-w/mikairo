@@ -1,0 +1,295 @@
+# CD of the Mi Kairo monorepo, on push to stg and main. When api/, web/,
+# deploy/ or the workspace root changed it builds, scans and pushes the api and
+# web images, then deploys both by digest on the VPS. Both are always built
+# together (an unchanged one is a cached build), so the VPS always gets the two
+# digests of one commit. A manual run builds and deploys the branch head. The
+# tests run in ci.yml on the pull request, not here.
+#
+# Rollback: on the VPS, pass an older digest to deploy/scripts/deploy.sh or
+# deploy-front.sh (deploy/DEPLOYMENT.md).
+
+name: CD
+
+on:
+  push:
+    branches: [stg, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.guard.outputs.ok == 'true' && (github.event_name == 'workflow_dispatch' || steps.filter.outputs.build == 'true') }}
+    steps:
+      - name: Only stg and main deploy
+        id: guard
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          case "$REF" in
+            refs/heads/stg | refs/heads/main) echo "ok=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::CD only runs on stg and main (got $REF)"; exit 1 ;;
+          esac
+      - uses: actions/checkout@v7
+      # On push the filter compares with the previous tip of the branch
+      # (github.event.before), so a promotion covers every merged change.
+      # deploy/ is in the list because the VPS entry point takes the image
+      # digests: a change there redeploys through a (cached) build.
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        if: github.event_name == 'push'
+        with:
+          filters: |
+            build:
+              - 'api/**'
+              - 'web/**'
+              - 'deploy/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.github/workflows/cd.yml'
+
+  # Built on a GitHub-hosted runner, never on the VPS: the VPS only pulls
+  # images by digest. No `environment:` on purpose: the build uses no secrets
+  # and GITHUB_TOKEN is enough to push.
+  api-publish:
+    name: api / build, scan and push
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Python version
+        run: echo "PYTHON_VERSION=$(cat api/.python-version)" >> "$GITHUB_ENV"
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # <branch>-<sha> is the tag release.yml looks for when it gives a
+      # release its version tag.
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/lumina-w/mikairo-api
+          tags: |
+            type=raw,value=${{ github.ref_name }}-${{ github.sha }}
+      # Build into the local daemon first so Trivy scans the image before
+      # anything reaches GHCR.
+      - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: api/Dockerfile
+          build-args: PYTHON_VERSION=${{ env.PYTHON_VERSION }}
+          target: runtime
+          cache-from: type=gha,scope=cd-api-runtime
+          cache-to: type=gha,mode=max,scope=cd-api-runtime
+          load: true
+          push: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+      # Unfixed findings are ignored: a CRITICAL with no patched package would
+      # block every deploy with nothing to upgrade to.
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+      # Same inputs as "Build image", so every layer comes from the local
+      # cache and the pushed image is the one that was scanned.
+      - name: Push image
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: api/Dockerfile
+          build-args: PYTHON_VERSION=${{ env.PYTHON_VERSION }}
+          target: runtime
+          cache-from: type=gha,scope=cd-api-runtime
+          cache-to: type=gha,mode=max,scope=cd-api-runtime
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+      - name: Check and report the digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+          TAG: ${{ github.ref_name }}-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::the push did not return a sha256 digest"
+            exit 1
+          fi
+          {
+            echo "### api image pushed"
+            echo ""
+            echo "- **Image:** \`ghcr.io/lumina-w/mikairo-api@$DIGEST\`"
+            echo "- **Tag:** \`$TAG\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # The bundle bakes in the VITE_* values, so this job is bound to the GitHub
+  # Environment of the branch: stg builds with the staging variables and main
+  # with the production ones.
+  web-publish:
+    name: web / build, scan and push
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    env:
+      WEB_BUILD_ARGS: |
+        VITE_APP_NAME=${{ vars.VITE_APP_NAME || 'Mi Kairo' }}
+        VITE_API_BASE_URL=${{ vars.VITE_API_BASE_URL || '/api/v1' }}
+        VITE_DEFAULT_LANGUAGE=${{ vars.VITE_DEFAULT_LANGUAGE || 'es' }}
+        VITE_SUPPORT_EMAIL=${{ vars.VITE_SUPPORT_EMAIL || '' }}
+        VITE_PRIVACY_POLICY_URL=${{ vars.VITE_PRIVACY_POLICY_URL || '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/lumina-w/mikairo-web
+          tags: |
+            type=raw,value=${{ github.ref_name }}-${{ github.sha }}
+      - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: web/Dockerfile
+          cache-from: type=gha,scope=cd-web
+          cache-to: type=gha,mode=max,scope=cd-web
+          load: true
+          push: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ env.WEB_BUILD_ARGS }}
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
+          scanners: vuln
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+      - name: Push image
+        id: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: web/Dockerfile
+          cache-from: type=gha,scope=cd-web
+          cache-to: type=gha,mode=max,scope=cd-web
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ env.WEB_BUILD_ARGS }}
+      - name: Check and report the digest
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+          TAG: ${{ github.ref_name }}-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::the push did not return a sha256 digest"
+            exit 1
+          fi
+          {
+            echo "### web image pushed"
+            echo ""
+            echo "- **Image:** \`ghcr.io/lumina-w/mikairo-web@$DIGEST\`"
+            echo "- **Tag:** \`$TAG\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: Deploy to the VPS
+    needs: [api-publish, web-publish]
+    # Persistent runner on the VPS, which only admits the allowlisted
+    # workflows of this repo: no pull request reaches it. Never use this label
+    # on a job that runs for pull_request.
+    runs-on: [mikairo-vps]
+    timeout-minutes: 30
+    # The job is bound to the GitHub Environment of the branch: its variables
+    # and protection rules apply, and the deploy is recorded there.
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    # One deploy per stack at a time.
+    concurrency:
+      group: deploy-${{ github.ref_name == 'main' && 'prod' || 'stg' }}
+      cancel-in-progress: false
+    env:
+      TARGET: ${{ github.ref_name == 'main' && 'prod' || 'stg' }}
+      API_IMAGE_DIGEST: ${{ needs.api-publish.outputs.digest }}
+      WEB_IMAGE_DIGEST: ${{ needs.web-publish.outputs.digest }}
+      DEPLOY_SHA: ${{ github.sha }}
+    steps:
+      # VPS_DEPLOY_ENABLED is the environment's switch: until it is "true" the
+      # images are published and nothing is deployed.
+      - name: Gate
+        id: gate
+        env:
+          ENABLED: ${{ vars.VPS_DEPLOY_ENABLED }}
+        run: |
+          if [[ "$ENABLED" == "true" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Deploy to $TARGET skipped: VPS_DEPLOY_ENABLED is not true in this environment"
+          fi
+      # gh-runner cannot write the checkouts: the only thing it may run is the
+      # deploy entry point, as deploy (deploy/runner/sudoers). `back` resets
+      # the checkout to the commit the image was built from and runs
+      # deploy/scripts/deploy.sh (backup, migrations, health wait); `front`
+      # swaps the web image with deploy/scripts/deploy-front.sh.
+      - name: Deploy api on the VPS
+        if: steps.gate.outputs.enabled == 'true'
+        run: sudo -n -u deploy /usr/local/sbin/mikairo-deploy back "$TARGET" "$DEPLOY_SHA" "$API_IMAGE_DIGEST"
+      - name: Deploy web on the VPS
+        if: steps.gate.outputs.enabled == 'true'
+        run: sudo -n -u deploy /usr/local/sbin/mikairo-deploy front "$TARGET" "$WEB_IMAGE_DIGEST"
+      - name: Summary
+        if: always()
+        env:
+          STATUS: ${{ job.status }}
+          ENABLED: ${{ steps.gate.outputs.enabled }}
+        run: |
+          [[ "$ENABLED" == "true" ]] || STATUS="skipped (VPS_DEPLOY_ENABLED is not true)"
+          {
+            echo "### Deploy $TARGET: $STATUS"
+            echo ""
+            echo "- Commit: \`$DEPLOY_SHA\`"
+            echo "- api digest: \`$API_IMAGE_DIGEST\`"
+            echo "- web digest: \`$WEB_IMAGE_DIGEST\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,30 @@
+{
+  "closing": "{{day}} {{date}} · cierre de semana",
+  "close": "Cerrar reporte",
+  "title": "Tu semana {{number}}",
+  "summary": {
+    "habitsMet": "{{done}} de {{total}} hábitos cumplieron su mínimo semanal",
+    "body": "Cumpliste el mínimo en el {{percent}} de tus días programados. Eso es lo que construye el hábito."
+  },
+  "stats": {
+    "coins": "Monedas ganadas",
+    "focus": "Enfoque",
+    "bestStreak": "Mejor racha"
+  },
+  "byHabit": {
+    "title": "Hábito por hábito",
+    "met": "Cumplido",
+    "onTrack": "En camino",
+    "quantity": "Mínimo {{min}}, promedio {{avg}}.",
+    "days": "{{done}} de {{total}} días con el mínimo.",
+    "quitDays": "{{done}} de {{total}} días sin {{what}}. Gran progreso, sigue la próxima semana.",
+    "nearMiss": "Faltó poco: la próxima semana cuenta de nuevo."
+  },
+  "planned": {
+    "title": "Horas planeadas vs. enfoque"
+  },
+  "actions": {
+    "startNext": "Empezar la semana {{number}}",
+    "dashboard": "Ver el dashboard"
+  }
+}

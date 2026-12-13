@@ -1,0 +1,91 @@
+---
+import ButtonLink from '@atoms/ButtonLink.astro';
+import Eyebrow from '@atoms/Eyebrow.astro';
+import Section from '@atoms/Section.astro';
+import SectionTitle from '@atoms/SectionTitle.astro';
+import type { LandingContent, SiteContent } from '@content/types';
+import BenefitCard from '@molecules/BenefitCard.astro';
+import FocusDemo from '@molecules/FocusDemo.astro';
+import MinimumDemo from '@molecules/MinimumDemo.astro';
+import OfflineDemo from '@molecules/OfflineDemo.astro';
+import PlannedDemo from '@molecules/PlannedDemo.astro';
+import QuitDemo from '@molecules/QuitDemo.astro';
+import StreaksDemo from '@molecules/StreaksDemo.astro';
+import WeeklyReportDemo from '@molecules/WeeklyReportDemo.astro';
+import { WAITLIST_URL } from '@utils/constants';
+
+interface Props {
+  id: string;
+  site: SiteContent;
+  content: LandingContent['benefits'];
+  mockup: LandingContent['mockup'];
+  support: string;
+}
+
+const { id, site, content: b, mockup, support } = Astro.props;
+---
+
+<Section id={id} labelledby="benefits-title" class="stack">
+  <div class="intro">
+    <Eyebrow>{b.eyebrow}</Eyebrow>
+    <SectionTitle id="benefits-title" balance>{b.title}</SectionTitle>
+  </div>
+  <div class="cards">
+    <BenefitCard title={b.minimum.title} description={b.minimum.description} wide>
+      <MinimumDemo copy={b.minimum} mockup={mockup} />
+    </BenefitCard>
+    <BenefitCard title={b.focus.title} description={b.focus.description}>
+      <FocusDemo copy={b.focus} proposal={mockup.proposal} />
+    </BenefitCard>
+    <BenefitCard title={b.planned.title} description={b.planned.description}>
+      <PlannedDemo copy={b.planned} plan={mockup.plan} />
+    </BenefitCard>
+    <BenefitCard title={b.quit.title} description={b.quit.description}>
+      <QuitDemo copy={b.quit} />
+    </BenefitCard>
+    <BenefitCard title={b.offline.title} description={b.offline.description}>
+      <OfflineDemo copy={b.offline} habit={mockup.water} />
+    </BenefitCard>
+    <BenefitCard title={b.streaks.title} description={b.streaks.description}>
+      <StreaksDemo copy={b.streaks} />
+    </BenefitCard>
+    <BenefitCard title={b.report.title} description={b.report.description} wide>
+      <WeeklyReportDemo copy={b.report} week={mockup.week} />
+    </BenefitCard>
+  </div>
+  <div class="cta">
+    <ButtonLink href={WAITLIST_URL} size="large" ariaLabel={site.ctaAria} cta="benefits">{site.cta}</ButtonLink>
+    <span class="support">{support}</span>
+  </div>
+</Section>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(32px, 3.5cqi, 48px);
+  }
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 720px;
+  }
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding-top: 8px;
+    text-align: center;
+  }
+  .support {
+    font: 400 14px/20px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+</style>

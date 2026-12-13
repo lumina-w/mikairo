@@ -1,0 +1,25 @@
+---
+/** A legal variable still pending from the owner, shown as in the design. */
+interface Props {
+  size?: 'sm' | 'md';
+}
+
+const { size = 'md' } = Astro.props;
+---
+
+<code class:list={['pending', `pending--${size}`]}><slot /></code>
+
+<style>
+  .pending {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--k-warning-soft);
+    color: var(--k-warning-text);
+  }
+  .pending--sm {
+    font: 500 12px var(--k-font-mono);
+  }
+  .pending--md {
+    font: 500 13px var(--k-font-mono);
+  }
+</style>

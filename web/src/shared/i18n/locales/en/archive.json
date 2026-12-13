@@ -1,0 +1,14 @@
+{
+  "title": "Archive",
+  "subtitle": "Consolidated habits: 30 days in a row at their minimum. They’re part of your routine now.",
+  "consolidatedOn": "{{category}} · consolidated on {{date}}",
+  "keepLogging": "Keep logging",
+  "keepLoggingHelp": "Keeps adding to the streak without showing in Today",
+  "reactivate": "Reactivate in Today",
+  "reactivateBtn": "Reactivate",
+  "empty": {
+    "title": "The archive is empty",
+    "body": "Habits you keep for 30 days in a row get consolidated and land here.",
+    "cta": "View my habits"
+  }
+}

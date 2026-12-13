@@ -1,0 +1,128 @@
+---
+import Section from '@atoms/Section.astro';
+import SectionTitle from '@atoms/SectionTitle.astro';
+import type { LandingContent } from '@content/types';
+import CheckList from '@molecules/CheckList.astro';
+import Heatmap from '@molecules/Heatmap.astro';
+
+interface Props {
+  content: LandingContent['differentiator'];
+}
+
+const { content: d } = Astro.props;
+---
+
+<Section labelledby="diff-title" class="split">
+  <div class="copy">
+    <SectionTitle id="diff-title" balance>{d.title}</SectionTitle>
+    <p class="desc">{d.description}</p>
+    <CheckList items={d.points} tone="success" layout="column" />
+  </div>
+  <div class="heat-card">
+    <div class="head">
+      <span class="heat-title">{d.heatTitle}</span>
+      <span class="range">{d.heatRange}</span>
+    </div>
+    <div class="map" role="img" aria-label={d.heatAria}>
+      <Heatmap days={210} seed={17} size="lg" />
+    </div>
+    <div class="foot">
+      <span class="tip">{d.heatTip}</span>
+      <div class="legend" aria-hidden="true">
+        {d.less}<span class="sw h0"></span><span class="sw h1"></span><span class="sw h2"></span><span class="sw h3"
+        ></span><span class="sw h4"></span>{d.more}
+      </div>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .split {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(32px, 5cqi, 72px);
+    align-items: center;
+  }
+  .copy {
+    flex: 1 1 340px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .desc {
+    margin: 0;
+    font: 400 clamp(16px, 1.3cqi, 19px) / 1.55 var(--k-font-sans);
+    color: var(--k-text-2);
+    text-wrap: pretty;
+  }
+  .heat-card {
+    flex: 1.3 1 440px;
+    min-width: 0;
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: 16px;
+    padding: clamp(18px, 2cqi, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-shadow: var(--k-shadow-md);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .heat-title {
+    font: 700 17px var(--k-font-display);
+  }
+  .range {
+    font: 500 12px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .map {
+    display: flex;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .tip {
+    font: 500 12px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font: 500 11px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .sw {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+  .h0 {
+    background: var(--k-heat-0);
+  }
+  .h1 {
+    background: var(--k-heat-1);
+  }
+  .h2 {
+    background: var(--k-heat-2);
+  }
+  .h3 {
+    background: var(--k-heat-3);
+  }
+  .h4 {
+    background: var(--k-heat-4);
+  }
+</style>

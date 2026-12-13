@@ -1,0 +1,92 @@
+import Dexie, { type EntityTable } from 'dexie';
+import type { components } from '@/shared/api/schema.gen';
+
+type S = components['schemas'];
+
+/** Server rows kept locally carry the change sequence of their last pull. */
+export type Local<T> = T & { change_seq?: number };
+
+export type SyncEntity = S['SyncEntity'];
+
+export interface OutboxEntry {
+  seq?: number;
+  entity: SyncEntity;
+  op: 'upsert' | 'delete';
+  /** Client id (UUID v4) of the row; one pending entry per row. */
+  id: string;
+  data: Record<string, unknown>;
+  updated_at: string;
+  attempts: number;
+  status: 'pending' | 'error';
+  created_at: string;
+  /** The row was created on this device and the server has not acknowledged it yet. */
+  created: boolean;
+}
+
+export interface SyncRejection {
+  seq?: number;
+  entity: SyncEntity;
+  id: string;
+  status: 'conflict' | 'rejected';
+  code: string | null;
+  local: Record<string, unknown>;
+  server: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export interface KeyValue {
+  key: string;
+  value: unknown;
+}
+
+/**
+ * IndexedDB of the signed-in user (offline sync protocol, R13). Tables mirror
+ * the entities of `GET /sync/pull`, plus the outbox, the sync state, the
+ * rejected changes and the persisted query cache. Wiped on logout and on an
+ * account switch.
+ */
+export class KairoDb extends Dexie {
+  categories!: EntityTable<Local<S['Category']>, 'id'>;
+  habits!: EntityTable<Local<S['Habit']>, 'id'>;
+  reminders!: EntityTable<Local<S['Reminder']>, 'id'>;
+  habit_logs!: EntityTable<Local<S['HabitLog']>, 'id'>;
+  focus_sessions!: EntityTable<Local<S['FocusSession']>, 'id'>;
+  focus_presets!: EntityTable<Local<S['FocusPreset']>, 'id'>;
+  period_results!: EntityTable<Local<S['PeriodResult']>, 'id'>;
+  milestones!: EntityTable<Local<S['Milestone']>, 'id'>;
+  notifications!: EntityTable<Local<S['Notification']>, 'id'>;
+  outbox!: EntityTable<OutboxEntry, 'seq'>;
+  sync_rejections!: EntityTable<SyncRejection, 'seq'>;
+  sync_state!: EntityTable<KeyValue, 'key'>;
+  query_cache!: EntityTable<KeyValue, 'key'>;
+  ui_state!: EntityTable<KeyValue, 'key'>;
+
+  constructor(name = 'kairo') {
+    super(name);
+    this.version(1).stores({
+      categories: 'id, sort_order',
+      habits: 'id, status, category, sort_order',
+      reminders: 'id, habit',
+      habit_logs: 'id, habit, local_date, [habit+local_date]',
+      focus_sessions: 'id, habit, started_at, status',
+      focus_presets: 'id',
+      period_results: 'id, habit, [habit+period_start]',
+      milestones: 'id, habit, seen_at',
+      notifications: 'id, read_at, created_at',
+      outbox: '++seq, &[entity+id], status',
+      sync_rejections: '++seq, entity, created_at',
+      sync_state: 'key',
+      query_cache: 'key',
+      ui_state: 'key',
+    });
+  }
+}
+
+export const db = new KairoDb();
+
+/** Removes every local table of the user (logout, account switch, account deletion). */
+export async function wipeLocalData(): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    await Promise.all(db.tables.map((table) => table.clear()));
+  });
+}

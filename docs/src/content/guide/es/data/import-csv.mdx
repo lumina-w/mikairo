@@ -1,0 +1,70 @@
+---
+title: 'Importar CSV'
+summary: 'Crea muchos hábitos de una vez desde un archivo CSV: descarga la plantilla, súbela, revisa los errores y confirma.'
+icon: file-up
+---
+
+Si ya tienes tus hábitos en una hoja de cálculo, puedes crearlos todos de una vez con un archivo CSV. La app revisa cada fila con las mismas reglas del formulario del hábito y no crea nada hasta que confirmas. Importar necesita conexión a internet.
+
+## Dónde está
+
+- En **Ajustes**, en **Importar CSV**: "Una fila por hábito. Las filas con error se omiten; puedes corregirlas y volver a subir."
+- En el paso 2 de los primeros pasos: **Prefiero importar un CSV**.
+- En **Hoy**, cuando aún no tienes hábitos: **Importar desde CSV**.
+
+## Paso a paso
+
+<Steps>
+  <Step title="Descarga la plantilla">
+    En **Descarga la plantilla**, toca **Descargar plantilla**. Es un CSV con los encabezados y una
+    fila de ejemplo comentada con #.
+  </Step>
+  <Step title="Llena una fila por hábito">
+    Ábrela en tu hoja de cálculo, completa tus hábitos y guárdala como CSV en UTF-8.
+  </Step>
+  <Step title="Sube tu archivo">En **Sube tu archivo**, toca **Elegir archivo CSV**.</Step>
+  <Step title="Revisa y confirma">
+    Ves cuántas filas hay, por ejemplo "12 filas · 10 listas · 2 con error", y una tabla con
+    **Hábito**, **Tipo**, **Mínimo** y **Estado** (**Lista** o **Error**). Cada error dice la fila,
+    el campo y qué corregir.
+  </Step>
+  <Step title="Toca Importar">
+    El botón dice cuántos se crean, por ejemplo **Importar 10 hábitos**. Verás "Importamos 10
+    hábitos." Las filas con error no se crean: corrígelas y sube el archivo otra vez.
+  </Step>
+</Steps>
+
+<Shot title="Revisión de la importación con filas listas y con error" screen="Importar CSV" />
+
+## Las columnas de la plantilla
+
+Los encabezados van en inglés, igual que los valores de las columnas con opciones.
+
+| Columna            | Qué va                                                                                  | Ejemplo     |
+| ------------------ | --------------------------------------------------------------------------------------- | ----------- |
+| `title`            | El título del hábito. Obligatorio.                                                      | Tomar agua  |
+| `description`      | La descripción. Opcional.                                                               |             |
+| `kind`             | `positive` (a implementar) o `negative` (a dejar).                                      | positive    |
+| `category`         | El nombre de la categoría. Si no existe, se crea al confirmar.                          | Salud       |
+| `unit`             | `check`, `times`, `minutes`, `hours`, `liters`, `milliliters` o `grams`.                | liters      |
+| `minimum`          | El mínimo, con punto para los decimales.                                                | 1.5         |
+| `target`           | El objetivo, opcional.                                                                  | 2           |
+| `frequency`        | `daily`, `weekly` o `monthly`.                                                          | daily       |
+| `schedule_days`    | Los días de un hábito diario, del 1 (lunes) al 7 (domingo), separados por punto y coma. | 1;3;5       |
+| `times_per_period` | Las veces por periodo de un hábito semanal o mensual.                                   | 3           |
+| `checkins_per_day` | Los registros por día de un hábito de tipo hecho / no hecho.                            | 1           |
+| `reminders`        | Las horas de los recordatorios, en formato HH:MM, separadas por punto y coma.           | 09:00;15:00 |
+
+## Reglas del archivo
+
+- Formato CSV en UTF-8, de hasta 1 MB y 500 filas de hábitos. Si no: "El archivo supera 1 MB." o "Elige un archivo .csv."
+- Todos los hábitos importados son libres. Los vínculos con Google Calendar se hacen después en la app: [Vincular hábitos a bloques](/es/google-calendar/link-habits/).
+- Los mensajes de error llegan en tu idioma.
+- Una revisión dura 24 horas. Si pasa más tiempo, sube el archivo otra vez.
+- Sin conexión verás "Importar necesita conexión a internet."
+
+## Siguientes pasos
+
+- [Crear un hábito](/es/habits/create/)
+- [Frecuencia](/es/habits/frequency/)
+- [Exportar tus datos](/es/data/export/)

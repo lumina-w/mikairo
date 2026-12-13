@@ -1,0 +1,115 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in `web/`, the React PWA component of
+the Mi Kairo monorepo by Lúmina W. Repository-wide rules (agent standard, git
+flow, commits, CI, CD, release, deploy) live in the root `CLAUDE.md` and
+`AGENTS.md` and are not repeated here; the root file wins where they overlap.
+`AGENTS.md` in this folder carries the same component rules in a generic
+form. Paths below are relative to `web/` unless they start with another
+component folder.
+
+## Status
+
+Build phase (opened 09-11-2026). The visual design handoff is in
+`ui/docs/design/` and is the visual source of truth; the API contract
+(`api/openapi.yaml`, the only copy, owned by `api`) is the data source of
+truth.
+
+## Read before acting
+
+1. The root `CLAUDE.md`.
+2. `api/docs/VARIABLES.md` (the `APP_NAME` rule).
+3. `api/docs/product/mvp-scope.md`, `business-rules.md`, `glossary.md`.
+4. `web/docs/frontend-architecture.md` and, in `api/docs/architecture/`,
+   `offline-sync.md`, `sessions-module.md` and `i18n.md`.
+5. `api/openapi.yaml` for every call the change makes.
+6. `ui/docs/design/` (tokens, components, screens, motion, responsive,
+   accessibility) for every visual change.
+7. The rest of `web/docs/`.
+
+## Scope
+
+- The PWA: routes, views, components, local database, outbox, service worker
+  configuration, translations of the app.
+- Never: server code, landing content, visual design decisions without a
+  design source.
+
+## Rules
+
+- **MVP only.** No Phase 2 work (server push, PDF, garden, AI chatbot, Google
+  Fit, Microsoft Calendar, `.xlsx`, projects and tasks) and no placeholders
+  for it.
+- **English only** in code, comments, docs, commits and PRs. Every
+  user-facing string is a translation key with `es` and `en` values.
+- **Offline first.** Every view reads from Dexie; every write goes through the
+  outbox with a `client_id` (UUID v4) and `updated_at`. A feature that needs
+  the network says so in the UI and in its PR.
+- **Timers from timestamps.** Never count time with `setInterval`; compute
+  from `started_at` and the pause history.
+- **Security first.** No token in JavaScript: the session is an `httpOnly`
+  cookie; send the CSRF header on writes; no secrets in the bundle (only
+  public `VITE_*` values); wipe IndexedDB on logout and account switch.
+- **Rules mirror.** Client-side computations (period value, met, streak, at
+  risk, week header) live in one pure module named after the rule ids, tested
+  with the shared fixtures; the server result replaces them after sync.
+- **The product name** comes from `VITE_APP_NAME`; never hardcode "Mi Kairo".
+- **No visual design invented here.** Only tokens of the handoff (no colors,
+  sizes or spacing written by hand). States the handoff lacks are composed
+  from existing components and tokens.
+- **Atomic design.** `src/shared/ui/` is split into `atoms`, `molecules`,
+  `organisms` and `templates`; pages live in `src/features/<module>/`. A level
+  only imports from the levels below it.
+- **Contract first.** No endpoint, field or enum outside `api/openapi.yaml`.
+  A missing field is reported as a contract change, never worked around with
+  fixed data. `src/shared/api/schema.gen.ts` and `src/mocks/examples.gen.json`
+  are generated from the contract, never edited by hand.
+- Dates are `DD-MM-YYYY` in documentation; no em dashes.
+
+## Commands
+
+Run from the repository root after `pnpm install && pnpm run setup`. The root
+`pnpm run lint`, `typecheck`, `test`, `build` and `format:check` run every
+component through Turborepo; the table is this component alone.
+
+| What | Command |
+|---|---|
+| Dev server (mocks per `VITE_MOCKS`) | `pnpm --filter web run dev` (`http://app.mikairo.localhost:5174`) |
+| Build | `pnpm --filter web run build` (typecheck plus `vite build`) |
+| Lint | `pnpm --filter web run lint` |
+| Format check | `pnpm --filter web run format:check` |
+| Typecheck | `pnpm --filter web run typecheck` |
+| Unit and component tests | `pnpm --filter web run test` (`test:coverage` for the thresholds) |
+| E2E with axe | `pnpm --filter web run test:e2e` |
+| API types from the contract | `pnpm --filter web run api:types` (root alias `pnpm run web:types`); `pnpm --filter web run api:check` fails when they are stale |
+| Sync the handoff strings | `pnpm --filter web run i18n:sync` (reads `ui/docs/design/i18n`; `KAIRO_DESIGN_DIR` overrides the design folder) |
+| SVG assets to components | `pnpm --filter web run svg:components` |
+| Bundle budget (200 KB gzip) | `pnpm --filter web run size` after a build |
+| Storybook | `pnpm --filter web run storybook`; static build with `storybook:build` |
+| Audit | `pnpm --filter web run audit` |
+| Production image (Nginx) | `docker build --file web/Dockerfile .` from the repository root |
+
+The local API is `http://api.mikairo.localhost:8000` (`VITE_DEV_API_PROXY`
+when mocks are off). Dependencies: `pnpm add --filter web <package>`; never
+npm or yarn.
+
+CI jobs of this component in `.github/workflows/ci.yml`: `web / verify`,
+`web / end-to-end and accessibility` and `web / production image`. The image
+`ghcr.io/lumina-w/mikairo-web` is built and deployed by `cd.yml`; releases are
+tagged `web-vX.Y.Z` with the changelog in `web/CHANGELOG.md`.
+
+## Working here
+
+**Allowed without asking:** reading files, `git status`, `git log`,
+`git diff`, `git branch -a`, and the commands above.
+
+**Never do:** store a token in `localStorage` or `sessionStorage`; cache
+authenticated API responses in the service worker; start Phase 2 work; copy
+TerraCore code or content. The repository-wide limits (no push to `dev`, `stg`
+or `main`, no merge, no committed `.env`) are in the root `CLAUDE.md`.
+
+## Done criteria
+
+The done criteria of the root `CLAUDE.md`, with the commands above green for
+this component. Component work that stays pending goes to
+`web/docs/roadmap.md`; repository-level pending work is in
+`api/docs/roadmap.md`.

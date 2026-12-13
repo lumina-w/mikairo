@@ -1,0 +1,13 @@
+{
+  "deleteDialog": {
+    "bodyNoCount": "Se borran el hábito, sus registros y sus rachas. No se puede deshacer. Si solo quieres pausarlo, archívalo: conservas todo tu historial."
+  },
+  "unarchive": "Reactivar",
+  "archived": "Hábito archivado.",
+  "deleted": "Hábito eliminado.",
+  "noHistory": "Todavía no hay registros.",
+  "link": {
+    "free": "Libre",
+    "broken": "El bloque del calendario ya no existe."
+  }
+}

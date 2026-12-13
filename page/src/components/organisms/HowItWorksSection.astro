@@ -1,0 +1,45 @@
+---
+import Section from '@atoms/Section.astro';
+import SectionTitle from '@atoms/SectionTitle.astro';
+import type { LandingContent } from '@content/types';
+import StepItem from '@molecules/StepItem.astro';
+
+interface Props {
+  id: string;
+  content: LandingContent['howItWorks'];
+}
+
+const { id, content } = Astro.props;
+---
+
+<Section id={id} labelledby="how-title" class="stack">
+  <SectionTitle id="how-title">{content.title}</SectionTitle>
+  <ol class="steps">
+    {
+      content.steps.map((s, i) => (
+        <StepItem
+          number={`0${i + 1}`}
+          title={s.title}
+          description={s.description}
+          optionalLabel={s.optional ? content.optional : undefined}
+        />
+      ))
+    }
+  </ol>
+</Section>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(28px, 3cqi, 40px);
+  }
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 20px;
+  }
+</style>

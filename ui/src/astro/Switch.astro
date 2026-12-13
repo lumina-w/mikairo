@@ -1,0 +1,61 @@
+---
+/**
+ * Visual track and knob of a switch. The interactive element (a `button` with
+ * role="switch", or a disabled `span`) wraps it and owns `aria-checked`;
+ * the knob position follows that attribute.
+ */
+interface Props {
+  variant?: 'default' | 'locked' | 'raised';
+}
+
+const { variant = 'default' } = Astro.props;
+---
+
+<span class:list={['track', `track--${variant}`]} aria-hidden="true"><span class="knob"></span></span>
+
+<style>
+  .track {
+    width: 44px;
+    height: 26px;
+    border-radius: var(--mk-radius-full);
+    background: var(--mk-color-text-tertiary);
+    position: relative;
+    display: block;
+    flex: none;
+    transition: background var(--mk-motion-duration-micro) var(--mk-motion-easing-standard);
+  }
+  .knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--mk-radius-full);
+    background: var(--mk-color-surface);
+    transition: left var(--mk-motion-duration-micro) var(--mk-motion-easing-standard);
+  }
+  .track--raised .knob {
+    box-shadow: var(--mk-shadow-sm);
+  }
+  :global([aria-checked='true']) > .track {
+    background: var(--mk-color-primary);
+  }
+  :global([aria-checked='true']) > .track .knob {
+    left: 21px;
+  }
+  .track--locked {
+    background: var(--mk-color-primary);
+    opacity: 0.55;
+  }
+  .track--locked .knob {
+    left: auto;
+    right: 3px;
+    background: var(--mk-color-on-primary);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .track,
+    .knob {
+      transition: none;
+    }
+  }
+</style>

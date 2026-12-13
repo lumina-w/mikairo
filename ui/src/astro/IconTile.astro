@@ -1,0 +1,94 @@
+---
+import Icon, { type IconSize } from './Icon.astro';
+import type { IconName } from './icons';
+
+/** An icon centered in a tinted square or circle. */
+type Size = 28 | 30 | 32 | 36 | 40 | 44;
+type Tone = 'ember' | 'primary' | 'success' | 'warning' | 'gold' | 'info' | 'success-solid' | 'achieve-solid';
+
+interface Props {
+  icon: IconName;
+  size: Size;
+  iconSize: IconSize;
+  tone: Tone;
+  shape?: 'rounded' | 'circle';
+  class?: string;
+}
+
+const { icon, size, iconSize, tone, shape = 'rounded', class: className } = Astro.props;
+---
+
+<span class:list={['tile', `tile--${size}`, `tile--${shape}`, `tone--${tone}`, className]}>
+  <Icon name={icon} size={iconSize} />
+</span>
+
+<style>
+  .tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .tile--28 {
+    width: 28px;
+    height: 28px;
+  }
+  .tile--30 {
+    width: 30px;
+    height: 30px;
+  }
+  .tile--32 {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--mk-radius-control);
+  }
+  .tile--36 {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--mk-radius-control);
+  }
+  .tile--40 {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--mk-radius-control);
+  }
+  .tile--44 {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--mk-radius-card);
+  }
+  .tile--circle {
+    border-radius: var(--mk-radius-full);
+  }
+  .tone--ember {
+    background: var(--mk-color-accent-ember-subtle);
+    color: var(--mk-color-accent-ember-text);
+  }
+  .tone--primary {
+    background: var(--mk-color-primary-soft);
+    color: var(--mk-color-primary-text);
+  }
+  .tone--success {
+    background: var(--mk-color-success-soft);
+    color: var(--mk-color-success-text);
+  }
+  .tone--warning {
+    background: var(--mk-color-warning-soft);
+    color: var(--mk-color-warning-text);
+  }
+  .tone--gold {
+    background: var(--mk-color-accent-gold-subtle);
+    color: var(--mk-color-accent-gold-text);
+  }
+  .tone--info {
+    background: var(--mk-color-info-soft);
+    color: var(--mk-color-info-text);
+  }
+  .tone--success-solid {
+    background: var(--mk-color-success);
+    color: var(--mk-color-on-success);
+  }
+  .tone--achieve-solid {
+    background: var(--mk-color-achievement);
+    color: var(--mk-color-on-achievement);
+  }
+</style>

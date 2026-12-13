@@ -1,0 +1,91 @@
+---
+import Icon from '@atoms/Icon.astro';
+
+/** Terminal-style card with the founder's handle and portfolio link. */
+interface Props {
+  name: string;
+  handle: string;
+  role: string;
+  href: string;
+  linkLabel: string;
+  linkAria: string;
+}
+
+const { name, handle, role, href, linkLabel, linkAria } = Astro.props;
+---
+
+<div class="term">
+  <div class="bar" aria-hidden="true"><span class="prompt">$</span>whoami</div>
+  <div class="body">
+    <span class="name">{name}</span>
+    <span class="handle">{handle}</span>
+    <span class="role">{role}</span>
+  </div>
+  <a href={href} target="_blank" rel="noopener" class="link" aria-label={linkAria} data-event="founder_portfolio_click">
+    {linkLabel}<Icon name="ext" size={15} />
+  </a>
+</div>
+
+<style>
+  .term {
+    flex: 1 1 260px;
+    min-width: 0;
+    border-radius: 12px;
+    background: var(--k-term-bg);
+    border: 1px solid var(--k-term-border);
+    color: var(--k-term-text);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .bar {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--k-term-line);
+    font: 500 12px var(--k-font-mono);
+    color: var(--k-term-dim);
+  }
+  .prompt {
+    color: var(--k-term-accent);
+  }
+  .body {
+    padding: 14px 16px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .name {
+    font: 600 17px/24px var(--k-font-sans);
+  }
+  .handle {
+    font: 500 13px var(--k-font-mono);
+    color: var(--k-term-accent);
+  }
+  .role {
+    font: 400 14px/20px var(--k-font-sans);
+    color: var(--k-term-dim);
+    text-wrap: pretty;
+    margin-top: 4px;
+  }
+  .link {
+    margin: 0 8px 8px;
+    min-height: 44px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    border-radius: 8px;
+    color: var(--k-term-accent);
+    font: 600 14px var(--k-font-sans);
+    text-decoration: none;
+  }
+  .link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: var(--k-term-accent);
+  }
+</style>

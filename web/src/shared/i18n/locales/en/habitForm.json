@@ -1,0 +1,68 @@
+{
+  "titleNew": "New habit",
+  "titleEdit": "Edit habit",
+  "save": "Save habit",
+  "type": {
+    "label": "Type",
+    "build": "To build",
+    "quit": "To quit"
+  },
+  "title": {
+    "label": "Short title",
+    "placeholder": "E.g. Drink water",
+    "counter": "{{count}}/40"
+  },
+  "description": {
+    "label": "Description",
+    "placeholder": "Why you do it, in one sentence."
+  },
+  "category": {
+    "label": "Category",
+    "new": "New"
+  },
+  "link": {
+    "section": "Link",
+    "free": "Free",
+    "freeHelp": "Throughout the day, like drinking water.",
+    "calendar": "Calendar",
+    "calendarHelp": "Tied to blocks. Enables Sessions.",
+    "series": "Event series · \"{{calendar}}\" calendar",
+    "plannedPerWeek": "{{hours}} h planned per week",
+    "changeBlock": "Change block"
+  },
+  "measure": {
+    "section": "Measure",
+    "unit": "Unit",
+    "min": "Minimum",
+    "goal": "Goal",
+    "help": "The minimum is what counts for your streak. The goal is the full day."
+  },
+  "frequency": {
+    "section": "Frequency",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "monthly": "Monthly",
+    "specificDays": "Specific days",
+    "timesPerPeriod": "X times per period",
+    "suggested": "Suggested from the calendar block.",
+    "logsPerDay": "Logs per day",
+    "single": "One cumulative",
+    "multiple": "Several"
+  },
+  "reminders": {
+    "section": "Reminders",
+    "add": "Add time",
+    "remove": "Remove reminder {{time}}"
+  },
+  "preview": {
+    "label": "Preview in Today"
+  },
+  "errors": {
+    "titleRequired": "Give your habit a name.",
+    "titleTooLong": "40 characters max.",
+    "goalBelowMin": "The goal ({{goal}}) can’t be lower than the minimum ({{min}}).",
+    "minRequired": "Set a minimum above zero.",
+    "daysRequired": "Pick at least one day.",
+    "blockRequired": "Pick a calendar block or series."
+  }
+}

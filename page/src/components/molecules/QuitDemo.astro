@@ -1,0 +1,101 @@
+---
+import Dot from '@atoms/Dot.astro';
+import Icon from '@atoms/Icon.astro';
+import type { LandingContent } from '@content/types';
+
+interface Props {
+  copy: LandingContent['benefits']['quit'];
+}
+
+const { copy } = Astro.props;
+---
+
+<div class="demo">
+  <div class="card">
+    <div class="head">
+      <span class="name">{copy.habit}</span>
+      <span class="cat"><Dot color="wellbeing" size={8} />{copy.category}</span>
+    </div>
+    <div class="count">
+      <span class="num">12</span>
+      <span class="unit">{copy.cleanDays}</span>
+    </div>
+    <div class="actions">
+      <span class="action action--primary"><Icon name="check" size={18} />{copy.cleanDay}</span>
+      <span class="action action--ghost">{copy.relapse}</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .demo {
+    padding: 18px;
+  }
+  .card {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .head {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .name {
+    font: 600 16px/22px var(--k-font-sans);
+  }
+  .cat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 12px var(--k-font-sans);
+    color: var(--k-text-2);
+    white-space: nowrap;
+  }
+  .count {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .num {
+    font: 700 34px/40px var(--k-font-display);
+    color: var(--k-success-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .unit {
+    font: 500 14px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .action {
+    flex: 1 1 auto;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .action--primary {
+    gap: 8px;
+    background: var(--k-primary);
+    color: var(--k-on-primary);
+    font: 600 14px var(--k-font-sans);
+  }
+  .action--ghost {
+    border: 1px solid var(--k-border);
+    color: var(--k-text-2);
+    font: 500 14px var(--k-font-sans);
+  }
+</style>

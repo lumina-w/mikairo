@@ -1,0 +1,46 @@
+{
+  "units": {
+    "check": "Hecho / no hecho",
+    "times": "Veces",
+    "minutes": "Minutos",
+    "hours": "Horas",
+    "liters": "Litros",
+    "milliliters": "Mililitros",
+    "grams": "Gramos"
+  },
+  "category": {
+    "none": "Sin categoría"
+  },
+  "link": {
+    "noCalendar": "Conecta Google Calendar en Ajustes para vincular hábitos a bloques.",
+    "connect": "Ir a Ajustes de calendario",
+    "seriesLabel": "Serie de eventos",
+    "seriesPlaceholder": "Elige una serie"
+  },
+  "frequency": {
+    "everyDay": "Todos los días",
+    "times": "Veces por periodo"
+  },
+  "stale": "Este hábito cambió en otro dispositivo. Cargamos la versión actual; revisa y guarda de nuevo.",
+  "changesFrom": "Los cambios de medida y frecuencia se aplican desde el próximo periodo. El día en que creas el hábito, de inmediato.",
+  "negativeHelp": "Los hábitos a dejar se registran como día limpio o recaída, sin mínimo ni objetivo.",
+  "errors": {
+    "invalidNumber": "Escribe un número válido.",
+    "labelTooLong": "Máximo {{max}} caracteres.",
+    "quickAddsTooMany": "Máximo {{max}} sumas rápidas.",
+    "quickAddInvalid": "Escribe una cantidad mayor que cero, con hasta dos decimales y sin repetir."
+  },
+  "saved": "Cambios guardados.",
+  "labels": {
+    "title": "Nombre de cada registro",
+    "item": "Registro {{number}}",
+    "help": "Opcional. Lo ves en Hoy; si lo dejas vacío, se muestra el número."
+  },
+  "quickAdds": {
+    "title": "Sumas rápidas",
+    "value": "Cantidad",
+    "add": "Agregar suma rápida",
+    "remove": "Quitar {{amount}}",
+    "help": "Hasta {{count}} botones en Hoy que suman esa cantidad con un toque."
+  }
+}

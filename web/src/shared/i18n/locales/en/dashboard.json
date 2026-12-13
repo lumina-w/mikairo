@@ -1,0 +1,42 @@
+{
+  "title": "Dashboard",
+  "loading": "Loading dashboard",
+  "filters": {
+    "all": "All",
+    "build": "To build",
+    "quit": "To quit",
+    "allCategories": "All"
+  },
+  "kpi": {
+    "completion": "Overall completion",
+    "longestStreak": "Longest streak",
+    "atRisk": "Habits at risk",
+    "focusMinutes": "Focus minutes",
+    "coins": "Coins earned",
+    "vsPrevious": "{{delta}} pts vs. {{period}}",
+    "streakHabit": "days · {{habit}}",
+    "focusDetail": "{{hours}} h · {{count}} sessions"
+  },
+  "charts": {
+    "byHabit": "Completion by habit",
+    "byCategory": "By category",
+    "overall": "overall",
+    "categoryNote": "Share of days where each category hit its minimum.",
+    "trend": "Weekly trend",
+    "trendDelta": "{{delta}} pts over {{weeks}} weeks",
+    "planned": "Planned vs. logged",
+    "plannedLabel": "Planned",
+    "session": "Session",
+    "manual": "Manual",
+    "plannedValue": "{{logged}} of {{planned}}",
+    "year": "Year {{year}}",
+    "daysWithLogs": "{{count}} days with logs",
+    "less": "Less",
+    "more": "More"
+  },
+  "empty": {
+    "title": "Your progress will show up here",
+    "body": "Log your first habit and the dashboard starts counting.",
+    "cta": "Go to Today"
+  }
+}

@@ -1,0 +1,33 @@
+---
+import IconTile from '@atoms/IconTile.astro';
+import type { IconName } from '@utils/icons';
+
+interface Props {
+  icon: IconName;
+  text: string;
+}
+
+const { icon, text } = Astro.props;
+---
+
+<div class="card">
+  <IconTile icon={icon} size={44} iconSize={22} tone="ember" />
+  <p class="text">{text}</p>
+</div>
+
+<style>
+  .card {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .text {
+    margin: 0;
+    font: 600 19px/28px var(--k-font-display);
+    text-wrap: pretty;
+  }
+</style>

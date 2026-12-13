@@ -10,7 +10,7 @@ the option to be enabled in `Settings -> Code security -> Private vulnerability
 reporting`.
 
 Alternative: write to `SUPPORT_EMAIL` (`contact@luminaw.co` for now, see
-`mikairo-docs/docs/VARIABLES.md`). Include a description and impact, steps to
+`api/docs/VARIABLES.md`). Include a description and impact, steps to
 reproduce (a proof of concept if possible) and the affected commit or version.
 
 We acknowledge reports within a reasonable time and keep the reporter informed
@@ -30,5 +30,5 @@ once code exists:
 
 ## Principles
 
-Backend rules: [`docs/security.md`](docs/security.md). Product-wide
-requirements and threat model: `mikairo-docs/docs/security/`.
+Backend rules: [`api/docs/security.md`](api/docs/security.md). Product-wide
+requirements and threat model: `api/docs/security/`.

@@ -1,0 +1,43 @@
+---
+// Focusable so keyboard users can scroll it sideways.
+// Markdown tables in the look of the design's table alternatives ("Ver como tabla"):
+// surface card, 12/500 muted headers, 14 px cells, horizontal scroll on narrow screens.
+---
+
+<div class="wrap" tabindex="0"><table><slot /></table></div>
+
+<style>
+  .wrap {
+    margin: var(--k-space-4) 0;
+    border: 1px solid var(--k-border);
+    border-radius: var(--k-radius-card);
+    background: var(--k-surface);
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--k-text-sm);
+    line-height: var(--k-leading-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  table :global(th) {
+    text-align: left;
+    padding: var(--k-space-3) var(--k-space-4);
+    background: var(--k-sunken);
+    border-bottom: 1px solid var(--k-border);
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    font-weight: var(--k-weight-medium);
+    color: var(--k-text-2);
+    white-space: nowrap;
+  }
+  table :global(td) {
+    padding: var(--k-space-3) var(--k-space-4);
+    border-bottom: 1px solid var(--k-border);
+    vertical-align: top;
+  }
+  table :global(tbody tr:last-child td) {
+    border-bottom: none;
+  }
+</style>

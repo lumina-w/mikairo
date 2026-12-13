@@ -1,0 +1,46 @@
+---
+/** The Mikairo ring with the ember dot. */
+import kairoIsotype from '../assets/logo/kairo-isotype.svg?url';
+import kairoIsotypeDark from '../assets/logo/kairo-isotype-dark.svg?url';
+
+interface Props {
+  size: 16 | 28 | 30;
+  class?: string;
+}
+
+const { size, class: className } = Astro.props;
+const mini = size === 16;
+---
+
+<>
+  <img
+    src={kairoIsotype}
+    width={size}
+    height={size}
+    alt=""
+    aria-hidden="true"
+    class:list={['mark', 'mark--light', { 'mark--mini': mini }, className]}
+  />
+  <img
+    src={kairoIsotypeDark}
+    width={size}
+    height={size}
+    alt=""
+    aria-hidden="true"
+    class:list={['mark', 'mark--dark', { 'mark--mini': mini }, className]}
+  />
+</>
+
+<style>
+  .mark {
+    display: block;
+    flex: none;
+  }
+  :global([data-theme='dark']) .mark--light {
+    display: none;
+  }
+  :global([data-theme='light']) .mark--dark,
+  :global(:root:not([data-theme])) .mark--dark {
+    display: none;
+  }
+</style>
