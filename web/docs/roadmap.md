@@ -91,7 +91,7 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 
 ### 10. Environment
 
-- [ ] `.env.example` `VITE_DEV_API_PROXY=http://mikairo-back.localhost:8000` (standard host `api.mikairo.localhost`) - align hostnames. Port 5174 OK.
+No open items.
 
 ### Documentation standard
 

@@ -61,7 +61,7 @@ Every MVP app is built.
 | `notifications` | `Notification` | | Built |
 | `reports` | `WeeklyReport`, dashboard selectors | R10, R11, R17 | Built |
 | `imports` | `ImportJob` | R20 | Built |
-| `commercial` | `CommercialEvent`, `CommercialTombstone`, `ActivityDaily`, `InternalAccessLog`; account lifecycle outbox from `User` signals, daily activity counts and the internal API `/internal/commercial/v1/` for Lúmina OS (plans from the catalog, one per paid interval; subscriptions and payments empty until Mikairo charges, `selectors/billing.py`), which serves account-level data only for accounts that accepted the policy version naming the purpose (`selectors/consent.py`) (contract in `contract/internal-commercial/`) | mikairo-docs ADR 0015 | Built, off by default |
+| `commercial` | `CommercialEvent`, `CommercialTombstone`, `ActivityDaily`, `InternalAccessLog`; account lifecycle outbox from `User` signals, daily activity counts and the internal API `/internal/commercial/v1/` for Lúmina OS (plans from the catalog, one per paid interval; subscriptions and payments empty until Mikairo charges, `selectors/billing.py`), which serves account-level data only for accounts that accepted the policy version naming the purpose (`selectors/consent.py`) (contract in `contract/internal-commercial/`) | ADR 0015 | Built, off by default |
 | `catalog` | `ProductProfile`, `ProductTechnicalProfile` (status and technical map, `/internal/catalog/v1/technical`, ADR 0017), `CatalogFeature`, `CatalogPlan`, `CatalogPlanPrice`, `CatalogPlanFeature`, `CatalogFaq`, `CatalogIdempotencyRecord`, `CatalogChangeLog`; public read API `/api/v1/public/*` (ETag, bilingual) and internal Lúmina OS management `/internal/catalog/v1/` with debounced deploy-hook webhooks (`contract/catalog/v1/`) | ADR 0016, 0017 | Built (internal write off by default) |
 
 ## Layers
@@ -141,7 +141,8 @@ flowchart LR
 
 An archived habit with `keep_logging = false` is not evaluated and refuses
 new logs and sessions (`422 habit_logging_off`, also per item in
-`/sync/push`). The mikairo-docs ERD leaves the storage to this repository:
+`/sync/push`). The ERD (`api/docs/data-model/erd.md`) leaves the storage to the
+implementation:
 
 - `habits.HabitPause` keeps one row per paused range of a habit:
   `starts_on` (the local day the habit became archived with logging off) and

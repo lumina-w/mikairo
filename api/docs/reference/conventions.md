@@ -34,7 +34,7 @@ first.
   allauth's envelope (`status`, `data`, `meta`; errors as `errors[]` with
   `message`, `code`, `param`), not RFC 9457. They are marked
   `x-served-by: django-allauth-headless` in `openapi.yaml`, follow the allauth
-  headless specification of the version pinned in `mikairo-back`, and are
+  headless specification of the version pinned in `api`, and are
   excluded from the schema contract test (allauth views are not DRF views).
   One answer of the login endpoint is RFC 9457: `409 account_pending_deletion`.
 - **Cancelling an account deletion** (owner decision, 10-11-2026): a sign-in

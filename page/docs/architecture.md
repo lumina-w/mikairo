@@ -65,7 +65,7 @@ Build time (bundled into the static site):
 | Variable | Description |
 |---|---|
 | `PUBLIC_APP_NAME` | Product name; the single place for it in the landing |
-| `PUBLIC_APP_URL` | Mikairo PWA origin for the header login; uses `http://mikairo-front.localhost:5174` in `.env.local` during development and must be set to Mikairo's own host for production builds |
+| `PUBLIC_APP_URL` | Mikairo PWA origin for the header login; uses `http://app.mikairo.localhost:5174` in `.env.local` during development and must be set to Mikairo's own host for production builds |
 | `PUBLIC_SITE_URL` | Canonical site URL (`https://kairo.co`), used by Astro `site` and the sitemap |
 | `PUBLIC_SUPPORT_EMAIL` | Support and privacy mailbox shown in the footer and legal pages (`contact@luminaw.co`) |
 | `PUBLIC_LEAD_API_URL`, `PUBLIC_LEAD_SITE_ORIGIN`, `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_TURNSTILE_SCRIPT_URL` | Production lead endpoint, exact site origin and public anti-bot configuration |

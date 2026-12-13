@@ -1,4 +1,4 @@
-"""Transactional outbox of account lifecycle events (mikairo-docs ADR 0015).
+"""Transactional outbox of account lifecycle events (ADR 0015).
 
 Same technique as ADR 0013 with its own lock key: every writer takes the
 outbox lock before it allocates a `sequence`, so values commit in the order

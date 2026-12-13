@@ -60,8 +60,8 @@ every environment (`stg` included, never on a landing):
 
 ## Rules for this repository
 
-- An endpoint changes in `mikairo-docs` first (`openapi.yaml`, `endpoints.md`),
-  then the copy here is refreshed in the PR that implements it.
+- An endpoint changes in the contract first (`api/openapi.yaml`,
+  `api/docs/reference/endpoints.md`), in the PR that implements it.
 - Views declare their schema with `extend_schema` (operation id from the
   contract, request and response serializers, header parameters from
   `core/schema.py`).

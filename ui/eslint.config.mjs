@@ -13,6 +13,7 @@ export default tseslint.config(
       'docs/**',
       'coverage/**',
       'storybook-static/**',
+      'storybook-astro-static/**',
       'playwright-report/**',
       'test-results/**',
     ],
