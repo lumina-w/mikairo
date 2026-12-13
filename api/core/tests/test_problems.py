@@ -1,4 +1,4 @@
-"""RFC 9457 problem details and status codes (docs/api/README.md)."""
+"""RFC 9457 problem details and status codes (api/docs/reference/conventions.md)."""
 
 import pytest
 from rest_framework.exceptions import ErrorDetail

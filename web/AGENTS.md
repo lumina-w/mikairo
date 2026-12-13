@@ -1,24 +1,26 @@
 # AGENTS.md
 
-Rules for any coding agent that edits `mikairo-front`. `CLAUDE.md` holds the
-same rules for Claude Code; if the two ever differ, `CLAUDE.md` wins and this
-file is fixed in the same change.
+Rules for any coding agent that edits `web/`, the React PWA component of the
+Mi Kairo monorepo. Repository-wide rules (agent standard, git flow, commits,
+CI, CD, release, deploy) live in the root `AGENTS.md` and `CLAUDE.md` and are
+not repeated here. `CLAUDE.md` in this folder holds the same component rules
+for Claude Code; if the two ever differ, `CLAUDE.md` wins and this file is
+fixed in the same change.
 
 ## Scope
 
-The offline-first React PWA of Mikairo. Status:
-build phase; the design handoff (`mikairo-docs/docs/design/`) and the API
-contract (`contract/openapi.yaml`) are the sources of truth. UI components
-follow atomic design (`src/shared/ui/{atoms,molecules,organisms,templates}`).
+The offline-first React PWA of Mi Kairo. Status: build phase; the design
+handoff (`ui/docs/design/`) and the API contract (`api/openapi.yaml`) are
+the sources of truth. UI components follow atomic design
+(`src/shared/ui/{atoms,molecules,organisms,templates}`).
 
 ## Before any change
 
-Read `mikairo-docs/docs/VARIABLES.md`, `mikairo-docs/docs/product/mvp-scope.md`,
-`mikairo-docs/docs/product/business-rules.md`,
-`mikairo-docs/docs/architecture/frontend-architecture.md`,
-`mikairo-docs/docs/architecture/offline-sync.md`,
-`mikairo-docs/docs/api/openapi.yaml`, then this repository's `docs/` and latest
-checkpoint.
+Read the root `AGENTS.md`, `api/docs/VARIABLES.md`,
+`api/docs/product/mvp-scope.md`, `api/docs/product/business-rules.md`,
+`web/docs/frontend-architecture.md`,
+`api/docs/architecture/offline-sync.md`, `api/openapi.yaml`, then the rest
+of `web/docs/`.
 
 ## Task workflow
 
@@ -30,7 +32,8 @@ checkpoint.
 
 ## Rules
 
-1. MVP only; non-MVP ideas go to `mikairo-docs/docs/roadmap.md`.
+1. MVP only; non-MVP ideas go to the roadmap (`web/docs/roadmap.md` for this
+   component, `api/docs/roadmap.md` for the repository).
 2. English in everything committed; every user-facing string translated to
    `es` and `en`; no em dashes, no emojis.
 3. Offline first: read from Dexie, write through the outbox with `client_id`
@@ -40,14 +43,15 @@ checkpoint.
    `VITE_*` variables; IndexedDB wiped on logout and account switch.
 6. Client rule computations in one pure module, tests named after rule ids.
 7. Product name from `VITE_APP_NAME`, never hardcoded.
-8. Conventional Commits with a mandatory scope, branch
-   `<type>/<short-kebab-case-description>` from `dev`, one PR per task into
-   `dev`. Full flow: `.claude/shared-git-flow.md`.
-9. Never push to `dev`, `stg` or `main`, never merge, never force push.
+8. Contract first: `api/openapi.yaml` is the only copy; after a contract
+   change run `pnpm --filter web run api:types` and commit the generated
+   files (`pnpm --filter web run api:check` fails when they are stale).
+9. Commands run from the repository root as
+   `pnpm --filter web run <script>`; the list is in `CLAUDE.md`.
 
 ## When to ask instead of assuming
 
-- The change needs an endpoint or field not in `openapi.yaml`.
+- The change needs an endpoint or field not in `api/openapi.yaml`.
 - The offline behavior of the feature is not documented.
 - A visual design decision is needed and no design source exists.
 - A new dependency is needed.

@@ -40,6 +40,6 @@ own copy of the flow workflows, Renovate and agent settings.
 - A contract change and its consumers land in one pull request.
 - The image repositories change name; the VPS env files follow
   (`deploy/DEPLOYMENT.md`).
-- `docs/docs/` still holds the product-wide internal documents that came with
-  `mikairo-docs`; sorting them (code-tied ones next to the code, business and
-  historic material to Lúmina OS) is tracked in `api/docs/roadmap.md`.
+- The internal documents that came with `mikairo-docs` live next to the code
+  they describe (`api/docs/`, `web/docs/`, `ui/docs/design/`, `deploy/docs/`);
+  `docs/` is the public guide only.

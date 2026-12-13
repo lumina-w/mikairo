@@ -1,4 +1,4 @@
-"""RFC 9457 problem details for every DRF error (docs/api/README.md)."""
+"""RFC 9457 problem details for every DRF error (api/docs/reference/conventions.md)."""
 
 import logging
 from typing import Any

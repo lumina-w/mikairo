@@ -4,8 +4,8 @@ Last updated: 10-11-2026
 
 How the API stack is deployed, backed up and restored on the Hostinger VPS.
 The plan and its decisions are in
-[`docs/docs/deployment/vps-hostinger.md`](../docs/docs/deployment/vps-hostinger.md)
-(SR-23 to SR-25 in `docs/docs/security/security-requirements.md`);
+[`deploy/docs/vps-hostinger.md`](docs/vps-hostinger.md)
+(SR-23 to SR-25 in `api/docs/security/security-requirements.md`);
 this file is the operator view of what `deploy/` implements. No hostname, IP
 or account identifier appears here on purpose.
 
@@ -36,7 +36,7 @@ deploy/
 One Compose project per environment, `kairo-stg` and `kairo-prod`, from the
 same files: the first argument of every script is `stg` or `prod`, and the
 values come from `deploy/.env.stg` or `deploy/.env.prod` (mode 600, refused
-otherwise). Variables: `docs/environment.md`, "Deployment, proxy and backups".
+otherwise). Variables: `api/docs/environment.md`, "Deployment, proxy and backups".
 
 ## Rules
 

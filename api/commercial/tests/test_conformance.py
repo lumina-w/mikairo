@@ -1,4 +1,4 @@
-"""LW-STD-IPI section 17 checks not covered elsewhere (map: docs/security.md).
+"""LW-STD-IPI section 17 checks not covered elsewhere (map: api/docs/security.md).
 
 IPI-TEST-01: the negative authentication matrix on every internal endpoint.
 IPI-TEST-04: every method other than GET and HEAD answers 405 with `Allow`.

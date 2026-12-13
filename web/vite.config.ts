@@ -8,7 +8,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 /**
  * Content Security Policy for the production build. The reverse proxy sends
- * the same policy as a header (docs/security.md); the meta tag is defense in
+ * the same policy as a header (api/docs/security.md); the meta tag is defense in
  * depth for any host that serves the static files without it. No inline
  * script or style and no third-party origin: fonts are self-hosted.
  */

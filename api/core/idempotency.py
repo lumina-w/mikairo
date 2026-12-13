@@ -1,4 +1,4 @@
-"""`Idempotency-Key` handling for operations with a cost (docs/api/README.md)."""
+"""`Idempotency-Key` handling for operations with a cost (api/docs/reference/conventions.md)."""
 
 import hashlib
 import json

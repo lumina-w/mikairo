@@ -1,4 +1,4 @@
-"""Habit validation (R3, R4, docs/data-model/erd.md "Habit")."""
+"""Habit validation (R3, R4, api/docs/data-model/erd.md "Habit")."""
 
 from decimal import Decimal
 from typing import Any

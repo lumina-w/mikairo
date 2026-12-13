@@ -1,7 +1,7 @@
 """Settings shared by every environment.
 
 Every value that differs per environment or is secret comes from the
-environment (django-environ); `docs/environment.md` lists the variables.
+environment (django-environ); `api/docs/environment.md` lists the variables.
 Environment modules: local, test (ci is an alias for the shared CI
 workflow), production.
 """
@@ -170,7 +170,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 PASSWORD_RESET_TIMEOUT = 60 * 60  # 1 hour (SR-6)
 
-# django-allauth, headless only (docs/api/README.md, "Authentication")
+# django-allauth, headless only (api/docs/reference/conventions.md, "Authentication")
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]

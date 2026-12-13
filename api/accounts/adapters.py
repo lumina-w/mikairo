@@ -84,7 +84,7 @@ class AccountAdapter(DefaultAccountAdapter):
 
     # Progressive lockout on top of allauth's `login_failed` rate limit: every
     # LOCKOUT_THRESHOLD failures for one email lock it for a duration that
-    # doubles each time, up to one hour (docs/security/security-requirements.md).
+    # doubles each time, up to one hour (api/docs/security/security-requirements.md).
     def pre_authenticate(self, request: HttpRequest, **credentials: Any) -> None:
         _fail_key, lock_key = _lock_keys(credentials.get("email", ""))
         if cache.get(lock_key):

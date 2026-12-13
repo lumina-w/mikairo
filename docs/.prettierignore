@@ -7,7 +7,6 @@ test-results/
 playwright-report/
 pnpm-lock.yaml
 # Internal documentation is Markdown kept by hand, not by Prettier
-docs/
 *.md
 .claude/
 .github/

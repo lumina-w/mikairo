@@ -43,7 +43,7 @@ No analytics, advertising or profiling third parties in the app. The
 controller's own commercial analytics (Lúmina OS) receive no personal,
 habit or health data and involve no third party beyond the processors above. The landing
 may use privacy-respecting analytics only with a consent banner
-(`mikairo-page/docs/seo.md`).
+(`page/docs/seo.md`).
 
 ## Rights and how the product serves them
 

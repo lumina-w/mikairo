@@ -1,24 +1,22 @@
 # AGENTS.md
 
-Rules for any coding agent that edits `mikairo-page`. `CLAUDE.md` holds the
-same rules for Claude Code; if the two ever differ, `CLAUDE.md` wins and this
-file is fixed in the same change.
-
-The organization-wide agent standard applies too: `.agents/agent-standard.md`,
-a byte-for-byte copy from `lumina-w/engineering-standards` that is never
-edited here. This file's rules win where they are more specific.
+Rules for any coding agent that edits `page/`, the Astro landing component of
+the Mi Kairo monorepo. Repository-wide rules (agent standard, git flow,
+commits, CI, CD, release, deploy) live in the root `AGENTS.md` and `CLAUDE.md`
+and are not repeated here. `CLAUDE.md` in this folder holds the same component
+rules for Claude Code; if the two ever differ, `CLAUDE.md` wins and this file
+is fixed in the same change.
 
 ## Scope
 
-The static Astro landing of Mikairo. Status: build phase, built from the
+The static Astro landing of Mi Kairo. Status: build phase, built from the
 owner's design.
 
 ## Before any change
 
-Read `mikairo-docs/docs/VARIABLES.md`, `mikairo-docs/docs/product/overview.md`,
-`mikairo-docs/docs/product/mvp-scope.md`,
-`mikairo-docs/docs/privacy/privacy-requirements.md`, then this repository's
-`docs/` and latest checkpoint.
+Read the root `AGENTS.md`, `api/docs/VARIABLES.md`,
+`api/docs/product/overview.md`, `api/docs/product/mvp-scope.md`,
+`api/docs/privacy/privacy-requirements.md`, then `page/docs/`.
 
 ## Rules
 
@@ -34,13 +32,11 @@ Read `mikairo-docs/docs/VARIABLES.md`, `mikairo-docs/docs/product/overview.md`,
    requires.
 5. Product name from `PUBLIC_APP_NAME`, never hardcoded.
 6. Do not invent final copy or visual design; follow the owner's design and
-   `docs/content-structure.md`, and ask for the rest. No concrete prices; the
-   conversion paths are the OS-backed waitlist form and the WhatsApp
+   `page/docs/content-structure.md`, and ask for the rest. No concrete prices;
+   the conversion paths are the OS-backed waitlist form and the WhatsApp
    contact.
-7. Conventional Commits with a mandatory scope, branch
-   `<type>/<short-kebab-case-description>` from `dev`, one PR per task into
-   `dev`. Full flow: `.claude/shared-git-flow.md`.
-8. Never push to `dev`, `stg` or `main`, never merge, never force push.
+7. Commands run from the repository root as
+   `pnpm --filter page run <script>`; the list is in `CLAUDE.md`.
 
 ## When to ask instead of assuming
 

@@ -1,6 +1,6 @@
 // Bottom sheet menu below 1024 px: open from the header button, close with the close
 // button, the scrim, a link or Escape; focus is trapped inside and returns to the
-// trigger on close (docs/design/docs/accessibility.md, "Dialogs and sheets").
+// trigger on close (ui/docs/design/docs/accessibility.md, "Dialogs and sheets").
 const root = document.querySelector<HTMLElement>('[data-sheet]');
 const panel = root?.querySelector<HTMLElement>('[data-sheet-panel]');
 let trigger: HTMLElement | null = null;

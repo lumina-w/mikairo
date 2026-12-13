@@ -10,6 +10,5 @@ Overwrite `.claude/CHECKPOINT.md` completely (never append) with at most six
 sentences in English: what is done and what is still pending. Direct, no
 filler, no sections or headings.
 
-If the state of the project changed in a way the dated checkpoints should
-record, also add a new file `docs/checkpoints/DD-MM-YYYY.md` with today's
-date (format `DD-MM-YYYY`, numbers only). Never edit a past checkpoint.
+Dated checkpoints are historical material and live with Lúmina OS's internal
+documentation, not in this repository.

@@ -4,7 +4,7 @@ Pending work on this repository. Each item says what is missing and who it depen
 
 > **No Phase 2 work starts until every MVP item is complete.**
 
-Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, [`mikairo-docs/docs/roadmap.md`](https://github.com/lumina-w/mikairo-docs/blob/main/docs/roadmap.md).
+Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, [`api/docs/product/roadmap.md`](../../api/docs/product/roadmap.md).
 
 ## Contents
 
@@ -30,7 +30,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 ## MVP (frontend deliverables)
 
 - [ ] Repository setup: `dev` and `stg`, branch protection, `@lumina-w/dev-standards`, CI callers (`shared-ci-vite-react.yml`, gitleaks, audit, Lighthouse, commitlint, PR title, base validation): own `ci.yml` calls `kairo-frontend-ci.yml` for lint, types, tests, build, budget, audit and e2e with a `ci / gate`; gitleaks remains a separate shared check; Lighthouse in CI and the GitHub settings are pending
-- [ ] Rule mirror module with shared fixtures (items 5, 9): module and tests done; the shared fixtures (`mikairo-docs/docs/quality/fixtures/`) do not exist yet
+- [ ] Rule mirror module with shared fixtures (items 5, 9): module and tests done; the shared fixtures (`api/docs/quality/fixtures/`) do not exist yet
 
 ## Phase 2 and later
 
@@ -38,7 +38,7 @@ Not planned here. See the main roadmap.
 
 ## Future proposal: shared product catalog
 
-- When this future work is approved, consume published product data at runtime without a redeploy. Handle stale or unavailable data and offline behavior, respect environment and language, and align any future paid-plan display with backend enforcement. No paid-plan UI is added to the MVP by this proposal. See `mikairo-docs/docs/roadmap.md`.
+- When this future work is approved, consume published product data at runtime without a redeploy. Handle stale or unavailable data and offline behavior, respect environment and language, and align any future paid-plan display with backend enforcement. No paid-plan UI is added to the MVP by this proposal. See `api/docs/product/roadmap.md`.
 
 ## Engineering standards adoption (audit 2026-12-07)
 

@@ -1,4 +1,4 @@
-"""Daily activity counts (mikairo-docs `docs/api/internal-commercial.md`).
+"""Daily activity counts (`api/docs/reference/internal-commercial.md`).
 
 Qualifying actions: a `HabitLog` created or edited, a `FocusSession`
 completed. A login alone does not count. Only counts leave this module.

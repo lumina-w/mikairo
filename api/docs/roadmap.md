@@ -4,7 +4,7 @@ Pending work on this repository. Each item says what is missing and who it depen
 
 > **No Phase 2 work starts until every MVP item is complete.**
 
-Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, [`docs/docs/roadmap.md`](../../docs/docs/roadmap.md).
+Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, [`api/docs/product/roadmap.md`](product/roadmap.md).
 
 ## Contents
 
@@ -51,24 +51,26 @@ Status (12-12-2026): done on the branch, verified locally, not merged.
 `mikairo-front`, `mikairo-ui`, `mikairo-page` and `mikairo-docs` are imported
 into `web/`, `ui/`, `page/` and `docs/` with their history since 12-11-2026;
 one pnpm workspace; one contract (`api/openapi.yaml`); `ci.yml` with `gate`,
-`cd.yml`, `release.yml`, `security.yml`.
+`cd.yml`, `release.yml`, `security.yml`. The internal documents of
+`mikairo-docs` live next to the code (`api/docs/`, `web/docs/`,
+`ui/docs/design/`, `deploy/docs/`) and `docs/` is the public guide only.
 
 Next (agent):
 
-- [ ] Sort `docs/docs/`: code-tied documents next to the code (`api/docs/`,
-  `web/docs/`), business and historic material to Lúmina OS, and take the
-  folder out of the public guide component.
-- [ ] `web/`, `ui/`, `page/` and `docs/` still carry the `CLAUDE.md`,
-  `AGENTS.md` and `README.md` of their old repositories (sibling checkouts,
-  per-repository CI and Renovate): rewrite them as component guides.
-- [ ] `web` and `page` do not consume `@mikairo/ui` yet; they keep their own
-  copies of tokens and components.
-- [ ] `docker-compose.override.yml` at the root is stale (it mounts
-  `./backend`) and Compose loads it by default; the root scripts name the
-  files they use, so they are not affected. Delete it.
-- [ ] Not run locally: Playwright suites (`web`, `ui`, `page`, `docs`),
-  gitleaks, shellcheck, Trivy, `deploy/tests/run.sh`. CI runs them on the
-  pull request.
+- [ ] `web`, `page` and `docs` do not consume `@mikairo/ui` yet; they keep
+  their own tokens and components, whose values differ from the library's.
+  Adopting it is a design system task per component (`web/docs/roadmap.md`,
+  `page/docs/roadmap.md`, `docs/roadmap.md`), declared as
+  `"@mikairo/ui": "workspace:^1.1.0"`.
+- [ ] After the repository is renamed: one pass over the prose that still
+  names `mikairo-back`, `mikairo-front`, `mikairo-page`, `mikairo-docs` and
+  `mikairo-ui` (ADRs excluded), and `docs_repo` in `claude.yml` and `qa.yml`.
+- [ ] The dated checkpoints (09-11-2026, 10-11-2026) left this repository as
+  historical material; they go to the internal documentation of Lúmina OS
+  (`api/docs/products/mikairo/` in `lumina-w/luminaw`).
+- [ ] `web / end-to-end`: the 360 px sweep in `web/e2e/shell.spec.ts` takes
+  about 26 s, close to the 30 s local timeout (60 s in CI); split it by
+  route.
 
 Waiting on the owner:
 

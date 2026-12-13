@@ -23,7 +23,7 @@ and its rules forbade any code.
   site configuration). No application code of Mikairo lives here; the guide site
   is the only code.
 - **Hosting.** Vercel, static output, at `DOCS_DOMAIN` (`docs.mikairo.co`,
-  `docs/VARIABLES.md`), with strict security headers and CSP in
+  `api/docs/VARIABLES.md`), with strict security headers and CSP in
   `vercel.json`, a sitemap, `robots.txt` and a client-side search index.
 - **Languages.** Spanish and English with the same pages under `/es/` and
   `/en/`, the same stable English slugs (as the PWA routes do), and a static
@@ -34,12 +34,12 @@ and its rules forbade any code.
   translations of `mikairo-front`. One plans page says the product is free today
   and plans will be announced, with no prices and no plan names. Screenshots
   are empty markers until the owner adds images.
-- **Design.** The Mikairo design system of `docs/design/`: the design tokens
+- **Design.** The Mikairo design system of `ui/docs/design/`: the design tokens
   copied as they are, components recreated from the design inventory or
   composed from it, self-hosted fonts and Lucide icons. Nothing of TerraCore's
   content, copy, tokens or assets.
 - **Product name.** One constant fed by `PUBLIC_APP_NAME` (default "Mikairo"),
-  the `APP_NAME` rule of `docs/VARIABLES.md`; MDX prose uses a component and
+  the `APP_NAME` rule of `api/docs/VARIABLES.md`; MDX prose uses a component and
   frontmatter a placeholder, so the content never writes the name.
 - **Tooling and CI.** pnpm (pinned), Prettier, ESLint, `astro check`, Vitest
   and Playwright with axe. `ci.yml` adds the `ci` job

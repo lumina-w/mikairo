@@ -137,7 +137,7 @@ class HabitPause(BaseModel):
     the habit was archived with it off) and ends before `ends_on` (the local
     day it was turned back on or the habit was unarchived); `ends_on` is null
     while the pause lasts. Internal bookkeeping: not exposed by the API, not
-    pulled by sync (docs/architecture.md, "Paused habits").
+    pulled by sync (api/docs/architecture.md, "Paused habits").
     """
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")

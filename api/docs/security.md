@@ -2,10 +2,10 @@
 
 Last updated: 02-12-2026
 
-The rules from `mikairo-docs/docs/security/security-requirements.md` (SR-n)
+The rules from `api/docs/security/security-requirements.md` (SR-n)
 that the backend implements, written as rules for whoever writes the code,
 and how each one is met today. Threats are in
-`mikairo-docs/docs/security/threat-model.md`.
+`api/docs/security/threat-model.md`.
 
 ## Critical rules
 
@@ -47,7 +47,7 @@ and how each one is met today. Threats are in
     The OpenAPI reference (`/api/v1/schema/`, `/api/v1/docs/`,
     `/api/v1/redoc/`) is `is_staff` only too (session; `401` anonymous, `403`
     non-staff), publishes no `/internal/` path and loads no asset from a CDN
-    (`docs/api.md`).
+    (`api/docs/reference.md`).
 13. **Dependencies and secrets (SR-20, SR-21).** Pinned requirements,
     pip-audit and bandit blocking in CI, gitleaks on every PR, `.env` never
     committed.

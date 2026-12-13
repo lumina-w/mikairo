@@ -4,7 +4,7 @@ Last updated: 01-12-2026
 
 Django apps of `mikairo-back`, their responsibilities and the rules they own.
 App names are final; the per-repository view (layout, tooling) is in
-`mikairo-back/docs/architecture.md`. Decision record:
+`api/docs/architecture.md`. Decision record:
 `/docs/adr/0012-contract-first-backend-baseline.md`.
 
 ## Layering

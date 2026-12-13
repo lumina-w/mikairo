@@ -1,107 +1,77 @@
 # CLAUDE.md
 
-Guidance for Claude Code when working in `mikairo-docs`, the canonical
-documentation repository of Mikairo by Lúmina W.
-`AGENTS.md` carries the same rules for any other agent; the two files never
-contradict each other, and this file wins over `~/.claude/CLAUDE.md` where they
-overlap.
+Guidance for Claude Code when working in `docs/`, the public product guide
+component of the Mi Kairo monorepo by Lúmina W. Repository-wide rules (agent
+standard, git flow, commits, CI, CD, release, deploy) live in the root
+`CLAUDE.md` and `AGENTS.md` and are not repeated here; the root file wins
+where they overlap. `AGENTS.md` in this folder carries the same component
+rules for any other agent. Paths below are relative to `docs/` unless they
+start with another component folder.
 
-## What this repository is
+## What this component is
 
-- The single source of truth for the product scope, architecture, data model,
-  API design, security, privacy, deployment, quality, roadmap, checkpoints and
-  ADRs of Mikairo. The code repositories (`mikairo-back`, `mikairo-front`,
-  `mikairo-page`) link here and never duplicate these documents.
-- Two parts (ADR 0014, owner decision of 10-11-2026):
-  - `docs/`: the internal documentation above, Markdown kept by hand.
-  - The root: the product guide for end users, a static Astro site served on
-    Vercel at `DOCS_DOMAIN` (`docs/VARIABLES.md`), in Spanish and English
-    (`src/`, `public/`, `e2e/` and the site configuration files).
-- No application code of Mikairo, now or later. The guide site is the only code
-  here, and it only renders documentation.
+- The product guide for end users: a static Astro site in Spanish and English
+  (`src/`, `public/`, `e2e/` and the site configuration files), served on
+  Vercel at the docs domain (`PUBLIC_SITE_URL` in `.env.example`).
+- Only the guide site. Internal documentation lives next to the code it
+  describes (`api/docs/`, `web/docs/`, `page/docs/`, `ui/docs/`,
+  `deploy/DEPLOYMENT.md`).
+- No application code of Mi Kairo: the site's components, styles and
+  configuration exist only to render the guide.
 
 ## Read before acting
 
-1. `docs/VARIABLES.md`: product-wide values and the `APP_NAME` rule.
-2. `docs/product/mvp-scope.md` and `docs/product/business-rules.md`: the scope
-   boundary and the rules every other document must agree with.
-3. `docs/roadmap.md`: what is MVP and what is not.
-4. `docs/checkpoints/` (latest file) and `.claude/CHECKPOINT.md`: current state.
-5. The document you are about to change, and every document it links to, so
-   names of entities, rules and phases stay identical across files.
-6. For the guide site: "Guide site" below, `docs/design/` (tokens, components,
-   accessibility, responsive) and, for product copy, the translation files of
-   `mikairo-front` (`src/shared/i18n/locales` and `src/shared/i18n/extra`, es and
-   en), which hold the exact names of screens, buttons and messages.
+1. The root `CLAUDE.md`, `api/docs/VARIABLES.md` (product-wide values),
+   `api/docs/product/mvp-scope.md` and `api/docs/product/business-rules.md`.
+2. "Guide site" below.
+3. For product copy, the translation files of `web`
+   (`web/src/shared/i18n/locales` and `web/src/shared/i18n/extra`, es and en),
+   which hold the exact names of screens, buttons and messages.
 
 ## Rules
 
-- **MVP only.** Anything outside `docs/product/mvp-scope.md` is documented in
-  `docs/roadmap.md` (Phase 2, Phase 3+ or Backlog of ideas) and nowhere else.
-  No Phase 2 work starts until every MVP item is complete.
-- **English only** for everything committed. Product copy is bilingual (es, en)
-  by design, but this repository documents it in English.
-- **Security first.** Every feature description names its data sensitivity,
-  authentication and authorization rule. Changes to security or privacy
-  documents are reviewed against `docs/security/threat-model.md`.
-- **Consistency across repositories.** Entity names (`Habit`, `HabitLog`,
-  `FocusSession`, ...), rule names and phase names are the ones in
-  `docs/product/glossary.md` and `docs/data-model/erd.md`. A rename happens in
-  every file in the same change.
-- **No application code of Mikairo; only the static guide site.** No endpoints,
-  models, migrations or app components. The site's components, styles and
-  configuration exist only to render the guide. `docs/api/openapi.yaml` is a
-  design document, not a served specification.
-- **No secrets or real configuration values.** Variable names and descriptions
-  only. No IPs, keys or account identifiers. The only values allowed in site
-  code are the public product values of `docs/VARIABLES.md` (`PRODUCT_NAME`,
-  `DOCS_DOMAIN`, `APP_DOMAIN`, `SUPPORT_EMAIL`, `CONTACT_WHATSAPP`), as
-  defaults of `PUBLIC_*` variables (`.env.example`).
+- **MVP only.** The guide documents only what the MVP does.
+- **English only** for everything committed, except the guide content, which
+  is bilingual (es, en) by design.
+- **No application code of Mi Kairo; only the static guide site.** No
+  endpoints, models, migrations or app components.
+- **No secrets or real configuration values.** The only values allowed in
+  site code are the public product values (name, docs domain, app domain,
+  support email, contact WhatsApp), as defaults of `PUBLIC_*` variables
+  (`.env.example`).
 - **Nothing from TerraCore.** Its structure is the reference for layout and
   tooling; its content, data and internals never appear here.
 - **No em dashes** anywhere, and no emojis.
-- **Dates** in file names and headers use `DD-MM-YYYY`, numbers only.
-- **Conventional Commits** with a mandatory scope (see Shared git flow). Docs
-  changes use `docs(docs): ...`; repo configuration uses `chore(config): ...`.
-- **Decisions** that change the architecture or the stack get a new ADR in
-  `docs/adr/` (next number, never edit a past ADR except to mark it
-  superseded).
-- **Checkpoints** are dated files in `docs/checkpoints/DD-MM-YYYY.md`, one per
-  date, never edited after the day they describe. `.claude/CHECKPOINT.md` is
-  the short living state the `/checkpoint` command overwrites.
 
 ## Commands
 
-The guide site uses pnpm (pinned in `packageManager`) and Node 22 (`.nvmrc`).
-The internal docs in `docs/` have no toolchain yet.
+Run from the repository root after `pnpm install && pnpm run setup`. The root
+`pnpm run lint`, `typecheck`, `test`, `build` and `format:check` run every
+component through Turborepo; the table is this component alone.
 
 | What | Command |
 |---|---|
-| Install | `pnpm install --frozen-lockfile` |
-| Dev server | `pnpm run dev` (`http://mikairo-docs.localhost:4402`) |
-| Format check | `pnpm run format:check` (Prettier; `docs/` and root Markdown are ignored) |
-| Lint | `pnpm run lint` (ESLint, Astro and TypeScript) |
-| Typecheck | `pnpm run typecheck` (`astro check`) |
-| Unit tests | `pnpm run test` (Vitest); `pnpm run test:coverage` for the coverage gate |
-| Build | `pnpm run build` (static output in `dist/`, sitemap included) |
-| E2E | `pnpm run test:e2e` (Playwright: builds, serves `dist/` and runs navigation, language, search and axe checks at 1440 px and on a Pixel 7) |
-| Audit | `pnpm audit --audit-level=high` |
-| Markdown lint, Mermaid render, OpenAPI lint, link check of `docs/` | `TBD` |
+| Dev server | `pnpm --filter docs run dev` (`http://docs.mikairo.localhost:4402`) |
+| Format check | `pnpm --filter docs run format:check` (Prettier; Markdown is ignored) |
+| Lint | `pnpm --filter docs run lint` (ESLint, Astro and TypeScript) |
+| Typecheck | `pnpm --filter docs run typecheck` (`astro check`) |
+| Unit tests | `pnpm --filter docs run test` (Vitest); `test:coverage` for the coverage gate |
+| Build | `pnpm --filter docs run build` (static output in `dist/`, sitemap included) |
+| E2E | `pnpm --filter docs run test:e2e` (Playwright: builds, serves `dist/` and runs navigation, language, search and axe checks at 1440 px and on a Pixel 7) |
 
-CI (`.github/workflows/ci.yml`) runs `ci` (`shared-ci-astro.yml` of
-`lumina-w/engineering-standards`, ending in `ci / gate`), `audit`
-(`shared-security-audit-node.yml` with pnpm, blocking) and `gitleaks`.
+CI runs them in the `docs / verify` job of `.github/workflows/ci.yml`. The
+site deploys on Vercel (Root Directory `docs`, Ignored Build Step
+`npx turbo-ignore`); releases are tagged `docs-vX.Y.Z` with the changelog in
+`docs/CHANGELOG.md`.
 
 ## Done criteria
 
-- **Every change:** English (the guide content is es and en), no em dash, every
-  internal link resolves, Mermaid blocks render, `docs/api/openapi.yaml` is
-  valid YAML, and no other document contradicts the change.
-- **A change to the guide site:** also `format:check`, `lint`, `typecheck`,
-  `test`, `build` and `test:e2e` pass locally, every page exists in both
-  languages (`constants.test.ts` checks it) and `LAST_REVIEWED` in
-  `src/utils/constants.ts` moves when the content is reviewed against the
-  product.
+The done criteria of the root `CLAUDE.md`, and for this component:
+`format:check`, `lint`, `typecheck`, `test`, `build` and `test:e2e` pass
+locally, every page exists in both languages (`constants.test.ts` checks it)
+and `LAST_REVIEWED` in `src/utils/constants.ts` moves when the content is
+reviewed against the product. Repository-level pending work is in
+`api/docs/roadmap.md`.
 
 ## Guide site
 
@@ -113,8 +83,7 @@ CI (`.github/workflows/ci.yml`) runs `ci` (`shared-ci-astro.yml` of
   the same change.
 - Routes: `/` is a static language picker (no redirect) and the `x-default`
   of the hreflang alternates; `/es/...` and `/en/...` hold the same pages with
-  the same stable English slugs, like the app routes
-  (`docs/architecture/frontend-architecture.md`); `/404.html` speaks both
+  the same stable English slugs, like the app routes; `/404.html` speaks both
   languages; `/<lang>/search-index.json` feeds the client-side search.
 - Content: `src/content/guide/<lang>/<group>/<slug>.mdx`, frontmatter `title`,
   `summary` (one sentence) and `icon` (Lucide name). `src/utils/constants.ts`
@@ -127,26 +96,24 @@ CI (`.github/workflows/ci.yml`) runs `ci` (`shared-ci-astro.yml` of
 
 ### Design system
 
-- `src/styles/tokens.css` is a verbatim copy of the design tokens (the
-  `tokens.css` of `mikairo-front`, the implementation of `docs/design/tokens`);
-  only its header comment differs. `src/styles/scale.css` transcribes the type
-  scale, spacing and layout sizes of `docs/design/tokens/tailwind.config.ts`.
-  Components use only `var(--k-*)` names: no color literal outside
-  `tokens.css` (a test checks it), no invented spacing, radius or shadow.
-- Components recreate the ones of `docs/design/docs/components.md` (Sidebar,
-  Header, BottomSheet, Button, IconButton, StatusPill, Banner, EmptyState,
-  KpiCard, SegmentedControl, TextField as search) or compose them (Steps,
-  Fields, Cards, Shot, the table look). Text on `primary-soft` uses
-  `primary-hover`, as in `mikairo-front`, because `primary-text` on
-  `primary-soft` is 4.36:1.
+- `src/styles/tokens.css` is a verbatim copy of the design tokens of `web`
+  (`web/src/shared/ui/styles/tokens.css`); only its header comment differs.
+  `src/styles/scale.css` transcribes the type scale, spacing and layout sizes
+  of the design handoff (`ui/docs/design/tokens/tailwind.config.ts`). Components use only `var(--k-*)` names: no color
+  literal outside `tokens.css` (a test checks it), no invented spacing, radius
+  or shadow.
+- Components recreate the ones of `ui/docs/design/docs/components.md` (Sidebar, Header,
+  BottomSheet, Button, IconButton, StatusPill, Banner, EmptyState, KpiCard,
+  SegmentedControl, TextField as search) or compose them (Steps, Fields,
+  Cards, Shot, the table look). Text on `primary-soft` uses `primary-hover`,
+  as in `web`, because `primary-text` on `primary-soft` is 4.36:1.
 - Fonts are self-hosted through `@fontsource` (Inter, Plus Jakarta Sans,
-  JetBrains Mono); icons are Lucide at stroke 1.75 through `astro-icon`; the
-  isotype is inlined from `docs/design/assets/logo/`.
+  JetBrains Mono); icons are Lucide at stroke 1.75 through `astro-icon`.
 
 ### The product name
 
 `APP_NAME` in `src/utils/constants.ts` is the only place that holds it (fed by
-`PUBLIC_APP_NAME`, default "Mikairo"). MDX prose writes `<AppName />`,
+`PUBLIC_APP_NAME`, default "Mi Kairo"). MDX prose writes `<AppName />`,
 frontmatter writes `{app}`, components read the constant, the support mailbox
 is `<SupportEmail />`. A test fails if the name appears anywhere else in the
 site.
@@ -155,13 +122,14 @@ site.
 
 - Readers are end users, not developers: product level only, no API details,
   no internal names (no entity, field, rule id, endpoint or error code).
-- Only what the MVP does (`docs/product/mvp-scope.md`); nothing of Phase 2 is
-  presented as available. Behavior comes from `docs/product/business-rules.md`
-  and the design decisions in `docs/design/decisions.md` (where a rule and the
-  handoff differ, the rule wins).
+- Only what the MVP does (`api/docs/product/mvp-scope.md`); nothing of Phase
+  2 is presented as available. Behavior comes from
+  `api/docs/product/business-rules.md` and the design decisions in
+  `ui/docs/design/decisions.md` (where a rule and the handoff differ, the rule
+  wins).
 - App names, buttons and messages are quoted exactly as the PWA shows them, in
-  bold for controls and in quotes for messages, from the `mikairo-front`
-  translation files. Never invent app copy.
+  bold for controls and in quotes for messages, from the `web` translation
+  files. Never invent app copy.
 - Spanish of Colombia with "tú", sentence case, no exclamation marks; the same
   structure and facts in both languages. No em dash and no emojis anywhere.
 - Each page: a short intro before the first `##`, three to eight `##`
@@ -172,37 +140,21 @@ site.
   import): `AppName`, `SupportEmail`, `Banner` (`tone` info, success, warning,
   error), `Steps` and `Step`, `Fields` and `Field` (`tag` required, optional,
   automatic), `Cards` and `Card`, `StatusPill` (`status` of the HabitCard
-  table), `Shot` and markdown tables. A component body of more than one line
-  starts and ends on lines of its own, at column 0, with blank lines around
-  the body.
+  table), `Shot`, `PlansMatrix` and markdown tables. A component body of more
+  than one line starts and ends on lines of its own, at column 0, with blank
+  lines around the body.
 - Screenshots are `<Shot title="caption" screen="screen as the app names it" />`
   markers until the owner adds images.
-- Plans: one page that says the product is free today and plans will be
-  announced; no prices, no plan names.
+- Plans: one page built on `<PlansMatrix />`, which reads the public product
+  catalog at build time when `CATALOG_API_URL` is set (`src/utils/catalog.ts`).
 
 ## Working here
 
 **Allowed without asking:** reading any file, `git status`, `git log`,
 `git diff`, `git branch -a`, and the site commands above.
 
-**Never do:** push to `dev`, `stg` or `main`; merge anything; commit secrets or
-real configuration values; copy TerraCore content; document or plan Phase 2
-work outside `docs/roadmap.md`; create application code of Mikairo; present a
-Phase 2 item as available in the guide; add a script or form that calls
-another origin without updating the CSP in `vercel.json`.
-
-## Git
-
-### Shared git flow
-
-<!-- shared-git-flow:start -->
-
-@.claude/shared-git-flow.md
-
-<!-- shared-git-flow:end -->
-
-`.commitlintrc.json` extends `@lumina-w/dev-standards/commitlint` and the
-shared flow callers of `lumina-w/engineering-standards` live in `.github/workflows/`,
-byte-identical to the other Lúmina W repos. Local hooks: run
-`bash <path to dev-standards>/setup.sh` once per clone. GitHub settings that
-are still pending: `CONTRIBUTING.md`.
+**Never do:** copy TerraCore content; create application code of Mi Kairo;
+present a Phase 2 item as available in the guide; add a script or form that
+calls another origin without updating the CSP in `vercel.json`. The
+repository-wide limits (no push to `dev`, `stg` or `main`, no merge, no
+committed secrets) are in the root `CLAUDE.md`.

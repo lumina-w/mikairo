@@ -56,4 +56,4 @@ explicit sizes), no client framework, minimal JavaScript.
 - Loaded only after consent from the cookie banner or the preferences panel;
   withdrawing consent stops it and deletes the `_ga` cookies. Its origins are
   in the CSP.
-- Events and their parameters: `docs/architecture.md`, "Data and calls".
+- Events and their parameters: `api/docs/architecture.md`, "Data and calls".

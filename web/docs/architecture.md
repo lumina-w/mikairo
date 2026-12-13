@@ -3,14 +3,13 @@
 Last updated: 10-11-2026
 
 Repository view of the PWA architecture. The canonical document is
-`mikairo-docs/docs/architecture/frontend-architecture.md` (routes, state
+`web/docs/frontend-architecture.md` (routes, state
 layers, offline layer, service worker, caching); when the two disagree,
-`mikairo-docs` wins and this file is fixed.
+the canonical document wins and this file is fixed.
 
 ## Folder layout
 
 ```
-contract/            # openapi.yaml copied from mikairo-docs (pnpm api:sync) and its source commit
 src/
   app/               # bootstrap, providers, router and guards, layout containers, error pages, theme
   shared/
@@ -35,7 +34,7 @@ compose organisms and templates and own the data access.
 
 ## Routes
 
-As in `mikairo-docs/docs/architecture/frontend-architecture.md`: `/today`,
+As in `web/docs/frontend-architecture.md`: `/today`,
 `/week/:isoWeek?`, `/calendar/:param?`, `/sessions` (plus `/active`,
 `/manual`, `/:id/summary`), `/dashboard`, `/report/:weekStart`, `/archive`,
 `/shop`, `/habits/new`, `/habits/:id(/edit)`, `/categories/:id?`,
@@ -90,7 +89,7 @@ route. Budget: 200 KB gzip for the initial load (`pnpm size`, 154.3 KB on
   refreshed on a 403 CSRF failure), problem details parsed into a typed error
   with translated `title` and field `errors`.
 - Types generated from or checked against
-  `mikairo-docs/docs/api/openapi.yaml`; no hand-written duplicate of a schema
+  `api/openapi.yaml`; no hand-written duplicate of a schema
   that the document defines.
 - A 401 from a refresh of `/me` clears the session; network errors never do.
 - Server values the app must not hardcode come from `GET /meta/enums`
@@ -133,7 +132,7 @@ connection start with a server call that returns the authorization URL.
 
 ## Security controls
 
-Reviewed on 10-11-2026 against `mikairo-docs/docs/security/threat-model.md`:
+Reviewed on 10-11-2026 against `api/docs/security/threat-model.md`:
 
 - Session in an `httpOnly` cookie, never in JavaScript; `credentials:
   'include'` and the CSRF header on every unsafe method.
@@ -154,4 +153,4 @@ Reviewed on 10-11-2026 against `mikairo-docs/docs/security/threat-model.md`:
 ## Not built here in the MVP
 
 Web Push handler, PDF, garden, AI chatbot, `.xlsx` import, Microsoft Calendar,
-Google Fit, projects and tasks. Listed only in `mikairo-docs/docs/roadmap.md`.
+Google Fit, projects and tasks. Listed only in `api/docs/product/roadmap.md`.

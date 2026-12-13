@@ -5,7 +5,7 @@ Last updated: 10-11-2026
 Target production topology for the API, workers and database, following the
 same approach as the other Lúmina W products (one Hostinger VPS, Docker
 Compose, reverse proxy with automatic TLS, daily PostgreSQL backups). The
-landing deploys separately on Vercel (`mikairo-page/docs/architecture.md`).
+landing deploys separately on Vercel (`page/docs/architecture.md`).
 Nothing here is provisioned yet; no hostnames, IPs or account identifiers
 appear in this document on purpose.
 
@@ -63,7 +63,7 @@ flowchart TB
   same ACME exception. Since every connection then comes from Cloudflare,
   nginx restores the visitor's address from `CF-Connecting-IP` only for
   connections from Cloudflare's published ranges, refreshed weekly on the VPS
-  (`mikairo-back/docs/deployment.md`, "Behind Cloudflare"); rate limits and
+  (`deploy/DEPLOYMENT.md`, "Behind Cloudflare"); rate limits and
   audit hashes use that address (SR-7).
 - TLS from Let's Encrypt through ACME with automatic renewal (certbot or an
   ACME companion container), HTTP redirected to HTTPS, HSTS.
@@ -83,7 +83,7 @@ flowchart TB
   `worker` and `beat`, reloads the proxy and runs a health check
   (`GET /api/v1/health`), in a script executed by the CD workflow over SSH or
   by a self-hosted runner. The script and its runbook are in `mikairo-back`
-  (`deploy/scripts/deploy.sh`, `docs/deployment.md`); a failed health check
+  (`deploy/scripts/deploy.sh`, `deploy/docs.md`); a failed health check
   starts the previous digest again.
 - Rollback: redeploy the previous digest; migrations are written to be
   backward compatible for one release (expand then contract).
@@ -92,7 +92,7 @@ flowchart TB
 
 Names and descriptions only. Values live in the VPS `.env` files and the CI
 secret stores, never in a repository. The canonical list for the API is kept
-in `mikairo-back/docs/environment.md`; this is the deployment view.
+in `api/docs/environment.md`; this is the deployment view.
 
 | Group | Variables |
 |---|---|
@@ -110,7 +110,7 @@ in `mikairo-back/docs/environment.md`; this is the deployment view.
 | Backups | `BACKUP_AGE_RECIPIENT` (age public key; the identity stays off the VPS), `BACKUP_DIR`, `BACKUP_REMOTE` (rclone destination off the VPS, required in production), `BACKUP_RETENTION_DAYS` (30), `BACKUP_ALERT_EMAIL` |
 
 Frontend build variables (`VITE_*`) are public and listed in
-`mikairo-front/docs/architecture.md`.
+`web/docs/architecture.md`.
 
 ## Backups
 

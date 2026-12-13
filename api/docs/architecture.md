@@ -2,14 +2,14 @@
 
 Last updated: 10-11-2026
 
-Backend view of the Mikairo architecture. The canonical documents are in
-`mikairo-docs`: `docs/architecture/backend-modules.md` (apps and
-responsibilities), `docs/architecture/overview.md`,
-`docs/architecture/background-jobs.md`, `docs/architecture/offline-sync.md`,
-`docs/architecture/calendar-integration.md`,
-`docs/architecture/sessions-module.md`, `docs/data-model/erd.md` and ADR 0012.
+Backend view of the Mikairo architecture. The canonical documents are
+`api/docs/architecture/backend-modules.md` (apps and
+responsibilities), `api/docs/architecture/overview.md`,
+`api/docs/architecture/background-jobs.md`, `api/docs/architecture/offline-sync.md`,
+`api/docs/architecture/calendar-integration.md`,
+`api/docs/architecture/sessions-module.md`, `api/docs/data-model/erd.md` and ADR 0012.
 This file adds the repository layout and the coding conventions; when the two
-disagree, `mikairo-docs` wins and this file is fixed.
+disagree, the canonical documents win and this file is fixed.
 
 ## Repository layout
 
@@ -22,7 +22,7 @@ mikairo/               # the monorepo; web/, ui/, page/ and docs/ are the other 
     manage.py
     pyproject.toml     # dependencies (uv) and ruff, black, mypy, pytest, coverage, bandit configuration
     uv.lock            # the only lockfile, hashed
-    openapi.yaml       # the approved OpenAPI contract (docs/api.md)
+    openapi.yaml       # the approved OpenAPI contract (api/docs/reference.md)
     contract/          # contracts vendored from engineering-standards (catalog, internal-commercial)
     config/            # settings (base, local, test, ci alias, production), urls, celery, wsgi, asgi
     core/              # shared building blocks (below), AuditLog, IdempotencyRecord, /health, /meta/enums
@@ -197,11 +197,11 @@ new logs and sessions (`422 habit_logging_off`, also per item in
 - Migrations with descriptive names; backward compatible for one release.
 - `logger.exception` in every `except` that does not re-raise.
 - Every user-facing string through `gettext`; machine values untranslated.
-- Settings from the environment only (`docs/environment.md`); the product name
+- Settings from the environment only (`api/docs/environment.md`); the product name
   from `APP_NAME`.
 - Dependencies: direct pins in `api/pyproject.toml` (`[project] dependencies` and the `dev` dependency group), locked with hashes in `api/uv.lock`. They install only when the image is built (`uv sync --frozen` in the `deps` and `dev` stages of `api/Dockerfile`), never at container start.
 
 ## What is not built here in the MVP
 
 Server push, PDF reports, any calendar write, Microsoft Calendar, Google Fit,
-billing and plans. They are listed only in `mikairo-docs/docs/roadmap.md`.
+billing and plans. They are listed only in `api/docs/product/roadmap.md`.

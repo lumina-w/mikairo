@@ -15,7 +15,7 @@ test('the root is a language picker that links to both guides', async ({ page })
 test('the home page lists the groups and opens the first page', async ({ page }) => {
   await page.goto('/es/');
   // The product name comes from APP_NAME; the test reads it from the page instead of
-  // writing it (APP_NAME rule of docs/VARIABLES.md).
+  // writing it (APP_NAME rule of api/docs/VARIABLES.md).
   const name = await page.locator('meta[property="og:site_name"]').getAttribute('content');
   expect(name).toBeTruthy();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Aprende a usar ${name}`);

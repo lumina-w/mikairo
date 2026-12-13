@@ -47,10 +47,10 @@ single line the TerraCore repositories carry.
 
 ## Review checklist
 
-- Scope: the change stays inside the MVP (`docs/docs/product/mvp-scope.md`).
-- Design first: endpoint, entity or rule changes are already in `api/openapi.yaml` and `docs/docs/`
-  (`docs/api/openapi.yaml`, `docs/data-model/erd.md`,
-  `docs/product/business-rules.md`).
+- Scope: the change stays inside the MVP (`api/docs/product/mvp-scope.md`).
+- Design first: endpoint, entity or rule changes are already in `api/openapi.yaml` and `api/docs/`
+  (`api/openapi.yaml`, `api/docs/data-model/erd.md`,
+  `api/docs/product/business-rules.md`).
 - Isolation: every queryset scoped to the user; authentication and two-user
   isolation tests for every new endpoint.
 - Language: English in code and docs; user-facing strings in `es` and `en`.
@@ -60,7 +60,7 @@ single line the TerraCore repositories carry.
 
 ## Definition of done
 
-`docs/docs/quality/definition-of-done.md`, plus the commands of
+`api/docs/quality/definition-of-done.md`, plus the commands of
 `CLAUDE.md` ("Commands": lint, format, types, tests and build of every
 component the change touches) passing locally and in CI,
 and the contract test green.

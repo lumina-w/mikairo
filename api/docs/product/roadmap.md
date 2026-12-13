@@ -20,19 +20,6 @@ delivery.
 - [Phase 3 and later](#phase-3-and-later)
 - [Backlog of ideas](#backlog-of-ideas)
 - [How this file changes](#how-this-file-changes)
-- [Engineering standards adoption (audit 2026-12-07)](#engineering-standards-adoption-audit-2026-12-07)
-  - [1. Agent and git flow text](#1-agent-and-git-flow-text)
-  - [2. Enforcement layers](#2-enforcement-layers)
-  - [3. Path standard](#3-path-standard)
-  - [4. Pull request flow into dev (wiring)](#4-pull-request-flow-into-dev-wiring)
-  - [5. Promotion and release](#5-promotion-and-release)
-  - [7. Container dependencies](#7-container-dependencies)
-  - [8. AI agents](#8-ai-agents)
-  - [10. Environment and API reference](#10-environment-and-api-reference)
-  - [Documentation standard](#documentation-standard)
-  - [Settings and metadata](#settings-and-metadata)
-  - [Security testing (Docs)](#security-testing-docs)
-  - [UI library](#ui-library)
 <!-- tocstop -->
 
 ## MVP
@@ -63,7 +50,7 @@ open until confirmed against `quality/definition-of-done.md`.
       the shared caller is not used yet
 - [ ] `mikairo-page`: landing, localized routes, external waitlist form and
       WhatsApp contact built; legal review, remaining CI checks and Vercel
-      project pending (see `mikairo-page/docs/roadmap.md`)
+      project pending (see `page/docs/roadmap.md`)
 - [ ] Product guide site at the root of `mikairo-docs` (ADR 0014): built in
       Spanish and English and merged into `dev`; waits for
       the Vercel project, the `DOCS_DOMAIN` record and the screenshots
@@ -112,7 +99,7 @@ open until confirmed against `quality/definition-of-done.md`.
       tests
 - [ ] Threat model mitigations marked MVP verified
 - [ ] Manual release checks executed on staging
-- [ ] `docs/VARIABLES.md` resolved: subdomains confirmed (10-11-2026), VPS region
+- [ ] `api/docs/VARIABLES.md` resolved: subdomains confirmed (10-11-2026), VPS region
 - [ ] Production deployment and first release tag
 
 ## Phase 2
@@ -150,73 +137,3 @@ moved above.
 - Phase 2 and later items only move or get a one-line note; no sub-items, no
   acceptance criteria until their phase starts.
 - The "Last updated" date changes with every edit, format `DD-MM-YYYY`.
-
-## Engineering standards adoption (audit 2026-12-07)
-
-Read-only audit of this repository against engineering-standards v1.14.1, taken on 2026-12-08 (UTC). Each item is a gap to close, normally through the repository's `Adopt engineering-standards` issue. Branch protection details (reviews, admins, push allowlist) could not be read and are not listed.
-
-### 1. Agent and git flow text
-
-- [ ] `AGENTS.md` never names `.agents/agent-standard.md`.
-- [ ] `CLAUDE.md` imports only `@.claude/shared-git-flow.md` (line 200).
-
-### 2. Enforcement layers
-
-- [ ] Layer 1 not installed (no dev-standards package, no dev container).
-- [ ] Layer 2 not registered.
-
-### 3. Path standard
-
-- [ ] No `shared-no-parent-paths.yml` caller.
-- [ ] No `@/*` path in `tsconfig.json`, no ESLint rule; 19 relative imports in `src/`.
-
-### 4. Pull request flow into dev (wiring)
-
-- [ ] `dev-standards-ref: v0.6.0`.
-- [ ] `validate-pr-base.yml` lacks `auto_merge_enabled`.
-- [ ] CODEOWNERS `* @wavival`.
-
-### 5. Promotion and release
-
-- [ ] Promotion failing since 12-05 (47554892388, 47685964570, 47946060646); draft PRs #43 (dev->stg) and #44 (stg->main) by wavival; stg/main on `agents@v4` with `.github/dependabot.yml`.
-- [ ] No `release.yml` / `shared-release-flow.yml`; no tags.
-
-### 7. Container dependencies
-
-- [ ] No Dockerfile/compose; CI without `test-image-target`.
-- [ ] No `.devcontainer/`.
-- [ ] Vercel Git deploy, not `--prebuilt` from the `build` stage.
-
-### 8. AI agents
-
-- [ ] Adoption issue #62 open (v1.7.0 ... v1.14.0); PRs #57 (Renovate adoption, though `renovate.json` already exists) and #52 (CONTRIBUTING, already identical on dev) open with auto-merge armed - close or merge them.
-
-### 10. Environment and API reference
-
-- [ ] `astro dev --host 127.0.0.1 --port 4402` without Docker or `docs.mikairo.localhost`. Port 4402 OK.
-- [ ] `docs/api/endpoints.md` and `docs/api/internal-commercial.md` publish the API and the internal Lúmina OS API in a public `*-docs` repo (API reference standard section 3.3) - move to `mikairo-back` or `luminaw-os-back`.
-
-### Documentation standard
-
-- [ ] README opens `# mikairo-docs`, not `# Mi Kairo Docs`, and does not repeat the description; not the template.
-- [ ] Markdown files without table of contents.
-- [ ] AGENTS.md/CLAUDE.md not in template structure.
-- [ ] SECURITY.md not the template.
-- [ ] LICENSE custom text.
-- [ ] No `shared-docs-check.yml` caller.
-- [ ] `.env.example` drift: `CATALOG_API_URL`, `PUBLIC_APP_URL`, `PUBLIC_CONTACT_WHATSAPP`, `PUBLIC_SITE_URL`, `PUBLIC_SUPPORT_EMAIL` documented nowhere; `INTERNAL_COMMERCIAL_*` (5) documented but absent.
-
-### Settings and metadata
-
-- [ ] Website `https://docs.mikairo.co` does not respond (repo-sync 47955380805: "does not respond, left unchanged").
-  The zone `mikairo.co` in Cloudflare has no `docs` record at all, while `astro.config.mjs` builds for `https://docs.mikairo.co`. Missing: add `docs.mikairo.co` to this repository's Vercel project and create the CNAME that Vercel gives in Cloudflare. Depends on: the owner (Vercel team `luminaw` and Cloudflare DNS).
-
-### Security testing (Docs)
-
-- [ ] gitleaks only on PR.
-- [ ] Node audit only on PR, no weekly schedule.
-- [ ] No DAST baseline.
-
-### UI library
-
-- [ ] No `@lumina-w/*-ui` dependency; 35 own components in `src/components`.

@@ -4,8 +4,8 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const docsDir = resolve(process.env.KAIRO_DOCS_DIR ?? '../docs'); // allow-parent-path: the design handoff lives in the docs component
-const source = resolve(docsDir, 'docs/design/i18n');
+const docsDir = resolve(process.env.KAIRO_DESIGN_DIR ?? '../ui/docs/design'); // allow-parent-path: the design handoff lives in the ui component
+const source = resolve(docsDir, 'i18n');
 const target = resolve('src/shared/i18n/locales');
 
 for (const lng of ['es', 'en']) {

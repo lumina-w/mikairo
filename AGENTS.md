@@ -26,10 +26,10 @@ component.
 
 ## Before any change
 
-Read `docs/docs/VARIABLES.md`, `docs/docs/product/mvp-scope.md`,
-`docs/docs/product/business-rules.md`,
-`docs/docs/architecture/backend-modules.md`, `docs/docs/data-model/erd.md`,
-`api/openapi.yaml`, `docs/docs/security/security-requirements.md`, then
+Read `api/docs/VARIABLES.md`, `api/docs/product/mvp-scope.md`,
+`api/docs/product/business-rules.md`,
+`api/docs/architecture/backend-modules.md`, `api/docs/data-model/erd.md`,
+`api/openapi.yaml`, `api/docs/security/security-requirements.md`, then
 `api/docs/` and its latest checkpoint, and the `AGENTS.md` of the component
 the task touches.
 
@@ -37,14 +37,14 @@ the task touches.
 
 1. Read the full task and identify the app and files it touches.
 2. Check the rule ids (R1 to R20) and security requirements (SR-n) involved.
-3. Update the design first (`api/openapi.yaml`, `docs/docs/`) when an
+3. Update the design first (`api/openapi.yaml`, `api/docs/`) when an
    endpoint, entity or rule changes.
 4. Implement, test, commit, push the task branch, open a PR against `dev`.
 5. Report the result or the blocker.
 
 ## Rules
 
-1. MVP only; non-MVP ideas go to `docs/docs/roadmap.md`.
+1. MVP only; non-MVP ideas go to `api/docs/product/roadmap.md`.
 2. English in everything committed; user-facing strings translated to `es`
    and `en`; no em dashes, no emojis.
 3. Every query scoped to the authenticated user; 404 across users; no `user`
@@ -70,7 +70,7 @@ the task touches.
 - A migrated model would change.
 - A permission, isolation or token handling rule is ambiguous.
 - A new dependency is needed.
-- The expected behavior is not documented in `docs/docs/` or `api/docs/`.
+- The expected behavior is not documented in `api/docs/`.
 
 ```
 BLOCKED: <task>

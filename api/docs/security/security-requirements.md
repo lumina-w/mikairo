@@ -5,7 +5,7 @@ Last updated: 01-12-2026
 Reference: OWASP Application Security Verification Standard (ASVS) level 2.
 Each requirement has an identifier `SR-n` referenced by the threat model and,
 later, by tests and the definition of done. Repository-specific rules are
-summarized in `mikairo-back/docs/security.md` and `mikairo-front/docs/architecture.md`.
+summarized in `api/docs/security.md` and `web/docs/architecture.md`.
 
 ## Identity and sessions
 
@@ -192,4 +192,4 @@ security requirements of LW-STD-IPI 1.0.0 (section 5 of the standard in
 Each `SR` maps to at least one of: an automated test, a CI check, a
 configuration review item in `/docs/quality/definition-of-done.md`, or a manual
 checklist item before release. The mapping table is created when the build
-phase starts and lives in `mikairo-back/docs/security.md`.
+phase starts and lives in `api/docs/security.md`.

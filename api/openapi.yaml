@@ -1,7 +1,7 @@
 # Mikairo API contract (OpenAPI 3.1). Single source of truth for mikairo-back and mikairo-front.
 # Approved contract: mikairo-back's schema test compares the drf-spectacular schema with this file.
-# Conventions: docs/api/README.md. Readable reference: docs/api/endpoints.md.
-# Domains are declared in docs/VARIABLES.md.
+# Conventions: api/docs/reference/conventions.md. Readable reference: api/docs/reference/endpoints.md.
+# Domains are declared in api/docs/VARIABLES.md.
 openapi: 3.1.0
 info:
   title: Mikairo API

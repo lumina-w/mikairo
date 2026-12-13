@@ -173,7 +173,7 @@ milestone messages, import row messages, emails. Everything else is a code.
 - CORS allows only the PWA origin (`CORS_ALLOWED_ORIGINS`) with credentials.
   The landing never calls the API (SR-14).
 - HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy`; CSP for the
-  Django Admin (`mikairo-back/docs/security.md`).
+  Django Admin (`api/docs/security.md`).
 
 ## Health and metadata
 

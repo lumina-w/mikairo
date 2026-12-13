@@ -4,7 +4,7 @@ Pending work on this repository. Each item says what is missing and who it depen
 
 > **No Phase 2 work starts until every MVP item is complete.**
 
-Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, [`mikairo-docs/docs/roadmap.md`](https://github.com/lumina-w/mikairo-docs/blob/main/docs/roadmap.md).
+Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, [`api/docs/product/roadmap.md`](../../api/docs/product/roadmap.md).
 
 ## Contents
 
@@ -39,7 +39,7 @@ Not planned here. See the main roadmap.
 
 ## Future proposal: shared product catalog
 
-- When approved, read public product facts at runtime without a redeploy, respecting Spanish and English, release availability and stale-data fallback. Display prices only when the product offer is approved and billing exists. See `mikairo-docs/docs/roadmap.md`.
+- When approved, read public product facts at runtime without a redeploy, respecting Spanish and English, release availability and stale-data fallback. Display prices only when the product offer is approved and billing exists. See `api/docs/product/roadmap.md`.
 
 ## Engineering standards adoption (audit 2026-12-07)
 

@@ -9,9 +9,9 @@ monorepo, where it is the only copy).
 | Document | Location |
 |---|---|
 | OpenAPI 3.1 contract | [`api/openapi.yaml`](../openapi.yaml) |
-| Conventions (versioning `/api/v1/`, session auth and CSRF, pagination, RFC 9457 errors, rate limiting, idempotency) | [`docs/docs/api/README.md`](../../docs/docs/api/README.md) |
-| Readable reference by resource | [`docs/docs/api/endpoints.md`](../../docs/docs/api/endpoints.md) |
-| Sync protocol | [`docs/docs/architecture/offline-sync.md`](../../docs/docs/architecture/offline-sync.md) |
+| Conventions (versioning `/api/v1/`, session auth and CSRF, pagination, RFC 9457 errors, rate limiting, idempotency) | [`api/docs/reference/conventions.md`](reference/conventions.md) |
+| Readable reference by resource | [`api/docs/reference/endpoints.md`](reference/endpoints.md) |
+| Sync protocol | [`api/docs/architecture/offline-sync.md`](architecture/offline-sync.md) |
 
 A change to an endpoint edits `api/openapi.yaml` first, in the pull request
 that implements it; `web` regenerates its types from it (`pnpm run
@@ -115,7 +115,7 @@ logs, sessions and sync push), `Enums.limits.checkin_label_max` and
 - Writers of pulled rows hold a PostgreSQL advisory lock from their first
   `change_seq` to their commit, and `GET /sync/pull` and the push response
   cursor never pass the committed watermark
-  (`mikairo-docs/docs/adr/0013-serialized-change-seq-for-sync-pull.md`), so a
+  (`api/docs/adr/0013-serialized-change-seq-for-sync-pull.md`), so a
   slow writer is never skipped.
 - `GET /sync/pull` reads every pulled table by `change_seq` and merges them.
   Soft deletes (`Category`, `Habit`, `HabitLog`, `FocusSession`) are sent as

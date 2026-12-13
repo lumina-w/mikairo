@@ -17,7 +17,7 @@ monorepo migration included: [`api/docs/roadmap.md`](api/docs/roadmap.md).
 | [`web/`](web/) | The PWA (offline first) | React 19, Vite, TypeScript, Tailwind |
 | [`ui/`](ui/) | Design system `@mikairo/ui`: tokens, brand assets, React and Astro components, two Storybooks | React, Astro |
 | [`page/`](page/) | Landing | Astro |
-| [`docs/`](docs/) | Public product guide; `docs/docs/` holds the product-wide internal documents | Astro |
+| [`docs/`](docs/) | Public product guide | Astro |
 | [`deploy/`](deploy/) | VPS stack, deploy, backup and restore scripts ([`deploy/DEPLOYMENT.md`](deploy/DEPLOYMENT.md)) | Docker Compose, Nginx, bash |
 
 One pnpm workspace (Node 24, pnpm 11, Turborepo, lefthook). Each component is
@@ -54,11 +54,14 @@ its schema against it; `web` generates its types and mock examples from it
 | [`api/docs/environment.md`](api/docs/environment.md) | Environment variables (names and descriptions only) |
 | [`api/docs/security.md`](api/docs/security.md) | Security rules of the api |
 | [`api/docs/roadmap.md`](api/docs/roadmap.md) | Pending work |
-| [`api/docs/adr/`](api/docs/adr/) | ADRs from 0016 onward and the index |
-| [`deploy/DEPLOYMENT.md`](deploy/DEPLOYMENT.md) | Deployment, backup and restore runbook |
-| [`docs/docs/`](docs/docs/) | Product scope and rules, architecture, data model, security requirements, design handoff, ADRs 0001 to 0015 |
+| [`api/docs/adr/`](api/docs/adr/) | Architecture decision records |
+| [`api/docs/product/`](api/docs/product/) | Product overview, MVP scope, business rules, glossary, product roadmap |
+| [`api/docs/architecture/`](api/docs/architecture/), [`api/docs/data-model/`](api/docs/data-model/), [`api/docs/reference/`](api/docs/reference/) | System architecture, data model, API conventions and endpoint reference |
+| [`api/docs/security/`](api/docs/security/), [`api/docs/privacy/`](api/docs/privacy/), [`api/docs/quality/`](api/docs/quality/) | Security and privacy requirements, threat model, testing strategy, definition of done |
+| [`deploy/DEPLOYMENT.md`](deploy/DEPLOYMENT.md), [`deploy/docs/`](deploy/docs/) | Deployment, backup and restore runbook; VPS design and owner setup |
+| [`ui/docs/design/`](ui/docs/design/) | Design handoff: tokens, assets, screens, strings |
 
-Product-wide values (name, domains, contact): `docs/docs/VARIABLES.md`.
+Product-wide values (name, domains, contact): `api/docs/VARIABLES.md`.
 
 ## Working here
 

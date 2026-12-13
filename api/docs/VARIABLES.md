@@ -60,7 +60,7 @@ user, one per period).
 
 ## Legal and consent
 
-Backend settings read from the environment (`mikairo-back/docs/environment.md`).
+Backend settings read from the environment (`api/docs/environment.md`).
 
 | Variable | Value | Status | Notes |
 |---|---|---|---|

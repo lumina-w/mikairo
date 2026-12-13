@@ -14,7 +14,7 @@ rules) differ from the brief; the brief wins.
 
 ## Decision
 
-- **Contract first.** `docs/api/openapi.yaml` (OpenAPI 3.1) is the single
+- **Contract first.** `api/openapi.yaml` (OpenAPI 3.1) is the single
   source of truth. `mikairo-back` generates its schema with drf-spectacular and a
   test fails when the generated schema differs from the approved file. The
   django-allauth headless endpoints are documented but excluded from that
@@ -46,7 +46,7 @@ rules) differ from the brief; the brief wins.
   `mikairo-front` through the same file; drift fails CI.
 - The auth endpoints follow allauth's specification and versioning; upgrading
   allauth requires checking its headless changelog against
-  `docs/api/endpoints.md`.
+  `api/docs/reference/endpoints.md`.
 - Offline editing of categories and habits is not available in the MVP; the
   frontend documents which actions need the connection.
 - Python 3.12 differs from the version other Lúmina W backends use; the

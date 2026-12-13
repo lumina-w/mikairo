@@ -1,10 +1,10 @@
-/* Scale tokens of the design system (docs/design), transcribed as they are from
-   docs/design/tokens/tailwind.config.ts (fontSize, spacing, borderRadius, boxShadow,
-   transition) and the token summary of docs/design/README.md (4 px spacing base, hit
+/* Scale tokens of the design system (ui/docs/design), transcribed as they are from
+   ui/docs/design/tokens/tailwind.config.ts (fontSize, spacing, borderRadius, boxShadow,
+   transition) and the token summary of ui/docs/design/README.md (4 px spacing base, hit
    target, weights). tokens.css holds colors, fonts, radii and motion; this file only
    names the remaining values so components never write a size by hand.
    Breakpoints (CSS variables cannot be used in media queries, so components write
-   them literally): md 768px, lg 1024px, xl 1440px (docs/design/docs/responsive.md). */
+   them literally): md 768px, lg 1024px, xl 1440px (ui/docs/design/docs/responsive.md). */
 
 :root {
   /* Type scale: size / line height (fontSize). */

@@ -1,6 +1,6 @@
 /**
  * Public build configuration. Every value is visible in the bundle: never put
- * a secret here (security requirement, mikairo-front/docs/architecture.md).
+ * a secret here (security requirement, web/docs/architecture.md).
  */
 const raw = import.meta.env;
 

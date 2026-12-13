@@ -1,4 +1,4 @@
-"""Headers, CORS, hashing and secrets (docs/security in mikairo-docs)."""
+"""Headers, CORS, hashing and secrets (api/docs/security)."""
 
 import importlib
 import logging

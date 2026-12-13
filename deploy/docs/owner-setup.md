@@ -61,7 +61,7 @@ pending and does not merge until they are green.
 ## 3. GitHub: environments of `mikairo-back`
 
 Create the environments `staging` and `production` (Settings, Environments)
-with the secrets and variables listed in `mikairo-back/docs/deployment.md`,
+with the secrets and variables listed in `deploy/DEPLOYMENT.md`,
 "CD workflows" (`VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER`,
 `VPS_SSH_PORT`, `VPS_DEPLOY_PATH`, `VPS_DEPLOY_ENABLED`).
 
@@ -91,7 +91,7 @@ Zone of `PRODUCT_DOMAIN`, with the subdomains of `/docs/VARIABLES.md`:
 
 ## 5. VPS (Hostinger)
 
-Follow `mikairo-back/docs/deployment.md`, "First setup of an environment",
+Follow `deploy/DEPLOYMENT.md`, "First setup of an environment",
 once for `stg` and once for `prod`. On top of it:
 
 - A deploy user, member of the `docker` group, owner of the clone, with a
@@ -102,7 +102,7 @@ once for `stg` and once for `prod`. On top of it:
   open; 8080 and 8443 open only to Cloudflare's published proxy ranges.
 - In `deploy/.env.stg`, `PROXY_HTTP_PORT=8080` and `PROXY_HTTPS_PORT=8443`.
 - `deploy/scripts/cloudflare-ips.sh <env>` before the first deploy (part of
-  the first setup in `mikairo-back/docs/deployment.md`), so nginx restores the
+  the first setup in `deploy/DEPLOYMENT.md`), so nginx restores the
   visitor's address from the start.
 - Then set `VPS_DEPLOY_ENABLED` to `true` in each environment.
 
@@ -120,7 +120,7 @@ A third-party account (free tier) watching `https://<APP_DOMAIN>/api/v1/health`
 
 ## After the setup
 
-- Rehearse a restore on staging (`mikairo-back/docs/deployment.md`, "Restore")
+- Rehearse a restore on staging (`deploy/DEPLOYMENT.md`, "Restore")
   and record the date in the checkpoint (SR-25).
 - Run the manual release checks on staging (`/docs/roadmap.md`, "Quality and
   release").

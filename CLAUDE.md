@@ -16,7 +16,7 @@ One repository, one pnpm workspace (Node 24, pnpm 11, Turborepo, lefthook):
 | `web/` | The PWA | React, Vite, TypeScript |
 | `ui/` | Design system `@mikairo/ui` (private workspace package, two Storybooks) | React, Astro components |
 | `page/` | Landing | Astro |
-| `docs/` | Public product guide site; `docs/docs/` still holds the product-wide internal documents | Astro |
+| `docs/` | Public product guide site | Astro |
 | `deploy/` | VPS stack, deploy, backup and restore scripts, runbook `deploy/DEPLOYMENT.md` | Docker Compose, bash |
 
 Each component is versioned and released on its own (`<component>-vX.Y.Z`,
@@ -50,15 +50,15 @@ byte-for-byte copy of `docs/agent-standard.md` in
 `lumina-w/engineering-standards`, never edited here). This file wins over it
 where they overlap. Then:
 
-1. `docs/docs/VARIABLES.md`: product-wide values, the `APP_NAME` rule.
-2. `docs/docs/product/mvp-scope.md` and `docs/docs/product/business-rules.md`:
+1. `api/docs/VARIABLES.md`: product-wide values, the `APP_NAME` rule.
+2. `api/docs/product/mvp-scope.md` and `api/docs/product/business-rules.md`:
    scope and rules (R1 to R20).
-3. `docs/docs/architecture/backend-modules.md`, `docs/docs/data-model/erd.md`,
-   `docs/docs/api/README.md` and `api/openapi.yaml`.
-4. `docs/docs/security/security-requirements.md` (SR-1 to SR-26) and
-   `docs/docs/security/threat-model.md`.
+3. `api/docs/architecture/backend-modules.md`, `api/docs/data-model/erd.md`,
+   `api/docs/reference/conventions.md` and `api/openapi.yaml`.
+4. `api/docs/security/security-requirements.md` (SR-1 to SR-26) and
+   `api/docs/security/threat-model.md`.
 5. `api/docs/architecture.md`, `api/docs/environment.md`,
-   `api/docs/security.md` and the latest `api/docs/checkpoints/` file.
+   `api/docs/security.md` and `.claude/CHECKPOINT.md` (current state).
 6. The `CLAUDE.md` of the component the task touches.
 
 ## Scope
@@ -71,7 +71,7 @@ where they overlap. Then:
 
 ## Rules
 
-- **MVP only.** Nothing outside `docs/docs/product/mvp-scope.md`. No
+- **MVP only.** Nothing outside `api/docs/product/mvp-scope.md`. No
   Phase 2 work (push from server, PDF reports, garden, AI chatbot, Google Fit,
   Microsoft Calendar, `.xlsx` import, projects and tasks) and no placeholder
   code for it.
@@ -85,7 +85,7 @@ where they overlap. Then:
   only.
 - **Design before code.** A new or changed endpoint updates
   `api/openapi.yaml` (the only copy of the contract) and
-  `docs/docs/api/endpoints.md` first. `api/core/tests/test_contract.py` fails
+  `api/docs/reference/endpoints.md` first. `api/core/tests/test_contract.py` fails
   when the served schema differs from it, and `pnpm run web:types`
   regenerates the types of `web` (`pnpm --filter web run api:check` fails in
   CI when they are stale).
@@ -173,7 +173,7 @@ start Phase 2 work; copy TerraCore code or content.
 
 ## Done criteria
 
-`docs/docs/quality/definition-of-done.md`, "For application code": the
+`api/docs/quality/definition-of-done.md`, "For application code": the
 commands above green locally for every component the change touches (lint,
 format, types, tests, build; for the api also the coverage gate and
 migrations), the contract test green, and this file, the component's docs and

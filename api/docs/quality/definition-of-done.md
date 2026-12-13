@@ -8,7 +8,7 @@ this definition.
 
 ## For every change
 
-- [ ] Scope: inside the MVP, or only `docs/roadmap.md` changed.
+- [ ] Scope: inside the MVP, or only `api/docs/product/roadmap.md` changed.
 - [ ] Branch and PR follow the shared git flow (`.claude/shared-git-flow.md`):
       branch from `dev`, Conventional Commit title with scope, body with What,
       Why, Test plan, Not verified.
@@ -36,12 +36,12 @@ this definition.
 - [ ] Timezone considered: any date computation uses the user's timezone and
       has a test around midnight or a DST change when relevant.
 - [ ] New environment variable: added to `.env.example` with a description
-      and to `mikairo-back/docs/environment.md` or
-      `mikairo-front/docs/architecture.md`; no value committed.
+      and to `api/docs/environment.md` or
+      `web/docs/architecture.md`; no value committed.
 - [ ] New or changed model: migration with a descriptive name, backward
       compatible for one release.
-- [ ] New or changed endpoint: `docs/api/openapi.yaml` and
-      `docs/api/endpoints.md` updated first (design), implementation matches.
+- [ ] New or changed endpoint: `api/openapi.yaml` and
+      `api/docs/reference/endpoints.md` updated first (design), implementation matches.
 - [ ] Security: the relevant `SR-n` items were checked; new third-party
       dependency reviewed (maintenance, license, audit clean).
 - [ ] Accessibility: keyboard reachable, labels present, color is not the
@@ -56,5 +56,5 @@ this definition.
 - [ ] Threat model mitigations marked MVP verified; backup restore rehearsed.
 - [ ] Privacy policy, Habeas Data authorization and terms published in both
       languages, from standard templates.
-- [ ] `docs/VARIABLES.md` has no open or proposed value that the release
+- [ ] `api/docs/VARIABLES.md` has no open or proposed value that the release
       depends on (subdomains, VPS region).

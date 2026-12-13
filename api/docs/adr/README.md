@@ -1,24 +1,28 @@
 # Architecture Decision Records
 
-ADRs 0001 to 0015 were written in `mikairo-docs` and now live in
-`docs/docs/adr/`; from 0016 onward they are written here. One sequence for
-the whole product.
+One file per decision and one sequence for the whole product, numbered from
+`0001`, never edited after acceptance except to change its status to
+`superseded by NNNN`. Format: context, decision, consequences, alternatives
+considered. Dates are `DD-MM-YYYY`. ADRs 0001 to 0015 were written in
+`mikairo-docs` before the monorepo (ADR 0018).
 
-| ADR | Title |
-|---|---|
-| 0001 | Backend stack: Django, Django REST Framework, PostgreSQL |
-| 0003 | Offline-first PWA with Dexie and an outbox (server side of the sync protocol) |
-| 0004 | Celery and Redis for background jobs |
-| 0005 | Google Calendar, read-only, behind a connector interface |
-| 0006 | Brevo for transactional email |
-| 0007 | Deployment on a Hostinger VPS with Docker Compose |
-| 0008 | Spanish and English from day one |
-| 0009 | No Phase 2 work before the MVP is complete |
-| 0010 | Session authentication with httpOnly cookies and CSRF (django-allauth) |
-| 0011 | Four repositories mirroring the TerraCore layout and the Lúmina W shared standards (superseded by 0018) |
-| 0016 | [Public product catalog API with internal Lúmina OS management](0016-public-product-catalog-api.md) |
-| 0017 | [Technical profile stored in the catalog and edited from Lúmina OS](0017-technical-profile-edited-from-lumina-os.md) |
-| 0018 | [One repository for the product (monorepo)](0018-single-repository-monorepo.md) |
-
-Source for 0001 to 0015: [`docs/docs/adr/`](../../../docs/docs/adr/).
-Decisions from 0016 onward live directly in this folder.
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-backend-stack-django-drf-postgresql.md) | Backend stack: Django, Django REST Framework, PostgreSQL | Accepted |
+| [0002](0002-frontend-stack-react-vite-typescript.md) | Frontend stack: React, Vite, TypeScript, Tailwind, Recharts, react-i18next | Accepted |
+| [0003](0003-offline-first-pwa-dexie-outbox.md) | Offline-first PWA with Dexie and an outbox | Accepted |
+| [0004](0004-celery-redis-background-jobs.md) | Celery and Redis for background jobs | Accepted |
+| [0005](0005-google-calendar-read-only.md) | Google Calendar, read-only, behind a connector interface | Accepted |
+| [0006](0006-brevo-transactional-email.md) | Brevo for transactional email | Accepted |
+| [0007](0007-vps-hostinger-docker-compose.md) | Deployment on a Hostinger VPS with Docker Compose | Accepted |
+| [0008](0008-i18n-from-day-one.md) | Spanish and English from day one | Accepted |
+| [0009](0009-mvp-before-phase-2.md) | No Phase 2 work before the MVP is complete | Accepted |
+| [0010](0010-session-auth-httponly-cookies.md) | Session authentication with httpOnly cookies and CSRF (django-allauth) | Accepted |
+| [0011](0011-four-repositories-shared-standards.md) | Four repositories mirroring the TerraCore layout and the Lúmina W shared standards | Superseded by 0018 |
+| [0012](0012-contract-first-backend-baseline.md) | Contract-first API and backend baseline | Accepted |
+| [0013](0013-serialized-change-seq-for-sync-pull.md) | Serialized `change_seq` allocation for the sync pull | Accepted |
+| [0014](0014-product-guide-site-in-kairo-docs.md) | Product guide site at the root of mikairo-docs | Accepted |
+| [0015](0015-internal-commercial-integration-with-lumina-os.md) | Internal commercial integration with Lúmina OS | Accepted |
+| [0016](0016-public-product-catalog-api.md) | Public product catalog API with internal Lúmina OS management | Accepted |
+| [0017](0017-technical-profile-edited-from-lumina-os.md) | Technical profile stored in the catalog and edited from Lúmina OS | Accepted |
+| [0018](0018-single-repository-monorepo.md) | One repository for the product (monorepo) | Accepted |

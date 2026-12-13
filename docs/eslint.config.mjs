@@ -13,7 +13,6 @@ export default [
       'test-results/**',
       'playwright-report/**',
       // Internal documentation, including the design handoff, is not site code.
-      'docs/**',
     ],
   },
 

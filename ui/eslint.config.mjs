@@ -10,6 +10,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'docs/**',
       'coverage/**',
       'storybook-static/**',
       'playwright-report/**',

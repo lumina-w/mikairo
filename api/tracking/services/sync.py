@@ -1,4 +1,4 @@
-"""Offline sync (R13, docs/architecture/offline-sync.md)."""
+"""Offline sync (R13, api/docs/architecture/offline-sync.md)."""
 
 import base64
 import binascii
