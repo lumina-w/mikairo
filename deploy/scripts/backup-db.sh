@@ -55,7 +55,7 @@ compose exec -T db pg_dump --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
     | age --encrypt --recipient "$BACKUP_AGE_RECIPIENT" --output "$partial"
 
 [[ -s "$partial" ]] || die "the encrypted dump is empty"
-head -c 21 "$partial" | grep -q "^age-encryption.org/v1" || die "the file is not an age file"
+grep -q "^age-encryption.org/v1" < <(head -c 21 "$partial") || die "the file is not an age file"
 mv -- "$partial" "$dir/$name"
 partial=""
 (cd "$dir" && sha256sum -- "$name" >"$name.sha256")

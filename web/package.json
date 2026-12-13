@@ -28,7 +28,8 @@
     "lint:fix": "eslint . --fix",
     "test:unit": "vitest run",
     "storybook:build": "storybook build",
-    "clean": "rm -rf dist dev-dist coverage storybook-static playwright-report test-results .turbo node_modules"
+    "clean": "rm -rf dist dev-dist coverage storybook-static playwright-report test-results .turbo node_modules",
+    "test:integration": "echo 'web test:integration: not applicable (no test is marked as integration yet)'"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.1",

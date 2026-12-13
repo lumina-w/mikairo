@@ -33,6 +33,7 @@
     "deps:remove": "echo 'Remove the dependency from api/pyproject.toml, then run pnpm --filter api run deps:lock'",
     "deps:upgrade": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --write -- uv lock --upgrade-package",
     "deps:lock": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --write -- uv lock",
-    "i18n": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --write -- sh -c 'python manage.py makemessages -l es -l en && python manage.py compilemessages'"
+    "i18n": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --write -- sh -c 'python manage.py makemessages -l es -l en && python manage.py compilemessages'",
+    "storybook:build": "echo 'api storybook:build: not applicable'"
   }
 }

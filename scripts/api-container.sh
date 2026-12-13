@@ -6,7 +6,8 @@
 # Usage: scripts/api-container.sh [--db] [--write] [--tty] -- <command...>
 #   --db     start PostgreSQL first (tests, migrations, shells); without it
 #            the command runs with --no-deps
-#   --write  run as the host user, for commands that write into api/
+#   --write  run as the host user, for commands that write into api/ (as
+#            root on a rootless daemon, where root is the host user)
 #   --tty    keep a terminal attached (shells)
 set -euo pipefail
 
@@ -17,7 +18,11 @@ tty=(-T)
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --db) deps=() ;;
-    --write) user=(--user "$(id -u):$(id -g)" -e UV_CACHE_DIR=/tmp/uv-cache -e RUFF_CACHE_DIR=/tmp/ruff-cache) ;;
+    --write)
+      owner="$(id -u):$(id -g)"
+      if [[ "$(docker info --format '{{.SecurityOptions}}' 2>/dev/null)" == *rootless* ]]; then owner="0:0"; fi
+      user=(--user "$owner" -e UV_CACHE_DIR=/tmp/uv-cache -e RUFF_CACHE_DIR=/tmp/ruff-cache)
+      ;;
     --tty) tty=() ;;
     --) shift; break ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;

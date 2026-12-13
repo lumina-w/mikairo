@@ -11,11 +11,11 @@ export const DEFAULT_LANG: Lang = 'es';
 /** BCP 47 tag of each language, for <html lang>, hreflang and Intl. */
 export const LOCALE: Record<Lang, string> = { es: 'es-CO', en: 'en' };
 
-// Public values of docs/VARIABLES.md, read at build time. The product name is never
+// Public values of api/docs/VARIABLES.md, read at build time. The product name is never
 // written anywhere else in the site (APP_NAME rule): components and pages read
 // APP_NAME, MDX prose uses <AppName /> and frontmatter uses the {app} placeholder.
 const env = import.meta.env;
-export const APP_NAME: string = env.PUBLIC_APP_NAME || 'Mikairo';
+export const APP_NAME: string = env.PUBLIC_APP_NAME || 'Mi Kairo';
 export const APP_URL: string = env.PUBLIC_APP_URL || 'https://app.mikairo.co';
 export const SUPPORT_EMAIL: string = env.PUBLIC_SUPPORT_EMAIL || 'contact@luminaw.co';
 export const CONTACT_WHATSAPP: string = env.PUBLIC_CONTACT_WHATSAPP || '573108283088';
@@ -32,7 +32,7 @@ export const waLink = (lang: Lang): string =>
 export const withApp = (text: string): string => text.replaceAll('{app}', APP_NAME);
 
 /**
- * Gamification values the guide quotes (server settings of docs/VARIABLES.md, rules R8,
+ * Gamification values the guide quotes (server settings of api/docs/VARIABLES.md, rules R8,
  * R18 and R19). Change them here and in the pages that quote them when VARIABLES.md
  * changes.
  */

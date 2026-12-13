@@ -22,7 +22,10 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:unit": "vitest run",
-    "clean": "rm -rf dist .astro coverage playwright-report test-results .turbo node_modules"
+    "clean": "rm -rf dist .astro coverage playwright-report test-results .turbo node_modules",
+    "test:integration": "echo 'docs test:integration: not applicable'",
+    "test:watch": "vitest",
+    "storybook:build": "echo 'docs storybook:build: not applicable'"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.0.2",
