@@ -76,7 +76,7 @@
     "@vitejs/plugin-react": "6.3.0",
     "@vitest/coverage-v8": "5.1.2",
     "astro": "^7.4.14",
-    "axe-core": "4.14.0",
+    "axe-core": "4.14.1",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-jsx-a11y": "6.10.2",
