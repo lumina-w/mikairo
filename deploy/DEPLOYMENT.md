@@ -119,6 +119,18 @@ digest in `<env>.previous`.
 - Export archives are not backed up: they are regenerable and expire in 72
   hours.
 
+### PostgreSQL major upgrades
+
+The `db` volume is mounted at `/var/lib/postgresql`, where PostgreSQL 18 and
+later images keep each major in its own folder (`<major>/docker`). A new
+major therefore starts an empty cluster next to the old one instead of
+reading it. The move from 16 to 19 (14-12-2026) started empty on purpose:
+the environments held test data only. Once an environment holds real data,
+follow the major upgrade procedure of the container dependencies standard
+(section 8 in `lumina-w/engineering-standards`): back up with
+`backup-db.sh`, deploy the new major, restore with `restore-db.sh`, and
+rehearse it in staging first.
+
 ## Restore
 
 ```bash
@@ -259,7 +271,7 @@ PGHOST=127.0.0.1 PGPORT=5432 PGUSER=<role with CREATEDB> PGPASSWORD=<password> d
 the local PostgreSQL, so dump, encryption, checksum and restore are real;
 deploy steps are recorded and failures injected. The client tools must be of
 the server's major version (on the VPS they run inside the `db` container);
-when the local ones are newer, `FAKE_PG_IMAGE=postgres:16` takes them from
+when the local ones are newer, `FAKE_PG_IMAGE=postgres:19` takes them from
 the server image. CI runs it in the `deploy / scripts` job with shellcheck and
 `docker compose config`.
 

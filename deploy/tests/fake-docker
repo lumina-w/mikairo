@@ -2,7 +2,7 @@
 # Stand-in for `docker` in deploy/tests/run.sh. It records every call in
 # $FAKE_DOCKER_LOG and runs `docker compose exec -T db <command>` against the
 # local PostgreSQL of the test run (PGHOST, PGPORT, PGPASSWORD), so backups
-# and restores are real. Set FAKE_PG_IMAGE (for example postgres:16) to run
+# and restores are real. Set FAKE_PG_IMAGE (for example postgres:19) to run
 # those client tools from that image when the local ones are of another major
 # version. Failures are injected with FAKE_FAIL_<STEP>=1.
 set -euo pipefail
