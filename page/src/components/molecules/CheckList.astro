@@ -1,0 +1,52 @@
+---
+import IconTile from '@atoms/IconTile.astro';
+
+/** List with round check bullets (differentiator and waitlist sections). */
+interface Props {
+  items: string[];
+  tone: 'success' | 'primary';
+  layout: 'column' | 'inline';
+}
+
+const { items, tone, layout } = Astro.props;
+---
+
+<ul class:list={['list', `list--${layout}`]}>
+  {
+    items.map((item) => (
+      <li class="item">
+        <IconTile icon="check" size={28} iconSize={16} tone={tone} shape="circle" />
+        {item}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+  }
+  .list--column {
+    margin-top: 4px;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .list--inline {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 28px;
+  }
+  .item {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font: 500 17px/24px var(--k-font-sans);
+  }
+  .list--inline .item {
+    gap: 10px;
+    text-align: left;
+  }
+</style>

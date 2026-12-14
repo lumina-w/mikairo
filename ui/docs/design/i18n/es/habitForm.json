@@ -1,0 +1,68 @@
+{
+  "titleNew": "Nuevo hábito",
+  "titleEdit": "Editar hábito",
+  "save": "Guardar hábito",
+  "type": {
+    "label": "Tipo",
+    "build": "A implementar",
+    "quit": "A dejar"
+  },
+  "title": {
+    "label": "Título corto",
+    "placeholder": "Ej.: Tomar agua",
+    "counter": "{{count}}/40"
+  },
+  "description": {
+    "label": "Descripción",
+    "placeholder": "Para qué lo haces, en una frase."
+  },
+  "category": {
+    "label": "Categoría",
+    "new": "Nueva"
+  },
+  "link": {
+    "section": "Vínculo",
+    "free": "Libre",
+    "freeHelp": "A lo largo del día, como tomar agua.",
+    "calendar": "Calendario",
+    "calendarHelp": "Ligado a bloques. Permite Sesiones.",
+    "series": "Serie de eventos · Calendario \"{{calendar}}\"",
+    "plannedPerWeek": "{{hours}} h planeadas por semana",
+    "changeBlock": "Cambiar bloque"
+  },
+  "measure": {
+    "section": "Medida",
+    "unit": "Unidad",
+    "min": "Mínimo",
+    "goal": "Objetivo",
+    "help": "El mínimo es lo que cuenta para la racha. El objetivo es el día completo."
+  },
+  "frequency": {
+    "section": "Frecuencia",
+    "daily": "Diaria",
+    "weekly": "Semanal",
+    "monthly": "Mensual",
+    "specificDays": "Días específicos",
+    "timesPerPeriod": "X veces por periodo",
+    "suggested": "Sugerido desde el bloque del calendario.",
+    "logsPerDay": "Registros por día",
+    "single": "Uno acumulado",
+    "multiple": "Varios"
+  },
+  "reminders": {
+    "section": "Recordatorios",
+    "add": "Agregar horario",
+    "remove": "Quitar recordatorio {{time}}"
+  },
+  "preview": {
+    "label": "Vista previa en Hoy"
+  },
+  "errors": {
+    "titleRequired": "Ponle un nombre al hábito.",
+    "titleTooLong": "Máximo 40 caracteres.",
+    "goalBelowMin": "El objetivo ({{goal}}) no puede ser menor que el mínimo ({{min}}).",
+    "minRequired": "Indica un mínimo mayor que cero.",
+    "daysRequired": "Elige al menos un día.",
+    "blockRequired": "Elige un bloque o serie del calendario."
+  }
+}

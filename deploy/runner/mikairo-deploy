@@ -10,7 +10,7 @@
 # deploy/scripts/deploy.sh there; it refuses a commit that is not on the
 # environment's branch (stg or main). front runs deploy/scripts/deploy-front.sh.
 #
-# Installed by root (docs/deployment.md, "Deploy runner"). MIKAIRO_ROOT is for
+# Installed by root (deploy/DEPLOYMENT.md, "Deploy runner"). MIKAIRO_ROOT is for
 # tests only; sudo resets the environment, so it cannot be set from a job.
 set -euo pipefail
 

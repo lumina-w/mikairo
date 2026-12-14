@@ -1,0 +1,3 @@
+# The app is private and behind a sign-in; the public site is the landing.
+User-agent: *
+Disallow: /

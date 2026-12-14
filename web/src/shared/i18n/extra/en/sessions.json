@@ -1,0 +1,20 @@
+{
+  "reasons": {
+    "unitNotTime": "Measure the habit in minutes or hours to use Sessions.",
+    "linkBroken": "The calendar block no longer exists.",
+    "running": "A session is already running."
+  },
+  "noHabits": "You have no habits linked to the calendar yet. Link one from the habit form.",
+  "custom": {
+    "work": "Focus",
+    "break": "Break",
+    "cycles": "Cycles"
+  },
+  "done": "Session complete. {{minutes}} min on {{habit}}.",
+  "phaseFocus": "Cycle {{cycle}} focus starts.",
+  "phaseBreak": "Time for a break.",
+  "iosNote": "On iPhone and iPad the phase alert only arrives with the app installed and open.",
+  "manualSaved": "Manual log saved.",
+  "durationMinutes": "Duration (minutes)",
+  "noSessions": "No sessions this week."
+}

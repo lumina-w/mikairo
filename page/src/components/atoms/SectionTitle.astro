@@ -1,0 +1,52 @@
+---
+/**
+ * Section heading in Plus Jakarta Sans 700 with the fluid sizes of the
+ * design: section (30 to 44), founder (30 to 46), closing (30 to 52) and
+ * display (the hero h1, 34 to 58).
+ */
+interface Props {
+  id?: string;
+  level?: 1 | 2;
+  size?: 'section' | 'founder' | 'closing' | 'display';
+  balance?: boolean;
+  class?: string;
+}
+
+const { id, level = 2, size = 'section', balance = false, class: className } = Astro.props;
+const Tag = level === 1 ? 'h1' : 'h2';
+---
+
+<Tag id={id} class:list={['title', `title--${size}`, { 'title--balance': balance }, className]}>
+  <slot />
+</Tag>
+
+<style>
+  .title {
+    margin: 0;
+    font-family: var(--k-font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .title--section {
+    font-size: clamp(30px, 3cqi, 44px);
+    line-height: 1.15;
+  }
+  .title--founder {
+    font-size: clamp(30px, 3.2cqi, 46px);
+    line-height: 1.15;
+  }
+  .title--closing {
+    font-size: clamp(30px, 3.6cqi, 52px);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+  }
+  .title--display {
+    font-size: clamp(34px, 4cqi, 58px);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .title--balance {
+    text-wrap: balance;
+  }
+</style>

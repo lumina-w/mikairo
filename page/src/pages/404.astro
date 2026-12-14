@@ -1,0 +1,8 @@
+---
+import NotFoundTemplate from '@templates/NotFoundTemplate.astro';
+import { getContent } from '@content';
+
+const content = getContent('es');
+---
+
+<NotFoundTemplate locale="es" content={content} />

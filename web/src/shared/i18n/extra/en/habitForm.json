@@ -1,0 +1,46 @@
+{
+  "units": {
+    "check": "Done / not done",
+    "times": "Times",
+    "minutes": "Minutes",
+    "hours": "Hours",
+    "liters": "Liters",
+    "milliliters": "Milliliters",
+    "grams": "Grams"
+  },
+  "category": {
+    "none": "No category"
+  },
+  "link": {
+    "noCalendar": "Connect Google Calendar in Settings to link habits to blocks.",
+    "connect": "Go to calendar settings",
+    "seriesLabel": "Event series",
+    "seriesPlaceholder": "Choose a series"
+  },
+  "frequency": {
+    "everyDay": "Every day",
+    "times": "Times per period"
+  },
+  "stale": "This habit changed on another device. We loaded the current version; review it and save again.",
+  "changesFrom": "Measure and frequency changes apply from the next period. On the day you create the habit, at once.",
+  "negativeHelp": "Habits to quit are logged as a clean day or a relapse, with no minimum or goal.",
+  "errors": {
+    "invalidNumber": "Enter a valid number.",
+    "labelTooLong": "{{max}} characters at most.",
+    "quickAddsTooMany": "{{max}} quick adds at most.",
+    "quickAddInvalid": "Enter an amount above zero, with up to two decimals and no repeats."
+  },
+  "saved": "Changes saved.",
+  "labels": {
+    "title": "Name of each check-in",
+    "item": "Check-in {{number}}",
+    "help": "Optional. You see it in Today; if you leave it empty, the number shows."
+  },
+  "quickAdds": {
+    "title": "Quick adds",
+    "value": "Amount",
+    "add": "Add quick add",
+    "remove": "Remove {{amount}}",
+    "help": "Up to {{count}} buttons in Today that add that amount with one tap."
+  }
+}

@@ -1,0 +1,48 @@
+---
+// Grouped list in the look of the design's Settings screen: a surface card with a
+// title row and rows (<ListRow>).
+interface Props {
+  title: string;
+  subtitle?: string;
+}
+const { title, subtitle } = Astro.props;
+---
+
+<section class="card">
+  <div class="head">
+    <h2 class="title">{title}</h2>
+    {subtitle && <p class="subtitle">{subtitle}</p>}
+  </div>
+  <ul class="rows"><slot /></ul>
+</section>
+
+<style>
+  .card {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: var(--k-radius-card);
+    overflow: hidden;
+  }
+  .head {
+    padding: var(--k-space-4) var(--k-space-5);
+    border-bottom: 1px solid var(--k-border);
+  }
+  .title {
+    margin: 0;
+    font-family: var(--k-font-display);
+    font-size: var(--k-text-base);
+    line-height: var(--k-leading-base);
+    font-weight: var(--k-weight-semibold);
+  }
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    color: var(--k-text-2);
+  }
+  .rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>

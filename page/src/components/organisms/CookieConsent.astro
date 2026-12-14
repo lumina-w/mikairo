@@ -1,0 +1,324 @@
+---
+import Icon from '@atoms/Icon.astro';
+import IconTile from '@atoms/IconTile.astro';
+import Switch from '@atoms/Switch.astro';
+import type { SiteContent } from '@content/types';
+import { ANALYTICS_ID, WAITLIST_URL } from '@utils/constants';
+import ButtonLink from '@atoms/ButtonLink.astro';
+
+/**
+ * Fixed bottom layer: first-visit cookie banner, cookie preferences panel and,
+ * on landing pages under 768px, the sticky waitlist bar. The banner and the
+ * panel sit above the bar, never over it. Behavior lives in `consent.ts`.
+ */
+interface Props {
+  site: SiteContent;
+  privacyHref: string;
+  stickyBar?: boolean;
+}
+
+const { site, privacyHref, stickyBar = false } = Astro.props;
+const c = site.cookies;
+---
+
+<div class="layer" data-consent data-analytics-id={ANALYTICS_ID || undefined}>
+  <div role="region" aria-label={c.bannerLabel} class="box banner" hidden data-consent-banner>
+    <div class="banner-row">
+      <IconTile icon="cookie" size={36} iconSize={18} tone="primary" />
+      <p class="banner-text">{c.bannerText}{' '}<a href={privacyHref} class="policy">{c.policy}</a></p>
+    </div>
+    <div class="buttons">
+      <button type="button" class="cbtn cbtn--primary cbtn--tight" data-consent-accept>{c.accept}</button>
+      <button type="button" class="cbtn cbtn--outline cbtn--tight" data-consent-reject>{c.reject}</button>
+      <button type="button" class="cbtn cbtn--ghost cbtn--tight" aria-haspopup="dialog" data-consent-configure>
+        {c.configure}
+      </button>
+    </div>
+  </div>
+
+  <div
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="cookie-prefs-title"
+    class="box prefs"
+    hidden
+    data-consent-prefs
+  >
+    <div class="prefs-head">
+      <div class="prefs-intro">
+        <span id="cookie-prefs-title" class="prefs-title">{c.title}</span>
+        <span class="prefs-body only-banner">{c.bannerBody}</span>
+        <span class="prefs-body only-footer">{c.footerBody}</span>
+      </div>
+      <button
+        type="button"
+        class="close"
+        aria-label={c.backToNotice}
+        data-consent-close
+        data-label-banner={c.backToNotice}
+        data-label-footer={c.close}
+      >
+        <Icon name="x" size={20} />
+      </button>
+    </div>
+    <div class="pref pref--first">
+      <div class="pref-text">
+        <span class="pref-name">{c.necessary}</span><span class="pref-desc">{c.necessaryDesc}</span>
+      </div>
+      <span role="switch" aria-checked="true" aria-disabled="true" aria-label={c.necessary} class="locked">
+        <Switch variant="locked" />
+      </span>
+    </div>
+    <div class="pref pref--last">
+      <div class="pref-text">
+        <span class="pref-name">{c.analytics}</span><span class="pref-desc">{c.analyticsDesc}</span>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked="false"
+        aria-label={c.analytics}
+        class="switch"
+        data-consent-analytics
+      >
+        <Switch />
+        <Switch variant="raised" />
+      </button>
+    </div>
+    <div class="buttons">
+      <button type="button" class="cbtn cbtn--primary" data-consent-save>{c.save}</button>
+      <button type="button" class="cbtn cbtn--outline" data-consent-reject>{c.rejectAll}</button>
+    </div>
+  </div>
+
+  {
+    stickyBar && (
+      <div class="bar" aria-hidden="true" data-sticky-bar>
+        <ButtonLink href={WAITLIST_URL} size="block" ariaLabel={site.ctaAria} cta="sticky_mobile" tabindex="-1">
+          {site.cta}
+        </ButtonLink>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .layer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    pointer-events: none;
+  }
+  .box {
+    pointer-events: auto;
+    margin: 0 12px 12px;
+    background: var(--k-elevated);
+    border: 1px solid var(--k-border);
+    border-radius: 16px;
+    box-shadow: var(--k-shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .box[hidden] {
+    display: none;
+  }
+  .banner {
+    padding: 18px;
+  }
+  .banner-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .banner-text {
+    margin: 0;
+    font: 400 14px/20px var(--k-font-sans);
+    color: var(--k-text);
+    text-wrap: pretty;
+  }
+  .policy {
+    color: var(--k-primary-text);
+    font-weight: 600;
+  }
+  .buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cbtn {
+    flex: 1 1 auto;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font: 600 14px var(--k-font-sans);
+    cursor: pointer;
+  }
+  .cbtn--tight {
+    padding: 0 14px;
+  }
+  .cbtn--primary {
+    border: none;
+    background: var(--k-primary);
+    color: var(--k-on-primary);
+  }
+  .cbtn--primary:hover {
+    background: var(--k-primary-hover);
+  }
+  .cbtn--outline {
+    border: 1px solid var(--k-border);
+    background: transparent;
+    color: var(--k-text);
+  }
+  .cbtn--outline:hover {
+    background: var(--k-sunken);
+  }
+  .cbtn--ghost {
+    border: none;
+    background: transparent;
+    color: var(--k-primary-text);
+  }
+  .cbtn--ghost:hover {
+    background: var(--k-primary-soft);
+  }
+  .prefs {
+    padding: 20px;
+  }
+  .prefs-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .prefs-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .prefs-title {
+    font: 700 18px/26px var(--k-font-display);
+  }
+  .prefs-body {
+    font: 400 14px/20px var(--k-font-sans);
+    color: var(--k-text-2);
+    text-wrap: pretty;
+  }
+  .prefs .only-footer,
+  .prefs--footer .only-banner {
+    display: none;
+  }
+  .prefs--footer .only-footer {
+    display: inline;
+  }
+  .close {
+    width: 44px;
+    height: 44px;
+    margin: -10px -10px 0 0;
+    border: none;
+    background: transparent;
+    color: var(--k-text-2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    border-radius: 8px;
+    flex: none;
+  }
+  .pref {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--k-border);
+  }
+  .pref--last {
+    border-bottom: 1px solid var(--k-border);
+  }
+  .pref-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .pref-name {
+    font: 600 14px var(--k-font-sans);
+  }
+  .pref-desc {
+    font: 400 13px/18px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .locked {
+    display: flex;
+    flex: none;
+  }
+  .switch {
+    width: 52px;
+    height: 44px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex: none;
+    border-radius: 999px;
+  }
+  /* The footer panel uses the raised knob of its design; the banner one does not. */
+  .switch > :global(.track--raised),
+  .prefs--footer .switch > :global(.track:not(.track--raised)) {
+    display: none;
+  }
+  .prefs--footer .switch > :global(.track--raised) {
+    display: block;
+  }
+  .prefs--footer {
+    gap: 16px;
+  }
+  .prefs--footer .pref {
+    padding: 12px 0;
+  }
+  .prefs--footer .cbtn {
+    white-space: nowrap;
+  }
+  .bar {
+    pointer-events: auto;
+    align-self: stretch;
+    padding: 12px 16px 24px;
+    background: var(--k-header);
+    border-top: 1px solid var(--k-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transform: translateY(100%);
+    opacity: 0;
+    transition:
+      transform 200ms var(--k-ease),
+      opacity 200ms var(--k-ease);
+  }
+  .bar--visible {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  @media (min-width: 768px) {
+    .layer {
+      align-items: flex-start;
+    }
+    .box {
+      width: 420px;
+    }
+    .prefs--footer {
+      position: fixed;
+      right: max(16px, calc((100vw - 1200px) / 2));
+      bottom: 88px;
+      width: min(400px, calc(100% - 32px));
+      margin: 0;
+    }
+    .bar {
+      display: none;
+    }
+  }
+</style>

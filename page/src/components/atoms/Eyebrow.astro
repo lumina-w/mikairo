@@ -1,0 +1,19 @@
+---
+/** Uppercase section label in primary text. */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span class:list={['eyebrow', className]}><slot /></span>
+
+<style>
+  .eyebrow {
+    font: 600 13px var(--k-font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--k-primary-text);
+  }
+</style>

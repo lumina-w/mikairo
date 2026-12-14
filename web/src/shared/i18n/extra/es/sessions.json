@@ -1,0 +1,20 @@
+{
+  "reasons": {
+    "unitNotTime": "Mide el hábito en minutos u horas para usar Sesiones.",
+    "linkBroken": "El bloque del calendario ya no existe.",
+    "running": "Ya hay una sesión en curso."
+  },
+  "noHabits": "Aún no tienes hábitos vinculados al calendario. Vincula uno desde el formulario del hábito.",
+  "custom": {
+    "work": "Enfoque",
+    "break": "Descanso",
+    "cycles": "Ciclos"
+  },
+  "done": "Sesión completada. {{minutes}} min en {{habit}}.",
+  "phaseFocus": "Empieza el enfoque del ciclo {{cycle}}.",
+  "phaseBreak": "Toca descanso.",
+  "iosNote": "En iPhone y iPad el aviso al cambiar de fase solo llega con la app instalada y abierta.",
+  "manualSaved": "Registro manual guardado.",
+  "durationMinutes": "Duración (minutos)",
+  "noSessions": "No hay sesiones esta semana."
+}

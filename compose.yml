@@ -1,0 +1,89 @@
+# Local development only (container dependencies and environment standards,
+# engineering-standards). The root scripts start it: `pnpm run infra:up`,
+# `pnpm dev`, `pnpm run dev:stack`. They pass PYTHON_VERSION from
+# api/.python-version and read `.env.local` (copy `.env.example`).
+#
+# api, worker and beat run the `dev` stage of api/Dockerfile, which already
+# holds every dependency and tool, installed when the image was built. The
+# whole repository is bind-mounted at /workspace for live reload; the
+# virtualenv lives in /opt/venv, outside the mount. After a pyproject.toml or
+# uv.lock change: `pnpm run setup`.
+# Ports: rules/environments.json of engineering-standards (Mi Kairo).
+name: mikairo-api
+
+x-dev: &dev
+  build:
+    context: .
+    dockerfile: api/Dockerfile
+    target: dev
+    args:
+      PYTHON_VERSION: ${PYTHON_VERSION:?set PYTHON_VERSION from api/.python-version (the root scripts do it)}
+  image: mikairo-api:dev
+  working_dir: /workspace/api
+  volumes:
+    - .:/workspace
+    - exports:/app/var/exports
+  env_file: .env.local
+  environment:
+    DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.local}
+    DATABASE_URL: postgres://${POSTGRES_USER:-kairo}:${POSTGRES_PASSWORD:-kairo}@db:5432/${POSTGRES_DB:-kairo}
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/1
+    CELERY_RESULT_BACKEND: redis://redis:6379/2
+    EXPORT_STORAGE_PATH: /app/var/exports
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  api:
+    <<: *dev
+    command: >-
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  worker:
+    <<: *dev
+    command: celery -A config worker --loglevel INFO --concurrency 2
+
+  beat:
+    <<: *dev
+    command: celery -A config beat --loglevel INFO
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kairo}
+      POSTGRES_USER: ${POSTGRES_USER:-kairo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kairo}
+    ports:
+      - "127.0.0.1:55400:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:55401:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+  redisdata:
+  exports:

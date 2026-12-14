@@ -1,0 +1,79 @@
+---
+import Chip from '@atoms/Chip.astro';
+import Dot from '@atoms/Dot.astro';
+import type { LandingContent } from '@content/types';
+
+interface Props {
+  copy: LandingContent['benefits']['focus'];
+  proposal: string;
+}
+
+const { copy, proposal } = Astro.props;
+---
+
+<div class="demo">
+  <div class="ring">
+    <svg width="168" height="168" viewBox="0 0 150 150" aria-hidden="true" focusable="false">
+      <circle class="track" cx="75" cy="75" r="66" fill="none"></circle>
+      <circle class="progress" cx="75" cy="75" r="66" fill="none" transform="rotate(-90 75 75)"></circle>
+    </svg>
+    <div class="center">
+      <span class="label">{copy.label}</span>
+      <span class="time">18:42</span>
+      <span class="cycle">{copy.cycle}</span>
+    </div>
+  </div>
+  <Chip variant="label" tone="outline"><Dot color="work" size={8} />{proposal}</Chip>
+</div>
+
+<style>
+  .demo {
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .ring {
+    position: relative;
+    width: 168px;
+    height: 168px;
+  }
+  .ring svg {
+    display: block;
+  }
+  .track {
+    stroke: var(--k-track);
+    stroke-width: 9;
+  }
+  .progress {
+    stroke: var(--k-ember);
+    stroke-width: 9;
+    stroke-dasharray: 414.7;
+    stroke-dashoffset: 157.6;
+    stroke-linecap: round;
+  }
+  .center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .label {
+    font: 600 10px var(--k-font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--k-ember-text);
+  }
+  .time {
+    font: 600 32px/38px var(--k-font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .cycle {
+    font: 500 11px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+</style>

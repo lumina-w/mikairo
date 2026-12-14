@@ -28,3 +28,12 @@ jobs:
     with:
       runner-label: ubuntu-latest
       language: python
+  analyze-js:
+    uses: lumina-w/engineering-standards/.github/workflows/shared-codeql.yml@v1.15.8
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    with:
+      runner-label: ubuntu-latest
+      language: javascript-typescript

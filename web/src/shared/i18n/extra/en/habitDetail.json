@@ -1,0 +1,13 @@
+{
+  "deleteDialog": {
+    "bodyNoCount": "The habit, its logs and its streaks are deleted. This cannot be undone. If you only want to pause it, archive it: you keep all your history."
+  },
+  "unarchive": "Reactivate",
+  "archived": "Habit archived.",
+  "deleted": "Habit deleted.",
+  "noHistory": "No logs yet.",
+  "link": {
+    "free": "Free",
+    "broken": "The calendar block no longer exists."
+  }
+}

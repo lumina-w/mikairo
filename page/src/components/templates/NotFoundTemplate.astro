@@ -1,0 +1,56 @@
+---
+import ButtonLink from '@atoms/ButtonLink.astro';
+import SectionTitle from '@atoms/SectionTitle.astro';
+import type { LocaleContent } from '@content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import CookieConsent from '@organisms/CookieConsent.astro';
+import SiteFooter from '@organisms/SiteFooter.astro';
+import SiteHeader from '@organisms/SiteHeader.astro';
+import { PATHS, pathFor, type Locale } from '@utils/routes';
+
+interface Props {
+  locale: Locale;
+  content: LocaleContent;
+}
+
+const { locale, content } = Astro.props;
+const { site, notFound: n, landing } = content;
+const home = pathFor(locale, 'home');
+const langHrefs = { es: PATHS.es.home, en: PATHS.en.home };
+---
+
+<BaseLayout locale={locale} meta={n.meta} site={site} noindex>
+  <SiteHeader site={site} locale={locale} homeHref={home} langHrefs={langHrefs} variant="legal" />
+  <main id="main" tabindex="-1" class="main">
+    <span class="code">{n.code}</span>
+    <SectionTitle level={1} balance>{n.title}</SectionTitle>
+    <p class="desc">{n.description}</p>
+    <ButtonLink href={home} size="medium" external={false}>{n.back}</ButtonLink>
+  </main>
+  <SiteFooter site={site} locale={locale} ids={landing.ids} langHrefs={langHrefs} />
+  <CookieConsent slot="overlay" site={site} privacyHref={pathFor(locale, 'privacy')} />
+</BaseLayout>
+
+<style>
+  .main {
+    min-height: 60vh;
+    padding: clamp(64px, 9cqi, 140px) var(--k-gutter);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 20px;
+    outline: none;
+  }
+  .code {
+    font: 500 14px var(--k-font-mono);
+    color: var(--k-primary-text);
+  }
+  .desc {
+    margin: 0;
+    max-width: 480px;
+    font: 400 17px/28px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+</style>

@@ -1,0 +1,68 @@
+---
+import Chip from '@atoms/Chip.astro';
+import Icon from '@atoms/Icon.astro';
+import type { LandingContent } from '@content/types';
+
+interface Props {
+  copy: LandingContent['benefits']['offline'];
+  habit: string;
+}
+
+const { copy, habit } = Astro.props;
+---
+
+<div class="demo">
+  <div class="note note--warning">
+    <Icon name="cloudoff" size={20} />
+    <span class="note-text">{copy.offline}</span>
+  </div>
+  <div class="entry">
+    <span class="entry-name">{habit}</span>
+    <Chip variant="status-sm" tone="info" icon="cloudoff">{copy.unsynced}</Chip>
+  </div>
+  <div class="note note--success">
+    <Icon name="cloudcheck" size={20} />
+    <span class="note-text">{copy.synced}</span>
+  </div>
+</div>
+
+<style>
+  .demo {
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .note {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 10px;
+  }
+  .note--warning {
+    background: var(--k-warning-soft);
+    color: var(--k-warning-text);
+  }
+  .note--success {
+    background: var(--k-success-soft);
+    color: var(--k-success-text);
+  }
+  .note-text {
+    font: 500 14px/20px var(--k-font-sans);
+    color: var(--k-text);
+  }
+  .entry {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+  }
+  .entry-name {
+    font: 600 14px var(--k-font-sans);
+  }
+</style>

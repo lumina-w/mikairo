@@ -1,0 +1,48 @@
+---
+import Icon from '@atoms/Icon.astro';
+
+/** Round light/dark toggle. Both icons are rendered; CSS shows the right one. */
+interface Props {
+  toDark: string;
+  toLight: string;
+  location: string;
+  background?: 'surface' | 'bg';
+}
+
+const { toDark, toLight, location, background = 'surface' } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['toggle', `toggle--${background}`]}
+  aria-label={toDark}
+  data-theme-toggle
+  data-label-dark={toDark}
+  data-label-light={toLight}
+  data-theme-location={location}
+>
+  <Icon name="moon" size={20} class="k-only-light" />
+  <Icon name="sun" size={20} class="k-only-dark" />
+</button>
+
+<style>
+  .toggle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--k-border);
+    background: var(--k-surface);
+    color: var(--k-text-2);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    flex: none;
+  }
+  .toggle--bg {
+    background: var(--k-bg);
+  }
+  .toggle:hover {
+    color: var(--k-text);
+  }
+</style>

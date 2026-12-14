@@ -1,0 +1,45 @@
+{
+  "a11y": {
+    "skipToContent": "Saltar al contenido",
+    "mainNav": "Principal",
+    "moreNav": "Más secciones",
+    "loading": "Cargando",
+    "loadingPage": "Cargando {{page}}",
+    "newWindow": "(se abre en una ventana nueva)"
+  },
+  "pageTitle": "{{page}} · {{appName}}",
+  "more": {
+    "title": "Más"
+  },
+  "sync": {
+    "offline": "Sin conexión",
+    "offlinePending_one": "Sin conexión, {{count}} pendiente",
+    "offlinePending_other": "Sin conexión, {{count}} pendientes",
+    "sheetTitle": "Sincronización",
+    "pendingTitle": "Pendientes de sincronizar",
+    "nothingPending": "No hay registros pendientes.",
+    "lastSynced": "Última sincronización: {{time}}",
+    "neverSynced": "Todavía no se ha sincronizado este dispositivo.",
+    "rejectedTitle": "Cambios que no se aplicaron",
+    "openReport": "Ver cambios que no se aplicaron"
+  },
+  "update": {
+    "title": "Hay una versión nueva",
+    "body": "Actualiza para usar la última versión. Tus registros están a salvo en este dispositivo.",
+    "action": "Actualizar ahora",
+    "later": "Más tarde",
+    "waitingSession": "Se actualizará al terminar tu sesión de enfoque.",
+    "offlineReady": "Listo para usar sin conexión."
+  },
+  "rateLimited": "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
+  "rateLimitedRetry": "Demasiados intentos. Puedes reintentar en {{seconds}} s.",
+  "networkError": "No hay conexión con el servidor. Revisa tu conexión y vuelve a intentarlo.",
+  "onlineOnly": "Necesita conexión a internet.",
+  "actions": {
+    "viewAsChart": "Ver como gráfica"
+  },
+  "alerts": {
+    "weeklyReportTitle": "Tu reporte semanal está listo",
+    "weeklyReportBody": "Mira cómo te fue en la semana {{number}}."
+  }
+}

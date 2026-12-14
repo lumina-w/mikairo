@@ -1,0 +1,52 @@
+{
+  "periodLabel": "Period",
+  "period": {
+    "week": "Week",
+    "month": "Month",
+    "quarter": "Quarter",
+    "weekName": "Week {{number}}",
+    "weekShort": "week {{number}}",
+    "quarterName": "Q{{number}} {{year}}",
+    "previous": "Previous period",
+    "next": "Next period",
+    "current": "Current period"
+  },
+  "filters": {
+    "kindLabel": "Habit type",
+    "categoryLabel": "Category",
+    "uncategorized": "Uncategorized"
+  },
+  "kpi": {
+    "balance": "Balance: {{count}}",
+    "noStreak": "No active streak",
+    "noneAtRisk": "None",
+    "noComparison": "No data for the previous period",
+    "streakUnit": {
+      "daily_one": "day · {{habit}}",
+      "daily_other": "days · {{habit}}",
+      "weekly_one": "week · {{habit}}",
+      "weekly_other": "weeks · {{habit}}",
+      "monthly_one": "month · {{habit}}",
+      "monthly_other": "months · {{habit}}"
+    }
+  },
+  "charts": {
+    "noData": "No data in this period.",
+    "heatCell": "{{date}}: {{met}} of {{due}}",
+    "heatEmpty": "{{date}}: nothing scheduled",
+    "cols": {
+      "habit": "Habit",
+      "completion": "Completion",
+      "category": "Category",
+      "share": "Periods",
+      "week": "Week",
+      "planned": "Planned",
+      "session": "Session",
+      "manual": "Manual",
+      "date": "Date",
+      "met": "Met"
+    },
+    "daysWithLogs_one": "{{count}} day with logs",
+    "daysWithLogs_other": "{{count}} days with logs"
+  }
+}

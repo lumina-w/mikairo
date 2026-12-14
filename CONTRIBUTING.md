@@ -1,4 +1,4 @@
-# Contributing to mikairo-back
+# Contributing to Mi Kairo
 
 This repository follows the Lúmina W standard shared by the TerraCore
 repositories: the git flow, commit format and PR rules come from
@@ -47,10 +47,10 @@ single line the TerraCore repositories carry.
 
 ## Review checklist
 
-- Scope: the change stays inside the MVP (`mikairo-docs/docs/product/mvp-scope.md`).
-- Design first: endpoint, entity or rule changes are already in `mikairo-docs`
-  (`docs/api/openapi.yaml`, `docs/data-model/erd.md`,
-  `docs/product/business-rules.md`).
+- Scope: the change stays inside the MVP (`api/docs/product/mvp-scope.md`).
+- Design first: endpoint, entity or rule changes are already in `api/openapi.yaml` and `api/docs/`
+  (`api/openapi.yaml`, `api/docs/data-model/erd.md`,
+  `api/docs/product/business-rules.md`).
 - Isolation: every queryset scoped to the user; authentication and two-user
   isolation tests for every new endpoint.
 - Language: English in code and docs; user-facing strings in `es` and `en`.
@@ -60,9 +60,9 @@ single line the TerraCore repositories carry.
 
 ## Definition of done
 
-`mikairo-docs/docs/quality/definition-of-done.md`, plus the backend commands of
-`CLAUDE.md` ("Commands": tests with the coverage gate, ruff, black, mypy,
-Django check, migration check, bandit, pip-audit) passing locally and in CI,
+`api/docs/quality/definition-of-done.md`, plus the commands of
+`CLAUDE.md` ("Commands": lint, format, types, tests and build of every
+component the change touches) passing locally and in CI,
 and the contract test green.
 
 ## Repository setup
@@ -83,7 +83,7 @@ Local hooks, once per clone (layer 1 git hooks and layer 2 Claude Code
 adapters of `@lumina-w/dev-standards`; the symlinks are gitignored):
 
 ```sh
-bash <path to a dev-standards checkout>/setup.sh --manager=none
+pnpm install && pnpm run setup
 ```
 
 Pending, in GitHub settings (needs admin rights):
@@ -102,12 +102,7 @@ Pending, in GitHub settings (needs admin rights):
    holds the build runners (`["self-hosted", "build", "mikairo"]`) and the
    image runners (`["self-hosted", "image", "mikairo"]`).
 
-Done with the application code (09-11-2026): `ci.yml` calls
-`shared-ci-django.yml` (`ci`) and `shared-security-audit-python.yml`
-(`audit`) and runs the `quality` job.
-
 6. Required checks for branch protection on `dev`, `stg` and `main`:
-   `validate-base / PR base must follow dev -> stg -> main`, `ci / gate`,
-   `ci / Lint & test (pytest)`, `ci / Docker build (backend)`,
-   `Types, Redis tests and coverage`, `audit / pip-audit`, `audit / bandit`,
-   `gitleaks / Secret scan (gitleaks)`, `pr-title / PR title (Conventional Commits)`.
+   `validate-base / PR base must follow dev -> stg -> main`, `gate` (the one
+   check of `ci.yml`; every component job reports through it) and
+   `pr-title / PR title (Conventional Commits)`.
