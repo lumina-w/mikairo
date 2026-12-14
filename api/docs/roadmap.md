@@ -89,12 +89,6 @@ Waiting on the owner:
 
 Agent:
 
-- [ ] Workflow callers: nine still pin `engineering-standards` `v1.15.8` and
-  five pin `v3.1.1`. The upgrade pull request to `v3.1.2` (141) was closed
-  because it edited workflows the migration removed; move every caller to the
-  current tag in one pull request.
-- [ ] Renovate pull requests 129, 111 and 101 conflict with the new layout;
-  let Renovate rebase them or close them once it opens their replacements.
 - [ ] `deploy/docs/owner-setup.md`, sections 1 and 2, still describe the
   settings of four repositories; rewrite them for one.
 - [ ] `docs_repo: mikairo-docs` in `claude.yml` and `qa.yml` names an archived

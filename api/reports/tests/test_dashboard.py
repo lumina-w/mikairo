@@ -1,7 +1,7 @@
 """Dashboard (R5, R10, R16, R17, R18)."""
 
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
@@ -81,7 +81,7 @@ def test_heatmap(auth_client, user, setup):
     assert heatmap(Scope(user), 2021)["days"][0]["due"] == 0
 
 
-def test_planned_vs_logged_and_focus(auth_client, user):
+def test_planned_vs_logged_and_focus(mid_month, auth_client, user):
     from focus.models import FocusSession
     from integrations.models import (
         CalendarConnection,
@@ -100,7 +100,9 @@ def test_planned_vs_logged_and_focus(auth_client, user):
     )
     habit = make_habit(user, today - timedelta(days=3), unit="hours", minimum=Decimal("1"))
     Habit.objects.filter(id=habit.id).update(link_type="calendar", calendar_series_id=series.id)
-    now = datetime.now(UTC)
+    # A fixed "now": three hours back must stay inside the current week, which
+    # the real clock breaks early on a Monday.
+    now = mid_month
     CalendarEventInstance.objects.create(
         user=user,
         series=series,
