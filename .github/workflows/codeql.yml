@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   analyze:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-codeql.yml@v1.15.8
+    uses: lumina-w/engineering-standards/.github/workflows/shared-codeql.yml@v3.1.4
     permissions:
       security-events: write
       actions: read
@@ -29,7 +29,7 @@ jobs:
       runner-label: ubuntu-latest
       language: python
   analyze-js:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-codeql.yml@v1.15.8
+    uses: lumina-w/engineering-standards/.github/workflows/shared-codeql.yml@v3.1.4
     permissions:
       security-events: write
       actions: read

@@ -84,7 +84,7 @@ jobs:
     # Same PostgreSQL and Redis major versions as production (deploy/compose.yml).
     services:
       postgres:
-        image: postgres:16
+        image: postgres:19
         env:
           POSTGRES_DB: test_db
           POSTGRES_USER: test_user
@@ -94,7 +94,7 @@ jobs:
           --health-cmd "pg_isready -U test_user -d test_db"
           --health-interval 5s --health-timeout 5s --health-retries 10
       redis:
-        image: redis:7
+        image: redis:8
         ports: ['6379:6379']
         options: >-
           --health-cmd "redis-cli ping"
@@ -329,7 +329,7 @@ jobs:
     timeout-minutes: 10
     services:
       postgres:
-        image: postgres:16
+        image: postgres:19
         env:
           POSTGRES_DB: test_db
           POSTGRES_USER: test_user
@@ -375,17 +375,17 @@ jobs:
         run: bash deploy/tests/runner/mikairo-deploy.test.sh
 
       - name: Deploy, backup and restore tests
-        # The runner's client tools are newer than the PostgreSQL 16 server;
+        # The runner's client tools are of another major than the PostgreSQL 19 server;
         # take them from the server image, as the VPS does inside the db container.
         env:
-          FAKE_PG_IMAGE: postgres:16
+          FAKE_PG_IMAGE: postgres:19
         run: deploy/tests/run.sh
 
   # gitleaks-action lists the PR's commits to scan only the diff, which needs
   # pull-requests: read. GITLEAKS_LICENSE has to exist in both the Actions
   # and the Dependabot secret stores (see shared-gitleaks.yml).
   gitleaks:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v3.1.1
+    uses: lumina-w/engineering-standards/.github/workflows/shared-gitleaks.yml@v3.1.4
     permissions:
       contents: read
       pull-requests: read
