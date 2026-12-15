@@ -22,8 +22,8 @@ importers:
         specifier: 21.3.0
         version: 21.3.0(conventional-commits-parser@7.1.5)(typescript@6.0.3)
       '@lumina-w/dev-standards':
-        specifier: github:lumina-w/engineering-standards#v3.1.4
-        version: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/00a2205133e0c836c040db7e7ee9abcd3b82ec16
+        specifier: github:lumina-w/engineering-standards#v3.1.5
+        version: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/3cdf13c64c24afa626cb2fd7665a487a2abd4b77
       lefthook:
         specifier: 2.3.2
         version: 2.3.2
@@ -2008,9 +2008,9 @@ packages:
     peerDependencies:
       astro: ^4 || ^5 || ^6 || ^7
 
-  '@lumina-w/dev-standards@https://codeload.github.com/lumina-w/engineering-standards/tar.gz/00a2205133e0c836c040db7e7ee9abcd3b82ec16':
-    resolution: {gitHosted: true, integrity: sha512-bXdSu2FP52v9O88P3Yw5Vj7/+/sbhPYAUlTWUqa97dJjiFxSYsh3dBQBMdPe7m9Oj9LkMBQhqsFsQExXBFIusA==, tarball: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/00a2205133e0c836c040db7e7ee9abcd3b82ec16}
-    version: 3.1.4
+  '@lumina-w/dev-standards@https://codeload.github.com/lumina-w/engineering-standards/tar.gz/3cdf13c64c24afa626cb2fd7665a487a2abd4b77':
+    resolution: {gitHosted: true, integrity: sha512-TWWkrfATJuFQQzrTEyeNFgw4rR64R+LudlDwfHAiGc720nRE6x+mveXDozj93mYAExCWmMbXyXQa5HcwnAo0XQ==, tarball: https://codeload.github.com/lumina-w/engineering-standards/tar.gz/3cdf13c64c24afa626cb2fd7665a487a2abd4b77}
+    version: 3.1.5
 
   '@mdx-js/react@3.1.1':
     resolution: {integrity: sha512-f++rKLQgUVYDAtECQ6fn/is15GkEH9+nZPM3MS0RcxVqoTfawHvDlSCH7JbMhAM6uJ32v3eXLvLmLvjGu7PTQw==}
@@ -8567,7 +8567,7 @@ snapshots:
     dependencies:
       astro: 7.5.1(@types/node@22.20.8)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
 
-  '@lumina-w/dev-standards@https://codeload.github.com/lumina-w/engineering-standards/tar.gz/00a2205133e0c836c040db7e7ee9abcd3b82ec16':
+  '@lumina-w/dev-standards@https://codeload.github.com/lumina-w/engineering-standards/tar.gz/3cdf13c64c24afa626cb2fd7665a487a2abd4b77':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
 
