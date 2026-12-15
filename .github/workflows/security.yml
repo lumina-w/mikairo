@@ -20,7 +20,7 @@ permissions:
 jobs:
   # pip-audit of api/uv.lock and bandit on the api code, both blocking.
   audit:
-    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-python.yml@v3.1.1
+    uses: lumina-w/engineering-standards/.github/workflows/shared-security-audit-python.yml@v3.1.4
     with:
       runner-label: ubuntu-latest
       python-version-file: api/.python-version

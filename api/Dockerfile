@@ -19,7 +19,7 @@ ARG PYTHON_VERSION
 
 FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
 
-FROM python:${PYTHON_VERSION}-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS deps
+FROM python:${PYTHON_VERSION}-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d AS deps
 ARG PYTHON_VERSION
 RUN python -c 'import platform, sys; v, want = platform.python_version(), sys.argv[1]; sys.exit(0 if v == want or v.startswith(want + ".") else f"python image is {v}, .python-version is {want}")' "${PYTHON_VERSION:?PYTHON_VERSION build argument is required}"
 ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
@@ -58,7 +58,7 @@ RUN DJANGO_SETTINGS_MODULE=config.settings.production \
     CATALOG_PRODUCT_SLUG=build CATALOG_DOCS_URL=https://build.invalid \
     /opt/venv/bin/python manage.py collectstatic --noinput
 
-FROM python:${PYTHON_VERSION}-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS runtime
+FROM python:${PYTHON_VERSION}-slim@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH=/opt/venv/bin:$PATH \

@@ -5,7 +5,7 @@
 #
 # The pg_dump and pg_restore used must match the server's major version, as
 # they do on the VPS. When the local ones are newer, set FAKE_PG_IMAGE to the
-# server image (postgres:16) and they run from it through the real docker.
+# server image (postgres:19) and they run from it through the real docker.
 #
 # `docker` is replaced by tests/fake-docker, which runs the database commands
 # against the local PostgreSQL, so pg_dump, age, pg_restore and the checks are
