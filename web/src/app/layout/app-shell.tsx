@@ -14,6 +14,7 @@ import { SyncSheet } from '@/app/layout/sync-sheet';
 import { useSyncEngine } from '@/app/layout/use-sync-engine';
 import { UpdatePrompt } from '@/app/layout/update-prompt';
 import { useAccountPreferences } from '@/app/layout/use-account-preferences';
+import { useHabitReminders } from '@/app/layout/use-habit-reminders';
 import { useWeeklyReportAlert } from '@/app/layout/use-weekly-report-alert';
 import { useMe } from '@/features/account/use-me';
 
@@ -24,6 +25,7 @@ export function AppShell() {
   useAccountPreferences();
   useSyncEngine();
   useWeeklyReportAlert();
+  useHabitReminders();
   const [syncOpen, setSyncOpen] = useState(false);
   const me = useMe();
 

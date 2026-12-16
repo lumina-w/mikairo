@@ -118,7 +118,7 @@ export function r3LocalProgress(
       periodValue: live.filter((log) => log.negative_status === 'relapse').length,
       qualifyingDays: live.filter((log) => log.negative_status === 'clean').length,
       metMinimum: !relapse,
-      metTarget: !relapse,
+      metTarget: false,
       negativeStatus: today.find((log) => log.negative_status !== null)?.negative_status ?? null,
     };
   }
