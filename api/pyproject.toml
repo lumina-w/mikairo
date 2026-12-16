@@ -31,7 +31,7 @@ dependencies = [
 # Tooling and tests, installed in the `dev` stage only.
 dev = [
     "ruff==0.16.0",
-    "black==26.10.1",
+    "black==26.12.0",
     "mypy==1.19.1",
     "django-stubs[compatible-mypy]==5.2.9",
     "djangorestframework-stubs==3.16.9",
