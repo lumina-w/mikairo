@@ -40,6 +40,7 @@
   },
   "alerts": {
     "weeklyReportTitle": "Your weekly report is ready",
-    "weeklyReportBody": "See how week {{number}} went."
+    "weeklyReportBody": "See how week {{number}} went.",
+    "reminderBody": "Time to log your habit."
   }
 }

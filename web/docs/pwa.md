@@ -51,8 +51,10 @@ Implementation notes:
   (`showNotification`) so they work from the installed app.
 - Without a server push channel, a notification can only fire while the
   browser keeps the app or its service worker alive. Reminders are therefore
-  best effort: when the app opens, missed reminders are summarized in the
-  Today view instead of firing late. Scheduled notification APIs are used
+  best effort (`useHabitReminders`): an occurrence fires once per device
+  within 10 minutes of its time and is dropped after that instead of firing
+  late. Summarizing missed reminders in the Today view is pending
+  (`roadmap.md`). Scheduled notification APIs are used
   where the platform supports them; nothing depends on them.
 - Session catch-up: when the app regains focus, the timer recomputes from the
   stored timestamps and the session state machine jumps to the correct
