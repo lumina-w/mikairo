@@ -4,8 +4,8 @@
   "private": true,
   "description": "Wrapper so the workspace scripts reach the Django api. Every script runs in the api container (scripts/api-container.sh); the api version lives in pyproject.toml.",
   "scripts": {
-    "setup": "cd \"$(git rev-parse --show-toplevel)\" && PYTHON_VERSION=$(cat api/.python-version) docker compose --project-name mikairo-api --env-file .env.local build api",
-    "dev": "cd \"$(git rev-parse --show-toplevel)\" && PYTHON_VERSION=$(cat api/.python-version) docker compose --project-name mikairo-api --env-file .env.local up --build api",
+    "setup": "bash \"$(git rev-parse --show-toplevel)/scripts/compose.sh\" build api",
+    "dev": "bash \"$(git rev-parse --show-toplevel)/scripts/compose.sh\" up --build api",
     "clean": "rm -rf .pytest_cache .ruff_cache .mypy_cache htmlcov coverage.xml .coverage staticfiles",
     "build": "echo 'api build: not applicable (the image is built by docker:build)'",
     "test": "bash \"$(git rev-parse --show-toplevel)/scripts/api-container.sh\" --db -- env DJANGO_SETTINGS_MODULE=config.settings.test APP_NAME=TestApp APP_URL=http://app.testserver CATALOG_PRODUCT_SLUG=mikairo CATALOG_DOCS_URL=https://docs.testserver CONTRACT_REQUIRE_COMPLETE=1 python -m pytest -q",

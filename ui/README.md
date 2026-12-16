@@ -91,7 +91,7 @@ Run `pnpm --filter @mikairo/ui run storybook` for the React catalog at `http://u
 
 ## Development
 
-Requires Node 24 and pnpm 11.29.0, pinned at the repository root. Run from the repository root after `pnpm install && pnpm run setup`:
+Requires Node 24 and pnpm 11.29.0, pinned at the repository root. Run from the repository root after `pnpm run setup`; each script runs in the `ui` service of `compose.yml` (`scripts/node-container.sh`):
 
 ```sh
 pnpm --filter @mikairo/ui run tokens:build

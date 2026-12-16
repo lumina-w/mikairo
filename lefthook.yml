@@ -1,5 +1,5 @@
-# Each JavaScript component runs its own pinned Prettier. api runs black in
-# its container, so the workstation needs no Python. Paths in {staged_files}
+# Each component formats inside its own container (scripts/node-container.sh,
+# scripts/api-container.sh): the workstation has no node_modules or Python. Paths in {staged_files}
 # are relative to each job's root.
 pre-commit:
   parallel: true
@@ -7,22 +7,22 @@ pre-commit:
     - name: format web
       root: web/
       glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,mdx,yaml,yml,html}'
-      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      run: bash "$(git rev-parse --show-toplevel)/scripts/node-container.sh" web -- prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
     - name: format ui
       root: ui/
       glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,mdx,astro,yaml,yml,html}'
-      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      run: bash "$(git rev-parse --show-toplevel)/scripts/node-container.sh" ui -- prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
     - name: format page
       root: page/
       glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,mdx,astro,yaml,yml,html}'
-      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      run: bash "$(git rev-parse --show-toplevel)/scripts/node-container.sh" page -- prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
     - name: format docs
       root: docs/
       glob: '*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,mdx,astro,yaml,yml,html}'
-      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      run: bash "$(git rev-parse --show-toplevel)/scripts/node-container.sh" docs -- prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
     - name: format api
       root: api/

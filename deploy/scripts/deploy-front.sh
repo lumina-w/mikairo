@@ -51,7 +51,7 @@ fi
 front_health_check() {
     local attempt
     for attempt in 1 2 3 4 5 6 7 8 9 10; do
-        if compose exec -T proxy wget -q -O /dev/null "http://front:80/index.html"; then
+        if compose exec -T proxy wget -q -O /dev/null "http://front:8080/index.html"; then
             log "frontend health check passed (attempt $attempt)"
             return 0
         fi

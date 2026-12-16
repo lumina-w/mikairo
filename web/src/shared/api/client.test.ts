@@ -22,7 +22,9 @@ describe('apiFetch', () => {
         : json({}),
     );
     vi.stubGlobal('fetch', fetchMock);
-    await apiFetch(new Request('http://localhost/api/v1/logs', { method: 'POST' }));
+    await apiFetch(
+      new Request('http://app.mikairo.localhost:5174/api/v1/logs', { method: 'POST' }),
+    );
     const sent = fetchMock.mock.calls.at(-1)?.[0] as Request;
     expect(sent.headers.get('X-CSRFToken')).toBe('tok');
     expect(sent.headers.get('Accept-Language')).toBe('es');
@@ -42,7 +44,7 @@ describe('apiFetch', () => {
       }),
     );
     const response = await apiFetch(
-      new Request('http://localhost/api/v1/logs', { method: 'POST', body: '{}' }),
+      new Request('http://app.mikairo.localhost:5174/api/v1/logs', { method: 'POST', body: '{}' }),
     );
     expect(response.status).toBe(200);
     expect(tokens).toBe(2);
@@ -55,14 +57,18 @@ describe('apiFetch', () => {
       'fetch',
       vi.fn(async () => json({}, 401)),
     );
-    await apiFetch(new Request('http://localhost/api/v1/today'));
-    await apiFetch(new Request('http://localhost/api/v1/auth/browser/v1/auth/session'));
+    await apiFetch(new Request('http://app.mikairo.localhost:5174/api/v1/today'));
+    await apiFetch(
+      new Request('http://app.mikairo.localhost:5174/api/v1/auth/browser/v1/auth/session'),
+    );
     expect(listener).toHaveBeenCalledTimes(1);
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => Promise.reject(new TypeError('offline'))),
     );
-    await expect(apiFetch(new Request('http://localhost/api/v1/today'))).rejects.toMatchObject({
+    await expect(
+      apiFetch(new Request('http://app.mikairo.localhost:5174/api/v1/today')),
+    ).rejects.toMatchObject({
       code: 'network_error',
     });
     apiEvents.removeEventListener(UNAUTHORIZED_EVENT, listener);

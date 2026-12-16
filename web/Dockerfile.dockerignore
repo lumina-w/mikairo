@@ -3,7 +3,10 @@
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
+!scripts/node-container.sh
 !web/
+!api/openapi.yaml
+!ui/docs/design/
 web/node_modules
 web/dist
 web/dev-dist

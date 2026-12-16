@@ -239,7 +239,6 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 ### 7. Container dependencies
 
 - [ ] Host installs in workflows: `deploy / scripts` job `sudo apt-get install age shellcheck postgresql-client`; `claude.yml`/`qa.yml` install the export of `api/uv.lock` with pip on the runner - run them in the dev image.
-- [ ] No `.devcontainer/devcontainer.json` - add one attached to the compose `dev` service.
 
 ### 8. AI agents
 

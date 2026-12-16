@@ -1,0 +1,14 @@
+{
+  "name": "Mi Kairo api",
+  "dockerComposeFile": ["../../compose.yml"],
+  "service": "api",
+  "runServices": ["api", "db", "redis", "mailpit"],
+  "workspaceFolder": "/workspace",
+  "initializeCommand": "bash scripts/write-versions-env.sh",
+  "customizations": {
+    "vscode": {
+      "settings": { "python.defaultInterpreterPath": "/opt/venv/bin/python" },
+      "extensions": ["ms-python.python", "ms-python.mypy-type-checker", "charliermarsh.ruff", "ms-python.black-formatter"]
+    }
+  }
+}
