@@ -160,8 +160,12 @@ export default defineConfig(({ mode }) => {
         devOptions: { enabled: false },
       }),
     ],
+    // Port and host of the registry (environment standard): inside a container
+    // the server listens on every interface; Compose publishes 127.0.0.1 only.
     server: {
+      host: '0.0.0.0',
       port: 5174,
+      strictPort: true,
       proxy: env.VITE_DEV_API_PROXY
         ? { '/api': { target: env.VITE_DEV_API_PROXY, changeOrigin: false } }
         : undefined,
@@ -173,8 +177,9 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: 'jsdom',
-      // Node's Request needs absolute URLs; jsdom's origin is http://localhost:3000.
-      env: { VITE_API_BASE_URL: 'http://localhost:3000/api/v1', VITE_MOCKS: '' },
+      // Node's Request needs absolute URLs, so jsdom runs on the registry origin.
+      environmentOptions: { jsdom: { url: 'http://app.mikairo.localhost:5174/' } },
+      env: { VITE_API_BASE_URL: 'http://app.mikairo.localhost:5174/api/v1', VITE_MOCKS: '' },
       globals: false,
       setupFiles: ['./src/test/setup.ts'],
       include: ['src/**/*.test.{ts,tsx}'],

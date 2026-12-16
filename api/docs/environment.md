@@ -106,7 +106,7 @@ production.
 
 A local Lúmina OS (luminaw-os-back) pulls this stack's internal APIs with fictitious data only:
 
-1. Start luminaw-os-back, then this stack with the overlay: put `COMPOSE_FILE=compose.yml:compose.os.yml` in `.env.local` and run `pnpm run dev:stack`. The api joins the OS network `os-net` as `mikairo-api`, which `ALLOWED_HOSTS` in `.env.example` already accepts.
+1. Start luminaw-os-back, then this stack with the overlay: put `COMPOSE_FILE=compose.yml:compose.os.yml` in `.env.local` and run `pnpm run dev`. The api joins the OS network `os-net` as `mikairo-api`, which `ALLOWED_HOSTS` in `.env.example` already accepts.
 2. In `.env.local`: `INTERNAL_COMMERCIAL_API_ENABLED=true`, `INTERNAL_CATALOG_API_ENABLED=true`, `INTERNAL_COMMERCIAL_PUBLIC_KEYS` with the entry `python manage.py integrations_signing_key` prints in luminaw-os-back, `CF_ACCESS_AUD` empty, and `PRIVACY_POLICY_VERSION=2` so the demo accounts accept a version that covers the internal analytics purpose.
 3. `docker compose exec api python manage.py seed_commercial_demo` creates 120 consenting accounts on `demo.example.com` with habit and focus activity over the last 90 days, and their daily snapshots. It runs only with `DEBUG` on and only adds missing accounts.
 

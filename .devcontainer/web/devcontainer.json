@@ -1,0 +1,15 @@
+{
+  "name": "Mi Kairo web",
+  "dockerComposeFile": ["../../compose.yml"],
+  "service": "web",
+  "runServices": ["web"],
+  "workspaceFolder": "/app",
+  "remoteUser": "node",
+  "initializeCommand": "bash scripts/write-versions-env.sh",
+  "remoteEnv": { "MIKAIRO_CONTAINER": "1" },
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "vitest.explorer", "ms-playwright.playwright"]
+    }
+  }
+}

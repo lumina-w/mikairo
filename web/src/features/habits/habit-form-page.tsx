@@ -56,6 +56,7 @@ import {
 } from '@/features/habits/habit-form-schema';
 import { useCreateHabit, useHabit, useUpdateHabit } from '@/features/habits/use-habits';
 import { useReminders, useSaveReminders } from '@/features/habits/use-reminders';
+import { permissionState } from '@/features/notifications/local-notifications';
 
 const UNITS = ['times', 'minutes', 'hours', 'liters', 'milliliters', 'grams', 'check'] as const;
 
@@ -542,6 +543,9 @@ function HabitForm({
                       values.reminders.length < 10
                     )
                       form.setValue('reminders', [...values.reminders, newTime].sort());
+                    // PWA notifications: ask on the first reminder, from this user gesture.
+                    if (newTime && permissionState() === 'default')
+                      void Notification.requestPermission();
                     setNewTime('');
                   }}
                 />

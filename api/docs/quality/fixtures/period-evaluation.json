@@ -1,0 +1,117 @@
+{
+  "description": "Shared cases of the period evaluation (R3, R4), consumed by api/tracking/tests/test_rule_fixtures.py and web/src/shared/lib/rules.fixtures.test.ts. Every day of the period is due and the period is closed. week_start_day 0 is Monday. qualifying_days is compared only when present.",
+  "cases": [
+    {
+      "name": "r3_daily_sum_reaches_minimum_not_target",
+      "habit": { "kind": "positive", "frequency": "daily", "minimum": 2, "target": 4, "times_per_period": null },
+      "week_start_day": 0,
+      "period": { "start": "2026-11-16", "end": "2026-11-16" },
+      "logs": [
+        { "local_date": "2026-11-16", "value": 1, "negative_status": null },
+        { "local_date": "2026-11-16", "value": 1.5, "negative_status": null }
+      ],
+      "expected": { "period_value": 2.5, "met_minimum": true, "met_target": false }
+    },
+    {
+      "name": "r3_daily_sum_reaches_target",
+      "habit": { "kind": "positive", "frequency": "daily", "minimum": 2, "target": 4, "times_per_period": null },
+      "week_start_day": 0,
+      "period": { "start": "2026-11-16", "end": "2026-11-16" },
+      "logs": [
+        { "local_date": "2026-11-16", "value": 3, "negative_status": null },
+        { "local_date": "2026-11-16", "value": 1, "negative_status": null }
+      ],
+      "expected": { "period_value": 4, "met_minimum": true, "met_target": true }
+    },
+    {
+      "name": "r3_daily_below_minimum",
+      "habit": { "kind": "positive", "frequency": "daily", "minimum": 2, "target": null, "times_per_period": null },
+      "week_start_day": 0,
+      "period": { "start": "2026-11-16", "end": "2026-11-16" },
+      "logs": [{ "local_date": "2026-11-16", "value": 1, "negative_status": null }],
+      "expected": { "period_value": 1, "met_minimum": false, "met_target": false }
+    },
+    {
+      "name": "r3_weekly_period_value_is_the_sum_never_the_average",
+      "habit": { "kind": "positive", "frequency": "weekly", "minimum": 150, "target": 300, "times_per_period": null },
+      "week_start_day": 0,
+      "period": { "start": "2026-11-16", "end": "2026-11-22" },
+      "logs": [
+        { "local_date": "2026-11-16", "value": 60, "negative_status": null },
+        { "local_date": "2026-11-18", "value": 50, "negative_status": null },
+        { "local_date": "2026-11-21", "value": 40, "negative_status": null }
+      ],
+      "expected": { "period_value": 150, "met_minimum": true, "met_target": false }
+    },
+    {
+      "name": "r3_weekly_times_per_period_met",
+      "habit": { "kind": "positive", "frequency": "weekly", "minimum": 1, "target": null, "times_per_period": 3 },
+      "week_start_day": 0,
+      "period": { "start": "2026-11-16", "end": "2026-11-22" },
+      "logs": [
+        { "local_date": "2026-11-16", "value": 1, "negative_status": null },
+        { "local_date": "2026-11-17", "value": 1, "negative_status": null },
+        { "local_date": "2026-11-20", "value": 1, "negative_status": null }
+      ],
+      "expected": { "period_value": 3, "met_minimum": true, "met_target": false, "qualifying_days": 3 }
+    },
+    {
+      "name": "r3_weekly_times_per_period_day_below_minimum_does_not_qualify",
+      "habit": { "kind": "positive", "frequency": "weekly", "minimum": 2, "target": 4, "times_per_period": 3 },
+      "week_start_day": 0,
+      "period": { "start": "2026-11-16", "end": "2026-11-22" },
+      "logs": [
+        { "local_date": "2026-11-16", "value": 4, "negative_status": null },
+        { "local_date": "2026-11-17", "value": 2, "negative_status": null },
+        { "local_date": "2026-11-18", "value": 1, "negative_status": null },
+        { "local_date": "2026-11-18", "value": 0.5, "negative_status": null }
+      ],
+      "expected": { "period_value": 7.5, "met_minimum": false, "met_target": false, "qualifying_days": 2 }
+    },
+    {
+      "name": "r3_weekly_times_per_period_target_on_every_required_day",
+      "habit": { "kind": "positive", "frequency": "weekly", "minimum": 1, "target": 2, "times_per_period": 2 },
+      "week_start_day": 6,
+      "period": { "start": "2026-11-15", "end": "2026-11-21" },
+      "logs": [
+        { "local_date": "2026-11-15", "value": 2, "negative_status": null },
+        { "local_date": "2026-11-21", "value": 3, "negative_status": null }
+      ],
+      "expected": { "period_value": 5, "met_minimum": true, "met_target": true, "qualifying_days": 2 }
+    },
+    {
+      "name": "r3_monthly_sum_reaches_target",
+      "habit": { "kind": "positive", "frequency": "monthly", "minimum": 10, "target": 20, "times_per_period": null },
+      "week_start_day": 0,
+      "period": { "start": "2026-11-01", "end": "2026-11-30" },
+      "logs": [
+        { "local_date": "2026-11-01", "value": 5, "negative_status": null },
+        { "local_date": "2026-11-15", "value": 10, "negative_status": null },
+        { "local_date": "2026-11-30", "value": 6, "negative_status": null }
+      ],
+      "expected": { "period_value": 21, "met_minimum": true, "met_target": true }
+    },
+    {
+      "name": "r4_negative_weekly_without_relapse_is_met_and_has_no_target",
+      "habit": { "kind": "negative", "frequency": "weekly", "minimum": null, "target": null, "times_per_period": null },
+      "week_start_day": 0,
+      "period": { "start": "2026-11-16", "end": "2026-11-22" },
+      "logs": [
+        { "local_date": "2026-11-16", "value": null, "negative_status": "clean" },
+        { "local_date": "2026-11-19", "value": null, "negative_status": "clean" }
+      ],
+      "expected": { "period_value": 0, "met_minimum": true, "met_target": false }
+    },
+    {
+      "name": "r4_negative_weekly_relapse_breaks_the_period",
+      "habit": { "kind": "negative", "frequency": "weekly", "minimum": null, "target": null, "times_per_period": null },
+      "week_start_day": 0,
+      "period": { "start": "2026-11-16", "end": "2026-11-22" },
+      "logs": [
+        { "local_date": "2026-11-16", "value": null, "negative_status": "clean" },
+        { "local_date": "2026-11-20", "value": null, "negative_status": "relapse" }
+      ],
+      "expected": { "period_value": 1, "met_minimum": false, "met_target": false }
+    }
+  ]
+}
