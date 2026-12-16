@@ -10,7 +10,7 @@ import { useSyncStore } from '@/shared/offline/sync-store';
 type HabitLog = components['schemas']['HabitLog'];
 
 const server = setupMockServer();
-const base = 'http://localhost:3000/api/v1';
+const base = 'http://app.mikairo.localhost:5174/api/v1';
 
 function log(id: string, overrides: Partial<HabitLog> = {}): HabitLog {
   return {

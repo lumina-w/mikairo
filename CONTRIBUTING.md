@@ -83,7 +83,7 @@ Local hooks, once per clone (layer 1 git hooks and layer 2 Claude Code
 adapters of `@lumina-w/dev-standards`; the symlinks are gitignored):
 
 ```sh
-pnpm install && pnpm run setup
+pnpm run setup
 ```
 
 Pending, in GitHub settings (needs admin rights):

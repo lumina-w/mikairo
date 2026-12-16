@@ -17,15 +17,15 @@ handoff lives in `ui/docs/design/`; the API contract is `api/openapi.yaml`.
 From the repository root:
 
 ```bash
-pnpm install
+cp .env.example .env.local
 pnpm run setup
-cp web/.env.example web/.env.development.local
-pnpm --filter web run dev
+pnpm run dev:web
 ```
 
-The Vite app is at `http://app.mikairo.localhost:5174`. The production Nginx
-image is built from the repository root with
-`docker build --file web/Dockerfile .`.
+The Vite app runs in the `web` service of `compose.yml` at
+`http://app.mikairo.localhost:5174` (values from the root `.env.local`). The
+production image (unprivileged Nginx on port 8080) is the `runtime` stage:
+`docker build --target runtime --build-arg NODE_VERSION=$(cat .nvmrc) --file web/Dockerfile .`.
 
 `VITE_MOCKS=all` serves every API module from the contract examples; list
 modules (`me,wallet,...`) to mock only some, or leave it empty and set
