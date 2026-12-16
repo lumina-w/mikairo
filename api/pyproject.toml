@@ -22,7 +22,7 @@ dependencies = [
     "PyJWT==2.15.1",
     "celery[redis]==5.7.0",
     "django-celery-beat==2.9.0",
-    "psycopg[binary]==3.3.8",
+    "psycopg[binary]==3.3.10",
     "gunicorn==26.2.0",
     "whitenoise==6.12.0",
 ]
