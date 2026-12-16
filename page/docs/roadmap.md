@@ -72,8 +72,6 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 
 ### 7. Container dependencies
 
-- [ ] No Dockerfile (`deps`/`dev`/`build`/`runtime`) and no compose; `shared-ci-astro.yml` runs without `test-image-target`.
-- [ ] No `.devcontainer/`.
 - [ ] Vercel deploys through its Git integration; no `vercel deploy --prebuilt` from the `build` stage.
 - [ ] Dependabot PR #105 ("bump the npm group", 12-07 20:33 UTC) still open although Renovate replaces Dependabot - close it and keep Dependabot version updates off.
 
@@ -83,7 +81,7 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 
 ### 10. Environment
 
-- [ ] `astro dev --host 127.0.0.1 --port 4321` without Docker or `page.mikairo.localhost`; `.env.example` `PUBLIC_SITE_URL=https://kairo.co` (stale domain, issue #27 open) - run in compose on the standard host and use `https://mikairo.co`. Port 4321 OK.
+No open items.
 
 ### Documentation standard
 

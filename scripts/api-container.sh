@@ -31,14 +31,4 @@ while [[ $# -gt 0 ]]; do
 done
 [[ $# -gt 0 ]] || { echo "Usage: $0 [--db] [--write] [--tty] -- <command...>" >&2; exit 2; }
 
-if [[ ! -f "$root/.env.local" ]]; then
-  echo "Missing $root/.env.local: copy .env.example to .env.local first." >&2
-  exit 1
-fi
-
-PYTHON_VERSION="$(cat "$root/api/.python-version")"
-export PYTHON_VERSION
-# --project-name wins over COMPOSE_PROJECT_NAME, which .env.example sets for
-# the VPS stacks and .env.local inherits.
-exec docker compose --project-directory "$root" --project-name mikairo-api \
-  --env-file "$root/.env.local" run --rm "${tty[@]}" "${deps[@]}" "${user[@]}" api "$@"
+exec "$root/scripts/compose.sh" run --rm "${tty[@]}" "${deps[@]}" "${user[@]}" api "$@"

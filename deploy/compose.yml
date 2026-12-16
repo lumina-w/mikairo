@@ -70,7 +70,7 @@ services:
     logging: *logging
 
   front:
-    image: ${FRONT_IMAGE:-nginx:1.31-alpine}
+    image: ${FRONT_IMAGE:-nginxinc/nginx-unprivileged:1.29-alpine}
     restart: unless-stopped
     read_only: true
     tmpfs:

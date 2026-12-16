@@ -54,6 +54,7 @@ jobs:
               - 'deploy/**'
             web:
               - 'web/**'
+              - 'ui/docs/design/**'
             ui:
               - 'ui/**'
             page:
@@ -66,6 +67,13 @@ jobs:
               - 'pnpm-workspace.yaml'
               - 'turbo.json'
               - '.nvmrc'
+              # The JavaScript dev images and the Compose services they run in.
+              - 'compose.yml'
+              - '.env.example'
+              - '.dockerignore'
+              - 'scripts/compose.sh'
+              - 'scripts/node-container.sh'
+              - 'scripts/static-site.nginx.conf'
             scripts:
               - '**/package.json'
               - 'scripts/**'
@@ -169,21 +177,39 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v7
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter "web..."
-      - name: API types match the contract (api/openapi.yaml)
-        run: pnpm --filter web run api:check
-      - run: pnpm --filter web run lint
-      - run: pnpm --filter web run format:check
-      - run: pnpm --filter web run typecheck
-      - run: pnpm --filter web run test:coverage
-      - run: pnpm --filter web exec vite build
-      - name: Initial bundle budget (200 KB gzip)
-        run: pnpm --filter web run size
+          context: .
+          file: web/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: mikairo-web-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-web-dev
+          cache-to: type=gha,mode=max,scope=ci-web-dev
+      # The checkout is mounted at /app; node_modules stay in the image
+      # (anonymous volumes). Root inside the container, so it can write into
+      # the runner-owned checkout.
+      - name: Checks in the dev image
+        run: |
+          docker run --rm --user 0 -e CI=true \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            --add-host app.mikairo.localhost:127.0.0.1 \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/web/node_modules -w /app/web \
+            "mikairo-web-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm run api:check
+            pnpm run lint
+            pnpm run format:check
+            pnpm run typecheck
+            pnpm run test:coverage
+            vite build
+            pnpm run size
+          '
 
   web-e2e:
     name: web / end-to-end and accessibility
@@ -193,16 +219,33 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v7
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter "web..."
-      - run: pnpm --filter web exec playwright install --with-deps chromium
-      - run: pnpm --filter web run test:e2e
-        env:
-          CI: 'true'
+          context: .
+          file: web/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: mikairo-web-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-web-dev
+          cache-to: type=gha,mode=max,scope=ci-web-dev
+      # The checkout is mounted at /app; node_modules stay in the image
+      # (anonymous volumes). Root inside the container, so it can write into
+      # the runner-owned checkout.
+      - name: Checks in the dev image
+        run: |
+          docker run --rm --user 0 -e CI=true \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            --add-host app.mikairo.localhost:127.0.0.1 \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/web/node_modules -w /app/web \
+            "mikairo-web-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm run test:e2e
+          '
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -220,10 +263,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
       - uses: docker/build-push-action@v7
         with:
           context: .
           file: web/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: runtime
           push: false
           tags: mikairo-web:ci
           cache-from: type=gha,scope=cd-web
@@ -237,20 +284,39 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v7
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter "@mikairo/ui..."
-      - run: pnpm --filter @mikairo/ui run format:check
-      - run: pnpm --filter @mikairo/ui run lint
-      - run: pnpm --filter @mikairo/ui run typecheck
-      - run: pnpm --filter @mikairo/ui run test
-      - run: pnpm --filter @mikairo/ui run build
-      - run: pnpm --filter @mikairo/ui run storybook:build
-      - run: pnpm --filter @mikairo/ui exec playwright install --with-deps chromium
-      - run: pnpm --filter @mikairo/ui run test:a11y
+          context: .
+          file: ui/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: mikairo-ui-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-ui-dev
+          cache-to: type=gha,mode=max,scope=ci-ui-dev
+      # The checkout is mounted at /app; node_modules stay in the image
+      # (anonymous volumes). Root inside the container, so it can write into
+      # the runner-owned checkout.
+      - name: Checks in the dev image
+        run: |
+          docker run --rm --user 0 -e CI=true \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            --add-host ui.mikairo.localhost:127.0.0.1 \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/ui/node_modules -w /app/ui \
+            "mikairo-ui-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm run format:check
+            pnpm run lint
+            pnpm run typecheck
+            pnpm run test
+            pnpm run build
+            pnpm run storybook:build
+            pnpm run test:a11y
+          '
 
   page-verify:
     name: page / verify
@@ -260,19 +326,38 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v7
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter "page..."
-      - run: pnpm --filter page run lint
-      - run: pnpm --filter page run format:check
-      - run: pnpm --filter page run typecheck
-      - run: pnpm --filter page run test
-      - run: pnpm --filter page run build
-      - run: pnpm --filter page exec playwright install --with-deps chromium
-      - run: pnpm --filter page run test:e2e
+          context: .
+          file: page/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: mikairo-page-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-page-dev
+          cache-to: type=gha,mode=max,scope=ci-page-dev
+      # The checkout is mounted at /app; node_modules stay in the image
+      # (anonymous volumes). Root inside the container, so it can write into
+      # the runner-owned checkout.
+      - name: Checks in the dev image
+        run: |
+          docker run --rm --user 0 -e CI=true \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            --add-host page.mikairo.localhost:127.0.0.1 \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/page/node_modules -w /app/page \
+            "mikairo-page-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm run lint
+            pnpm run format:check
+            pnpm run typecheck
+            pnpm run test
+            pnpm run build
+            pnpm run test:e2e
+          '
 
   docs-verify:
     name: docs / verify
@@ -282,19 +367,38 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Read the Node version
+        run: echo "NODE_VERSION=$(cat .nvmrc)" >> "$GITHUB_ENV"
+      - name: Build the dev image
+        uses: docker/build-push-action@v7
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter "docs..."
-      - run: pnpm --filter docs run lint
-      - run: pnpm --filter docs run format:check
-      - run: pnpm --filter docs run typecheck
-      - run: pnpm --filter docs run test
-      - run: pnpm --filter docs run build
-      - run: pnpm --filter docs exec playwright install --with-deps chromium
-      - run: pnpm --filter docs run test:e2e
+          context: .
+          file: docs/Dockerfile
+          build-args: NODE_VERSION=${{ env.NODE_VERSION }}
+          target: dev
+          load: true
+          push: false
+          tags: mikairo-docs-dev:${{ github.sha }}
+          cache-from: type=gha,scope=ci-docs-dev
+          cache-to: type=gha,mode=max,scope=ci-docs-dev
+      # The checkout is mounted at /app; node_modules stay in the image
+      # (anonymous volumes). Root inside the container, so it can write into
+      # the runner-owned checkout.
+      - name: Checks in the dev image
+        run: |
+          docker run --rm --user 0 -e CI=true \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            --add-host docs.mikairo.localhost:127.0.0.1 \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/docs/node_modules -w /app/docs \
+            "mikairo-docs-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm run lint
+            pnpm run format:check
+            pnpm run typecheck
+            pnpm run test
+            pnpm run build
+            pnpm run test:e2e
+          '
 
   # The pnpm workspace: the lockfile matches every package.json, every root
   # script has a description, Turborepo resolves every task and the one
@@ -312,7 +416,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      # Only the root tooling (Turborepo): the components install in their
+      # images. A frozen install still fails when the lockfile does not match
+      # every package.json of the workspace.
+      - run: pnpm install --frozen-lockfile --filter mikairo
       - name: Every root script has a description
         run: |
           node scripts/help.mjs 2> help-warnings.txt

@@ -67,13 +67,14 @@ truth.
 
 ## Commands
 
-Run from the repository root after `pnpm install && pnpm run setup`. The root
+Run from the repository root after `pnpm run setup`; each script runs in the
+`web` service of `compose.yml` (`scripts/node-container.sh`). The root
 `pnpm run lint`, `typecheck`, `test`, `build` and `format:check` run every
 component through Turborepo; the table is this component alone.
 
 | What | Command |
 |---|---|
-| Dev server (mocks per `VITE_MOCKS`) | `pnpm --filter web run dev` (`http://app.mikairo.localhost:5174`) |
+| Dev server (mocks per `VITE_MOCKS`) | `pnpm run dev:web` (Compose service `web`, `http://app.mikairo.localhost:5174`) |
 | Build | `pnpm --filter web run build` (typecheck plus `vite build`) |
 | Lint | `pnpm --filter web run lint` |
 | Format check | `pnpm --filter web run format:check` |
@@ -86,10 +87,11 @@ component through Turborepo; the table is this component alone.
 | Bundle budget (200 KB gzip) | `pnpm --filter web run size` after a build |
 | Storybook | `pnpm --filter web run storybook`; static build with `storybook:build` |
 | Audit | `pnpm --filter web run audit` |
-| Production image (Nginx) | `docker build --file web/Dockerfile .` from the repository root |
+| Production image (unprivileged Nginx on 8080) | `docker build --target runtime --build-arg NODE_VERSION=$(cat .nvmrc) --file web/Dockerfile .` from the repository root |
 
-The local API is `http://api.mikairo.localhost:8000` (`VITE_DEV_API_PROXY`
-when mocks are off). Dependencies: `pnpm add --filter web <package>`; never
+With mocks off the dev server proxies `/api` to `VITE_DEV_API_PROXY`
+(`http://api:8000`, the api service on `mikairo-net`); the browser stays on
+`http://app.mikairo.localhost:5174`, same origin as production. Dependencies: `pnpm add --filter web <package>`; never
 npm or yarn.
 
 CI jobs of this component in `.github/workflows/ci.yml`: `web / verify`,
