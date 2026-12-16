@@ -110,19 +110,27 @@ where they overlap. Then:
 ## Commands
 
 Run everything from the repository root; `pnpm run help` lists every
-script. First time: `pnpm install`, `cp .env.example .env.local`,
-`pnpm run setup`.
+script. First time: `cp .env.example .env.local`, then `pnpm run setup`
+(installs only the root tooling, builds every dev image and the git hooks).
 
-The api has nothing installed on the host (container dependencies standard):
-its scripts run in the `dev` stage of `api/Dockerfile` through
-`scripts/api-container.sh` (compose project `mikairo-api`, `compose.yml`), the
-same image CI uses. The JavaScript components run on the host with Node 24.
+Every component runs in Docker (container dependencies and environment
+standards): `compose.yml` (project `mikairo-api`, network `mikairo-net`)
+builds the `dev` stage of `api/Dockerfile`, `web/Dockerfile`,
+`ui/Dockerfile`, `page/Dockerfile` and `docs/Dockerfile`, with dependencies in
+the images and the checkout bind-mounted. A component script run on the host
+re-runs itself in its service (`scripts/api-container.sh`,
+`scripts/node-container.sh`), the same images CI uses; nothing but the root
+tooling (Turborepo, lefthook, commitlint) is installed on the host.
+`scripts/compose.sh` is `docker compose` with the project, `.env.local` and the
+versions of `api/.python-version` and `.nvmrc`. Hostnames and ports come from
+`rules/environments.json` of engineering-standards.
 
 Api dependencies: edit the pins in `api/pyproject.toml` (`[project]
 dependencies` for runtime, `[dependency-groups] dev` for tooling), then
 `uv lock --project api` and commit `api/uv.lock`. After a lockfile change,
 `pnpm run docker:build`. JavaScript dependencies: `pnpm add --filter
-<component> <package>`; one `pnpm-lock.yaml` at the root.
+<component> <package>`, then rebuild the image of that component
+(`bash scripts/compose.sh build <service>`); one `pnpm-lock.yaml` at the root.
 
 | What | Command |
 |---|---|
@@ -137,8 +145,8 @@ dependencies` for runtime, `[dependency-groups] dev` for tooling), then
 | Contract | `pnpm run api:openapi:check` (contract tests) and `pnpm run web:types` |
 | Translations | `pnpm --filter api run i18n`; the `.mo` files are committed |
 | Dependency audit | `pnpm --filter api run audit` (pip-audit of `uv.lock`) and `pnpm audit --audit-level=high` |
-| Local stack | `pnpm run dev` (api at `http://api.mikairo.localhost:8000`, web at `http://app.mikairo.localhost:5174`); `pnpm run infra:up` starts only PostgreSQL and Redis |
-| Images | `pnpm run docker:build` (`mikairo-api:local`, `mikairo-web:local`, context = repository root) |
+| Local stack | `pnpm run dev` (api at `http://api.mikairo.localhost:8000`, web at `http://app.mikairo.localhost:5174`, Mailpit at `http://mail.mikairo.localhost:55402`); `pnpm run dev:web` only the PWA (mocked API); `pnpm run dev:ui` the Storybooks (`ui.mikairo.localhost:6007` and `6008`); `pnpm run dev:sites` the landing (`page.mikairo.localhost:4321`) and the guide (`docs.mikairo.localhost:4402`); `pnpm run infra:up` only PostgreSQL, Redis and Mailpit |
+| Images | `pnpm run docker:build` (`runtime` stage of `mikairo-api:local` and `mikairo-web:local`, context = repository root) |
 | Deploy scripts | `shellcheck -x --source-path=SCRIPTDIR deploy/scripts/*.sh deploy/tests/run.sh deploy/tests/fake-docker` and `PGHOST=... PGPORT=... PGUSER=... PGPASSWORD=... deploy/tests/run.sh` (local PostgreSQL, no Docker daemon) |
 
 CI (`.github/workflows/ci.yml`): `changes` decides which components a PR
@@ -146,7 +154,8 @@ touches, and only those run: `api / lint, types and tests` (ruff, black, mypy,
 check, migrations, bandit, pytest with PostgreSQL and Redis and the coverage
 gate, inside the `dev` image), `api / production image`, `web / verify`,
 `web / end-to-end and accessibility`, `web / production image`,
-`ui / verify`, `page / verify`, `docs / verify`, `workspace` (frozen lockfile,
+`ui / verify`, `page / verify`, `docs / verify` (each JavaScript job inside
+its component's `dev` image), `workspace` (frozen lockfile,
 script descriptions, Turborepo, `pnpm audit`), `deploy / scripts` (shellcheck,
 `docker compose config`, deploy, backup and restore tests) and `gitleaks`.
 `gate` is the only required check. `security-node.yml` audits the pnpm

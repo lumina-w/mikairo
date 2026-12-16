@@ -2,7 +2,7 @@
 # Start the Lúmina OS stack first (it creates the `os-net` network), then add to
 # .env.local
 #   COMPOSE_FILE=compose.yml:compose.os.yml
-# and run `pnpm run dev:stack`.
+# and run `pnpm run dev`.
 # The api joins `os-net` as `mikairo-api`, the host the OS seed points the mikairo
 # source to (http://mikairo-api:8000/internal/commercial/v1). api/docs/environment.md,
 # "Local Lúmina OS integration", lists the .env values it needs.

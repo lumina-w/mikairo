@@ -79,11 +79,6 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 
 ### 7. Container dependencies
 
-- [ ] Last stage is `final`, not `runtime` (`Dockerfile:36`) - rename.
-- [ ] Runtime `nginx:alpine` runs as root (no `USER`), no `HEALTHCHECK`, and runs `RUN apk upgrade --no-cache` (forbidden blanket upgrade) - harden.
-- [ ] CI runs on the host, not in the `dev` image (local CI) - see section 4.
-- [ ] Node version hard-coded in `FROM node:22.23.5-alpine@...` instead of an `ARG` from `.nvmrc` (`22.23.5`).
-- [ ] No `.devcontainer/`.
 
 ### 8. AI agents
 

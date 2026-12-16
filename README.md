@@ -26,16 +26,17 @@ versioned and released on its own (`<component>-vX.Y.Z`).
 ## Quick start
 
 ```bash
-pnpm install
 cp .env.example .env.local
 pnpm run setup
-pnpm run dev
+pnpm run dev        # or dev:web for the PWA alone, dev:ui, dev:sites
 ```
 
-The API answers on `http://api.mikairo.localhost:8000/api/v1/health` and the
-PWA on `http://app.mikairo.localhost:5174`. The api runs in its `dev` image
-(dependencies installed at build, source mounted for live reload); nothing of
-it installs on the host. `pnpm run help` lists every root script; the ones a
+The API answers on `http://api.mikairo.localhost:8000/api/v1/health`, the
+PWA on `http://app.mikairo.localhost:5174` and Mailpit on
+`http://mail.mikairo.localhost:55402`. Every component runs in its `dev`
+image (dependencies installed at build, source mounted for live reload);
+nothing of them installs on the host. Editors attach through
+`.devcontainer/web` or `.devcontainer/api`. `pnpm run help` lists every root script; the ones a
 pull request needs are in [`CLAUDE.md`](CLAUDE.md), "Commands".
 
 ## Contract

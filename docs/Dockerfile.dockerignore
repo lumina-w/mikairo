@@ -1,0 +1,20 @@
+# Read by BuildKit for docs/Dockerfile, whose context is the repository root.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!scripts/node-container.sh
+!scripts/static-site.nginx.conf
+!docs/
+docs/**/node_modules
+docs/dist
+docs/.astro
+docs/coverage
+docs/storybook-static
+docs/storybook-astro-static
+docs/playwright-report
+docs/test-results
+docs/.env
+docs/.env.*
+docs/Dockerfile
+docs/Dockerfile.dockerignore

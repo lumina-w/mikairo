@@ -45,7 +45,8 @@ start with another component folder.
 
 ## Commands
 
-Run from the repository root after `pnpm install && pnpm run setup`. The root
+Run from the repository root after `pnpm run setup`; each script runs in the
+`docs` service of `compose.yml` (`scripts/node-container.sh`). The root
 `pnpm run lint`, `typecheck`, `test`, `build` and `format:check` run every
 component through Turborepo; the table is this component alone.
 

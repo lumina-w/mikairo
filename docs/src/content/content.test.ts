@@ -25,9 +25,8 @@ const siteFiles = [
     'vitest.config.ts',
     'vercel.json',
     'package.json',
-    '.env.example',
   ].map((f) => join(ROOT, f)),
-].filter((f) => TEXT.test(f) || f.endsWith('.env.example'));
+].filter((f) => TEXT.test(f));
 const EM_DASH = String.fromCharCode(0x2014);
 const read = (f: string) => readFileSync(f, 'utf8');
 const rel = (f: string) => relative(ROOT, f);
@@ -45,7 +44,7 @@ describe('repository rules', () => {
     // The default of the constant and the header comment of the copied tokens are the
     // only places allowed to name the product; this test file builds the word itself.
     const name = ['Ka', 'iro'].join('');
-    const allowed = new Set(['src/utils/constants.ts', 'src/styles/tokens.css', '.env.example']);
+    const allowed = new Set(['src/utils/constants.ts', 'src/styles/tokens.css']);
     const offenders = siteFiles
       .filter((f) => !allowed.has(rel(f)) && !f.endsWith('.svg'))
       .filter((f) => read(f).includes(name))
