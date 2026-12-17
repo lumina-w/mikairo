@@ -69,6 +69,12 @@ class TestSignup:
         assert {e["param"] for e in response.json()["errors"]} == {"accept_privacy_policy"}
         assert not User.objects.exists()
 
+    def test_signup_without_sensitive_data_consent_is_refused(self, client):
+        response = signup(client, sensitive_data_consent=False)
+        assert response.status_code == 400
+        assert {e["param"] for e in response.json()["errors"]} == {"sensitive_data_consent"}
+        assert not User.objects.filter(email__iexact=SIGNUP["email"]).exists()
+
     def test_signup_with_outdated_policy_version_is_refused(self, client):
         response = signup(client, privacy_policy_version="0")
         assert response.status_code == 400
