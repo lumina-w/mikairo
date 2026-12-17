@@ -1,10 +1,25 @@
+from allauth.headless.constants import Client
 from django.urls import include, path
 
-from accounts.views import AccountRestoreView, CsrfView, ExportDetailView, ExportRequestView, MeView
+from accounts.headless import ProviderSignupView
+from accounts.views import (
+    AccountRestoreView,
+    CsrfView,
+    ExportDetailView,
+    ExportRequestView,
+    MeView,
+)
 
 urlpatterns = [
     path("auth/csrf", CsrfView.as_view(), name="auth-csrf"),
     path("auth/restore", AccountRestoreView.as_view(), name="auth-restore"),
+    # Before the allauth include so it wins: the first Google sign-in takes the
+    # email from Google instead of requiring it in the body.
+    path(
+        "auth/browser/v1/auth/provider/signup",
+        ProviderSignupView.as_api_view(client=Client.BROWSER),
+        name="auth-provider-signup",
+    ),
     # django-allauth headless (browser client) and the provider callbacks.
     path("auth/", include("allauth.headless.urls")),
     path("auth/accounts/", include("allauth.urls")),

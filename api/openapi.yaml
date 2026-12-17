@@ -500,7 +500,7 @@ paths:
       operationId: authProviderSignup
       summary: Complete a Google signup
       description: |-
-        First Google login of a new account: `SOCIALACCOUNT_AUTO_SIGNUP` is off, so the flow `provider_signup` is pending until the client posts the same consent fields as the email signup (`display_name`, `locale`, `timezone`, `privacy_policy_version`, `accept_privacy_policy`, `sensitive_data_consent`); both consents must be true. Law 1581.
+        First Google login of a new account: `SOCIALACCOUNT_AUTO_SIGNUP` is off, so the flow `provider_signup` is pending until the client posts the same consent fields as the email signup (`display_name`, `locale`, `timezone`, `privacy_policy_version`, `accept_privacy_policy`, `sensitive_data_consent`); both consents must be true. Law 1581. The email is the one Google verified (`accounts.headless.ProviderSignupView`); an `email` in the body is ignored.
 
         Served by django-allauth headless (`browser` client). Request and response bodies follow the allauth headless OpenAPI specification of the pinned version; errors use the allauth envelope, not RFC 9457 (documented exception, `README.md`). Excluded from the schema contract test.
       x-served-by: django-allauth-headless

@@ -257,6 +257,50 @@ class TestGoogle:
         assert set(scope.split()) == {"openid", "email", "profile"}
         assert "state=" in location
 
+    @pytest.mark.parametrize("body_email", [None, "someone.else@example.com"])
+    def test_first_google_sign_in_takes_the_email_from_google(self, client, settings, body_email):
+        """The PWA posts the consents and the name only; an email in the body is ignored."""
+        from allauth.socialaccount.adapter import get_adapter
+        from allauth.socialaccount.models import SocialAccount, SocialLogin
+
+        settings.SOCIALACCOUNT_PROVIDERS = {
+            **settings.SOCIALACCOUNT_PROVIDERS,
+            "google": {
+                **settings.SOCIALACCOUNT_PROVIDERS["google"],
+                "APPS": [{"client_id": "test-client", "secret": "test-secret", "key": ""}],
+            },
+        }
+        email = "google.user@example.com"
+        sociallogin = SocialLogin(
+            provider=get_adapter().get_provider(None, "google"),
+            user=User(email=email),
+            account=SocialAccount(provider="google", uid="1234567890", extra_data={}),
+            email_addresses=[EmailAddress(email=email, verified=True, primary=True)],
+        )
+        session = client.session
+        session["socialaccount_sociallogin"] = sociallogin.serialize()
+        session.save()
+
+        response = client.post(
+            f"{AUTH}/auth/provider/signup",
+            {
+                "display_name": "Google User",
+                "locale": "es",
+                "timezone": "America/Bogota",
+                "privacy_policy_version": "1",
+                "accept_privacy_policy": True,
+                "sensitive_data_consent": True,
+                **({"email": body_email} if body_email else {}),
+            },
+            content_type="application/json",
+        )
+
+        assert response.status_code == 200, response.json()
+        assert not User.objects.filter(email="someone.else@example.com").exists()
+        created = User.objects.get(email=email)
+        assert created.sensitive_data_consent_at is not None
+        assert created.display_name == "Google User"
+
     def test_existing_verified_email_auto_connects(self, settings):
         assert settings.SOCIALACCOUNT_EMAIL_AUTHENTICATION is True
         assert settings.SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT is True
