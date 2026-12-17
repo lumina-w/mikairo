@@ -19,7 +19,7 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | Route | View | Guard |
 |---|---|---|
 | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` | Auth screens | Public; redirect to `/today` when signed in |
-| `/welcome/:step` | Onboarding steps | Signed in; a user with `onboarding_completed_at = null` is sent to `/welcome/1` after sign in |
+| `/welcome/:step` | Onboarding steps | Signed in; a user with `onboarding_completed_at = null` is sent to `/welcome/preferences` after sign in |
 | `/today` | Today (active habits only, the week strip from `week_days`) | Signed in |
 | `/week` | Week (header, per-day compliance, weekly report) | Signed in |
 | `/calendar` | Monthly calendar of compliance | Signed in |

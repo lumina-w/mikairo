@@ -86,7 +86,7 @@ export function RegisterPage() {
       {failed && !Object.keys(errors).length ? (
         <Banner variant="error">{t('errors.emailTaken')}</Banner>
       ) : null}
-      <GoogleButton next="/welcome/1" />
+      <GoogleButton next="/welcome/preferences" />
       <OrDivider label={t('login.divider')} />
       <StackedForm onSubmit={(event) => void onSubmit(event)}>
         <TextField

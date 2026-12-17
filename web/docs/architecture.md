@@ -59,7 +59,7 @@ like any sign-in) or **Salir** (`DELETE /auth/restore`); the hooks live in
 its own session; the PWA never stores a token for it. Online only.
 
 `RequireOnboarded` wraps every app route: a signed-in account whose
-`onboarding_completed_at` is null is sent to `/welcome/1`. Leaving the last
+`onboarding_completed_at` is null is sent to `/welcome/preferences`. Leaving the last
 onboarding step (connect the calendar or "not now") sends
 `PATCH /me {"onboarding_completed": true}` first, so the Google Calendar
 redirect returns to the app.

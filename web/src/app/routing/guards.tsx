@@ -39,6 +39,6 @@ export function RequireGuest({ children }: { children?: ReactNode }) {
  */
 export function RequireOnboarded({ children }: { children?: ReactNode }) {
   const me = useMe();
-  if (me.data && needsOnboarding(me.data)) return <Navigate to="/welcome/1" replace />;
+  if (me.data && needsOnboarding(me.data)) return <Navigate to="/welcome/preferences" replace />;
   return children ?? <Outlet />;
 }

@@ -6,11 +6,25 @@ import { PreviewSection } from '@/shared/ui/templates/preview-section';
 import { FieldGroup } from '@/shared/ui/molecules/field-group';
 import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { CalendarDays, LineChart, Timer } from 'lucide-react';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo, useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { useMe, useUpdateMe } from '@/features/account/use-me';
 import { useCreateCategory } from '@/features/categories/use-categories';
+import {
+  TITLE_MAX,
+  habitFormDefaults,
+  toHabitBody,
+  type HabitFormValues,
+} from '@/features/habits/habit-form-schema';
+import {
+  previewHabit,
+  useHabitFormSchema,
+  useUnitLabel,
+} from '@/features/habits/habit-form-helpers';
+import { HabitRulesFields } from '@/features/habits/habit-rules-fields';
 import { useCreateHabit } from '@/features/habits/use-habits';
 import { ImportWizard } from '@/features/imports/import-wizard';
 import { useConnectGoogleCalendar } from '@/features/integrations/use-calendar';
@@ -21,7 +35,6 @@ import { Banner } from '@/shared/ui/molecules/banner';
 import { ColorPicker } from '@/shared/ui/molecules/color-picker';
 import { SegmentedControl } from '@/shared/ui/molecules/segmented-control';
 import { SelectField } from '@/shared/ui/molecules/select-field';
-import { Stepper } from '@/shared/ui/molecules/stepper';
 import { TextField } from '@/shared/ui/molecules/text-field';
 import { HabitCard } from '@/shared/ui/organisms/habit-card';
 import { toast } from '@/shared/ui/organisms/toast-store';
@@ -58,7 +71,7 @@ function StepPreferences() {
       step={1}
       title={t('step1.title')}
       subtitle={t('step1.subtitle')}
-      skipTo="/welcome/2"
+      skipTo="/welcome/first-habit"
     >
       <StackedForm
         spacing={5}
@@ -67,7 +80,7 @@ function StepPreferences() {
           event.preventDefault();
           void update
             .mutateAsync({ locale, timezone, week_start_day: weekStart })
-            .then(() => navigate('/welcome/2'));
+            .then(() => navigate('/welcome/first-habit'));
         }}
       >
         <Stack gap="1.5">
@@ -115,64 +128,54 @@ function StepPreferences() {
   );
 }
 
-/** Step 2 (3i, 3m): first category and habit (daily, free) with a live preview card. */
+/**
+ * Step 2 (3i, 3m): first category and habit with every rule the habit form
+ * offers (unit, minimum, target, period, times per period, check-ins per day),
+ * free link only, and a live preview card. Reminders and the calendar link
+ * are set later from the habit.
+ */
 function StepFirstHabit() {
   const { t } = useTranslation(['onboarding', 'habitForm', 'categories', 'auth']);
   const navigate = useNavigate();
   const createCategory = useCreateCategory();
   const createHabit = useCreateHabit();
+  const schema = useHabitFormSchema();
+  const unitLabel = useUnitLabel();
   const [categoryName, setCategoryName] = useState('');
   const [color, setColor] = useState<CategoryColor>('blue');
-  const [kind, setKind] = useState<'positive' | 'negative'>('positive');
-  const [title, setTitle] = useState('');
-  const [minimum, setMinimum] = useState(1);
-  const [submitted, setSubmitted] = useState(false);
-  const titleError = submitted && !title.trim() ? t('habitForm:errors.titleRequired') : undefined;
+  const form = useForm<HabitFormValues>({
+    resolver: zodResolver(schema),
+    mode: 'onTouched',
+    defaultValues: habitFormDefaults,
+    shouldFocusError: true,
+  });
+  const values = useWatch({ control: form.control }) as HabitFormValues;
+  const titleError = form.formState.errors.title?.message;
   const busy = createCategory.isPending || createHabit.isPending;
 
-  async function submit() {
-    setSubmitted(true);
-    if (!title.trim()) return;
+  const onSubmit = form.handleSubmit(async (formValues) => {
     const category = categoryName.trim()
       ? await createCategory.mutateAsync({ name: categoryName.trim(), color })
       : null;
-    await createHabit.mutateAsync(
-      kind === 'negative'
-        ? {
-            kind,
-            title: title.trim(),
-            link_type: 'free',
-            frequency: 'daily',
-            category: category?.id ?? null,
-            keep_logging: true,
-          }
-        : {
-            kind,
-            title: title.trim(),
-            link_type: 'free',
-            frequency: 'daily',
-            unit: 'times',
-            minimum,
-            category: category?.id ?? null,
-            keep_logging: true,
-          },
-    );
+    await createHabit.mutateAsync({
+      ...toHabitBody({ ...formValues, category: category?.id ?? '' }),
+      keep_logging: true,
+    });
     toast.success(t('step2.created'));
-    await navigate('/welcome/3');
-  }
+    await navigate('/welcome/calendar');
+  });
 
   return (
     <OnboardingTemplate
       step={2}
       title={t('step2.title')}
       subtitle={t('step2.subtitle')}
-      skipTo="/welcome/3"
+      skipTo="/welcome/calendar"
     >
       <StackedForm
         spacing={5}
         onSubmit={(event) => {
-          event.preventDefault();
-          void submit().catch(() => undefined);
+          void onSubmit(event).catch(() => undefined);
         }}
       >
         <FieldGroup variant="spacious" legend={t('step2.category')}>
@@ -185,54 +188,40 @@ function StepFirstHabit() {
           <ColorPicker label={t('categories:color')} value={color} onChange={setColor} />
         </FieldGroup>
         <FieldGroup variant="spacious" legend={t('step2.habit')}>
-          <SegmentedControl
-            label={t('habitForm:type.label')}
-            value={kind}
-            onChange={setKind}
-            options={[
-              { value: 'positive', label: t('habitForm:type.build') },
-              { value: 'negative', label: t('habitForm:type.quit') },
-            ]}
+          <Controller
+            control={form.control}
+            name="kind"
+            render={({ field }) => (
+              <SegmentedControl
+                label={t('habitForm:type.label')}
+                value={field.value}
+                onChange={field.onChange}
+                options={[
+                  { value: 'positive', label: t('habitForm:type.build') },
+                  { value: 'negative', label: t('habitForm:type.quit') },
+                ]}
+              />
+            )}
           />
           <TextField
             label={t('habitForm:title.label')}
             placeholder={t('habitForm:title.placeholder')}
-            value={title}
-            maxLength={40}
+            maxLength={TITLE_MAX}
             showCounter
-            error={titleError}
-            onChange={(event) => setTitle(event.target.value)}
+            value={values.title}
+            error={titleError ? t(`habitForm:errors.${titleError}`) : undefined}
+            {...form.register('title')}
           />
-          {kind === 'positive' ? (
-            <Stack gap="1.5">
-              <FieldLabel>{t('habitForm:measure.min')}</FieldLabel>
-              <Stepper
-                value={minimum}
-                step={1}
-                min={1}
-                unitLabel={t('common:units.times')}
-                decreaseLabel={`− 1`}
-                increaseLabel={`+ 1`}
-                onChange={setMinimum}
-              />
-            </Stack>
-          ) : null}
-          <SupportingText size="xs">{t('step2.help')}</SupportingText>
         </FieldGroup>
+        <HabitRulesFields form={form} values={values} />
+        <SupportingText size="xs">{t('step2.rulesHelp')}</SupportingText>
         <PreviewSection label={t('step2.preview')}>
           <HabitCard
-            habit={{
-              id: 'preview',
-              title: title.trim() || t('habitForm:title.placeholder'),
-              kind: kind === 'negative' ? 'negative' : 'quantity',
+            habit={previewHabit(values, {
+              title: values.title.trim() || t('habitForm:title.placeholder'),
+              unitLabel: unitLabel(values.unit),
               category: categoryName.trim() ? { name: categoryName.trim(), color } : null,
-              unitLabel: t('common:units.times'),
-              min: minimum,
-              goal: minimum,
-              value: 0,
-              streak: 0,
-              negativeWhat: title.trim(),
-            }}
+            })}
             status="pending"
             detailsHref="#"
             onLog={() => undefined}
@@ -244,7 +233,7 @@ function StepFirstHabit() {
         <Button type="submit" size={48} fullWidth loading={busy}>
           {t('step2.submit')}
         </Button>
-        <Button variant="ghost" onClick={() => void navigate('/welcome/2/import')}>
+        <Button variant="ghost" onClick={() => void navigate('/welcome/first-habit/import')}>
           {t('step2.importCsv')}
         </Button>
       </StackedForm>
@@ -304,13 +293,13 @@ function StepCalendar() {
   );
 }
 
-/** Onboarding in three steps; any step can be skipped. */
+/** Onboarding in three steps, each with a named path; any step can be skipped. */
 export function OnboardingPage() {
   const { step } = useParams();
-  if (step === '1') return <StepPreferences />;
-  if (step === '2') return <StepFirstHabit />;
-  if (step === '3') return <StepCalendar />;
-  return <Navigate to="/welcome/1" replace />;
+  if (step === 'preferences') return <StepPreferences />;
+  if (step === 'first-habit') return <StepFirstHabit />;
+  if (step === 'calendar') return <StepCalendar />;
+  return <Navigate to="/welcome/preferences" replace />;
 }
 
 /** Step 2 alternative (3j): import habits from CSV. */
@@ -322,9 +311,9 @@ export function OnboardingImportPage() {
       step={2}
       title={t('csv.title')}
       subtitle={t('csv.subtitle')}
-      skipTo="/welcome/3"
+      skipTo="/welcome/calendar"
     >
-      <ImportWizard onDone={() => void navigate('/welcome/3')} />
+      <ImportWizard onDone={() => void navigate('/welcome/calendar')} />
     </OnboardingTemplate>
   );
 }

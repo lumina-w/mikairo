@@ -34,7 +34,7 @@ contract in `/docs/api/openapi.yaml`.
 - **Design:** `docs/screens.md`, `User.onboardingDone`.
 - **Decision:** adopted as `User.onboarding_completed_at` (date-time,
   nullable), set with `PATCH /me` `{"onboarding_completed": true}`. A user
-  without it is sent to `/welcome/1` after sign in.
+  without it is sent to `/welcome/preferences` after sign in.
 - **Date:** 10-11-2026.
 - **Source:** `/docs/api/openapi.yaml` (`User`, `UserUpdate`).
 

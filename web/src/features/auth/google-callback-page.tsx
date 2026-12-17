@@ -87,7 +87,7 @@ export function GoogleCallbackPage() {
     setFailed(false);
     try {
       const result = await signup.mutateAsync(values);
-      if (result.authenticated) void navigate('/welcome/1', { replace: true });
+      if (result.authenticated) void navigate('/welcome/preferences', { replace: true });
       else if (result.pendingFlow === 'verify_email')
         void navigate('/verify-email', { replace: true });
       else setFailed(true);

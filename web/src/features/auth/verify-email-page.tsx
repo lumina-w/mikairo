@@ -53,7 +53,9 @@ export function VerifyEmailPage() {
           <Button
             size={48}
             fullWidth
-            onClick={() => void navigate(verify.data.authenticated ? '/welcome/1' : '/login')}
+            onClick={() =>
+              void navigate(verify.data.authenticated ? '/welcome/preferences' : '/login')
+            }
           >
             {t('verify.continue')}
           </Button>

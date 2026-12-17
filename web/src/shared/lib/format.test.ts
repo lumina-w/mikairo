@@ -63,6 +63,6 @@ describe('safeNext', () => {
     expect(safeNext('//evil.example')).toBe('/today');
     expect(safeNext('/\\evil.example')).toBe('/today');
     expect(safeNext('https://evil.example')).toBe('/today');
-    expect(safeNext(null, '/welcome/1')).toBe('/welcome/1');
+    expect(safeNext(null, '/welcome/preferences')).toBe('/welcome/preferences');
   });
 });

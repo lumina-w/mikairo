@@ -66,7 +66,7 @@ export const routes: RouteObject[] = [
       { path: '/account/verify-email/:key', element: <VerifyEmailLink /> },
       { path: '/account/password/reset/key/:key', element: <ResetPasswordLink /> },
       { path: '/account/password/reset', element: <Navigate to="/forgot-password" replace /> },
-      { path: '/account/signup', element: <ProviderLink next="/welcome/1" /> },
+      { path: '/account/signup', element: <ProviderLink next="/welcome/preferences" /> },
       { path: '/account/provider/callback', element: <ProviderLink /> },
       {
         path: '/auth/google',
@@ -91,7 +91,7 @@ export const routes: RouteObject[] = [
             ]),
           },
           {
-            path: '/welcome/2/import',
+            path: '/welcome/first-habit/import',
             ...page(() => import('@/features/onboarding/onboarding-page'), 'OnboardingImportPage', [
               'onboarding',
               'habitForm',

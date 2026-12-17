@@ -1,40 +1,29 @@
 import { AppLink } from '@/shared/ui/molecules/app-link';
 import { RadioGroup } from '@/shared/ui/molecules/radio-group';
-import { InlineError } from '@/shared/ui/atoms/inline-error';
-import { CardGrid } from '@/shared/ui/templates/card-grid';
-import { FieldLabel } from '@/shared/ui/atoms/field-label';
 import { Inline } from '@/shared/ui/atoms/inline';
 import { SplitLayout } from '@/shared/ui/templates/split-layout';
 import { SupportingText } from '@/shared/ui/atoms/supporting-text';
 import { Stack } from '@/shared/ui/atoms/stack';
 import { PreviewSection } from '@/shared/ui/templates/preview-section';
-import { FieldGroup } from '@/shared/ui/molecules/field-group';
 import { GridForm } from '@/shared/ui/molecules/grid-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
-import { useMe } from '@/features/account/use-me';
 import { CategoryFormDialog } from '@/features/categories/category-form-dialog';
 import { useCategories } from '@/features/categories/use-categories';
 import { useCalendarIntegration, useCalendarSeries } from '@/features/integrations/use-calendar';
-import { useEnums } from '@/shared/api/enums';
 import { isApiError } from '@/shared/api/problem';
 import { useOnline } from '@/shared/hooks/use-online';
-import { parseDecimal } from '@/shared/lib/decimal';
-import { formatNumber, unitSymbolKey } from '@/shared/lib/format';
 import { Button, IconButton } from '@/shared/ui/atoms/button';
 import { TimeField } from '@/shared/ui/molecules/time-field';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { FormSection } from '@/shared/ui/molecules/form-section';
-import { DayPicker } from '@/shared/ui/molecules/day-picker';
-import { NumberWithUnit } from '@/shared/ui/molecules/number-with-unit';
 import { RadioCard } from '@/shared/ui/molecules/radio-card';
 import { SegmentedControl } from '@/shared/ui/molecules/segmented-control';
 import { SelectField } from '@/shared/ui/molecules/select-field';
-import { Stepper } from '@/shared/ui/molecules/stepper';
 import { TextAreaField, TextField } from '@/shared/ui/molecules/text-field';
 import { AddTimeChip, TimeChip } from '@/shared/ui/molecules/time-chip';
 import { HabitCard } from '@/shared/ui/organisms/habit-card';
@@ -43,22 +32,21 @@ import { toast } from '@/shared/ui/organisms/toast-store';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 import { Page } from '@/shared/ui/templates/page';
 import {
-  DEFAULT_LIMITS,
   TITLE_MAX,
   fromHabit,
   habitFormDefaults,
-  isValidQuickAdd,
-  makeHabitFormSchema,
   toHabitBody,
-  usesCheckinLabels,
-  usesQuickAdds,
   type HabitFormValues,
 } from '@/features/habits/habit-form-schema';
+import {
+  previewHabit,
+  useHabitFormSchema,
+  useUnitLabel,
+} from '@/features/habits/habit-form-helpers';
+import { HabitRulesFields } from '@/features/habits/habit-rules-fields';
 import { useCreateHabit, useHabit, useUpdateHabit } from '@/features/habits/use-habits';
 import { useReminders, useSaveReminders } from '@/features/habits/use-reminders';
 import { permissionState } from '@/features/notifications/local-notifications';
-
-const UNITS = ['times', 'minutes', 'hours', 'liters', 'milliliters', 'grams', 'check'] as const;
 
 /**
  * Create and edit habit (artboards 6a to 6c). Validation on blur and on submit;
@@ -101,10 +89,9 @@ function HabitForm({
   initial: HabitFormValues;
   updatedAt?: string;
 }) {
-  const { t, i18n } = useTranslation(['habitForm', 'common', 'categories']);
+  const { t } = useTranslation(['habitForm', 'common', 'categories']);
   const navigate = useNavigate();
   const online = useOnline();
-  const me = useMe();
   const categories = useCategories();
   const calendar = useCalendarIntegration();
   const connected = calendar.data?.connected === true;
@@ -116,21 +103,7 @@ function HabitForm({
   const [categoryDialog, setCategoryDialog] = useState(false);
   const [stale, setStale] = useState(false);
   const [newTime, setNewTime] = useState('');
-  const [quickText, setQuickText] = useState('');
-  const [quickError, setQuickError] = useState<string | null>(null);
-  const enums = useEnums();
-  const labelMax = enums.data?.limits.checkin_label_max ?? DEFAULT_LIMITS.checkinLabelMax;
-  const quickAddsMax = enums.data?.limits.quick_adds_max ?? DEFAULT_LIMITS.quickAddsMax;
-  const schema = useMemo(
-    () => makeHabitFormSchema({ checkinLabelMax: labelMax, quickAddsMax }),
-    [labelMax, quickAddsMax],
-  );
-  const [minText, setMinText] = useState(
-    initial.minimum === null ? '' : formatNumber(initial.minimum, i18n.language),
-  );
-  const [goalText, setGoalText] = useState(
-    initial.target === null ? '' : formatNumber(initial.target, i18n.language),
-  );
+  const schema = useHabitFormSchema();
 
   const form = useForm<HabitFormValues>({
     resolver: zodResolver(schema),
@@ -140,40 +113,11 @@ function HabitForm({
   });
   const { errors, isSubmitting } = form.formState;
   const values = useWatch({ control: form.control }) as HabitFormValues;
-  const negative = values.kind === 'negative';
-  const unitLabel = (unit: string) => {
-    const key = unitSymbolKey[unit as keyof typeof unitSymbolKey];
-    return key ? t(`common:units.${key}`) : '';
-  };
+  const unitLabel = useUnitLabel();
   const error = (name: keyof HabitFormValues, params: Record<string, unknown> = {}) => {
     const message = errors[name]?.message;
     return message ? t(`errors.${message}`, params) : undefined;
   };
-  const labelError = (index: number) => {
-    const message = errors.checkin_labels?.[index]?.message;
-    return message ? t(`errors.${message}`, { max: labelMax }) : undefined;
-  };
-  const fmtQuick = (amount: number) =>
-    `+${formatNumber(amount, i18n.language)} ${unitLabel(values.unit)}`.trim();
-  const addQuick = () => {
-    const amount = parseDecimal(quickText, i18n.language);
-    if (!isValidQuickAdd(amount)) {
-      setQuickError(t('errors.quickAddInvalid'));
-      return;
-    }
-    setQuickError(null);
-    setQuickText('');
-    if (values.quick_adds.includes(amount) || values.quick_adds.length >= quickAddsMax) return;
-    form.setValue(
-      'quick_adds',
-      [...values.quick_adds, amount].sort((a, b) => a - b),
-      { shouldValidate: true },
-    );
-  };
-
-  useEffect(() => {
-    if (negative) form.setValue('unit', 'check');
-  }, [negative, form]);
 
   const categoryOptions = useMemo(
     () => [
@@ -328,194 +272,7 @@ function HabitForm({
             </FormSection>
           </Stack>
           <Stack minWidth gap="4">
-            <FormSection title={t('measure.section')}>
-              {negative ? (
-                <SupportingText size="sm">{t('negativeHelp')}</SupportingText>
-              ) : (
-                <>
-                  <SelectField
-                    label={t('measure.unit')}
-                    options={UNITS.map((unit) => ({ value: unit, label: t(`units.${unit}`) }))}
-                    {...form.register('unit')}
-                  />
-                  <Inline variant="grid">
-                    <NumberWithUnit
-                      label={t('measure.min')}
-                      unit={unitLabel(values.unit)}
-                      value={minText}
-                      error={error('minimum')}
-                      onChange={(event) => setMinText(event.target.value)}
-                      onBlur={() =>
-                        form.setValue('minimum', parseDecimal(minText, i18n.language), {
-                          shouldValidate: true,
-                        })
-                      }
-                    />
-                    <NumberWithUnit
-                      label={t('measure.goal')}
-                      unit={unitLabel(values.unit)}
-                      value={goalText}
-                      error={error('target', { goal: goalText, min: minText })}
-                      onChange={(event) => setGoalText(event.target.value)}
-                      onBlur={() =>
-                        form.setValue('target', parseDecimal(goalText, i18n.language), {
-                          shouldValidate: true,
-                        })
-                      }
-                    />
-                  </Inline>
-                  <SupportingText size="xs">{t('measure.help')}</SupportingText>
-                  {usesQuickAdds(values) ? (
-                    <Stack gap="2">
-                      <FieldLabel>{t('quickAdds.title')}</FieldLabel>
-                      {values.quick_adds.length > 0 ? (
-                        <Inline variant="wrap">
-                          {values.quick_adds.map((amount) => (
-                            <TimeChip
-                              key={amount}
-                              icon={null}
-                              time={fmtQuick(amount)}
-                              removeLabel={t('quickAdds.remove', { amount: fmtQuick(amount) })}
-                              onRemove={() =>
-                                form.setValue(
-                                  'quick_adds',
-                                  values.quick_adds.filter((value) => value !== amount),
-                                  { shouldValidate: true },
-                                )
-                              }
-                            />
-                          ))}
-                        </Inline>
-                      ) : null}
-                      {values.quick_adds.length < quickAddsMax ? (
-                        <Inline variant="end">
-                          <NumberWithUnit
-                            compactWidth
-                            label={t('quickAdds.value')}
-                            unit={unitLabel(values.unit)}
-                            value={quickText}
-                            error={quickError ?? error('quick_adds', { max: quickAddsMax })}
-                            onChange={(event) => setQuickText(event.target.value)}
-                            onKeyDown={(event) => {
-                              if (event.key === 'Enter') {
-                                event.preventDefault();
-                                addQuick();
-                              }
-                            }}
-                          />
-                          <AddTimeChip lifted label={t('quickAdds.add')} onClick={addQuick} />
-                        </Inline>
-                      ) : null}
-                      <SupportingText size="xs">
-                        {t('quickAdds.help', { count: quickAddsMax })}
-                      </SupportingText>
-                    </Stack>
-                  ) : null}
-                </>
-              )}
-            </FormSection>
-            <FormSection title={t('frequency.section')}>
-              <Controller
-                control={form.control}
-                name="frequency"
-                render={({ field }) => (
-                  <SegmentedControl
-                    label={t('frequency.section')}
-                    value={field.value}
-                    onChange={field.onChange}
-                    options={[
-                      { value: 'daily', label: t('frequency.daily') },
-                      { value: 'weekly', label: t('frequency.weekly') },
-                      { value: 'monthly', label: t('frequency.monthly') },
-                    ]}
-                  />
-                )}
-              />
-              {values.frequency === 'daily' ? (
-                <Stack gap="1.5">
-                  <FieldLabel>{t('frequency.specificDays')}</FieldLabel>
-                  <Controller
-                    control={form.control}
-                    name="schedule_days"
-                    render={({ field }) => (
-                      <DayPicker
-                        label={t('frequency.specificDays')}
-                        value={field.value}
-                        onChange={field.onChange}
-                        weekStartDay={me.data?.week_start_day ?? 0}
-                      />
-                    )}
-                  />
-                  {error('schedule_days') ? (
-                    <InlineError>{error('schedule_days')}</InlineError>
-                  ) : null}
-                </Stack>
-              ) : negative ? null : (
-                <Stack gap="1.5">
-                  <FieldLabel>{t('frequency.timesPerPeriod')}</FieldLabel>
-                  <Controller
-                    control={form.control}
-                    name="times_per_period"
-                    render={({ field }) => (
-                      <Stepper
-                        value={field.value}
-                        step={1}
-                        min={1}
-                        max={values.frequency === 'weekly' ? 7 : 31}
-                        decreaseLabel="−1"
-                        increaseLabel="+1"
-                        onChange={field.onChange}
-                      />
-                    )}
-                  />
-                </Stack>
-              )}
-              {!negative && values.unit === 'check' ? (
-                <Stack gap="1.5">
-                  <FieldLabel>{t('frequency.logsPerDay')}</FieldLabel>
-                  <Controller
-                    control={form.control}
-                    name="checkins_per_day"
-                    render={({ field }) => (
-                      <Stepper
-                        value={field.value}
-                        step={1}
-                        min={1}
-                        max={10}
-                        decreaseLabel="−1"
-                        increaseLabel="+1"
-                        onChange={field.onChange}
-                      />
-                    )}
-                  />
-                </Stack>
-              ) : null}
-              {usesCheckinLabels(values) ? (
-                <FieldGroup variant="compact" legend={t('labels.title')}>
-                  <CardGrid variant="form">
-                    {Array.from({ length: values.checkins_per_day }, (_, index) => (
-                      <TextField
-                        key={index}
-                        label={t('labels.item', { number: index + 1 })}
-                        placeholder={String(index + 1)}
-                        maxLength={labelMax}
-                        value={values.checkin_labels[index] ?? ''}
-                        error={labelError(index)}
-                        onChange={(event) => {
-                          const next = Array.from(
-                            { length: Math.max(values.checkin_labels.length, index + 1) },
-                            (_, i) => values.checkin_labels[i] ?? '',
-                          );
-                          next[index] = event.target.value;
-                          form.setValue('checkin_labels', next, { shouldValidate: true });
-                        }}
-                      />
-                    ))}
-                  </CardGrid>
-                  <SupportingText size="xs">{t('labels.help')}</SupportingText>
-                </FieldGroup>
-              ) : null}
-            </FormSection>
+            <HabitRulesFields form={form} values={values} />
             <FormSection title={t('reminders.section')}>
               <Inline variant="wrap">
                 {values.reminders.map((time) => (
@@ -555,33 +312,13 @@ function HabitForm({
         </GridForm>
         <PreviewSection side label={t('preview.label')}>
           <HabitCard
-            habit={{
-              id: 'preview',
+            habit={previewHabit(values, {
               title: values.title.trim() || t('title.placeholder'),
-              kind: negative
-                ? 'negative'
-                : values.link_type === 'calendar'
-                  ? 'calendar'
-                  : values.unit === 'check'
-                    ? values.checkins_per_day > 1
-                      ? 'multi'
-                      : 'check'
-                    : 'quantity',
+              unitLabel: unitLabel(values.unit),
               category: selectedCategory
                 ? { name: selectedCategory.name, color: selectedCategory.color }
                 : null,
-              unitLabel: unitLabel(values.unit),
-              min: values.minimum ?? 0,
-              goal: values.target ?? values.minimum ?? 0,
-              value: 0,
-              streak: 0,
-              negativeWhat: values.title,
-              segments: Array.from({ length: values.checkins_per_day }, (_, i) => ({
-                label: values.checkin_labels[i]?.trim() || String(i + 1),
-                done: false,
-              })),
-              quickAdds: usesQuickAdds(values) ? values.quick_adds : undefined,
-            }}
+            })}
             status="pending"
             detailsHref="#"
             onLog={() => undefined}

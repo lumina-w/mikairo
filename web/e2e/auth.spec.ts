@@ -63,7 +63,7 @@ test.describe('authentication and onboarding', () => {
     await page.getByRole('checkbox').nth(1).check();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Continuar' }).click();
-    await expect(page).toHaveURL(/\/welcome\/1$/);
+    await expect(page).toHaveURL(/\/welcome\/preferences$/);
   });
 
   test('says when Google sign-in fails', async ({ page, signedOut }) => {
@@ -124,24 +124,24 @@ test.describe('authentication and onboarding', () => {
   }) => {
     await page.addInitScript(() => localStorage.setItem('kairo.mock.onboardingPending', 'true'));
     await page.goto('/today');
-    await expect(page).toHaveURL(/\/welcome\/1$/);
-    await page.goto('/welcome/3');
+    await expect(page).toHaveURL(/\/welcome\/preferences$/);
+    await page.goto('/welcome/calendar');
     await page.getByRole('button', { name: /Ahora no/ }).click();
     await expect(page).toHaveURL(/\/today$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 
   test('walks the three onboarding steps', async ({ page }) => {
-    await page.goto('/welcome/1');
+    await page.goto('/welcome/preferences');
     await expect(page.getByText('Paso 1 de 3').first()).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Continuar' }).click();
-    await expect(page).toHaveURL(/\/welcome\/2$/);
+    await expect(page).toHaveURL(/\/welcome\/first-habit$/);
     await page.getByLabel('Nombre', { exact: true }).fill('Salud');
     await page.getByLabel('Título corto', { exact: true }).fill('Tomar agua');
     await expect(page.getByRole('heading', { name: 'Tomar agua' })).toBeVisible();
     await page.getByRole('button', { name: 'Crear y continuar' }).click();
-    await expect(page).toHaveURL(/\/welcome\/3$/);
+    await expect(page).toHaveURL(/\/welcome\/calendar$/);
     await page.getByRole('button', { name: /Ahora no/ }).click();
     await expect(page).toHaveURL(/\/today$/);
   });

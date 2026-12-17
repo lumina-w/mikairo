@@ -2,7 +2,7 @@
 
 **Router:** React Router v6 with lazy-loaded routes.
 - **Unauthenticated users:** redirected to `/login`, except on `/register`, `/verify-email`, `/forgot-password` and `/reset-password`.
-- **Signed in, onboarding incomplete:** redirected to `/welcome/1`.
+- **Signed in, onboarding incomplete:** redirected to `/welcome/preferences`.
 - **Overlays:** routes with `(modal)` render over the previous route on mobile (sheet or full-screen) and as a dialog on desktop. Use `location.state.background` to achieve this.
 
 i18n namespace per screen is in brackets. Reference ids (e.g. `1b`) point to the artboards in `design-references/`.
@@ -73,10 +73,10 @@ interface DaySummary { date: string; scheduled: number; metMin: number; pct: num
 | `/verify-email` | Verify email | 3e | auth | email; resend cooldown 60 s; "Cambiar correo" |
 | `/forgot-password` | Recover | 3f | auth | email; neutral success banner (never reveals whether the account exists) |
 | `/reset-password?token=` | Reset | 3g | auth | new password + repeat; mismatch error; expired-token error → link to recover |
-| `/welcome/1` | Onboarding: language, time zone, week start | 3h | onboarding | locale, detected TZ (`Intl.DateTimeFormat().resolvedOptions().timeZone`), week start |
-| `/welcome/2` | First category + habit | 3i, 3m | onboarding | category name + color, type, title, min/goal, live preview card |
-| `/welcome/2/import` | CSV import | 3j | onboarding | parsed rows, per-row errors |
-| `/welcome/3` | Connect calendar (optional) | 3k, 3n | onboarding | 3 value points + info note; OAuth start |
+| `/welcome/preferences` | Onboarding: language, time zone, week start | 3h | onboarding | locale, detected TZ (`Intl.DateTimeFormat().resolvedOptions().timeZone`), week start |
+| `/welcome/first-habit` | First category + habit | 3i, 3m | onboarding | category name + color, type, title, unit, min/goal, period (days, times per period), check-ins per day, live preview card |
+| `/welcome/first-habit/import` | CSV import | 3j | onboarding | parsed rows, per-row errors |
+| `/welcome/calendar` | Connect calendar (optional) | 3k, 3n | onboarding | 3 value points + info note; OAuth start |
 | `/today` | Today (home) | 1b–1e, 3o–3q | today | greeting by local time; day summary (met / total, pending count, ring %); today's calendar blocks linked to habits; habit sections (build: pending, then done today; quit); report-ready banner; empty state. Desktop adds an aside with summary, blocks and a week strip. |
 | `/week` and `/week/:isoWeek` | Week grid | 4a–4c | week | rows = habits (build, then a separator, then quit); columns = 7 days with a status cell each; per-row counter "met/scheduled"; per-day % footer; week total; nav ±1 week + "Ir a esta semana" |
 | `/calendar` and `/calendar/:yyyy-mm` | Month | 5a, 5c | calendar | month grid with `DaySummary` per day (heat bg + %), legend, "Ver como lista"; per-habit streak strips for the month (31 segments, best streak) |
