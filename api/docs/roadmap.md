@@ -184,8 +184,9 @@ Catalog (phase 3):
   component, variant of one, or missing.
 - [ ] 5. For each missing one, an issue with the proposal (name, atomic
   level, props, variants, states, accessibility, where it is used), the
-  owner's approval, then the component in the library, in React and, where
-  `page` or `docs` need it, in `./astro/*`. Organisms and templates included.
+  owner's approval, then the component in the library in React. Astro
+  consumers use the same components through `@astrojs/react`. Organisms
+  and templates included.
 
 Consumers (phase 4), one pull request per component and per atomic layer:
 

@@ -15,7 +15,7 @@ monorepo migration included: [`api/docs/roadmap.md`](api/docs/roadmap.md).
 |---|---|---|
 | [`api/`](api/) | REST API under `/api/v1/` and the background jobs; owns every business rule | Python 3.15, Django 5.2, DRF, Celery, PostgreSQL 19, Redis 8, uv |
 | [`web/`](web/) | The PWA (offline first) | React 19, Vite, TypeScript, Tailwind |
-| [`ui/`](ui/) | Design system `@mikairo/ui`: tokens, brand assets, React and Astro components, two Storybooks | React, Astro |
+| [`ui/`](ui/) | Design system `@mikairo/ui`: tokens, brand assets, React components and Storybook | React |
 | [`page/`](page/) | Landing | Astro |
 | [`docs/`](docs/) | Public product guide | Astro |
 | [`deploy/`](deploy/) | VPS stack, deploy, backup and restore scripts ([`deploy/DEPLOYMENT.md`](deploy/DEPLOYMENT.md)) | Docker Compose, Nginx, bash |

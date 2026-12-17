@@ -14,7 +14,7 @@ One repository, one pnpm workspace (Node 24, pnpm 11, Turborepo, lefthook):
 |---|---|---|
 | `api/` | REST API and Celery jobs (`api/docs/` holds its internal docs, `api/openapi.yaml` the contract) | Django, DRF, PostgreSQL, Redis, uv |
 | `web/` | The PWA | React, Vite, TypeScript |
-| `ui/` | Design system `@mikairo/ui` (private workspace package, two Storybooks) | React, Astro components |
+| `ui/` | Design system `@mikairo/ui` (private workspace package, Storybook) | React |
 | `page/` | Landing | Astro |
 | `docs/` | Public product guide site | Astro |
 | `deploy/` | VPS stack, deploy, backup and restore scripts, runbook `deploy/DEPLOYMENT.md` | Docker Compose, bash |
@@ -145,7 +145,7 @@ dependencies` for runtime, `[dependency-groups] dev` for tooling), then
 | Contract | `pnpm run api:openapi:check` (contract tests) and `pnpm run web:types` |
 | Translations | `pnpm --filter api run i18n`; the `.mo` files are committed |
 | Dependency audit | `pnpm --filter api run audit` (pip-audit of `uv.lock`) and `pnpm audit --audit-level=high` |
-| Local stack | `pnpm run dev` (api at `http://api.mikairo.localhost:8000`, web at `http://app.mikairo.localhost:5174`, Mailpit at `http://mail.mikairo.localhost:55402`); `pnpm run dev:web` only the PWA (mocked API); `pnpm run dev:ui` the Storybooks (`ui.mikairo.localhost:6007` and `6008`); `pnpm run dev:sites` the landing (`page.mikairo.localhost:4321`) and the guide (`docs.mikairo.localhost:4402`); `pnpm run infra:up` only PostgreSQL, Redis and Mailpit |
+| Local stack | `pnpm run dev` (api at `http://api.mikairo.localhost:8000`, web at `http://app.mikairo.localhost:5174`, Mailpit at `http://mail.mikairo.localhost:55402`); `pnpm run dev:web` only the PWA (mocked API); `pnpm run dev:ui` the Storybook (`ui.mikairo.localhost:6007`); `pnpm run dev:sites` the landing (`page.mikairo.localhost:4321`) and the guide (`docs.mikairo.localhost:4402`); `pnpm run infra:up` only PostgreSQL, Redis and Mailpit |
 | Images | `pnpm run docker:build` (`runtime` stage of `mikairo-api:local` and `mikairo-web:local`, context = repository root) |
 | Deploy scripts | `shellcheck -x --source-path=SCRIPTDIR deploy/scripts/*.sh deploy/tests/run.sh deploy/tests/fake-docker` and `PGHOST=... PGPORT=... PGUSER=... PGPASSWORD=... deploy/tests/run.sh` (local PostgreSQL, no Docker daemon) |
 

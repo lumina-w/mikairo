@@ -6,6 +6,12 @@ const preview: Preview = {
   parameters: {
     layout: 'padded',
     a11y: { test: 'error' },
+    options: {
+      storySort: {
+        method: 'alphabetical',
+        order: ['Guides', 'Foundations', 'Atoms', 'Molecules', 'Organisms', 'Templates'],
+      },
+    },
   },
   decorators: [
     (Story) => (

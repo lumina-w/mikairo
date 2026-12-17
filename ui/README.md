@@ -41,11 +41,11 @@ The `assets/pwa/manifest.webmanifest` and `assets/pwa/head-snippet.html` files p
 
 ## Icons
 
-Lucide is the only icon family for general interface icons. Use `lucide-react` in React and the official `@lucide/astro` package in Astro. Keep the icon family, size scale, and 1.75 stroke width consistent. Mi Kairo's logo, favicon, custom marks, coins, progress markers, and illustrations remain the supplied brand SVG assets, not replacements from Lucide. See the [official Lucide packages](https://lucide.dev/packages).
+Lucide is the only icon family for general interface icons. Use `lucide-react` throughout the library. Keep the icon family, size scale, and 1.75 stroke width consistent. Mi Kairo's logo, favicon, custom marks, coins, progress markers, and illustrations remain the supplied brand SVG assets, not replacements from Lucide. See the [official Lucide packages](https://lucide.dev/packages).
 
 ## Atoms and approved component
 
-The atom set includes controls (`Button`, `IconButton`, `Input`, `Textarea`, `TimeInput`, `Select`, `Checkbox`, `Radio`, `Switch`, `Chip`), horizontal and vertical `Separator`, field labels and messages, text and accessibility helpers, layout primitives, page primitives (`Eyebrow`, `PendingValue`, `Section`, `SectionTitle`), configurable documentation text (`AppName`, `SupportEmail`), status and progress indicators, surfaces, actions and brand assets. `Icon` wraps Lucide at a fixed 1.75 stroke width. Import general icon components from `lucide-react`; do not write SVG markup by hand. Astro consumers use Lucide's official Astro adapter for Astro-native views. Original Mi Kairo and vendor brand marks remain named SVG asset imports.
+The atom set includes controls (`Button`, `IconButton`, `Input`, `Textarea`, `TimeInput`, `Select`, `Checkbox`, `Radio`, `Switch`, `Chip`), horizontal and vertical `Separator`, field labels and messages, text and accessibility helpers, layout primitives, page primitives (`Eyebrow`, `PendingValue`, `Section`, `SectionTitle`), configurable documentation text (`AppName`, `SupportEmail`), status and progress indicators, surfaces, actions and brand assets. `Icon` wraps Lucide at a fixed 1.75 stroke width. Import general icon components from `lucide-react`; do not write SVG markup by hand. Original Mi Kairo and vendor brand marks remain named SVG asset imports.
 
 The molecule set composes these atoms into shared patterns: `AccordionItem`, `Banner`, `EmptyState`, `TextField`, `SelectField`, `TimeField`, `SearchField`, `CheckboxField`, `RadioGroup`, `RadioField`, `SegmentedControl`, `KpiCard`, `LinkListRow`, `ButtonListRow`, `StaticListRow`, `ListGroup`, `PageHeader`, `StepList`, and `Tooltip`.
 
@@ -66,28 +66,11 @@ import { MikairoLoader } from '@mikairo/ui';
 
 React consumers import the component directly. Astro consumers render it with `@astrojs/react` and omit client directives, so the loader is server-rendered without client hydration. React components in Astro require that integration to be configured. Astro sites can import only `tokens.css`, `fonts.css`, and `loader.css`; they do not need the Tailwind preflight in `styles.css`.
 
-## Astro landing components
+## Astro consumers
 
-Astro-native reusable presentation components are exported from `@mikairo/ui/astro/*` and do not require the React integration. They ship as `.astro` source so Astro compiles them in the consuming site.
+The landing and public guide must consume the same React components through `@astrojs/react` when they adopt the library. Configure that integration in the consuming Astro site and import components from `@mikairo/ui`. Presentation components can render on the server without client hydration; interactive components use an appropriate Astro client directive.
 
-The atom set includes `BrandMark`, `ButtonLink`, `Chip`, `Dot`, `Eyebrow`, `Icon`, `IconTile`, `PendingValue`, `Section`, `SectionTitle`, and `Switch`. The molecule set includes `BenefitCard`, `CheckList`, `FaqItem`, `ForWhoCard`, `FlowCard`, `FooterLink`, `HelpBox`, `HighlightQuote`, `ProblemCard`, and `StepItem`.
-
-```astro
----
-import ButtonLink from '@mikairo/ui/astro/ButtonLink.astro';
-import Section from '@mikairo/ui/astro/Section.astro';
-import SectionTitle from '@mikairo/ui/astro/SectionTitle.astro';
----
-
-<Section labelledby="features-title">
-  <SectionTitle id="features-title">Features</SectionTitle>
-  <ButtonLink href="/signup" size="medium" external={false}>Get started</ButtonLink>
-</Section>
-```
-
-These components use Mi Kairo design tokens and `@lucide/astro`. Landing content, product demonstrations, routing, and business behavior remain in the `page` component, which composes the shared components once it consumes the package.
-
-Run `pnpm --filter @mikairo/ui run storybook` for the React catalog at `http://ui.mikairo.localhost:6007`, or `pnpm --filter @mikairo/ui run storybook:astro` for the Astro landing component catalog at `http://ui.mikairo.localhost:6008`. After `storybook:build`, `pnpm --filter @mikairo/ui run preview-storybook` serves the built React catalog at `http://ui.mikairo.localhost:6009`. These are three separate targets: React Storybook, Astro Storybook, and the built React preview.
+Run `pnpm --filter @mikairo/ui run storybook` for the shared catalog at `http://ui.mikairo.localhost:6007`. After `storybook:build`, `pnpm --filter @mikairo/ui run preview-storybook` serves the built catalog at `http://ui.mikairo.localhost:6009`.
 
 ## Development
 

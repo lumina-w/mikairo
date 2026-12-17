@@ -14,19 +14,18 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./tokens.css": "./dist/tokens.css",
-    "./theme.css": "./dist/theme.css",
-    "./styles.css": "./dist/styles.css",
-    "./loader.css": "./dist/loader.css",
-    "./fonts.css": "./dist/fonts.css",
-    "./fonts/*": "./dist/fonts/*",
     "./assets": "./dist/assets/index.js",
     "./brand/*": "./dist/brand/*",
-    "./logo/*": "./dist/logo/*",
+    "./fonts.css": "./dist/fonts.css",
+    "./fonts/*": "./dist/fonts/*",
     "./icons/*": "./dist/icons/*",
     "./illustrations/*": "./dist/illustrations/*",
+    "./loader.css": "./dist/loader.css",
+    "./logo/*": "./dist/logo/*",
     "./pwa/*": "./dist/pwa/*",
-    "./astro/*": "./dist/astro/*"
+    "./styles.css": "./dist/styles.css",
+    "./theme.css": "./dist/theme.css",
+    "./tokens.css": "./dist/tokens.css"
   },
   "files": [
     "dist"
@@ -41,15 +40,14 @@
     "test": "bash ../scripts/node-container.sh ui -- vitest run",
     "test:coverage": "bash ../scripts/node-container.sh ui -- vitest run --coverage",
     "storybook": "bash ../scripts/node-container.sh ui --tty -- storybook dev --host 0.0.0.0 -p 6007",
-    "storybook:astro": "bash ../scripts/node-container.sh ui --tty -- storybook dev --config-dir .storybook-astro --port 6008 --host 0.0.0.0",
     "preview-storybook": "bash ../scripts/node-container.sh ui --tty -- vite preview --host 0.0.0.0 --outDir storybook-static --port 6009 --strictPort",
     "test:a11y": "bash ../scripts/node-container.sh ui -- playwright test",
     "audit": "pnpm audit --audit-level=high",
-    "storybook:build": "bash ../scripts/node-container.sh ui -- sh -c 'storybook build && storybook build --config-dir .storybook-astro --output-dir storybook-astro-static'",
-    "dev": "bash ../scripts/compose.sh --profile ui up --build --renew-anon-volumes ui ui-astro",
+    "storybook:build": "bash ../scripts/node-container.sh ui -- storybook build",
+    "dev": "bash ../scripts/compose.sh --profile ui up --build --renew-anon-volumes ui",
     "lint:fix": "bash ../scripts/node-container.sh ui -- eslint . --fix",
     "test:unit": "bash ../scripts/node-container.sh ui -- vitest run",
-    "clean": "rm -rf dist coverage storybook-static storybook-astro-static playwright-report test-results .turbo node_modules",
+    "clean": "rm -rf dist coverage storybook-static playwright-report test-results .turbo node_modules",
     "test:integration": "echo 'ui test:integration: not applicable (no test is marked as integration yet)'",
     "test:e2e": "bash ../scripts/node-container.sh ui -- playwright test",
     "test:watch": "bash ../scripts/node-container.sh ui --tty -- vitest"
@@ -57,9 +55,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
-    "@lucide/astro": "^1.70.0",
     "@playwright/test": "1.66.0",
-    "@storybook-astro/framework": "^1.19.1",
     "@storybook/addon-a11y": "10.6.10",
     "@storybook/addon-docs": "10.6.10",
     "@storybook/addon-themes": "10.6.10",
@@ -75,7 +71,6 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
-    "astro": "^7.4.14",
     "axe-core": "4.14.1",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
@@ -97,7 +92,6 @@
     "vitest": "5.1.2"
   },
   "peerDependencies": {
-    "@lucide/astro": "^1.70.0",
     "lucide-react": "^1.70.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
