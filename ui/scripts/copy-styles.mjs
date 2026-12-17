@@ -22,6 +22,3 @@ for (const directory of ['brand', 'fonts', 'icons', 'illustrations', 'logo', 'pw
   cpSync(resolve('src/assets', directory), resolve(distDir, directory), { recursive: true });
 }
 cpSync(resolve('src/assets/logo'), resolve(distDir, 'assets/logo'), { recursive: true });
-
-// Astro consumers compile these source components in their own Astro build.
-cpSync(resolve('src/astro'), resolve(distDir, 'astro'), { recursive: true });
