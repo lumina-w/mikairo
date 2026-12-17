@@ -8,6 +8,7 @@ import time
 from datetime import timedelta
 from typing import Any
 
+from allauth.socialaccount.models import SocialAccount
 from django.db import transaction
 from django.http import HttpRequest
 from django.utils import timezone
@@ -39,7 +40,16 @@ def start_connect(request: HttpRequest) -> str:
         base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     )
     request.session[STATE_KEY] = {"state": state, "verifier": verifier, "at": int(time.time())}
-    return get_provider().authorization_url(state, challenge)
+    return get_provider().authorization_url(state, challenge, _google_sign_in_email(user))
+
+
+def _google_sign_in_email(user: Any) -> str:
+    """The Google account the user signs in with, so Google preselects it and only asks for the
+    calendar scope; empty for an email-only account, which picks its Google account itself."""
+    account = SocialAccount.objects.filter(user=user, provider="google").first()
+    if account is None:
+        return ""
+    return str(account.extra_data.get("email") or user.email)
 
 
 def _pop_state(request: HttpRequest, state: str) -> str | None:

@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from allauth.socialaccount.models import SocialAccount
 
 from core import crypto
 from core.models import AuditAction, AuditLog
@@ -30,10 +31,10 @@ class FakeProvider:
     revoked: list = []
     fail: str | None = None
 
-    def authorization_url(self, state, challenge):
+    def authorization_url(self, state, challenge, login_hint=""):
         from integrations.providers.google import GoogleCalendarProvider
 
-        return GoogleCalendarProvider().authorization_url(state, challenge)
+        return GoogleCalendarProvider().authorization_url(state, challenge, login_hint)
 
     def exchange_code(self, code, verifier):
         assert verifier
@@ -106,6 +107,16 @@ class TestOAuth:
         assert query["scope"] == [SCOPE]
         assert query["code_challenge_method"] == ["S256"] and query["code_challenge"][0]
         assert query["access_type"] == ["offline"] and query["state"][0]
+        assert "login_hint" not in query
+
+    def test_google_sign_in_account_is_preselected(self, auth_client, user):
+        SocialAccount.objects.create(
+            user=user, provider="google", uid="123", extra_data={"email": "ana.g@example.com"}
+        )
+        url = auth_client.post("/api/v1/integrations/google-calendar/connect").json()[
+            "authorization_url"
+        ]
+        assert parse_qs(urlsplit(url).query)["login_hint"] == ["ana.g@example.com"]
 
     def test_callback_stores_encrypted_tokens_and_sources(self, auth_client, user, fake):
         fake.events = [event("e1")]

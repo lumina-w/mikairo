@@ -78,7 +78,10 @@ sequenceDiagram
 - Scopes: `https://www.googleapis.com/auth/calendar.readonly` only. When
   Google is also the sign-in provider, sign-in uses `openid email profile`
   through django-allauth as a separate consent; the two are not merged so a
-  user who signs in with email can still connect a Google calendar.
+  user who signs in with email can still connect a Google calendar. A user
+  who signs in with Google gets `login_hint` with that account's email, so the
+  connection is one click: Google preselects the account and only asks for
+  the calendar scope (owner decision, 17-12-2026).
 - `access_type=offline` and `prompt=consent` on first connection to obtain a
   refresh token. `state` is signed and single-use; PKCE is used.
 - The redirect URI is a fixed path under `APP_DOMAIN`, registered in the

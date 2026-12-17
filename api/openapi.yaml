@@ -3142,7 +3142,7 @@ paths:
       operationId: connectGoogleCalendar
       summary: Start the Google Calendar OAuth flow
       description: |-
-        Returns the authorization URL with scope `calendar.readonly`, `access_type=offline`, a signed single-use `state` bound to the session (10 min) and PKCE (S256).
+        Returns the authorization URL with scope `calendar.readonly`, `access_type=offline`, a signed single-use `state` bound to the session (10 min) and PKCE (S256). When the user signs in with Google, `login_hint` carries that Google account's email, so Google preselects it and only asks for the calendar scope.
 
         **Permission:** Authenticated user.
 
