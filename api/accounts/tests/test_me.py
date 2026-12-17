@@ -82,16 +82,14 @@ class TestPatchMe:
                 "password": PASSWORD,
                 "privacy_policy_version": "1",
                 "accept_privacy_policy": True,
+                "sensitive_data_consent": True,
             },
             content_type="application/json",
             HTTP_ACCEPT_LANGUAGE="en",
         )
         created = User.objects.get(email="sin@example.com")
-        assert (created.locale, created.timezone, created.sensitive_data_consent_at) == (
-            "en",
-            "UTC",
-            None,
-        )
+        assert (created.locale, created.timezone) == ("en", "UTC")
+        assert created.sensitive_data_consent_at is not None
 
     def test_email_and_server_fields_are_not_writable(self, auth_client, user):
         response = auth_client.patch(

@@ -29,7 +29,7 @@ product-specific legal drafting (decided on 09-11-2026).
 |---|---|---|---|---|---|
 | Email, password hash, display name | Registration | Account and authentication | Consent at registration (explicit, informed) | Contract (art. 6.1.b) | Until deletion |
 | Timezone, week start, language, theme, device alert preferences, onboarding completion | Settings | Correct dates and localization | Consent | Contract | Until deletion |
-| Habits (titles, descriptions, values, relapses), categories | User input | Core service | Explicit consent; **sensitive data** when it reveals health (art. 5 and 6: explicit authorization, optional, informed) | Contract; explicit consent for health data (art. 9.2.a) | Until deletion |
+| Habits (titles, descriptions, values, relapses), categories | User input | Core service | Explicit consent; **sensitive data** when it reveals health (art. 5 and 6: explicit, informed authorization; required to create the account) | Contract; explicit consent for health data (art. 9.2.a) | Until deletion |
 | Focus sessions, timestamps | User action | Core service | Consent | Contract | Until deletion |
 | Calendar connection (account email, encrypted tokens) and cached event titles and times | Google, with the user's authorization | Linking habits to blocks | Consent, plus Google's user data policy | Consent (art. 6.1.a) | Tokens until disconnect; cache until disconnect or deselection |
 | Coins, streaks, milestones, reports | Derived | Core service | Consent | Contract | Until deletion |
@@ -65,10 +65,12 @@ Requests through `SUPPORT_EMAIL` (`contact@luminaw.co` for now) are answered wit
    required checkbox; the policy version is stored with the consent. The
    version the server accepts is `PRIVACY_POLICY_VERSION`
    (`/docs/VARIABLES.md`), served to the PWA by `GET /meta/enums`.
-2. A separate, explicit, optional checkbox authorizes processing of **sensitive
-   data** (habits that may reveal health). Without it, the app still works
-   but shows a notice when a habit is created in categories the user marks as
-   health-related; the product does not infer sensitivity automatically.
+2. A separate, explicit checkbox authorizes processing of **sensitive data**
+   (habits that may reveal health). The law makes this authorization optional
+   for the user, but the account is not created without it: the signup and
+   the first Google sign-in refuse it unchecked (owner decision, 17-12-2026),
+   because the core service stores those habits. It can still be withdrawn
+   later (item 5).
 3. Connecting Google Calendar is its own consent, at Google and in the app,
    explaining what is read (titles and times of selected calendars) and that
    nothing is written.
