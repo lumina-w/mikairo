@@ -1,6 +1,12 @@
 # Business rules
 
-Last updated: 10-11-2026
+Last updated: 17-12-2026
+
+> **Being rewritten (ADR 0019, 17-12-2026).** The owner moved goals, the
+> fixed life-area tree, evaluation horizons and calendar plans into the MVP.
+> Where R2 to R6, R8, R11 and R15 to R20 below differ from
+> `/docs/adr/0019-goals-life-areas-and-horizons-in-the-mvp.md`, the ADR wins
+> until these rules are rewritten with the data model and the contract.
 
 Every rule has an identifier (`R1`, `R2`, ...) that other documents and tests
 reference: a test that covers a rule carries its id in its name

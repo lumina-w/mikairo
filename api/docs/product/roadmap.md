@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 01-12-2026
+Last updated: 17-12-2026
 
 > **No Phase 2 work starts until every MVP item is complete.**
 
@@ -116,7 +116,6 @@ Starts only when every MVP checkbox above is checked. Listed, not designed.
   `source = integration`).
 - Microsoft Calendar integration (a new provider in `integrations`).
 - `.xlsx` import in addition to CSV.
-- Projects and tasks module connected to calendar blocks and focus sessions.
 
 ## Phase 3 and later
 

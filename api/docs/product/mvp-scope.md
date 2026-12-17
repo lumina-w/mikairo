@@ -1,6 +1,6 @@
 # MVP scope
 
-Last updated: 01-12-2026
+Last updated: 17-12-2026
 
 The MVP is the only scope under construction. Each item below has acceptance
 criteria; an item is done when every criterion holds, is covered by tests
@@ -9,7 +9,9 @@ criteria; an item is done when every criterion holds, is covered by tests
 MVP and lives only in `/docs/roadmap.md`.
 
 Rules referenced here are detailed in `business-rules.md`. Entities are in
-`/docs/data-model/erd.md`. The app starts empty: there is no default data.
+`/docs/data-model/erd.md`. The app starts with the fixed life-area tree and
+no habits or goals. Items 2, 3, 5, 6, 8, 11, 14 and 17 follow ADR 0019
+(owner decision, 17-12-2026), which wins where a rule still says otherwise.
 
 ## 1. Accounts
 
@@ -35,50 +37,49 @@ Acceptance criteria:
 - Sessions use `httpOnly` cookies with CSRF protection
   (`/docs/security/security-requirements.md`).
 
-## 2. Categories
+## 2. Life areas
 
-- Created by the user with a name and a color. No limit on count.
+- A fixed tree of six areas (Salud, Relaciones, Trabajo, Educación, Dinero,
+  Propósito), their categories and their subcategories, the same for every
+  user and translated (es, en).
+- Each subcategory is a single noun with one polarity (build or quit) and
+  the units it allows. Under a subcategory the user may add one node of
+  their own.
 
 Acceptance criteria:
 
-- Name is required (max 40) and unique per user (case-insensitive); color is
-  a code of the allowed palette (`GET /meta/enums`).
-- Deleting a category moves its habits to the category the user picks
-  (`reassign_to`) or leaves them uncategorized; a habit's category is
-  optional.
+- Users cannot create, rename or delete areas, categories or subcategories.
+- Every habit and goal sits in the tree; a habit sits in a subcategory or a
+  user node, and its kind is the polarity of that branch.
+- The tree is in the business rules; until the owner approves its content it
+  is not seeded.
 
 ## 3. Habits
 
-- No limit on count. Kind positive or negative. Title (max 60) and
-  description. Optional category. Link type `calendar` or `free`. Unit
-  `check`, `times`, `minutes`, `hours`, `liters`, `milliliters` or `grams`.
-  Minimum and optional target. Frequency daily (optionally on specific
-  weekdays), weekly or monthly (optionally "X times per period"). One or
-  several check-ins per day, each with an optional label. Up to four quick add
-  values for positive habits. One or several reminder times. Status active or
-  archived.
+- No limit on count. Positive (build) or negative (quit), set by the
+  subcategory. Title, optional personal notes, mandatory subcategory or user
+  node, optional goal. Link type `calendar` or `free`. Unit from the
+  subcategory's allowed list, stored as integers in a base unit. Minimum and
+  target, both mandatory; negative habits call the minimum a limit. Repeatable
+  habits with an optional serving and optional moments of the day.
+  Frequency daily, weekly, biweekly, monthly or quarterly with chosen days and
+  an end rule. Reminders. Status active or archived.
 
 Acceptance criteria:
 
-- A positive habit requires unit and minimum; the target is optional and >=
-  minimum. For unit `check`, minimum and target count check-ins and
-  `checkins_per_day` sets the daily slots.
-- A negative habit uses unit `check` with a clean or relapse status per day
-  and has no minimum or target.
-- A `calendar` habit requires an active calendar connection and a calendar
-  series (recurring or single event); a `free` habit has none.
-- Frequency `daily` accepts schedule days (default all); `weekly` and
-  `monthly` accept "X times per period". Specific weekdays of a weekly habit
-  are a daily habit with schedule days.
-- Changing minimum, target, unit or frequency applies from the next period,
-  except on the habit's creation day, when it applies at once (rule R6).
-- Reminders are local notifications at the configured times in the user's
-  timezone; they are configured on the habit and fired by the client. Server
-  push is Phase 2.
-- Archiving (manual or automatic, rule R8) removes the habit from the Today
-  view. With "keep logging" on (default) it stays loggable and evaluated from
-  the Archive; with it off it is paused (no evaluation, no coins, streak
-  paused) and new logs are refused. Unarchiving is allowed.
+- A "minimum equals target" option disables the target and copies the
+  minimum. Positive: minimum > 0, target >= minimum. Negative: 0 <= target <=
+  limit, target 0 by default.
+- A habit has an implementation horizon: its goal's period, or 30 days from
+  its start by default (7 or 90 days on request); approval of the horizon
+  offers to archive it, never archives it by itself.
+- A `calendar` habit requires a goal, a calendar series held by no other
+  active habit and a plan; its due days are its series' events.
+- Positive minimum and target go up from the next period and down only when
+  the horizon renews; a negative limit and target never go up, and the app
+  proposes a lower limit after each approved week.
+- Archiving freezes the habit (no logs, no evaluation, streaks kept) until it
+  is unarchived. Reminders stay local notifications; server push is Phase 2.
 
 ## 4. Offline logging
 
@@ -102,23 +103,24 @@ Acceptance criteria:
 
 ## 5. Compliance rules
 
-- Positive habit: meets the minimum when the logged value reaches it, and the
-  target when it reaches the target.
-- Negative habit: each day is clean or has a relapse; the streak counts days
-  since the last relapse.
-- Streaks count in the habit's frequency unit.
+- Day: failed, minimum, partial or target (for negative habits, the limit
+  mirrors the minimum and exceeding it is a relapse that resets the streak).
+- Week and biweekly: approved by the habit's own minimum (every due day, or X
+  times). Month and quarter: approved when 90% of the due occurrences reach
+  the minimum, rounded up.
+- Above the day: failed, approved or approved at target. Every horizon
+  stores its percentage; streaks are kept per horizon.
 
-Acceptance criteria: rules R3 to R6 with their examples and edge cases, in the
-user's timezone.
+Acceptance criteria: ADR 0019 section 4 and the rules that replace R3 to R6,
+in the user's timezone.
 
-## 6. Automatic archive
+## 6. Archive proposal
 
-- After 30 consecutive compliant periods the habit moves to the Archive.
-- It leaves the Today view; it can still be logged and evaluated unless the
-  user turns "keep logging" off (rule R8).
+- When a habit or a goal is approved at the end of its horizon, the app
+  shows its result and offers to archive it. Nothing is archived by itself.
 
-Acceptance criteria: rule R8; the nightly job (`/docs/architecture/background-jobs.md`)
-archives at most once per habit and notifies in-app.
+Acceptance criteria: an archived habit leaves the Today view, refuses logs
+and sessions, is not evaluated and keeps its streaks; unarchiving resumes it.
 
 ## 7. Milestones
 
@@ -128,18 +130,19 @@ archives at most once per habit and notifies in-app.
 Acceptance criteria: rule R9; each milestone is created once per habit,
 threshold and streak, in both languages, and shown on the next app open.
 
-## 8. Weekly report
+## 8. Reports
 
-- Generated in-app when the user's week closes (local midnight after its last
-  day), by their week start day.
-- Details each habit against its minimum. Example: "Water: minimum 1.5 L,
-  average 1.6 L, met. Quit smoking: 5 of 7 days."
+- Weekly, monthly and quarterly reports, generated in-app when each period
+  closes, for every habit and every branch of the tree whatever its horizon.
+- Compliance per habit and per branch, heatmap, planned versus focused time,
+  focus per habit and branch, each goal against its expected pace, plan items
+  done and moved. The monthly report breaks down weeks and days, the
+  quarterly report months, weeks and days.
 
-Acceptance criteria: rule R11; one report per user and week, generated by the
-background job in the user's timezone, readable from the Week view, never
-emailed in the MVP (PDF and email are Phase 2). A local device alert at 09:00
-on the first day of the new week when the user keeps the weekly report alert
-on.
+Acceptance criteria: one report per user and period, generated by the
+background job in the user's timezone, with a notification; filters by
+polarity, result, branch and goal; never emailed in the MVP (PDF and email
+are Phase 2).
 
 ## 9. Week header
 
@@ -186,8 +189,9 @@ the cached events; rule R14 for orphaned blocks.
   when the user keeps the focus alert on (synced account preference).
   iOS limitations documented: the PWA must be installed and background alerts
   are not guaranteed.
-- Manual time is a session with source `manual`; source `timer` is
-  preferred.
+- Manual time does not exist: a session starts at most 5 minutes before an
+  event of the habit's series and counts only while that event is current
+  (ADR 0019). Each session shows the next pending plan items of its goal.
 
 Acceptance criteria: `/docs/architecture/sessions-module.md`, rules R15 to R17.
 
@@ -212,8 +216,9 @@ Acceptance criteria: `/docs/architecture/sessions-module.md`, rules R15 to R17.
   - Planned hours versus logged hours, separating session time and manual
     time.
   - Focus minutes per habit and per category.
-- Archive: archived habits, their history, the "keep logging" switch,
-  unarchive action.
+- Archive: archived habits and goals, their history, unarchive action.
+- Goals: the goals of each horizon with their sub-goals, metrics, plan and
+  linked habits, and read-only progress bars against the horizon.
 - Settings: profile, timezone, week start day, language, calendar connection
   and calendar selection (with the number of events this week per included
   calendar), reminders permission, device alerts (end of a focus phase,
@@ -235,16 +240,18 @@ language.
 
 ## 14. Gamification
 
-- Coins for meeting habits.
-- A streak freeze purchasable with coins that saves one missed period.
-- Coin amounts and the freeze price are configurable settings
-  (`COINS_PER_MINIMUM` 5, `COINS_PER_TARGET` 5, `STREAK_FREEZE_PRICE` 100,
-  `/docs/VARIABLES.md`). A freeze is applied by the user to a closed,
-  failed period within 48 hours. A user holds at most
-  `STREAK_FREEZE_MAX_AVAILABLE` (3) available freezes.
+- Coins per closed period of a habit's frequency (daily: minimum 2, partial
+  4, target 6; weekly three times that) and per approved goal (weekly 20,
+  monthly 100, quarterly 300; a sub-goal 30% of its parent). A failure
+  deducts twice the reward, and the balance never goes below zero.
+- An unpaid penalty of a monthly or quarterly goal locks goals of that
+  horizon until repurchased at the penalty price.
+- Streak freezes at 100 coins, at most three held, only for habits due every
+  day: one day per week, never consecutive, one habit per day; they keep the
+  streak but not the coins.
 
-Acceptance criteria: rules R18 and R19; every coin movement is a
-`CoinTransaction`; parameters live in server configuration, not in code.
+Acceptance criteria: ADR 0019 section 6; every coin movement is a
+`CoinTransaction`; amounts live in server configuration, not in code.
 
 ## 15. Privacy
 
@@ -287,6 +294,23 @@ transaction as the change; the purge leaves only a tombstone; the namespace
 answers `404` while `INTERNAL_COMMERCIAL_API_ENABLED` is off, and it is not
 enabled in production before the privacy policy names the new purpose
 (`/docs/privacy/privacy-requirements.md`).
+
+## 17. Goals and plans
+
+- SMART goals on weekly, monthly and quarterly horizons (calendar periods),
+  at most one parent goal per period of each horizon, optionally nested
+  (weekly in monthly in quarterly, same area). A parent goal has a SMART
+  title, an area, metrics, how it is verified, notes and a plan; sub-goals sit
+  in one category of the parent's area with their own metrics.
+- Metrics with a minimum and a target: outcome metrics entered by the user,
+  process metrics computed from habits and the plan.
+- A plan of stages, topics, subtopics and micro-tasks with estimated minutes
+  and optional dates, handed out to the sessions of the goal's calendar
+  habits; unfinished items move to the next event of the same series.
+
+Acceptance criteria: ADR 0019 sections 8 and 9; a goal is approved when
+every metric reaches its minimum; a failed goal can be rescheduled to the
+next free period with its metrics, habits and pending items.
 
 ## Out of the MVP
 

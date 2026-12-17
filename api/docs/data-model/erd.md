@@ -1,6 +1,12 @@
 # Data model
 
-Last updated: 01-12-2026
+Last updated: 17-12-2026
+
+> **Being redesigned (ADR 0019, 17-12-2026).** The life-area tree, goals,
+> metrics, plans, habit horizons and monthly and quarterly reports add
+> entities, and user categories, `keep_logging`, manual sessions, check-in
+> slots and quick adds go away. This model still describes the code as it is
+> until the redesign lands with the contract.
 
 Entity relationship diagram and field reference of Mikairo. It is the contract
 the Django models of `api` implement and the shape the Dexie tables of
