@@ -2,7 +2,7 @@ import { AppLink } from '@/shared/ui/molecules/app-link';
 import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 import { env } from '@/app/env/env';
@@ -73,6 +73,10 @@ export function GoogleCallbackPage() {
     defaultValues: { display_name: '' },
   });
   const { errors } = form.formState;
+  const consentsGiven = useWatch({
+    control: form.control,
+    name: ['terms', 'sensitive_data_consent'],
+  }).every(Boolean);
   const authenticated = session.data?.authenticated === true;
 
   useEffect(() => {
@@ -138,7 +142,13 @@ export function GoogleCallbackPage() {
           termsError={Boolean(errors.terms)}
           sensitiveError={Boolean(errors.sensitive_data_consent)}
         />
-        <Button type="submit" size={48} fullWidth loading={signup.isPending}>
+        <Button
+          type="submit"
+          size={48}
+          fullWidth
+          disabled={!consentsGiven}
+          loading={signup.isPending}
+        >
           {t('google.submit')}
         </Button>
       </StackedForm>

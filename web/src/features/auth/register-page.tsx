@@ -43,6 +43,10 @@ export function RegisterPage() {
   });
   const { errors } = form.formState;
   const [password, email] = useWatch({ control: form.control, name: ['password', 'email'] });
+  const consentsGiven = useWatch({
+    control: form.control,
+    name: ['terms', 'sensitive_data_consent'],
+  }).every(Boolean);
   const rules = [
     { key: 'length', ok: passwordRules.length(password) },
     { key: 'notEmail', ok: password.length > 0 && passwordRules.notEmail(password, email) },
@@ -133,7 +137,13 @@ export function RegisterPage() {
           termsError={Boolean(errors.terms)}
           sensitiveError={Boolean(errors.sensitive_data_consent)}
         />
-        <Button type="submit" size={48} fullWidth loading={signup.isPending}>
+        <Button
+          type="submit"
+          size={48}
+          fullWidth
+          disabled={!consentsGiven}
+          loading={signup.isPending}
+        >
           {t('register.submit')}
         </Button>
       </StackedForm>
