@@ -3,23 +3,23 @@
 Last updated: 10-11-2026
 
 The landing reuses the stack and structure of the TerraCore landing
-(`terracore-page`), adapted to Mikairo and built from the owner's design.
+(`terracore-page`), adapted to Mi Kairo and built from the owner's design.
 
 ## Stack
 
-| Piece | Choice | Notes |
-|---|---|---|
-| Framework | Astro, `output: 'static'`, `trailingSlash: 'always'` | Pre-rendered at build time, no adapter, no `prerender = false` route |
-| UI | No UI framework | Interactivity is vanilla JavaScript in Astro `<script>` blocks, driven by `data-*` attributes |
-| Styling | Scoped CSS in each component, no Tailwind | Design tokens (light and dark) as CSS custom properties in `src/styles/tokens.css`; the CSS mirrors the design declarations one to one, which utility classes could not do readably. Sizes are fluid against the page container (`cqi` units on `.k-page`) |
-| Icons | Local Lucide geometry in `src/utils/icons.ts`, rendered by the `Icon` atom | Same shapes and 1.75 stroke as the design, no icon dependency |
-| SEO | `@astrojs/sitemap`, JSON-LD, `public/robots.txt`, `public/llms.txt` | `docs/seo.md` |
-| Fonts | Self-hosted `woff2` in `public/fonts/` (Inter 400/500/600, Plus Jakarta Sans 600/700, JetBrains Mono 500; latin and latin-ext, from Fontsource) | No font CDN, fewer origins in the CSP |
-| Language | TypeScript strict | `astro check` as typecheck |
-| Package manager | pnpm, `packageManager` field; Node pinned in `.nvmrc` and `engines` | |
-| Tests | Vitest for typed content and helpers; Playwright E2E against the built `dist/` | |
-| Quality | ESLint, Prettier, Lighthouse CI | |
-| Hosting | Vercel, static only; security headers and CSP in `vercel.json` | `main` to production (`kairo.co`), `stg` to a preview environment |
+| Piece           | Choice                                                                                                                                          | Notes                                                                                                                                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework       | Astro, `output: 'static'`, `trailingSlash: 'always'`                                                                                            | Pre-rendered at build time, no adapter, no `prerender = false` route                                                                                                                                                                                       |
+| UI              | No UI framework                                                                                                                                 | Interactivity is vanilla JavaScript in Astro `<script>` blocks, driven by `data-*` attributes                                                                                                                                                              |
+| Styling         | Scoped CSS in each component, no Tailwind                                                                                                       | Design tokens (light and dark) as CSS custom properties in `src/styles/tokens.css`; the CSS mirrors the design declarations one to one, which utility classes could not do readably. Sizes are fluid against the page container (`cqi` units on `.k-page`) |
+| Icons           | Local Lucide geometry in `src/utils/icons.ts`, rendered by the `Icon` atom                                                                      | Same shapes and 1.75 stroke as the design, no icon dependency                                                                                                                                                                                              |
+| SEO             | `@astrojs/sitemap`, JSON-LD, `public/robots.txt`, `public/llms.txt`                                                                             | `docs/seo.md`                                                                                                                                                                                                                                              |
+| Fonts           | Self-hosted `woff2` in `public/fonts/` (Inter 400/500/600, Plus Jakarta Sans 600/700, JetBrains Mono 500; latin and latin-ext, from Fontsource) | No font CDN, fewer origins in the CSP                                                                                                                                                                                                                      |
+| Language        | TypeScript strict                                                                                                                               | `astro check` as typecheck                                                                                                                                                                                                                                 |
+| Package manager | pnpm, `packageManager` field; Node pinned in `.nvmrc` and `engines`                                                                             |                                                                                                                                                                                                                                                            |
+| Tests           | Vitest for typed content and helpers; Playwright E2E against the built `dist/`                                                                  |                                                                                                                                                                                                                                                            |
+| Quality         | ESLint, Prettier, Lighthouse CI                                                                                                                 |                                                                                                                                                                                                                                                            |
+| Hosting         | Vercel, static only; security headers and CSP in `vercel.json`                                                                                  | `main` to production (`kairo.co`), `stg` to a preview environment                                                                                                                                                                                          |
 
 ## Layout
 
@@ -36,7 +36,7 @@ src/
   scripts/        # vanilla TS: theme, menu, FAQ, cookie consent, GA4, sticky bar, TOC, click events
   styles/         # tokens.css, fonts.css, global.css
   utils/          # constants (APP_NAME, WAITLIST_URL, waLink()...), routes, icons, heatmap
-public/           # fonts, favicons, theme-init.js, robots.txt, llms.txt, site.webmanifest
+public/           # fonts, generated brands/, theme-init.js, robots.txt, llms.txt, site.webmanifest
 e2e/              # Playwright specs
 ```
 
@@ -46,7 +46,7 @@ design layers, as in the reference landing.
 
 ## Data and calls
 
-- The landing never calls the Mikairo API and has no database of its own.
+- The landing never calls the Mi Kairo API and has no database of its own.
 - **Waitlist.** The landing form sends directly to Lúmina OS with a server-verified Turnstile challenge. Preview and local builds disable submission. The header links to the PWA login at `PUBLIC_APP_URL`.
 - **Analytics.** GA4 (`PUBLIC_ANALYTICS_ID`) loads only after the visitor
   accepts analytics cookies in the banner or the preferences panel; the
@@ -62,15 +62,15 @@ design layers, as in the reference landing.
 
 Build time (bundled into the static site):
 
-| Variable | Description |
-|---|---|
-| `PUBLIC_APP_NAME` | Product name; the single place for it in the landing |
-| `PUBLIC_APP_URL` | Mikairo PWA origin for the header login; uses `http://app.mikairo.localhost:5174` in `.env.local` during development and must be set to Mikairo's own host for production builds |
-| `PUBLIC_SITE_URL` | Canonical site URL (`https://kairo.co`), used by Astro `site` and the sitemap |
-| `PUBLIC_SUPPORT_EMAIL` | Support and privacy mailbox shown in the footer and legal pages (`contact@luminaw.co`) |
-| `PUBLIC_LEAD_API_URL`, `PUBLIC_LEAD_SITE_ORIGIN`, `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_TURNSTILE_SCRIPT_URL` | Production lead endpoint, exact site origin and public anti-bot configuration |
-| `PUBLIC_ANALYTICS_ID` | Optional GA4 measurement id; empty disables analytics and the cookie banner |
-| `CONTACT_WHATSAPP` | Lúmina W WhatsApp, digits only with the country code; feeds `WHATSAPP_NUMBER` and `waLink()` |
+| Variable                                                                                                     | Description                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUBLIC_APP_NAME`                                                                                            | Product name; the single place for it in the landing                                                                                                                               |
+| `PUBLIC_APP_URL`                                                                                             | Mi Kairo PWA origin for the header login; uses `http://app.mikairo.localhost:5174` in `.env.local` during development and must be set to Mi Kairo's own host for production builds |
+| `PUBLIC_SITE_URL`                                                                                            | Canonical site URL (`https://kairo.co`), used by Astro `site` and the sitemap                                                                                                      |
+| `PUBLIC_SUPPORT_EMAIL`                                                                                       | Support and privacy mailbox shown in the footer and legal pages (`contact@luminaw.co`)                                                                                             |
+| `PUBLIC_LEAD_API_URL`, `PUBLIC_LEAD_SITE_ORIGIN`, `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_TURNSTILE_SCRIPT_URL` | Production lead endpoint, exact site origin and public anti-bot configuration                                                                                                      |
+| `PUBLIC_ANALYTICS_ID`                                                                                        | Optional GA4 measurement id; empty disables analytics and the cookie banner                                                                                                        |
+| `CONTACT_WHATSAPP`                                                                                           | Lúmina W WhatsApp, digits only with the country code; feeds `WHATSAPP_NUMBER` and `waLink()`                                                                                       |
 
 Every variable has the production value as its fallback in
 `src/utils/constants.ts`; `.env.example` lists them.

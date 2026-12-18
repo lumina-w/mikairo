@@ -1,4 +1,6 @@
 /// <reference types="vitest/config" />
+import { execFileSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
@@ -84,6 +86,11 @@ function appNameInHtml(appName: string): Plugin {
   };
 }
 
+execFileSync(process.execPath, [
+  join(dirname(process.cwd()), 'ui/scripts/sync-brand-files.mjs'),
+  'web',
+]);
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   const appName = env.VITE_APP_NAME || 'Mi Kairo';
@@ -106,7 +113,7 @@ export default defineConfig(({ mode }) => {
       VitePWA({
         registerType: 'prompt',
         injectRegister: false,
-        includeAssets: ['favicon.svg', 'icons/*.png', 'theme-init.js', 'robots.txt'],
+        includeAssets: ['brands/favicon.ico', 'brands/*.png', 'theme-init.js', 'robots.txt'],
         manifest: {
           name: appName,
           short_name: appName,
@@ -119,16 +126,10 @@ export default defineConfig(({ mode }) => {
           background_color: '#F7F8FA',
           theme_color: '#0E7C7B',
           icons: [
-            { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-            { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: '/brands/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: '/brands/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
             {
-              src: '/icons/icon-maskable-192.png',
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
-            {
-              src: '/icons/icon-maskable-512.png',
+              src: '/brands/icon-maskable-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -138,13 +139,13 @@ export default defineConfig(({ mode }) => {
             {
               name: 'Hoy',
               url: '/today',
-              icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
+              icons: [{ src: '/brands/icon-192.png', sizes: '192x192' }],
             },
             {
               name: 'Iniciar sesión de enfoque',
               short_name: 'Sesión',
               url: '/sessions',
-              icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }],
+              icons: [{ src: '/brands/icon-192.png', sizes: '192x192' }],
             },
           ],
         },

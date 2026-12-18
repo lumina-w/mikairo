@@ -228,7 +228,7 @@ export function MilestoneCleanDaysIllustration(props: Props) {
       <circle cx="100" cy="100" r="56" fill="var(--k-success, #2FA36B)" />
       <path
         fill="none"
-        stroke="var(--k-on-success, #FFFFFF)"
+        stroke="var(--k-on-success, #05261A)"
         strokeLinecap="round"
         strokeLinejoin="round"
         strokeWidth="1.749975"

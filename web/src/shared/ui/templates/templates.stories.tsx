@@ -76,7 +76,7 @@ export const Onboarding: Story = {
   render: () => (
     <OnboardingTemplate
       step={1}
-      title="Hagamos Mikairo tuyo"
+      title="Hagamos Mi Kairo tuyo"
       subtitle="Tres datos para que tus días y semanas cuadren con tu vida."
       skipTo="/today"
     >

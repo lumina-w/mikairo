@@ -38,6 +38,9 @@ COPY --chown=node:node web/package.json web/
 RUN --mount=type=cache,id=mikairo-pnpm-store,target=/pnpm/store,uid=1000,gid=1000 \
     pnpm install --frozen-lockfile --filter "web..." --store-dir /pnpm/store
 
+COPY --chown=node:node ui/scripts/sync-brand-files.mjs ui/scripts/
+COPY --chown=node:node ui/src/brands/generated/ ui/src/brands/generated/
+
 # Only the exact Playwright version of web/package.json, so the stage below is
 # rebuilt when that version changes, not on every lockfile change.
 FROM base AS playwright-version

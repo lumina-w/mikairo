@@ -4,6 +4,8 @@
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 !scripts/node-container.sh
+!ui/scripts/sync-brand-files.mjs
+!ui/src/brands/generated/
 !web/
 !api/openapi.yaml
 !ui/docs/design/
@@ -21,3 +23,5 @@ web/e2e
 web/**/*.md
 web/Dockerfile
 web/Dockerfile.dockerignore
+
+web/public/brands/

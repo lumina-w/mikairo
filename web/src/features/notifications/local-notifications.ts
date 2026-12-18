@@ -80,8 +80,8 @@ export async function showLocalNotification(
   const options: NotificationOptions & { vibrate?: number[] } = {
     body,
     tag,
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-192.png',
+    icon: '/brands/icon-192.png',
+    badge: '/brands/icon-192.png',
     vibrate: [120, 60, 120],
   };
   if (registration) await registration.showNotification(title, options);

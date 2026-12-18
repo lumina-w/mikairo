@@ -3,7 +3,7 @@
 Last updated: 09-11-2026
 
 Manifest, service worker, caching, notifications and platform limitations of
-the Mikairo PWA. Canonical context: `web/docs/frontend-architecture.md`
+the Mi Kairo PWA. Canonical context: `web/docs/frontend-architecture.md`
 and `api/docs/architecture/sessions-module.md`.
 
 ## Manifest
@@ -11,8 +11,10 @@ and `api/docs/architecture/sessions-module.md`.
 - `name` and `short_name` from `VITE_APP_NAME` at build time (the product name
   lives in one place).
 - `display: standalone`, `start_url: /today`, `scope: /`, theme and
-  background colors from the future design source, maskable icons at 192 and
-  512 px.
+  background colors from the future design source, regular icons at 192 and
+  512 px and a maskable icon at 512 px. Brand files are sourced from
+  `ui/src/brands/generated/` and served
+  at `/brands/*` on the application origin.
 - `lang` follows the default language; screenshots for install surfaces once
   the UI exists.
 
