@@ -64,24 +64,31 @@ async function placeMark(size, width, height, circular = false) {
   return png(canvas.composite([{ input: mark, gravity: 'centre' }]));
 }
 
+// The largest box within `ratio` of the icon whose size has the icon's parity,
+// so the margins are whole pixels and the mark sits exactly on the centre.
+function centredBox(size, ratio) {
+  const box = Math.floor(size * ratio);
+  return (size - box) % 2 === 0 ? box : box - 1;
+}
+
 // The browser and `any` icons are a full circle; the Apple touch and maskable
 // icons stay square because iOS and the launcher apply their own mask.
 function regularIcon(size) {
-  const box = Math.round(size * 0.72);
+  const box = centredBox(size, 0.72);
   return placeMark(size, box, box, true);
 }
 
 function appleTouchIcon() {
   const size = 180;
-  const box = Math.round(size * 0.75);
+  const box = centredBox(size, 0.75);
   return placeMark(size, box, box);
 }
 
 async function maskableIcon() {
   const size = 512;
-  const { width, height } = await sharp(onPrimaryMark).metadata();
-  const scale = (size * 0.72) / Math.hypot(width, height);
-  return placeMark(size, Math.round(width * scale), Math.round(height * scale));
+  // The mark is square, so its diagonal fits the 80 % safe circle at 72 / √2.
+  const box = centredBox(size, 0.72 / Math.SQRT2);
+  return placeMark(size, box, box);
 }
 
 async function favicon() {
