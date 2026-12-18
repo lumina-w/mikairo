@@ -29,7 +29,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "bash ../scripts/node-container.sh ui -- sh -c 'node scripts/generate-brands.mjs --check && node scripts/generate-tokens.mjs --check && vite build && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs'",
+    "build": "bash ../scripts/node-container.sh ui -- sh -c 'node scripts/generate-brands.mjs --check && node scripts/generate-tokens.mjs --check && vite build && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/copy-styles.mjs'",
     "tokens:build": "bash ../scripts/node-container.sh ui -- node scripts/generate-tokens.mjs",
     "tokens:check": "bash ../scripts/node-container.sh ui -- node scripts/generate-tokens.mjs --check",
     "typecheck": "bash ../scripts/node-container.sh ui -- tsc -p tsconfig.json --noEmit",
@@ -80,25 +80,26 @@
     "eslint-plugin-storybook": "10.6.10",
     "globals": "17.15.0",
     "jsdom": "31.0.0",
-    "lucide-react": "1.92.0",
     "prettier": "3.10.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "0.35.6",
     "storybook": "10.6.10",
+    "storybook-addon-pseudo-states": "10.6.10",
     "tailwindcss": "4.3.5",
     "ts-dedent": "^2.3.0",
+    "tsc-alias": "1.9.12",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "vite": "8.4.4",
     "vitest": "5.1.2"
   },
   "peerDependencies": {
-    "lucide-react": "^1.70.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "dependencies": {
+    "lucide-react": "1.92.0",
     "tailwind-merge": "3.7.3"
   }
 }

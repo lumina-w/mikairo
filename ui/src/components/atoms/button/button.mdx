@@ -1,0 +1,362 @@
+import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { Button } from '@/components/atoms/button';
+import * as ButtonStories from './button.stories';
+import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={ButtonStories} />
+
+# Button
+
+## Overview
+
+**Status:** `beta`
+
+A button starts an action in the current view: it saves, sends, confirms or deletes. Its variant tells how important the action is, and it never moves the person to another page.
+
+<ThemePreview of={ButtonStories.Playground} />
+
+## When to use
+
+- **Confirming a form or a dialog:** one `primary` button for the main action, `secondary` or `ghost` for the others.
+- **Destructive actions:** `danger` when the action deletes data and cannot be undone, `dangerGhost` for the same action in a quiet place.
+- **Moving to another page:** Use [Link](?path=/docs/atoms-link--docs) instead.
+- **An action shown only as an icon:** Use [IconButton](?path=/docs/atoms-iconbutton--docs) instead.
+
+## Anatomy
+
+1. **Container:** the clickable area, with the fill, border and radius of the variant.
+2. **Leading icon (optional):** before the label; the spinner takes its place while loading.
+3. **Label:** the visible text, passed as children.
+4. **Trailing icon (optional):** after the label, for a direction such as continue.
+
+<ThemePreview of={ButtonStories.LeadingIcon} />
+
+## Variants
+
+### Primary
+
+The filled action colour, the strongest button.
+
+**When to use:** the main action of a view or a dialog, once per view.
+
+**When not to use:** a second action next to the main one; use `secondary` or `ghost` instead.
+
+<ThemePreview of={ButtonStories.Playground} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Container', token: '--mk-color-action' },
+    { part: 'Container on hover and active', token: '--mk-color-action-hover' },
+    { part: 'Label and icons', token: '--mk-color-on-action' },
+  ]}
+/>
+
+### Secondary
+
+A surface with a control border.
+
+**When to use:** an action that supports the primary one, such as cancel or back.
+
+**When not to use:** the only action of a view; use `primary` instead.
+
+<ThemePreview of={ButtonStories.Secondary} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Container', token: '--mk-color-surface' },
+    { part: 'Container on hover and active', token: '--mk-color-surface-sunken' },
+    { part: 'Border', token: '--mk-color-border-control' },
+    { part: 'Label and icons', token: '--mk-color-fg' },
+  ]}
+/>
+
+### Ghost
+
+No fill until the pointer is over it.
+
+**When to use:** a low-emphasis action among other content, such as resend or skip.
+
+**When not to use:** an action the person must find quickly; use `primary` or `secondary` instead.
+
+<ThemePreview of={ButtonStories.Ghost} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Container on hover and active', token: '--mk-color-action-subtle' },
+    { part: 'Label and icons', token: '--mk-color-action-text' },
+  ]}
+/>
+
+### Danger
+
+The filled danger colour.
+
+**When to use:** the confirming action of something that deletes data and cannot be undone.
+
+**When not to use:** an action that can be reverted, or the button that opens the confirmation; use `dangerGhost` or `secondary` instead.
+
+<ThemePreview of={ButtonStories.Danger} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Container', token: '--mk-color-danger-strong' },
+    { part: 'Container on hover and active', token: '--mk-color-danger-hover' },
+    { part: 'Label and icons', token: '--mk-color-on-danger' },
+  ]}
+/>
+
+### Danger ghost
+
+Danger text with no fill until the pointer is over it.
+
+**When to use:** a destructive action in a list or a settings section, which then asks for confirmation.
+
+**When not to use:** the final confirmation; use `danger` instead.
+
+<ThemePreview of={ButtonStories.DangerGhost} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Container on hover and active', token: '--mk-color-danger-subtle' },
+    { part: 'Label and icons', token: '--mk-color-danger-text' },
+  ]}
+/>
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>
+        <code>control-sm</code>
+      </td>
+      <td>Dense rows and toolbars; its hit area stays 44 px high.</td>
+      <ThemePreview of={ButtonStories.Small} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>control-md</code>
+      </td>
+      <td>The default for forms and dialogs.</td>
+      <ThemePreview of={ButtonStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>
+        <code>control-lg</code>
+      </td>
+      <td>The main action of an onboarding or sign-in screen.</td>
+      <ThemePreview of={ButtonStories.Large} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Default</td>
+      <td>The action is available.</td>
+      <ThemePreview of={ButtonStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>A pointer is over the button.</td>
+      <ThemePreview of={ButtonStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>The button has keyboard focus: the focus outline appears.</td>
+      <ThemePreview of={ButtonStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>Active</td>
+      <td>The pointer or a key is pressing the button.</td>
+      <ThemePreview of={ButtonStories.Active} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled (<code>disabled</code>, <code>aria-disabled</code>)
+      </td>
+      <td>The action is not available yet; the button stays focusable so its label is read.</td>
+      <ThemePreview of={ButtonStories.Disabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Loading (<code>loading</code>, <code>aria-busy</code>)
+      </td>
+      <td>The action is running; a spinner takes the leading icon's place and the label stays.</td>
+      <ThemePreview of={ButtonStories.Loading} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Container', token: '--mk-radius-control' },
+    { part: 'Container', token: '--mk-gap-inline' },
+    { part: 'Container (sm)', token: '--mk-size-control-sm' },
+    { part: 'Container (md)', token: '--mk-size-control-md' },
+    { part: 'Container (lg)', token: '--mk-size-control-lg' },
+    { part: 'Hit area', token: '--mk-size-tap' },
+    { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Label', token: '--mk-text-style-control' },
+    { part: 'Icons', token: '--mk-size-icon-sm' },
+  ]}
+/>
+
+## Props
+
+<ArgTypes of={ButtonStories} />
+
+`disabled` does not set the native attribute: the button keeps its focus and its name, and the click is ignored.
+
+## Accessibility
+
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. Every label and fill pair is a contrast pair of the Colors foundation. Verified by `tests/foundations.test.ts`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. The button is a native `button`, activated with Enter and Space. Verified by `src/components/atoms/button/button.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every size is at least 44 px high; `sm` extends its hit area to `tap`. Verified by `src/components/atoms/button/button.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The label names the button, and `aria-disabled` and `aria-busy` expose its state. Verified by `e2e/components.a11y.spec.ts`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Activates the button.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Activates the button.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the button, also when it is disabled or loading.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/).
+
+## Content
+
+- **Case:** sentence case, no final period.
+- **Language:** every label comes in through `children`, translated by the product.
+- **Length:** at most three words, so the label fits on one line on a 360 px screen.
+- **Verb:** the label names the action it performs (Save changes, Send link), never OK or Yes.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Use one primary button per view.
+        <PracticeExample>
+          <div className="flex gap-inline">
+            <Button>Save changes</Button>
+            <Button variant="secondary">Cancel</Button>
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Put two primary buttons next to each other.
+        <PracticeExample>
+          <div className="flex gap-inline">
+            <Button>Save changes</Button>
+            <Button>Cancel</Button>
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the action in the label.
+        <PracticeExample>
+          <Button>Send link</Button>
+        </PracticeExample>
+      </td>
+      <td>
+        Label a button with a vague word.
+        <PracticeExample>
+          <Button>OK</Button>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the label visible while the action runs.
+        <PracticeExample>
+          <Button loading>Saving</Button>
+        </PracticeExample>
+      </td>
+      <td>
+        Replace the label with a spinner alone.
+        <PracticeExample>
+          <code>{'<Button>{loading ? <Spinner /> : "Save"}</Button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use `danger` only to confirm a deletion.
+        <PracticeExample>
+          <Button variant="danger">Delete account</Button>
+        </PracticeExample>
+      </td>
+      <td>
+        Color an ordinary action red.
+        <PracticeExample>
+          <Button variant="danger">Save changes</Button>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

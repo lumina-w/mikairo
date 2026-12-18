@@ -1,0 +1,191 @@
+import { Divider } from '@/components/atoms/divider';
+import * as DividerStories from './divider.stories';
+import { Text } from '@/components/atoms/text';
+import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
+import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={DividerStories} />
+
+# Divider
+
+## Overview
+
+**Status:** `beta`
+
+A divider is a thin line that separates groups of content. It is decorative: hidden from assistive technology, so structure comes from headings and lists, never from the line.
+
+<ThemePreview of={DividerStories.Playground} />
+
+## When to use
+
+- **Between groups in a list or a sheet:** the `horizontal` orientation.
+- **Between items on a row:** the `vertical` orientation, which stretches with the row.
+- **A break that carries meaning:** Use a heading instead.
+
+## Anatomy
+
+1. **Line:** one pixel of `border`.
+
+<ThemePreview of={DividerStories.Playground} />
+
+## Variants
+
+### Horizontal
+
+A full-width line.
+
+**When to use:** between stacked groups.
+
+**When not to use:** between items on a row; use `vertical`.
+
+<ThemePreview of={DividerStories.Playground} />
+
+<ComponentTokens rows={[{ part: 'Line', token: '--mk-color-border' }]} />
+
+### Vertical
+
+A line as tall as its row.
+
+**When to use:** between items on a row, such as two links.
+
+**When not to use:** between stacked groups; use `horizontal`.
+
+<ThemePreview of={DividerStories.Vertical} />
+
+<ComponentTokens rows={[{ part: 'Line', token: '--mk-color-border' }]} />
+
+## Sizes
+
+Divider has one thickness, one pixel.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>Divider has no other state.</td>
+      <ThemePreview of={DividerStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+The line is one pixel thick, the value of the default border width.
+
+<ComponentTokens
+  rows={[
+    { part: 'Line', token: '--mk-color-border' },
+    { part: 'Thickness', token: '--mk-border-width-default' },
+  ]}
+/>
+
+## Props
+
+<ArgTypes of={DividerStories} />
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The divider is `aria-hidden`, so headings and lists carry the structure. Verified by `src/components/atoms/divider/divider.test.tsx`.
+
+Divider has no keyboard interaction.
+
+## Content
+
+- **Text:** Divider has no text. A labelled break, such as or between two sign-in options, is a molecule still to come.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Separate groups.
+        <PracticeExample>
+          <span className="flex w-40 flex-col gap-2">
+            <Text variant="bodySm">Habits</Text>
+            <Divider />
+            <Text variant="bodySm">Sessions</Text>
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Separate every row.
+        <PracticeExample>
+          <span className="flex w-40 flex-col gap-1">
+            <Text variant="bodySm">One</Text>
+            <Divider />
+            <Text variant="bodySm">Two</Text>
+            <Divider />
+            <Text variant="bodySm">Three</Text>
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a heading for structure.
+        <PracticeExample>
+          <Text as="h3" variant="title">
+            Sessions
+          </Text>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a line as the only structure.
+        <PracticeExample>
+          <code>{'<Divider /> instead of a heading'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let a vertical divider stretch.
+        <PracticeExample>
+          <span className="flex h-8 items-center gap-2">
+            <Text variant="bodySm">Terms</Text>
+            <Divider orientation="vertical" />
+            <Text variant="bodySm">Privacy</Text>
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Give a divider a fixed height.
+        <PracticeExample>
+          <code>{'<Divider orientation="vertical" className="h-3" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the border colour.
+        <PracticeExample>
+          <span className="w-40">
+            <Divider />
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Colour a divider.
+        <PracticeExample>
+          <code>{'<Divider className="bg-action" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

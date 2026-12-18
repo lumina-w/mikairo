@@ -1,0 +1,270 @@
+import { Button } from '@/components/atoms/button';
+import { Link } from '@/components/atoms/link';
+import * as LinkStories from './link.stories';
+import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
+import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={LinkStories} />
+
+# Link
+
+## Overview
+
+**Status:** `beta`
+
+A link takes the person to another page or place. It renders an `a` by default, or the router component passed in `as`, so in-app navigation keeps client-side routing.
+
+<ThemePreview of={LinkStories.Playground} />
+
+## When to use
+
+- **Inside a sentence:** the `inline` variant, underlined so it is not told apart by colour alone.
+- **On its own line:** the `standalone` variant, such as Forgot your password? under a form.
+- **An action that changes data:** Use [Button](?path=/docs/atoms-button--docs) instead.
+
+## Anatomy
+
+1. **Text:** the link text, in the action colour or muted.
+2. **Trailing icon (optional):** an arrow for a standalone link, or the external icon with its visually hidden text.
+
+<ThemePreview of={LinkStories.StandaloneArrow} />
+
+## Variants
+
+### Inline
+
+Underlined text that keeps the type style of the sentence around it.
+
+**When to use:** a link inside running text, a hint or an error message.
+
+**When not to use:** a link that stands alone on its line; use `standalone`.
+
+<ThemePreview of={LinkStories.Playground} />
+
+<ComponentTokens rows={[{ part: 'Text', token: '--mk-color-action-text' }]} />
+
+### Standalone
+
+Label text with a 44 px hit area, underlined on hover, with an optional trailing arrow.
+
+**When to use:** a link on its own line, such as below a form or at the end of a card.
+
+**When not to use:** inside a sentence, where the taller box breaks the line; use `inline`.
+
+<ThemePreview of={LinkStories.Standalone} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Text', token: '--mk-color-action-text' },
+    { part: 'Text', token: '--mk-text-style-label' },
+    { part: 'Hit area', token: '--mk-size-tap' },
+    { part: 'Arrow', token: '--mk-size-icon-sm' },
+  ]}
+/>
+
+### Tones
+
+`action` is the default. `muted` is for secondary links, such as legal links in a footer.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tone</th>
+      <th>Use</th>
+      <th>Role</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>action</code>
+      </td>
+      <td>Most links.</td>
+      <td>
+        <code>action-text</code>
+      </td>
+      <ThemePreview of={LinkStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>muted</code>
+      </td>
+      <td>A secondary link that should not compete with the content.</td>
+      <td>
+        <code>fg-muted</code>
+      </td>
+      <ThemePreview of={LinkStories.Muted} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Sizes
+
+Link has no sizes: an inline link takes the size of its sentence, and a standalone link uses the `label` text style.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>No interaction.</td>
+      <ThemePreview of={LinkStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>A pointer is over it: the underline thickens, or appears on a standalone link.</td>
+      <ThemePreview of={LinkStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>It has keyboard focus.</td>
+      <ThemePreview of={LinkStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        External (<code>externalLabel</code>)
+      </td>
+      <td>It opens another site in a new tab.</td>
+      <ThemePreview of={LinkStories.External} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Text', token: '--mk-color-action-text' },
+    { part: 'Text (muted)', token: '--mk-color-fg-muted' },
+    { part: 'Text (muted, hover)', token: '--mk-color-fg' },
+    { part: 'External icon', token: '--mk-size-icon-xs' },
+    { part: 'Focus outline corners', token: '--mk-radius-sm' },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+  ]}
+/>
+
+## Props
+
+<ArgTypes of={LinkStories} />
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An inline link is underlined at rest. Verified by `src/components/atoms/link/link.test.tsx`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `action-text` and `fg-muted` are contrast pairs of the Colors foundation. Verified by `tests/foundations.test.ts`.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of a link is clear from its text. The external text is part of the name. Verified by `src/components/atoms/link/link.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
+- [3.2.5 Change on Request](https://www.w3.org/TR/WCAG22/#change-on-request). Opening a new window happens only on request. An external link says it opens a new tab in its name. Verified by `src/components/atoms/link/link.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Follows the link.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the link.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [link pattern](https://www.w3.org/WAI/ARIA/apg/patterns/link/).
+
+## Content
+
+- **Link text:** where it goes, Create an account, never Click here, passed by the product in its language.
+- **External text:** a short note such as (opens in a new tab), passed by the product in its language.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say where the link goes.
+        <PracticeExample>
+          <Link href="#">Create an account</Link>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a vague text.
+        <PracticeExample>
+          <Link href="#">Click here</Link>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use Button for an action.
+        <PracticeExample>
+          <Button variant="ghost">Sign out</Button>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a link to submit or delete.
+        <PracticeExample>
+          <code>{'<Link onClick={deleteAccount}>Delete</Link>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say when a link opens a new tab.
+        <PracticeExample>
+          <Link href="https://example.com" externalLabel="(opens in a new tab)">
+            Privacy policy
+          </Link>
+        </PracticeExample>
+      </td>
+      <td>
+        Open a new tab without saying so.
+        <PracticeExample>
+          <code>{'<a href="…" target="_blank">Privacy policy</a>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the underline inside text.
+        <PracticeExample>
+          <span>
+            Read the <Link href="#">terms</Link>.
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Remove the underline of an inline link.
+        <PracticeExample>
+          <code>{'<Link className="no-underline">terms</Link>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

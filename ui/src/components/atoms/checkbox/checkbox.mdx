@@ -1,0 +1,224 @@
+import { Checkbox } from '@/components/atoms/checkbox';
+import * as CheckboxStories from './checkbox.stories';
+import { Label } from '@/components/atoms/label';
+import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
+import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={CheckboxStories} />
+
+# Checkbox
+
+## Overview
+
+**Status:** `beta`
+
+A checkbox turns one option on or off, such as accepting the terms. It is a native checkbox, invisible over a 44 px hit area, that drives a 22 px box drawn beside it.
+
+<ThemePreview of={CheckboxStories.Playground} />
+
+## When to use
+
+- **A yes or no that takes effect on submit:** accept the terms, remember this device.
+- **Several independent options:** one checkbox each.
+- **A setting that applies at once:** Use a switch, still to come, instead.
+
+## Anatomy
+
+1. **Hit area:** the invisible native input, `tap` square.
+2. **Box:** a 22 px square with an emphasis border, filled with `action` when checked.
+3. **Check:** a Lucide check in `on-action`, shown only when checked.
+
+<ThemePreview of={CheckboxStories.Checked} />
+
+## Variants
+
+Checkbox has no variants.
+
+## Sizes
+
+Checkbox has one size: a 22 px box (`size-5.5`, the size the request set; there is no size token for it yet) inside a `tap` hit area.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Unchecked</td>
+      <td>The option is off.</td>
+      <ThemePreview of={CheckboxStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Checked</td>
+      <td>The option is on.</td>
+      <ThemePreview of={CheckboxStories.Checked} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>A pointer is over it.</td>
+      <ThemePreview of={CheckboxStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>It has keyboard focus.</td>
+      <ThemePreview of={CheckboxStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Invalid (<code>aria-invalid</code>)
+      </td>
+      <td>It must be checked to go on; pair it with an error message.</td>
+      <ThemePreview of={CheckboxStories.Invalid} layout="cells" />
+    </tr>
+    <tr>
+      <td>Disabled</td>
+      <td>The option is unavailable.</td>
+      <ThemePreview of={CheckboxStories.Disabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Disabled and checked</td>
+      <td>An option that is on and cannot change.</td>
+      <ThemePreview of={CheckboxStories.DisabledChecked} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Hit area', token: '--mk-size-tap' },
+    { part: 'Box', token: '--mk-color-surface' },
+    { part: 'Box', token: '--mk-radius-sm' },
+    { part: 'Border', token: '--mk-color-border-control' },
+    { part: 'Border', token: '--mk-border-width-emphasis' },
+    { part: 'Border on hover', token: '--mk-color-fg-subtle' },
+    { part: 'Border (invalid)', token: '--mk-color-danger' },
+    { part: 'Box (checked)', token: '--mk-color-action' },
+    { part: 'Check', token: '--mk-color-on-action' },
+    { part: 'Check', token: '--mk-size-icon-sm' },
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+## Props
+
+<ArgTypes of={CheckboxStories} />
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Checked shows a check mark, not only a fill. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. Not yet verified by a test: the `border-control` pair is not in the contrast pairs.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native checkbox, toggled with Space. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The box shows the 2 px `action` outline, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The hit area is 44 by 44. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The native input exposes checked, `aria-invalid` and disabled. Verified by `e2e/components.a11y.spec.ts`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Toggles the checkbox.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the checkbox.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/).
+
+## Content
+
+- **Label:** the option as a statement, I accept the terms, linked with a Label and `htmlFor`.
+- **Default:** leave consent unchecked; the person checks it.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Label the checkbox.
+        <PracticeExample>
+          <span className="inline-flex items-center">
+            <Checkbox id="do-terms" />
+            <Label htmlFor="do-terms">I accept the terms</Label>
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a checkbox without a name.
+        <PracticeExample>
+          <code>{'<Checkbox />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Leave consent unchecked.
+        <PracticeExample>
+          <Checkbox aria-label="Send me news" />
+        </PracticeExample>
+      </td>
+      <td>
+        Check consent for the person.
+        <PracticeExample>
+          <Checkbox aria-label="Send me news" defaultChecked />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a positive statement.
+        <PracticeExample>
+          <Label>Remember this device</Label>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a negative statement.
+        <PracticeExample>
+          <Label>Don't forget this device</Label>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pair invalid with a message.
+        <PracticeExample>
+          <code>{'<Checkbox invalid aria-describedby="terms-error" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show invalid with no message.
+        <PracticeExample>
+          <Checkbox aria-label="Terms" invalid />
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

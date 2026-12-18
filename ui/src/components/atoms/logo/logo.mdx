@@ -1,0 +1,297 @@
+import { Logo } from '@/components/atoms/logo';
+import * as LogoStories from './logo.stories';
+import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
+import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={LogoStories} />
+
+# Logo
+
+## Overview
+
+**Status:** `beta`
+
+The logo is the brand mark, alone (isotype) or with the product name beside it (full). The name comes from the `name` prop, never from the component, and the mark colours are theme variables, so it follows light and dark on its own.
+
+<ThemePreview of={LogoStories.Playground} />
+
+## When to use
+
+- **App header and splash:** the `full` variant with the product name.
+- **Tight space:** the `isotype` variant, such as a collapsed sidebar.
+- **Favicons and store icons:** Use the files of [Brand files](?path=/docs/guides-brand-files--docs) instead.
+
+## Anatomy
+
+1. **Mark:** the arc in `action` and the dot in `streak`.
+2. **Name (optional):** the product name in the display family, bold, passed in `name`.
+
+<ThemePreview of={LogoStories.Full} />
+
+## Variants
+
+### Isotype
+
+The mark alone.
+
+**When to use:** a small or square space.
+
+**When not to use:** the first screen a person sees; use `full` so the name is there.
+
+<ThemePreview of={LogoStories.Playground} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Arc', token: '--mk-color-action' },
+    { part: 'Dot', token: '--mk-color-streak' },
+  ]}
+/>
+
+### Full
+
+The mark followed by the product name.
+
+**When to use:** the app header, sign-in and splash screens.
+
+**When not to use:** a space narrower than the name; use `isotype`.
+
+<ThemePreview of={LogoStories.Full} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Arc', token: '--mk-color-action' },
+    { part: 'Dot', token: '--mk-color-streak' },
+    { part: 'Name', token: '--mk-color-fg' },
+    { part: 'Name', token: '--mk-font-family-display' },
+  ]}
+/>
+
+### Tones
+
+`default` uses the brand colours. `mono` draws everything in the current colour, and `onAction` sits on an `action` fill.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tone</th>
+      <th>Use</th>
+      <th>Role</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>default</code>
+      </td>
+      <td>Most surfaces.</td>
+      <td>
+        <code>action, streak</code>
+      </td>
+      <ThemePreview of={LogoStories.Full} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>mono</code>
+      </td>
+      <td>A single-colour context, such as a muted footer.</td>
+      <td>
+        <code>currentColor</code>
+      </td>
+      <ThemePreview of={LogoStories.Mono} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>onAction</code>
+      </td>
+      <td>On an `action` fill, such as a splash screen.</td>
+      <td>
+        <code>on-action, streak</code>
+      </td>
+      <ThemePreview of={LogoStories.OnAction} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>
+        <code>icon-lg</code>
+      </td>
+      <td>Headers and compact bars.</td>
+      <ThemePreview of={LogoStories.Small} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>icon-xl</code>
+      </td>
+      <td>Sign-in and empty screens.</td>
+      <ThemePreview of={LogoStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>
+        <code>icon-hero</code>
+      </td>
+      <td>Splash and welcome screens.</td>
+      <ThemePreview of={LogoStories.Large} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Labelled (<code>label</code>, <code>role="img"</code>)
+      </td>
+      <td>The logo is the only thing that names the product on the screen.</td>
+      <ThemePreview of={LogoStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Decorative (<code>aria-hidden</code>)
+      </td>
+      <td>The product name is already in text nearby.</td>
+      <ThemePreview of={LogoStories.Decorative} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Arc', token: '--mk-color-action' },
+    { part: 'Arc (on action)', token: '--mk-color-on-action' },
+    { part: 'Dot', token: '--mk-color-streak' },
+    { part: 'Mark (sm)', token: '--mk-size-icon-lg' },
+    { part: 'Mark (md)', token: '--mk-size-icon-xl' },
+    { part: 'Mark (lg)', token: '--mk-size-icon-hero' },
+    { part: 'Name', token: '--mk-font-family-display' },
+    { part: 'Name', token: '--mk-font-weight-bold' },
+    { part: 'Gap', token: '--mk-gap-inline' },
+  ]}
+/>
+
+## Props
+
+<ArgTypes of={LogoStories} />
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. A labelled logo is one image named by `label`; a decorative one is hidden. Verified by `src/components/atoms/logo/logo.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphical objects have 3:1 against their surroundings. Not yet verified by a test: the mark colours are brand colours outside the contrast pairs.
+
+Logo has no keyboard interaction.
+
+## Content
+
+- **Name:** the product name from the app configuration, never written into the component.
+- **Label:** the product name, passed by the product; leave it out when the name is already in text nearby.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the product name.
+        <PracticeExample>
+          <code>{'<Logo variant="full" name={appName} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hardcode the name.
+        <PracticeExample>
+          <code>{'<span>Mi Kairo</span> next to the mark'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use onAction on the action fill.
+        <PracticeExample>
+          <span className="inline-flex rounded-card bg-action p-2">
+            <Logo tone="onAction" />
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the default tone on the action fill.
+        <PracticeExample>
+          <span className="inline-flex rounded-card bg-action p-2">
+            <Logo />
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a size of the scale.
+        <PracticeExample>
+          <Logo size="sm" />
+        </PracticeExample>
+      </td>
+      <td>
+        Stretch the logo.
+        <PracticeExample>
+          <code>{'<Logo className="w-40 h-6" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use mono in a single-colour context.
+        <PracticeExample>
+          <span className="text-fg-muted">
+            <Logo tone="mono" />
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Recolour the mark.
+        <PracticeExample>
+          <code>{'<Logo className="[&_circle]:stroke-reward" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

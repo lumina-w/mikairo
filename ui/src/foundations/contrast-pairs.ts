@@ -46,6 +46,7 @@ export const contrastPairs: ContrastPair[] = [
     ['info-text', 'surface'],
     ['on-achievement', 'achievement'],
     ['on-action', 'action'],
+    ['on-danger', 'danger-hover'],
     ['on-danger', 'danger-strong'],
     ['on-streak', 'streak'],
     ['on-success', 'success'],

@@ -81,7 +81,7 @@ for (const name of pages) {
     await expect(practiceRows).toHaveCount(4);
     await expectPracticeSamples(page);
     const practiceCells = page.locator('.sbdocs-content table').last().locator('tbody td');
-    await expect(practiceCells.locator(':scope > div[aria-hidden="true"]')).toHaveCount(
+    await expect(practiceCells.locator(':scope > div[inert]')).toHaveCount(
       await practiceCells.count(),
     );
     expect(errors).toEqual([]);
@@ -107,7 +107,7 @@ test('renders color swatches with space before their hex values', async ({ page 
     ]);
   }
   const swatches = page.locator('.sbdocs-content td > div > span[aria-hidden="true"]:has(+ code)');
-  await expect(swatches).toHaveCount(133);
+  await expect(swatches).toHaveCount(135);
   const measurements = await swatches.evaluateAll((elements) =>
     elements.map((element) => {
       const bounds = element.getBoundingClientRect();

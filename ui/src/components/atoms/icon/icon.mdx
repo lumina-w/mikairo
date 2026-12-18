@@ -1,0 +1,318 @@
+import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { Mail, Trash2 } from 'lucide-react';
+import { Icon } from '@/components/atoms/icon';
+import * as IconStories from './icon.stories';
+import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={IconStories} />
+
+# Icon
+
+## Overview
+
+**Status:** `beta`
+
+Icon draws a Lucide glyph at a size of the Iconography foundation, with the library's 1.75 stroke. The library owns the `lucide-react` dependency, so a product imports Icon and never Lucide's components directly.
+
+<ThemePreview of={IconStories.Playground} />
+
+## When to use
+
+- **A glyph next to text:** in a button, a field, a list row or a message.
+- **A glyph that is the only content of a control:** Use [IconButton](?path=/docs/atoms-iconbutton--docs) instead, which carries the accessible name.
+- **A picture that explains a whole screen:** Use [Illustration](?path=/docs/atoms-illustration--docs) instead.
+
+## Anatomy
+
+1. **Box:** a square of the size token.
+2. **Glyph:** the Lucide paths, stroked in the current colour or the tone.
+
+<ThemePreview of={IconStories.Large} />
+
+## Variants
+
+Icon has no variant prop: the glyph comes from `icon`.
+
+### Tones
+
+Without `tone`, the icon takes the text colour around it, which is what a button or a link needs. A tone fixes the colour to a text role.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tone</th>
+      <th>Use</th>
+      <th>Role</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>default</code>
+      </td>
+      <td>The main text colour, when the icon must not follow its parent.</td>
+      <td>
+        <code>fg</code>
+      </td>
+      <ThemePreview of={IconStories.Default} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>muted</code>
+      </td>
+      <td>A secondary icon next to muted text.</td>
+      <td>
+        <code>fg-muted</code>
+      </td>
+      <ThemePreview of={IconStories.Muted} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>subtle</code>
+      </td>
+      <td>The quietest icon: a hint or a placeholder.</td>
+      <td>
+        <code>fg-subtle</code>
+      </td>
+      <ThemePreview of={IconStories.Subtle} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>danger</code>
+      </td>
+      <td>An error, always next to words.</td>
+      <td>
+        <code>danger-text</code>
+      </td>
+      <ThemePreview of={IconStories.Danger} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>success</code>
+      </td>
+      <td>A confirmation.</td>
+      <td>
+        <code>success-text</code>
+      </td>
+      <ThemePreview of={IconStories.Success} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>warning</code>
+      </td>
+      <td>A warning.</td>
+      <td>
+        <code>warning-text</code>
+      </td>
+      <ThemePreview of={IconStories.Warning} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>info</code>
+      </td>
+      <td>A neutral notice.</td>
+      <td>
+        <code>info-text</code>
+      </td>
+      <ThemePreview of={IconStories.Info} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>xs</code>
+      </td>
+      <td>
+        <code>icon-xs</code>
+      </td>
+      <td>Inside a caption or a status pill.</td>
+      <ThemePreview of={IconStories.ExtraSmall} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>
+        <code>icon-sm</code>
+      </td>
+      <td>Inside a button or a field.</td>
+      <ThemePreview of={IconStories.Small} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>icon-md</code>
+      </td>
+      <td>The default next to body text and in a list row.</td>
+      <ThemePreview of={IconStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>
+        <code>icon-lg</code>
+      </td>
+      <td>Alone in an icon button or a navigation bar.</td>
+      <ThemePreview of={IconStories.Large} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>xl</code>
+      </td>
+      <td>
+        <code>icon-xl</code>
+      </td>
+      <td>In an empty state or a confirmation.</td>
+      <ThemePreview of={IconStories.ExtraLarge} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Decorative (<code>aria-hidden</code>)
+      </td>
+      <td>The default: the text next to the icon already says what it means.</td>
+      <ThemePreview of={IconStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Labelled (<code>label</code>, <code>role="img"</code>)
+      </td>
+      <td>The icon carries meaning that no text around it gives.</td>
+      <ThemePreview of={IconStories.Labelled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Box', token: '--mk-size-icon-md' },
+    { part: 'Glyph', token: '--mk-color-fg' },
+  ]}
+/>
+
+## Props
+
+<ArgTypes of={IconStories} />
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative, or is hidden when decorative. An icon is `aria-hidden` unless `label` names it. Verified by `src/components/atoms/icon/icon.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A graphic needed to understand content has 3:1. Every tone is a text role, which also meets 4.5:1. Verified by `tests/foundations.test.ts`.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). A control's name contains its visible text. An icon inside a labelled control stays decorative, so it adds nothing to the name. Verified by `src/components/atoms/button/button.test.tsx`.
+
+Icon has no keyboard interaction.
+
+## Content
+
+- **Label:** a noun for what the icon shows (Email, Warning), passed by the product in its language.
+- **Meaning:** one glyph per meaning across the product, as the Iconography catalog lists it.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Import the icon through the library.
+        <PracticeExample>
+          <code>{'<Icon icon={Mail} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Render a Lucide component directly in a product.
+        <PracticeExample>
+          <code>{'<Mail size={18} strokeWidth={2} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Leave an icon decorative when text says the same.
+        <PracticeExample>
+          <span className="inline-flex items-center gap-inline">
+            <Icon icon={Mail} size="sm" /> Email
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Label an icon that repeats its text.
+        <PracticeExample>
+          <code>{'<Icon icon={Mail} label="Email" /> Email'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let the icon follow the colour of its control.
+        <PracticeExample>
+          <span className="inline-flex items-center gap-inline text-danger-text">
+            <Icon icon={Trash2} size="sm" /> Delete
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Give an icon a colour that differs from its label.
+        <PracticeExample>
+          <span className="inline-flex items-center gap-inline text-danger-text">
+            <Icon icon={Trash2} size="sm" tone="info" /> Delete
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the size tokens.
+        <PracticeExample>
+          <Icon icon={Mail} size="lg" />
+        </PracticeExample>
+      </td>
+      <td>
+        Set a size by hand.
+        <PracticeExample>
+          <code>{'<Icon icon={Mail} className="size-[22px]" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

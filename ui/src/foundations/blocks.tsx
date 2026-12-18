@@ -1,4 +1,6 @@
+import { Story } from '@storybook/addon-docs/blocks';
 import {
+  type ComponentProps,
   createContext,
   type CSSProperties,
   Fragment,
@@ -100,8 +102,9 @@ export function PracticeExample({
   mode?: 'light' | 'dark';
 }) {
   return (
+    // Inert: a sample is shown, not used, so its controls are neither focusable nor announced.
     <div
-      aria-hidden="true"
+      inert
       data-practice-example=""
       data-theme={mode}
       className="mt-2 rounded-sm border border-border bg-surface p-3 text-fg"
@@ -1571,6 +1574,141 @@ export function ContrastPairs() {
             ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function modeVariables(selector: string): Map<string, string> {
+  const block = tokenCss.split(selector)[1]?.split('}')[0] ?? '';
+  return new Map(
+    Array.from(block.matchAll(/(--mk-[a-z0-9-]+):\s*([^;]+);/g), ([, name = '', value = '']) => [
+      name,
+      value.trim(),
+    ]),
+  );
+}
+
+const lightVariables = modeVariables('[data-theme="light"] {');
+const darkVariables = modeVariables('[data-theme="dark"] {');
+
+function resolveVariable(variable: string, mode: 'light' | 'dark'): string {
+  const value =
+    (mode === 'dark' ? darkVariables.get(variable) : undefined) ?? lightVariables.get(variable);
+  if (value === undefined) throw new Error(`Unpublished token: ${variable}`);
+  return value.replace(/var\((--mk-[a-z0-9-]+)\)/g, (_, inner: string) =>
+    resolveVariable(inner, mode),
+  );
+}
+
+const textStylePrefix = '--mk-text-style-';
+
+function TokenValue({ variable, mode }: { variable: string; mode: 'light' | 'dark' }) {
+  if (variable.startsWith(textStylePrefix) && !publishedVariables.has(variable)) {
+    const part = (name: string) => resolveVariable(`${variable}-${name}`, mode);
+    return <code>{`${part('font-size')}/${part('line-height')}, ${part('font-weight')}`}</code>;
+  }
+  const value = resolveVariable(variable, mode);
+  return variable.startsWith('--mk-color-') ? <ColorValue value={value} /> : <code>{value}</code>;
+}
+
+function ComponentTokenUtilities({ variable }: { variable: string }) {
+  if (variable.startsWith(textStylePrefix) && !publishedVariables.has(variable)) {
+    const name = variable.slice(textStylePrefix.length);
+    if (!publishedVariables.has(`${variable}-font-size`))
+      throw new Error(`Unpublished text style: ${name}`);
+    return <code>{`text-style-${name}`}</code>;
+  }
+  if (!publishedVariables.has(variable)) throw new Error(`Unpublished token: ${variable}`);
+  const group = variable.startsWith('--mk-gap-')
+    ? 'gap'
+    : variable.startsWith('--mk-inset-')
+      ? 'inset'
+      : 'component';
+  return <Utilities variable={variable} group={group} name={variable} />;
+}
+
+/** The tokens a component part reads, with both mode values read from tokens.css. */
+export function ComponentTokens({ rows }: { rows: { part: string; token: string }[] }) {
+  return (
+    <div className="max-w-full overflow-x-auto" data-component-tokens="">
+      <table>
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>CSS custom property</th>
+            <th>Tailwind</th>
+            <th>Light</th>
+            <th>Dark</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ part, token }) => (
+            <tr key={`${part}-${token}`}>
+              <td>{part}</td>
+              <td>
+                <code className="break-all">{token}</code>
+              </td>
+              <td>
+                <ComponentTokenUtilities variable={token} />
+              </td>
+              <td>
+                <TokenValue variable={token} mode="light" />
+              </td>
+              <td>
+                <TokenValue variable={token} mode="dark" />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+type StoryExport = ComponentProps<typeof Story>['of'];
+
+function ThemeCard({ of, mode }: { of: StoryExport; mode: 'light' | 'dark' }) {
+  // The card scopes the theme, so every token inside resolves to this mode's value.
+  return (
+    <div
+      data-theme={mode}
+      data-theme-preview={mode}
+      className="overflow-hidden rounded-card border border-border bg-bg text-fg"
+    >
+      <Story of={of} />
+    </div>
+  );
+}
+
+/** A story rendered in the light and the dark theme, side by side. */
+export function ThemePreview({
+  of,
+  layout = 'cards',
+}: {
+  of: StoryExport;
+  layout?: 'cards' | 'cells';
+}) {
+  if (layout === 'cells')
+    return (
+      <>
+        <td>
+          <ThemeCard of={of} mode="light" />
+        </td>
+        <td>
+          <ThemeCard of={of} mode="dark" />
+        </td>
+      </>
+    );
+  return (
+    <div className="my-4 grid gap-3 sm:grid-cols-2">
+      {(['light', 'dark'] as const).map((mode) => (
+        <figure key={mode} className="m-0 grid content-start gap-1">
+          <figcaption className="text-caption text-fg-muted">
+            {mode === 'light' ? 'Light' : 'Dark'}
+          </figcaption>
+          <ThemeCard of={of} mode={mode} />
+        </figure>
+      ))}
     </div>
   );
 }

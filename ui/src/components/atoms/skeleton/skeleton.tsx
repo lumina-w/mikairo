@@ -1,0 +1,35 @@
+import type { CSSProperties } from 'react';
+import { cn } from '@/lib/cn';
+
+export type SkeletonShape = 'block' | 'circle' | 'line';
+
+export interface SkeletonProps {
+  className?: string;
+  /** Any CSS length. Defaults: one line of text, the tap size for a circle, the large control height for a block. */
+  height?: number | string;
+  shape?: SkeletonShape;
+  /** Any CSS length. Defaults to the full width; a circle takes its height. */
+  width?: number | string;
+}
+
+const shapeClasses: Record<SkeletonShape, string> = {
+  block: 'h-control-lg w-full rounded-card',
+  circle: 'size-tap rounded-full',
+  line: 'h-[1em] w-full rounded-sm',
+};
+
+/** A placeholder for content that is loading. The container that loads sets `aria-busy`. */
+export function Skeleton({ className, height, shape = 'line', width }: SkeletonProps) {
+  const style: CSSProperties = {
+    height,
+    width: width ?? (shape === 'circle' ? height : undefined),
+  };
+  return (
+    <span
+      aria-hidden="true"
+      data-shape={shape}
+      style={style}
+      className={cn('block animate-skeleton bg-skeleton', shapeClasses[shape], className)}
+    />
+  );
+}

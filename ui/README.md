@@ -6,7 +6,7 @@ The `ui/` component of the Mi Kairo monorepo: the product design system package 
 
 - Tokens come from `src/tokens/tokens.json`; brand masters and generated files live in `src/brands/`, and other assets in `src/assets/`.
 - `src/styles/tokens.css` is generated from the token source. Do not edit it by hand.
-- The current catalog contains the two Guides pages (Brand files, Installation) and the eight Foundations pages. Components will be added after the foundations are approved.
+- The catalog contains the two Guides pages (Brand files, Installation), the eight Foundations pages and the first fourteen atoms in `src/components/atoms/` (one folder per component with its stories, Docs page and test). Molecules wait for the owner's approval.
 - No product or business logic belongs in this package.
 - The package is a private workspace package: it is not published to npm or GitHub Packages. It follows the `dev -> stg -> main` flow of the repository and is released by `release.yml` with tags `ui-vX.Y.Z` and the changelog in `ui/CHANGELOG.md`.
 - Web, page and docs consume the shared brand files during development and build. Component adoption will use the workspace dependency `"@mikairo/ui": "workspace:^1.1.0"`.
@@ -71,7 +71,7 @@ pnpm --filter @mikairo/ui run storybook:build
 pnpm --filter @mikairo/ui run test:a11y
 ```
 
-The root `pnpm run lint`, `typecheck`, `test`, `build` and `format:check` run every component through Turborepo. Vitest checks foundation tokens and Playwright checks the foundation documentation. React and React DOM remain peer dependencies. CI runs the `ui / verify` job of `.github/workflows/ci.yml`.
+The root `pnpm run lint`, `typecheck`, `test`, `build` and `format:check` run every component through Turborepo. Vitest checks foundation tokens and every component. Playwright checks the foundation and component documentation and runs axe on every component story in light and dark. React and React DOM remain peer dependencies; `lucide-react` and `tailwind-merge` are dependencies. CI runs the `ui / verify` job of `.github/workflows/ci.yml`.
 
 ## References
 

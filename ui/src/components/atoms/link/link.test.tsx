@@ -1,0 +1,45 @@
+import { render, screen } from '@testing-library/react';
+import type { ComponentProps } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { Link } from '@/components/atoms/link';
+
+function RouterLink({ children, to, ...props }: ComponentProps<'a'> & { to: string }) {
+  return (
+    <a data-router="true" href={to} {...props}>
+      {children}
+    </a>
+  );
+}
+
+describe('Link', () => {
+  it('renders on the server as an underlined anchor', () => {
+    const html = renderToStaticMarkup(<Link href="/terms">Terms</Link>);
+    expect(html).toContain('href="/terms"');
+    expect(html).toContain('underline');
+  });
+
+  it('renders a router component through as', () => {
+    render(
+      <Link as={RouterLink} to="/sign-up" variant="standalone" arrow>
+        Create an account
+      </Link>,
+    );
+    const link = screen.getByRole('link', { name: 'Create an account' });
+    expect(link).toHaveAttribute('data-router', 'true');
+    expect(link).toHaveAttribute('href', '/sign-up');
+    expect(link.className).toContain('min-h-tap');
+    expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('opens an external link in a new tab and says so in its name', () => {
+    render(
+      <Link href="https://example.com" externalLabel="(opens in a new tab)">
+        Privacy policy
+      </Link>,
+    );
+    const link = screen.getByRole('link', { name: 'Privacy policy (opens in a new tab)' });
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+});

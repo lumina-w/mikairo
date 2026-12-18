@@ -47,6 +47,7 @@
   --mk-color-warning-subtle: #FBF1E1;
   --mk-color-danger: #E5484D;
   --mk-color-danger-strong: #C4323A;
+  --mk-color-danger-hover: #A52A31;
   --mk-color-danger-text: #C4323A;
   --mk-color-danger-subtle: #FDECEC;
   --mk-color-on-danger: #FFFFFF;
@@ -317,6 +318,7 @@
   --k-warning-soft: var(--mk-color-warning-subtle);
   --k-danger: var(--mk-color-danger);
   --k-danger-strong: var(--mk-color-danger-strong);
+  --k-danger-hover: var(--mk-color-danger-hover);
   --k-danger-text: var(--mk-color-danger-text);
   --k-danger-soft: var(--mk-color-danger-subtle);
   --k-info: var(--mk-color-info);
@@ -410,6 +412,7 @@
   --mk-color-warning-subtle: #352812;
   --mk-color-danger: #F2666A;
   --mk-color-danger-strong: #C93439;
+  --mk-color-danger-hover: #AE2C31;
   --mk-color-danger-text: #FF8589;
   --mk-color-danger-subtle: #3A1A20;
   --mk-color-on-danger: #FFFFFF;
@@ -481,6 +484,7 @@
   --mk-color-warning-subtle: #352812;
   --mk-color-danger: #F2666A;
   --mk-color-danger-strong: #C93439;
+  --mk-color-danger-hover: #AE2C31;
   --mk-color-danger-text: #FF8589;
   --mk-color-danger-subtle: #3A1A20;
   --mk-color-on-danger: #FFFFFF;

@@ -1,0 +1,262 @@
+import { IconButton } from '@/components/atoms/icon-button';
+import { Input } from '@/components/atoms/input';
+import * as InputStories from './input.stories';
+import { Label } from '@/components/atoms/label';
+import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
+import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { Eye } from 'lucide-react';
+
+<Meta of={InputStories} />
+
+# Input
+
+## Overview
+
+**Status:** `beta`
+
+An input takes one line of text: a name, an email or a password. It passes `autoComplete` and `inputMode` through, so browsers and password managers can fill it, and has a slot after the text for a control such as Show password.
+
+<ThemePreview of={InputStories.Playground} />
+
+## When to use
+
+- **Email:** `type="email"` with `autoComplete="email"`.
+- **One line of text:** a name or a title, `type="text"`.
+- **Password:** `type="password"`, with an IconButton in `trailing` to show it.
+
+## Anatomy
+
+1. **Container:** the bordered box at `control-md` or `control-lg`.
+2. **Text:** the value in the `body` text style, or the placeholder in `fg-subtle`.
+3. **Trailing slot (optional):** a control after the text, such as an IconButton.
+
+<ThemePreview of={InputStories.Password} />
+
+## Variants
+
+Input has no visual variants: `type` changes the keyboard and the browser behaviour, not the look.
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>control-md</code>
+      </td>
+      <td>Most forms.</td>
+      <ThemePreview of={InputStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>
+        <code>control-lg</code>
+      </td>
+      <td>A single-field screen, such as sign-in on a phone.</td>
+      <ThemePreview of={InputStories.Large} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>Empty, with an optional placeholder.</td>
+      <ThemePreview of={InputStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Filled</td>
+      <td>It holds a value.</td>
+      <ThemePreview of={InputStories.Filled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>A pointer is over it.</td>
+      <ThemePreview of={InputStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>It has keyboard focus.</td>
+      <ThemePreview of={InputStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Invalid (<code>aria-invalid</code>)
+      </td>
+      <td>The value failed validation; pair it with an error message.</td>
+      <ThemePreview of={InputStories.Invalid} layout="cells" />
+    </tr>
+    <tr>
+      <td>Disabled</td>
+      <td>The field is unavailable and skipped by Tab.</td>
+      <ThemePreview of={InputStories.Disabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Read-only</td>
+      <td>The value can be read and copied but not changed.</td>
+      <ThemePreview of={InputStories.ReadOnly} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Container', token: '--mk-color-surface' },
+    { part: 'Border', token: '--mk-color-border-control' },
+    { part: 'Border on hover', token: '--mk-color-fg-subtle' },
+    { part: 'Border (invalid)', token: '--mk-color-danger' },
+    { part: 'Container (read-only, disabled)', token: '--mk-color-surface-sunken' },
+    { part: 'Container', token: '--mk-radius-control' },
+    { part: 'Text', token: '--mk-text-style-body' },
+    { part: 'Text', token: '--mk-color-fg' },
+    { part: 'Placeholder', token: '--mk-color-fg-subtle' },
+    { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Focus outline', token: '--mk-offset-focus' },
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+## Props
+
+<ArgTypes of={InputStories} />
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid input sets `aria-invalid` and its form shows an error message. Verified by `src/components/atoms/input/input.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. Not yet verified by a test: the `border-control` pair is not in the contrast pairs.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native `input`. Verified by `src/components/atoms/input/input.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Both sizes are at least 44 px high. Verified by `src/components/atoms/input/input.test.tsx`.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. `invalid` sets `aria-invalid`; the message comes from the form. Verified by `src/components/atoms/input/input.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the input, then to the trailing control.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Any character</kbd>
+      </td>
+      <td>Types into the input.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Placeholder:** an example of the format, name@example.com, never the label.
+- **Autocomplete:** always set `autoComplete` on personal data, such as email, current-password or new-password.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Set autoComplete on personal data.
+        <PracticeExample>
+          <code>{'<Input type="email" autoComplete="email" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the browser guessing.
+        <PracticeExample>
+          <code>{'<Input type="email" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let people show the password.
+        <PracticeExample>
+          <Input
+            aria-label="Password"
+            type="password"
+            defaultValue="secret"
+            trailing={<IconButton icon={Eye} aria-label="Show password" />}
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the password with no way to check it.
+        <PracticeExample>
+          <Input aria-label="Password" type="password" defaultValue="secret" />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep a visible label.
+        <PracticeExample>
+          <span className="flex flex-col gap-1">
+            <Label htmlFor="dont-email">Email</Label>
+            <Input id="dont-email" />
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Rely on the placeholder as the label.
+        <PracticeExample>
+          <Input aria-label="Email" placeholder="Email" />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pair invalid with a message.
+        <PracticeExample>
+          <code>{'<Input invalid aria-describedby="email-error" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Mark a field red with no message.
+        <PracticeExample>
+          <Input aria-label="Email" invalid />
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

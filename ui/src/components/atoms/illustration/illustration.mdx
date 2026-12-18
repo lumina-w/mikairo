@@ -1,0 +1,202 @@
+import { Illustration } from '@/components/atoms/illustration';
+import * as IllustrationStories from './illustration.stories';
+import { Text } from '@/components/atoms/text';
+import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
+import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={IllustrationStories} />
+
+# Illustration
+
+## Overview
+
+**Status:** `beta`
+
+An illustration shows one of the drawings of `src/assets/illustrations` by its file name, such as `verify-email`. It is decorative by default: the text next to it says what the screen means.
+
+<ThemePreview of={IllustrationStories.Playground} />
+
+## When to use
+
+- **Empty and waiting screens:** check your email, nothing here yet.
+- **Milestones:** the milestone drawings.
+- **An icon inside text or a control:** Use [Icon](?path=/docs/atoms-icon--docs) instead.
+
+## Anatomy
+
+1. **Image:** the SVG file, as an `img`, at a fixed square size.
+
+<ThemePreview of={IllustrationStories.Playground} />
+
+## Variants
+
+Illustration has no variants: `name` picks the drawing. The drawings keep their own fixed colours, so they look the same in light and dark.
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>
+        <code>size-18 (72 px)</code>
+      </td>
+      <td>Inside a card or a sheet.</td>
+      <ThemePreview of={IllustrationStories.Small} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>size-24 (96 px)</code>
+      </td>
+      <td>Empty states.</td>
+      <ThemePreview of={IllustrationStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>
+        <code>size-30 (120 px)</code>
+      </td>
+      <td>A full-screen message, such as verify email.</td>
+      <ThemePreview of={IllustrationStories.Large} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Decorative (<code>alt=""</code>)
+      </td>
+      <td>The text nearby says the same thing.</td>
+      <ThemePreview of={IllustrationStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Labelled (<code>label</code>)
+      </td>
+      <td>The drawing carries meaning the text does not.</td>
+      <ThemePreview of={IllustrationStories.Labelled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+The sizes are fixed by the request (72, 96 and 120 px) and have no size token yet, and the drawings carry their own colours, so Illustration uses no shared token.
+
+## Props
+
+<ArgTypes of={IllustrationStories} />
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative, or is marked decorative. `alt` is empty by default and takes `label` when given. Verified by `src/components/atoms/illustration/illustration.test.tsx`.
+
+Illustration has no keyboard interaction.
+
+## Content
+
+- **Label:** only when the drawing adds meaning, a short description passed by the product in its language.
+- **Text nearby:** the message the screen gives, such as a heading and a sentence, always in text.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Put the message in text.
+        <PracticeExample>
+          <span className="flex flex-col items-center gap-2">
+            <Illustration name="verify-email" size="sm" />
+            <Text variant="title">Check your email</Text>
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the message to the drawing.
+        <PracticeExample>
+          <Illustration name="verify-email" size="sm" />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use one illustration per screen.
+        <PracticeExample>
+          <Illustration name="empty-today" size="sm" />
+        </PracticeExample>
+      </td>
+      <td>
+        Line up several illustrations.
+        <PracticeExample>
+          <span className="flex gap-2">
+            <Illustration name="empty-today" size="sm" />
+            <Illustration name="empty-archive" size="sm" />
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep it decorative when the text says it all.
+        <PracticeExample>
+          <code>{'<Illustration name="verify-email" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat the heading in the label.
+        <PracticeExample>
+          <code>{'<Illustration label="Check your email" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a size of the scale.
+        <PracticeExample>
+          <Illustration name="empty-dashboard" size="md" />
+        </PracticeExample>
+      </td>
+      <td>
+        Stretch an illustration.
+        <PracticeExample>
+          <code>{'<Illustration className="w-full" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

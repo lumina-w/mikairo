@@ -1,0 +1,24 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { Skeleton } from '@/components/atoms/skeleton';
+
+describe('Skeleton', () => {
+  it('renders a hidden, pulsing line by default', () => {
+    const html = renderToStaticMarkup(<Skeleton />);
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('animate-skeleton');
+    expect(html).toContain('data-shape="line"');
+  });
+
+  it('takes its size from width and height', () => {
+    expect(renderToStaticMarkup(<Skeleton shape="block" width="10rem" height={80} />)).toContain(
+      'height:80px;width:10rem',
+    );
+  });
+
+  it('keeps a circle round with a single size', () => {
+    const html = renderToStaticMarkup(<Skeleton shape="circle" height={32} />);
+    expect(html).toContain('rounded-full');
+    expect(html).toContain('height:32px;width:32px');
+  });
+});

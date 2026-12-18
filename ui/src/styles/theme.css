@@ -85,6 +85,7 @@
   --color-border-control: var(--mk-color-border-control);
   --color-danger: var(--mk-color-danger);
   --color-danger-strong: var(--mk-color-danger-strong);
+  --color-danger-hover: var(--mk-color-danger-hover);
   --color-danger-subtle: var(--mk-color-danger-subtle);
   --color-danger-text: var(--mk-color-danger-text);
   --color-device-frame: var(--mk-color-device-frame);
