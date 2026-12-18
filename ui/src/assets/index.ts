@@ -7,9 +7,9 @@ import emptyDashboardIllustration from '@/assets/illustrations/empty-dashboard.s
 import emptySessionsIllustration from '@/assets/illustrations/empty-sessions.svg?url';
 import emptyTodayIllustration from '@/assets/illustrations/empty-today.svg?url';
 import googleMark from '@/assets/icons/google-mark.svg?url';
-import kairoLogo from '@/brands/source/kairo-logo.svg?url';
-import kairoLogoDark from '@/brands/source/kairo-logo-dark.svg?url';
-import kairoLogoOnAction from '@/brands/source/kairo-logo-on-action.svg?url';
+import mikairoLogo from '@/brands/source/mikairo-logo.svg?url';
+import mikairoLogoDark from '@/brands/source/mikairo-logo-dark.svg?url';
+import mikairoLogoOnAction from '@/brands/source/mikairo-logo-on-action.svg?url';
 import milestoneCleanDaysIllustration from '@/assets/illustrations/milestone-clean-days.svg?url';
 import milestoneConsolidatedIllustration from '@/assets/illustrations/milestone-consolidated.svg?url';
 import milestoneStreakIllustration from '@/assets/illustrations/milestone-streak.svg?url';
@@ -25,10 +25,10 @@ function markUrl(stroke: string, dot: string) {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
-const kairoIsotype = markUrl(tokens.color.light.action, tokens.color.light.streak);
-const kairoIsotypeDark = markUrl(tokens.color.dark.action, tokens.color.dark.streak);
-const kairoIsotypeMono = markUrl('currentColor', 'currentColor');
-const kairoIsotypeOnAction = markUrl(tokens.color.light['on-action'], tokens.color.light.streak);
+const mikairoIsotype = markUrl(tokens.color.light.action, tokens.color.light.streak);
+const mikairoIsotypeDark = markUrl(tokens.color.dark.action, tokens.color.dark.streak);
+const mikairoIsotypeMono = markUrl('currentColor', 'currentColor');
+const mikairoIsotypeOnAction = markUrl(tokens.color.light['on-action'], tokens.color.light.streak);
 
 export {
   coinIcon,
@@ -38,13 +38,13 @@ export {
   emptySessionsIllustration,
   emptyTodayIllustration,
   googleMark,
-  kairoIsotype,
-  kairoIsotypeDark,
-  kairoIsotypeMono,
-  kairoIsotypeOnAction,
-  kairoLogo,
-  kairoLogoDark,
-  kairoLogoOnAction,
+  mikairoIsotype,
+  mikairoIsotypeDark,
+  mikairoIsotypeMono,
+  mikairoIsotypeOnAction,
+  mikairoLogo,
+  mikairoLogoDark,
+  mikairoLogoOnAction,
   milestoneCleanDaysIllustration,
   milestoneConsolidatedIllustration,
   milestoneStreakIllustration,

@@ -61,7 +61,7 @@ Setup steps:
 1. Copy `tokens/tokens.css` into `src/styles/` and import it in `main.tsx`. Use `tokens/tailwind.config.ts` as your Tailwind config.
 2. Copy `assets/pwa/*` into `public/icons/`, then move `favicon.svg` and `manifest.webmanifest` to `public/`. Paste `assets/pwa/head-snippet.html` into `index.html` (it includes the fonts).
 3. Copy `i18n/` into `src/i18n/` and import `i18n.ts` before rendering.
-4. Theme: store the preference in `localStorage['kairo.theme']`. Apply `data-theme="light|dark"` to `<html>`, or leave the attribute off for "system". Set it before first paint, with an inline script in `index.html`, to avoid a flash.
+4. Theme: store the preference in `localStorage['mikairo.theme']`. Apply `data-theme="light|dark"` to `<html>`, or leave the attribute off for "system". Set it before first paint, with an inline script in `index.html`, to avoid a flash.
 
 ## Key decisions (read before building)
 - **Two color layers per accent:** the base token for fills and icons, and a `-text` token for any text under 18 px. This is required for AA (Ember on white is 3.0:1).
@@ -97,15 +97,15 @@ The full route table, with the data each screen shows, is in `docs/screens.md`. 
 
 | Area | Artboards |
 |---|---|
-| Style guide | `kairo-direccion-visual` 1a |
-| Today, Sessions (mobile) | `kairo-direccion-visual` 1b–1k |
-| Today, Sessions (desktop/tablet) | `kairo-escritorio-hoy-sesiones` 3o–3q, 8a–8b |
-| Component library | `kairo-componentes` 2a (light), 2b (dark) |
-| Auth + onboarding | `kairo-auth-onboarding` 3a–3n |
-| Week, Calendar, Habit form, Habit detail | `kairo-semana-calendario-habito` 4a–7c |
-| Dashboard, Report, Milestones | `kairo-dashboard-reporte-hitos` 9a–11c |
-| Archive, Categories, Shop, Settings, Global states | `kairo-archivo-ajustes-estados` 12a–16e |
-| Connected flows (interactive) | `kairo-prototipo-flujos`: onboarding; create + log; session start → finish; offline log + sync; weekly report |
+| Style guide | `mikairo-direccion-visual` 1a |
+| Today, Sessions (mobile) | `mikairo-direccion-visual` 1b–1k |
+| Today, Sessions (desktop/tablet) | `mikairo-escritorio-hoy-sesiones` 3o–3q, 8a–8b |
+| Component library | `mikairo-componentes` 2a (light), 2b (dark) |
+| Auth + onboarding | `mikairo-auth-onboarding` 3a–3n |
+| Week, Calendar, Habit form, Habit detail | `mikairo-semana-calendario-habito` 4a–7c |
+| Dashboard, Report, Milestones | `mikairo-dashboard-reporte-hitos` 9a–11c |
+| Archive, Categories, Shop, Settings, Global states | `mikairo-archivo-ajustes-estados` 12a–16e |
+| Connected flows (interactive) | `mikairo-prototipo-flujos`: onboarding; create + log; session start → finish; offline log + sync; weekly report |
 
 ## Interactions & behavior
 These are summarized here; specs are in the docs.

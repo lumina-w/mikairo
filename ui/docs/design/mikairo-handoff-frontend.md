@@ -1,6 +1,6 @@
 # Mikairo MVP · Nota de handoff para frontend (React + Tailwind)
 
-Fuente visual: `kairo-direccion-visual.dc.html` (guía), `kairo-componentes.dc.html` (librería) y las pantallas `kairo-*.dc.html`. Todo valor de este documento sale de ahí.
+Fuente visual: `mikairo-direccion-visual.dc.html` (guía), `mikairo-componentes.dc.html` (librería) y las pantallas `mikairo-*.dc.html`. Todo valor de este documento sale de ahí.
 
 ## 1. Tokens → variables CSS
 
@@ -91,7 +91,7 @@ export default {
       spacing: { 1: '4px', 2: '8px', 3: '12px', 4: '16px', 5: '20px', 6: '24px', 8: '32px', 10: '40px', 12: '48px', tap: '44px' },
       borderRadius: { control: '8px', card: '12px', sheet: '16px' },
       boxShadow: { sm: v('shadow-sm'), md: v('shadow-md'), lg: v('shadow-lg'), focus: `0 0 0 3px ${v('focus-ring')}` },
-      transitionTimingFunction: { kairo: 'cubic-bezier(.2,0,0,1)' },
+      transitionTimingFunction: { mikairo: 'cubic-bezier(.2,0,0,1)' },
       transitionDuration: { micro: '150ms', base: '200ms', sheet: '250ms' },
       screens: { sm: '360px', md: '768px', lg: '1024px', xl: '1440px' },
     },
@@ -134,7 +134,7 @@ export default {
 
 ## 5. Movimiento
 
-- **Check, chips y hover (150 ms, `ease-kairo`):** el icono escala de 0.9 a 1.
+- **Check, chips y hover (150 ms, `ease-mikairo`):** el icono escala de 0.9 a 1.
 - **Progreso (200 ms):** la barra anima su `width` y la llama crece de 0.8 a 1.
 - **Moneda ganada (250 ms):** un "+N" sube al contador y el número cuenta hasta el total.
 - **Hojas y modales (250 ms):** entran con `translateY(16px)` y se desvanecen. El scrim aparece en 150 ms.

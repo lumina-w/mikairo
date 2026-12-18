@@ -181,7 +181,7 @@ describe('brand files', () => {
 
   it('uses the approved product name in the vector marks', () => {
     const marks = readdirSync('src/brands/source').filter(
-      (name) => name === 'mark.svg' || /^kairo-logo.*\.svg$/.test(name),
+      (name) => name === 'mark.svg' || /^mikairo-logo.*\.svg$/.test(name),
     );
     expect(marks).toHaveLength(4);
     for (const name of marks) {

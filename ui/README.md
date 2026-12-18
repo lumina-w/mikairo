@@ -32,9 +32,9 @@ Fonts are self-hosted WOFF2 files for Inter 400/500/600, Plus Jakarta Sans 600/7
 Brand marks, graphics, illustrations, and PWA icons are exported as URL strings, so consumers import named assets instead of maintaining handwritten SVG markup:
 
 ```ts
-import { kairoIsotype } from '@mikairo/ui/assets';
+import { mikairoIsotype } from '@mikairo/ui/assets';
 
-const navbarMark = kairoIsotype;
+const navbarMark = mikairoIsotype;
 ```
 
 The `@mikairo/ui/brands/*` subpath publishes the five shared browser and installation icons and the scalable interface mark. `pnpm --filter @mikairo/ui run brand:build` generates them from the single SVG mark master and `pnpm --filter @mikairo/ui run brand:check` verifies the output. The sync script materializes these files in each consumer's ignored `public/brands/` directory during development and build. Each consumer owns its own manifest, routes and offline policy. See Storybook's Brand files guide.

@@ -105,7 +105,7 @@ contract in `/docs/api/openapi.yaml`.
 
 ## 9. Device alerts
 
-- **Design:** the Settings alert toggles of `kairo-archivo-ajustes-estados`
+- **Design:** the Settings alert toggles of `mikairo-archivo-ajustes-estados`
   (end of focus and break, "Reporte semanal" with the label "Domingo, 19:00").
 - **Decision:** the two toggles are synced account preferences,
   `User.notify_focus_phase_end` and `User.notify_weekly_report` (default on).
