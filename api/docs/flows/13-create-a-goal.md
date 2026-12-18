@@ -1,7 +1,6 @@
 # Flow 13. Create a goal
 
-Status: proposal, written on 18-12-2026, waiting for the owner. Nothing of
-it is built.
+Status: approved by the owner on 18-12-2026. Not built yet.
 
 The user sets a SMART goal for a week, a month or a quarter, places it in a
 life area, measures it with metrics, splits it into sub-goals and links the
@@ -17,7 +16,7 @@ Goals screen of `/docs/product/navigation.md`.
 - [What exists and what changes](#what-exists-and-what-changes)
 - [API](#api)
 - [Web](#web)
-- [Owner decisions](#owner-decisions)
+- [Owner decisions](#owner-decisions-approved-on-18-12-2026)
 
 ## Journey
 
@@ -168,9 +167,7 @@ area and category, text field, text area, date field, a metric editor row
 and habits, banner, dialog and buttons. To be requested from the UI Mikairo
 session once this flow is approved.
 
-## Owner decisions
-
-To be approved. Each one has a recommendation.
+## Owner decisions (approved on 18-12-2026)
 
 1. **Which periods.** A goal is created for the current period or the next
    one of its horizon, never a past one or one further ahead. Creating it
