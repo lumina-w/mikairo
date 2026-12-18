@@ -24,8 +24,7 @@ components. The functional spec is `/docs/flows/03-onboarding.md`.
 
 After sign up (email or Google), `RequireOnboarded` sends an account with
 `onboarding_completed_at` null to `/welcome/preferences`. The flow is:
-preferences (language, timezone, week start), first category and habit (or
-CSV import), and the optional calendar connection
+preferences (language, timezone, week start), first category and habit, and the optional calendar connection
 (`ui/docs/design/docs/screens.md`, artboards 3h to 3n).
 
 ## Goal
@@ -75,7 +74,7 @@ back resumes at the first incomplete step.
 | 8 | `/welcome/time` | **How much time a day can you give it?**: 5, 15, 30 or more than 60 min | No |
 | 9 | `/welcome/tracking` | **How do you track your habits today?**: I do not, on paper or in another app | No |
 | 10 | `/welcome/plan` | **Your starting point**: personalized summary ([rules](#starting-point-rules)) | No (only "Continue") |
-| 11 | `/welcome/first-habit` | First habit (the current step). Done when at least one habit is created or imported by CSV. If step 9 is "another app", the import is highlighted | No |
+| 11 | `/welcome/first-habit` | First habit (the current step). Done when at least one habit is created | No |
 | 12 | `/welcome/calendar` | Connect the calendar (the current step). Finishing it sets `onboarding_completed` | Yes |
 
 "Continue" stays disabled until the answer is valid, and "Back" lets the user

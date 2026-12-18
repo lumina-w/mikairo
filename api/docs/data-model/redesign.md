@@ -48,8 +48,8 @@ deletes. One convention changes: **quantities are integers in a base unit**
 | Change | Entities |
 |---|---|
 | New | `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label`, `OnboardingAnswers`, `HabitHorizon`, `HabitStreak`, `HabitArchivedRange` (replaces `HabitPause`), `ScheduleMove`, `Goal`, `GoalMetric`, `MetricReading`, `GoalLock`, `BacklogStage`, `BacklogItem`, `SessionPlanItem`, `StopwatchRun`, `Report` |
-| Changed | `User`, `Habit`, `HabitConfigVersion`, `HabitLog`, `PeriodResult`, `Milestone`, `FocusSession`, `CoinTransaction`, `StreakFreeze`, `Notification`, `ImportJob` |
-| Removed | `Category`, `HabitPause` (replaced by `HabitArchivedRange`), `WeeklyReport` (replaced by `Report`) |
+| Changed | `User`, `Habit`, `HabitConfigVersion`, `HabitLog`, `PeriodResult`, `Milestone`, `FocusSession`, `CoinTransaction`, `StreakFreeze`, `Notification` |
+| Removed | `ImportJob` (the CSV import left the MVP on 18-12-2026), `Category`, `HabitPause` (replaced by `HabitArchivedRange`), `WeeklyReport` (replaced by `Report`) |
 | Removed fields | `Habit.category_id`, `keep_logging`, `checkins_per_day`, `checkin_labels`, `quick_adds`, `archived_reason`, `consecutive_met_periods`, `consolidation_from`; `HabitLog.checkin_index`, `negative_status`; `FocusSession.source` (no manual sessions) |
 
 Calendar entities (`CalendarConnection`, `CalendarSource`,
@@ -484,11 +484,6 @@ and `weekly_report` go away.
 | `generated_at`, `read_at` | datetime | |
 
 Unique on `(user_id, horizon, period_start)`.
-
-## Import
-
-`ImportJob.preview` and the CSV take `subcategory` (the factory key or the
-name of the user's "Otro") instead of `category` and `kind`.
 
 ## Apps
 

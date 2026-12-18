@@ -1,15 +1,4 @@
 {
-  "import": {
-    "download": "Descargar plantilla",
-    "choose": "Elegir archivo CSV",
-    "fileErrors": {
-      "tooLarge": "El archivo supera 1 MB.",
-      "notCsv": "Elige un archivo .csv."
-    },
-    "done_one": "Importamos {{count}} hábito.",
-    "done_other": "Importamos {{count}} hábitos.",
-    "online": "Importar necesita conexión a internet."
-  },
   "calendar": {
     "notConnected": "Sin conectar",
     "connectHelp": "Conecta Google Calendar (solo lectura) para vincular hábitos a bloques y usar Sesiones.",

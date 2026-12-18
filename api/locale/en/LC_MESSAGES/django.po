@@ -217,30 +217,6 @@ msgstr "The period is already protected"
 msgid "Logging is off for this archived habit"
 msgstr "Logging is off for this archived habit"
 
-#: core/errors.py:71
-msgid "Too many rows"
-msgstr "Too many rows"
-
-#: core/errors.py:72
-msgid "The file is not UTF-8"
-msgstr "The file is not UTF-8"
-
-#: core/errors.py:73
-msgid "Invalid header"
-msgstr "Invalid header"
-
-#: core/errors.py:74
-msgid "The import has errors"
-msgstr "The import has errors"
-
-#: core/errors.py:75
-msgid "Import expired"
-msgstr "Import expired"
-
-#: core/errors.py:76
-msgid "Import already confirmed"
-msgstr "Import already confirmed"
-
 #: core/errors.py:77
 msgid "Sync cursor expired"
 msgstr "Sync cursor expired"
@@ -482,47 +458,6 @@ msgstr "Out of range for this frequency."
 #: habits/services/rules.py:126
 msgid "Use ISO weekdays 1 (Monday) to 7 (Sunday)."
 msgstr "Use ISO weekdays 1 (Monday) to 7 (Sunday)."
-
-#: imports/services/jobs.py:50
-msgid "The file must be UTF-8."
-msgstr "The file must be UTF-8."
-
-#: imports/services/jobs.py:61
-msgid "The header row is missing."
-msgstr "The header row is missing."
-
-#: imports/services/jobs.py:66
-msgid "The header must be the one in the template."
-msgstr "The header must be the one in the template."
-
-#: imports/services/jobs.py:75
-#, python-format
-msgid "At most %(max)s rows per file."
-msgstr "At most %(max)s rows per file."
-
-#: imports/services/jobs.py:123
-msgid "At most 40 characters."
-msgstr "At most 40 characters."
-
-#: imports/services/jobs.py:173 imports/services/jobs.py:179
-msgid "The file can be at most 1 MB."
-msgstr "The file can be at most 1 MB."
-
-#: imports/services/jobs.py:176 imports/services/jobs.py:181
-msgid "Upload a CSV file."
-msgstr "Upload a CSV file."
-
-#: imports/services/jobs.py:229
-msgid "This import was already confirmed."
-msgstr "This import was already confirmed."
-
-#: imports/services/jobs.py:231
-msgid "This import expired. Upload the file again."
-msgstr "This import expired. Upload the file again."
-
-#: imports/services/jobs.py:236
-msgid "Fix the rows with errors or import only the valid ones."
-msgstr "Fix the rows with errors or import only the valid ones."
 
 #: integrations/services/links.py:30
 msgid "Choose a calendar series."

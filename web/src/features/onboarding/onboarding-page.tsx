@@ -8,7 +8,6 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { useMe, useUpdateMe } from '@/features/account/use-me';
-import { ImportWizard } from '@/features/imports/import-wizard';
 import { useConnectGoogleCalendar } from '@/features/integrations/use-calendar';
 import { deviceTimeZone, type WeekStartDay } from '@/shared/lib/dates';
 import { Button } from '@/shared/ui/atoms/button';
@@ -105,13 +104,9 @@ function StepPreferences() {
   );
 }
 
-/**
- * Step 2 (3i, 3j): while the habit screens are redesigned (ADR 0020) the
- * first habit comes from a CSV import; the step can be skipped.
- */
+/** Step 2 (3i): the first habit, waiting for the redesigned habit form (ADR 0020). */
 function StepFirstHabit() {
   const { t } = useTranslation(['onboarding', 'common']);
-  const navigate = useNavigate();
   return (
     <OnboardingTemplate
       step={2}
@@ -120,9 +115,6 @@ function StepFirstHabit() {
       skipTo="/welcome/calendar"
     >
       <Banner variant="info">{t('common:redesign.body')}</Banner>
-      <Button size={48} fullWidth onClick={() => void navigate('/welcome/first-habit/import')}>
-        {t('step2.importCsv')}
-      </Button>
     </OnboardingTemplate>
   );
 }
@@ -186,20 +178,4 @@ export function OnboardingPage() {
   if (step === 'first-habit') return <StepFirstHabit />;
   if (step === 'calendar') return <StepCalendar />;
   return <Navigate to="/welcome/preferences" replace />;
-}
-
-/** Step 2 alternative (3j): import habits from CSV. */
-export function OnboardingImportPage() {
-  const { t } = useTranslation(['onboarding', 'habitForm', 'categories', 'auth']);
-  const navigate = useNavigate();
-  return (
-    <OnboardingTemplate
-      step={2}
-      title={t('csv.title')}
-      subtitle={t('csv.subtitle')}
-      skipTo="/welcome/calendar"
-    >
-      <ImportWizard onDone={() => void navigate('/welcome/calendar')} />
-    </OnboardingTemplate>
-  );
 }

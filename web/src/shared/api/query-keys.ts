@@ -85,8 +85,4 @@ export const queryKeys = {
     list: () => ['reports', 'list'] as const,
     detail: (weekStart: string) => ['reports', 'detail', weekStart] as const,
   },
-  imports: {
-    all: ['imports'] as const,
-    detail: (id: string) => ['imports', 'detail', id] as const,
-  },
 } as const;

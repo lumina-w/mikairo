@@ -25,7 +25,7 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 8 | Log the day (Today) | [08-log-the-day.md](08-log-the-day.md) | Approved; API done |
 | 9 | Stopwatch | [09-stopwatch.md](09-stopwatch.md) | Approved; API done |
 | 10 | Period evaluation and closing | [10-period-evaluation.md](10-period-evaluation.md) | Approved; API done |
-| 11 | CSV import of habits | | Not written |
+| 11 | CSV import of habits | | Removed from the MVP (18-12-2026) |
 | 12 | Connect the calendar | | Not written |
 | 13 | Create a goal | | Not written |
 | 14 | Follow and close a goal | | Not written |

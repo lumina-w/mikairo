@@ -42,7 +42,7 @@ gated by a number.
 | Layer | Tool | Scope |
 |---|---|---|
 | Unit | Vitest | Rule mirror module (R3, R5, R10, R12), timer computation from timestamps (R16), outbox ordering and backoff, midnight attribution of session seconds |
-| Component | Vitest + Testing Library | Forms validation (habit, preset, CSV mapping), Today check-in, session controls state machine, dashboard filters, language switch |
+| Component | Vitest + Testing Library | Forms validation (habit, preset), Today check-in, session controls state machine, dashboard filters, language switch |
 | Integration | Vitest with fake IndexedDB | Dexie schema and migrations, outbox replay against a mocked `/sync/`, conflict display, account switch wipe |
 | E2E | Playwright | Register (mocked email), create category and habit, offline check-in (network off), reconnect and sync, start and finish a session, weekly report display, export request, language switch, install prompt presence |
 | PWA | Lighthouse CI (shared workflow) | Installable, service worker registered, offline shell |

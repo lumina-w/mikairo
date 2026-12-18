@@ -53,7 +53,7 @@ collapsible sidebar with profile), `Dialog` (sheet, alert, dialog on the native 
 `ConfirmDialog`, `ToastRegion`, `UpdateBanner`, `FocusTimer`, `MiniTimer`
 (floating and header), `Heatmap`, `BarList`, `PlannedVsLogged`, `ChartCard`
 (table alternative), `DonutChart` and `TrendLine` (Recharts, loaded only by
-the dashboard and the habit detail), `StreakShieldCard`, `MilestoneDialog`, `WeekStrip`, `WeekTable`, `CalendarGrid`, `CalendarDayDetail`, `CalendarDayList`, `ImportPreviewTable`, `IntegrationConnectCard`, `SyncReport`, `BrokenLinkCard`, `WalletBalanceCard`, `TodaySummary`, `CalendarBlockList`, `HabitSection`, `NotificationsBlockedCard`, `SessionCalendarBlock`, `HistoryGroup`, `CategoryList`, `DashboardFilters`.
+the dashboard and the habit detail), `StreakShieldCard`, `MilestoneDialog`, `WeekStrip`, `WeekTable`, `CalendarGrid`, `CalendarDayDetail`, `CalendarDayList`, `IntegrationConnectCard`, `SyncReport`, `BrokenLinkCard`, `WalletBalanceCard`, `TodaySummary`, `CalendarBlockList`, `HabitSection`, `NotificationsBlockedCard`, `SessionCalendarBlock`, `HistoryGroup`, `CategoryList`, `DashboardFilters`.
 
 ## Templates (`templates/`)
 

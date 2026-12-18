@@ -1,15 +1,4 @@
 {
-  "import": {
-    "download": "Download template",
-    "choose": "Choose CSV file",
-    "fileErrors": {
-      "tooLarge": "The file is larger than 1 MB.",
-      "notCsv": "Choose a .csv file."
-    },
-    "done_one": "We imported {{count}} habit.",
-    "done_other": "We imported {{count}} habits.",
-    "online": "Importing needs an internet connection."
-  },
   "calendar": {
     "notConnected": "Not connected",
     "connectHelp": "Connect Google Calendar (read only) to link habits to blocks and use Sessions.",

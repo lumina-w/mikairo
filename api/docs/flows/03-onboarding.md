@@ -35,7 +35,7 @@ incomplete step. "Back" changes an earlier answer.
 | 8 | `/welcome/time` | 5, 15, 30 or more than 60 minutes a day | `daily_minutes` | `daily_minutes` is set |
 | 9 | `/welcome/tracking` | I do not, on paper, in another app | `current_tracking` | `current_tracking` is set |
 | 10 | `/welcome/plan` | The starting point, computed on the device | Nothing | Visited |
-| 11 | `/welcome/first-habit` | Create a habit or import a CSV (flows 06 and 11) | `POST /habits` or the import | One habit exists |
+| 11 | `/welcome/first-habit` | Create a habit (flow 06) | `POST /habits` | One habit exists |
 | 12 | `/welcome/calendar` | Connect the calendar (flow 12) or skip | `PATCH /me` `onboarding_completed: true` | The account is onboarded |
 
 Steps 3 and 10 have nothing the server can check, so the web keeps their

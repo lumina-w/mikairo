@@ -91,15 +91,6 @@ export const routes: RouteObject[] = [
             ]),
           },
           {
-            path: '/welcome/first-habit/import',
-            ...page(() => import('@/features/onboarding/onboarding-page'), 'OnboardingImportPage', [
-              'onboarding',
-              'habitForm',
-              'categories',
-              'auth',
-            ]),
-          },
-          {
             element: <RequireOnboarded />,
             children: [
               {

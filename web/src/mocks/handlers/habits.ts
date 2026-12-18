@@ -108,14 +108,4 @@ export const categoryHabitHandlers = [
   http.post('/integrations/google-calendar/connect', () =>
     HttpResponse.json({ authorization_url: '/settings/calendar?connected=1' }),
   ),
-  http.get(
-    '/imports/habits/template',
-    () =>
-      new HttpResponse(
-        'title,description,subcategory,unit,minimum,target,frequency,schedule_days,times_per_period,reminders\n',
-        {
-          headers: { 'Content-Type': 'text/csv' },
-        },
-      ),
-  ),
 ];

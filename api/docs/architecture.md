@@ -35,7 +35,6 @@ mikairo/               # the monorepo; web/, ui/, page/ and docs/ are the other 
     gamification/      # CoinTransaction, StreakFreeze; coins per period (R18), freezes (R19)
     notifications/     # Notification; milestone, consolidation, calendar and report notices
     reports/           # WeeklyReport (R11) and the dashboard selectors
-    imports/           # ImportJob; CSV template, validation, preview and confirm (R20)
     commercial/        # Internal commercial API for Lúmina OS (/internal/commercial/v1/)
     catalog/           # Public product catalog (/api/v1/public/*) and internal Lúmina OS management (/internal/catalog/v1/)
     locale/            # es, en (.po and compiled .mo)
@@ -60,7 +59,6 @@ Every MVP app is built.
 | `gamification` | `CoinTransaction`, `StreakFreeze` | R18, R19 | Built |
 | `notifications` | `Notification` | | Built |
 | `reports` | `WeeklyReport`, dashboard selectors | R10, R11, R17 | Built |
-| `imports` | `ImportJob` | R20 | Built |
 | `commercial` | `CommercialEvent`, `CommercialTombstone`, `ActivityDaily`, `InternalAccessLog`; account lifecycle outbox from `User` signals, daily activity counts and the internal API `/internal/commercial/v1/` for Lúmina OS (plans from the catalog, one per paid interval; subscriptions and payments empty until Mikairo charges, `selectors/billing.py`), which serves account-level data only for accounts that accepted the policy version naming the purpose (`selectors/consent.py`) (contract in `contract/internal-commercial/`) | ADR 0015 | Built, off by default |
 | `catalog` | `ProductProfile`, `ProductTechnicalProfile` (status and technical map, `/internal/catalog/v1/technical`, ADR 0017), `CatalogFeature`, `CatalogPlan`, `CatalogPlanPrice`, `CatalogPlanFeature`, `CatalogFaq`, `CatalogIdempotencyRecord`, `CatalogChangeLog`; public read API `/api/v1/public/*` (ETag, bilingual) and internal Lúmina OS management `/internal/catalog/v1/` with debounced deploy-hook webhooks (`contract/catalog/v1/`) | ADR 0016, 0017 | Built (internal write off by default) |
 

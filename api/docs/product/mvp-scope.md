@@ -255,21 +255,17 @@ Archive, Calendar absorbs Week, Reports replaces Dashboard).
 - Settings: profile, timezone, week start day, language, calendar connection
   and calendar selection (with the number of events this week per included
   calendar), reminders permission, device alerts (end of a focus phase,
-  weekly report), focus presets, CSV import, export and account deletion.
+  weekly report), focus presets, export and account deletion.
 
 Acceptance criteria: each view reads from the local database first and never
 blocks on the network; every figure matches the rules in `business-rules.md`
 and the definitions in the glossary.
 
-## 13. CSV import of habits
+## 13. CSV import of habits (removed)
 
-- Downloadable template, validation and a per-row error report.
-
-Acceptance criteria: the template lists every habit field with its allowed
-values; the import validates each row with the same rules as the habit form,
-creates nothing when a row fails unless the user chooses "import valid rows",
-and reports row number, field and message for each error, in the user's
-language.
+Removed from the MVP by the owner on 18-12-2026: habits are created in the
+app, and importing them (CSV or `.xlsx`) is a Phase 2 item of
+`roadmap.md`. The number stays so the references to items 14 to 16 hold.
 
 ## 14. Gamification
 

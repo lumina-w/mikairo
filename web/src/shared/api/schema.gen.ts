@@ -2148,106 +2148,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/imports/habits/template': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * CSV template
-     * @description **Permission:** Authenticated user.
-     *
-     *     **Rules:** R20.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['getImportTemplate'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/imports/habits': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Upload and validate a CSV
-     * @description `multipart/form-data` with one `file` field: at most 1 MB and 500 data rows, UTF-8 (BOM allowed), CSV content type. Validates every row with the habit rules and returns the preview; creates nothing.
-     *
-     *     **Permission:** Authenticated user.
-     *
-     *     **Rules:** R20.
-     *
-     *     **Rate limit scope:** `import`.
-     */
-    post: operations['uploadHabitImport'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/imports/{id}/confirm': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Confirm an import
-     * @description `mode = all` refuses with `import_has_errors` when any row failed; `valid_only` creates the valid rows. One transaction. `AuditLog` `import_confirm`.
-     *
-     *     **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rules:** R20.
-     *
-     *     **Rate limit scope:** `import`.
-     */
-    post: operations['confirmImport'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/imports/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Import job
-     * @description **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rules:** R20.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['getImport'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2271,7 +2171,7 @@ export interface components {
      * @description `serving`: one tap of a repeatable habit with a serving.
      * @enum {string}
      */
-    LogSource: 'manual' | 'serving' | 'stopwatch' | 'import';
+    LogSource: 'manual' | 'serving' | 'stopwatch';
     /** @enum {string} */
     Currency: 'cop' | 'usd';
     /** @enum {string} */
@@ -2304,8 +2204,6 @@ export interface components {
     /** @enum {string} */
     NotificationType:
       'milestone' | 'weekly_report' | 'calendar_sync_error' | 'calendar_link_broken';
-    /** @enum {string} */
-    ImportStatus: 'uploaded' | 'validated' | 'failed' | 'confirmed';
     /** @enum {string} */
     ExportStatus: 'pending' | 'ready' | 'failed' | 'expired';
     /** @enum {string} */
@@ -2385,12 +2283,6 @@ export interface components {
       | 'habit_tracked_by_sessions'
       | 'idempotency_key_required'
       | 'idempotency_key_reused'
-      | 'import_already_confirmed'
-      | 'import_expired'
-      | 'import_has_errors'
-      | 'import_invalid_encoding'
-      | 'import_invalid_header'
-      | 'import_too_many_rows'
       | 'insufficient_coins'
       | 'invalid_cursor'
       | 'label_name_taken'
@@ -2463,8 +2355,6 @@ export interface components {
         habit_description_max: number;
         note_max: number;
         reminders_per_habit_max: number;
-        import_max_bytes: number;
-        import_max_rows: number;
         sync_max_operations: number;
       };
       gamification: {
@@ -3839,41 +3729,6 @@ export interface components {
         minutes: number;
       }[];
     };
-    ImportRowError: {
-      row: number;
-      field: string | null;
-      code: string;
-      message: string;
-    };
-    ImportJob: {
-      /** Format: uuid */
-      id: string;
-      status: components['schemas']['ImportStatus'];
-      total_rows: number;
-      valid_rows: number;
-      errors: components['schemas']['ImportRowError'][];
-      preview: {
-        row: number;
-        valid: boolean;
-        title: string | null;
-        /** @description Key of a factory subcategory. */
-        subcategory: string | null;
-        unit: components['schemas']['MeasureUnit'] | null;
-        frequency: components['schemas']['Frequency'] | null;
-      }[];
-      created_ids: string[];
-      /** Format: date-time */
-      created_at: string;
-      /** Format: date-time */
-      expires_at: string;
-    };
-    ImportConfirm: {
-      /**
-       * @default all
-       * @enum {string}
-       */
-      mode: 'all' | 'valid_only';
-    };
     /** @description django-allauth headless response envelope (`status`, `data`, `meta`) or error envelope (`status`, `errors[]` with `message`, `code`, `param`). Exact shapes: the allauth headless OpenAPI specification of the version pinned in `api`. */
     AllauthEnvelope: {
       [key: string]: unknown;
@@ -3958,7 +3813,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `import_already_confirmed`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`. */
+    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`. */
     Conflict: {
       headers: {
         [name: string]: unknown;
@@ -3975,7 +3830,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Expired resource or cursor. Codes: `export_expired`, `import_expired`, `sync_cursor_expired`, `account_restore_unavailable`. */
+    /** @description Expired resource or cursor. Codes: `export_expired`, `sync_cursor_expired`, `account_restore_unavailable`. */
     Gone: {
       headers: {
         [name: string]: unknown;
@@ -4026,7 +3881,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `habit_archived`, `import_too_many_rows`, `import_invalid_encoding`, `import_invalid_header`, `import_has_errors`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`. */
+    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`. */
     Unprocessable: {
       headers: {
         [name: string]: unknown;
@@ -4193,8 +4048,6 @@ export interface operations {
            *         "habit_description_max": 280,
            *         "note_max": 280,
            *         "reminders_per_habit_max": 10,
-           *         "import_max_bytes": 1048576,
-           *         "import_max_rows": 500,
            *         "sync_max_operations": 500
            *       },
            *       "gamification": {
@@ -9517,270 +9370,6 @@ export interface operations {
            *     }
            */
           'application/json': components['schemas']['WeeklyReport'];
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      404: components['responses']['NotFound'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  getImportTemplate: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Template */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example title,description,subcategory,unit,minimum,target,frequency,schedule_days,times_per_period,reminders
-           *     # Drink water,,health.physical.hydration,milliliters,2000,3000,daily,1;2;3;4;5;6;7,,09:00;15:00
-           */
-          'text/csv': string;
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  uploadHabitImport: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description Client-generated key (UUID recommended). The same key and body replay the stored response for 24 hours; the same key with another body answers `422 idempotency_key_reused`. */
-        'Idempotency-Key': components['parameters']['IdempotencyKey'];
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'multipart/form-data': {
-          file: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Validated (or failed) job */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "id": "6a16b289-0f1b-4869-9e4f-5a6b7c8d9e0f",
-           *       "status": "validated",
-           *       "total_rows": 3,
-           *       "valid_rows": 2,
-           *       "errors": [
-           *         {
-           *           "row": 3,
-           *           "field": "target",
-           *           "code": "target_below_minimum",
-           *           "message": "Debe ser mayor o igual al mínimo."
-           *         }
-           *       ],
-           *       "preview": [
-           *         {
-           *           "row": 1,
-           *           "valid": true,
-           *           "title": "Read",
-           *           "subcategory": "education.self_taught.reading",
-           *           "unit": "minutes",
-           *           "frequency": "daily"
-           *         },
-           *         {
-           *           "row": 2,
-           *           "valid": true,
-           *           "title": "No sugar",
-           *           "subcategory": "health.physical.sugar",
-           *           "unit": "yes_no",
-           *           "frequency": "daily"
-           *         },
-           *         {
-           *           "row": 3,
-           *           "valid": false,
-           *           "title": "Walk",
-           *           "subcategory": "health.physical.movement",
-           *           "unit": "minutes",
-           *           "frequency": "weekly"
-           *         }
-           *       ],
-           *       "created_ids": [],
-           *       "created_at": "2026-11-09T14:30:00Z",
-           *       "expires_at": "2026-11-10T14:30:00Z"
-           *     }
-           */
-          'application/json': components['schemas']['ImportJob'];
-        };
-      };
-      400: components['responses']['BadRequest'];
-      401: components['responses']['Unauthorized'];
-      413: components['responses']['PayloadTooLarge'];
-      415: components['responses']['UnsupportedMediaType'];
-      422: components['responses']['Unprocessable'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  confirmImport: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description Client-generated key (UUID recommended). The same key and body replay the stored response for 24 hours; the same key with another body answers `422 idempotency_key_reused`. */
-        'Idempotency-Key': components['parameters']['IdempotencyKey'];
-      };
-      path: {
-        id: components['parameters']['Id'];
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "mode": "valid_only"
-         *     }
-         */
-        'application/json': components['schemas']['ImportConfirm'];
-      };
-    };
-    responses: {
-      /** @description Confirmed */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "id": "6a16b289-0f1b-4869-9e4f-5a6b7c8d9e0f",
-           *       "status": "confirmed",
-           *       "total_rows": 3,
-           *       "valid_rows": 2,
-           *       "errors": [
-           *         {
-           *           "row": 3,
-           *           "field": "target",
-           *           "code": "target_below_minimum",
-           *           "message": "Debe ser mayor o igual al mínimo."
-           *         }
-           *       ],
-           *       "preview": [
-           *         {
-           *           "row": 1,
-           *           "valid": true,
-           *           "title": "Read",
-           *           "subcategory": "education.self_taught.reading",
-           *           "unit": "minutes",
-           *           "frequency": "daily"
-           *         },
-           *         {
-           *           "row": 2,
-           *           "valid": true,
-           *           "title": "No sugar",
-           *           "subcategory": "health.physical.sugar",
-           *           "unit": "yes_no",
-           *           "frequency": "daily"
-           *         },
-           *         {
-           *           "row": 3,
-           *           "valid": false,
-           *           "title": "Walk",
-           *           "subcategory": "health.physical.movement",
-           *           "unit": "minutes",
-           *           "frequency": "weekly"
-           *         }
-           *       ],
-           *       "created_ids": [
-           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *         "4a3b2c1d-0e9f-4876-9543-21edcba98765"
-           *       ],
-           *       "created_at": "2026-11-09T14:30:00Z",
-           *       "expires_at": "2026-11-10T14:30:00Z"
-           *     }
-           */
-          'application/json': components['schemas']['ImportJob'];
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      404: components['responses']['NotFound'];
-      409: components['responses']['Conflict'];
-      410: components['responses']['Gone'];
-      422: components['responses']['Unprocessable'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  getImport: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: components['parameters']['Id'];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Job */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "id": "6a16b289-0f1b-4869-9e4f-5a6b7c8d9e0f",
-           *       "status": "validated",
-           *       "total_rows": 3,
-           *       "valid_rows": 2,
-           *       "errors": [
-           *         {
-           *           "row": 3,
-           *           "field": "target",
-           *           "code": "target_below_minimum",
-           *           "message": "Debe ser mayor o igual al mínimo."
-           *         }
-           *       ],
-           *       "preview": [
-           *         {
-           *           "row": 1,
-           *           "valid": true,
-           *           "title": "Read",
-           *           "subcategory": "education.self_taught.reading",
-           *           "unit": "minutes",
-           *           "frequency": "daily"
-           *         },
-           *         {
-           *           "row": 2,
-           *           "valid": true,
-           *           "title": "No sugar",
-           *           "subcategory": "health.physical.sugar",
-           *           "unit": "yes_no",
-           *           "frequency": "daily"
-           *         },
-           *         {
-           *           "row": 3,
-           *           "valid": false,
-           *           "title": "Walk",
-           *           "subcategory": "health.physical.movement",
-           *           "unit": "minutes",
-           *           "frequency": "weekly"
-           *         }
-           *       ],
-           *       "created_ids": [],
-           *       "created_at": "2026-11-09T14:30:00Z",
-           *       "expires_at": "2026-11-10T14:30:00Z"
-           *     }
-           */
-          'application/json': components['schemas']['ImportJob'];
         };
       };
       401: components['responses']['Unauthorized'];

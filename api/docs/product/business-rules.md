@@ -372,24 +372,11 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
 
 ## Import
 
-### R20. CSV import
+### R20. CSV import (removed)
 
-- `GET /imports/habits/template` returns a UTF-8 CSV with the English header
-  `title,description,subcategory,unit,minimum,target,frequency,schedule_days,times_per_period,reminders`
-  and one example row commented with `#`.
-- `subcategory` is the key of a factory subcategory
-  (`health.physical.hydration`); the habit's kind is its polarity.
-  `link_type` is always `free`; calendar links, labels, servings and "Otro"
-  subcategories are set in the app. `schedule_days` is ISO numbers separated
-  by `;` (`1;3;5`); `reminders` is `HH:MM` values separated by `;`.
-- `POST /imports/habits` (multipart, at most 1 MB and 500 data rows, UTF-8
-  with or without BOM, CSV content type checked) validates every row with the
-  habit rules and returns the job with a preview and per-row errors
-  (`row`, `field`, `code`, `message` in the user's locale). Nothing is created.
-- `POST /imports/{id}/confirm` with `mode = all` (refused with
-  `import_has_errors` if any row failed) or `mode = valid_only` creates the
-  habits in one transaction. A job expires after `IMPORT_TTL_HOURS` (24).
-- Online only; the UI says so when offline.
+Removed from the MVP by the owner on 18-12-2026, with its endpoints and its
+`ImportJob` model. The number stays so the later rules keep theirs; a habit
+import is a Phase 2 item of `roadmap.md`.
 
 ## Life-area tree, labels and units
 

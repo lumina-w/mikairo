@@ -100,8 +100,6 @@ LIMITS = {
     "habit_description_max": 280,
     "note_max": 280,
     "reminders_per_habit_max": 10,
-    "import_max_bytes": 1024 * 1024,
-    "import_max_rows": 500,
     "sync_max_operations": 500,
 }
 

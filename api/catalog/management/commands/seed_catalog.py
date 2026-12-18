@@ -292,21 +292,21 @@ INITIAL_FEATURES: list[dict[str, Any]] = [
         "is_highlighted": False,
         "sort_order": 80,
         "name": {
-            "es": "Importación CSV, exportación y privacidad",
-            "en": "CSV import, export and privacy",
+            "es": "Exportación y privacidad",
+            "en": "Export and privacy",
         },
         "summary": {
-            "es": "Importa tu historial, exporta todos tus datos o elimina tu cuenta cuando quieras.",
-            "en": "Import history, export all your data or delete your account anytime.",
+            "es": "Exporta todos tus datos o elimina tu cuenta cuando quieras.",
+            "en": "Export all your data or delete your account anytime.",
         },
         "description": {
             "es": (
                 "Tus datos siempre son tuyos: exportación completa y eliminación con periodo "
-                "de gracia incluidos gratis en todos los planes, más importación CSV en Pro."
+                "de gracia incluidos gratis en todos los planes."
             ),
             "en": (
                 "Your data always belongs to you: full data export and grace-period deletion "
-                "included free on every plan, plus CSV history import on Pro."
+                "included free on every plan."
             ),
         },
         "docs_path": "/guide/privacy",
@@ -412,12 +412,6 @@ INITIAL_PLANS: list[dict[str, Any]] = [
                     "en": "Google Calendar integration",
                 },
             },
-            {
-                "key": "csv_import",
-                "value": False,
-                "value_type": LimitValueType.BOOLEAN,
-                "label": {"es": "Importación de historial CSV", "en": "CSV history import"},
-            },
         ],
         "feature_codes": [
             "habit_tracking",
@@ -500,12 +494,6 @@ INITIAL_PLANS: list[dict[str, Any]] = [
                     "es": "Integración con Google Calendar (planeado vs. realizado)",
                     "en": "Google Calendar integration (planned vs. actual)",
                 },
-            },
-            {
-                "key": "csv_import",
-                "value": True,
-                "value_type": LimitValueType.BOOLEAN,
-                "label": {"es": "Importación de historial CSV", "en": "CSV history import"},
             },
         ],
         "feature_codes": [

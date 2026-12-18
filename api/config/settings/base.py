@@ -56,7 +56,6 @@ INSTALLED_APPS = [
     "gamification",
     "notifications",
     "reports",
-    "imports",
     "commercial",
     "catalog",
 ]
@@ -268,7 +267,6 @@ REST_FRAMEWORK = {
         "calendar_sync": "1/min",
         "calendar_connect": "10/hour",
         "export": "2/day",
-        "import": "10/hour",
         "purchase": "20/hour",
         "account_delete": "3/hour",
         "account_restore": "20/hour",
@@ -431,9 +429,6 @@ COINS_PER_TARGET = env.int("COINS_PER_TARGET", default=5)
 STREAK_FREEZE_PRICE = env.int("STREAK_FREEZE_PRICE", default=100)
 STREAK_FREEZE_WINDOW_HOURS = env.int("STREAK_FREEZE_WINDOW_HOURS", default=48)
 STREAK_FREEZE_MAX_AVAILABLE = env.int("STREAK_FREEZE_MAX_AVAILABLE", default=3)
-IMPORT_TTL_HOURS = env.int("IMPORT_TTL_HOURS", default=24)
-IMPORT_MAX_BYTES = 1024 * 1024
-IMPORT_MAX_ROWS = 500
 AT_RISK_ELAPSED_RATIO = env.float("AT_RISK_ELAPSED_RATIO", default=0.7)
 
 # ---------------------------------------------------------------- offline sync (R13)

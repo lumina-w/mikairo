@@ -210,18 +210,9 @@ user, instants from the device.
 | GET | `/reports/weekly/{week_start}` | | One report (per habit best streak; days due and met of the daily habits) | R11 |
 | POST | `/reports/weekly/{week_start}/read` | | Mark read | |
 
-## Import
-
-| Method | Path | Purpose | Main error codes | Rules |
-|---|---|---|---|---|
-| GET | `/imports/habits/template` | CSV template (`text/csv`) | | R20 |
-| POST | `/imports/habits` | Upload (multipart, 1 MB, 500 rows), validate, preview; creates nothing | `payload_too_large`, `unsupported_media_type`, `import_too_many_rows`, `import_invalid_encoding`, `import_invalid_header` | R20 |
-| POST | `/imports/{id}/confirm` | Create the habits (`mode = all` or `valid_only`) | `import_has_errors`, `import_expired`, `import_already_confirmed` | R20 |
-| GET | `/imports/{id}` | Job status and report | `not_found` | R20 |
-
 ## Rate limit scopes
 
 `anon`, `user`, `sync`, `calendar_sync`, `calendar_connect`, `export`,
-`import`, `purchase`, `account_delete`, `account_restore`, plus the allauth scopes (`login`,
+`purchase`, `account_delete`, `account_restore`, plus the allauth scopes (`login`,
 `login_failed`, `signup`, `confirm_email`, `reset_password`). Values:
 `README.md`.

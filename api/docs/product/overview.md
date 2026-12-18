@@ -83,7 +83,7 @@ flowchart LR
 ## Success criteria for the MVP
 
 - A new user can register, set their timezone and week start, connect Google
-  Calendar, create categories and habits (by hand or CSV), log offline and see
+  Calendar, create categories and habits, log offline and see
   the data synced on another device.
 - Every rule in `business-rules.md` is implemented and tested, including the
   edge cases.

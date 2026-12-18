@@ -54,7 +54,6 @@ erDiagram
     User ||--o{ CoinTransaction : has
     User ||--o{ StreakFreeze : owns
     User ||--o{ Notification : receives
-    User ||--o{ ImportJob : runs
     User ||--o{ DataExport : requests
     User ||--o{ AuditLog : "is actor of"
     User ||--o{ SyncTombstone : "deleted for"
@@ -130,7 +129,7 @@ across devices (owner decision, 10-11-2026).
 | `id` | uuid | |
 | `user_id` | FK User, nullable | Null after the account is purged |
 | `user_ref` | string | HMAC of the user id, kept after the purge so a deleted account's events stay linkable without personal data |
-| `action` | enum | `login`, `failed_login`, `logout`, `password_change`, `password_reset`, `calendar_connect`, `calendar_disconnect`, `data_export`, `account_delete`, `account_restore`, `import_confirm` |
+| `action` | enum | `login`, `failed_login`, `logout`, `password_change`, `password_reset`, `calendar_connect`, `calendar_disconnect`, `data_export`, `account_delete`, `account_restore` |
 | `ip_hash` | string | HMAC-SHA256 of the client IP with `AUDIT_HASH_KEY` |
 | `user_agent_hash` | string | Same, for the user agent |
 | `created_at` | datetime | Retained 1 year (SR-13) |
@@ -339,7 +338,7 @@ habit.
 | `value` | bigint | Base unit, >= 0; `1` for `yes_no`; a serving tap adds `serving` |
 | `extra_value` | bigint, nullable | In `Habit.extra_unit`; never evaluated (R25) |
 | `moment` | enum `morning`, `afternoon`, `evening`, nullable | One of the habit's moments |
-| `source` | enum `manual`, `serving`, `stopwatch`, `import` | |
+| `source` | enum `manual`, `serving`, `stopwatch` | |
 | `note` | string, max 280, nullable | Personal data |
 | `client_created_at` | datetime | Instant on the device |
 | `updated_at` | datetime | The device's instant of the last change (R13 last-write-wins); REST edits set server time; more than 24 h ahead is replaced by server time |
@@ -569,22 +568,6 @@ user; a purchase at the limit is refused (`freeze_limit_reached`, R19).
 Unique on `(user_id, week_start)`. Reports generated before the payload
 gained `best_streak`, `days_due` and `days_met` (10-11-2026) are backfilled, so
 every stored payload matches the schema.
-
-## Import
-
-### ImportJob
-
-| Field | Type | Notes |
-|---|---|---|
-| `id`, `user_id` | | |
-| `status` | enum `uploaded`, `validated`, `failed`, `confirmed` | |
-| `file_sha256` | string | The file itself is not kept |
-| `total_rows`, `valid_rows` | integer | |
-| `errors` | json array `{row, field, code, message}` | Messages in the user's locale |
-| `preview` | json array `{row, valid, title, kind, category, unit, frequency}` | One item per data row, valid or not |
-| `rows` | json | Normalized valid rows, needed by confirm; deleted at confirm or expiry |
-| `created_ids` | array of uuid | Habits created at confirm |
-| `expires_at` | datetime | `created_at + IMPORT_TTL_HOURS` (24) |
 
 ## Internal commercial integration
 

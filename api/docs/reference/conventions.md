@@ -57,9 +57,8 @@ first.
 
 ## Content types and formats
 
-- JSON (`application/json; charset=utf-8`) with snake_case names, except: CSV
-  template (`text/csv`), CSV upload (`multipart/form-data`), export download
-  (`application/zip`) and errors (`application/problem+json`).
+- JSON (`application/json; charset=utf-8`) with snake_case names, except:
+  export download (`application/zip`) and errors (`application/problem+json`).
 - Ids: UUID strings on every model. `HabitLog` and `FocusSession` accept the
   UUID generated on the client.
 - Instants: RFC 3339 in UTC (`2026-11-09T14:30:00Z`). Local days
@@ -148,7 +147,7 @@ documented per endpoint; there is no free `ordering` parameter.
   and `/sync/push`.
 - Operations with a cost require an `Idempotency-Key` header:
   `POST /sync/push`, `POST /store/streak-freezes/purchase`,
-  `POST /imports/habits`, `POST /imports/{id}/confirm`, `POST /me/export`.
+  `POST /me/export`.
   The server stores key, body hash and response for 24 hours per user and
   scope; the same key and body replay the response, the same key with
   another body answers `422 idempotency_key_reused`, a missing key answers

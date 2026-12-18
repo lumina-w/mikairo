@@ -60,7 +60,6 @@ test.describe('360 px', () => {
       '/habits/new',
       '/report/2026-11-02',
       '/settings',
-      '/settings/import',
       '/settings/sync',
     ]) {
       await page.goto(route);

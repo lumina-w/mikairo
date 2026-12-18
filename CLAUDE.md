@@ -28,8 +28,8 @@ with the rules of that component; this file wins where they overlap.
 Build phase, opened by the owner on 09-11-2026 with the approved API contract
 (`api/openapi.yaml`, ADR 0012, moved here by ADR 0018). Every MVP module of the
 API is built (`core`, `accounts`, `categories`, `habits`, `tracking`,
-`integrations`, `focus`, `gamification`, `notifications`, `reports`,
-`imports`) and every contract operation is served; CI runs the contract test
+`integrations`, `focus`, `gamification`, `notifications` and `reports`; the
+CSV import left the MVP on 18-12-2026) and every contract operation is served; CI runs the contract test
 with `CONTRACT_REQUIRE_COMPLETE=1`. The `commercial` app (MVP item 16,
 ADR 0015) serves the internal API for Lúmina OS under
 `/internal/commercial/v1/` (off unless `INTERNAL_COMMERCIAL_API_ENABLED`),

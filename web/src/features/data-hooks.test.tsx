@@ -29,7 +29,6 @@ import {
   useUpdateHabit,
 } from '@/features/habits/use-habits';
 import { useReminders, useSaveReminders } from '@/features/habits/use-reminders';
-import { checkCsvFile, useConfirmImport, useUploadImport } from '@/features/imports/use-imports';
 import {
   useCalendarIntegration,
   useCalendarSeries,
@@ -208,25 +207,7 @@ describe('category and habit hooks', () => {
   });
 });
 
-describe('imports and calendar hooks', () => {
-  it('checks files on the client and uploads and confirms an import', async () => {
-    expect(checkCsvFile(new File(['a'], 'h.csv', { type: 'text/csv' }))).toBeNull();
-    expect(checkCsvFile(new File(['a'], 'h.txt', { type: 'text/plain' }))).toBe('notCsv');
-    expect(
-      checkCsvFile(new File([new Uint8Array(1024 * 1024 + 1)], 'h.csv', { type: 'text/csv' })),
-    ).toBe('tooLarge');
-    const { Wrapper } = wrapper();
-    const { result } = renderHook(
-      () => ({ upload: useUploadImport(), confirm: useConfirmImport() }),
-      { wrapper: Wrapper },
-    );
-    const job = await result.current.upload.mutateAsync(
-      new File(['title\n'], 'h.csv', { type: 'text/csv' }),
-    );
-    expect(job.status).toBe('validated');
-    await result.current.confirm.mutateAsync({ id: job.id, mode: 'valid_only' });
-  });
-
+describe('calendar hooks', () => {
   it('reads the calendar connection, sources and series and runs its actions', async () => {
     const { Wrapper } = wrapper();
     const { result } = renderHook(

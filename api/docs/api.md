@@ -76,7 +76,7 @@ every environment (`stg` included, never on a landing):
   `/calendar/events`), `focus` (`/focus/*`), `gamification` (`/wallet`,
   `/store/*`, `/habits/{id}/streak-freeze`), `notifications`
   (`/notifications`, `/milestones`), `reports` (`/reports/weekly*`,
-  `/dashboard/*`), `imports` (`/imports/*`).
+  `/dashboard/*`).
 
 ## Cancelling an account deletion
 

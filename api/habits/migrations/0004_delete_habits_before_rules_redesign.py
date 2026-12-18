@@ -12,7 +12,6 @@ DERIVED = (
     ("gamification", "StreakFreeze"),
     ("notifications", "Notification"),
     ("reports", "WeeklyReport"),
-    ("imports", "ImportJob"),
     ("habits", "Reminder"),
     ("habits", "HabitConfigVersion"),
     ("habits", "HabitPause"),
@@ -34,7 +33,6 @@ class Migration(migrations.Migration):
         ("gamification", "0001_create_coins_and_freezes"),
         ("notifications", "0001_create_notification"),
         ("reports", "0002_backfill_best_streak_and_days"),
-        ("imports", "0001_create_import_job"),
         ("accounts", "0004_add_birth_date_and_onboarding_answers"),
     ]
 

@@ -221,30 +221,6 @@ msgstr "El periodo ya está protegido"
 msgid "Logging is off for this archived habit"
 msgstr "El registro está apagado para este hábito archivado"
 
-#: core/errors.py:71
-msgid "Too many rows"
-msgstr "Demasiadas filas"
-
-#: core/errors.py:72
-msgid "The file is not UTF-8"
-msgstr "El archivo no está en UTF-8"
-
-#: core/errors.py:73
-msgid "Invalid header"
-msgstr "Encabezado inválido"
-
-#: core/errors.py:74
-msgid "The import has errors"
-msgstr "La importación tiene errores"
-
-#: core/errors.py:75
-msgid "Import expired"
-msgstr "Importación expirada"
-
-#: core/errors.py:76
-msgid "Import already confirmed"
-msgstr "Importación ya confirmada"
-
 #: core/errors.py:77
 msgid "Sync cursor expired"
 msgstr "Cursor de sincronización expirado"
@@ -488,47 +464,6 @@ msgstr "Fuera de rango para esta frecuencia."
 #: habits/services/rules.py:126
 msgid "Use ISO weekdays 1 (Monday) to 7 (Sunday)."
 msgstr "Usa días ISO del 1 (lunes) al 7 (domingo)."
-
-#: imports/services/jobs.py:50
-msgid "The file must be UTF-8."
-msgstr "El archivo debe estar en UTF-8."
-
-#: imports/services/jobs.py:61
-msgid "The header row is missing."
-msgstr "Falta la fila de encabezado."
-
-#: imports/services/jobs.py:66
-msgid "The header must be the one in the template."
-msgstr "El encabezado debe ser el de la plantilla."
-
-#: imports/services/jobs.py:75
-#, python-format
-msgid "At most %(max)s rows per file."
-msgstr "Como máximo %(max)s filas por archivo."
-
-#: imports/services/jobs.py:123
-msgid "At most 40 characters."
-msgstr "Como máximo 40 caracteres."
-
-#: imports/services/jobs.py:173 imports/services/jobs.py:179
-msgid "The file can be at most 1 MB."
-msgstr "El archivo puede pesar como máximo 1 MB."
-
-#: imports/services/jobs.py:176 imports/services/jobs.py:181
-msgid "Upload a CSV file."
-msgstr "Sube un archivo CSV."
-
-#: imports/services/jobs.py:229
-msgid "This import was already confirmed."
-msgstr "Esta importación ya fue confirmada."
-
-#: imports/services/jobs.py:231
-msgid "This import expired. Upload the file again."
-msgstr "Esta importación expiró. Sube el archivo de nuevo."
-
-#: imports/services/jobs.py:236
-msgid "Fix the rows with errors or import only the valid ones."
-msgstr "Corrige las filas con errores o importa solo las válidas."
 
 #: integrations/services/links.py:30
 msgid "Choose a calendar series."

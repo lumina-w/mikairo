@@ -87,7 +87,7 @@ open until confirmed against `quality/definition-of-done.md`.
 - [ ] 12. Views: Today, Week, Monthly calendar, Sessions, Dashboard (filters,
       indicators, bars, donut, line, heatmap, planned vs logged, focus
       minutes), Archive, Settings
-- [ ] 13. CSV import with template, validation and per-row report (R20)
+- [x] 13. CSV import: removed from the MVP on 18-12-2026 (see Phase 2)
 - [ ] 14. Gamification: coins (R18), streak freeze (R19), configurable
       parameters
 - [ ] 15. Privacy: export, account deletion, privacy policy (Law 1581, GDPR
@@ -115,7 +115,7 @@ Starts only when every MVP checkbox above is checked. Listed, not designed.
 - Google Fit integration (a new provider in `integrations`; logs with
   `source = integration`).
 - Microsoft Calendar integration (a new provider in `integrations`).
-- `.xlsx` import in addition to CSV.
+- Habit import from a CSV or `.xlsx` file (left the MVP on 18-12-2026).
 
 ## Phase 3 and later
 

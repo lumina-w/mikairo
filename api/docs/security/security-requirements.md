@@ -75,8 +75,7 @@ summarized in `api/docs/security.md` and `web/docs/architecture.md`.
 
 - **SR-13 Audit events.** `AuditLog` actions: `login`, `failed_login`,
   `logout`, `password_change`, `password_reset`, `calendar_connect`,
-  `calendar_disconnect`, `data_export`, `account_delete`, `account_restore`,
-  `import_confirm`.
+  `calendar_disconnect`, `data_export`, `account_delete`, `account_restore`.
   Each with actor, action, timestamp, HMAC-hashed IP and user agent. No
   content payloads. Retained 1 year. Admin access is logged by Django's admin
   log.
@@ -110,9 +109,7 @@ summarized in `api/docs/security.md` and `web/docs/architecture.md`.
 
 - **SR-18 Validation.** All input validated by serializers with explicit
   types and bounds (value >= 0, decimals, enums, string lengths, array sizes,
-  dates within plausible ranges, `Decimal` quantities); CSV import capped at
-  1 MB and 500 rows, content type and UTF-8 encoding checked, strict parser,
-  no formula evaluation.
+  dates within plausible ranges, `Decimal` quantities).
 - **SR-19 Errors.** RFC 9457 problem details; no stack traces or internal
   identifiers in production responses (`/docs/api/README.md`).
 

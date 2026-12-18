@@ -12,7 +12,6 @@ class LogSource(models.TextChoices):
     MANUAL = "manual", "manual"
     SERVING = "serving", "serving"
     STOPWATCH = "stopwatch", "stopwatch"
-    IMPORT = "import", "import"
 
 
 class HabitLogQuerySet(models.QuerySet["HabitLog"]):

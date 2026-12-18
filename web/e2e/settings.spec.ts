@@ -6,15 +6,7 @@ test.describe('settings', () => {
     await page.goto('/settings');
     await expect(page.getByRole('heading', { level: 1, name: 'Ajustes' })).toBeVisible();
     await expectAccessible(page);
-    for (const path of [
-      'calendar',
-      'notifications',
-      'focus',
-      'import',
-      'privacy',
-      'sessions',
-      'sync',
-    ]) {
+    for (const path of ['calendar', 'notifications', 'focus', 'privacy', 'sessions', 'sync']) {
       await page.goto(`/settings/${path}`);
       await expect(page.locator('main')).toBeVisible();
       await expectAccessible(page);

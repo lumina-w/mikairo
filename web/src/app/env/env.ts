@@ -21,7 +21,6 @@ export type MockModule =
   | 'notifications'
   | 'milestones'
   | 'reports'
-  | 'imports'
   | 'catalog';
 
 function parseMocks(value: string | undefined): ReadonlySet<string> {

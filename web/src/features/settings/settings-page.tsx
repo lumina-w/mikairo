@@ -16,7 +16,6 @@ import {
   Smartphone,
   Timer,
   Trash2,
-  Upload,
   User,
 } from 'lucide-react';
 import { lazy, Suspense, useMemo, useState } from 'react';
@@ -25,7 +24,6 @@ import { Route, Routes, useNavigate } from 'react-router';
 import { env } from '@/app/env/env';
 import { useMe, useUpdateMe } from '@/features/account/use-me';
 import { useLogout } from '@/features/auth/use-auth';
-import { ImportWizard } from '@/features/imports/import-wizard';
 import { useCalendarIntegration } from '@/features/integrations/use-calendar';
 import { usePublicProduct } from '@/shared/api/catalog';
 import { useOnline } from '@/shared/hooks/use-online';
@@ -140,7 +138,6 @@ function SettingsIndex() {
         <ListRow icon={iconOf(Timer)} title={t('focus.title')} to="/settings/focus" />
       </ListSection>
       <ListSection title={t('sections.dataPrivacy')}>
-        <ListRow icon={iconOf(Upload)} title={t('sections.import')} to="/settings/import" />
         <ListRow icon={iconOf(Download)} title={t('privacy.export')} to="/settings/privacy" />
         <ListRow icon={iconOf(RefreshCw)} title={t('nav.sync')} to="/settings/sync" />
         <ListRow
@@ -228,7 +225,6 @@ export function SettingsPage() {
     { to: '/settings/calendar', label: t('sections.calendar') },
     { to: '/settings/notifications', label: t('sections.notifications') },
     { to: '/settings/focus', label: t('sections.focus') },
-    { to: '/settings/import', label: t('sections.import') },
     { to: '/settings/privacy', label: t('sections.privacy') },
     { to: '/settings/sessions', label: t('nav.sessions') },
     { to: '/settings/sync', label: t('nav.sync') },
@@ -242,7 +238,6 @@ export function SettingsPage() {
             <Route path="calendar" element={<SettingsCalendar />} />
             <Route path="notifications" element={<SettingsNotifications />} />
             <Route path="focus" element={<SettingsFocus />} />
-            <Route path="import" element={<ImportWizard />} />
             <Route path="privacy" element={<SettingsPrivacy />} />
             <Route path="sessions" element={<SettingsSessions />} />
             <Route path="sync" element={<SettingsSync />} />

@@ -12,8 +12,6 @@ class LimitsSerializer(serializers.Serializer):
     habit_description_max = serializers.IntegerField()
     note_max = serializers.IntegerField()
     reminders_per_habit_max = serializers.IntegerField()
-    import_max_bytes = serializers.IntegerField()
-    import_max_rows = serializers.IntegerField()
     sync_max_operations = serializers.IntegerField()
 
 

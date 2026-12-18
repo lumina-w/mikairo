@@ -20,7 +20,6 @@ api_v1 = [
     path("", include("gamification.urls")),
     path("", include("notifications.urls")),
     path("", include("reports.urls")),
-    path("", include("imports.urls")),
     path("public/", include("catalog.public_urls")),
 ]
 

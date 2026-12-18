@@ -58,8 +58,6 @@ tags:
   description: Notifications and milestones
 - name: reports
   description: Weekly reports
-- name: imports
-  description: CSV import of habits
 paths:
   /health:
     get:
@@ -155,8 +153,6 @@ paths:
                   habit_description_max: 280
                   note_max: 280
                   reminders_per_habit_max: 10
-                  import_max_bytes: 1048576
-                  import_max_rows: 500
                   sync_max_operations: 500
                 gamification:
                   coins_per_minimum: 5
@@ -5654,271 +5650,6 @@ paths:
       x-throttle-scope: user
       x-error-codes:
       - not_found
-  /imports/habits/template:
-    get:
-      tags:
-      - imports
-      operationId: getImportTemplate
-      summary: CSV template
-      description: |-
-        **Permission:** Authenticated user.
-
-        **Rules:** R20.
-
-        **Rate limit scope:** `user`.
-      responses:
-        '200':
-          description: Template
-          content:
-            text/csv:
-              schema:
-                type: string
-              example: |
-                title,description,subcategory,unit,minimum,target,frequency,schedule_days,times_per_period,reminders
-                # Drink water,,health.physical.hydration,milliliters,2000,3000,daily,1;2;3;4;5;6;7,,09:00;15:00
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: user
-  /imports/habits:
-    post:
-      tags:
-      - imports
-      operationId: uploadHabitImport
-      summary: Upload and validate a CSV
-      description: |-
-        `multipart/form-data` with one `file` field: at most 1 MB and 500 data rows, UTF-8 (BOM allowed), CSV content type. Validates every row with the habit rules and returns the preview; creates nothing.
-
-        **Permission:** Authenticated user.
-
-        **Rules:** R20.
-
-        **Rate limit scope:** `import`.
-      parameters:
-      - $ref: '#/components/parameters/IdempotencyKey'
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required:
-              - file
-              properties:
-                file:
-                  type: string
-                  contentMediaType: text/csv
-              additionalProperties: false
-      responses:
-        '201':
-          description: Validated (or failed) job
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImportJob'
-              example:
-                id: 6a16b289-0f1b-4869-9e4f-5a6b7c8d9e0f
-                status: validated
-                total_rows: 3
-                valid_rows: 2
-                errors:
-                - row: 3
-                  field: target
-                  code: target_below_minimum
-                  message: Debe ser mayor o igual al mínimo.
-                preview:
-                - row: 1
-                  valid: true
-                  title: Read
-                  subcategory: education.self_taught.reading
-                  unit: minutes
-                  frequency: daily
-                - row: 2
-                  valid: true
-                  title: No sugar
-                  subcategory: health.physical.sugar
-                  unit: yes_no
-                  frequency: daily
-                - row: 3
-                  valid: false
-                  title: Walk
-                  subcategory: health.physical.movement
-                  unit: minutes
-                  frequency: weekly
-                created_ids: []
-                created_at: '2026-11-09T14:30:00Z'
-                expires_at: '2026-11-10T14:30:00Z'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
-        '415':
-          $ref: '#/components/responses/UnsupportedMediaType'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: import
-      x-error-codes:
-      - validation_error
-      - payload_too_large
-      - unsupported_media_type
-      - import_too_many_rows
-      - import_invalid_encoding
-      - import_invalid_header
-      - idempotency_key_required
-      - idempotency_key_reused
-  /imports/{id}/confirm:
-    post:
-      tags:
-      - imports
-      operationId: confirmImport
-      summary: Confirm an import
-      description: |-
-        `mode = all` refuses with `import_has_errors` when any row failed; `valid_only` creates the valid rows. One transaction. `AuditLog` `import_confirm`.
-
-        **Permission:** Authenticated user; the resource must belong to them.
-
-        **Rules:** R20.
-
-        **Rate limit scope:** `import`.
-      parameters:
-      - $ref: '#/components/parameters/Id'
-      - $ref: '#/components/parameters/IdempotencyKey'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ImportConfirm'
-            example:
-              mode: valid_only
-      responses:
-        '200':
-          description: Confirmed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImportJob'
-              example:
-                id: 6a16b289-0f1b-4869-9e4f-5a6b7c8d9e0f
-                status: confirmed
-                total_rows: 3
-                valid_rows: 2
-                errors:
-                - row: 3
-                  field: target
-                  code: target_below_minimum
-                  message: Debe ser mayor o igual al mínimo.
-                preview:
-                - row: 1
-                  valid: true
-                  title: Read
-                  subcategory: education.self_taught.reading
-                  unit: minutes
-                  frequency: daily
-                - row: 2
-                  valid: true
-                  title: No sugar
-                  subcategory: health.physical.sugar
-                  unit: yes_no
-                  frequency: daily
-                - row: 3
-                  valid: false
-                  title: Walk
-                  subcategory: health.physical.movement
-                  unit: minutes
-                  frequency: weekly
-                created_ids:
-                - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
-                - 4a3b2c1d-0e9f-4876-9543-21edcba98765
-                created_at: '2026-11-09T14:30:00Z'
-                expires_at: '2026-11-10T14:30:00Z'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '410':
-          $ref: '#/components/responses/Gone'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: import
-      x-error-codes:
-      - not_found
-      - import_already_confirmed
-      - import_expired
-      - import_has_errors
-      - idempotency_key_required
-      - idempotency_key_reused
-  /imports/{id}:
-    get:
-      tags:
-      - imports
-      operationId: getImport
-      summary: Import job
-      description: |-
-        **Permission:** Authenticated user; the resource must belong to them.
-
-        **Rules:** R20.
-
-        **Rate limit scope:** `user`.
-      parameters:
-      - $ref: '#/components/parameters/Id'
-      responses:
-        '200':
-          description: Job
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImportJob'
-              example:
-                id: 6a16b289-0f1b-4869-9e4f-5a6b7c8d9e0f
-                status: validated
-                total_rows: 3
-                valid_rows: 2
-                errors:
-                - row: 3
-                  field: target
-                  code: target_below_minimum
-                  message: Debe ser mayor o igual al mínimo.
-                preview:
-                - row: 1
-                  valid: true
-                  title: Read
-                  subcategory: education.self_taught.reading
-                  unit: minutes
-                  frequency: daily
-                - row: 2
-                  valid: true
-                  title: No sugar
-                  subcategory: health.physical.sugar
-                  unit: yes_no
-                  frequency: daily
-                - row: 3
-                  valid: false
-                  title: Walk
-                  subcategory: health.physical.movement
-                  unit: minutes
-                  frequency: weekly
-                created_ids: []
-                created_at: '2026-11-09T14:30:00Z'
-                expires_at: '2026-11-10T14:30:00Z'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: user
-      x-error-codes:
-      - not_found
 components:
   securitySchemes:
     sessionCookie:
@@ -6090,7 +5821,7 @@ components:
     Conflict:
       description: 'State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries
         `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`,
-        `period_already_protected`, `import_already_confirmed`, `account_pending_deletion`, `subcategory_name_taken`,
+        `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`,
         `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running`
         (carries `existing_id`), `stopwatch_closed`.'
       content:
@@ -6103,7 +5834,7 @@ components:
             status: 409
             code: stale_update
     Gone:
-      description: 'Expired resource or cursor. Codes: `export_expired`, `import_expired`, `sync_cursor_expired`,
+      description: 'Expired resource or cursor. Codes: `export_expired`, `sync_cursor_expired`,
         `account_restore_unavailable`.'
       content:
         application/problem+json:
@@ -6142,8 +5873,7 @@ components:
         `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`,
         `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`,
         `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`,
-        `habit_archived`, `import_too_many_rows`, `import_invalid_encoding`, `import_invalid_header`, `import_has_errors`,
-        `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`.'
+        `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`.'
       content:
         application/problem+json:
           schema:
@@ -6211,7 +5941,6 @@ components:
       - manual
       - serving
       - stopwatch
-      - import
       description: '`serving`: one tap of a repeatable habit with a serving.'
     Currency:
       type: string
@@ -6305,13 +6034,6 @@ components:
       - weekly_report
       - calendar_sync_error
       - calendar_link_broken
-    ImportStatus:
-      type: string
-      enum:
-      - uploaded
-      - validated
-      - failed
-      - confirmed
     ExportStatus:
       type: string
       enum:
@@ -6432,12 +6154,6 @@ components:
       - habit_tracked_by_sessions
       - idempotency_key_required
       - idempotency_key_reused
-      - import_already_confirmed
-      - import_expired
-      - import_has_errors
-      - import_invalid_encoding
-      - import_invalid_header
-      - import_too_many_rows
       - insufficient_coins
       - invalid_cursor
       - label_name_taken
@@ -6580,8 +6296,6 @@ components:
           - habit_description_max
           - note_max
           - reminders_per_habit_max
-          - import_max_bytes
-          - import_max_rows
           - sync_max_operations
           properties:
             habit_title_max:
@@ -6591,10 +6305,6 @@ components:
             note_max:
               type: integer
             reminders_per_habit_max:
-              type: integer
-            import_max_bytes:
-              type: integer
-            import_max_rows:
               type: integer
             sync_max_operations:
               type: integer
@@ -10304,113 +10014,6 @@ components:
                 type: integer
                 minimum: 0
             additionalProperties: false
-      additionalProperties: false
-    ImportRowError:
-      type: object
-      required:
-      - row
-      - field
-      - code
-      - message
-      properties:
-        row:
-          type: integer
-          minimum: 1
-        field:
-          type:
-          - string
-          - 'null'
-        code:
-          type: string
-        message:
-          type: string
-      additionalProperties: false
-    ImportJob:
-      type: object
-      required:
-      - id
-      - status
-      - total_rows
-      - valid_rows
-      - errors
-      - preview
-      - created_ids
-      - created_at
-      - expires_at
-      properties:
-        id:
-          type: string
-          format: uuid
-        status:
-          $ref: '#/components/schemas/ImportStatus'
-        total_rows:
-          type: integer
-          minimum: 0
-        valid_rows:
-          type: integer
-          minimum: 0
-        errors:
-          type: array
-          items:
-            $ref: '#/components/schemas/ImportRowError'
-        preview:
-          type: array
-          maxItems: 500
-          items:
-            type: object
-            required:
-            - row
-            - valid
-            - title
-            - subcategory
-            - unit
-            - frequency
-            properties:
-              row:
-                type: integer
-              valid:
-                type: boolean
-              title:
-                type:
-                - string
-                - 'null'
-              subcategory:
-                type:
-                - string
-                - 'null'
-                description: Key of a factory subcategory.
-              unit:
-                oneOf:
-                - $ref: '#/components/schemas/MeasureUnit'
-                - type: 'null'
-              frequency:
-                oneOf:
-                - $ref: '#/components/schemas/Frequency'
-                - type: 'null'
-            additionalProperties: false
-        created_ids:
-          type: array
-          items:
-            type: string
-            format: uuid
-        created_at:
-          type: string
-          format: date-time
-        expires_at:
-          type: string
-          format: date-time
-      additionalProperties: false
-    ImportConfirm:
-      type: object
-      required:
-      - mode
-      properties:
-        mode:
-          type: string
-          enum:
-          - all
-          - valid_only
-          default: all
       additionalProperties: false
     AllauthEnvelope:
       type: object

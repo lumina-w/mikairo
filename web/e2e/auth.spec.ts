@@ -139,7 +139,7 @@ test.describe('authentication and onboarding', () => {
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Continuar' }).click();
     await expect(page).toHaveURL(/\/welcome\/first-habit$/);
-    await expect(page.getByRole('button', { name: 'Prefiero importar un CSV' })).toBeVisible();
+    await expect(page.getByText(/Los hábitos tienen reglas nuevas/)).toBeVisible();
     await page.getByRole('link', { name: 'Saltar' }).click();
     await expect(page).toHaveURL(/\/welcome\/calendar$/);
     await page.getByRole('button', { name: /Ahora no/ }).click();

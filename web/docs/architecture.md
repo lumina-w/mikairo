@@ -151,7 +151,6 @@ Reviewed on 10-11-2026 against `api/docs/security/threat-model.md`:
   `pnpm audit --audit-level=high` in CI.
 - The service worker never caches `/api/`; authenticated responses are only
   persisted in the per-account IndexedDB.
-- CSV import checks size, extension and type on the client before upload.
 
 ## Not built here in the MVP
 

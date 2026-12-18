@@ -30,7 +30,6 @@ export function moduleOf(path: string): MockModule | null {
     ['/notifications', 'notifications'],
     ['/milestones', 'milestones'],
     ['/reports/', 'reports'],
-    ['/imports/', 'imports'],
   ];
   return map.find(([prefix]) => path.startsWith(prefix))?.[1] ?? null;
 }
