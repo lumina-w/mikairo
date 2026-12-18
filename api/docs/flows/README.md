@@ -1,0 +1,40 @@
+# User flows
+
+Last updated: 18-12-2026
+
+One file per user flow, each with the functional definition of its API and
+web parts: what the user does, in which order, which data is required or
+optional, how it is validated, what the API answers and which tests prove it.
+Visual design is not here: screens are designed in `ui/docs/design` and
+built only with `@mikairo/ui` components; each file lists the components its
+screens need.
+
+Each flow is implemented backend first: contract (`api/openapi.yaml` and
+`/docs/reference/endpoints.md`), then the API with its tests, then the web
+types and mocks, then the screens once their components exist in `ui/`.
+
+| # | Flow | File | Status |
+|---|---|---|---|
+| 1 | Sign up and sign in | [01-sign-up-and-sign-in.md](01-sign-up-and-sign-in.md) | Proposal |
+| 2 | Password recovery | [02-password-recovery.md](02-password-recovery.md) | Proposal |
+| 3 | Onboarding | `/docs/product/onboarding.md` until its flow file is written | Defined |
+| 4 | Profile and settings | | Not written |
+| 5 | Account privacy | | Not written |
+| 6 | Create a habit | | Not written |
+| 7 | Manage habits | | Not written |
+| 8 | Log the day (Today) | | Not written |
+| 9 | Stopwatch | | Not written |
+| 10 | Period evaluation and closing | | Not written |
+| 11 | CSV import of habits | | Not written |
+| 12 | Connect the calendar | | Not written |
+| 13 | Create a goal | | Not written |
+| 14 | Follow and close a goal | | Not written |
+| 15 | Calendar habit backlog | | Not written |
+| 16 | Focus session | | Not written |
+| 17 | Reports | | Not written |
+| 18 | Milestones and notifications | | Not written |
+| 19 | Shop | | Not written |
+| 20 | Installable and offline app | | Not written |
+
+Statuses: Not written, Proposal (written, waiting for the owner), Approved,
+Contract (in `api/openapi.yaml`), API done, Web done.

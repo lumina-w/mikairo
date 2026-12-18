@@ -6,7 +6,8 @@ Last updated: 17-12-2026
 > metrics, plans, habit horizons and monthly and quarterly reports add
 > entities, and user categories, `keep_logging`, manual sessions, check-in
 > slots and quick adds go away. This model still describes the code as it is
-> until the redesign lands with the contract.
+> until the redesign lands with the contract. The target model, with ADR 0020,
+> is in `redesign.md`.
 
 Entity relationship diagram and field reference of Mikairo. It is the contract
 the Django models of `api` implement and the shape the Dexie tables of
