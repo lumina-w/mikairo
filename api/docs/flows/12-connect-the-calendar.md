@@ -1,8 +1,8 @@
 # Flow 12. Connect the calendar
 
-Status: proposal of 18-12-2026, waiting for the owner. Most of the API
-exists since the MVP build (`integrations`); this flow fixes the gaps found
-while writing it and defines the web screens.
+Status: approved by the owner on 18-12-2026. Most of the API exists since
+the MVP build (`integrations`); this flow fixes the gaps found while writing
+it and defines the web screens.
 
 The user connects one Google account read-only, chooses which of its
 calendars count, keeps them in sync and can disconnect at any time. Linked
@@ -18,7 +18,7 @@ redesign).
 - [What exists and what changes](#what-exists-and-what-changes)
 - [API](#api)
 - [Web](#web)
-- [Owner decisions](#owner-decisions)
+- [Owner decisions](#owner-decisions-approved-on-18-12-2026)
 
 ## Journey
 
@@ -155,22 +155,20 @@ badge, banner, toast, confirmation dialog with a list, button, search field
 and the series picker row (title, recurrence, next event, taken state).
 Requested once the owner approves.
 
-## Owner decisions
+## Owner decisions (approved on 18-12-2026)
 
 1. **Reconnecting the same Google account keeps everything.** The tokens
    are replaced and the calendars, choices, series and links stay, so a
    revoked or expired token is fixed with one "Reconectar" and no relinking.
    Another account replaces the connection and flags the old links (R14).
-   Recommended: yes.
 2. **Excluding a calendar keeps the series its habits are linked to**
    (title and ids only, marked inactive; its events are deleted). Including
    it again revives them and clears the flag on the next sync, so the habits
    come back without relinking. Disconnecting still deletes everything, as
-   item 10 promises. Recommended: yes.
+   item 10 promises.
 3. **One active habit per series.** Linking a held series answers `409
    calendar_series_taken`; the picker shows who holds it; unarchiving a
    habit whose series was taken meanwhile brings it back flagged, to
-   relink. Recommended: yes (it is what flow 06 and the model already say).
+   relink. It is what flow 06 and the model already say.
 4. **Back to where the user started.** Settings, onboarding (to Today, since
    onboarding finishes before leaving) or the habit form with its draft.
-   Recommended: yes.
