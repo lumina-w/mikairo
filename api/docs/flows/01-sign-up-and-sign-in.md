@@ -1,6 +1,6 @@
 # Flow 01. Sign up and sign in
 
-Status: proposal, 18-12-2026.
+Status: approved by the owner on 18-12-2026.
 
 Email or Google sign up, email verification, email or Google sign in and
 sign out. Rules: `/docs/product/mvp-scope.md` §1,

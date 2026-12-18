@@ -3,9 +3,11 @@ from typing import Any, ClassVar
 
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
+from django.contrib.postgres.fields import ArrayField
 from django.db import models, transaction
 from django.db.models.functions import Lower
 
+from core.enums import LifeAreaKey
 from core.models import BaseModel
 
 
@@ -69,6 +71,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     privacy_policy_version = models.CharField(max_length=16, blank=True)
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)
     sensitive_data_consent_at = models.DateTimeField(null=True, blank=True)
+    birth_date = models.DateField(null=True, blank=True)
     last_period_evaluation_at = models.DateTimeField(null=True, blank=True)
     onboarding_completed_at = models.DateTimeField(null=True, blank=True)
     notify_focus_phase_end = models.BooleanField(default=True)
@@ -127,3 +130,68 @@ class DataExport(BaseModel):
 
     class Meta:
         ordering = ["-created_at"]
+
+
+class OnboardingIntent(models.TextChoices):
+    BUILD = "build", "build"
+    QUIT = "quit", "quit"
+    BOTH = "both", "both"
+
+
+class OnboardingObstacle(models.TextChoices):
+    TIME = "time", "time"
+    MOTIVATION = "motivation", "motivation"
+    FORGETTING = "forgetting", "forgetting"
+    CONSISTENCY = "consistency", "consistency"
+
+
+class OnboardingDailyMinutes(models.TextChoices):
+    FIVE = "5", "5"
+    FIFTEEN = "15", "15"
+    THIRTY = "30", "30"
+    SIXTY_PLUS = "60_plus", "60_plus"
+
+
+class OnboardingTracking(models.TextChoices):
+    NONE = "none", "none"
+    PAPER = "paper", "paper"
+    OTHER_APP = "other_app", "other_app"
+
+
+class OnboardingAnswers(BaseModel):
+    """The six profiling answers of the onboarding (flow 03); null until answered."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="onboarding_answers")
+    intent = models.CharField(max_length=5, choices=OnboardingIntent.choices, null=True)
+    focus_area_keys = ArrayField(
+        models.CharField(max_length=16, choices=LifeAreaKey.choices), size=3, null=True
+    )
+    experience_level = models.PositiveSmallIntegerField(null=True)
+    main_obstacle = models.CharField(max_length=12, choices=OnboardingObstacle.choices, null=True)
+    daily_minutes = models.CharField(
+        max_length=8, choices=OnboardingDailyMinutes.choices, null=True
+    )
+    current_tracking = models.CharField(
+        max_length=10, choices=OnboardingTracking.choices, null=True
+    )
+
+    ANSWER_FIELDS: ClassVar[tuple[str, ...]] = (
+        "intent",
+        "focus_area_keys",
+        "experience_level",
+        "main_obstacle",
+        "daily_minutes",
+        "current_tracking",
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(experience_level__gte=1, experience_level__lte=10)
+                | models.Q(experience_level__isnull=True),
+                name="onboarding_experience_range",
+            ),
+        ]
+
+    def is_complete(self) -> bool:
+        return all(getattr(self, name) is not None for name in self.ANSWER_FIELDS)

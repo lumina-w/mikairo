@@ -109,7 +109,7 @@ export interface paths {
     put?: never;
     /**
      * Register
-     * @description Email, password, `display_name`, `locale`, `timezone`, `privacy_policy_version`, `sensitive_data_consent` (custom signup form). Sends the verification email through Brevo in the user's locale. Never reveals whether the email exists (`ACCOUNT_PREVENT_ENUMERATION`). Rate limited (`signup`). Records the privacy consent (Law 1581).
+     * @description Email, password, `display_name`, `locale`, `timezone`, `privacy_policy_version`, `accept_privacy_policy` and `sensitive_data_consent`, both required to be true (custom signup form). Sends the verification email through Brevo in the user's locale. Never reveals whether the email exists (`ACCOUNT_PREVENT_ENUMERATION`). Rate limited (`signup`). Records the privacy consent (Law 1581).
      *
      *     Served by django-allauth headless (`browser` client). Request and response bodies follow the allauth headless OpenAPI specification of the pinned version; errors use the allauth envelope, not RFC 9457 (documented exception, `README.md`). Excluded from the schema contract test.
      */
@@ -349,7 +349,7 @@ export interface paths {
     put?: never;
     /**
      * Complete a Google signup
-     * @description First Google login of a new account: `SOCIALACCOUNT_AUTO_SIGNUP` is off, so the flow `provider_signup` is pending until the client posts the same consent fields as the email signup (`display_name`, `locale`, `timezone`, `privacy_policy_version`, `accept_privacy_policy`, `sensitive_data_consent`). Law 1581.
+     * @description First Google login of a new account: `SOCIALACCOUNT_AUTO_SIGNUP` is off, so the flow `provider_signup` is pending until the client posts the same consent fields as the email signup (`display_name`, `locale`, `timezone`, `privacy_policy_version`, `accept_privacy_policy`, `sensitive_data_consent`); both consents must be true. Law 1581. The email is the one Google verified (`accounts.headless.ProviderSignupView`); an `email` in the body is ignored.
      *
      *     Served by django-allauth headless (`browser` client). Request and response bodies follow the allauth headless OpenAPI specification of the pinned version; errors use the allauth envelope, not RFC 9457 (documented exception, `README.md`). Excluded from the schema contract test.
      */
@@ -481,15 +481,47 @@ export interface paths {
     head?: never;
     /**
      * Update profile and preferences
-     * @description Changing `timezone` or `week_start_day` applies from the current day and week (R1, R12). `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. `notify_focus_phase_end` and `notify_weekly_report` are synced preferences of the alerts the PWA fires locally on the device.
+     * @description Changing `timezone` or `week_start_day` applies from the current day and week (R1, R12). `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. Completing is refused with `onboarding_incomplete` while the birth date, a password, any onboarding answer or a habit is missing; the problem lists them in `missing` (`birth_date`, `password`, `answers`, `habit`). An account already onboarded is never checked again. `birth_date` must give an age of at least 18 on today's date in the user's timezone (R31); a younger date answers `age_below_minimum` and is not stored. `notify_focus_phase_end` and `notify_weekly_report` are synced preferences of the alerts the PWA fires locally on the device.
      *
      *     **Permission:** Authenticated user.
      *
-     *     **Rules:** R1, R12.
+     *     **Rules:** R1, R12, R31.
      *
      *     **Rate limit scope:** `user`.
      */
     patch: operations['updateMe'];
+    trace?: never;
+  };
+  '/me/onboarding-answers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Onboarding answers
+     * @description The six profiling answers of the onboarding (flow 03). Every field is null until answered; before the first `PATCH` every field and `updated_at` are null.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getOnboardingAnswers'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Save onboarding answers
+     * @description Partial: each onboarding step sends its own answer. An answer can be changed but not cleared (`null` is refused). Editing never changes habits or goals.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateOnboardingAnswers'];
     trace?: never;
   };
   '/me/export': {
@@ -532,6 +564,30 @@ export interface paths {
      *     **Rate limit scope:** `user`.
      */
     get: operations['getExport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/life-areas': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Life areas
+     * @description The eight fixed areas of the life area tree (ADR 0020), ordered, with their names in both languages. The same for every user.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['listLifeAreas'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1257,7 +1313,7 @@ export interface paths {
     put?: never;
     /**
      * Start the Google Calendar OAuth flow
-     * @description Returns the authorization URL with scope `calendar.readonly`, `access_type=offline`, a signed single-use `state` bound to the session (10 min) and PKCE (S256).
+     * @description Returns the authorization URL with scope `calendar.readonly`, `access_type=offline`, a signed single-use `state` bound to the session (10 min) and PKCE (S256). When the user signs in with Google, `login_hint` carries that Google account's email, so Google preselects it and only asks for the calendar scope.
      *
      *     **Permission:** Authenticated user.
      *
@@ -2094,6 +2150,7 @@ export interface components {
     ErrorCode:
       | 'account_pending_deletion'
       | 'account_restore_unavailable'
+      | 'age_below_minimum'
       | 'authentication_required'
       | 'calendar_already_connected'
       | 'calendar_connection_required'
@@ -2128,6 +2185,7 @@ export interface components {
       | 'method_not_allowed'
       | 'not_acceptable'
       | 'not_found'
+      | 'onboarding_incomplete'
       | 'payload_too_large'
       | 'period_already_protected'
       | 'period_not_closed'
@@ -2229,6 +2287,11 @@ export interface components {
       /** @description Explicit authorization for health-related habit data (Law 1581). Writable; withdrawing it does not delete data. */
       sensitive_data_consent: boolean;
       /**
+       * Format: date
+       * @description Set in onboarding step 1; null until then. The age it gives is at least 18 (R31).
+       */
+      birth_date: string | null;
+      /**
        * Format: date-time
        * @description When the user finished the onboarding; null until then (the PWA sends a user with null to the first onboarding step). Set and cleared through `UserUpdate.onboarding_completed`.
        */
@@ -2256,12 +2319,55 @@ export interface components {
       week_start_day?: components['schemas']['WeekStartDay'];
       theme?: components['schemas']['Theme'];
       sensitive_data_consent?: boolean;
-      /** @description `true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. */
+      /**
+       * Format: date
+       * @description From 1900-01-01, not in the future, age at least 18 in the user's timezone (R31).
+       */
+      birth_date?: string;
+      /** @description `true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. Refused with `onboarding_incomplete` while something is missing. */
       onboarding_completed?: boolean;
       notify_focus_phase_end?: boolean;
       notify_weekly_report?: boolean;
       /** Format: date-time */
       updated_at?: string;
+    };
+    LifeArea: {
+      key: components['schemas']['LifeAreaKey'];
+      name_es: string;
+      name_en: string;
+      description_es: string;
+      description_en: string;
+    };
+    /** @enum {string} */
+    LifeAreaKey:
+      'health' | 'relationships' | 'work' | 'education' | 'money' | 'purpose' | 'leisure' | 'home';
+    /** @enum {string} */
+    OnboardingIntent: 'build' | 'quit' | 'both';
+    /** @enum {string} */
+    OnboardingObstacle: 'time' | 'motivation' | 'forgetting' | 'consistency';
+    /** @enum {string} */
+    OnboardingDailyMinutes: '5' | '15' | '30' | '60_plus';
+    /** @enum {string} */
+    OnboardingTracking: 'none' | 'paper' | 'other_app';
+    OnboardingAnswers: {
+      intent: components['schemas']['OnboardingIntent'] | null;
+      /** @description One to three distinct area keys, in the order the user chose them. */
+      focus_areas: components['schemas']['LifeAreaKey'][] | null;
+      experience_level: number | null;
+      main_obstacle: components['schemas']['OnboardingObstacle'] | null;
+      daily_minutes: components['schemas']['OnboardingDailyMinutes'] | null;
+      current_tracking: components['schemas']['OnboardingTracking'] | null;
+      /** Format: date-time */
+      readonly updated_at: string | null;
+    };
+    /** @description Partial update; send only the answers of the step. `null` is refused. */
+    OnboardingAnswersUpdate: {
+      intent?: components['schemas']['OnboardingIntent'];
+      focus_areas?: components['schemas']['LifeAreaKey'][];
+      experience_level?: number;
+      main_obstacle?: components['schemas']['OnboardingObstacle'];
+      daily_minutes?: components['schemas']['OnboardingDailyMinutes'];
+      current_tracking?: components['schemas']['OnboardingTracking'];
     };
     DataExport: {
       /** Format: uuid */
@@ -3448,7 +3554,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Valid input that breaks a business rule. Codes: `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `habit_logging_off`, `import_too_many_rows`, `import_invalid_encoding`, `import_invalid_header`, `import_has_errors`, `export_not_ready`. */
+    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `habit_logging_off`, `import_too_many_rows`, `import_invalid_encoding`, `import_invalid_header`, `import_has_errors`, `export_not_ready`. */
     Unprocessable: {
       headers: {
         [name: string]: unknown;
@@ -4169,6 +4275,7 @@ export interface operations {
            *       "email_verified": true,
            *       "has_password": true,
            *       "sensitive_data_consent": true,
+           *       "birth_date": "1996-04-12",
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_weekly_report": true,
@@ -4262,6 +4369,7 @@ export interface operations {
            *       "email_verified": true,
            *       "has_password": true,
            *       "sensitive_data_consent": true,
+           *       "birth_date": "1996-04-12",
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
            *       "notify_weekly_report": true,
@@ -4275,6 +4383,92 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getOnboardingAnswers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Answers */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "intent": "both",
+           *       "focus_areas": [
+           *         "health",
+           *         "money"
+           *       ],
+           *       "experience_level": 4,
+           *       "main_obstacle": "forgetting",
+           *       "daily_minutes": "15",
+           *       "current_tracking": "none",
+           *       "updated_at": "2026-12-18T15:10:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['OnboardingAnswers'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateOnboardingAnswers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "focus_areas": [
+         *         "health",
+         *         "money"
+         *       ]
+         *     }
+         */
+        'application/json': components['schemas']['OnboardingAnswersUpdate'];
+      };
+    };
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "intent": "both",
+           *       "focus_areas": [
+           *         "health",
+           *         "money"
+           *       ],
+           *       "experience_level": null,
+           *       "main_obstacle": null,
+           *       "daily_minutes": null,
+           *       "current_tracking": null,
+           *       "updated_at": "2026-12-18T15:10:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['OnboardingAnswers'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -4356,6 +4550,39 @@ export interface operations {
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
       410: components['responses']['Gone'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  listLifeAreas: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Areas */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "key": "health",
+           *         "name_es": "Salud",
+           *         "name_en": "Health",
+           *         "description_es": "Salud física, mental y emocional.",
+           *         "description_en": "Physical, mental and emotional health."
+           *       }
+           *     ]
+           */
+          'application/json': components['schemas']['LifeArea'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
       429: components['responses']['TooManyRequests'];
     };
   };

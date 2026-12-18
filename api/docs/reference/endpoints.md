@@ -59,7 +59,9 @@ login is by email and password only.
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
 | GET | `/me` | none | Current user | | |
-| PATCH | `/me` | none | Name, locale, timezone, week start day, theme, sensitive data consent, onboarding completion (`onboarding_completed`), device alert preferences (`notify_focus_phase_end`, `notify_weekly_report`) | `validation_error`, `stale_update` | R1, R12 |
+| PATCH | `/me` | none | Name, locale, timezone, week start day, theme, sensitive data consent, birth date, onboarding completion (`onboarding_completed`, refused while a step is missing), device alert preferences (`notify_focus_phase_end`, `notify_weekly_report`) | `validation_error`, `stale_update`, `age_below_minimum`, `onboarding_incomplete` | R1, R12, R31 |
+| GET | `/me/onboarding-answers` | none | The six onboarding answers, null until answered | | |
+| PATCH | `/me/onboarding-answers` | none | Save answers, one or more per call (flow 03) | `validation_error` | |
 | DELETE | `/me` | none | Delete the account: recent reauthentication plus `confirm_email`; purge after the grace period | `reauthentication_required`, `confirmation_mismatch` | |
 | POST | `/me/export` | none | Request an export (asynchronous, `Idempotency-Key`) | `idempotency_key_required` | |
 | GET | `/me/exports/{id}` | none | `202` status while pending, `200` ZIP when ready, `410` after 72 h | `not_found`, `export_expired` | |
@@ -68,6 +70,7 @@ login is by email and password only.
 
 | Method | Path | Pagination | Purpose | Main error codes |
 |---|---|---|---|---|
+| GET | `/life-areas` | none | The eight fixed areas, ordered, names in both languages | |
 | GET | `/categories` | page | List | |
 | POST | `/categories` | | Create (name unique per user, palette color) | `validation_error`, `duplicate_name` |
 | GET | `/categories/{id}` | | Detail | `not_found` |

@@ -2,8 +2,9 @@
 
 Status: definition closed by the owner on 18-12-2026, except the exact copy
 of each screen (es and en), which is written and approved with the screen
-designs. Not implemented. `mvp-scope.md` §1 and rule R31 already carry it;
-the contract (`api/openapi.yaml`) changes before the code.
+designs. The API is built (contract, birth date, answers, completion
+check, `GET /life-areas`); the web steps wait for their `@mikairo/ui`
+components. The functional spec is `/docs/flows/03-onboarding.md`.
 
 ## Contents
 
@@ -122,10 +123,9 @@ Every question is mandatory, so the summary always has complete data.
 ## Dependency on the life-area tree
 
 The first habit step uses the life-area tree (`life-area-tree.md`), whose
-content the owner approved on 18-12-2026. It is seeded once its English
-names and suggested values are approved. Steps 1 to 10 can be built first
-and keep the intent and areas stored; step 11 filters the tree by the chosen
-areas and polarity in the tree work.
+content the owner approved on 18-12-2026 and that is seeded in the
+database. Steps 1 to 10 store the intent and areas; step 11 filters the tree
+by them once flow 06 serves the tree.
 
 ## Changes by layer
 

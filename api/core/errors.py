@@ -10,6 +10,8 @@ from django.utils.translation import gettext_lazy as _
 
 class ErrorCode:
     ACCOUNT_PENDING_DELETION = "account_pending_deletion"
+    AGE_BELOW_MINIMUM = "age_below_minimum"
+    ONBOARDING_INCOMPLETE = "onboarding_incomplete"
     ACCOUNT_RESTORE_UNAVAILABLE = "account_restore_unavailable"
     VALIDATION_ERROR = "validation_error"
     CONFIRMATION_MISMATCH = "confirmation_mismatch"
@@ -39,6 +41,8 @@ class ErrorCode:
 
 TITLES: dict[str, Any] = {
     ErrorCode.ACCOUNT_PENDING_DELETION: _("Account pending deletion"),
+    ErrorCode.AGE_BELOW_MINIMUM: _("Below the minimum age"),
+    ErrorCode.ONBOARDING_INCOMPLETE: _("Onboarding incomplete"),
     ErrorCode.ACCOUNT_RESTORE_UNAVAILABLE: _("The deletion can no longer be cancelled here"),
     ErrorCode.VALIDATION_ERROR: _("Validation error"),
     ErrorCode.CONFIRMATION_MISMATCH: _("Confirmation does not match"),

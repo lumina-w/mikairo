@@ -1,6 +1,6 @@
 # Flow 02. Password recovery
 
-Status: proposal, 18-12-2026.
+Status: approved by the owner on 18-12-2026.
 
 A signed-out user who forgot the password asks for a link and sets a new
 one. Rules: `/docs/product/mvp-scope.md` §1 and

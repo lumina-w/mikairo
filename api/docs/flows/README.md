@@ -15,9 +15,9 @@ types and mocks, then the screens once their components exist in `ui/`.
 
 | # | Flow | File | Status |
 |---|---|---|---|
-| 1 | Sign up and sign in | [01-sign-up-and-sign-in.md](01-sign-up-and-sign-in.md) | Proposal |
-| 2 | Password recovery | [02-password-recovery.md](02-password-recovery.md) | Proposal |
-| 3 | Onboarding | `/docs/product/onboarding.md` until its flow file is written | Defined |
+| 1 | Sign up and sign in | [01-sign-up-and-sign-in.md](01-sign-up-and-sign-in.md) | Approved |
+| 2 | Password recovery | [02-password-recovery.md](02-password-recovery.md) | Approved |
+| 3 | Onboarding | [03-onboarding.md](03-onboarding.md) | API done |
 | 4 | Profile and settings | | Not written |
 | 5 | Account privacy | | Not written |
 | 6 | Create a habit | | Not written |

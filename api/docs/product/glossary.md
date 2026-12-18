@@ -74,7 +74,7 @@ names match `/docs/data-model/erd.md`. A rename happens everywhere in one change
 | **Outbox** | The client queue of offline log and session operations, replayed through `/sync/push`. |
 | **Last-write-wins** | The sync conflict rule: the version with the latest `updated_at` is kept. |
 | **Today view** | The main screen: active habits due today in priority order, with quick check-in and the days of the current week (`GET /today`). Archived habits never appear. |
-| **Onboarding** | The first-run steps after sign in; finished once per account (`User.onboarding_completed_at`). Redesign with a birth date, a minimum age of 18 and profiling questions in `onboarding.md`. |
+| **Onboarding** | The first-run steps after sign in; finished once per account (`User.onboarding_completed_at`), with a birth date, a minimum age of 18 and six profiling questions (`OnboardingAnswers`). Flow in `/docs/flows/03-onboarding.md`. |
 | **MVP** | The only scope under construction until it is complete. Defined in `mvp-scope.md`. |
 | **Phase 2 / Phase 3+** | Everything else, listed only in `/docs/roadmap.md`. |
 | **Lúmina OS** | The internal back-office of Lúmina W. It reads account and activity facts of Mikairo through the internal commercial API; it is not part of the product and users never see it. |

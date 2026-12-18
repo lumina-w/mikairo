@@ -225,6 +225,7 @@
         "email_verified": true,
         "has_password": true,
         "sensitive_data_consent": true,
+        "birth_date": "1996-04-12",
         "onboarding_completed_at": "2026-11-01T12:05:00Z",
         "notify_focus_phase_end": true,
         "notify_weekly_report": true,
@@ -248,6 +249,7 @@
         "email_verified": true,
         "has_password": true,
         "sensitive_data_consent": true,
+        "birth_date": "1996-04-12",
         "onboarding_completed_at": "2026-11-01T12:05:00Z",
         "notify_focus_phase_end": true,
         "notify_weekly_report": true,
@@ -263,6 +265,36 @@
       "202": {
         "deleted_at": "2026-11-09T14:30:00Z",
         "purge_after": "2026-11-16T14:30:00Z"
+      }
+    }
+  },
+  "getOnboardingAnswers": {
+    "method": "GET",
+    "path": "/me/onboarding-answers",
+    "responses": {
+      "200": {
+        "intent": "both",
+        "focus_areas": ["health", "money"],
+        "experience_level": 4,
+        "main_obstacle": "forgetting",
+        "daily_minutes": "15",
+        "current_tracking": "none",
+        "updated_at": "2026-12-18T15:10:00Z"
+      }
+    }
+  },
+  "updateOnboardingAnswers": {
+    "method": "PATCH",
+    "path": "/me/onboarding-answers",
+    "responses": {
+      "200": {
+        "intent": "both",
+        "focus_areas": ["health", "money"],
+        "experience_level": null,
+        "main_obstacle": null,
+        "daily_minutes": null,
+        "current_tracking": null,
+        "updated_at": "2026-12-18T15:10:00Z"
       }
     }
   },
@@ -292,6 +324,21 @@
         "ready_at": null,
         "expires_at": null
       }
+    }
+  },
+  "listLifeAreas": {
+    "method": "GET",
+    "path": "/life-areas",
+    "responses": {
+      "200": [
+        {
+          "key": "health",
+          "name_es": "Salud",
+          "name_en": "Health",
+          "description_es": "Salud física, mental y emocional.",
+          "description_en": "Physical, mental and emotional health."
+        }
+      ]
     }
   },
   "listCategories": {

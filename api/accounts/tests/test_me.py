@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from accounts.services.deletion import purge_due_accounts
+from accounts.tests.test_onboarding import ready_to_complete
 from conftest import AUTH, PASSWORD, login
 from core.models import AuditAction, AuditLog
 
@@ -25,6 +26,7 @@ USER_FIELDS = {
     "email_verified",
     "has_password",
     "sensitive_data_consent",
+    "birth_date",
     "onboarding_completed_at",
     "notify_focus_phase_end",
     "notify_weekly_report",
@@ -202,6 +204,7 @@ class TestOnboardingAndAlerts:
         assert body["notify_focus_phase_end"] is True and body["notify_weekly_report"] is True
 
     def test_onboarding_completed_is_idempotent_and_can_be_cleared(self, auth_client, user):
+        ready_to_complete(user)
         first = auth_client.patch("/api/v1/me", {"onboarding_completed": True}, format="json")
         stamp = first.json()["onboarding_completed_at"]
         assert first.status_code == 200 and stamp is not None

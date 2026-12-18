@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
-from categories.models import Category
-from core.enums import CategoryColor
+from categories.models import Category, LifeArea
+from core.enums import CategoryColor, LifeAreaKey
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -24,3 +24,12 @@ class CategoryUpdateSerializer(serializers.Serializer):
     color = serializers.ChoiceField(choices=CategoryColor.choices, required=False)
     sort_order = serializers.IntegerField(required=False)
     updated_at = serializers.DateTimeField(required=False, write_only=True)
+
+
+class LifeAreaSerializer(serializers.ModelSerializer):
+    key = serializers.ChoiceField(choices=LifeAreaKey.choices, read_only=True)
+
+    class Meta:
+        model = LifeArea
+        fields = ["key", "name_es", "name_en", "description_es", "description_en"]
+        read_only_fields = fields

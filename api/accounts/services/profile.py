@@ -8,6 +8,7 @@ from django.http import HttpRequest
 from django.utils import timezone
 
 from accounts.models import Locale
+from accounts.services.onboarding import ensure_can_complete, validate_birth_date
 
 
 def _language_of(request: HttpRequest | None) -> str:
@@ -36,8 +37,10 @@ def update_profile(user: Any, data: dict[str, Any]) -> Any:
     Changing `timezone` or `week_start_day` takes effect from the current day
     and week: closed periods keep their boundaries (R1, R12); the evaluation
     services read the new values from the next run. `onboarding_completed`
-    sets or clears `onboarding_completed_at`; the two `notify_*` flags are
-    preferences of the alerts the PWA fires on the device.
+    sets or clears `onboarding_completed_at`, and the first completion needs
+    every onboarding step (flow 03); `birth_date` follows R31 in the
+    timezone of this same payload. The two `notify_*` flags are preferences
+    of the alerts the PWA fires on the device.
     """
     fields = [
         "display_name",
@@ -53,6 +56,11 @@ def update_profile(user: Any, data: dict[str, Any]) -> Any:
         if name in data and getattr(user, name) != data[name]:
             setattr(user, name, data[name])
             changed.append(name)
+    if "birth_date" in data:
+        validate_birth_date(user, data["birth_date"])
+        if user.birth_date != data["birth_date"]:
+            user.birth_date = data["birth_date"]
+            changed.append("birth_date")
     if "sensitive_data_consent" in data:
         wanted = bool(data["sensitive_data_consent"])
         if wanted and user.sensitive_data_consent_at is None:
@@ -64,6 +72,7 @@ def update_profile(user: Any, data: dict[str, Any]) -> Any:
     if "onboarding_completed" in data:
         # True keeps the first completion time (idempotent); false clears it.
         if data["onboarding_completed"] and user.onboarding_completed_at is None:
+            ensure_can_complete(user)
             user.onboarding_completed_at = timezone.now()
             changed.append("onboarding_completed_at")
         elif not data["onboarding_completed"] and user.onboarding_completed_at is not None:

@@ -590,3 +590,27 @@ msgstr "Como máximo un día adelante."
 #: tracking/view_views.py:68
 msgid "Must be the first day of a week."
 msgstr "Debe ser el primer día de una semana."
+
+#: core/errors.py
+msgid "Below the minimum age"
+msgstr "Por debajo de la edad mínima"
+
+#: core/errors.py
+msgid "Onboarding incomplete"
+msgstr "Bienvenida incompleta"
+
+#: accounts/services/onboarding.py
+msgid "Enter a valid birth date."
+msgstr "Escribe una fecha de nacimiento válida."
+
+#: accounts/services/onboarding.py
+msgid "You must be 18 or older to use the app."
+msgstr "Debes tener 18 años o más para usar la app."
+
+#: accounts/services/onboarding.py
+msgid "Finish every onboarding step first."
+msgstr "Primero completa todos los pasos de la bienvenida."
+
+#: accounts/serializers.py
+msgid "Choose each area only once."
+msgstr "Elige cada área una sola vez."

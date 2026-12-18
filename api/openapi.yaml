@@ -696,6 +696,7 @@ paths:
                 email_verified: true
                 has_password: true
                 sensitive_data_consent: true
+                birth_date: '1996-04-12'
                 onboarding_completed_at: '2026-11-01T12:05:00Z'
                 notify_focus_phase_end: true
                 notify_weekly_report: true
@@ -712,11 +713,11 @@ paths:
       operationId: updateMe
       summary: Update profile and preferences
       description: |-
-        Changing `timezone` or `week_start_day` applies from the current day and week (R1, R12). `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. `notify_focus_phase_end` and `notify_weekly_report` are synced preferences of the alerts the PWA fires locally on the device.
+        Changing `timezone` or `week_start_day` applies from the current day and week (R1, R12). `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. Completing is refused with `onboarding_incomplete` while the birth date, a password, any onboarding answer or a habit is missing; the problem lists them in `missing` (`birth_date`, `password`, `answers`, `habit`). An account already onboarded is never checked again. `birth_date` must give an age of at least 18 on today's date in the user's timezone (R31); a younger date answers `age_below_minimum` and is not stored. `notify_focus_phase_end` and `notify_weekly_report` are synced preferences of the alerts the PWA fires locally on the device.
 
         **Permission:** Authenticated user.
 
-        **Rules:** R1, R12.
+        **Rules:** R1, R12, R31.
 
         **Rate limit scope:** `user`.
       parameters:
@@ -749,6 +750,7 @@ paths:
                 email_verified: true
                 has_password: true
                 sensitive_data_consent: true
+                birth_date: '1996-04-12'
                 onboarding_completed_at: '2026-11-01T12:05:00Z'
                 notify_focus_phase_end: true
                 notify_weekly_report: true
@@ -760,12 +762,16 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '409':
           $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
       - validation_error
       - stale_update
+      - age_below_minimum
+      - onboarding_incomplete
     delete:
       tags:
       - account
@@ -805,6 +811,87 @@ paths:
       x-error-codes:
       - reauthentication_required
       - confirmation_mismatch
+  /me/onboarding-answers:
+    get:
+      tags:
+      - account
+      operationId: getOnboardingAnswers
+      summary: Onboarding answers
+      description: |-
+        The six profiling answers of the onboarding (flow 03). Every field is null until answered; before the first `PATCH` every field and `updated_at` are null.
+
+        **Permission:** Authenticated user.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: Answers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingAnswers'
+              example:
+                intent: both
+                focus_areas:
+                - health
+                - money
+                experience_level: 4
+                main_obstacle: forgetting
+                daily_minutes: '15'
+                current_tracking: none
+                updated_at: '2026-12-18T15:10:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+    patch:
+      tags:
+      - account
+      operationId: updateOnboardingAnswers
+      summary: Save onboarding answers
+      description: |-
+        Partial: each onboarding step sends its own answer. An answer can be changed but not cleared (`null` is refused). Editing never changes habits or goals.
+
+        **Permission:** Authenticated user.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingAnswersUpdate'
+            example:
+              focus_areas:
+              - health
+              - money
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnboardingAnswers'
+              example:
+                intent: both
+                focus_areas:
+                - health
+                - money
+                experience_level: null
+                main_obstacle: null
+                daily_minutes: null
+                current_tracking: null
+                updated_at: '2026-12-18T15:10:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
   /me/export:
     post:
       tags:
@@ -891,6 +978,38 @@ paths:
       x-error-codes:
       - not_found
       - export_expired
+  /life-areas:
+    get:
+      tags:
+      - categories
+      operationId: listLifeAreas
+      summary: Life areas
+      description: |-
+        The eight fixed areas of the life area tree (ADR 0020), ordered, with their names in both languages. The same for every user.
+
+        **Permission:** Authenticated user.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: Areas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LifeArea'
+              example:
+              - key: health
+                name_es: Salud
+                name_en: Health
+                description_es: Salud física, mental y emocional.
+                description_en: Physical, mental and emotional health.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
   /categories:
     get:
       tags:
@@ -5249,7 +5368,8 @@ components:
             status: 415
             code: unsupported_media_type
     Unprocessable:
-      description: 'Valid input that breaks a business rule. Codes: `idempotency_key_required`, `idempotency_key_reused`,
+      description: 'Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`,
+        `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`,
         `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`,
         `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`,
         `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`,
@@ -5486,6 +5606,7 @@ components:
       enum:
       - account_pending_deletion
       - account_restore_unavailable
+      - age_below_minimum
       - authentication_required
       - calendar_already_connected
       - calendar_connection_required
@@ -5520,6 +5641,7 @@ components:
       - method_not_allowed
       - not_acceptable
       - not_found
+      - onboarding_incomplete
       - payload_too_large
       - period_already_protected
       - period_not_closed
@@ -5733,6 +5855,7 @@ components:
       - email_verified
       - has_password
       - sensitive_data_consent
+      - birth_date
       - onboarding_completed_at
       - notify_focus_phase_end
       - notify_weekly_report
@@ -5771,6 +5894,12 @@ components:
           type: boolean
           description: Explicit authorization for health-related habit data (Law 1581). Writable; withdrawing it
             does not delete data.
+        birth_date:
+          type:
+          - string
+          - 'null'
+          format: date
+          description: Set in onboarding step 1; null until then. The age it gives is at least 18 (R31).
         onboarding_completed_at:
           type:
           - string
@@ -5817,10 +5946,15 @@ components:
           $ref: '#/components/schemas/Theme'
         sensitive_data_consent:
           type: boolean
+        birth_date:
+          type: string
+          format: date
+          description: From 1900-01-01, not in the future, age at least 18 in the user's timezone (R31).
         onboarding_completed:
           type: boolean
           description: '`true` sets `onboarding_completed_at` to the server time when it is null and keeps the first
-            value otherwise (idempotent); `false` clears it.'
+            value otherwise (idempotent); `false` clears it. Refused with `onboarding_incomplete` while something
+            is missing.'
         notify_focus_phase_end:
           type: boolean
         notify_weekly_report:
@@ -5828,6 +5962,140 @@ components:
         updated_at:
           type: string
           format: date-time
+      additionalProperties: false
+    LifeArea:
+      type: object
+      required:
+      - key
+      - name_es
+      - name_en
+      - description_es
+      - description_en
+      properties:
+        key:
+          $ref: '#/components/schemas/LifeAreaKey'
+        name_es:
+          type: string
+          maxLength: 40
+        name_en:
+          type: string
+          maxLength: 40
+        description_es:
+          type: string
+          maxLength: 200
+        description_en:
+          type: string
+          maxLength: 200
+      additionalProperties: false
+    LifeAreaKey:
+      type: string
+      enum:
+      - health
+      - relationships
+      - work
+      - education
+      - money
+      - purpose
+      - leisure
+      - home
+    OnboardingIntent:
+      type: string
+      enum:
+      - build
+      - quit
+      - both
+    OnboardingObstacle:
+      type: string
+      enum:
+      - time
+      - motivation
+      - forgetting
+      - consistency
+    OnboardingDailyMinutes:
+      type: string
+      enum:
+      - '5'
+      - '15'
+      - '30'
+      - 60_plus
+    OnboardingTracking:
+      type: string
+      enum:
+      - none
+      - paper
+      - other_app
+    OnboardingAnswers:
+      type: object
+      required:
+      - intent
+      - focus_areas
+      - experience_level
+      - main_obstacle
+      - daily_minutes
+      - current_tracking
+      - updated_at
+      properties:
+        intent:
+          oneOf:
+          - $ref: '#/components/schemas/OnboardingIntent'
+          - type: 'null'
+        focus_areas:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/LifeAreaKey'
+          minItems: 1
+          maxItems: 3
+          description: One to three distinct area keys, in the order the user chose them.
+        experience_level:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 10
+        main_obstacle:
+          oneOf:
+          - $ref: '#/components/schemas/OnboardingObstacle'
+          - type: 'null'
+        daily_minutes:
+          oneOf:
+          - $ref: '#/components/schemas/OnboardingDailyMinutes'
+          - type: 'null'
+        current_tracking:
+          oneOf:
+          - $ref: '#/components/schemas/OnboardingTracking'
+          - type: 'null'
+        updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+      additionalProperties: false
+    OnboardingAnswersUpdate:
+      type: object
+      description: Partial update; send only the answers of the step. `null` is refused.
+      properties:
+        intent:
+          $ref: '#/components/schemas/OnboardingIntent'
+        focus_areas:
+          type: array
+          items:
+            $ref: '#/components/schemas/LifeAreaKey'
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+        experience_level:
+          type: integer
+          minimum: 1
+          maximum: 10
+        main_obstacle:
+          $ref: '#/components/schemas/OnboardingObstacle'
+        daily_minutes:
+          $ref: '#/components/schemas/OnboardingDailyMinutes'
+        current_tracking:
+          $ref: '#/components/schemas/OnboardingTracking'
       additionalProperties: false
     DataExport:
       type: object

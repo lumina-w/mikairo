@@ -1,6 +1,6 @@
 # Data model
 
-Last updated: 17-12-2026
+Last updated: 18-12-2026
 
 > **Being redesigned (ADR 0019, 17-12-2026).** The life-area tree, goals,
 > metrics, plans, habit horizons and monthly and quarterly reports add
@@ -99,6 +99,7 @@ Custom user model from the first migration (`accounts.User`, email login).
 | `privacy_policy_version` | string | Version accepted at signup (Law 1581, `/docs/privacy/privacy-requirements.md`) |
 | `privacy_accepted_at` | datetime | |
 | `sensitive_data_consent_at` | datetime, nullable | Explicit authorization for health-related habit data |
+| `birth_date` | date, nullable | Onboarding step 1; the age it gives is at least 18 in the user's timezone (R31). Included in the export |
 | `onboarding_completed_at` | datetime, nullable | Set by `PATCH /me` with `onboarding_completed: true` (first value kept), cleared with `false`; the migration that adds it sets `date_joined` on existing accounts. Included in the export |
 | `notify_focus_phase_end` | boolean | Default `true`. Synced preference of the local alert at the end of a focus phase; the PWA fires it. Included in the export |
 | `notify_weekly_report` | boolean | Default `true`. Synced preference of the local weekly report alert (09:00 local on the first day of the new week, R11). Included in the export |
@@ -145,6 +146,23 @@ because SR-13 requires them. No request payload is ever stored.
 
 Needed by `POST /me/export` and `GET /me/exports/{id}`.
 
+### OnboardingAnswers
+
+One to one with `User`, created by the first `PATCH /me/onboarding-answers`
+(flow 03). Every answer is null until the user gives it; once given it can
+change but not go back to null. Export section `onboarding_answers`; deleted
+with the account.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `user_id` | | `user_id` unique |
+| `intent` | enum `build`, `quit`, `both`, nullable | |
+| `focus_area_keys` | array of 1 to 3 `LifeArea.key`, nullable | Served as `focus_areas` |
+| `experience_level` | integer 1 to 10, nullable | |
+| `main_obstacle` | enum `time`, `motivation`, `forgetting`, `consistency`, nullable | |
+| `daily_minutes` | enum `5`, `15`, `30`, `60_plus`, nullable | |
+| `current_tracking` | enum `none`, `paper`, `other_app`, nullable | |
+
 ### IdempotencyRecord
 
 | Field | Type | Notes |
@@ -184,6 +202,13 @@ Written when a pulled row is hard deleted, so `GET /sync/pull` can send
 | `sort_order` | integer | |
 | `deleted_at` | datetime, nullable | Soft delete, so `GET /sync/pull` can send the tombstone |
 | `change_seq` | bigint | |
+
+### Life area tree and labels
+
+`LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion` and `Label`
+exist in the code (ADR 0020) with the fields of `redesign.md` § Tree. The
+factory rows are seeded from `categories/data/life_area_tree.json`; only
+`GET /life-areas` serves them so far. Habits still point to `Category`.
 
 ### Habit
 

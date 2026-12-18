@@ -2,7 +2,8 @@
 
 Status: approved by the owner on 18-12-2026. Implemented so far: the tree
 (`LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label`),
-seeded from `categories/data/life_area_tree.json`, with no endpoint yet.
+seeded from `categories/data/life_area_tree.json` (served by
+`GET /life-areas`), `User.birth_date` and `OnboardingAnswers` (flow 03).
 The rest lands with its flow; `Category` stays until flow 6 moves habits
 to subcategories.
 

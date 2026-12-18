@@ -6,11 +6,13 @@ from rest_framework import generics
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from categories.models import LifeArea
 from categories.selectors.categories import categories_for
 from categories.serializers import (
     CategoryInputSerializer,
     CategorySerializer,
     CategoryUpdateSerializer,
+    LifeAreaSerializer,
 )
 from categories.services.categories import create_category, delete_category, update_category
 from core.concurrency import ensure_not_stale
@@ -92,3 +94,13 @@ class CategoryDetailView(generics.GenericAPIView):
                 raise field_error("reassign_to", "invalid", "Must be a UUID.") from exc
         delete_category(category, reassign)
         return Response(status=204)
+
+
+class LifeAreaListView(generics.ListAPIView):
+    serializer_class = LifeAreaSerializer
+    pagination_class = None
+    queryset = LifeArea.objects.order_by("sort_order")
+
+    @extend_schema(operation_id="listLifeAreas", tags=["categories"])
+    def get(self, request: Request, *args, **kwargs) -> Response:
+        return super().get(request, *args, **kwargs)

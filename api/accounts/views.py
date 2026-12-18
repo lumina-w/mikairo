@@ -20,11 +20,14 @@ from accounts.serializers import (
     AccountRestoreSerializer,
     CsrfTokenSerializer,
     DataExportSerializer,
+    OnboardingAnswersSerializer,
+    OnboardingAnswersUpdateSerializer,
     UserSerializer,
     UserUpdateSerializer,
 )
 from accounts.services.deletion import request_deletion
 from accounts.services.export import request_export
+from accounts.services.onboarding import get_answers, update_answers
 from accounts.services.profile import update_profile
 from accounts.services.restoration import discard_restore, pending_restore, restore_account
 from core.authentication import enforce_csrf
@@ -94,6 +97,28 @@ class AccountRestoreView(APIView):
     def delete(self, request: Request) -> Response:
         discard_restore(request)
         return Response(status=204)
+
+
+class OnboardingAnswersView(APIView):
+    @extend_schema(
+        operation_id="getOnboardingAnswers",
+        tags=["account"],
+        responses={200: OnboardingAnswersSerializer},
+    )
+    def get(self, request: Request) -> Response:
+        return Response(OnboardingAnswersSerializer(get_answers(request.user)).data)
+
+    @extend_schema(
+        operation_id="updateOnboardingAnswers",
+        tags=["account"],
+        request=OnboardingAnswersUpdateSerializer,
+        responses={200: OnboardingAnswersSerializer},
+    )
+    def patch(self, request: Request) -> Response:
+        serializer = OnboardingAnswersUpdateSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        answers = update_answers(request.user, serializer.validated_data)
+        return Response(OnboardingAnswersSerializer(answers).data)
 
 
 class MeView(APIView):

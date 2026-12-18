@@ -101,3 +101,16 @@ class MeasureUnit(models.TextChoices):
     WORDS = "words", "words"
     KILOCALORIES = "kilocalories", "kilocalories"
     MONEY = "money", "money"
+
+
+class LifeAreaKey(models.TextChoices):
+    """The eight fixed areas of the tree (ADR 0020); the seed rows use these keys."""
+
+    HEALTH = "health", "health"
+    RELATIONSHIPS = "relationships", "relationships"
+    WORK = "work", "work"
+    EDUCATION = "education", "education"
+    MONEY = "money", "money"
+    PURPOSE = "purpose", "purpose"
+    LEISURE = "leisure", "leisure"
+    HOME = "home", "home"

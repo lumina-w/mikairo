@@ -8,6 +8,7 @@ from accounts.views import (
     ExportDetailView,
     ExportRequestView,
     MeView,
+    OnboardingAnswersView,
 )
 
 urlpatterns = [
@@ -24,6 +25,7 @@ urlpatterns = [
     path("auth/", include("allauth.headless.urls")),
     path("auth/accounts/", include("allauth.urls")),
     path("me", MeView.as_view(), name="me"),
+    path("me/onboarding-answers", OnboardingAnswersView.as_view(), name="me-onboarding-answers"),
     path("me/export", ExportRequestView.as_view(), name="me-export"),
     path("me/exports/<uuid:id>", ExportDetailView.as_view(), name="me-export-detail"),
 ]
