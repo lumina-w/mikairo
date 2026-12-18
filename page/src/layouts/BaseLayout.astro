@@ -21,6 +21,7 @@ interface Props {
 
 const { locale, meta, site, page, jsonLd = [], noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const shareCard = new URL(`/social-card-${locale}.png`, SITE_URL).href;
 const langAlternates = page ? alternates(page) : [];
 const organization = {
   '@context': 'https://schema.org',
@@ -76,9 +77,16 @@ const csp = `default-src 'self'; script-src 'self' https://www.googletagmanager.
     <meta property="og:description" content={meta.description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={locale === 'es' ? 'es_CO' : 'en_US'} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={shareCard} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={site.shareCardAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={meta.title} />
     <meta name="twitter:description" content={meta.description} />
+    <meta name="twitter:image" content={shareCard} />
+    <meta name="twitter:image:alt" content={site.shareCardAlt} />
     <script type="application/ld+json" set:html={JSON.stringify(structured)} />
   </head>
   <body>

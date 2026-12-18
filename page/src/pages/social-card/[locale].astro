@@ -1,0 +1,143 @@
+---
+/**
+ * Source of the share cards (`public/social-card-<locale>.png`, 1200 x 630).
+ * Built only when SOCIAL_CARDS=1 (`pnpm --filter page run social-cards`), so a
+ * normal build ships no page here. It reuses the landing's copy, tokens and
+ * demos, so the cards follow the landing when either changes.
+ */
+import '@styles/global.css';
+import BrandMark from '@atoms/BrandMark.astro';
+import { getContent } from '@content';
+import MinimumDemo from '@molecules/MinimumDemo.astro';
+import PlannedDemo from '@molecules/PlannedDemo.astro';
+import { APP_NAME } from '@utils/constants';
+import type { Locale } from '@utils/routes';
+
+export function getStaticPaths() {
+  if (process.env.SOCIAL_CARDS !== '1') return [];
+  return (['es', 'en'] as const).map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+const { hero, benefits, mockup } = getContent(locale).landing;
+---
+
+<!doctype html>
+<html lang={locale} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>{APP_NAME}</title>
+  </head>
+  <body>
+    <main class="card" data-social-card>
+      <div class="copy">
+        <div class="logo">
+          <BrandMark size={30} class="logo-mark" />
+          <span class="wordmark">{APP_NAME}</span>
+        </div>
+        <h1 class="title">
+          <span class="lead">{hero.titleLead}</span>
+          <span class="accent">{hero.titleHighlight}</span>
+        </h1>
+        <p class="support">{hero.support}</p>
+      </div>
+      <div class="visual">
+        <section class="panel">
+          <h2 class="panel-title">{benefits.minimum.title}</h2>
+          <MinimumDemo copy={benefits.minimum} mockup={mockup} />
+        </section>
+        <section class="panel">
+          <h2 class="panel-title">{benefits.planned.title}</h2>
+          <PlannedDemo copy={benefits.planned} plan={mockup.plan.slice(0, 2)} />
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+  }
+  /* 1200 x 630 with the 60 px margin of the 1080 x 510 safe area. */
+  .card {
+    box-sizing: border-box;
+    width: 1200px;
+    height: 630px;
+    padding: 60px;
+    display: grid;
+    grid-template-columns: 1fr 470px;
+    gap: 48px;
+    align-items: center;
+    background: var(--k-bg);
+    color: var(--k-text);
+    overflow: hidden;
+  }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-mark {
+    width: 44px;
+    height: 44px;
+  }
+  .wordmark {
+    font: 700 32px var(--k-font-display);
+    letter-spacing: -0.01em;
+  }
+  .title {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-wrap: balance;
+  }
+  .lead {
+    font: 600 30px/38px var(--k-font-display);
+    color: var(--k-text-2);
+  }
+  .accent {
+    font: 700 52px/60px var(--k-font-display);
+    letter-spacing: -0.02em;
+    color: var(--k-primary-text);
+  }
+  .support {
+    margin: 0;
+    font: 500 20px/28px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .visual {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .panel {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: var(--k-shadow-md);
+  }
+  .panel-title {
+    margin: 0;
+    font: 700 17px/24px var(--k-font-display);
+  }
+  .panel > :global(.demo) {
+    background: var(--k-sunken);
+    border-radius: 12px;
+  }
+  /* The card shows the habit at its minimum; the legend of states stays on the landing. */
+  .panel :global(.states) {
+    display: none;
+  }
+</style>
