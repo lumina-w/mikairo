@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { contrastRatio } from '@/foundations/contrast';
 
 const pages = [
@@ -79,6 +79,7 @@ for (const name of pages) {
     await expect(page.locator('.sbdocs-content table:visible').first()).toBeVisible();
     const practiceRows = page.locator('.sbdocs-content table').last().locator('tbody > tr');
     await expect(practiceRows).toHaveCount(4);
+    await expectPracticeSamples(page);
     const practiceCells = page.locator('.sbdocs-content table').last().locator('tbody td');
     await expect(practiceCells.locator(':scope > div[aria-hidden="true"]')).toHaveCount(
       await practiceCells.count(),
@@ -307,5 +308,14 @@ for (const [name, sections] of [
     await page.goto(`/iframe.html?id=guides-${name}--docs&viewMode=docs`);
     await expect(page.locator('.sbdocs-content h2')).toHaveText([...sections]);
     await expect(page.locator('.sbdocs-content table').last().locator('tbody > tr')).toHaveCount(4);
+    await expectPracticeSamples(page);
   });
+}
+
+async function expectPracticeSamples(page: Page) {
+  const cells = page.locator('.sbdocs-content table').last().locator('tbody > tr > td');
+  await expect(cells).toHaveCount(8);
+  for (const cell of await cells.all()) {
+    await expect(cell.locator('[data-practice-example]')).toHaveCount(1);
+  }
 }

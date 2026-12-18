@@ -100,6 +100,7 @@ export function PracticeExample({
   return (
     <div
       aria-hidden="true"
+      data-practice-example=""
       data-theme={mode}
       className="mt-2 rounded-sm border border-border bg-surface p-3 text-fg"
     >
