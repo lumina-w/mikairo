@@ -36,6 +36,9 @@ flowchart TB
     categories --> core
     habits --> categories
     habits --> integrations
+    goals --> categories
+    goals --> gamification
+    habits --> goals
     tracking --> habits
     focus --> habits
     focus --> integrations
@@ -56,10 +59,11 @@ flowchart TB
 | `accounts` | Custom `User` (email login), allauth headless adapters and signup form (consent fields), `/me`, export, account deletion and purge, `/auth/csrf` | `User`, `DataExport` | R1, R12, privacy |
 | `categories` | The life area tree, the user's own subcategories and labels (ADR 0020) | `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label` | |
 | `habits` | Habits, configuration versions, implementation horizons, streaks, reminders, archive and unarchive (archived ranges), validations, due slots (`schedule.py`), stats and history selectors | `Habit`, `HabitConfigVersion`, `HabitHorizon`, `HabitStreak`, `HabitArchivedRange`, `Reminder` | R2, R6, R7, R8, R14, R26 |
+| `goals` | SMART goals of a week, month or quarter in a life area, their sub-goals, outcome and process metrics with readings, and the habits linked to them (flow 13) | `Goal`, `GoalMetric`, `MetricReading` | R24, R26 |
 | `tracking` | Logs, period evaluation per horizon (`PeriodResult`, `scoring.py`), streaks, horizon closing, milestones, the aggregated views (`/today`, `/week`, `/calendar/*`), the stopwatch (`/stopwatch-runs`) and offline sync (`/sync/push`, `/sync/pull`) | `HabitLog`, `PeriodResult`, `Milestone`, `StopwatchRun` | R1 to R5, R8, R9, R10, R13, R28 |
 | `focus` | Presets (two read-only defaults), sessions, preconditions, block suggestion, midnight attribution | `FocusPreset`, `FocusSession` | R15, R16 |
 | `integrations` | Connector interface and the Google Calendar provider: OAuth with state and PKCE, MultiFernet token storage, sources, series and instances cache, incremental sync, broken links | `CalendarConnection`, `CalendarSource`, `CalendarEventSeries`, `CalendarEventInstance` | R14, R17 |
-| `gamification` | Wallet, coin grants and adjustments, streak freeze purchase and application | `CoinTransaction`, `StreakFreeze` | R18, R19 |
+| `gamification` | Wallet, coin grants and adjustments, streak freeze purchase and application | `CoinTransaction`, `StreakFreeze`, `GoalLock` | R18, R19 |
 | `notifications` | In-app notifications; reminders are exposed by `habits` and fired by the client | `Notification` | |
 | `reports` | Weekly report generation and the dashboard selectors | `WeeklyReport` | R10, R11, R17 |
 | `commercial` | Internal commercial API for Lúmina OS (`/internal/commercial/v1/`): service assertion authentication, scopes, account and activity selectors across users (counts and allowlisted fields only), the outbox writer fed by `pre_save`, `post_save` and `post_delete` signals on `User`, daily activity snapshot. Its activity selectors (`commercial/selectors/activity.py`) count rows of the habit, log and focus models directly, returning counts only | `CommercialEvent`, `CommercialTombstone`, `ActivityDaily`, `InternalAccessLog` | ADR 0015, SR-27 to SR-30 |

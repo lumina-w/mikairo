@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "accounts",
     "categories",
     "habits",
+    "goals",
     "tracking",
     "integrations",
     "focus",

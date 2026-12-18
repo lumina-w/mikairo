@@ -1,0 +1,562 @@
+"""Goal lifecycle of flow 13: create, edit, delete, metrics and linked habits.
+
+Rules: ADR 0019 section 8, ADR 0020 sections 5 and 7, R26 and the owner
+decisions of `/docs/flows/13-create-a-goal.md`.
+"""
+
+from datetime import date, timedelta
+from typing import Any
+
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from core.enums import (
+    Currency,
+    GoalHorizon,
+    GoalStatus,
+    LinkType,
+    MetricDirection,
+    MetricKind,
+    MetricUnit,
+    ProcessSource,
+)
+from core.errors import ApiError, ErrorCode
+from core.time import local_today
+from goals.models import Goal, GoalMetric, MetricReading
+from habits.schedule import MONTH, QUARTER, WEEK, horizon_bounds
+from habits.services.rules import Errors
+
+MAX_METRICS = 5
+MAX_SUBGOALS = 5
+MAX_PERCENT = 100
+PERIOD_OF: dict[str, str] = {
+    GoalHorizon.WEEKLY: WEEK,
+    GoalHorizon.MONTHLY: MONTH,
+    GoalHorizon.QUARTERLY: QUARTER,
+}
+PARENT_HORIZON: dict[str, str] = {
+    GoalHorizon.WEEKLY: GoalHorizon.MONTHLY,
+    GoalHorizon.MONTHLY: GoalHorizon.QUARTERLY,
+}
+LOCKABLE = (GoalHorizon.MONTHLY, GoalHorizon.QUARTERLY)
+METRIC_FIXED = ("kind", "process_source", "habit", "unit", "currency", "direction")
+METRIC_VALUES = ("start_value", "minimum", "target")
+
+
+def _not_found() -> ApiError:
+    return ApiError(404, ErrorCode.NOT_FOUND, _("Not found."))
+
+
+def _started(goal: Goal, today: date) -> bool:
+    return today >= goal.period_start
+
+
+def _started_error() -> ApiError:
+    return ApiError(
+        409, ErrorCode.GOAL_STARTED, _("The goal's period has started: this can no longer change.")
+    )
+
+
+def period_bounds(user: Any, horizon: str, day: date) -> tuple[date, date]:
+    return horizon_bounds(PERIOD_OF[horizon], day, user.week_start_day)
+
+
+def open_periods(user: Any, horizon: str, today: date) -> tuple[date, date]:
+    """Starts of the current and the next period of `horizon` (decision 1)."""
+    current_start, current_end = period_bounds(user, horizon, today)
+    return current_start, current_end + timedelta(days=1)
+
+
+def goal_for(user: Any, goal_id: Any) -> Goal:
+    goal = Goal.objects.live().filter(user=user, id=goal_id).first()
+    if goal is None:
+        raise _not_found()
+    return goal
+
+
+def open_goal_for(user: Any, goal_id: Any) -> Goal:
+    """A live goal whose period is not over: the only kind a habit can link to."""
+    goal = goal_for(user, goal_id)
+    if goal.status != GoalStatus.ACTIVE or goal.period_end < local_today(user):
+        raise ApiError(
+            422, ErrorCode.GOAL_NOT_OPEN, _("That goal is closed or its period is over.")
+        )
+    return goal
+
+
+def active_lock(user: Any, horizon: str) -> Any:
+    from gamification.models import GoalLock
+
+    if horizon not in LOCKABLE:
+        return None
+    return GoalLock.objects.filter(user=user, horizon=horizon, repurchased_at__isnull=True).first()
+
+
+def check_branch(category: Any, goal: Goal) -> None:
+    """A habit of `category` feeds a goal of its area, or a sub-goal of that
+    category (decision 4)."""
+    ok = category.id == goal.category_id if goal.is_subgoal else category.area_id == goal.area_id
+    if not ok:
+        raise ApiError(
+            422,
+            ErrorCode.GOAL_BRANCH_MISMATCH,
+            _("The habit and the goal sit in different branches of the tree."),
+        )
+
+
+def _clean_text(data: dict[str, Any], errors: Errors, partial: bool = False) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    if "title" in data or not partial:
+        title = " ".join(str(data.get("title", "")).split())
+        if any(char.isdigit() for char in title):
+            errors.add("title", "title_has_digits", _("Titles cannot have digits."))
+        elif len(title) < 3:
+            errors.add("title", "min_length", _("Use at least 3 characters."))
+        out["title"] = title
+    for name in ("why", "verification"):
+        if name in data or not partial:
+            value = " ".join(str(data.get(name) or "").split())
+            if not value:
+                errors.add(name, "required", _("This field is required."))
+            out[name] = value
+    if "notes" in data:
+        out["notes"] = (data["notes"] or "").strip() or None
+    return out
+
+
+def _check_deadline(
+    goal_start: date, goal_end: date, deadline: date, today: date, errors: Errors
+) -> None:
+    if not (goal_start <= deadline <= goal_end) or deadline < today:
+        errors.add(
+            "deadline",
+            "outside_period",
+            _("Choose a day of the goal's period, from today on."),
+        )
+
+
+def _metric_values(
+    data: dict[str, Any], habits: dict[Any, Any], errors: Errors, prefix: str
+) -> dict[str, Any]:
+    """The stored fields of one metric, validated (flow 13, step 5)."""
+
+    def add(name: str, code: str, message: Any) -> None:
+        errors.add(f"{prefix}{name}", code, message)
+
+    kind = data["kind"]
+    minimum, target = data["minimum"], data["target"]
+    out: dict[str, Any] = {
+        "title": " ".join(data["title"].split()),
+        "kind": kind,
+        "process_source": None,
+        "habit": None,
+        "currency": None,
+        "direction": MetricDirection.UP,
+        "start_value": None,
+        "minimum": minimum,
+        "target": target,
+    }
+    if kind == MetricKind.OUTCOME:
+        unit = data.get("unit")
+        start = data.get("start_value")
+        direction = data.get("direction") or MetricDirection.UP
+        if unit is None:
+            add("unit", "required", _("Choose a unit."))
+        if start is None:
+            add("start_value", "required", _("Enter the starting value."))
+        elif direction == MetricDirection.UP and not start < minimum <= target:
+            add("minimum", "out_of_order", _("Use start < minimum <= target."))
+        elif direction == MetricDirection.DOWN and not start > minimum >= target:
+            add("minimum", "out_of_order", _("Use start > minimum >= target."))
+        if unit == MetricUnit.PERCENT and max(start or 0, minimum, target) > MAX_PERCENT:
+            add("target", "max_value", _("Percentages go up to 100."))
+        if unit == MetricUnit.MONEY:
+            out["currency"] = data.get("currency") or Currency.COP
+        elif data.get("currency") is not None:
+            add("currency", "not_allowed", _("Only money metrics use a currency."))
+        out.update(unit=unit, direction=direction, start_value=start)
+        return out
+
+    source = data.get("process_source")
+    out["process_source"] = source
+    if source is None:
+        add("process_source", "required", _("Choose what the metric measures."))
+        return out
+    if source in (ProcessSource.HABIT_COMPLIANCE, ProcessSource.HABIT_TOTAL):
+        habit = habits.get(data.get("habit"))
+        if habit is None:
+            add("habit", "not_linked", _("Choose a habit linked to this goal."))
+            return out
+        out["habit"] = habit
+    if source == ProcessSource.HABIT_TOTAL:
+        out["unit"], out["currency"] = out["habit"].unit, out["habit"].currency
+    else:
+        out["unit"] = MetricUnit.PERCENT
+        if target > MAX_PERCENT:
+            add("target", "max_value", _("Percentages go up to 100."))
+    if not 0 < minimum <= target:
+        add("minimum", "out_of_order", _("Use 0 < minimum <= target."))
+    return out
+
+
+def _scope_habits(goal: Goal | None, linked: list[Any]) -> dict[Any, Any]:
+    """Habits a process metric may read: linked to the goal or to its sub-goals."""
+    from habits.models import Habit
+
+    found = {h.id: h for h in linked}
+    if goal is not None:
+        ids = [goal.id, *goal.subgoals.live().values_list("id", flat=True)]
+        found.update(
+            {h.id: h for h in Habit.objects.live().filter(user=goal.user, goal_id__in=ids)}
+        )
+    return found
+
+
+def _create_metric(goal: Goal, values: dict[str, Any], order: int, today: date) -> GoalMetric:
+    metric = GoalMetric.objects.create(
+        user=goal.user,
+        goal=goal,
+        sort_order=order,
+        current_value=values["start_value"],
+        **values,
+    )
+    if metric.kind == MetricKind.OUTCOME:
+        MetricReading.objects.create(
+            user=goal.user, metric=metric, local_date=today, value=int(metric.start_value or 0)
+        )
+    return metric
+
+
+def _habits_to_link(user: Any, ids: list[Any]) -> list[Any]:
+    from habits.models import Habit
+
+    habits = list(
+        Habit.objects.live().filter(user=user, id__in=ids).select_related("subcategory__category")
+    )
+    if len(habits) != len(set(ids)):
+        raise _not_found()
+    return habits
+
+
+def _resolve_parent_goal(
+    user: Any, data: dict[str, Any], today: date, errors: Errors
+) -> dict[str, Any]:
+    """Horizon, period, area and parent of a parent goal (decisions 1 and 5)."""
+    from categories.models import LifeArea
+
+    horizon: str = data.get("horizon") or ""
+    period_start = data.get("period_start")
+    if not horizon:
+        errors.add("horizon", "required", _("This field is required."))
+    if period_start is None:
+        errors.add("period_start", "required", _("This field is required."))
+    if data.get("area") is None and data.get("parent") is None:
+        errors.add("area", "required", _("This field is required."))
+    errors.raise_if_any()
+    if period_start not in open_periods(user, horizon, today):
+        raise ApiError(
+            422,
+            ErrorCode.GOAL_PERIOD_INVALID,
+            _("Choose the current or the next period of the horizon."),
+        )
+    lock = active_lock(user, horizon)
+    if lock is not None:
+        raise ApiError(
+            409,
+            ErrorCode.GOAL_CREATION_LOCKED,
+            _("Repurchase this horizon in the Shop to create goals again."),
+            extra={"price": lock.uncovered_amount},
+        )
+    area = None
+    if data.get("area") is not None:
+        area = LifeArea.objects.filter(key=data["area"]).first()
+        if area is None:
+            raise _not_found()
+    parent = None
+    if data.get("parent") is not None:
+        parent = goal_for(user, data["parent"])
+        valid = (
+            not parent.is_subgoal
+            and parent.horizon == PARENT_HORIZON.get(horizon)
+            and parent.period_start <= period_start <= parent.period_end
+            and (area is None or area.id == parent.area_id)
+        )
+        if not valid:
+            raise ApiError(
+                422,
+                ErrorCode.GOAL_PARENT_INVALID,
+                _("A goal hangs from a goal of its area one horizon above, in the same period."),
+            )
+        area = parent.area
+    existing = (
+        Goal.objects.live()
+        .filter(user=user, horizon=horizon, period_start=period_start, subgoal_of__isnull=True)
+        .first()
+    )
+    if existing is not None:
+        raise _period_taken(existing)
+    period_end = period_bounds(user, horizon, period_start)[1]
+    return {
+        "horizon": horizon,
+        "period_start": period_start,
+        "period_end": period_end,
+        "area": area,
+        "parent": parent,
+    }
+
+
+def _period_taken(existing: Goal) -> ApiError:
+    return ApiError(
+        409,
+        ErrorCode.GOAL_PERIOD_TAKEN,
+        _("This period already has a goal of that horizon."),
+        extra={"existing_id": str(existing.id)},
+    )
+
+
+def _resolve_subgoal(user: Any, data: dict[str, Any], today: date) -> dict[str, Any]:
+    from categories.models import LifeCategory
+
+    owner = goal_for(user, data["subgoal_of"])
+    if owner.is_subgoal or owner.status != GoalStatus.ACTIVE or owner.period_end < today:
+        raise ApiError(
+            422,
+            ErrorCode.GOAL_PARENT_INVALID,
+            _("Sub-goals live inside an open goal, one level deep."),
+        )
+    category = (
+        LifeCategory.objects.filter(key=data.get("category")).first()
+        if data.get("category")
+        else None
+    )
+    if category is None or category.area_id != owner.area_id:
+        raise ApiError(
+            422,
+            ErrorCode.SUBGOAL_CATEGORY_INVALID,
+            _("Choose a category of the goal's area."),
+        )
+    if owner.subgoals.live().count() >= MAX_SUBGOALS:
+        raise _limit(MAX_SUBGOALS)
+    return {
+        "horizon": owner.horizon,
+        "period_start": owner.period_start,
+        "period_end": owner.period_end,
+        "area": owner.area,
+        "category": category,
+        "subgoal_of": owner,
+    }
+
+
+def _limit(limit: int) -> ApiError:
+    return ApiError(
+        422, ErrorCode.GOAL_LIMIT_REACHED, _("That goal reached its limit."), extra={"limit": limit}
+    )
+
+
+@transaction.atomic
+def create_goal(user: Any, data: dict[str, Any]) -> Goal:
+    today = local_today(user)
+    errors = Errors()
+    if data.get("subgoal_of") is not None:
+        place = _resolve_subgoal(user, data, today)
+    else:
+        place = _resolve_parent_goal(user, data, today, errors)
+    text = _clean_text(data, errors)
+    deadline = data.get("deadline") or place["period_end"]
+    _check_deadline(place["period_start"], place["period_end"], deadline, today, errors)
+    metrics = data.get("metrics") or []
+    if not 1 <= len(metrics) <= MAX_METRICS:
+        errors.add("metrics", "length", _("Add 1 to 5 metrics."))
+    habits = _habits_to_link(user, data.get("habits") or [])
+    scope = _scope_habits(None, habits)
+    values = [_metric_values(m, scope, errors, f"metrics.{i}.") for i, m in enumerate(metrics)]
+    errors.raise_if_any()
+
+    try:
+        with transaction.atomic():
+            goal = Goal.objects.create(user=user, deadline=deadline, **place, **text)
+    except IntegrityError as exc:  # a concurrent create took the period
+        existing = Goal.objects.live().get(
+            user=user,
+            horizon=place["horizon"],
+            period_start=place["period_start"],
+            subgoal_of__isnull=True,
+        )
+        raise _period_taken(existing) from exc
+    from habits.services.habits import set_habit_goal
+
+    for habit in habits:
+        check_branch(habit.subcategory.category, goal)
+        set_habit_goal(habit, goal)
+    for order, item in enumerate(values):
+        _create_metric(goal, item, order, today)
+    return goal
+
+
+@transaction.atomic
+def update_goal(goal: Goal, data: dict[str, Any]) -> Goal:
+    """R26: texts always; the deadline only later once the period started."""
+    from categories.models import LifeCategory
+
+    today = local_today(goal.user)
+    errors = Errors()
+    text = _clean_text(data, errors, partial=True)
+    if "deadline" in data:
+        deadline = data["deadline"]
+        _check_deadline(goal.period_start, goal.period_end, deadline, today, errors)
+        if _started(goal, today) and deadline < goal.deadline:
+            errors.add(
+                "deadline",
+                "only_later",
+                _("Once the period started, the deadline only moves later."),
+            )
+    if data.get("category") is not None and not goal.is_subgoal:
+        errors.add("category", "not_allowed", _("Only sub-goals have a category."))
+    errors.raise_if_any()
+    if "category" in data and goal.is_subgoal and data["category"] != goal.category.key:  # type: ignore[union-attr]
+        if _started(goal, today):
+            raise _started_error()
+        category = LifeCategory.objects.filter(key=data["category"]).first()
+        if category is None or category.area_id != goal.area_id:
+            raise ApiError(
+                422, ErrorCode.SUBGOAL_CATEGORY_INVALID, _("Choose a category of the goal's area.")
+            )
+        if (
+            goal.habits.filter(deleted_at__isnull=True)
+            .exclude(subcategory__category=category)
+            .exists()
+        ):
+            raise ApiError(
+                422,
+                ErrorCode.GOAL_BRANCH_MISMATCH,
+                _("Unlink the habits of the old category first."),
+            )
+        goal.category = category
+    for name, value in text.items():
+        setattr(goal, name, value)
+    if "deadline" in data:
+        goal.deadline = data["deadline"]
+    goal.save()
+    return goal
+
+
+@transaction.atomic
+def delete_goal(goal: Goal) -> None:
+    """Only before the period starts (decision 3); free habits start a 30-day horizon."""
+    from habits.models import Habit
+    from habits.services.habits import set_habit_goal
+
+    if _started(goal, local_today(goal.user)):
+        raise _started_error()
+    goals = [goal, *goal.subgoals.live()]
+    habits = list(Habit.objects.live().filter(user=goal.user, goal__in=goals))
+    if any(h.link_type == LinkType.CALENDAR for h in habits):
+        raise ApiError(
+            409,
+            ErrorCode.GOAL_HAS_CALENDAR_HABITS,
+            _("Move its calendar habits to another goal first."),
+        )
+    for habit in habits:
+        set_habit_goal(habit, None)
+    now = timezone.now()
+    for item in goals:
+        for metric in item.metrics.filter(deleted_at__isnull=True):
+            metric.deleted_at = now
+            metric.save(update_fields=["deleted_at", "updated_at"])
+        item.deleted_at = now
+        item.save(update_fields=["deleted_at", "updated_at"])
+
+
+def _live_metrics(goal: Goal) -> Any:
+    return goal.metrics.filter(deleted_at__isnull=True)
+
+
+@transaction.atomic
+def add_metric(goal: Goal, data: dict[str, Any]) -> GoalMetric:
+    today = local_today(goal.user)
+    if goal.status != GoalStatus.ACTIVE or goal.period_end < today:
+        raise ApiError(
+            422, ErrorCode.GOAL_NOT_OPEN, _("That goal is closed or its period is over.")
+        )
+    metrics = _live_metrics(goal)
+    if metrics.count() >= MAX_METRICS:
+        raise _limit(MAX_METRICS)
+    errors = Errors()
+    values = _metric_values(data, _scope_habits(goal, []), errors, "")
+    errors.raise_if_any()
+    order = (metrics.order_by("-sort_order").values_list("sort_order", flat=True).first() or 0) + 1
+    return _create_metric(goal, values, order, today)
+
+
+@transaction.atomic
+def update_metric(metric: GoalMetric, data: dict[str, Any]) -> GoalMetric:
+    """The title always; the rest only before the period starts (R26)."""
+    goal = metric.goal
+    today = local_today(goal.user)
+    changes = {k: v for k, v in data.items() if k != "title"}
+    if "title" in data:
+        metric.title = " ".join(data["title"].split())
+    if changes:
+        if _started(goal, today):
+            raise _started_error()
+        merged = {
+            "title": metric.title,
+            "kind": metric.kind,
+            "process_source": metric.process_source,
+            "habit": metric.habit_id,
+            "unit": metric.unit,
+            "currency": metric.currency,
+            "direction": metric.direction,
+            "start_value": metric.start_value,
+            "minimum": metric.minimum,
+            "target": metric.target,
+            **changes,
+        }
+        errors = Errors()
+        values = _metric_values(merged, _scope_habits(goal, []), errors, "")
+        errors.raise_if_any()
+        for name, value in values.items():
+            setattr(metric, name, value)
+        metric.current_value = metric.start_value
+        if metric.kind == MetricKind.OUTCOME:
+            reading = metric.readings.order_by("local_date", "created_at").first()
+            if reading is None:
+                MetricReading.objects.create(
+                    user=goal.user,
+                    metric=metric,
+                    local_date=today,
+                    value=int(metric.start_value or 0),
+                )
+            elif reading.value != metric.start_value:
+                reading.value = int(metric.start_value or 0)
+                reading.save(update_fields=["value", "updated_at"])
+        else:
+            metric.readings.all().delete()
+    metric.save()
+    return metric
+
+
+@transaction.atomic
+def delete_metric(metric: GoalMetric) -> None:
+    goal = metric.goal
+    if _started(goal, local_today(goal.user)):
+        raise _started_error()
+    if _live_metrics(goal).count() <= 1:
+        raise ApiError(409, ErrorCode.GOAL_METRIC_REQUIRED, _("A goal keeps at least one metric."))
+    metric.deleted_at = timezone.now()
+    metric.save(update_fields=["deleted_at", "updated_at"])
+
+
+def habit_left_goal(habit: Any, goal: Goal) -> None:
+    """Process metrics of `goal` that read `habit` stop reading it."""
+    from core.models import update_with_change_seq
+
+    update_with_change_seq(
+        GoalMetric.objects.filter(
+            goal__in=[goal, *goal.subgoals.live()],
+            habit=habit,
+            deleted_at__isnull=True,
+        ),
+        habit=None,
+    )

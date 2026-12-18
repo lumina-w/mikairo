@@ -87,6 +87,7 @@ class HabitConfigSerializer(serializers.ModelSerializer):
 
 
 class HabitHorizonSerializer(serializers.ModelSerializer):
+    goal = serializers.UUIDField(source="goal_id", allow_null=True)
     compliance_pct = serializers.DecimalField(
         max_digits=5, decimal_places=2, coerce_to_string=False, allow_null=True
     )
@@ -95,6 +96,7 @@ class HabitHorizonSerializer(serializers.ModelSerializer):
         model = HabitHorizon
         fields = [
             "id",
+            "goal",
             "start_date",
             "end_date",
             "result",
@@ -136,6 +138,7 @@ STREAK_ORDER = ["day", "week", "month", "quarter"]
 class HabitSerializer(serializers.ModelSerializer):
     subcategory = serializers.UUIDField(source="subcategory_id")
     label = serializers.UUIDField(source="label_id", allow_null=True)  # type: ignore[assignment]
+    goal = serializers.UUIDField(source="goal_id", allow_null=True)
     calendar_series = serializers.UUIDField(source="calendar_series_id", allow_null=True)
     calendar_series_detail = serializers.SerializerMethodField()
     minimum = quantity_field()
@@ -160,6 +163,7 @@ class HabitSerializer(serializers.ModelSerializer):
             "subcategory",
             "kind",
             "label",
+            "goal",
             "title",
             "description",
             "link_type",
@@ -275,6 +279,7 @@ class _EditableFields(serializers.Serializer):
         max_length=280, allow_null=True, required=False, allow_blank=True
     )
     calendar_series = serializers.UUIDField(allow_null=True, required=False)
+    goal = serializers.UUIDField(allow_null=True, required=False)
     extra_unit = serializers.ChoiceField(
         choices=MeasureUnit.choices, allow_null=True, required=False
     )

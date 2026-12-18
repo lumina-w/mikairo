@@ -36,6 +36,17 @@ class ErrorCode:
     CALENDAR_SERIES_INVALID = "calendar_series_invalid"
     CALENDAR_SERIES_TAKEN = "calendar_series_taken"
     HABIT_TRACKED_BY_SESSIONS = "habit_tracked_by_sessions"
+    GOAL_PERIOD_INVALID = "goal_period_invalid"
+    GOAL_PERIOD_TAKEN = "goal_period_taken"
+    GOAL_CREATION_LOCKED = "goal_creation_locked"
+    GOAL_PARENT_INVALID = "goal_parent_invalid"
+    SUBGOAL_CATEGORY_INVALID = "subgoal_category_invalid"
+    GOAL_LIMIT_REACHED = "goal_limit_reached"
+    GOAL_STARTED = "goal_started"
+    GOAL_HAS_CALENDAR_HABITS = "goal_has_calendar_habits"
+    GOAL_BRANCH_MISMATCH = "goal_branch_mismatch"
+    GOAL_NOT_OPEN = "goal_not_open"
+    GOAL_METRIC_REQUIRED = "goal_metric_required"
     STOPWATCH_ALREADY_RUNNING = "stopwatch_already_running"
     STOPWATCH_NOT_ALLOWED = "stopwatch_not_allowed"
     STOPWATCH_CLOSED = "stopwatch_closed"
@@ -95,6 +106,17 @@ TITLES: dict[str, Any] = {
     ErrorCode.CALENDAR_SERIES_INVALID: _("Invalid calendar series"),
     ErrorCode.CALENDAR_SERIES_TAKEN: _("Calendar series already linked"),
     ErrorCode.HABIT_TRACKED_BY_SESSIONS: _("This habit is tracked by focus sessions"),
+    ErrorCode.GOAL_PERIOD_INVALID: _("Goal period not available"),
+    ErrorCode.GOAL_PERIOD_TAKEN: _("That period already has a goal"),
+    ErrorCode.GOAL_CREATION_LOCKED: _("Goal horizon locked"),
+    ErrorCode.GOAL_PARENT_INVALID: _("Invalid parent goal"),
+    ErrorCode.SUBGOAL_CATEGORY_INVALID: _("Category outside the goal's area"),
+    ErrorCode.GOAL_LIMIT_REACHED: _("Goal limit reached"),
+    ErrorCode.GOAL_STARTED: _("The goal's period has started"),
+    ErrorCode.GOAL_HAS_CALENDAR_HABITS: _("The goal has calendar habits"),
+    ErrorCode.GOAL_BRANCH_MISMATCH: _("Habit and goal in different branches"),
+    ErrorCode.GOAL_NOT_OPEN: _("The goal is not open"),
+    ErrorCode.GOAL_METRIC_REQUIRED: _("A goal needs a metric"),
     ErrorCode.EXPORT_EXPIRED: _("Export expired"),
     ErrorCode.PAYLOAD_TOO_LARGE: _("Payload too large"),
     ErrorCode.UNSUPPORTED_MEDIA_TYPE: _("Unsupported media type"),

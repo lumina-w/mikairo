@@ -732,3 +732,117 @@ msgstr "Calendar series already linked"
 
 msgid "Another active habit is linked to that calendar series."
 msgstr "Another active habit is linked to that calendar series."
+
+msgid "A goal hangs from a goal of its area one horizon above, in the same period."
+msgstr "A goal hangs from a goal of its area one horizon above, in the same period."
+
+msgid "A goal keeps at least one metric."
+msgstr "A goal keeps at least one metric."
+
+msgid "A goal needs a metric"
+msgstr "A goal needs a metric"
+
+msgid "Add 1 to 5 metrics."
+msgstr "Add 1 to 5 metrics."
+
+msgid "Calendar habits need a goal."
+msgstr "Calendar habits need a goal."
+
+msgid "Category outside the goal's area"
+msgstr "Category outside the goal's area"
+
+msgid "Choose a category of the goal's area."
+msgstr "Choose a category of the goal's area."
+
+msgid "Choose a day of the goal's period, from today on."
+msgstr "Choose a day of the goal's period, from today on."
+
+msgid "Choose a habit linked to this goal."
+msgstr "Choose a habit linked to this goal."
+
+msgid "Choose a unit."
+msgstr "Choose a unit."
+
+msgid "Choose the current or the next period of the horizon."
+msgstr "Choose the current or the next period of the horizon."
+
+msgid "Choose what the metric measures."
+msgstr "Choose what the metric measures."
+
+msgid "Enter the starting value."
+msgstr "Enter the starting value."
+
+msgid "Goal horizon locked"
+msgstr "Goal horizon locked"
+
+msgid "Goal limit reached"
+msgstr "Goal limit reached"
+
+msgid "Goal period not available"
+msgstr "Goal period not available"
+
+msgid "Habit and goal in different branches"
+msgstr "Habit and goal in different branches"
+
+msgid "Invalid parent goal"
+msgstr "Invalid parent goal"
+
+msgid "Move its calendar habits to another goal first."
+msgstr "Move its calendar habits to another goal first."
+
+msgid "Once the period started, the deadline only moves later."
+msgstr "Once the period started, the deadline only moves later."
+
+msgid "Only money metrics use a currency."
+msgstr "Only money metrics use a currency."
+
+msgid "Only sub-goals have a category."
+msgstr "Only sub-goals have a category."
+
+msgid "Percentages go up to 100."
+msgstr "Percentages go up to 100."
+
+msgid "Repurchase this horizon in the Shop to create goals again."
+msgstr "Repurchase this horizon in the Shop to create goals again."
+
+msgid "Sub-goals live inside an open goal, one level deep."
+msgstr "Sub-goals live inside an open goal, one level deep."
+
+msgid "That goal is closed or its period is over."
+msgstr "That goal is closed or its period is over."
+
+msgid "That goal reached its limit."
+msgstr "That goal reached its limit."
+
+msgid "That period already has a goal"
+msgstr "That period already has a goal"
+
+msgid "The goal has calendar habits"
+msgstr "The goal has calendar habits"
+
+msgid "The goal is not open"
+msgstr "The goal is not open"
+
+msgid "The goal's period has started"
+msgstr "The goal's period has started"
+
+msgid "The goal's period has started: this can no longer change."
+msgstr "The goal's period has started: this can no longer change."
+
+msgid "The habit and the goal sit in different branches of the tree."
+msgstr "The habit and the goal sit in different branches of the tree."
+
+msgid "This period already has a goal of that horizon."
+msgstr "This period already has a goal of that horizon."
+
+msgid "Unlink the habits of the old category first."
+msgstr "Unlink the habits of the old category first."
+
+msgid "Use 0 < minimum <= target."
+msgstr "Use 0 < minimum <= target."
+
+msgid "Use start < minimum <= target."
+msgstr "Use start < minimum <= target."
+
+msgid "Use start > minimum >= target."
+msgstr "Use start > minimum >= target."

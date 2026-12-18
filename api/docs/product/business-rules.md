@@ -458,9 +458,15 @@ import is a Phase 2 item of `roadmap.md`.
   editable; a new frequency applies from the next period. Its evaluated unit
   and its subcategory never change: the user archives it and creates
   another. Minimum and target follow ADR 0019 section 5.
-- A goal's title, why and notes are always editable. A metric's minimum and
-  target are fixed from the first day of the goal's period. Habits and new
-  metrics can be added during the period.
+- A goal's title, why, verification and notes are always editable, and so
+  is a metric's title. A metric's starting value, minimum, target, unit and
+  direction are fixed from the first day of the goal's period, and the
+  deadline can only move later. Habits, new metrics and sub-goals can be
+  added during the period.
+- A goal, a sub-goal or a metric can be deleted only before its period
+  starts (flow 13); after that a goal is only closed (flow 14). A goal keeps
+  at least one metric, and a goal with a calendar habit linked cannot be
+  deleted.
 
 ## Session plans and the stopwatch
 

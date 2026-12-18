@@ -5,6 +5,8 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 from core import crypto
+from goals.models import Goal
+from goals.tests.helpers import make_goal
 from habits.models import Habit
 from integrations.models import CalendarConnection, CalendarEventSeries, CalendarSource
 from integrations.services.sync import sync_connection
@@ -22,8 +24,11 @@ def link(user, series):
 
 
 def habit_payload(series, title="Deep work"):
+    sub = subcategory()
+    goal = Goal.objects.filter(user=series.user, area_id=sub.category.area_id).first()
     return {
-        "subcategory": str(subcategory().id),
+        "subcategory": str(sub.id),
+        "goal": str((goal or make_goal(series.user, sub)).id),
         "title": title,
         "link_type": "calendar",
         "unit": "minutes",
@@ -176,6 +181,14 @@ class TestKeptSeries:
 
 
 class TestHeldSeries:
+    def test_a_calendar_habit_needs_a_goal(self, auth_client, user, fake):
+        fake.events = [event("i1", series="s1")]
+        connect(auth_client)
+        payload = habit_payload(CalendarEventSeries.objects.get())
+        del payload["goal"]
+        response = auth_client.post("/api/v1/habits", payload, format="json")
+        assert response.json()["errors"]["goal"][0]["code"] == "required"
+
     def test_a_series_takes_one_active_habit(self, auth_client, user, fake):
         fake.events = [event("i1", series="s1")]
         connect(auth_client)

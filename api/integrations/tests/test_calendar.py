@@ -8,6 +8,7 @@ from allauth.socialaccount.models import SocialAccount
 
 from core import crypto
 from core.models import AuditAction, AuditLog
+from goals.tests.helpers import make_goal
 from habits.models import Habit
 from integrations.models import (
     CalendarConnection,
@@ -312,6 +313,7 @@ class TestSourcesSeriesEvents:
         series = CalendarEventSeries.objects.get()
         payload = {
             "subcategory": str(subcategory().id),
+            "goal": str(make_goal(user, subcategory()).id),
             "title": "Deep work",
             "link_type": "calendar",
             "unit": "minutes",

@@ -38,6 +38,8 @@ tags:
   description: Categories
 - name: habits
   description: Habits, reminders, stats, history
+- name: goals
+  description: Goals, sub-goals and their metrics
 - name: logs
   description: Habit logs (check-ins)
 - name: views
@@ -1591,6 +1593,7 @@ paths:
                   subcategory: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
                   kind: positive
                   label: null
+                  goal: null
                   title: Drink water
                   description: null
                   link_type: free
@@ -1618,6 +1621,7 @@ paths:
                   horizon_days: 30
                   current_horizon:
                     id: 0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b
+                    goal: null
                     start_date: '2026-11-01'
                     end_date: '2026-11-30'
                     result: open
@@ -1644,6 +1648,7 @@ paths:
                   subcategory: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
                   kind: positive
                   label: null
+                  goal: null
                   title: Deep work
                   description: null
                   link_type: calendar
@@ -1675,6 +1680,7 @@ paths:
                   horizon_days: 30
                   current_horizon:
                     id: 0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b
+                    goal: null
                     start_date: '2026-11-01'
                     end_date: '2026-11-30'
                     result: open
@@ -1747,6 +1753,7 @@ paths:
                 subcategory: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
                 kind: positive
                 label: null
+                goal: null
                 title: Drink water
                 description: null
                 link_type: free
@@ -1774,6 +1781,7 @@ paths:
                 horizon_days: 30
                 current_horizon:
                   id: 0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b
+                  goal: null
                   start_date: '2026-11-01'
                   end_date: '2026-11-30'
                   result: open
@@ -1815,6 +1823,8 @@ paths:
       - not_found
       - habit_title_taken
       - month_day_confirmation_required
+      - goal_branch_mismatch
+      - goal_not_open
   /habits/{id}:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -1839,6 +1849,7 @@ paths:
                 subcategory: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
                 kind: positive
                 label: null
+                goal: null
                 title: Drink water
                 description: null
                 link_type: free
@@ -1866,6 +1877,7 @@ paths:
                 horizon_days: 30
                 current_horizon:
                   id: 0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b
+                  goal: null
                   start_date: '2026-11-01'
                   end_date: '2026-11-30'
                   result: open
@@ -1934,6 +1946,7 @@ paths:
                 subcategory: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
                 kind: positive
                 label: null
+                goal: null
                 title: Drink water
                 description: null
                 link_type: free
@@ -1961,6 +1974,7 @@ paths:
                 horizon_days: 30
                 current_horizon:
                   id: 0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b
+                  goal: null
                   start_date: '2026-11-01'
                   end_date: '2026-11-30'
                   result: open
@@ -2015,6 +2029,8 @@ paths:
       - stale_update
       - habit_title_taken
       - month_day_confirmation_required
+      - goal_branch_mismatch
+      - goal_not_open
     delete:
       tags:
       - habits
@@ -2066,6 +2082,7 @@ paths:
                 subcategory: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
                 kind: positive
                 label: null
+                goal: null
                 title: Drink water
                 description: null
                 link_type: free
@@ -2093,6 +2110,7 @@ paths:
                 horizon_days: 30
                 current_horizon:
                   id: 0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b
+                  goal: null
                   start_date: '2026-11-01'
                   end_date: '2026-11-30'
                   result: open
@@ -2154,6 +2172,7 @@ paths:
                 subcategory: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
                 kind: positive
                 label: null
+                goal: null
                 title: Drink water
                 description: null
                 link_type: free
@@ -2181,6 +2200,7 @@ paths:
                 horizon_days: 30
                 current_horizon:
                   id: 0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b
+                  goal: null
                   start_date: '2026-11-01'
                   end_date: '2026-11-30'
                   result: open
@@ -4103,6 +4123,413 @@ paths:
       x-throttle-scope: user
       x-error-codes:
       - validation_error
+  /goals:
+    get:
+      tags:
+      - goals
+      operationId: listGoals
+      summary: List goals
+      description: |-
+        Live parent goals with their sub-goals, metrics and linked habit ids (flow 13). Without filters, the goals of the current week, month and quarter.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - name: horizon
+        in: query
+        schema:
+          $ref: '#/components/schemas/GoalHorizon'
+      - name: period_start
+        in: query
+        description: First day of the period (YYYY-MM-DD).
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Goals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Goal'
+              example:
+              - &goal_example
+                id: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                horizon: monthly
+                period_start: '2026-12-01'
+                period_end: '2026-12-31'
+                area: health
+                parent: null
+                title: Correr una carrera de diez kilómetros
+                why: Quiero sentirme fuerte
+                verification: El registro oficial de la carrera
+                notes: null
+                deadline: '2026-12-31'
+                status: active
+                progress_pct: 0
+                metrics:
+                - id: 1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e
+                  goal: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                  title: Kilómetros por semana
+                  kind: outcome
+                  process_source: null
+                  habit: null
+                  unit: meters
+                  currency: null
+                  direction: up
+                  start_value: 5000
+                  minimum: 15000
+                  target: 25000
+                  current_value: 5000
+                  progress_pct: 0
+                  sort_order: 0
+                  created_at: '2026-11-28T12:00:00Z'
+                  updated_at: '2026-11-28T12:00:00Z'
+                habits:
+                - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                subgoals: []
+                created_at: '2026-11-28T12:00:00Z'
+                updated_at: '2026-11-28T12:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+    post:
+      tags:
+      - goals
+      operationId: createGoal
+      summary: Create a goal or a sub-goal
+      description: |-
+        Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); one per horizon and period (`goal_period_taken` with `existing_id`), refused while the horizon is locked (`goal_creation_locked` with `price`). A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalCreate'
+            example:
+              horizon: monthly
+              period_start: '2026-12-01'
+              area: health
+              title: Correr una carrera de diez kilómetros
+              why: Quiero sentirme fuerte
+              verification: El registro oficial de la carrera
+              metrics:
+              - title: Kilómetros por semana
+                kind: outcome
+                unit: meters
+                direction: up
+                start_value: 5000
+                minimum: 15000
+                target: 25000
+              habits:
+              - 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+              example: *goal_example
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - goal_period_invalid
+      - goal_period_taken
+      - goal_creation_locked
+      - goal_parent_invalid
+      - subgoal_category_invalid
+      - goal_limit_reached
+      - goal_branch_mismatch
+      - goal_not_open
+  /goals/locks:
+    get:
+      tags:
+      - goals
+      operationId: listGoalLocks
+      summary: List locked goal horizons
+      description: |-
+        Monthly and quarterly horizons locked by the uncovered penalty of a failed goal (ADR 0019 section 6), with the repurchase price.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: Locks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GoalLock'
+              example:
+              - horizon: monthly
+                price: 150
+                goal: 9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d
+                created_at: '2027-01-01T05:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+  /goals/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - goals
+      operationId: getGoal
+      summary: Get a goal
+      description: |-
+        A parent goal with its sub-goals; the id of a sub-goal answers its parent.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: Goal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+              example: *goal_example
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+    patch:
+      tags:
+      - goals
+      operationId: updateGoal
+      summary: Edit a goal or a sub-goal
+      description: |-
+        R26: title, why, verification and notes always. The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/IfUnmodifiedSince'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoalUpdate'
+            example:
+              notes: Entrenar con el club los sábados
+              updated_at: '2026-11-28T12:00:00Z'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Goal'
+              example: *goal_example
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - stale_update
+      - goal_started
+      - subgoal_category_invalid
+      - goal_branch_mismatch
+    delete:
+      tags:
+      - goals
+      operationId: deleteGoal
+      summary: Delete a goal or a sub-goal
+      description: |-
+        Only before the period starts (`goal_started`), never while a calendar habit is linked to it or to its sub-goals (`goal_has_calendar_habits`). Its free habits are unlinked and start a new 30-day horizon; a goal takes its sub-goals and metrics with it.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - goal_started
+      - goal_has_calendar_habits
+  /goals/{id}/metrics:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      tags:
+      - goals
+      operationId: createGoalMetric
+      summary: Add a metric
+      description: |-
+        Also during the period (R26), up to 5 per goal or sub-goal (`goal_limit_reached`), while the goal is open (`goal_not_open`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetricInput'
+            example:
+              title: Cumplimiento de correr
+              kind: process
+              process_source: habit_compliance
+              habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+              minimum: 90
+              target: 100
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalMetric'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - goal_limit_reached
+      - goal_not_open
+  /goal-metrics/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    patch:
+      tags:
+      - goals
+      operationId: updateGoalMetric
+      summary: Edit a metric
+      description: |-
+        The title always; the rest only before the period starts (`goal_started`, R26). A new starting value replaces the first reading.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/IfUnmodifiedSince'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MetricUpdate'
+            example:
+              title: Kilómetros semanales
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalMetric'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - stale_update
+      - goal_started
+    delete:
+      tags:
+      - goals
+      operationId: deleteGoalMetric
+      summary: Delete a metric
+      description: |-
+        Only before the period starts (`goal_started`); a goal keeps at least one metric (`goal_metric_required`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - goal_started
+      - goal_metric_required
   /stopwatch-runs:
     post:
       tags:
@@ -6014,10 +6441,13 @@ components:
         horizons end in `failed`, `approved` or `approved_target`.
     HorizonResult:
       type: string
+      description: '`dropped`: cut short when the habit was linked to a goal, unlinked or moved to another (flow 13);
+        never evaluated, no coins and no bonus.'
       enum:
       - open
       - approved
       - failed
+      - dropped
     FocusStatus:
       type: string
       enum:
@@ -6103,6 +6533,8 @@ components:
       enum:
       - subcategory
       - label
+      - goal
+      - goal_metric
       - habit
       - habit_horizon
       - reminder
@@ -6164,6 +6596,16 @@ components:
       - freeze_limit_reached
       - freeze_not_available
       - freeze_window_closed
+      - goal_branch_mismatch
+      - goal_creation_locked
+      - goal_has_calendar_habits
+      - goal_limit_reached
+      - goal_metric_required
+      - goal_not_open
+      - goal_parent_invalid
+      - goal_period_invalid
+      - goal_period_taken
+      - goal_started
       - habit_archived
       - habit_title_taken
       - habit_tracked_by_sessions
@@ -6192,6 +6634,7 @@ components:
       - stopwatch_not_allowed
       - subcategory_in_use
       - subcategory_name_taken
+      - subgoal_category_invalid
       - sync_cursor_expired
       - unsupported_media_type
       - validation_error
@@ -6967,6 +7410,528 @@ components:
         is_active:
           type: boolean
       additionalProperties: false
+    GoalHorizon:
+      type: string
+      enum:
+      - weekly
+      - monthly
+      - quarterly
+    GoalStatus:
+      type: string
+      enum:
+      - active
+      - approved
+      - failed
+      - archived
+      - rescheduled
+    MetricKind:
+      type: string
+      enum:
+      - outcome
+      - process
+    ProcessSource:
+      type: string
+      enum:
+      - habit_compliance
+      - habit_total
+      - plan_progress
+    MetricDirection:
+      type: string
+      enum:
+      - up
+      - down
+    MetricUnit:
+      type: string
+      description: The habit units plus `centimeters` and `percent` (0 to 100).
+      enum:
+      - yes_no
+      - times
+      - minutes
+      - milliliters
+      - grams
+      - steps
+      - meters
+      - pages
+      - words
+      - kilocalories
+      - money
+      - centimeters
+      - percent
+    GoalMetric:
+      type: object
+      description: 'A measure of a goal (ADR 0019 section 8). Outcome metrics are entered by the user and start at
+        `start_value`, saved as their first reading: up, `start < minimum <= target`; down, `start > minimum >= target`.
+        Process metrics are computed: a linked habit''s compliance percentage, its accumulated total in its unit, or
+        the plan progress of the goal''s calendar habits.'
+      required:
+      - id
+      - goal
+      - title
+      - kind
+      - process_source
+      - habit
+      - unit
+      - currency
+      - direction
+      - start_value
+      - minimum
+      - target
+      - current_value
+      - progress_pct
+      - sort_order
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        goal:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/MetricKind'
+        process_source:
+          oneOf:
+          - $ref: '#/components/schemas/ProcessSource'
+          - type: 'null'
+        habit:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The habit a `habit_compliance` or `habit_total` metric reads; null once it leaves the goal.
+        unit:
+          $ref: '#/components/schemas/MetricUnit'
+        currency:
+          oneOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
+        direction:
+          $ref: '#/components/schemas/MetricDirection'
+        start_value:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 9007199254740991
+          description: Outcome metrics only.
+        minimum:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Fixed from the first day of the period (R26).
+        target:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        current_value:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 9007199254740991
+        progress_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Percentage with two decimals.
+        sort_order:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      additionalProperties: false
+    Subgoal:
+      type: object
+      description: A sub-goal lives inside a parent goal, shares its period and area and sits in one category of that
+        area (ADR 0019 section 8).
+      required:
+      - id
+      - category
+      - title
+      - why
+      - verification
+      - notes
+      - deadline
+      - status
+      - progress_pct
+      - metrics
+      - habits
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          type:
+          - string
+          - 'null'
+          description: Key of a tree category of the goal's area.
+        title:
+          type: string
+          maxLength: 80
+          description: SMART title, no digits (R24).
+        why:
+          type: string
+          maxLength: 500
+        verification:
+          type: string
+          maxLength: 500
+        notes:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+        deadline:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/GoalStatus'
+        progress_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Average of the metrics' progress, each capped at 100%.
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/GoalMetric'
+        habits:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Live habits linked to it.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      additionalProperties: false
+    Goal:
+      type: object
+      description: A SMART goal of a calendar week (by the user's week start day), month or quarter (flow 13, ADR 0019
+        section 8).
+      required:
+      - id
+      - horizon
+      - period_start
+      - period_end
+      - area
+      - parent
+      - title
+      - why
+      - verification
+      - notes
+      - deadline
+      - status
+      - progress_pct
+      - metrics
+      - habits
+      - subgoals
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        horizon:
+          $ref: '#/components/schemas/GoalHorizon'
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        area:
+          type: string
+          description: Key of a life area.
+        parent:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The goal one horizon above it hangs from.
+        title:
+          type: string
+          maxLength: 80
+          description: SMART title, no digits (R24).
+        why:
+          type: string
+          maxLength: 500
+        verification:
+          type: string
+          maxLength: 500
+        notes:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+        deadline:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/GoalStatus'
+        progress_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Average of the metrics' progress, each capped at 100%.
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/GoalMetric'
+        habits:
+          type: array
+          items:
+            type: string
+            format: uuid
+          description: Live habits linked to the goal itself.
+        subgoals:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subgoal'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      additionalProperties: false
+    MetricInput:
+      type: object
+      description: 'Outcome: `unit`, `direction` (default up) and `start_value` are required. Process: `process_source`,
+        and `habit` for `habit_compliance` and `habit_total`; the unit is set by the server.'
+      required:
+      - title
+      - kind
+      - minimum
+      - target
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/MetricKind'
+        process_source:
+          oneOf:
+          - $ref: '#/components/schemas/ProcessSource'
+          - type: 'null'
+        habit:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        unit:
+          oneOf:
+          - $ref: '#/components/schemas/MetricUnit'
+          - type: 'null'
+        currency:
+          oneOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
+        direction:
+          $ref: '#/components/schemas/MetricDirection'
+        start_value:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 9007199254740991
+        minimum:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        target:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+      additionalProperties: false
+    MetricUpdate:
+      type: object
+      required: []
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        habit:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        unit:
+          $ref: '#/components/schemas/MetricUnit'
+        currency:
+          oneOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
+        direction:
+          $ref: '#/components/schemas/MetricDirection'
+        start_value:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 9007199254740991
+        minimum:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        target:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        updated_at:
+          type: string
+          format: date-time
+          writeOnly: true
+      additionalProperties: false
+    GoalCreate:
+      type: object
+      description: A parent goal sends `horizon`, `period_start` and `area` (or `parent`, whose area it takes); a sub-goal
+        sends `subgoal_of` and `category`. The deadline defaults to the period's last day.
+      required:
+      - title
+      - why
+      - verification
+      - metrics
+      properties:
+        horizon:
+          oneOf:
+          - $ref: '#/components/schemas/GoalHorizon'
+          - type: 'null'
+        period_start:
+          type:
+          - string
+          - 'null'
+          format: date
+        area:
+          oneOf:
+          - $ref: '#/components/schemas/LifeAreaKey'
+          - type: 'null'
+        parent:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        subgoal_of:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        category:
+          type:
+          - string
+          - 'null'
+          maxLength: 60
+        title:
+          type: string
+          minLength: 3
+          maxLength: 80
+        why:
+          type: string
+          minLength: 1
+          maxLength: 500
+        verification:
+          type: string
+          minLength: 1
+          maxLength: 500
+        notes:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+        deadline:
+          type: string
+          format: date
+        metrics:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/MetricInput'
+        habits:
+          type: array
+          maxItems: 50
+          items:
+            type: string
+            format: uuid
+          description: Existing habits of the goal's branch to link.
+      additionalProperties: false
+    GoalUpdate:
+      type: object
+      required: []
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 80
+        why:
+          type: string
+          minLength: 1
+          maxLength: 500
+        verification:
+          type: string
+          minLength: 1
+          maxLength: 500
+        notes:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+        deadline:
+          type: string
+          format: date
+        category:
+          type: string
+          maxLength: 60
+          description: Sub-goals only, before the period starts.
+        updated_at:
+          type: string
+          format: date-time
+          writeOnly: true
+      additionalProperties: false
+    GoalLock:
+      type: object
+      required:
+      - horizon
+      - price
+      - goal
+      - created_at
+      properties:
+        horizon:
+          $ref: '#/components/schemas/GoalHorizon'
+        price:
+          type: integer
+          description: Coins that lift the lock (the uncovered penalty).
+        goal:
+          type: string
+          format: uuid
+          description: The failed goal whose penalty was not covered.
+        created_at:
+          type: string
+          format: date-time
+      additionalProperties: false
     HabitConfig:
       type: object
       description: Rule fields of a habit version (R6).
@@ -7059,9 +8024,11 @@ components:
       additionalProperties: false
     HabitHorizon:
       type: object
-      description: Implementation horizon of a habit without a goal (ADR 0019 section 5).
+      description: 'Implementation horizon of a habit (ADR 0019 section 5): 7, 30 or 90 days, or the period of the
+        goal it is linked to (`goal`, flow 13).'
       required:
       - id
+      - goal
       - start_date
       - end_date
       - result
@@ -7073,6 +8040,11 @@ components:
           type: string
           format: uuid
           readOnly: true
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
         start_date: *id003
         end_date: *id003
         result:
@@ -7104,6 +8076,7 @@ components:
       - subcategory
       - kind
       - label
+      - goal
       - title
       - description
       - link_type
@@ -7154,6 +8127,12 @@ components:
           - string
           - 'null'
           format: uuid
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The goal or sub-goal it feeds (flow 13); its horizon is that goal's period.
         title:
           type: string
           minLength: 3
@@ -7296,6 +8275,14 @@ components:
           maxLength: 280
         link_type:
           $ref: '#/components/schemas/LinkType'
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: An open goal of the habit's branch (`goal_branch_mismatch`, `goal_not_open`); required for
+            calendar habits. Linking replaces the current horizon with the goal's period from that day; unlinking
+            starts a 30-day horizon.
         calendar_series: *id005
         unit:
           $ref: '#/components/schemas/MeasureUnit'
@@ -7379,6 +8366,14 @@ components:
           - string
           - 'null'
           maxLength: 280
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: An open goal of the habit's branch (`goal_branch_mismatch`, `goal_not_open`); required for
+            calendar habits. Linking replaces the current horizon with the goal's period from that day; unlinking
+            starts a 30-day horizon.
         calendar_series: *id005
         extra_unit:
           oneOf:

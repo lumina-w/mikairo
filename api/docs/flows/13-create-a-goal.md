@@ -1,6 +1,7 @@
 # Flow 13. Create a goal
 
-Status: approved by the owner on 18-12-2026. Not built yet.
+Status: approved by the owner on 18-12-2026. API built on 18-12-2026 (the
+`goals` app); the screens wait for their `@mikairo/ui` components.
 
 The user sets a SMART goal for a week, a month or a quarter, places it in a
 life area, measures it with metrics, splits it into sub-goals and links the
@@ -74,10 +75,11 @@ metrics can be deleted (decision 3). From the first day of the period:
 
 | Today | After this flow |
 |---|---|
-| No `goals` app; `Habit` has no goal | New `goals` app with `Goal`, `GoalMetric` and `MetricReading` (`redesign.md`); `Habit.goal_id` and `HabitHorizon.goal_id` |
+| No `goals` app; `Habit` has no goal | New `goals` app with `Goal`, `GoalMetric` and `MetricReading` (`redesign.md`); `Habit.goal` and `HabitHorizon.goal` |
 | A calendar habit needs only a series | A calendar habit also needs a goal of its branch (ADR 0019 section 7); creating or editing one without it is refused |
 | Every habit horizon lasts 7, 30 or 90 days | A linked habit's horizon is its goal's period (decision 4) |
-| `GoalLock` does not exist | Only read here: a locked horizon refuses new goals. Writing the lock (a failed goal's penalty) is flow 14, repurchasing it flow 19 |
+| `GoalLock` does not exist | `GoalLock` in `gamification`, only read here: a locked horizon refuses new goals. Writing the lock (a failed goal's penalty) is flow 14, repurchasing it flow 19 |
+| A horizon closes with a result | A horizon cut short by linking the habit to a goal closes with result `dropped`: no streak, coins or bonus, and the evaluation skips it |
 
 Calendar habits keep a frequency until their due days come from the series
 events, which belongs to the focus session flow (16).
@@ -90,35 +92,41 @@ Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
 
 | Operation | Purpose |
 |---|---|
-| `GET /goals?horizon=&period_start=` | Goals of a period with their sub-goals, metrics and linked habit ids. Without filters, the live goals of the current periods |
-| `POST /goals` | Create a parent goal (with `parent_id` optional) or a sub-goal (`subgoal_of_id`), with its metrics in the same body |
-| `GET /goals/{id}` | One goal with sub-goals, metrics, linked habits and the lock state of its horizon |
-| `PATCH /goals/{id}` | Edit under R26. Uses `If-Match` like habits |
+| `GET /goals?horizon=&period_start=` | Parent goals with their sub-goals, metrics and linked habit ids, not paginated. Without filters, the live goals of the current periods |
+| `POST /goals` | Create a parent goal (`horizon`, `period_start`, `area`, optional `parent`) or a sub-goal (`subgoal_of` and `category`; it takes the parent's horizon, period and area), with its metrics and optional `habits` in the same body |
+| `GET /goals/{id}` | One parent goal with sub-goals, metrics and linked habits. The id of a sub-goal answers its parent |
+| `PATCH /goals/{id}` | Edit under R26: texts, the deadline and a sub-goal's category. Horizon, period and area are fixed at creation. Uses `If-Unmodified-Since` with the goal's `updated_at`, like habits |
 | `DELETE /goals/{id}` | Only before the period starts (decision 3) |
 | `POST /goals/{id}/metrics` | Add a metric |
-| `PATCH /goal-metrics/{id}`, `DELETE /goal-metrics/{id}` | Edit or remove, under R26 |
+| `PATCH /goal-metrics/{id}`, `DELETE /goal-metrics/{id}` | Edit or remove, under R26. A metric's title is always editable |
 | `GET /goals/locks` | The horizons locked by an unpaid penalty and their price |
-| `POST /habits`, `PATCH /habits/{id}` | Gain `goal_id` (nullable for free habits, required for calendar habits) |
+| `POST /habits`, `PATCH /habits/{id}` | Gain `goal` (nullable for free habits, required for calendar habits). Habits and their horizons return `goal` |
 
-The goal routes are online only, like habits (R30); goals join the sync
-pull so the device can read them offline.
+The goal routes are online only, like habits (R30); goals and their metrics
+join the sync pull (entities `goal` and `goal_metric`) so the device can read
+them offline.
 
 ### Validation and errors
 
 | Case | Answer |
 |---|---|
+| Missing or out-of-range fields: `horizon`, `period_start` or `area` of a parent goal, title length, empty why or verification, a deadline outside the period, a category on a parent goal | `400 validation_error` on the field |
 | Period not current or next, or `period_start` not the first day of a week (by `week_start_day`), month or quarter | `422 goal_period_invalid` |
 | A parent goal already exists for that horizon and period | `409 goal_period_taken` with `existing_id` |
 | Horizon locked by an unpaid penalty | `409 goal_creation_locked` with `price` |
-| `parent_id` not one horizon above, not a parent goal, another area, or a period that does not hold this one (decision 5) | `422 goal_parent_invalid` |
+| `parent` not one horizon above, not a parent goal, another area, or a period that does not hold this one (decision 5); `subgoal_of` a sub-goal, or a closed or past goal | `422 goal_parent_invalid` |
 | Sub-goal category outside the parent's area, or a sub-goal of a sub-goal | `422 subgoal_category_invalid` |
-| Too many metrics or sub-goals, or no metric | `422 goal_limit_reached` with `limit` (decision 2) |
-| Metric values out of order for their direction, or a process metric on a habit not linked to the goal | `422` validation errors on the field |
-| Title with digits | `422 title_has_digits` (R24) |
+| A sixth metric or sub-goal | `422 goal_limit_reached` with `limit` (decision 2) |
+| No metric, or more than 5, in the create body | `400 validation_error` on `metrics` |
+| Removing the last metric | `409 goal_metric_required` |
+| Metric values out of order for their direction, or a process metric on a habit not linked to the goal | `400 validation_error` on `metrics.{i}.{field}` |
+| Title with digits | `400 validation_error` with code `title_has_digits` on `title` (R24) |
 | Changing fixed values, removing a metric or sub-goal, or deleting the goal after the period started | `409 goal_started` |
+| Deleting a goal with a calendar habit linked | `409 goal_has_calendar_habits` |
 | Habit linked to a goal of another branch | `422 goal_branch_mismatch` |
-| Calendar habit without a goal | `422` on `goal_id` |
-| Stale `If-Match` | `412` as everywhere |
+| Habit linked to a closed goal or one whose period is over | `422 goal_not_open` |
+| Calendar habit without a goal, or unlinking one | `400 validation_error` on `goal` |
+| Stale `updated_at` or `If-Unmodified-Since` | `409 stale_update` as everywhere |
 
 ### Tests
 

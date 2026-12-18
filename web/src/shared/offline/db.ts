@@ -8,6 +8,13 @@ export type Local<T> = T & { change_seq?: number };
 
 export type SyncEntity = S['SyncEntity'];
 
+/** A goal or sub-goal as `/sync/pull` sends it: flat, its metrics pulled apart. */
+export type GoalRow = Omit<S['Goal'], 'metrics' | 'habits' | 'subgoals'> & {
+  category: string | null;
+  subgoal_of: string | null;
+  sort_order: number;
+};
+
 export interface OutboxEntry {
   seq?: number;
   entity: SyncEntity;
@@ -50,6 +57,8 @@ export class KairoDb extends Dexie {
   labels!: EntityTable<Local<S['Label']>, 'id'>;
   habit_horizons!: EntityTable<Local<S['HabitHorizon']>, 'id'>;
   habits!: EntityTable<Local<S['Habit']>, 'id'>;
+  goals!: EntityTable<Local<GoalRow>, 'id'>;
+  goal_metrics!: EntityTable<Local<S['GoalMetric']>, 'id'>;
   reminders!: EntityTable<Local<S['Reminder']>, 'id'>;
   habit_logs!: EntityTable<Local<S['HabitLog']>, 'id'>;
   focus_sessions!: EntityTable<Local<S['FocusSession']>, 'id'>;
@@ -100,6 +109,11 @@ export class KairoDb extends Dexie {
       });
     // Stopwatch (flow 09): a new pulled table; no run existed before it.
     this.version(3).stores({ stopwatch_runs: 'id, habit, status' });
+    // Goals (flow 13): two new pulled tables; no goal existed before them.
+    this.version(4).stores({
+      goals: 'id, horizon, period_start, subgoal_of',
+      goal_metrics: 'id, goal',
+    });
   }
 }
 

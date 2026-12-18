@@ -13,13 +13,15 @@ from core.enums import (
     DEFAULT_HORIZON_DAYS,
     Currency,
     Frequency,
+    GoalStatus,
     HabitKind,
+    HorizonResult,
     LinkType,
     MeasureUnit,
     Polarity,
     RecurrenceEnd,
 )
-from core.errors import ApiError, ErrorCode
+from core.errors import ApiError, ErrorCode, field_error
 from core.names import name_key
 from core.time import local_today
 from habits.models import (
@@ -118,6 +120,17 @@ def _label_of(user: Any, label_id: Any) -> Any:
     return label
 
 
+def _goal_of(user: Any, goal_id: Any, subcategory: Any) -> Any:
+    """An open goal of the habit's branch (flow 13, decision 4), or None."""
+    if goal_id is None:
+        return None
+    from goals.services.goals import check_branch, open_goal_for
+
+    goal = open_goal_for(user, goal_id)
+    check_branch(subcategory.category, goal)
+    return goal
+
+
 def _start_date(user: Any, start: str) -> date:
     today = local_today(user)
     if start == "next_month":
@@ -147,10 +160,66 @@ def _streak_rows(habit: Habit) -> None:
 
 
 def open_horizon(habit: Habit, start: date) -> HabitHorizon:
+    """The next horizon: the rest of its goal's period, or 7, 30 or 90 days."""
+    goal = habit.goal if habit.goal_id else None
+    if (
+        goal is not None
+        and goal.deleted_at is None
+        and goal.status == GoalStatus.ACTIVE
+        and goal.period_start <= start <= goal.period_end
+    ):
+        return HabitHorizon.objects.create(
+            user=habit.user, habit=habit, goal=goal, start_date=start, end_date=goal.period_end
+        )
     days = habit.horizon_days or DEFAULT_HORIZON_DAYS
     return HabitHorizon.objects.create(
         user=habit.user, habit=habit, start_date=start, end_date=start + timedelta(days=days - 1)
     )
+
+
+def _replace_horizons(habit: Habit, start: date) -> None:
+    """Cut the horizons that reach `start`: the elapsed part closes as dropped
+    (no result, coins or bonus) and the rest is removed (flow 13, decision 4)."""
+    now = timezone.now()
+    for horizon in HabitHorizon.objects.filter(habit=habit, end_date__gte=start):
+        if horizon.start_date >= start:
+            horizon.delete()
+            continue
+        horizon.end_date = start - timedelta(days=1)
+        horizon.result, horizon.compliance_pct = HorizonResult.DROPPED, None
+        horizon.closed_at = now
+        horizon.save()
+
+
+def set_habit_goal(habit: Habit, goal: Any) -> None:
+    """Link `habit` to `goal` (or unlink it with None). The caller checked the branch.
+
+    Linking replaces the current horizon with the goal's period from today (or
+    from the period's first day); unlinking starts a new 30-day horizon today.
+    """
+    if habit.goal_id == (goal.id if goal is not None else None):
+        return
+    if goal is None and habit.link_type == LinkType.CALENDAR:
+        raise field_error("goal", "required", _("Calendar habits need a goal."))
+    previous = habit.goal if habit.goal_id else None
+    habit.goal = goal
+    fields = ["goal", "updated_at"]
+    if goal is None:
+        habit.horizon_days = DEFAULT_HORIZON_DAYS
+        fields.append("horizon_days")
+    habit.save(update_fields=fields)
+    if previous is not None:
+        from goals.services.goals import habit_left_goal
+
+        habit_left_goal(habit, previous)
+    if habit.status != HabitStatus.ACTIVE:
+        return  # unarchiving opens its horizon
+    today = local_today(habit.user)
+    start = max(today, habit.start_date)
+    if goal is not None:
+        start = max(start, goal.period_start)
+    _replace_horizons(habit, start)
+    open_horizon(habit, start)
 
 
 @transaction.atomic
@@ -189,7 +258,10 @@ def create_habit(user: Any, data: dict[str, Any]) -> Habit:
         errors.add("reminders", "max_length", _("At most 10 reminders."))
     validate_schedule(config, bool(data.get("month_days_confirmed")), errors)
     validate_link(user, link_type, data.get("calendar_series"), errors)
+    if link_type == LinkType.CALENDAR and data.get("goal") is None:
+        errors.add("goal", "required", _("Calendar habits need a goal."))
     errors.raise_if_any()
+    goal = _goal_of(user, data.get("goal"), subcategory)
     _title_taken(user, subcategory.id, key)
 
     try:
@@ -221,7 +293,10 @@ def create_habit(user: Any, data: dict[str, Any]) -> Habit:
     except IntegrityError as exc:  # a concurrent create took the title or the series
         raise _conflict(exc, user, data.get("calendar_series")) from exc
     HabitConfigVersion.objects.create(user=user, habit=habit, effective_from=start_date, **config)
-    open_horizon(habit, start_date)
+    if goal is not None:
+        set_habit_goal(habit, goal)
+    else:
+        open_horizon(habit, start_date)
     _streak_rows(habit)
     for item in reminders:
         Reminder.objects.create(user=user, habit=habit, **item)
@@ -350,6 +425,8 @@ def update_habit(habit: Habit, data: dict[str, Any]) -> Habit:
             habit.save()
     except IntegrityError as exc:
         raise _conflict(exc, user, habit.calendar_series_id, habit.id) from exc
+    if "goal" in data:
+        set_habit_goal(habit, _goal_of(user, data["goal"], subcategory))
 
     if rule_changes and habit.start_date >= today:
         # Not started, or created today: the habit is still being set up, so the

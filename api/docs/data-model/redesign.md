@@ -8,12 +8,14 @@ label endpoints, `User.birth_date` and `OnboardingAnswers` (flow 03), and
 the habit core of flows 06, 07, 08 and 10 (18-12-2026): `Habit`,
 `HabitConfigVersion`, `HabitHorizon`, `HabitStreak`, `HabitLog` and
 `PeriodResult` as `erd.md` describes them, with `Category` dropped. The
-habit core differs from this target where `erd.md` says so: `goal_id` waits
-for the goals; `Habit.current_streak` and `best_streak` stay as a cache of
+habit core differs from this target where `erd.md` says so: `Habit.current_streak` and `best_streak` stay as a cache of
 the own horizon's streak; `PeriodResult` keeps `protected_by_freeze` and
 adds `is_primary`, `met_minimum` and `met_target`; `Milestone` keeps
 `threshold_days`; `HabitPause` became `HabitArchivedRange` (the archive
-freezes a habit, ADR 0019 section 5). `ScheduleMove` is deferred. The rest
+freezes a habit, ADR 0019 section 5). The goals of flow 13 (18-12-2026) are built as `erd.md`
+describes them: `Goal`, `GoalMetric` (adds `start_value`, `sort_order` and
+`deleted_at`), `MetricReading`, `GoalLock`, `Habit.goal_id` and
+`HabitHorizon.goal_id`, with the horizon result `dropped`. `ScheduleMove` is deferred. The rest
 lands with its flow.
 
 The target model for goals, the life-area tree, horizons, labels, units,

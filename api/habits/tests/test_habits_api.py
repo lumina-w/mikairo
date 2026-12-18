@@ -23,6 +23,7 @@ HABIT_FIELDS = {
     "subcategory",
     "kind",
     "label",
+    "goal",
     "title",
     "description",
     "link_type",

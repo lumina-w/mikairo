@@ -58,3 +58,21 @@ class CoinTransaction(BaseModel):
             models.UniqueConstraint(fields=["user", "idempotency_key"], name="uniq_coin_tx_key"),
             models.CheckConstraint(condition=~models.Q(amount=0), name="coin_tx_nonzero"),
         ]
+
+
+class GoalLock(BaseModel):
+    """A monthly or quarterly horizon locked by the uncovered penalty of a failed
+    goal (ADR 0019 section 6). Written when a goal closes (flow 14), lifted by a
+    repurchase (flow 19); creating a goal of that horizon is refused meanwhile."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    horizon = models.CharField(max_length=10)
+    goal = models.ForeignKey("goals.Goal", on_delete=models.CASCADE, related_name="+")
+    uncovered_amount = models.PositiveIntegerField()
+    repurchased_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.horizon} lock {self.uncovered_amount}"

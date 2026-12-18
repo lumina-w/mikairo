@@ -27,7 +27,7 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 10 | Period evaluation and closing | [10-period-evaluation.md](10-period-evaluation.md) | Approved; API done |
 | 11 | CSV import of habits | | Removed from the MVP (18-12-2026) |
 | 12 | Connect the calendar | [12-connect-the-calendar.md](12-connect-the-calendar.md) | Approved; API done |
-| 13 | Create a goal | [13-create-a-goal.md](13-create-a-goal.md) | Approved |
+| 13 | Create a goal | [13-create-a-goal.md](13-create-a-goal.md) | Approved; API done |
 | 14 | Follow and close a goal | | Not written |
 | 15 | Calendar habit backlog | | Not written |
 | 16 | Focus session | | Not written |

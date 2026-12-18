@@ -84,6 +84,9 @@ class HorizonResult(models.TextChoices):
     OPEN = "open", "open"
     APPROVED = "approved", "approved"
     FAILED = "failed", "failed"
+    # Cut short when the habit was linked to a goal, unlinked or moved (flow 13):
+    # never evaluated, no coins and no bonus.
+    DROPPED = "dropped", "dropped"
 
 
 class NotificationType(models.TextChoices):
@@ -138,3 +141,53 @@ class LifeAreaKey(models.TextChoices):
     PURPOSE = "purpose", "purpose"
     LEISURE = "leisure", "leisure"
     HOME = "home", "home"
+
+
+class GoalHorizon(models.TextChoices):
+    """Calendar periods of a goal (ADR 0019 section 8)."""
+
+    WEEKLY = "weekly", "weekly"
+    MONTHLY = "monthly", "monthly"
+    QUARTERLY = "quarterly", "quarterly"
+
+
+class GoalStatus(models.TextChoices):
+    ACTIVE = "active", "active"
+    APPROVED = "approved", "approved"
+    FAILED = "failed", "failed"
+    ARCHIVED = "archived", "archived"
+    RESCHEDULED = "rescheduled", "rescheduled"
+
+
+class MetricKind(models.TextChoices):
+    OUTCOME = "outcome", "outcome"
+    PROCESS = "process", "process"
+
+
+class ProcessSource(models.TextChoices):
+    HABIT_COMPLIANCE = "habit_compliance", "habit_compliance"
+    HABIT_TOTAL = "habit_total", "habit_total"
+    PLAN_PROGRESS = "plan_progress", "plan_progress"
+
+
+class MetricDirection(models.TextChoices):
+    UP = "up", "up"
+    DOWN = "down", "down"
+
+
+class MetricUnit(models.TextChoices):
+    """The habit units plus centimeters and percent (ADR 0020 section 6)."""
+
+    YES_NO = "yes_no", "yes_no"
+    TIMES = "times", "times"
+    MINUTES = "minutes", "minutes"
+    MILLILITERS = "milliliters", "milliliters"
+    GRAMS = "grams", "grams"
+    STEPS = "steps", "steps"
+    METERS = "meters", "meters"
+    PAGES = "pages", "pages"
+    WORDS = "words", "words"
+    KILOCALORIES = "kilocalories", "kilocalories"
+    MONEY = "money", "money"
+    CENTIMETERS = "centimeters", "centimeters"
+    PERCENT = "percent", "percent"

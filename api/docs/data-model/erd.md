@@ -57,7 +57,14 @@ erDiagram
     User ||--o{ DataExport : requests
     User ||--o{ AuditLog : "is actor of"
     User ||--o{ SyncTombstone : "deleted for"
+    User ||--o{ Goal : sets
+    User ||--o{ GoalLock : "locked by"
     Subcategory ||--o{ Habit : places
+    Goal |o--o{ Habit : "fed by"
+    Goal ||--o{ Goal : "sub-goals"
+    Goal ||--o{ GoalMetric : measures
+    GoalMetric ||--o{ MetricReading : records
+    Goal |o--o{ HabitHorizon : "sets the period of"
     Label |o--o{ Habit : tags
     Habit ||--o{ HabitConfigVersion : "versions of"
     Habit ||--o{ HabitHorizon : "implemented in"
@@ -226,6 +233,7 @@ section 2).
 | `link_type` | enum `free`, `calendar` | |
 | `calendar_series_id` | uuid, nullable | Required when `link_type = calendar`; held by one active habit at most (flow 12) |
 | `calendar_link_broken` | boolean | R14 |
+| `goal_id` | FK Goal, nullable, SET_NULL | A live, active goal of the habit's area or a sub-goal of its category (flow 13); required for calendar habits, which cannot unlink |
 | `unit` | enum `yes_no`, `times`, `minutes`, `milliliters`, `grams`, `steps`, `meters`, `pages`, `words`, `kilocalories`, `money` | One of the subcategory's allowed units; immutable (R26); `minutes` for calendar habits |
 | `currency` | enum `cop`, `usd`, nullable | `money` only |
 | `extra_unit` | unit code, nullable | Another allowed unit, informational, never evaluated (R25) |
@@ -244,7 +252,7 @@ section 2).
 | `end_date` | date, nullable | `on_date` |
 | `end_count` | integer, nullable | `after_count` |
 | `start_date` | date | Today or the first day of next month; logs are accepted from it (R1) |
-| `horizon_days` | integer `7`, `30`, `90`, nullable | Length of the implementation horizon; default 30 |
+| `horizon_days` | integer `7`, `30`, `90`, nullable | Length of the implementation horizon when there is no goal; default 30, and back to 30 on unlinking |
 | `status` | enum `active`, `archived` | |
 | `archived_at` | datetime, nullable | |
 | `current_streak`, `best_streak` | integer | Cache of the streak of the habit's own horizon (`HabitStreak` keeps every horizon) |
@@ -283,8 +291,9 @@ The implementation horizon of a habit (ADR 0019 section 5), pulled by sync.
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id`, `habit_id` | | |
+| `goal_id` | FK Goal, nullable, SET_NULL | Set when the horizon is the goal's period |
 | `start_date`, `end_date` | date | |
-| `result` | enum `open`, `approved`, `failed` | Closed on the 90% rule after `end_date` |
+| `result` | enum `open`, `approved`, `failed`, `dropped` | Closed on the 90% rule after `end_date`; `dropped` when linking the habit to a goal cut it short (no result, coins or bonus) |
 | `compliance_pct` | numeric(5,2), nullable | Stored when closed |
 | `closed_at` | datetime, nullable | |
 | `archive_offered_at` | datetime, nullable | The app offers to archive an approved habit; it never archives by itself |
@@ -388,6 +397,64 @@ archived day has no row. Base of streaks, metrics and the weekly report.
 
 Unique on `(habit_id, threshold_days, streak_started_on)`: once per threshold
 and per streak.
+
+## Goals
+
+Flow 13 (`goals` app). Online only (R30); `Goal` and `GoalMetric` are pulled
+by sync.
+
+### Goal
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `user_id` | | |
+| `horizon` | enum `weekly`, `monthly`, `quarterly` | Fixed at creation |
+| `period_start`, `period_end` | date | Calendar week (by `week_start_day`), month or quarter; the current or the next one at creation |
+| `deadline` | date | Inside the period, default its last day; only moves later once the period started |
+| `parent_id` | FK Goal, nullable, SET_NULL | A parent goal one horizon above whose period holds this one, same area (a week belongs to the month it starts in) |
+| `subgoal_of_id` | FK Goal, nullable, CASCADE | Set on sub-goals: same horizon, period and area as their parent, one level deep, at most 5 |
+| `area_id` | FK LifeArea, PROTECT | |
+| `category_id` | FK LifeCategory, nullable, PROTECT | Sub-goals only, inside the area; two may share one |
+| `title` | string, 3 to 80 | No digits (R24) |
+| `why`, `verification` | string, 1 to 500 | |
+| `notes` | string, max 2000, nullable | |
+| `status` | enum `active`, `approved`, `failed`, `archived`, `rescheduled` | `active` until flow 14 closes it |
+| `progress_pct` | numeric(5,2) | Cache |
+| `closed_at` | datetime, nullable | |
+| `rescheduled_to_id` | FK Goal, nullable | |
+| `sort_order` | integer | |
+| `deleted_at` | datetime, nullable | Soft delete, only before the period starts |
+| `change_seq` | bigint | |
+
+At most one live parent goal (`subgoal_of_id` null) per
+`(user_id, horizon, period_start)` (`uniq_live_goal_per_period`).
+
+### GoalMetric
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `user_id`, `goal_id` | | 1 to 5 live metrics per goal or sub-goal |
+| `title` | string, max 80 | Always editable |
+| `kind` | enum `outcome`, `process` | |
+| `process_source` | enum `habit_compliance`, `habit_total`, `plan_progress`, nullable | Process only |
+| `habit_id` | FK Habit, nullable, SET_NULL | A habit linked to the goal or one of its sub-goals; cleared when the habit leaves the goal |
+| `unit` | habit unit, plus `centimeters` and `percent` | |
+| `currency` | enum, nullable | `money` only |
+| `direction` | enum `up`, `down` | |
+| `start_value` | bigint, nullable | Outcome metrics; saved as the first reading |
+| `minimum`, `target` | bigint | Up: `0 <= start < minimum <= target`; down: `start > minimum >= target >= 0` |
+| `current_value` | bigint, nullable | Cache |
+| `progress_pct` | numeric(5,2) | Cache: (current - start) / (target - start), capped at 100 |
+| `sort_order` | integer | |
+| `deleted_at` | datetime, nullable | Soft delete, only before the period starts |
+| `change_seq` | bigint | |
+
+Values, unit and direction are fixed from the period's first day (R26).
+
+### MetricReading
+
+Outcome metrics only: `metric_id`, `user_id`, `local_date`, `value` bigint,
+`note` (max 280). The latest reading is the current value.
 
 ## Calendar
 
@@ -528,6 +595,20 @@ Archiving or deleting the habit discards its open run.
 
 Unique on `(user_id, idempotency_key)`: one payment per habit, period and
 reason.
+
+### GoalLock
+
+A monthly or quarterly horizon locked by a failed goal's unpaid penalty
+(ADR 0019 section 6). Read by flow 13, written by flow 14, repurchased in
+flow 19.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `user_id` | | |
+| `horizon` | `monthly` or `quarterly` | |
+| `goal_id` | FK Goal, CASCADE | The failed goal |
+| `uncovered_amount` | integer | Repurchase price |
+| `repurchased_at` | datetime, nullable | Unset while the lock holds |
 
 ### StreakFreeze
 

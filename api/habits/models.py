@@ -85,6 +85,9 @@ class Habit(BaseModel, ChangeSeqModel, RuleFieldsMixin):
     title = models.CharField(max_length=60)
     title_key = models.CharField(max_length=60)
     description = models.CharField(max_length=280, null=True, blank=True)
+    goal = models.ForeignKey(
+        "goals.Goal", null=True, blank=True, on_delete=models.SET_NULL, related_name="habits"
+    )
     link_type = models.CharField(max_length=8, choices=LinkType.choices, default=LinkType.FREE)
     calendar_series_id = models.UUIDField(null=True, blank=True)
     calendar_link_broken = models.BooleanField(default=False)
@@ -221,10 +224,14 @@ class HabitArchivedRange(BaseModel):
 
 
 class HabitHorizon(BaseModel, ChangeSeqModel):
-    """The implementation horizon of a habit without a goal (ADR 0019 section 5)."""
+    """The implementation horizon of a habit (ADR 0019 section 5): 7, 30 or 90
+    days, or the period of the goal it is linked to (`goal`)."""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     habit = models.ForeignKey(Habit, on_delete=models.CASCADE, related_name="horizons")
+    goal = models.ForeignKey(
+        "goals.Goal", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     start_date = models.DateField()
     end_date = models.DateField()
     result = models.CharField(

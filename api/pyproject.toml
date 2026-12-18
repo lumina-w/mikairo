@@ -80,7 +80,7 @@ ban-relative-imports = "all"
 "config/settings/*.py" = ["F403", "F405"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["config", "core", "accounts", "categories", "habits", "tracking", "integrations", "focus", "gamification", "notifications", "reports", "commercial", "catalog", "conftest"]
+known-first-party = ["config", "core", "accounts", "categories", "habits", "goals", "tracking", "integrations", "focus", "gamification", "notifications", "reports", "commercial", "catalog", "conftest"]
 
 [tool.mypy]
 python_version = "3.12"

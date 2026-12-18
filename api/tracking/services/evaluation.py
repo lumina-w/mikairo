@@ -469,7 +469,7 @@ def _close_horizons(habit: Habit, plan: Plan, today: date, now: datetime) -> Non
     """Close every past horizon on the 90% rule and open the next one (ADR 0019 section 5)."""
     horizons = list(HabitHorizon.objects.filter(habit=habit).order_by("start_date"))
     for horizon in horizons:
-        if horizon.end_date >= today:
+        if horizon.end_date >= today or horizon.result == HorizonResult.DROPPED:
             continue
         items = [
             i

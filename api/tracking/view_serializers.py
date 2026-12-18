@@ -40,6 +40,8 @@ DAY_STATUSES = [
 PULL_ENTITIES = [
     "subcategory",
     "label",
+    "goal",
+    "goal_metric",
     "habit",
     "habit_horizon",
     "reminder",

@@ -738,3 +738,117 @@ msgstr "Serie de calendario ya vinculada"
 
 msgid "Another active habit is linked to that calendar series."
 msgstr "Otro hábito activo ya está vinculado a esa serie del calendario."
+
+msgid "A goal hangs from a goal of its area one horizon above, in the same period."
+msgstr "Una meta depende de una meta de su área un horizonte arriba, en el mismo período."
+
+msgid "A goal keeps at least one metric."
+msgstr "Una meta conserva al menos una métrica."
+
+msgid "A goal needs a metric"
+msgstr "La meta necesita una métrica"
+
+msgid "Add 1 to 5 metrics."
+msgstr "Agrega de 1 a 5 métricas."
+
+msgid "Calendar habits need a goal."
+msgstr "Los hábitos de calendario necesitan una meta."
+
+msgid "Category outside the goal's area"
+msgstr "Categoría fuera del área de la meta"
+
+msgid "Choose a category of the goal's area."
+msgstr "Elige una categoría del área de la meta."
+
+msgid "Choose a day of the goal's period, from today on."
+msgstr "Elige un día del período de la meta, desde hoy."
+
+msgid "Choose a habit linked to this goal."
+msgstr "Elige un hábito vinculado a esta meta."
+
+msgid "Choose a unit."
+msgstr "Elige una unidad."
+
+msgid "Choose the current or the next period of the horizon."
+msgstr "Elige el período actual o el siguiente del horizonte."
+
+msgid "Choose what the metric measures."
+msgstr "Elige qué mide la métrica."
+
+msgid "Enter the starting value."
+msgstr "Ingresa el valor inicial."
+
+msgid "Goal horizon locked"
+msgstr "Horizonte de metas bloqueado"
+
+msgid "Goal limit reached"
+msgstr "Límite de la meta alcanzado"
+
+msgid "Goal period not available"
+msgstr "Período de meta no disponible"
+
+msgid "Habit and goal in different branches"
+msgstr "Hábito y meta en ramas distintas"
+
+msgid "Invalid parent goal"
+msgstr "Meta superior no válida"
+
+msgid "Move its calendar habits to another goal first."
+msgstr "Primero pasa sus hábitos de calendario a otra meta."
+
+msgid "Once the period started, the deadline only moves later."
+msgstr "Una vez iniciado el período, la fecha límite solo puede posponerse."
+
+msgid "Only money metrics use a currency."
+msgstr "Solo las métricas de dinero usan moneda."
+
+msgid "Only sub-goals have a category."
+msgstr "Solo las submetas tienen categoría."
+
+msgid "Percentages go up to 100."
+msgstr "Los porcentajes llegan hasta 100."
+
+msgid "Repurchase this horizon in the Shop to create goals again."
+msgstr "Recompra este horizonte en la Tienda para volver a crear metas."
+
+msgid "Sub-goals live inside an open goal, one level deep."
+msgstr "Las submetas viven dentro de una meta abierta, en un solo nivel."
+
+msgid "That goal is closed or its period is over."
+msgstr "Esa meta está cerrada o su período terminó."
+
+msgid "That goal reached its limit."
+msgstr "Esa meta alcanzó su límite."
+
+msgid "That period already has a goal"
+msgstr "Ese período ya tiene una meta"
+
+msgid "The goal has calendar habits"
+msgstr "La meta tiene hábitos de calendario"
+
+msgid "The goal is not open"
+msgstr "La meta no está abierta"
+
+msgid "The goal's period has started"
+msgstr "El período de la meta ya empezó"
+
+msgid "The goal's period has started: this can no longer change."
+msgstr "El período de la meta ya empezó: esto ya no puede cambiar."
+
+msgid "The habit and the goal sit in different branches of the tree."
+msgstr "El hábito y la meta están en ramas distintas del árbol."
+
+msgid "This period already has a goal of that horizon."
+msgstr "Este período ya tiene una meta de ese horizonte."
+
+msgid "Unlink the habits of the old category first."
+msgstr "Primero desvincula los hábitos de la categoría anterior."
+
+msgid "Use 0 < minimum <= target."
+msgstr "Usa 0 < mínimo <= objetivo."
+
+msgid "Use start < minimum <= target."
+msgstr "Usa inicio < mínimo <= objetivo."
+
+msgid "Use start > minimum >= target."
+msgstr "Usa inicio > mínimo >= objetivo."

@@ -240,6 +240,8 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
     from categories.serializers import LabelSerializer, SubcategorySerializer
     from focus.models import FocusPreset, FocusSession
     from focus.serializers import FocusPresetSerializer, FocusSessionSerializer
+    from goals.models import Goal, GoalMetric
+    from goals.serializers import GoalMetricSerializer, GoalSyncSerializer
     from habits.models import Habit, HabitHorizon, Reminder
     from habits.serializers import HabitHorizonSyncSerializer, HabitSerializer, ReminderSerializer
     from notifications.models import Notification
@@ -268,6 +270,13 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
             deleted_at,
             LabelSerializer,
         ),
+        (
+            "goal",
+            Goal.objects.filter(user=user).select_related("area", "category"),
+            deleted_at,
+            GoalSyncSerializer,
+        ),
+        ("goal_metric", GoalMetric.objects.filter(user=user), deleted_at, GoalMetricSerializer),
         (
             "habit",
             Habit.objects.filter(user=user).select_related("user"),
