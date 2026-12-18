@@ -1,8 +1,7 @@
 # Flow 09. Stopwatch
 
-Status: proposal, written on 18-12-2026 and waiting for the owner. Nothing
-of it is built: `HabitLog.source` already accepts `stopwatch`, the rest
-waits for approval.
+Status: approved by the owner on 18-12-2026. Not built yet:
+`HabitLog.source` already accepts `stopwatch`.
 
 The user times a free habit that uses Time, pauses and resumes it, and on
 stop confirms the minutes, which become a normal log. Rules: R13, R25, R28
@@ -15,7 +14,7 @@ and R30 of `/docs/product/business-rules.md`, item 18 of
 - [Journey](#journey)
 - [API](#api)
 - [Web](#web)
-- [Owner decisions](#owner-decisions)
+- [Owner decisions](#owner-decisions-approved-on-18-12-2026)
 
 ## Journey
 
@@ -141,9 +140,7 @@ Large time display, start, pause, resume and stop buttons, a minutes
 stepper for the confirmation, number field with unit for the main value,
 moment chips, habit picker list, banner. Requested once the owner approves.
 
-## Owner decisions
-
-Waiting for the owner; recommended answers first.
+## Owner decisions (approved on 18-12-2026)
 
 1. **Where the run lives.** On the server, synced like focus sessions, so
    another device sees it and the one-run rule holds across devices.
