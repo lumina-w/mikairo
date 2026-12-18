@@ -23,6 +23,17 @@ describe('Toast', () => {
     expect(html).not.toContain('role=');
   });
 
+  it('keeps the fixed bounds: 288 to 360 px wide, at least 48 px high, aligned to the first line', () => {
+    render(<Toast>Habit saved</Toast>);
+    expect(screen.getByText('Habit saved').parentElement).toHaveClass(
+      'w-fit',
+      'min-w-72',
+      'max-w-90',
+      'min-h-12',
+      'items-start',
+    );
+  });
+
   it('leads every tone with its own hidden icon', () => {
     const icons = (['success', 'info'] as ToastTone[]).map((tone) => {
       const { container, unmount } = render(<Toast tone={tone}>Message</Toast>);

@@ -57,7 +57,7 @@ An info icon.
 
 ## Sizes
 
-Toast has one size: it fits its text up to 360 px wide, then wraps, with the icon on the first line.
+Toast has one size: it fits its text between 288 px, which fits a 320 px phone with its margins, and 360 px wide, then wraps. It is at least 48 px high, one line of text with room for the 44 px close button; a second line makes it grow, with the icon, Undo and close on the first line.
 
 <ThemePreview of={ToastStories.Wrapping} />
 
@@ -171,7 +171,7 @@ Toast spreads the remaining attributes on its `div`; the handlers it uses to pau
 
 - **Close:** `dismissLabel` names the X, such as Close.
 - **Language:** the message, `undoLabel` and `dismissLabel` come in through props, translated by the product.
-- **Length:** a few words, one line when it fits (Habit saved).
+- **Length:** one short sentence, two lines at most (Habit saved).
 - **Tense:** what already happened, not what to do.
 - **Tone:** plain and calm, with no exclamation marks.
 - **Undo:** one word, Undo; a toast never carries another action.
