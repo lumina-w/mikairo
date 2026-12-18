@@ -27,3 +27,4 @@ considered. Dates are `DD-MM-YYYY`. ADRs 0001 to 0015 were written in
 | [0017](0017-technical-profile-edited-from-lumina-os.md) | Technical profile stored in the catalog and edited from Lúmina OS | Accepted |
 | [0018](0018-single-repository-monorepo.md) | One repository for the product (monorepo) | Accepted |
 | [0019](0019-goals-life-areas-and-horizons-in-the-mvp.md) | Goals, life areas and evaluation horizons in the MVP | Accepted |
+| [0020](0020-tree-content-labels-units-and-session-plans.md) | Tree content, labels, units, session plans and the stopwatch | Accepted |

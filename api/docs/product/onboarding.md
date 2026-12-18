@@ -1,9 +1,9 @@
 # Onboarding redesign
 
-Status: proposal, in definition since 18-12-2026. Not approved and not
-implemented. Nothing here changes `mvp-scope.md`, `business-rules.md`,
-`api/openapi.yaml` or the code until the owner closes the definition; then
-the reference docs are updated first (contract first).
+Status: definition closed by the owner on 18-12-2026, except the exact copy
+of each screen (es and en), which is written and approved with the screen
+designs. Not implemented. `mvp-scope.md` §1 and rule R31 already carry it;
+the contract (`api/openapi.yaml`) changes before the code.
 
 ## Contents
 
@@ -12,11 +12,12 @@ the reference docs are updated first (contract first).
 - [Decisions taken](#decisions-taken)
 - [Proposed flow](#proposed-flow)
 - [Under 18](#under-18)
+- [Answers after onboarding](#answers-after-onboarding)
 - [Starting point rules](#starting-point-rules)
 - [Dependency on the life-area tree](#dependency-on-the-life-area-tree)
 - [Changes by layer](#changes-by-layer)
 - [Verification](#verification)
-- [Open questions](#open-questions)
+- [Still to write](#still-to-write)
 
 ## Current onboarding
 
@@ -50,6 +51,10 @@ Owner decisions of 18-12-2026:
   user tracks habits today.
 - **Every step except the calendar is mandatory.** Steps 1 to 11 have no
   skip action.
+- **Answers stay editable** in Settings › Profile, which also shows the
+  starting point again. Editing never changes existing habits or goals: it
+  only recomputes the starting point and its suggestions.
+- **The whole flow is bilingual** (es and en), like the rest of the app.
 
 ## Proposed flow
 
@@ -63,7 +68,7 @@ back resumes at the first incomplete step.
 | 2 | `/welcome/password` | **Create your password**: password and repeat, with `PasswordRequirements`. Only when `has_password` is false (Google accounts). Uses allauth `authPasswordChange`, which already lets a Google-only account set its first password without the current one | No |
 | 3 | `/welcome/preferences` | Language, timezone and week start (the current step, unchanged) | No |
 | 4 | `/welcome/intent` | **What do you want to do?**: build habits, quit habits or both (`RadioCard`) | No |
-| 5 | `/welcome/areas` | **Which areas do you want to focus on?**: 1 to 3 of Salud, Relaciones, Trabajo, Educación, Dinero and Propósito (`CheckboxListRow`, at most 3) | No |
+| 5 | `/welcome/areas` | **Which areas do you want to focus on?**: 1 to 3 of the eight areas: Salud, Relaciones, Trabajo, Educación, Dinero, Propósito, Ocio and Hogar (`CheckboxListRow`, at most 3) | No |
 | 6 | `/welcome/experience` | **How much experience do you have building or quitting habits?**: a 1 to 10 scale in a 5 by 2 grid (each option at least 44 px), anchored "I have never kept one" (1) and "I have several stable habits" (10) | No |
 | 7 | `/welcome/obstacle` | **What has held you back the most?**: lack of time, motivation, forgetting or consistency | No |
 | 8 | `/welcome/time` | **How much time a day can you give it?**: 5, 15, 30 or more than 60 min | No |
@@ -87,6 +92,14 @@ and is not stored. The screen explains that the app is for adults and offers
 yet, because step 1 cannot be skipped. Settings can correct the birth date
 later with the same check.
 
+## Answers after onboarding
+
+Settings › Profile lists the personal details, the six answers and the
+starting point. Each answer can be edited with the same validation as its
+step. Saving recomputes the starting point and shows its suggestions (for
+example, with 5 minutes a day, to lower a minimum). Nothing already created
+changes.
+
 ## Starting point rules
 
 Fixed rules in a pure web module (`starting-plan.ts`) with tests:
@@ -108,20 +121,20 @@ Every question is mandatory, so the summary always has complete data.
 
 ## Dependency on the life-area tree
 
-The first habit step must use the fixed life-area tree (`mvp-scope.md` §2),
-which is not seeded until the owner approves its content. Steps 1 to 10 can
-be built first and keep the intent and areas stored; step 11 is adapted
-(filter by areas and polarity) in the life-area tree work.
+The first habit step uses the life-area tree (`life-area-tree.md`), whose
+content the owner approved on 18-12-2026. It is seeded once its English
+names and suggested values are approved. Steps 1 to 10 can be built first
+and keep the intent and areas stored; step 11 filters the tree by the chosen
+areas and polarity in the tree work.
 
 ## Changes by layer
 
 Contract first, in this order.
 
 1. **Docs**
-   - `mvp-scope.md` §1: onboarding acceptance criteria (minimum age 18,
-     password required for Google accounts, mandatory questions, at least one
-     habit to finish).
-   - `business-rules.md`: a new minimum age rule.
+   - Done on 18-12-2026: `mvp-scope.md` §1 (minimum age 18, password for
+     Google accounts, mandatory questions, editable answers) and rule R31 of
+     `business-rules.md`.
    - `glossary.md` and `api/docs/data-model/erd.md`.
    - `api/docs/privacy/privacy-requirements.md`: a row for the birth date
      (age verification) and one for the answers (personalized start).
@@ -132,7 +145,7 @@ Contract first, in this order.
    - `birth_date` in `Me` and `MeUpdate`, with the problem
      `age_below_minimum`.
    - A new resource, `GET/PATCH /me/onboarding-answers`: `intent`,
-     `focus_areas[]` (enum of the six areas, 1 to 3), `experience_level`
+     `focus_areas[]` (enum of the eight areas, 1 to 3), `experience_level`
      (1 to 10), `main_obstacle`, `daily_minutes` and `current_tracking`.
      Nullable while the flow is in progress, since each step saves one
      answer.
@@ -179,10 +192,7 @@ Contract first, in this order.
   underage birth date. Google sign up needs the OAuth client registered for
   `http://localhost:5174`.
 
-## Open questions
+## Still to write
 
-- Whether the answers can be edited after onboarding (Settings) and whether
-  changing them recomputes the starting point.
-- The exact copy of each question and option, in es and en.
-- Whether the starting point summary is shown again later (for example in
-  Settings or the first weekly report).
+- The exact copy of each screen, question and option, in es and en: written
+  by the team and approved by the owner with the screen designs.

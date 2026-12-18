@@ -1,12 +1,16 @@
 # Business rules
 
-Last updated: 17-12-2026
+Last updated: 18-12-2026
 
-> **Being rewritten (ADR 0019, 17-12-2026).** The owner moved goals, the
-> fixed life-area tree, evaluation horizons and calendar plans into the MVP.
-> Where R2 to R6, R8, R11 and R15 to R20 below differ from
-> `/docs/adr/0019-goals-life-areas-and-horizons-in-the-mvp.md`, the ADR wins
-> until these rules are rewritten with the data model and the contract.
+> **Being rewritten (ADR 0019, 17-12-2026, and ADR 0020, 18-12-2026).** The
+> owner moved goals, the fixed life-area tree, evaluation horizons and
+> calendar plans into the MVP, then fixed the tree content, labels, units,
+> session plans and the stopwatch. Where R2 to R6, R8, R9, R11, R13 and R15
+> to R20 below differ from
+> `/docs/adr/0019-goals-life-areas-and-horizons-in-the-mvp.md` or
+> `/docs/adr/0020-tree-content-labels-units-and-session-plans.md`, the ADRs
+> win until these rules are rewritten with the data model and the contract.
+> R21 to R31 at the end already follow them.
 
 Every rule has an identifier (`R1`, `R2`, ...) that other documents and tests
 reference: a test that covers a rule carries its id in its name
@@ -185,6 +189,9 @@ Archived habits (automatic or manual), owner decision of 10-11-2026:
 - A retroactive change that breaks the streak sets `revoked_at` on its
   milestones; they are hidden, never deleted. A new streak can earn the same
   threshold again.
+- ADR 0020 section 11 sets the thresholds by frequency: daily habits 7, 14,
+  30, 90, 180 and 365 days; weekly and biweekly habits 4, 12, 26 and 52
+  weeks; monthly and quarterly habits 3, 6 and 12 months.
 
 ## Reports and week
 
@@ -381,3 +388,146 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
   `import_has_errors` if any row failed) or `mode = valid_only` creates the
   habits in one transaction. A job expires after `IMPORT_TTL_HOURS` (24).
 - Online only; the UI says so when offline.
+
+## Life-area tree, labels and units
+
+### R21. The tree
+
+- Every habit and goal sits in the fixed tree of
+  `/docs/product/life-area-tree.md`: 8 areas, 27 categories and 138 factory
+  subcategories, each with one polarity and its allowed units. That file is
+  part of these rules.
+- A habit sits in a subcategory (factory or "Otro"), never higher. Its kind
+  is the polarity of that subcategory.
+- A goal sits in an area; a sub-goal in a category of its parent's area
+  (ADR 0019 section 8).
+
+### R22. "Otro" subcategories
+
+- Created by the user inside one category: one word, letters only, with a
+  polarity chosen at creation and never changed.
+- Unique by name key (R24) inside the category, also against the `es` and
+  `en` names of the factory subcategories of that category:
+  `subcategory_name_taken`.
+- Private to the user and reusable by their habits. Every unit is allowed.
+- Renamable, with the key checked again. Deleting one with an active habit
+  is refused with `subcategory_in_use`; an archived habit keeps its
+  subcategory.
+
+### R23. Labels
+
+- Free text of 1 to 30 characters, letters and spaces only, unique per user
+  by name key (R24): `label_name_taken`. Creating a name that matches an
+  existing key offers the existing label.
+- At most one label per habit, under any subcategory. No units, nothing
+  below.
+- A label's page shows the habits carrying it, the goals those habits feed,
+  their sessions and compliance; reports filter by label.
+- Renamable, with the key checked again. Deleting a label removes it from
+  its habits and changes nothing else.
+
+### R24. Names, keys and titles
+
+- **Name key** of labels, "Otro" subcategories and habit titles: lowercase,
+  accents and diaeresis stripped (ñ stays distinct from n), trimmed, inner
+  spaces collapsed to one. Digits and special characters are refused with
+  `name_invalid_characters`, never dropped silently.
+- The display name keeps the user's casing, trimmed and with single spaces.
+- A custom name is stored in the language it was created in, with an
+  optional name in the other language; without it the original is shown in
+  both. Nothing is machine translated.
+- **Habit title:** 3 to 60 characters, no digits (`title_has_digits`). An
+  infinitive verb is suggested, never enforced. Description optional, up to
+  280 characters.
+- A habit title whose key equals the key of another habit (active or
+  archived) in the same subcategory is refused with `habit_title_taken`. The
+  same title in another subcategory is allowed.
+- **Goal title:** no digits. "Why it matters" is mandatory.
+
+### R25. Units and the extra unit
+
+- The units are those of ADR 0020 section 6, stored as integers in their
+  base unit.
+- A habit has exactly one evaluated unit, from its subcategory's allowed
+  list; frequency is not a unit. Minimum and target are prefilled with the
+  suggested values of the subcategory and unit, and editable.
+- Optionally, one **extra unit**, another unit of the same allowed list.
+  Each log may carry an extra value. The extra value never changes a state,
+  a percentage, coins or streaks. Reports show its trend, and the pace
+  (minutes per kilometer) when the pair is Time and Distance.
+- A calendar habit has unit Time; its subcategory must allow Time.
+
+### R26. Editing habits and goals
+
+- A habit's title, description, label, extra unit and frequency are
+  editable; a new frequency applies from the next period. Its evaluated unit
+  and its subcategory never change: the user archives it and creates
+  another. Minimum and target follow ADR 0019 section 5.
+- A goal's title, why and notes are always editable. A metric's minimum and
+  target are fixed from the first day of the goal's period. Habits and new
+  metrics can be added during the period.
+
+## Session plans and the stopwatch
+
+### R27. Backlog and session plans
+
+- Each calendar habit has a backlog: items with a title, optionally grouped
+  into stages, in the user's order. It may be empty.
+- Each focus session has its own plan: the backlog items the user picks for
+  it. Items not done in a session are placed first in the plan of the next
+  session of the same habit, marked `moved`. Items added during a session go
+  to the backlog and to that session's plan.
+- Session plan progress = items done / items planned for that session,
+  stored with the session. A session with no items has no plan progress and
+  is valid.
+- Plan progress never changes a habit's state, percentage, coins or streaks
+  (R16 and R17: time is the only condition).
+- A goal's plan progress metric = done items / all items of the backlogs of
+  its calendar habits.
+
+### R28. Stopwatch
+
+- Only for free habits whose evaluated or extra unit is Time. One running
+  stopwatch per user; starting another is refused with
+  `stopwatch_already_running`.
+- Start, pause and resume are timestamps on the device; the elapsed time is
+  computed from them, never counted with intervals.
+- On stop, the user confirms or adjusts the minutes. The value is rounded to
+  the nearest minute, at least 1, and logged on the `local_date` the
+  stopwatch started. With Time as the extra unit it fills the extra value
+  and the user enters the main value on the same screen.
+- The resulting log is a normal `HabitLog`, idempotent under R13.
+
+## Groups and offline scope
+
+### R29. Group evaluation
+
+- A group is all habits, build, quit, an area, a category, a subcategory, a
+  goal or a label, for a week, a month or a quarter.
+- Group compliance = due occurrences of the group's habits that reached
+  their minimum / all due occurrences of those habits in the period.
+- The group is approved when that ratio is at least 90%, rounded up in
+  occurrences. Approved at target counts occurrences that reached the
+  target.
+- The average of each habit's compliance percentage is shown next to it,
+  informational only.
+- Time per group: focused minutes / scheduled event minutes of its calendar
+  habits.
+- Group results pay no coins and change no habit, goal or streak.
+
+### R30. What works offline
+
+- Goals, labels, "Otro" subcategories and backlogs are created and edited
+  online, like habits; the interface says so when offline.
+- Logs, stopwatch logs and ticking the items of a session plan work offline
+  through the outbox (R13).
+- Reminders, moments of the day and the stopwatch use local notifications.
+
+## Accounts
+
+### R31. Minimum age
+
+- The birth date is mandatory during onboarding and the user must be 18 or
+  older, computed in the user's timezone. A younger date is refused with
+  `age_below_minimum` and is not stored. Detail in
+  `/docs/product/onboarding.md`.

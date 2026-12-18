@@ -1,0 +1,95 @@
+# Navigation
+
+Last updated: 18-12-2026
+
+How the PWA is organized, approved by the owner on 18-12-2026 (ADR 0020
+section 13). It replaces the view list of `mvp-scope.md` §12 and the current
+sidebar of `web/src/shared/ui/organisms/nav-items.ts` (today, week,
+calendar, sessions, dashboard, archive, categories, settings, shop). Screens
+are designed in `ui/docs/design` before they are built.
+
+## Contents
+
+- [Sidebar](#sidebar)
+- [Mobile](#mobile)
+- [Goal detail](#goal-detail)
+- [Habit detail](#habit-detail)
+- [Label page](#label-page)
+- [Paths to a goal's plan](#paths-to-a-goals-plan)
+- [Creating a habit](#creating-a-habit)
+- [Settings and profile](#settings-and-profile)
+
+## Sidebar
+
+| Item | Content | Absorbs |
+|---|---|---|
+| **Today** | Habits due today in priority order (calendar blocks in progress first), quick logging, relapse action, the stopwatch on free Time habits, the days of the current week | |
+| **Goals** | Tabs Quarter, Month and Week, each with a period navigator. Goals of the period with their sub-goals, metrics and read-only progress against the horizon | |
+| **Habits** | Tabs Active and Archived. Views: list, by area (the tree) and by label | Categories, Archive |
+| **Sessions** | Focus sessions of calendar habits only: start, running timer, the session plan, history of the day | |
+| **Stopwatch** | The running stopwatch, or a picker of free habits that use Time (main or extra unit) | |
+| **Calendar** | Tabs Week and Month: the week header, each day's compliance per habit, calendar blocks | Week |
+| **Reports** | Tabs Weekly, Monthly and Quarterly, with filters: build or quit, approved or failed, area, category, subcategory, goal and label (R29) | Dashboard |
+
+Secondary items: **Shop** (streak freezes, goal repurchase) and
+**Settings**.
+
+## Mobile
+
+The bottom bar holds Today, Goals, Sessions and Reports, plus **More**,
+which opens Habits, Stopwatch, Calendar, Shop and Settings.
+
+## Goal detail
+
+Route `/goals/:id`.
+
+- A breadcrumb: horizon and period, then the parent goal when it is a
+  sub-goal.
+- Tabs:
+  - **Summary:** SMART fields, why it matters, progress against the
+    expected pace.
+  - **Plan:** the backlogs of its calendar habits, with done and moved
+    items (R27).
+  - **Habits:** the habits linked to it and to its sub-goals.
+  - **Metrics:** outcome and process metrics with their minimum and target.
+  - **Closing:** the result when the period ends, archive or reschedule.
+
+## Habit detail
+
+Route `/habits/:id`.
+
+- A breadcrumb of its tree branch (area › category › subcategory, and the
+  label when it has one), plus a link to its goal.
+- Tabs:
+  - **Summary:** rules, current horizon, streaks, the extra unit trend.
+  - **History:** logs and period results.
+  - **Plan:** the backlog and past session plans, for calendar habits only.
+
+## Label page
+
+Route `/labels/:id`: the habits carrying the label, the goals they feed,
+their sessions and compliance (R23). Labels are also a view of Habits and a
+filter of Reports.
+
+## Paths to a goal's plan
+
+1. Goals › Quarter › the goal › Plan.
+2. Today › a calendar block › its habit › its goal › Plan.
+3. A running session › "See full plan".
+
+## Creating a habit
+
+1. Place it in the tree: area, category, subcategory (or "Otro"), and an
+   optional label.
+2. Free or calendar. Calendar needs a subcategory that allows Time, a goal
+   and a series.
+3. Unit and minimum and target, prefilled with the suggested values, plus
+   an optional extra unit.
+4. Frequency.
+5. Horizon, or a goal. Only goals of the same branch are offered.
+
+## Settings and profile
+
+Settings › Profile holds the personal details and the onboarding answers.
+Editing an answer changes nothing already created: it recomputes the
+starting point and shows suggestions (`onboarding.md`).
