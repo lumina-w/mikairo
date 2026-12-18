@@ -26,11 +26,13 @@ An input takes one line of text: a name, an email or a password. It passes `auto
 3. **Password toggle (password only):** an [IconButton](?path=/docs/atoms-iconbutton--docs) of the `field` variant, with no fill, named by `revealLabel`; its two glyphs cross-fade and the text fades in when the password shows or hides.
 4. **Trailing slot (optional):** content after the text, such as a unit.
 
-<ThemePreview of={InputStories.Password} />
+<ThemePreview of={InputStories.Playground} />
 
 ## Variants
 
-Input has no visual variants: `type` changes the keyboard and the browser behaviour, not the look.
+Input has no visual variants: `type` changes the keyboard and the browser behaviour, not the look. The one addition is the toggle that `type="password"` with `revealLabel` brings:
+
+<ThemePreview of={InputStories.Password} />
 
 ## Sizes
 

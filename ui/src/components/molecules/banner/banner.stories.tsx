@@ -28,19 +28,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const Anatomy: Story = {
-  tags: ['!dev'],
-  args: {
-    tone: 'warning',
-    title: 'Calendar access expires soon',
-    children: 'Reconnect it this week to keep your planned blocks.',
-    action: (
-      <Button variant="secondary" size="sm" icon={CalendarSync}>
-        Reconnect
-      </Button>
-    ),
-  },
-};
 export const SuccessTone: Story = {
   tags: ['!dev'],
   args: {
