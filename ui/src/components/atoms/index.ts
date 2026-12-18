@@ -1,13 +1,21 @@
 export { Button } from '@/components/atoms/button';
-export type { ButtonProps, ButtonSize, ButtonVariant } from '@/components/atoms/button';
+export type {
+  ButtonDisabledProps,
+  ButtonLoadingProps,
+  ButtonIconProps,
+  ButtonProps,
+  ButtonSize,
+  ButtonVariant,
+} from '@/components/atoms/button';
 export { Checkbox } from '@/components/atoms/checkbox';
-export type { CheckboxProps } from '@/components/atoms/checkbox';
+export type { CheckboxDisabledProps, CheckboxProps } from '@/components/atoms/checkbox';
 export { Divider } from '@/components/atoms/divider';
 export type { DividerOrientation, DividerProps } from '@/components/atoms/divider';
 export { Icon } from '@/components/atoms/icon';
 export type { IconProps, IconSize, IconTone } from '@/components/atoms/icon';
 export { IconButton } from '@/components/atoms/icon-button';
 export type {
+  IconButtonDisabledProps,
   IconButtonProps,
   IconButtonShape,
   IconButtonVariant,
@@ -19,7 +27,12 @@ export type {
   IllustrationSize,
 } from '@/components/atoms/illustration';
 export { Input } from '@/components/atoms/input';
-export type { InputProps, InputSize, InputType } from '@/components/atoms/input';
+export type {
+  InputDisabledProps,
+  InputProps,
+  InputSize,
+  InputType,
+} from '@/components/atoms/input';
 export { Label } from '@/components/atoms/label';
 export type { LabelProps } from '@/components/atoms/label';
 export { Link } from '@/components/atoms/link';
@@ -32,5 +45,7 @@ export { Spinner } from '@/components/atoms/spinner';
 export type { SpinnerProps, SpinnerSize } from '@/components/atoms/spinner';
 export { Text } from '@/components/atoms/text';
 export type { TextElement, TextProps, TextTone, TextVariant } from '@/components/atoms/text';
+export { Tooltip } from '@/components/atoms/tooltip';
+export type { TooltipProps, TooltipSide } from '@/components/atoms/tooltip';
 export { VisuallyHidden } from '@/components/atoms/visually-hidden';
 export type { VisuallyHiddenProps } from '@/components/atoms/visually-hidden';

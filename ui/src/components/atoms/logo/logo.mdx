@@ -1,7 +1,7 @@
 import { Logo } from '@/components/atoms/logo';
 import * as LogoStories from './logo.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
-import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta of={LogoStories} />
 
@@ -12,8 +12,6 @@ import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
 **Status:** `beta`
 
 The logo is the brand mark, alone (isotype) or with the product name beside it (full). The name comes from the `name` prop, never from the component, and the mark colours are theme variables, so it follows light and dark on its own.
-
-<ThemePreview of={LogoStories.Playground} />
 
 ## When to use
 
@@ -207,7 +205,7 @@ The mark followed by the product name.
 
 ## Props
 
-<ArgTypes of={LogoStories} />
+<PropsTable of={LogoStories} />
 
 ## Accessibility
 

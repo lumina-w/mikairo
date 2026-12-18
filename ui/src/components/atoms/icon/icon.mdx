@@ -1,8 +1,8 @@
-import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 import { Mail, Trash2 } from 'lucide-react';
 import { Icon } from '@/components/atoms/icon';
 import * as IconStories from './icon.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
 
 <Meta of={IconStories} />
 
@@ -13,8 +13,6 @@ import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/bl
 **Status:** `beta`
 
 Icon draws a Lucide glyph at a size of the Iconography foundation, with the library's 1.75 stroke. The library owns the `lucide-react` dependency, so a product imports Icon and never Lucide's components directly.
-
-<ThemePreview of={IconStories.Playground} />
 
 ## When to use
 
@@ -227,7 +225,7 @@ Without `tone`, the icon takes the text colour around it, which is what a button
 
 ## Props
 
-<ArgTypes of={IconStories} />
+<PropsTable of={IconStories} />
 
 ## Accessibility
 

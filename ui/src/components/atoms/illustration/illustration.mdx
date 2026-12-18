@@ -1,8 +1,8 @@
 import { Illustration } from '@/components/atoms/illustration';
 import * as IllustrationStories from './illustration.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
 import { Text } from '@/components/atoms/text';
-import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
-import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta of={IllustrationStories} />
 
@@ -13,8 +13,6 @@ import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
 **Status:** `beta`
 
 An illustration shows one of the drawings of `src/assets/illustrations` by its file name, such as `verify-email`. It is decorative by default: the text next to it says what the screen means.
-
-<ThemePreview of={IllustrationStories.Playground} />
 
 ## When to use
 
@@ -113,7 +111,7 @@ The sizes are fixed by the request (72, 96 and 120 px) and have no size token ye
 
 ## Props
 
-<ArgTypes of={IllustrationStories} />
+<PropsTable of={IllustrationStories} />
 
 ## Accessibility
 

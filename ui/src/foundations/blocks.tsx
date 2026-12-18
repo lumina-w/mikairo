@@ -1,4 +1,4 @@
-import { Story } from '@storybook/addon-docs/blocks';
+import { Story, useOf } from '@storybook/addon-docs/blocks';
 import {
   type ComponentProps,
   createContext,
@@ -8,6 +8,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -1667,10 +1668,119 @@ export function ComponentTokens({ rows }: { rows: { part: string; token: string 
 
 type StoryExport = ComponentProps<typeof Story>['of'];
 
+type PropArgType = {
+  description?: string;
+  name: string;
+  table?: {
+    defaultValue?: { summary?: string };
+    disable?: boolean;
+    type?: { summary?: string };
+  };
+  type?: { required?: boolean };
+};
+
+/**
+ * The props of a component, with a Required column. `requiredWhen` names the props a type union
+ * makes required only in some cases, which react-docgen reports as optional.
+ */
+export function PropsTable({
+  of,
+  requiredWhen = {},
+}: {
+  of: ComponentProps<typeof Story>['of'] | Record<string, unknown>;
+  requiredWhen?: Record<string, string>;
+}) {
+  const resolved = useOf(of as Parameters<typeof useOf>[0], ['meta']);
+  const argTypes = (resolved.preparedMeta.argTypes ?? {}) as Record<string, PropArgType>;
+  const rows = Object.values(argTypes)
+    .filter((argType) => !argType.table?.disable)
+    .map((argType) => ({
+      ...argType,
+      required: Boolean(argType.type?.required),
+    }))
+    .sort((a, b) => Number(b.required) - Number(a.required) || a.name.localeCompare(b.name));
+  return (
+    <div className="max-w-full overflow-x-auto" data-props-table="">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Required</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.name}>
+              <td>
+                <code>{row.name}</code>
+              </td>
+              <td>{row.required ? 'Required' : (requiredWhen[row.name] ?? 'Optional')}</td>
+              <td>
+                <code className="break-all">{row.table?.type?.summary ?? 'unknown'}</code>
+              </td>
+              <td>
+                {row.table?.defaultValue?.summary ? (
+                  <code>{row.table.defaultValue.summary}</code>
+                ) : (
+                  'None'
+                )}
+              </td>
+              <td>{row.description ?? ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const pseudoStates: Record<string, string> = {
+  active: 'active',
+  focus: 'focus',
+  focusVisible: 'focus-visible',
+  focusWithin: 'focus-within',
+  hover: 'hover',
+};
+
+/**
+ * The pseudo-states addon marks only the first render of a story, so each card marks the
+ * elements its story names (`pseudo: { hover: ['button'] }`) itself, in both themes.
+ */
+function usePseudoStates(of: StoryExport) {
+  const ref = useRef<HTMLDivElement>(null);
+  const pseudo = (of as { parameters?: { pseudo?: Record<string, unknown> } } | undefined)
+    ?.parameters?.pseudo;
+  useEffect(() => {
+    const card = ref.current;
+    if (!card || !pseudo) return;
+    const apply = () => {
+      for (const [state, selectors] of Object.entries(pseudo)) {
+        const name = pseudoStates[state];
+        if (!name) continue;
+        const list =
+          typeof selectors === 'string' ? [selectors] : Array.isArray(selectors) ? selectors : [];
+        for (const selector of list)
+          for (const element of card.querySelectorAll(String(selector)))
+            element.classList.add(`pseudo-${name}`);
+      }
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(card, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [pseudo]);
+  return ref;
+}
+
 function ThemeCard({ of, mode }: { of: StoryExport; mode: 'light' | 'dark' }) {
+  const ref = usePseudoStates(of);
   // The card scopes the theme, so every token inside resolves to this mode's value.
   return (
     <div
+      ref={ref}
       data-theme={mode}
       data-theme-preview={mode}
       className="overflow-hidden rounded-card border border-border bg-bg text-fg"

@@ -1,0 +1,231 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Save } from 'lucide-react';
+import { Button } from '@/components/atoms/button';
+import { Tooltip } from '@/components/atoms/tooltip';
+import * as TooltipStories from './tooltip.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={TooltipStories} />
+
+# Tooltip
+
+## Overview
+
+**Status:** `beta`
+
+A tooltip is a short text that appears next to a control on hover and on focus. Its main use is to say why a control is disabled: Button, IconButton, Input and Checkbox show one on their own when they get `disabledReason`, and Button also while it is loading, with `loadingReason`.
+
+## When to use
+
+- **A disabled or loading control:** every control that cannot be used says why; pass `disabledReason` (or `loadingReason` to a loading Button) and the atom shows the tooltip.
+- **A short hint about a control:** one sentence that the label cannot hold.
+- **Information the person needs to finish a task:** Use a visible help text in the form instead; a tooltip is hidden until hover or focus.
+- **An action shown only as an icon:** Use the `aria-label` of [IconButton](?path=/docs/atoms-iconbutton--docs) instead, which names it for every person.
+
+## Anatomy
+
+1. **Trigger:** the control the tooltip describes, passed as children; it stays focusable.
+2. **Bubble:** the text, on the inverted toast surface, above or below the trigger.
+
+<ThemePreview of={TooltipStories.Playground} />
+
+## Variants
+
+### Top
+
+The default side: the bubble sits above the trigger.
+
+**When to use:** any control with room above it.
+
+**When not to use:** a control at the top edge of the screen; use `bottom` instead.
+
+<ThemePreview of={TooltipStories.Playground} />
+
+### Bottom
+
+The bubble sits below the trigger.
+
+**When to use:** a control at the top edge of the screen or of a scrolling region.
+
+**When not to use:** a control near the bottom edge; use `top` instead.
+
+<ThemePreview of={TooltipStories.Bottom} />
+
+## Sizes
+
+Tooltip has one size: the bubble grows with its text up to 240 px wide, then wraps.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Closed (<code>hidden</code>)
+      </td>
+      <td>Neither the pointer nor the focus is on the trigger.</td>
+      <ThemePreview of={TooltipStories.Closed} layout="cells" />
+    </tr>
+    <tr>
+      <td>Open</td>
+      <td>
+        The pointer is over the trigger or the bubble, or the trigger has focus. Escape closes it.
+      </td>
+      <ThemePreview of={TooltipStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Bubble', token: '--mk-color-toast-bg' },
+    { part: 'Bubble', token: '--mk-radius-sm' },
+    { part: 'Bubble', token: '--mk-shadow-float' },
+    { part: 'Bubble', token: '--mk-z-index-tooltip' },
+    { part: 'Bubble on open', token: '--mk-motion-duration-micro' },
+    { part: 'Text', token: '--mk-color-toast-fg' },
+    { part: 'Text', token: '--mk-text-style-caption' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={TooltipStories} />
+
+The tooltip adds its id to the `aria-describedby` of the trigger. A control that manages its own description, such as Input, turns that off with `describeChild={false}` and adds the id itself.
+
+## Accessibility
+
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `toast-fg` on `toast-bg` is a contrast pair of the Colors foundation. Verified by `tests/foundations.test.ts`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. Escape closes the bubble, the pointer can move onto it without closing it, and it stays until the pointer or the focus leaves. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Focus on the trigger opens the bubble, the same as hover. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The bubble is a `tooltip` that describes its trigger through `aria-describedby`. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the trigger and opens the tooltip; leaving it closes the tooltip.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip and keeps the focus on the trigger.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/).
+
+## Content
+
+- **Case:** sentence case, no final period.
+- **Disabled reason:** what the person can do to enable the control (Fill in every field first), not only that it is disabled.
+- **Language:** every text comes in through `content` or `disabledReason`, translated by the product.
+- **Length:** one sentence, at most about 60 characters.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say what enables the control.
+        <PracticeExample>
+          <div className="flex justify-center pt-10">
+            <Tooltip content="Fill in every field first" defaultOpen>
+              <Button icon={Save} disabled disabledReason="">
+                Save changes
+              </Button>
+            </Tooltip>
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat that the control is disabled.
+        <PracticeExample>
+          <div className="flex justify-center pt-10">
+            <Tooltip content="This button is disabled" defaultOpen>
+              <Button icon={Save} disabled disabledReason="">
+                Save changes
+              </Button>
+            </Tooltip>
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the reason through `disabledReason`.
+        <PracticeExample>
+          <code>{'<Button icon={Save} disabled disabledReason="Fill in every field first">'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Disable a control with no reason.
+        <PracticeExample>
+          <code>{'<button disabled>Save changes</button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the text to one short sentence.
+        <PracticeExample>
+          <div className="flex justify-center pt-10">
+            <Tooltip content="Choose a date first" defaultOpen>
+              <Button icon={Save} disabled disabledReason="">
+                Save
+              </Button>
+            </Tooltip>
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Put a paragraph in a tooltip.
+        <PracticeExample>
+          <code>{'<Tooltip content="To save, first choose a date, then a time, then …">'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put help the person needs in visible text.
+        <PracticeExample>
+          <p className="text-style-caption text-fg-muted">Use at least 8 characters.</p>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide required help in a tooltip.
+        <PracticeExample>
+          <code>{'<Tooltip content="Use at least 8 characters"><Input … /></Tooltip>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

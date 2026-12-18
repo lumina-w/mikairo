@@ -2,8 +2,8 @@ import { IconButton } from '@/components/atoms/icon-button';
 import { Input } from '@/components/atoms/input';
 import * as InputStories from './input.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
 import { Label } from '@/components/atoms/label';
-import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
-import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 import { Eye } from 'lucide-react';
 
 <Meta of={InputStories} />
@@ -15,8 +15,6 @@ import { Eye } from 'lucide-react';
 **Status:** `beta`
 
 An input takes one line of text: a name, an email or a password. It passes `autoComplete` and `inputMode` through, so browsers and password managers can fill it, and has a slot after the text for a control such as Show password.
-
-<ThemePreview of={InputStories.Playground} />
 
 ## When to use
 
@@ -113,7 +111,10 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
     </tr>
     <tr>
       <td>Disabled</td>
-      <td>The field is unavailable and skipped by Tab.</td>
+      <td>
+        The field is unavailable: it stays focusable and read-only, and a tooltip on hover and focus
+        gives the reason.
+      </td>
       <ThemePreview of={InputStories.Disabled} layout="cells" />
     </tr>
     <tr>
@@ -145,12 +146,15 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
 
 ## Props
 
-<ArgTypes of={InputStories} />
+<PropsTable of={InputStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+`disabled` does not set the native attribute: the input becomes read-only with `aria-disabled`, so it keeps its focus and its value is still read. A disabled input requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows.
 
 ## Accessibility
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid input sets `aria-invalid` and its form shows an error message. Verified by `src/components/atoms/input/input.test.tsx`.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. Not yet verified by a test: the `border-control` pair is not in the contrast pairs.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled input closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native `input`. Verified by `src/components/atoms/input/input.test.tsx`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Both sizes are at least 44 px high. Verified by `src/components/atoms/input/input.test.tsx`.
@@ -168,13 +172,19 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
       <td>
         <kbd>Tab</kbd>
       </td>
-      <td>Moves focus to the input, then to the trailing control.</td>
+      <td>Moves focus to the input, also when it is disabled, then to the trailing control.</td>
     </tr>
     <tr>
       <td>
         <kbd>Any character</kbd>
       </td>
-      <td>Types into the input.</td>
+      <td>Types into the input, unless it is read-only or disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip of a disabled input.</td>
     </tr>
   </tbody>
 </table>

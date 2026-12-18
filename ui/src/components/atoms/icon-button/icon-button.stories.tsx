@@ -22,11 +22,17 @@ export const Secondary: Story = {
 };
 export const Circle: Story = { tags: ['!dev'], args: { shape: 'circle', variant: 'secondary' } };
 
-export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: true } } };
-export const Focus: Story = { tags: ['!dev'], parameters: { pseudo: { focusVisible: true } } };
-export const Active: Story = { tags: ['!dev'], parameters: { pseudo: { active: true } } };
+export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: ['button'] } } };
+export const Focus: Story = {
+  tags: ['!dev'],
+  parameters: { pseudo: { focusVisible: ['button'] } },
+};
+export const Active: Story = { tags: ['!dev'], parameters: { pseudo: { active: ['button'] } } };
 export const Pressed: Story = {
   tags: ['!dev'],
   args: { icon: Eye, 'aria-label': 'Show password', pressed: true },
 };
-export const Disabled: Story = { tags: ['!dev'], args: { disabled: true } };
+export const Disabled: Story = {
+  tags: ['!dev'],
+  args: { disabled: true, disabledReason: 'Nothing to close yet' },
+};

@@ -1,8 +1,8 @@
 import { Checkbox } from '@/components/atoms/checkbox';
 import * as CheckboxStories from './checkbox.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
 import { Label } from '@/components/atoms/label';
-import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
-import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta of={CheckboxStories} />
 
@@ -13,8 +13,6 @@ import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
 **Status:** `beta`
 
 A checkbox turns one option on or off, such as accepting the terms. It is a native checkbox, invisible over a 44 px hit area, that drives a 22 px box drawn beside it.
-
-<ThemePreview of={CheckboxStories.Playground} />
 
 ## When to use
 
@@ -79,7 +77,10 @@ Checkbox has one size: a 22 px box (`size-5.5`, the size the request set; there 
     </tr>
     <tr>
       <td>Disabled</td>
-      <td>The option is unavailable.</td>
+      <td>
+        The option is unavailable: it stays focusable, ignores clicks and Space, and a tooltip on
+        hover and focus gives the reason.
+      </td>
       <ThemePreview of={CheckboxStories.Disabled} layout="cells" />
     </tr>
     <tr>
@@ -110,16 +111,19 @@ Checkbox has one size: a 22 px box (`size-5.5`, the size the request set; there 
 
 ## Props
 
-<ArgTypes of={CheckboxStories} />
+<PropsTable of={CheckboxStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+`disabled` does not set the native attribute: the checkbox sets `aria-disabled`, keeps its focus and ignores the toggle. A disabled checkbox requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows.
 
 ## Accessibility
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Checked shows a check mark, not only a fill. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. Not yet verified by a test: the `border-control` pair is not in the contrast pairs.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled checkbox closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native checkbox, toggled with Space. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The box shows the 2 px `action` outline, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The hit area is 44 by 44. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The native input exposes checked, `aria-invalid` and disabled. Verified by `e2e/components.a11y.spec.ts`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The native input exposes checked and `aria-invalid`, `aria-disabled` exposes disabled, and the tooltip describes a disabled checkbox. Verified by `e2e/components.a11y.spec.ts`.
 
 <table>
   <thead>
@@ -133,13 +137,19 @@ Checkbox has one size: a 22 px box (`size-5.5`, the size the request set; there 
       <td>
         <kbd>Space</kbd>
       </td>
-      <td>Toggles the checkbox.</td>
+      <td>Toggles the checkbox, unless it is disabled.</td>
     </tr>
     <tr>
       <td>
         <kbd>Tab</kbd>
       </td>
-      <td>Moves focus to the checkbox.</td>
+      <td>Moves focus to the checkbox, also when it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip of a disabled checkbox.</td>
     </tr>
   </tbody>
 </table>

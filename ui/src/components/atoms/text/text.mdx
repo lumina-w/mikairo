@@ -1,7 +1,7 @@
-import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 import { Text } from '@/components/atoms/text';
 import * as TextStories from './text.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
 
 <Meta of={TextStories} />
 
@@ -12,8 +12,6 @@ import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/bl
 **Status:** `beta`
 
 Text renders every piece of copy in an interface with one of the library's text styles and one tone. The style sets the size, weight and family; the element (`as`) sets the meaning, so a heading level never follows from how big the text looks.
-
-<ThemePreview of={TextStories.Playground} />
 
 ## When to use
 
@@ -250,7 +248,7 @@ Text has one state: it is static and never interactive.
 
 ## Props
 
-<ArgTypes of={TextStories} />
+<PropsTable of={TextStories} />
 
 ## Accessibility
 

@@ -1,7 +1,8 @@
-import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Check, Save, Send, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import * as ButtonStories from './button.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
 
 <Meta of={ButtonStories} />
 
@@ -13,23 +14,21 @@ import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/bl
 
 A button starts an action in the current view: it saves, sends, confirms or deletes. Its variant tells how important the action is, and it never moves the person to another page.
 
-<ThemePreview of={ButtonStories.Playground} />
-
 ## When to use
 
 - **Confirming a form or a dialog:** one `primary` button for the main action, `secondary` or `ghost` for the others.
 - **Destructive actions:** `danger` when the action deletes data and cannot be undone, `dangerGhost` for the same action in a quiet place.
+- **Groups of buttons:** the primary button sits at the right end; from right to left come the primary, the secondary and then the rest, by emphasis.
 - **Moving to another page:** Use [Link](?path=/docs/atoms-link--docs) instead.
 - **An action shown only as an icon:** Use [IconButton](?path=/docs/atoms-iconbutton--docs) instead.
 
 ## Anatomy
 
 1. **Container:** the clickable area, with the fill, border and radius of the variant.
-2. **Leading icon (optional):** before the label; the spinner takes its place while loading.
+2. **Icon:** before the label, required on `primary`, `secondary` and `danger`; `ghost` and `dangerGhost` carry none. The spinner takes its place while loading.
 3. **Label:** the visible text, passed as children.
-4. **Trailing icon (optional):** after the label, for a direction such as continue.
 
-<ThemePreview of={ButtonStories.LeadingIcon} />
+<ThemePreview of={ButtonStories.Playground} />
 
 ## Variants
 
@@ -37,7 +36,7 @@ A button starts an action in the current view: it saves, sends, confirms or dele
 
 The filled action colour, the strongest button.
 
-**When to use:** the main action of a view or a dialog, once per view.
+**When to use:** the main action of a view or a dialog, once per view, at the right end of its button group.
 
 **When not to use:** a second action next to the main one; use `secondary` or `ghost` instead.
 
@@ -187,7 +186,7 @@ Danger text with no fill until the pointer is over it.
     </tr>
     <tr>
       <td>Hover</td>
-      <td>A pointer is over the button.</td>
+      <td>A pointer is over the button; the cursor turns into a pointer.</td>
       <ThemePreview of={ButtonStories.Hover} layout="cells" />
     </tr>
     <tr>
@@ -204,14 +203,20 @@ Danger text with no fill until the pointer is over it.
       <td>
         Disabled (<code>disabled</code>, <code>aria-disabled</code>)
       </td>
-      <td>The action is not available yet; the button stays focusable so its label is read.</td>
+      <td>
+        The action is not available yet; the button stays focusable, and a tooltip on hover and
+        focus gives the reason.
+      </td>
       <ThemePreview of={ButtonStories.Disabled} layout="cells" />
     </tr>
     <tr>
       <td>
-        Loading (<code>loading</code>, <code>aria-busy</code>)
+        Loading (<code>loading</code>, <code>aria-busy</code>, <code>aria-disabled</code>)
       </td>
-      <td>The action is running; a spinner takes the leading icon's place and the label stays.</td>
+      <td>
+        The action is running: the button looks disabled and ignores clicks, a spinner takes the
+        icon's place, the label stays, and a tooltip on hover and focus says what is running.
+      </td>
       <ThemePreview of={ButtonStories.Loading} layout="cells" />
     </tr>
   </tbody>
@@ -236,17 +241,25 @@ Danger text with no fill until the pointer is over it.
 
 ## Props
 
-<ArgTypes of={ButtonStories} />
+<PropsTable
+  of={ButtonStories}
+  requiredWhen={{
+    disabledReason: 'When disabled is true',
+    icon: 'Unless variant is ghost or dangerGhost',
+    loadingReason: 'When loading is true',
+  }}
+/>
 
-`disabled` does not set the native attribute: the button keeps its focus and its name, and the click is ignored.
+`icon` is required on `primary`, `secondary` and `danger`, and not accepted on `ghost` and `dangerGhost`. `disabled` does not set the native attribute: the button keeps its focus and its name, and the click is ignored. A disabled button requires `disabledReason` and a loading button requires `loadingReason`: the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows.
 
 ## Accessibility
 
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. Every label and fill pair is a contrast pair of the Colors foundation. Verified by `tests/foundations.test.ts`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or loading button closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. The button is a native `button`, activated with Enter and Space. Verified by `src/components/atoms/button/button.test.tsx`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every size is at least 44 px high; `sm` extends its hit area to `tap`. Verified by `src/components/atoms/button/button.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The label names the button, and `aria-disabled` and `aria-busy` expose its state. Verified by `e2e/components.a11y.spec.ts`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The label names the button, `aria-disabled` and `aria-busy` expose its state, and the tooltip of a disabled or loading button describes it through `aria-describedby`. Verified by `e2e/components.a11y.spec.ts`.
 
 <table>
   <thead>
@@ -274,6 +287,12 @@ Danger text with no fill until the pointer is over it.
       </td>
       <td>Moves focus to the button, also when it is disabled or loading.</td>
     </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip of a disabled or loading button.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -298,20 +317,24 @@ It follows the WAI-ARIA Authoring Practices [button pattern](https://www.w3.org/
   <tbody>
     <tr>
       <td>
-        Use one primary button per view.
+        Put the primary button at the right end, with the secondary to its left.
         <PracticeExample>
           <div className="flex gap-inline">
-            <Button>Save changes</Button>
-            <Button variant="secondary">Cancel</Button>
+            <Button icon={X} variant="secondary">
+              Cancel
+            </Button>
+            <Button icon={Save}>Save changes</Button>
           </div>
         </PracticeExample>
       </td>
       <td>
-        Put two primary buttons next to each other.
+        Put the primary button first, on the left.
         <PracticeExample>
           <div className="flex gap-inline">
-            <Button>Save changes</Button>
-            <Button>Cancel</Button>
+            <Button icon={Save}>Save changes</Button>
+            <Button icon={X} variant="secondary">
+              Cancel
+            </Button>
           </div>
         </PracticeExample>
       </td>
@@ -320,13 +343,13 @@ It follows the WAI-ARIA Authoring Practices [button pattern](https://www.w3.org/
       <td>
         Name the action in the label.
         <PracticeExample>
-          <Button>Send link</Button>
+          <Button icon={Send}>Send link</Button>
         </PracticeExample>
       </td>
       <td>
         Label a button with a vague word.
         <PracticeExample>
-          <Button>OK</Button>
+          <Button icon={Check}>OK</Button>
         </PracticeExample>
       </td>
     </tr>
@@ -334,7 +357,9 @@ It follows the WAI-ARIA Authoring Practices [button pattern](https://www.w3.org/
       <td>
         Keep the label visible while the action runs.
         <PracticeExample>
-          <Button loading>Saving</Button>
+          <Button icon={Save} loading loadingReason="Saving your changes">
+            Saving
+          </Button>
         </PracticeExample>
       </td>
       <td>
@@ -348,13 +373,17 @@ It follows the WAI-ARIA Authoring Practices [button pattern](https://www.w3.org/
       <td>
         Use `danger` only to confirm a deletion.
         <PracticeExample>
-          <Button variant="danger">Delete account</Button>
+          <Button icon={Trash2} variant="danger">
+            Delete account
+          </Button>
         </PracticeExample>
       </td>
       <td>
         Color an ordinary action red.
         <PracticeExample>
-          <Button variant="danger">Save changes</Button>
+          <Button icon={Save} variant="danger">
+            Save changes
+          </Button>
         </PracticeExample>
       </td>
     </tr>

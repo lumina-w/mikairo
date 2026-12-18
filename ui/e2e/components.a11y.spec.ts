@@ -81,6 +81,14 @@ for (const { id } of components) {
     for (const [heading, count] of Object.entries(variantPreviews))
       expect(count, `${id} ${heading}`).toBeGreaterThanOrEqual(2);
 
+    expect(await content.locator('[data-props-table] th').allTextContents()).toEqual([
+      'Name',
+      'Required',
+      'Type',
+      'Default',
+      'Description',
+    ]);
+
     expect(await content.locator('[data-theme-preview="light"]').count()).toBe(
       await content.locator('[data-theme-preview="dark"]').count(),
     );

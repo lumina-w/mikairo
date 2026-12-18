@@ -1,8 +1,8 @@
 import { Button } from '@/components/atoms/button';
 import { Link } from '@/components/atoms/link';
 import * as LinkStories from './link.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
-import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta of={LinkStories} />
 
@@ -13,8 +13,6 @@ import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
 **Status:** `beta`
 
 A link takes the person to another page or place. It renders an `a` by default, or the router component passed in `as`, so in-app navigation keeps client-side routing.
-
-<ThemePreview of={LinkStories.Playground} />
 
 ## When to use
 
@@ -156,7 +154,7 @@ Link has no sizes: an inline link takes the size of its sentence, and a standalo
 
 ## Props
 
-<ArgTypes of={LinkStories} />
+<PropsTable of={LinkStories} />
 
 ## Accessibility
 

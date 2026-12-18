@@ -1,8 +1,8 @@
 import { Button } from '@/components/atoms/button';
 import { IconButton } from '@/components/atoms/icon-button';
 import * as IconButtonStories from './icon-button.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
-import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 import { Bell, Eye, Trash2, X } from 'lucide-react';
 
 <Meta of={IconButtonStories} />
@@ -14,8 +14,6 @@ import { Bell, Eye, Trash2, X } from 'lucide-react';
 **Status:** `beta`
 
 An icon button runs an action shown only by an icon, such as closing a sheet or showing a password. It is 44 px square or round, and its name comes from `aria-label`, which its type requires.
-
-<ThemePreview of={IconButtonStories.Playground} />
 
 ## When to use
 
@@ -116,7 +114,10 @@ IconButton has one size, `tap` (44 px), so it always meets the target size. The 
       <td>
         Disabled (<code>aria-disabled</code>)
       </td>
-      <td>The action is unavailable; it stays focusable.</td>
+      <td>
+        The action is unavailable; it stays focusable, and a tooltip on hover and focus gives the
+        reason.
+      </td>
       <ThemePreview of={IconButtonStories.Disabled} layout="cells" />
     </tr>
   </tbody>
@@ -139,15 +140,18 @@ IconButton has one size, `tap` (44 px), so it always meets the target size. The 
 
 ## Props
 
-<ArgTypes of={IconButtonStories} />
+<PropsTable of={IconButtonStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+A disabled icon button requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows.
 
 ## Accessibility
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. `aria-label` is required by the type and names the button; the icon is hidden. Verified by `src/components/atoms/icon-button/icon-button.test.tsx`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled icon button closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native `button`, activated with Enter and Space. Verified by `src/components/atoms/icon-button/icon-button.test.tsx`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every icon button is 44 by 44. Verified by `src/components/atoms/icon-button/icon-button.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. `aria-pressed` and `aria-disabled` expose the state. Verified by `e2e/components.a11y.spec.ts`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. `aria-pressed` and `aria-disabled` expose the state, and the tooltip of a disabled icon button describes it. Verified by `e2e/components.a11y.spec.ts`.
 
 <table>
   <thead>
@@ -174,6 +178,12 @@ IconButton has one size, `tap` (44 px), so it always meets the target size. The 
         <kbd>Tab</kbd>
       </td>
       <td>Moves focus to the button, also when it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip of a disabled icon button.</td>
     </tr>
   </tbody>
 </table>

@@ -1,9 +1,9 @@
-import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 import { Mail } from 'lucide-react';
 import { Icon } from '@/components/atoms/icon';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden';
 import * as VisuallyHiddenStories from './visually-hidden.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { PracticeExample, ThemePreview } from '@/foundations/blocks';
+import { PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
 
 <Meta of={VisuallyHiddenStories} />
 
@@ -14,8 +14,6 @@ import { PracticeExample, ThemePreview } from '@/foundations/blocks';
 **Status:** `beta`
 
 VisuallyHidden holds text that a screen reader reads and the screen does not show. It completes what the eye gets from the layout, such as the meaning of a count next to an icon.
-
-<ThemePreview of={VisuallyHiddenStories.Playground} />
 
 ## When to use
 
@@ -47,7 +45,7 @@ VisuallyHidden reads no token: `sr-only` is a Tailwind utility with fixed values
 
 ## Props
 
-<ArgTypes of={VisuallyHiddenStories} />
+<PropsTable of={VisuallyHiddenStories} />
 
 ## Accessibility
 

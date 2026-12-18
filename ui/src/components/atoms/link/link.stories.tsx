@@ -33,5 +33,5 @@ export const External: Story = {
   },
 };
 
-export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: true } } };
-export const Focus: Story = { tags: ['!dev'], parameters: { pseudo: { focusVisible: true } } };
+export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: ['a'] } } };
+export const Focus: Story = { tags: ['!dev'], parameters: { pseudo: { focusVisible: ['a'] } } };

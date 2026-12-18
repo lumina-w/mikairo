@@ -33,12 +33,21 @@ describe('IconButton', () => {
     );
   });
 
-  it('stays focusable but ignores clicks when disabled', async () => {
+  it('stays focusable, ignores clicks and says why when disabled', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
-    render(<IconButton icon={X} aria-label="Close" disabled onClick={onClick} />);
+    render(
+      <IconButton
+        icon={X}
+        aria-label="Close"
+        disabled
+        disabledReason="Nothing to close"
+        onClick={onClick}
+      />,
+    );
     const button = screen.getByRole('button', { name: 'Close' });
     expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveAccessibleDescription('Nothing to close');
     await user.tab();
     expect(button).toHaveFocus();
     await user.click(button);

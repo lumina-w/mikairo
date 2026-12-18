@@ -1,8 +1,8 @@
 import { Input } from '@/components/atoms/input';
 import { Label } from '@/components/atoms/label';
 import * as LabelStories from './label.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
-import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta of={LabelStories} />
 
@@ -13,8 +13,6 @@ import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
 **Status:** `beta`
 
 A label names a form field. It is a native `label` linked to its field with `htmlFor`, so clicking it focuses the field and screen readers read it as the field name.
-
-<ThemePreview of={LabelStories.Playground} />
 
 ## When to use
 
@@ -83,7 +81,7 @@ Label has one size, the `label` text style.
 
 ## Props
 
-<ArgTypes of={LabelStories} />
+<PropsTable of={LabelStories} />
 
 ## Accessibility
 

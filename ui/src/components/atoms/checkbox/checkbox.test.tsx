@@ -26,7 +26,7 @@ describe('Checkbox', () => {
     render(
       <>
         <Checkbox aria-label="Invalid" invalid />
-        <Checkbox aria-label="Disabled" disabled />
+        <Checkbox aria-label="Disabled" disabled disabledReason="Accept the terms first" />
       </>,
     );
     expect(screen.getByRole('checkbox', { name: 'Invalid' })).toHaveAttribute(
@@ -34,7 +34,13 @@ describe('Checkbox', () => {
       'true',
     );
     const disabled = screen.getByRole('checkbox', { name: 'Disabled' });
+    expect(disabled).toHaveAttribute('aria-disabled', 'true');
+    expect(disabled).toHaveAccessibleDescription('Accept the terms first');
     await user.click(disabled);
     expect(disabled).not.toBeChecked();
+    disabled.focus();
+    await user.keyboard(' ');
+    expect(disabled).not.toBeChecked();
+    expect(screen.getByRole('tooltip')).toBeVisible();
   });
 });

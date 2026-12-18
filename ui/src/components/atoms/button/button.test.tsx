@@ -1,13 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Mail } from 'lucide-react';
+import { Mail, Save } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from '@/components/atoms/button';
 
 describe('Button', () => {
   it('renders on the server as a type="button" with its label', () => {
-    const html = renderToStaticMarkup(<Button variant="secondary">Save</Button>);
+    const html = renderToStaticMarkup(
+      <Button variant="secondary" icon={Save}>
+        Save
+      </Button>,
+    );
     expect(html).toContain('type="button"');
     expect(html).toContain('Save');
   });
@@ -15,7 +19,11 @@ describe('Button', () => {
   it('calls onClick with the pointer and the keyboard', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
-    render(<Button onClick={onClick}>Save</Button>);
+    render(
+      <Button icon={Save} onClick={onClick}>
+        Save
+      </Button>,
+    );
     await user.click(screen.getByRole('button', { name: 'Save' }));
     screen.getByRole('button').focus();
     await user.keyboard('{Enter}');
@@ -23,34 +31,39 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledTimes(3);
   });
 
-  it('stays focusable but ignores clicks when disabled', async () => {
+  it('stays focusable, ignores clicks and says why when disabled', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(
-      <Button disabled onClick={onClick}>
+      <Button icon={Save} disabled disabledReason="Fill in every field first" onClick={onClick}>
         Save
       </Button>,
     );
     const button = screen.getByRole('button', { name: 'Save' });
     expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(button).not.toBeDisabled();
+    expect(button).toHaveAccessibleDescription('Fill in every field first');
     await user.tab();
     expect(button).toHaveFocus();
+    expect(screen.getByRole('tooltip')).toBeVisible();
     await user.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('keeps the label, shows a spinner and marks itself busy while loading', async () => {
+  it('keeps the label, shows a spinner and disables itself while loading', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(
-      <Button loading leadingIcon={Mail} onClick={onClick}>
+      <Button loading loadingReason="Sending the link" icon={Mail} onClick={onClick}>
         Send link
       </Button>,
     );
     const button = screen.getByRole('button', { name: 'Send link' });
     expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).toHaveClass('opacity-(--mk-opacity-disabled)', 'cursor-progress');
     expect(button.querySelector('.animate-sync')).not.toBeNull();
+    expect(button).toHaveAccessibleDescription('Sending the link');
     await user.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });
@@ -58,16 +71,34 @@ describe('Button', () => {
   it('keeps a 44 px hit area on the small size and fills the width when asked', () => {
     render(
       <>
-        <Button size="sm">Small</Button>
-        <Button fullWidth>Wide</Button>
+        <Button icon={Save} size="sm">
+          Small
+        </Button>
+        <Button icon={Save} fullWidth>
+          Wide
+        </Button>
       </>,
     );
     expect(screen.getByRole('button', { name: 'Small' }).className).toContain('before:h-tap');
     expect(screen.getByRole('button', { name: 'Wide' }).className).toContain('w-full');
   });
 
-  it('renders icons as decorative', () => {
-    render(<Button leadingIcon={Mail}>Send link</Button>);
-    expect(screen.getByRole('button').querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  it('leads with a decorative icon and shows a pointer', () => {
+    render(<Button icon={Mail}>Send link</Button>);
+    const button = screen.getByRole('button');
+    expect(button.firstElementChild?.tagName.toLowerCase()).toBe('svg');
+    expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(button.className).toContain('cursor-pointer');
+  });
+
+  it('never shows an icon on the ghost variants', () => {
+    render(
+      <>
+        <Button variant="ghost">Cancel</Button>
+        <Button variant="dangerGhost">Delete</Button>
+      </>,
+    );
+    for (const button of screen.getAllByRole('button'))
+      expect(button.querySelector('svg')).toBeNull();
   });
 });

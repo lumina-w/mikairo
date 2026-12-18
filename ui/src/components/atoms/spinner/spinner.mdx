@@ -1,8 +1,9 @@
-import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Save } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { Spinner } from '@/components/atoms/spinner';
 import * as SpinnerStories from './spinner.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
 
 <Meta of={SpinnerStories} />
 
@@ -13,8 +14,6 @@ import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/bl
 **Status:** `beta`
 
 A spinner says that something is loading and its length is unknown. It turns in the colour of the text around it and stays still when the person asks for reduced motion.
-
-<ThemePreview of={SpinnerStories.Playground} />
 
 ## When to use
 
@@ -113,7 +112,7 @@ Spinner has no variants: it takes the colour of its context.
 
 ## Props
 
-<ArgTypes of={SpinnerStories} />
+<PropsTable of={SpinnerStories} />
 
 ## Accessibility
 
@@ -155,7 +154,9 @@ Spinner has no keyboard interaction.
       <td>
         Use the loading state of Button.
         <PracticeExample>
-          <Button loading>Saving</Button>
+          <Button icon={Save} loading loadingReason="Saving your changes">
+            Saving
+          </Button>
         </PracticeExample>
       </td>
       <td>
@@ -163,7 +164,7 @@ Spinner has no keyboard interaction.
         <PracticeExample>
           <span className="inline-flex items-center gap-inline">
             <Spinner size="sm" />
-            <Button>Save</Button>
+            <Button icon={Save}>Save</Button>
           </span>
         </PracticeExample>
       </td>

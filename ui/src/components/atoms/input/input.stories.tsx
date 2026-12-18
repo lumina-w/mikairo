@@ -36,10 +36,20 @@ export const Password: Story = {
 export const Large: Story = { tags: ['!dev'], args: { size: 'lg' } };
 
 export const Filled: Story = { tags: ['!dev'], args: { defaultValue: 'ana@example.com' } };
-export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: true } } };
-export const Focus: Story = { tags: ['!dev'], parameters: { pseudo: { focusVisible: true } } };
+export const Hover: Story = {
+  tags: ['!dev'],
+  parameters: { pseudo: { hover: ['div:has(> input)'] } },
+};
+export const Focus: Story = { tags: ['!dev'], parameters: { pseudo: { focusVisible: ['input'] } } };
 export const Invalid: Story = { tags: ['!dev'], args: { invalid: true, defaultValue: 'ana@' } };
-export const Disabled: Story = { tags: ['!dev'], args: { disabled: true } };
+export const Disabled: Story = {
+  tags: ['!dev'],
+  args: {
+    disabled: true,
+    disabledReason: 'Your email cannot change here',
+    defaultValue: 'ana@example.com',
+  },
+};
 export const ReadOnly: Story = {
   tags: ['!dev'],
   args: { readOnly: true, defaultValue: 'ana@example.com' },

@@ -37,13 +37,35 @@ describe('Input', () => {
           size="lg"
           trailing={<button type="button">Show</button>}
         />
-        <Input aria-label="Disabled" disabled />
+        <Input aria-label="Disabled" disabled disabledReason="Your email cannot change here" />
         <Input aria-label="Read only" readOnly />
       </>,
     );
     expect(screen.getByRole('button', { name: 'Show' })).toBeInTheDocument();
     expect(screen.getByLabelText('Password').parentElement?.className).toContain('h-control-lg');
-    expect(screen.getByRole('textbox', { name: 'Disabled' })).toBeDisabled();
+    const disabled = screen.getByRole('textbox', { name: 'Disabled' });
+    expect(disabled).toHaveAttribute('aria-disabled', 'true');
+    expect(disabled).toHaveAttribute('readonly');
+    expect(disabled).toHaveAccessibleDescription('Your email cannot change here');
     expect(screen.getByRole('textbox', { name: 'Read only' })).toHaveAttribute('readonly');
+  });
+});
+
+describe('Input disabled', () => {
+  it('stays focusable and shows its reason on focus', async () => {
+    const user = userEvent.setup();
+    render(
+      <Input
+        aria-label="Email"
+        disabled
+        disabledReason="Your email cannot change here"
+        defaultValue="a@b.co"
+      />,
+    );
+    await user.tab();
+    expect(screen.getByRole('textbox')).toHaveFocus();
+    expect(screen.getByRole('tooltip')).toBeVisible();
+    await user.keyboard('x');
+    expect(screen.getByRole('textbox')).toHaveValue('a@b.co');
   });
 });

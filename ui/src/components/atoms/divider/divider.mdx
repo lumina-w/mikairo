@@ -1,8 +1,8 @@
 import { Divider } from '@/components/atoms/divider';
 import * as DividerStories from './divider.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
 import { Text } from '@/components/atoms/text';
-import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
-import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta of={DividerStories} />
 
@@ -13,8 +13,6 @@ import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
 **Status:** `beta`
 
 A divider is a thin line that separates groups of content. It is decorative: hidden from assistive technology, so structure comes from headings and lists, never from the line.
-
-<ThemePreview of={DividerStories.Playground} />
 
 ## When to use
 
@@ -91,7 +89,7 @@ The line is one pixel thick, the value of the default border width.
 
 ## Props
 
-<ArgTypes of={DividerStories} />
+<PropsTable of={DividerStories} />
 
 ## Accessibility
 

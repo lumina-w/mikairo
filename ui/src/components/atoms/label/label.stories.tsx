@@ -9,7 +9,11 @@ function LabelledField(props: LabelProps) {
   return (
     <span className="flex w-64 flex-col gap-1">
       <Label {...props} htmlFor={id} />
-      <Input id={id} disabled={props.disabled} />
+      {props.disabled ? (
+        <Input id={id} disabled disabledReason="Your email cannot change here" />
+      ) : (
+        <Input id={id} />
+      )}
     </span>
   );
 }
