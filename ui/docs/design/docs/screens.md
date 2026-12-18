@@ -62,7 +62,7 @@ interface DaySummary { date: string; scheduled: number; metMin: number; pct: num
 - **Offline scope:**
   - Works offline: logging habits and running sessions.
   - Read-only offline: calendar blocks (cached for 7 days).
-  - Online only: Auth, CSV import, calendar connect and data export. Show a disabled state with the reason.
+  - Online only: Auth, calendar connect and data export. Show a disabled state with the reason.
 
 ## Routes
 
@@ -75,7 +75,6 @@ interface DaySummary { date: string; scheduled: number; metMin: number; pct: num
 | `/reset-password?token=` | Reset | 3g | auth | new password + repeat; mismatch error; expired-token error → link to recover |
 | `/welcome/preferences` | Onboarding: language, time zone, week start | 3h | onboarding | locale, detected TZ (`Intl.DateTimeFormat().resolvedOptions().timeZone`), week start |
 | `/welcome/first-habit` | First category + habit | 3i, 3m | onboarding | category name + color, type, title, unit, min/goal, period (days, times per period), check-ins per day, live preview card |
-| `/welcome/first-habit/import` | CSV import | 3j | onboarding | parsed rows, per-row errors |
 | `/welcome/calendar` | Connect calendar (optional) | 3k, 3n | onboarding | 3 value points + info note; OAuth start |
 | `/today` | Today (home) | 1b–1e, 3o–3q | today | greeting by local time; day summary (met / total, pending count, ring %); today's calendar blocks linked to habits; habit sections (build: pending, then done today; quit); report-ready banner; empty state. Desktop adds an aside with summary, blocks and a week strip. |
 | `/week` and `/week/:isoWeek` | Week grid | 4a–4c | week | rows = habits (build, then a separator, then quit); columns = 7 days with a status cell each; per-row counter "met/scheduled"; per-day % footer; week total; nav ±1 week + "Ir a esta semana" |
@@ -99,7 +98,6 @@ interface DaySummary { date: string; scheduled: number; metMin: number; pct: num
 | `/settings/calendar` | Google Calendar | 15b | settings | account, included calendars (checkbox + event count), last sync, "Sincronizar", disconnect (with consequence note) |
 | `/settings/notifications` | Notifications | 15c, 15d | settings | permission state `default` (ask card) / `granted` / `denied` (instructions); reminder toggles per habit; session phase-end and weekly-report toggles |
 | `/settings/focus` | Focus setups | 15e | settings | built-ins + custom; edit sheet (name, focus, break, cycles, long break) |
-| `/settings/import` | CSV import | 15f | settings | 3 steps: template download, upload, preview with per-row errors, then confirm "Importar N" |
 | `/settings/privacy` | Privacy | 15g | settings | export, policy, delete account (2-step: confirm, then type ELIMINAR/DELETE) |
 | `*` | 404 | 16c, 16e | errors | CTA Today |
 | Error boundary | General error | 16d | errors | reload, report, reference code |
@@ -117,15 +115,3 @@ interface DaySummary { date: string; scheduled: number; metMin: number; pct: num
 
 - **When errors show:** validate on blur and on submit; show errors only after the first interaction.
 - **Mobile header button:** "Guardar" stays enabled. On press, it scrolls to and focuses the first invalid field.
-
-## CSV format
-
-**Columns:** `title,type,category,unit,min,goal,frequency,days,link`.
-- `type`: `positivo|negativo` (also accepts `build|quit`).
-- `unit`: `veces|minutos|horas|litros|gramos` (EN equivalents accepted).
-- `days`: e.g. `L,X,V` / `M,W,F`.
-
-**Validation:**
-- Rows are validated client-side and the preview shows each row's status.
-- Valid rows import; invalid rows are skipped and listed.
-- Max 500 rows.

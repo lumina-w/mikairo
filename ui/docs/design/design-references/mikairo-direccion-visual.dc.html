@@ -258,7 +258,6 @@
                   <span style="font:700 20px/28px 'Plus Jakarta Sans',sans-serif;color:{{ sc.t.text }}">{{ sc.s.emptyT }}</span>
                   <span style="font:400 15px/22px Inter;color:{{ sc.t.text2 }};max-width:280px;text-wrap:pretty">{{ sc.s.emptyB }}</span>
                   <button style="margin-top:8px;height:48px;padding:0 24px;border:none;border-radius:8px;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 15px Inter;display:flex;align-items:center;gap:8px;cursor:pointer"><span style="width:20px;height:20px;display:inline-flex">{{ ic.plus }}</span>{{ sc.s.create }}</button>
-                  <button style="height:44px;padding:0 16px;border:none;background:transparent;color:{{ sc.t.primaryText }};font:600 14px Inter;cursor:pointer">{{ sc.s.importCsv }}</button>
                 </div>
               </sc-if>
 
@@ -598,7 +597,7 @@ class Component extends DCLogic {
         offline: 'Sin conexión. Tus registros se guardan en este dispositivo y se sincronizan al volver.',
         synced: 'Sincronizado', offlineLbl: 'Sin conexión, 2 registros pendientes', coinsAria: '120 monedas',
         focusCycle: 'Enfoque · ciclo 2 de 4', pause: 'Pausar sesión',
-        emptyT: 'Aún no tienes hábitos', emptyB: 'Empieza con uno pequeño. Lo que cuenta es cumplir el mínimo cada día.', create: 'Crear hábito', importCsv: 'Importar desde CSV',
+        emptyT: 'Aún no tienes hábitos', emptyB: 'Empieza con uno pequeño. Lo que cuenta es cumplir el mínimo cada día.', create: 'Crear hábito',
         sesTitle: 'Sesiones', sesSub: 'Tiempo real en tus hábitos de calendario', liveBlock: 'Bloque en curso', assoc: 'Asociar la sesión a este bloque', habit: 'Hábito', required: 'Obligatorio', onlyCal: 'Solo aparecen los hábitos vinculados al calendario.', config: 'Configuración de enfoque', custom: 'Personalizada', cfgDetail: '50 min de enfoque, 10 de descanso, 4 ciclos.', start: 'Iniciar', manual: 'Registrar tiempo manual', today: 'Hoy', src: { s: 'Sesión', m: 'Manual' }, weekSum: 'Esta semana', weekSumV: '2 h 10 min · 3 registros',
         thisWeek: 'esta semana', doneTodayPill: 'Hecho hoy', minW: 'mín', goalW: 'obj', next: 'próximo hito: 14 días', startsIn: 'Empieza en 9 h 19 min', liveSub: 'En curso · 2 h 10 de 3 h mín', liveSubDark: 'En sesión · enfoque 31:18'
       },
@@ -614,7 +613,7 @@ class Component extends DCLogic {
         offline: 'You are offline. Your logs are saved on this device and sync when you reconnect.',
         synced: 'Synced', offlineLbl: 'Offline, 2 logs pending', coinsAria: '120 coins',
         focusCycle: 'Focus · cycle 2 of 4', pause: 'Pause session',
-        emptyT: 'No habits yet', emptyB: 'Start with a small one. What counts is hitting the minimum every day.', create: 'Create habit', importCsv: 'Import from CSV',
+        emptyT: 'No habits yet', emptyB: 'Start with a small one. What counts is hitting the minimum every day.', create: 'Create habit',
         sesTitle: 'Sessions', sesSub: 'Real time spent on your calendar habits', liveBlock: 'Block in progress', assoc: 'Link this session to the block', habit: 'Habit', required: 'Required', onlyCal: 'Only habits linked to your calendar appear here.', config: 'Focus setup', custom: 'Custom', cfgDetail: '50 min focus, 10 min break, 4 cycles.', start: 'Start', manual: 'Log time manually', today: 'Today', src: { s: 'Session', m: 'Manual' }, weekSum: 'This week', weekSumV: '2 h 10 min · 3 logs',
         thisWeek: 'this week', doneTodayPill: 'Done today', minW: 'min', goalW: 'goal', next: 'next milestone: 14 days', startsIn: 'Starts in 9 h 19 min', liveSub: 'In progress · 2 h 10 of 3 h min', liveSubDark: 'In session · focus 31:18'
       }

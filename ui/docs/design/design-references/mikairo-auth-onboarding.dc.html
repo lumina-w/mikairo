@@ -148,31 +148,6 @@
                       </div>
                       <div style="display:flex;flex-direction:column;gap:4px">
                         <button style="height:52px;border-radius:8px;border:none;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 16px Inter;cursor:pointer">Crear y continuar</button>
-                        <button style="height:44px;border:none;background:transparent;color:{{ sc.t.primaryText }};font:600 14px Inter;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ ic.upload }}</span>Prefiero importar un CSV</button>
-                      </div>
-                    </sc-if>
-
-                    <sc-if value="{{ sc.isCsv }}" hint-placeholder-val="{{ false }}">
-                      <button style="height:44px;align-self:flex-start;padding:0 14px;border-radius:8px;border:1px solid {{ sc.t.border }};background:{{ sc.t.surface }};color:{{ sc.t.text }};font:600 14px Inter;display:flex;align-items:center;gap:8px;cursor:pointer"><span style="width:16px;height:16px;display:inline-flex">{{ ic.download }}</span>Descargar plantilla</button>
-                      <div style="border:1.5px dashed {{ sc.t.border }};border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px">
-                        <span style="width:40px;height:40px;border-radius:8px;background:{{ sc.t.primarySoft }};color:{{ sc.t.primaryText }};display:grid;place-items:center;flex:none"><span style="width:20px;height:20px;display:inline-flex">{{ ic.file }}</span></span>
-                        <div style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font:600 14px Inter">mis-habitos.csv</span><span style="font:400 12px Inter;color:{{ sc.t.text2 }}">6 filas · 5 listas · 1 con error</span></div>
-                        <button style="height:44px;padding:0 8px;border:none;background:transparent;color:{{ sc.t.primaryText }};font:600 13px Inter;cursor:pointer">Cambiar</button>
-                      </div>
-                      <div role="table" style="border:1px solid {{ sc.t.border }};border-radius:12px;overflow:hidden;background:{{ sc.t.surface }}">
-                        <div role="row" style="display:grid;grid-template-columns:28px 1fr 64px 76px;gap:8px;padding:10px 12px;background:{{ sc.t.sunken }};font:600 12px Inter;color:{{ sc.t.text2 }}"><span>#</span><span>Hábito</span><span>Mínimo</span><span>Estado</span></div>
-                        <sc-for list="{{ csvRows }}" as="r" hint-placeholder-count="6">
-                          <div role="row" style="display:grid;grid-template-columns:28px 1fr 64px 76px;gap:8px;padding:10px 12px;border-top:1px solid {{ r.t.border }};background:{{ r.bg }};font:400 13px Inter;align-items:center">
-                            <span style="color:{{ r.t.text2 }};font-variant-numeric:tabular-nums">{{ r.n }}</span>
-                            <span style="display:flex;flex-direction:column;min-width:0"><span style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</span><sc-if value="{{ r.err }}" hint-placeholder-val="{{ false }}"><span style="font:500 12px/16px Inter;color:{{ r.t.dangerText }}">{{ r.err }}</span></sc-if></span>
-                            <span style="font-variant-numeric:tabular-nums;color:{{ r.mc }}">{{ r.min }}</span>
-                            <span style="display:inline-flex;align-items:center;gap:4px;font:500 12px Inter;color:{{ r.sc }};white-space:nowrap"><span style="width:14px;height:14px;display:inline-flex">{{ r.icon }}</span>{{ r.st }}</span>
-                          </div>
-                        </sc-for>
-                      </div>
-                      <div style="display:flex;flex-direction:column;gap:4px">
-                        <button style="height:52px;border-radius:8px;border:none;background:{{ sc.t.primary }};color:{{ sc.t.onPrimary }};font:600 16px Inter;cursor:pointer">Importar 5 hábitos</button>
-                        <span style="font:400 12px/16px Inter;color:{{ sc.t.text2 }};text-align:center">La fila 4 se omite. Puedes corregirla y subir el archivo otra vez.</span>
                       </div>
                     </sc-if>
 
@@ -246,7 +221,7 @@ class Component extends DCLogic {
       msg: o.err || o.help || false, mc: o.err ? t.dangerText : t.text2, msgIcon: o.err ? ic.alert : ic.info
     });
     const PW = '••••••••••';
-    const base = (t) => ({ t, back: false, stepper: false, logoTop: false, lang: false, heroIcon: false, banner: false, isAuth: true, google: false, fields: [], rules: false, forgot: false, terms: false, primary: false, secondary: [], footer: false, isStep1: false, isStep2: false, isCsv: false, isStep3: false });
+    const base = (t) => ({ t, back: false, stepper: false, logoTop: false, lang: false, heroIcon: false, banner: false, isAuth: true, google: false, fields: [], rules: false, forgot: false, terms: false, primary: false, secondary: [], footer: false, isStep1: false, isStep2: false, isStep3: false });
 
     const login = (t, o = {}) => ({ ...base(t), logoTop: true, lang: true, title: 'Hola de nuevo', sub: 'Entra para seguir con tus hábitos de hoy.', google: true,
       fields: [field(t, 'Correo', 'valentina@correo.com', { err: o.errCred ? ' ' : false }), field(t, 'Contraseña', PW, { pw: true, err: o.errCred ? ' ' : false, focus: !o.errCred && !o.unverified })].map((f) => (f.msg === ' ' ? { ...f, msg: false } : f)),
@@ -273,7 +248,6 @@ class Component extends DCLogic {
     const ob = (t, n, o) => ({ ...base(t), isAuth: false, stepper: true, stepLabel: `Paso ${n} de 3`, steps: steps(t, n), ...o });
     const step1 = (t) => ob(t, 1, { isStep1: true, title: 'Hagamos Mikairo tuyo', sub: 'Tres datos para que tus días y semanas cuadren con tu vida.' });
     const step2 = (t) => ob(t, 2, { isStep2: true, title: 'Tu primer hábito', sub: 'Empieza con uno pequeño. Lo importante es cumplir el mínimo.' });
-    const csv = (t) => ob(t, 2, { isCsv: true, back: true, stepper: false, title: 'Importar desde CSV', sub: 'Usa la plantilla: una fila por hábito con categoría, tipo, unidad, mínimo y objetivo.' });
     const step3 = (t) => ob(t, 3, { isStep3: true, title: 'Conecta tu calendario', sub: 'Opcional, pero es lo que permite medir el tiempo real que dedicas a lo que planeas.' });
 
     const L = light, Dk = dark;
@@ -290,7 +264,6 @@ class Component extends DCLogic {
       { title: '2. Bienvenida · móvil', screens: [
         { id: '3h', label: 'Paso 1 · idioma, zona, semana', ...M, ...step1(L) },
         { id: '3i', label: 'Paso 2 · categoría y hábito', ...M, ...step2(L) },
-        { id: '3j', label: 'Paso 2 · importar CSV', ...M, ...csv(L) },
         { id: '3k', label: 'Paso 3 · calendario · oscuro', ...M, ...step3(Dk) }
       ] },
       { title: 'Escritorio 1440 × 900', screens: [
@@ -304,7 +277,6 @@ class Component extends DCLogic {
     const al = [0.08, 0.18, 0.32, 0.5, 0.78];
     const brandHeat = Array.from({ length: 168 }, () => { const r = rnd(); return { c: `rgba(255,255,255,${al[r < 0.15 ? 0 : r < 0.35 ? 1 : r < 0.6 ? 2 : r < 0.85 ? 3 : 4]})` }; });
 
-    const csvRows = [['Agua', '1,5 L'], ['Socia invisible', '3 h'], ['Lectura', '1 vez'], ['Estudio autodidacta', '', 'Falta el mínimo.'], ['Entreno', '2/sem'], ['Dejar de fumar', '1 día']].map(([name, min, err], i) => ({ t: L, n: i + 1, name, min: min || '—', err: err || false, mc: err ? L.dangerText : L.text, bg: err ? L.dangerSoft : L.surface, icon: err ? ic.alert : ic.check, st: err ? 'Error' : 'Lista', sc: err ? L.dangerText : L.successText }));
 
     const calPoints = (t) => [
       { t, icon: ic.calendar, bg: t.infoSoft, fg: t.infoText, h: 'Vincula hábitos a bloques', b: 'Por ejemplo, Socia invisible de lunes a viernes, 8:00 a 12:00.' },
@@ -313,7 +285,7 @@ class Component extends DCLogic {
     ];
 
     return {
-      ic, groups, brandHeat, csvRows, calPoints: calPoints(dark),
+      ic, groups, brandHeat, calPoints: calPoints(dark),
       weekStart: [['Lunes', 1], ['Domingo'], ['Sábado']].map(([l, s]) => ({ l, sel: s ? 'true' : 'false', bd: s ? '1px solid transparent' : '1px solid ' + L.border, bg: s ? L.primarySoft : L.surface, fg: s ? L.primaryText : L.text })),
       colors: [['Azul', '#2E90FA'], ['Índigo', '#6172F3'], ['Violeta', '#9E77ED'], ['Fucsia', '#D444F1'], ['Rosa', '#F0607A'], ['Naranja', '#EF6820'], ['Ámbar', '#CA8504'], ['Lima', '#669F2A'], ['Verde', '#17B26A'], ['Turquesa', '#0E9384'], ['Cian', '#0BA5C4'], ['Pizarra', '#7A8699']].map(([n, c], i) => ({ n, c, sel: i === 10 ? 'true' : 'false', ring: i === 10 ? `0 0 0 3px #FFFFFF, 0 0 0 5px ${c}` : 'none' }))
     };

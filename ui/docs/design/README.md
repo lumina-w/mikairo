@@ -43,7 +43,7 @@ i18n/
   i18n.ts                 ready-to-use init file
 docs/
   components.md           component inventory: name, variants, states, props, behavior
-  screens.md              routes, data model, data per screen, offline/sync, validation, CSV format
+  screens.md              routes, data model, data per screen, offline/sync, validation
   motion.md               every animation: trigger, property, duration, easing; reduced-motion rules
   responsive.md           breakpoints and per-screen layout changes
   accessibility.md        contrast, focus, tab order per screen, ARIA per component
