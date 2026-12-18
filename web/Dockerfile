@@ -8,7 +8,7 @@
 # a new Node major means a new digest. Bump digests on purpose (Renovate).
 ARG NODE_VERSION
 
-FROM node:${NODE_VERSION}-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS deps
+FROM node:${NODE_VERSION}-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS base
 ENV TZ=America/Bogota \
     MIKAIRO_CONTAINER=1 \
     PNPM_HOME=/pnpm \
@@ -17,12 +17,14 @@ ENV TZ=America/Bogota \
     COREPACK_HOME=/pnpm/corepack \
     pnpm_config_virtual_store_dir=/opt/pnpm-virtual \
     PATH=/app/web/node_modules/.bin:/app/node_modules/.bin:$PATH
-# Everything below runs as the image's `node` user (UID 1000), so files the
-# dev servers write into the bind-mounted checkout belong to the host user.
 # The virtual store lives outside /app: the node_modules folders under the
 # mounted checkout (anonymous volumes) then hold only symlinks, cheap to copy.
 RUN corepack enable && mkdir -p /app /pnpm/store /opt/pnpm-virtual \
     && chown node:node /app /pnpm /pnpm/store /opt/pnpm-virtual
+
+FROM base AS deps
+# deps, dev and build run as the image's `node` user (UID 1000), so files the
+# dev servers write into the bind-mounted checkout belong to the host user.
 USER node
 WORKDIR /app
 # The pnpm version is the packageManager field of package.json.
@@ -36,16 +38,32 @@ COPY --chown=node:node web/package.json web/
 RUN --mount=type=cache,id=mikairo-pnpm-store,target=/pnpm/store,uid=1000,gid=1000 \
     pnpm install --frozen-lockfile --filter "web..." --store-dir /pnpm/store
 
-FROM deps AS dev
+# Only the exact Playwright version of web/package.json, so the stage below is
+# rebuilt when that version changes, not on every lockfile change.
+FROM base AS playwright-version
+COPY web/package.json /tmp/package.json
+RUN node -e "const v = require('/tmp/package.json').devDependencies['@playwright/test']; \
+    if (!/^\d+\.\d+\.\d+$/.test(v)) throw new Error('@playwright/test must be pinned to an exact version, got ' + v); \
+    process.stdout.write(v)" > /tmp/playwright-version
+
+# The system packages of dev, before the dependencies: git (api:types and
+# api:check resolve the repository root with it), Chromium and its libraries.
+FROM base AS dev-system
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
-# Root only for the system packages: git (api:types and api:check resolve the
-# repository root with it) and the browser's libraries.
-USER root
+COPY --from=playwright-version /tmp/playwright-version /tmp/playwright-version
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends git \
-    && cd web && ./node_modules/.bin/playwright install --with-deps chromium \
-    && rm -rf /var/lib/apt/lists/*
+    && npx --yes "playwright@$(cat /tmp/playwright-version)" install --with-deps chromium \
+    && rm -rf /var/lib/apt/lists/* /root/.npm /tmp/playwright-version
+
+# dev copies the dependencies from deps instead of starting from it, so a
+# lockfile change rebuilds only that copy and not the system packages above.
+FROM dev-system AS dev
 USER node
+WORKDIR /app
+COPY --from=deps --chown=node:node /pnpm /pnpm
+COPY --from=deps --chown=node:node /opt/pnpm-virtual /opt/pnpm-virtual
+COPY --from=deps --chown=node:node /app /app
 COPY --chown=node:node api/openapi.yaml api/openapi.yaml
 COPY --chown=node:node ui/docs/design ui/docs/design
 COPY --chown=node:node web/ web/
