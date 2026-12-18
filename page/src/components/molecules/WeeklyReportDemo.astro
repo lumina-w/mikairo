@@ -1,0 +1,151 @@
+---
+import IconTile from '@atoms/IconTile.astro';
+import type { LandingContent } from '@content/types';
+
+interface Props {
+  copy: LandingContent['benefits']['report'];
+  week: string;
+}
+
+const { copy, week } = Astro.props;
+const rowStyle = [
+  { icon: 'trend', tone: 'success' },
+  { icon: 'target', tone: 'warning' },
+  { icon: 'timer', tone: 'ember' },
+] as const;
+---
+
+<div class="demo">
+  <div class="card">
+    <div class="chart">
+      <div class="heading">
+        <span class="title">{copy.yourWeek}</span>
+        <span class="week">{week}</span>
+      </div>
+      <div class="bars" aria-hidden="true">
+        {Array.from({ length: 7 }, (_, i) => <span class={`bar bar--${i}`} />)}
+      </div>
+      <div class="days" aria-hidden="true">
+        {copy.days.map((d) => <span>{d}</span>)}
+      </div>
+    </div>
+    <div class="rows">
+      {
+        copy.rows.map((r, i) => (
+          <div class="row">
+            <IconTile icon={rowStyle[i]!.icon} size={32} iconSize={16} tone={rowStyle[i]!.tone} />
+            <div class="kv">
+              <span class="k">{r.label}</span>
+              <span class="v">{r.value}</span>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<style>
+  .demo {
+    padding: clamp(16px, 2cqi, 24px);
+  }
+  .card {
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 28px;
+    box-shadow: var(--k-shadow-md);
+  }
+  .chart {
+    flex: 1 1 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .title {
+    font: 700 16px/22px var(--k-font-display);
+  }
+  .week {
+    font: 500 12px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .bars {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    align-items: end;
+    height: 72px;
+  }
+  .bar {
+    border-radius: 4px;
+    background: var(--k-primary);
+  }
+  /* Completion per day: 100, 86, 71, 100, 43, 57, 86 %; under 70 % is lighter. */
+  .bar--0 {
+    height: 100%;
+  }
+  .bar--1 {
+    height: 86%;
+  }
+  .bar--2 {
+    height: 71%;
+  }
+  .bar--3 {
+    height: 100%;
+  }
+  .bar--4 {
+    height: 43%;
+    background: var(--k-heat-2);
+  }
+  .bar--5 {
+    height: 57%;
+    background: var(--k-heat-2);
+  }
+  .bar--6 {
+    height: 86%;
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    font: 500 11px var(--k-font-sans);
+    color: var(--k-text-2);
+    text-align: center;
+  }
+  .rows {
+    flex: 1 1 240px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--k-border);
+  }
+  .kv {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .k {
+    font: 500 12px var(--k-font-sans);
+    color: var(--k-text-2);
+  }
+  .v {
+    font: 600 14px var(--k-font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

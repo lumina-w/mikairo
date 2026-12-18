@@ -1,0 +1,90 @@
+---
+title: 'Crear un hábito'
+summary: 'Abre Nuevo hábito, completa sus secciones y guárdalo: desde ese momento aparece en Hoy los días que te toca.'
+icon: circle-plus
+---
+
+Un hábito es algo que quieres hacer con regularidad (un hábito a implementar) o dejar de hacer (un hábito a dejar). Puedes crear todos los que quieras: no hay límite. Crear y editar hábitos necesita conexión a internet; registrarlos no.
+
+## Abrir el formulario
+
+- En **Hoy**, toca **Crear**. Si todavía no tienes hábitos verás "Aún no tienes hábitos" con el botón **Crear hábito**.
+- Se abre **Nuevo hábito**. En el celular ocupa toda la pantalla; en el computador se ve en dos columnas con la **Vista previa en Hoy** a la derecha.
+
+<Shot title="Formulario Nuevo hábito con la vista previa en Hoy" screen="Nuevo hábito" />
+
+## Las secciones del formulario
+
+<Fields title="Nuevo hábito">
+  <Field name="Tipo" tag="required">
+    **A implementar** o **A dejar**. No se puede cambiar después de crearlo. Ver [Hábitos a
+    implementar y a dejar](/es/habits/kinds/).
+  </Field>
+  <Field name="Título corto" tag="required">
+    Hasta 40 caracteres, por ejemplo "Tomar agua". El contador te muestra cuántos llevas.
+  </Field>
+  <Field name="Vínculo" tag="required">
+    **Libre** ("A lo largo del día, como tomar agua.") o **Calendario** ("Ligado a bloques. Permite
+    Sesiones."). Calendario necesita Google Calendar conectado: [Vincular hábitos a
+    bloques](/es/google-calendar/link-habits/).
+  </Field>
+  <Field name="Medida" tag="required">
+    La **Unidad**, el **Mínimo** y el **Objetivo** de un hábito a implementar. "El mínimo es lo que
+    cuenta para la racha. El objetivo es el día completo." Ver [Unidad, mínimo y
+    objetivo](/es/habits/measure/).
+  </Field>
+  <Field name="Frecuencia" tag="required">
+    **Diaria** (todos los días o días específicos), **Semanal** o **Mensual**, con la opción de "X
+    veces por periodo". Ver [Frecuencia](/es/habits/frequency/).
+  </Field>
+  <Field name="Campos opcionales" tag="optional">
+    Descripción, Categoría, Registros por día, Nombre de cada registro, Sumas rápidas,
+    Recordatorios.
+  </Field>
+</Fields>
+
+## Paso a paso
+
+<Steps title="Crear un hábito a implementar">
+  <Step title="Elige el tipo">Toca **A implementar**.</Step>
+  <Step title="Escribe el título">
+    Por ejemplo "Tomar agua". Si quieres, agrega una **Descripción**: "Para qué lo haces, en una
+    frase."
+  </Step>
+  <Step title="Elige una categoría">
+    Toca una de tus categorías o **Nueva** para crearla ahí mismo. También puedes dejarla en **Sin
+    categoría**.
+  </Step>
+  <Step title="Define la medida">Unidad **Litros**, mínimo 1,5 y objetivo 2.</Step>
+  <Step title="Define la frecuencia">**Diaria**, **Todos los días**.</Step>
+  <Step title="Agrega sumas rápidas y recordatorios">
+    Por ejemplo, sumas rápidas de 0,25 y 0,5 L, y un recordatorio a las 9:00.
+  </Step>
+  <Step title="Toca Guardar hábito">
+    Verás "Hábito Tomar agua creado. Regístralo cuando lo hagas." y el hábito aparece en **Hoy**.
+  </Step>
+</Steps>
+
+## Mensajes del formulario
+
+Los errores aparecen junto al campo después de que lo tocas o al guardar. En el celular, **Guardar** te lleva al primer campo con error.
+
+| Mensaje                                                   | Qué corregir                                              |
+| --------------------------------------------------------- | --------------------------------------------------------- |
+| "Ponle un nombre al hábito."                              | El título está vacío.                                     |
+| "Máximo 40 caracteres."                                   | Acorta el título.                                         |
+| "Indica un mínimo mayor que cero."                        | El mínimo de un hábito con cantidad debe ser mayor que 0. |
+| "El objetivo (1) no puede ser menor que el mínimo (1,5)." | Sube el objetivo o baja el mínimo.                        |
+| "Elige al menos un día."                                  | En días específicos, marca al menos uno.                  |
+| "Elige un bloque o serie del calendario."                 | Un hábito de calendario necesita su serie de eventos.     |
+
+<Banner tone="warning">
+  Crear o editar un hábito necesita conexión. Sin internet, la app te lo dice con "Necesita conexión
+  a internet."
+</Banner>
+
+## Siguientes pasos
+
+- [Hábitos a implementar y a dejar](/es/habits/kinds/)
+- [Registros por día y sumas rápidas](/es/habits/check-ins/)
+- [Hoy](/es/days/today/)

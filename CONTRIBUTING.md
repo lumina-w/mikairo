@@ -1,9 +1,10 @@
-# Contributing to mikairo-back
+# Contributing to Mi Kairo
 
 This repository follows the Lúmina W standard shared by the TerraCore
 repositories: the git flow, commit format and PR rules come from
 `@lumina-w/dev-standards`, and CI checks run through the reusable workflows of
-`lumina-w/agents`. Full text of the flow: `.claude/shared-git-flow.md`.
+`lumina-w/engineering-standards` (the dev and QA agents come from
+`lumina-w/agents`). Full text of the flow: `.claude/shared-git-flow.md`.
 
 ## Branches
 
@@ -37,7 +38,7 @@ single line the TerraCore repositories carry.
 ## Pull requests
 
 - Base `dev`, not a draft when ready, title in the commit format above (the PR
-  is squash-merged, so the title is the commit that lands on `dev`).
+  is merged with a merge commit whose message carries the title).
 - Body in English with `## What`, `## Why`, `## Test plan` and
   `## Not verified` (`.github/pull_request_template.md`). Tick only what was
   actually run.
@@ -46,10 +47,10 @@ single line the TerraCore repositories carry.
 
 ## Review checklist
 
-- Scope: the change stays inside the MVP (`mikairo-docs/docs/product/mvp-scope.md`).
-- Design first: endpoint, entity or rule changes are already in `mikairo-docs`
-  (`docs/api/openapi.yaml`, `docs/data-model/erd.md`,
-  `docs/product/business-rules.md`).
+- Scope: the change stays inside the MVP (`api/docs/product/mvp-scope.md`).
+- Design first: endpoint, entity or rule changes are already in `api/openapi.yaml` and `api/docs/`
+  (`api/openapi.yaml`, `api/docs/data-model/erd.md`,
+  `api/docs/product/business-rules.md`).
 - Isolation: every queryset scoped to the user; authentication and two-user
   isolation tests for every new endpoint.
 - Language: English in code and docs; user-facing strings in `es` and `en`.
@@ -59,9 +60,9 @@ single line the TerraCore repositories carry.
 
 ## Definition of done
 
-`mikairo-docs/docs/quality/definition-of-done.md`, plus the backend commands of
-`CLAUDE.md` ("Commands": tests with the coverage gate, ruff, black, mypy,
-Django check, migration check, bandit, pip-audit) passing locally and in CI,
+`api/docs/quality/definition-of-done.md`, plus the commands of
+`CLAUDE.md` ("Commands": lint, format, types, tests and build of every
+component the change touches) passing locally and in CI,
 and the contract test green.
 
 ## Repository setup
@@ -72,7 +73,8 @@ Done on 09-11-2026:
 - The six shared flow callers (`automerge-dev.yml`, `commit-lint.yml`,
   `pr-title.yml`, `validate-pr-base.yml`, `delete-merged-branches.yml`,
   `promote-dev-to-stg.yml`) copied byte-identical from the other Lúmina W
-  repos, pinned to `lumina-w/agents@v4` and to `dev-standards-ref: v0.6.0`.
+  repos, pinned to `lumina-w/engineering-standards@v1.0.1` and to
+  `dev-standards-ref: v0.6.0`.
 - `ci.yml` with the gitleaks job.
 - `.commitlintrc.json` extending `@lumina-w/dev-standards/commitlint` and
   `.claude/shared-git-flow.md` copied from `@lumina-w/dev-standards`.
@@ -81,7 +83,7 @@ Local hooks, once per clone (layer 1 git hooks and layer 2 Claude Code
 adapters of `@lumina-w/dev-standards`; the symlinks are gitignored):
 
 ```sh
-bash <path to a dev-standards checkout>/setup.sh --manager=none
+pnpm run setup
 ```
 
 Pending, in GitHub settings (needs admin rights):
@@ -91,20 +93,16 @@ Pending, in GitHub settings (needs admin rights):
    it.
 2. Turn on "Allow auto-merge" and "Automatically delete head branches".
 3. Apply branch protection from `rules/flow.json` of `@lumina-w/dev-standards`
-   (by the `repo-sync` workflow of `lumina-w/agents`, or by hand).
-4. Secrets: `PROMOTE_TOKEN` (organization), `DEV_STANDARDS_DEPLOY_KEY` (a
-   read-only deploy key of `dev-standards`, in the Actions
-   store), `GITLEAKS_LICENSE` (Actions store).
+   (by the `repo-sync` workflow of `lumina-w/engineering-standards`, or by
+   hand).
+4. Secrets: `AUTOMERGE_APP_PRIVATE_KEY` and the `AUTOMERGE_APP_CLIENT_ID`
+   variable of the `lumina-w-automerge` App (organization; auto-merge and
+   promotion run as that App), `GITLEAKS_LICENSE` (Actions store).
 5. Give this repository access to the runner group `mikairo-build`, which
    holds the build runners (`["self-hosted", "build", "mikairo"]`) and the
    image runners (`["self-hosted", "image", "mikairo"]`).
 
-Done with the application code (09-11-2026): `ci.yml` calls
-`shared-ci-django.yml` (`ci`) and `shared-security-audit-python.yml`
-(`audit`) and runs the `quality` job.
-
 6. Required checks for branch protection on `dev`, `stg` and `main`:
-   `validate-base / PR base must follow dev -> stg -> main`, `ci / gate`,
-   `ci / Lint & test (pytest)`, `ci / Docker build (backend)`,
-   `Types, Redis tests and coverage`, `audit / pip-audit`, `audit / bandit`,
-   `gitleaks / Secret scan (gitleaks)`, `pr-title / PR title (Conventional Commits)`.
+   `validate-base / PR base must follow dev -> stg -> main`, `gate` (the one
+   check of `ci.yml`; every component job reports through it) and
+   `pr-title / PR title (Conventional Commits)`.

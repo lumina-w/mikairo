@@ -1,0 +1,55 @@
+---
+import Icon from '@atoms/Icon.astro';
+
+/** "Questions? Write to us" strip at the end of a legal page. */
+interface Props {
+  text: string;
+  email: string;
+}
+
+const { text, email } = Astro.props;
+---
+
+<div class="help">
+  <span class="text">{text}</span>
+  <a href={`mailto:${email}`} class="mail" data-event-channel="email"
+    ><Icon name="mail" size={18} class="icon" />{email}</a
+  >
+</div>
+
+<style>
+  .help {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    border-radius: 12px;
+    background: var(--k-primary-soft);
+  }
+  .text {
+    font: 500 15px/22px var(--k-font-sans);
+    color: var(--k-text);
+  }
+  .mail {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-radius: 8px;
+    background: var(--k-surface);
+    border: 1px solid var(--k-border);
+    color: var(--k-text);
+    font: 600 14px var(--k-font-sans);
+    text-decoration: none;
+  }
+  .mail:hover {
+    color: var(--k-text);
+    background: var(--k-sunken);
+  }
+  .icon {
+    color: var(--k-primary-text);
+  }
+</style>

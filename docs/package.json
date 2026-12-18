@@ -1,0 +1,57 @@
+{
+  "name": "docs",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "bash ../scripts/compose.sh --profile sites up --build --renew-anon-volumes docs",
+    "build": "bash ../scripts/node-container.sh docs -- astro build",
+    "preview": "bash ../scripts/node-container.sh docs --tty -- astro preview",
+    "preview:e2e": "bash ../scripts/node-container.sh docs --tty -- serve dist -l 4402 --no-clipboard --no-port-switching",
+    "astro": "bash ../scripts/node-container.sh docs --tty -- astro",
+    "typecheck": "bash ../scripts/node-container.sh docs -- astro check",
+    "format": "bash ../scripts/node-container.sh docs -- prettier --write .",
+    "format:check": "bash ../scripts/node-container.sh docs -- prettier --check .",
+    "lint": "bash ../scripts/node-container.sh docs -- eslint .",
+    "lint:fix": "bash ../scripts/node-container.sh docs -- eslint . --fix",
+    "test": "bash ../scripts/node-container.sh docs -- vitest run",
+    "test:coverage": "bash ../scripts/node-container.sh docs -- vitest run --coverage",
+    "test:e2e": "bash ../scripts/node-container.sh docs -- playwright test",
+    "test:unit": "bash ../scripts/node-container.sh docs -- vitest run",
+    "clean": "rm -rf dist .astro coverage playwright-report test-results .turbo node_modules",
+    "test:integration": "echo 'docs test:integration: not applicable'",
+    "test:watch": "bash ../scripts/node-container.sh docs --tty -- vitest",
+    "storybook:build": "echo 'docs storybook:build: not applicable'"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.0.2",
+    "@astrojs/sitemap": "^3.7.4",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/plus-jakarta-sans": "^5.3.0",
+    "@iconify-json/lucide": "^1.2.132",
+    "astro": "^7.1.6",
+    "astro-icon": "^1.1.5",
+    "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "^26.6.1",
+    "@typescript-eslint/eslint-plugin": "^8.70.0",
+    "@typescript-eslint/parser": "^8.70.0",
+    "@vitest/coverage-v8": "^5.0.0",
+    "eslint": "^10.10.0",
+    "eslint-plugin-astro": "^3.2.1",
+    "prettier": "^3.9.8",
+    "prettier-plugin-astro": "^0.14.1",
+    "serve": "^14.2.6",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.0"
+  }
+}

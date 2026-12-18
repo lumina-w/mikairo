@@ -1,0 +1,79 @@
+{
+  "title": "Sesiones",
+  "subtitle": "Tiempo real en tus hábitos de calendario",
+  "locked": {
+    "title": "Sesiones necesita tu calendario",
+    "body": "Cada sesión suma tiempo real a un hábito vinculado a un bloque de Google Calendar. Conéctalo y elige qué calendarios incluir.",
+    "cta": "Conectar Google Calendar",
+    "note": "Mientras tanto, tus hábitos libres siguen funcionando en Hoy, incluso sin conexión."
+  },
+  "start": {
+    "liveBlock": "Bloque en curso · {{start}}–{{end}}",
+    "linkToBlock": "Asociar la sesión a este bloque",
+    "habit": "Hábito",
+    "required": "Obligatorio",
+    "onlyCalendar": "Solo aparecen los hábitos vinculados al calendario.",
+    "config": "Configuración de enfoque",
+    "custom": "Personalizada",
+    "configDetail": "{{focus}} min de enfoque, {{break}} de descanso, {{cycles}} ciclos.",
+    "endsAt": "Termina a las {{time}}.",
+    "submit": "Iniciar",
+    "manual": "Registrar tiempo manual"
+  },
+  "run": {
+    "focus": "Enfoque",
+    "break": "Descanso",
+    "paused": "En pausa",
+    "cycle": "Ciclo {{cycle}} de {{total}}",
+    "nextCycle": "Después: ciclo {{cycle}} de {{total}}",
+    "blockHint": "Bloque {{start}}–{{end}}. Quedan {{time}} en el calendario.",
+    "breakHint": "Levántate, estira, toma agua. El descanso también cuenta.",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "skipBreak": "Saltar descanso",
+    "end": "Terminar",
+    "endAria": "Terminar sesión",
+    "todayIn": "Hoy en {{habit}}",
+    "timerAria": "{{phase}}, quedan {{minutes}} minutos {{seconds}} segundos, ciclo {{cycle}} de {{total}}",
+    "cycleDone": "Ciclo completo. Toca descanso.",
+    "cycleStart": "Empieza el ciclo {{cycle}} de {{total}}."
+  },
+  "summary": {
+    "title": "Sesión completada",
+    "minMet": "Cumpliste el mínimo de {{habit}}. Eso es lo que construye el hábito.",
+    "progress": "Sumaste tiempo real a {{habit}}. Te faltan {{time}} para el mínimo.",
+    "focusMinutes": "Minutos de enfoque",
+    "cycles": "{{count}} ciclos de {{config}}",
+    "coins": "Monedas ganadas",
+    "toGoal": "te faltan {{time}} para el objetivo",
+    "backToToday": "Volver a Hoy",
+    "another": "Otra sesión"
+  },
+  "manual": {
+    "title": "Registrar tiempo manual",
+    "date": "Fecha",
+    "duration": "Duración",
+    "habit": "Hábito",
+    "note": "Nota",
+    "notice": "Quedará marcado como \"manual\" en el historial y en el dashboard.",
+    "save": "Guardar registro"
+  },
+  "history": {
+    "today": "Hoy",
+    "week": "Esta semana",
+    "weekSummary": "{{time}} · {{count}} registros",
+    "session": "Sesión",
+    "manual": "Manual",
+    "empty": {
+      "title": "Aún no hay sesiones hoy",
+      "body": "Elige un hábito de calendario y empieza tu primer bloque de enfoque."
+    }
+  },
+  "permission": {
+    "askTitle": "Activa las notificaciones",
+    "askBody": "Te avisamos cuando termina un ciclo de enfoque o de descanso.",
+    "allow": "Permitir notificaciones",
+    "deniedTitle": "Notificaciones bloqueadas",
+    "deniedBody": "El temporizador funciona igual, pero no te avisará al cambiar de fase si sales de la app."
+  }
+}

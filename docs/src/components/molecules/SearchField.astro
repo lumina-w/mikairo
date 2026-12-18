@@ -1,0 +1,124 @@
+---
+import Icon from '@atoms/Icon.astro';
+import { ui } from '@i18n/ui';
+import type { Lang } from '@utils/constants';
+
+// TextField of the design system used as a search box: 44 px, 8 px radius, border,
+// focus 1.5 px primary border plus the focus shadow. Results drop below it.
+interface Props {
+  lang: Lang;
+  id: string;
+}
+const { lang, id } = Astro.props;
+const t = ui(lang);
+---
+
+<div class="search" data-search data-lang={lang}>
+  <label class="field" for={id}>
+    <span class="sr-only">{t.searchPlaceholder}</span>
+    <Icon name="search" size={18} />
+    <input
+      id={id}
+      type="search"
+      placeholder={t.searchPlaceholder}
+      autocomplete="off"
+      data-search-input
+      data-empty={t.searchEmpty}
+      aria-controls={`${id}-results`}
+    />
+  </label>
+  <div
+    class="results"
+    id={`${id}-results`}
+    role="listbox"
+    aria-label={t.searchPlaceholder}
+    data-search-results
+    hidden
+  >
+  </div>
+</div>
+
+<style>
+  .search {
+    position: relative;
+    width: 100%;
+  }
+  .field {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-2);
+    height: var(--k-tap);
+    padding: 0 var(--k-space-3);
+    border: 1px solid var(--k-border);
+    border-radius: var(--k-radius-control);
+    background: var(--k-surface);
+    color: var(--k-text-2);
+  }
+  .field:focus-within {
+    border: 1.5px solid var(--k-primary);
+    box-shadow: var(--k-shadow-focus);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 0;
+    font-family: inherit;
+    font-size: var(--k-text-sm);
+    color: var(--k-text);
+  }
+  input::placeholder {
+    color: var(--k-text-3);
+  }
+  .results {
+    position: absolute;
+    top: calc(100% + var(--k-space-2));
+    left: 0;
+    right: 0;
+    z-index: 30;
+    max-height: 60vh;
+    overflow-y: auto;
+    background: var(--k-elevated);
+    border: 1px solid var(--k-border);
+    border-radius: var(--k-radius-card);
+    box-shadow: var(--k-shadow-lg);
+  }
+  .results[hidden] {
+    display: none;
+  }
+  .results :global(.res-row) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--k-space-3) var(--k-space-4);
+    border-bottom: 1px solid var(--k-border);
+    color: var(--k-text);
+    text-decoration: none;
+  }
+  .results :global(.res-row:last-child) {
+    border-bottom: none;
+  }
+  .results :global(.res-row:hover),
+  .results :global(.res-row[aria-selected='true']) {
+    background: var(--k-primary-soft);
+    color: var(--k-text);
+  }
+  .results :global(.res-title) {
+    font-size: var(--k-text-sm);
+    font-weight: var(--k-weight-semibold);
+  }
+  .results :global(.res-meta) {
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    color: var(--k-text-2);
+  }
+  .results :global(.res-empty) {
+    margin: 0;
+    padding: var(--k-space-4);
+    font-size: var(--k-text-sm);
+    color: var(--k-text-2);
+    text-align: center;
+  }
+</style>

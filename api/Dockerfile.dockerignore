@@ -1,0 +1,21 @@
+# Context is the repository root (docker build --file api/Dockerfile .): keep
+# everything out, then let api/ back in without its caches and tests.
+*
+!api/
+api/**/__pycache__
+api/**/*.pyc
+api/**/tests
+api/conftest.py
+api/staticfiles
+api/.mypy_cache
+api/.pytest_cache
+api/.ruff_cache
+api/.coverage
+api/htmlcov
+api/coverage.xml
+api/docs
+api/contract
+api/CHANGELOG.md
+api/package.json
+api/Dockerfile
+api/Dockerfile.dockerignore

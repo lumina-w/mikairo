@@ -1,7 +1,9 @@
-# Environment
+# Environment: only .env.example is committed (environment standard)
 .env
+.env.*
 *.env
 !.env.example
+!**/.env.example
 
 # Python
 __pycache__/
@@ -36,8 +38,13 @@ exports/
 *.dump
 *.sql.gz
 
-# Node (only for @lumina-w/dev-standards)
+# Workspace
 node_modules/
+.turbo/
+.backups/
+.agents/worktrees/
+.pnpm-store/
+.env.local
 
 # IDE and OS
 .vscode/

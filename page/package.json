@@ -1,0 +1,49 @@
+{
+  "name": "page",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "bash ../scripts/compose.sh --profile sites up --build --renew-anon-volumes page",
+    "build": "bash ../scripts/node-container.sh page -- astro build",
+    "preview": "bash ../scripts/node-container.sh page --tty -- astro preview",
+    "preview:e2e": "bash ../scripts/node-container.sh page --tty -- serve dist -l 4321 --no-clipboard --no-port-switching",
+    "astro": "bash ../scripts/node-container.sh page --tty -- astro",
+    "typecheck": "bash ../scripts/node-container.sh page -- astro check",
+    "format": "bash ../scripts/node-container.sh page -- prettier --write .",
+    "format:check": "bash ../scripts/node-container.sh page -- prettier --check .",
+    "lint": "bash ../scripts/node-container.sh page -- eslint .",
+    "test": "bash ../scripts/node-container.sh page -- vitest run",
+    "test:coverage": "bash ../scripts/node-container.sh page -- vitest run --coverage",
+    "test:e2e": "bash ../scripts/node-container.sh page -- playwright test",
+    "lint:fix": "bash ../scripts/node-container.sh page -- eslint . --fix",
+    "test:unit": "bash ../scripts/node-container.sh page -- vitest run",
+    "clean": "rm -rf dist .astro coverage playwright-report test-results .turbo node_modules",
+    "test:integration": "echo 'page test:integration: not applicable'",
+    "test:watch": "bash ../scripts/node-container.sh page --tty -- vitest",
+    "storybook:build": "echo 'page storybook:build: not applicable'"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.4",
+    "astro": "^7.1.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^26.6.1",
+    "@typescript-eslint/eslint-plugin": "^8.70.0",
+    "@typescript-eslint/parser": "^8.70.0",
+    "@vitest/coverage-v8": "^5.1.0",
+    "eslint": "^10.10.0",
+    "eslint-plugin-astro": "^3.2.1",
+    "prettier": "^3.9.8",
+    "prettier-plugin-astro": "^0.14.1",
+    "serve": "^14.2.6",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.0"
+  }
+}

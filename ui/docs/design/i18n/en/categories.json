@@ -1,0 +1,34 @@
+{
+  "title": "Categories",
+  "new": "New category",
+  "habitCount_one": "{{count}} habit",
+  "habitCount_other": "{{count}} habits",
+  "edit": "Edit category",
+  "name": "Name",
+  "color": "Color",
+  "delete": "Delete category",
+  "deleteDialog": {
+    "title": "Delete \"{{category}}\"?",
+    "body": "It has {{count}} habits. Choose where they move; their logs and streaks stay the same.",
+    "none": "No category",
+    "confirm": "Delete and move {{count}} habits"
+  },
+  "colors": {
+    "blue": "Blue",
+    "indigo": "Indigo",
+    "violet": "Violet",
+    "fuchsia": "Fuchsia",
+    "rose": "Rose",
+    "orange": "Orange",
+    "amber": "Amber",
+    "lime": "Lime",
+    "green": "Green",
+    "teal": "Teal",
+    "cyan": "Cyan",
+    "slate": "Slate"
+  },
+  "errors": {
+    "nameRequired": "Give the category a name.",
+    "nameTaken": "You already have a category with that name."
+  }
+}

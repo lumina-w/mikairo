@@ -1,0 +1,93 @@
+---
+import Icon from '@atoms/Icon.astro';
+import { pageUrl, type Lang } from '@utils/constants';
+import { ui } from '@i18n/ui';
+
+// Previous and next pages as two surface cards with the direction in primary-text.
+interface Props {
+  lang: Lang;
+  prev?: { id: string; title: string } | null;
+  next?: { id: string; title: string } | null;
+}
+const { lang, prev, next } = Astro.props;
+const t = ui(lang);
+---
+
+<nav class="pager" aria-label={t.pager}>
+  {
+    prev ? (
+      <a class="card" href={pageUrl(lang, prev.id)} rel="prev">
+        <span class="dir">
+          <Icon name="arrow-left" size={16} />
+          {t.previous}
+        </span>
+        <span class="name">{prev.title}</span>
+      </a>
+    ) : (
+      <span />
+    )
+  }
+  {
+    next && (
+      <a class="card next" href={pageUrl(lang, next.id)} rel="next">
+        <span class="dir">
+          {t.next}
+          <Icon name="arrow-right" size={16} />
+        </span>
+        <span class="name">{next.title}</span>
+      </a>
+    )
+  }
+</nav>
+
+<style>
+  .pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-4);
+    margin-top: var(--k-space-12);
+  }
+  @media (min-width: 768px) {
+    .pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .next {
+      grid-column: 2;
+    }
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--k-space-1);
+    min-height: var(--k-tap);
+    padding: var(--k-space-4) var(--k-space-5);
+    border: 1px solid var(--k-border);
+    border-radius: var(--k-radius-card);
+    background: var(--k-surface);
+    color: var(--k-text);
+    text-decoration: none;
+  }
+  .card:hover {
+    border-color: var(--k-primary);
+    color: var(--k-text);
+  }
+  .next {
+    align-items: flex-end;
+    text-align: right;
+  }
+  .dir {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    font-size: var(--k-text-xs);
+    line-height: var(--k-leading-xs);
+    font-weight: var(--k-weight-semibold);
+    color: var(--k-primary-text);
+  }
+  .name {
+    font-family: var(--k-font-display);
+    font-size: var(--k-text-base);
+    line-height: var(--k-leading-base);
+    font-weight: var(--k-weight-semibold);
+  }
+</style>

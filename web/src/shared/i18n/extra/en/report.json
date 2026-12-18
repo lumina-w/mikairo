@@ -1,0 +1,15 @@
+{
+  "byHabit": {
+    "quantityTotal": "Minimum {{min}}, total {{total}}.",
+    "cleanDays": "{{done}} of {{total}} clean days.",
+    "protected": "One period covered by a shield.",
+    "goal": "Goal met"
+  },
+  "summary": {
+    "ratio": "Weekly completion"
+  },
+  "notFound": "This report does not exist yet.",
+  "stats": {
+    "bestStreakValue": "{{count}} d"
+  }
+}

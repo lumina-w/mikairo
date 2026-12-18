@@ -1,0 +1,51 @@
+{
+  "stepper": {
+    "step": "Paso {{current}} de {{total}}",
+    "skip": "Saltar"
+  },
+  "step1": {
+    "title": "Hagamos {{appName}} tuyo",
+    "subtitle": "Tres datos para que tus días y semanas cuadren con tu vida.",
+    "language": "Idioma",
+    "timezone": "Zona horaria",
+    "detected": "Detectada",
+    "weekStart": "La semana empieza el",
+    "weekStartHelp": "Define tu número de semana, tus contadores semanales y el día del reporte.",
+    "monday": "Lunes",
+    "sunday": "Domingo",
+    "saturday": "Sábado",
+    "submit": "Continuar"
+  },
+  "step2": {
+    "title": "Tu primer hábito",
+    "subtitle": "Empieza con uno pequeño. Lo importante es cumplir el mínimo.",
+    "category": "Categoría",
+    "categoryName": "Nombre",
+    "habit": "Hábito",
+    "help": "Diario, un registro al día. Frecuencia, recordatorios y calendario se ajustan después.",
+    "preview": "Vista previa",
+    "submit": "Crear y continuar",
+    "importCsv": "Prefiero importar un CSV"
+  },
+  "csv": {
+    "title": "Importar desde CSV",
+    "subtitle": "Usa la plantilla: una fila por hábito con categoría, tipo, unidad, mínimo y objetivo.",
+    "submit_one": "Importar {{count}} hábito",
+    "submit_other": "Importar {{count}} hábitos",
+    "skippedRow": "La fila {{row}} se omite. Puedes corregirla y subir el archivo otra vez."
+  },
+  "step3": {
+    "title": "Conecta tu calendario",
+    "subtitle": "Opcional, pero es lo que permite medir el tiempo real que dedicas a lo que planeas.",
+    "point1Title": "Vincula hábitos a bloques",
+    "point1Body": "Por ejemplo, Socia invisible de lunes a viernes, 8:00 a 12:00.",
+    "point2Title": "Mide tiempo real con Sesiones",
+    "point2Body": "Enfoque tipo pomodoro que suma minutos al hábito del bloque.",
+    "point3Title": "Planeado contra registrado",
+    "point3Body": "El dashboard compara las horas del calendario con las que cumpliste.",
+    "note": "Sin calendario no hay Sesiones. Tus hábitos libres funcionan igual, y puedes conectarlo cuando quieras desde Ajustes.",
+    "connect": "Conectar Google Calendar",
+    "later": "Ahora no, ir a Hoy",
+    "connected": "Calendario conectado."
+  }
+}

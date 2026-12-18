@@ -1,0 +1,42 @@
+{
+  "title": "Dashboard",
+  "loading": "Cargando dashboard",
+  "filters": {
+    "all": "Todos",
+    "build": "A implementar",
+    "quit": "A dejar",
+    "allCategories": "Todas"
+  },
+  "kpi": {
+    "completion": "Cumplimiento global",
+    "longestStreak": "Racha más larga",
+    "atRisk": "Hábitos en riesgo",
+    "focusMinutes": "Minutos de enfoque",
+    "coins": "Monedas ganadas",
+    "vsPrevious": "{{delta}} pts vs. {{period}}",
+    "streakHabit": "días · {{habit}}",
+    "focusDetail": "{{hours}} h · {{count}} sesiones"
+  },
+  "charts": {
+    "byHabit": "Cumplimiento por hábito",
+    "byCategory": "Por categoría",
+    "overall": "global",
+    "categoryNote": "Porcentaje de días con el mínimo cumplido en cada categoría.",
+    "trend": "Tendencia semanal",
+    "trendDelta": "{{delta}} pts en {{weeks}} semanas",
+    "planned": "Planeado vs. registrado",
+    "plannedLabel": "Planeado",
+    "session": "Sesión",
+    "manual": "Manual",
+    "plannedValue": "{{logged}} de {{planned}}",
+    "year": "Año {{year}}",
+    "daysWithLogs": "{{count}} días con registro",
+    "less": "Menos",
+    "more": "Más"
+  },
+  "empty": {
+    "title": "Tu progreso aparecerá aquí",
+    "body": "Registra tu primer hábito y el dashboard empieza a contar.",
+    "cta": "Ir a Hoy"
+  }
+}

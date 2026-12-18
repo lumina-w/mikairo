@@ -1,0 +1,102 @@
+---
+import type { Labelled } from '@content/types';
+
+/**
+ * Planned versus logged rows: a dashed planned track and a logged bar split
+ * into session time and manual time.
+ */
+interface Props {
+  rows: Labelled[];
+  size: 'sm' | 'md';
+}
+
+const { rows, size } = Astro.props;
+---
+
+{
+  rows.map((r, i) => (
+    <div class:list={['row', `row--${size}`]}>
+      <div class="head">
+        <span class="name">{r.label}</span>
+        <span class="value">{r.value}</span>
+      </div>
+      <div class="planned" />
+      <div class:list={['logged', `logged--${i}`]}>
+        <span class="session" />
+        <span class="manual" />
+      </div>
+    </div>
+  ))
+}
+
+<style>
+  .row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .row--sm {
+    gap: 3px;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font: 500 13px var(--k-font-sans);
+  }
+  .row--sm .head {
+    gap: 4px;
+    font: 500 9px var(--k-font-sans);
+  }
+  .row--sm .name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .value {
+    color: var(--k-text-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .planned {
+    height: 10px;
+    border-radius: 5px;
+    border: 1px dashed var(--k-text-3);
+  }
+  .logged {
+    display: flex;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .row--sm .planned,
+  .row--sm .logged {
+    height: 5px;
+    border-radius: 3px;
+  }
+  .manual {
+    flex: 1;
+    background: var(--k-manual);
+  }
+  .session {
+    background: var(--k-primary);
+  }
+  .logged--0 {
+    width: 75%;
+  }
+  .logged--0 .session {
+    width: 80%;
+  }
+  .logged--1 {
+    width: 87.5%;
+  }
+  .logged--1 .session {
+    width: 57%;
+  }
+  .logged--2 {
+    width: 100%;
+  }
+  .logged--2 .session {
+    width: 100%;
+  }
+</style>
