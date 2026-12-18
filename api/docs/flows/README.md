@@ -20,7 +20,7 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 3 | Onboarding | [03-onboarding.md](03-onboarding.md) | API done |
 | 4 | Profile and settings | | Not written |
 | 5 | Account privacy | | Not written |
-| 6 | Create a habit | | Not written |
+| 6 | Create a habit | [06-create-a-habit.md](06-create-a-habit.md) | Approved; tree, subcategory and label API done |
 | 7 | Manage habits | | Not written |
 | 8 | Log the day (Today) | | Not written |
 | 9 | Stopwatch | | Not written |

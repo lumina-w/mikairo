@@ -63,6 +63,20 @@ class Habit(BaseModel, ChangeSeqModel, RuleFieldsMixin):
         on_delete=models.SET_NULL,
         related_name="habits",
     )
+    subcategory = models.ForeignKey(
+        "categories.Subcategory",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="habits",
+    )
+    label = models.ForeignKey(
+        "categories.Label",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="habits",
+    )
     kind = models.CharField(max_length=8, choices=HabitKind.choices)
     title = models.CharField(max_length=60)
     description = models.CharField(max_length=500, null=True, blank=True)

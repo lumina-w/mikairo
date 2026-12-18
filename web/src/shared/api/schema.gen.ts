@@ -596,6 +596,154 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/life-areas/tree': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The life area tree
+     * @description The eight areas with their categories and subcategories: the factory ones and the user's own live "Otro" subcategories (R21, R22). Each subcategory lists its allowed units, default first, and one suggestion per allowed unit: its own override, else the unit default of `life-area-tree.md`, else null values (the user enters them).
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getLifeAreaTree'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/subcategories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create an "Otro" subcategory
+     * @description One word of letters in the user's language (`name`), optionally its name in the other language (`name_alt`), inside a category, with a polarity fixed from then on. Unique by name key (R24) inside the category, also against the Spanish and English names of its factory subcategories. Every unit is allowed (R22).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createSubcategory'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/subcategories/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete an "Otro" subcategory
+     * @description Refused with `subcategory_in_use` while an active habit uses it; archived habits keep it. Soft delete (sync tombstone).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteSubcategory'];
+    options?: never;
+    head?: never;
+    /**
+     * Rename an "Otro" subcategory
+     * @description Only the user's own subcategories; the name key is checked again. The polarity never changes.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateSubcategory'];
+    trace?: never;
+  };
+  '/labels': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List labels
+     * @description The user's live labels, ordered by name key, with the number of live habits carrying each (R23).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['listLabels'];
+    put?: never;
+    /**
+     * Create a label
+     * @description 1 to 30 letters and spaces, unique per user by name key (R23, R24). A taken key answers `label_name_taken` with `existing_id`, so the app offers the existing label.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createLabel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/labels/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a label
+     * @description Removes the label from its habits and changes nothing else (R23). Soft delete (sync tombstone).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteLabel'];
+    options?: never;
+    head?: never;
+    /**
+     * Rename a label
+     * @description The name key is checked again.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateLabel'];
+    trace?: never;
+  };
   '/categories': {
     parameters: {
       query?: never;
@@ -2182,6 +2330,7 @@ export interface components {
       | 'import_too_many_rows'
       | 'insufficient_coins'
       | 'invalid_cursor'
+      | 'label_name_taken'
       | 'method_not_allowed'
       | 'not_acceptable'
       | 'not_found'
@@ -2196,6 +2345,8 @@ export interface components {
       | 'reauthentication_required'
       | 'server_error'
       | 'stale_update'
+      | 'subcategory_in_use'
+      | 'subcategory_name_taken'
       | 'sync_cursor_expired'
       | 'unsupported_media_type'
       | 'validation_error';
@@ -2328,6 +2479,97 @@ export interface components {
       onboarding_completed?: boolean;
       notify_focus_phase_end?: boolean;
       notify_weekly_report?: boolean;
+      /** Format: date-time */
+      updated_at?: string;
+    };
+    /**
+     * @description ADR 0020 section 6. Quantities are integers in the base unit; `money` in minor units.
+     * @enum {string}
+     */
+    MeasureUnit:
+      | 'yes_no'
+      | 'times'
+      | 'minutes'
+      | 'milliliters'
+      | 'grams'
+      | 'steps'
+      | 'meters'
+      | 'pages'
+      | 'words'
+      | 'kilocalories'
+      | 'money';
+    /** @enum {string} */
+    Polarity: 'build' | 'quit';
+    UnitSuggestion: {
+      unit: components['schemas']['MeasureUnit'];
+      /** @description The limit for a quit subcategory. Null when the user enters it. */
+      minimum: number | null;
+      target: number | null;
+      serving: number | null;
+    };
+    Subcategory: {
+      /** Format: uuid */
+      readonly id: string;
+      /** @description Factory subcategories only, e.g. `health.physical.hydration`. */
+      key: string | null;
+      /** @description The key of its category. */
+      category: string;
+      polarity: components['schemas']['Polarity'];
+      name_es: string | null;
+      name_en: string | null;
+      /** @description Custom subcategories only; the name shown when the other language has none. */
+      created_locale: components['schemas']['Locale'] | null;
+      is_custom: boolean;
+      allowed_units: components['schemas']['MeasureUnit'][];
+      default_unit: components['schemas']['MeasureUnit'];
+      suggestions: components['schemas']['UnitSuggestion'][];
+    };
+    SubcategoryCreate: {
+      /** @description The key of a category, e.g. `health.physical`. */
+      category: string;
+      /** @description One word of letters, in the user's language. */
+      name: string;
+      /** @description The name in the other language. */
+      name_alt?: string | null;
+      polarity: components['schemas']['Polarity'];
+    };
+    SubcategoryUpdate: {
+      name?: string;
+      name_alt?: string | null;
+    };
+    LifeCategoryTree: {
+      key: string;
+      name_es: string;
+      name_en: string;
+      subcategories: components['schemas']['Subcategory'][];
+    };
+    LifeAreaTree: {
+      key: components['schemas']['LifeAreaKey'];
+      name_es: string;
+      name_en: string;
+      description_es: string;
+      description_en: string;
+      categories: components['schemas']['LifeCategoryTree'][];
+    };
+    Label: {
+      /** Format: uuid */
+      readonly id: string;
+      name: string;
+      name_alt: string | null;
+      created_locale: components['schemas']['Locale'];
+      readonly habits_count: number;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    LabelInput: {
+      name: string;
+      name_alt?: string | null;
+    };
+    LabelUpdate: {
+      name?: string;
+      name_alt?: string | null;
       /** Format: date-time */
       updated_at?: string;
     };
@@ -3486,7 +3728,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `duplicate_name`, `checkin_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `import_already_confirmed`, `account_pending_deletion`. */
+    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `duplicate_name`, `checkin_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `import_already_confirmed`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`). */
     Conflict: {
       headers: {
         [name: string]: unknown;
@@ -4583,6 +4825,529 @@ export interface operations {
         };
       };
       401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getLifeAreaTree: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Tree */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "key": "health",
+           *         "name_es": "Salud",
+           *         "name_en": "Health",
+           *         "description_es": "Salud física, mental y emocional.",
+           *         "description_en": "Physical, mental and emotional health.",
+           *         "categories": [
+           *           {
+           *             "key": "health.physical",
+           *             "name_es": "Física",
+           *             "name_en": "Physical",
+           *             "subcategories": [
+           *               {
+           *                 "id": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+           *                 "key": "health.physical.hydration",
+           *                 "category": "health.physical",
+           *                 "polarity": "build",
+           *                 "name_es": "Hidratación",
+           *                 "name_en": "Hydration",
+           *                 "created_locale": null,
+           *                 "is_custom": false,
+           *                 "allowed_units": [
+           *                   "milliliters",
+           *                   "times"
+           *                 ],
+           *                 "default_unit": "milliliters",
+           *                 "suggestions": [
+           *                   {
+           *                     "unit": "milliliters",
+           *                     "minimum": 2000,
+           *                     "target": 3000,
+           *                     "serving": 250
+           *                   },
+           *                   {
+           *                     "unit": "times",
+           *                     "minimum": 1,
+           *                     "target": 3,
+           *                     "serving": null
+           *                   }
+           *                 ]
+           *               }
+           *             ]
+           *           }
+           *         ]
+           *       }
+           *     ]
+           */
+          'application/json': components['schemas']['LifeAreaTree'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createSubcategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "category": "health.physical",
+         *       "name": "Pilates",
+         *       "polarity": "build"
+         *     }
+         */
+        'application/json': components['schemas']['SubcategoryCreate'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "2b7e4c1a-9d3f-4e8b-a6c5-1f0e9d8c7b6a",
+           *       "key": null,
+           *       "category": "health.physical",
+           *       "polarity": "build",
+           *       "name_es": "Pilates",
+           *       "name_en": null,
+           *       "created_locale": "es",
+           *       "is_custom": true,
+           *       "allowed_units": [
+           *         "times",
+           *         "yes_no",
+           *         "minutes",
+           *         "milliliters",
+           *         "grams",
+           *         "steps",
+           *         "meters",
+           *         "pages",
+           *         "words",
+           *         "kilocalories",
+           *         "money"
+           *       ],
+           *       "default_unit": "times",
+           *       "suggestions": [
+           *         {
+           *           "unit": "times",
+           *           "minimum": 1,
+           *           "target": 3,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "yes_no",
+           *           "minimum": 1,
+           *           "target": 1,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "minutes",
+           *           "minimum": 15,
+           *           "target": 30,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "milliliters",
+           *           "minimum": 1500,
+           *           "target": 2000,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "grams",
+           *           "minimum": 100,
+           *           "target": 150,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "steps",
+           *           "minimum": 6000,
+           *           "target": 8000,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "meters",
+           *           "minimum": 2000,
+           *           "target": 3000,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "pages",
+           *           "minimum": 10,
+           *           "target": 20,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "words",
+           *           "minimum": 300,
+           *           "target": 500,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "kilocalories",
+           *           "minimum": null,
+           *           "target": null,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "money",
+           *           "minimum": null,
+           *           "target": null,
+           *           "serving": null
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Subcategory'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteSubcategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateSubcategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "name_alt": "Pilates"
+         *     }
+         */
+        'application/json': components['schemas']['SubcategoryUpdate'];
+      };
+    };
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "2b7e4c1a-9d3f-4e8b-a6c5-1f0e9d8c7b6a",
+           *       "key": null,
+           *       "category": "health.physical",
+           *       "polarity": "build",
+           *       "name_es": "Pilates",
+           *       "name_en": null,
+           *       "created_locale": "es",
+           *       "is_custom": true,
+           *       "allowed_units": [
+           *         "times",
+           *         "yes_no",
+           *         "minutes",
+           *         "milliliters",
+           *         "grams",
+           *         "steps",
+           *         "meters",
+           *         "pages",
+           *         "words",
+           *         "kilocalories",
+           *         "money"
+           *       ],
+           *       "default_unit": "times",
+           *       "suggestions": [
+           *         {
+           *           "unit": "times",
+           *           "minimum": 1,
+           *           "target": 3,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "yes_no",
+           *           "minimum": 1,
+           *           "target": 1,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "minutes",
+           *           "minimum": 15,
+           *           "target": 30,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "milliliters",
+           *           "minimum": 1500,
+           *           "target": 2000,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "grams",
+           *           "minimum": 100,
+           *           "target": 150,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "steps",
+           *           "minimum": 6000,
+           *           "target": 8000,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "meters",
+           *           "minimum": 2000,
+           *           "target": 3000,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "pages",
+           *           "minimum": 10,
+           *           "target": 20,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "words",
+           *           "minimum": 300,
+           *           "target": 500,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "kilocalories",
+           *           "minimum": null,
+           *           "target": null,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "money",
+           *           "minimum": null,
+           *           "target": null,
+           *           "serving": null
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Subcategory'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  listLabels: {
+    parameters: {
+      query?: {
+        page?: components['parameters']['Page'];
+        page_size?: components['parameters']['PageSize'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Page */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "count": 1,
+           *       "next": null,
+           *       "previous": null,
+           *       "results": [
+           *         {
+           *           "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
+           *           "name": "Mañana",
+           *           "name_alt": "Morning",
+           *           "created_locale": "es",
+           *           "habits_count": 2,
+           *           "created_at": "2026-12-18T12:05:00Z",
+           *           "updated_at": "2026-12-18T12:05:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': {
+            count: number;
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components['schemas']['Label'][];
+          };
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createLabel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "name": "Mañana",
+         *       "name_alt": "Morning"
+         *     }
+         */
+        'application/json': components['schemas']['LabelInput'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
+           *       "name": "Mañana",
+           *       "name_alt": "Morning",
+           *       "created_locale": "es",
+           *       "habits_count": 2,
+           *       "created_at": "2026-12-18T12:05:00Z",
+           *       "updated_at": "2026-12-18T12:05:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['Label'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteLabel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateLabel: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description HTTP-date. Alternative to sending `updated_at` in the body; a newer server copy answers `409 stale_update`. */
+        'If-Unmodified-Since'?: components['parameters']['IfUnmodifiedSince'];
+      };
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "name": "Mañanas",
+         *       "updated_at": "2026-12-18T12:05:00Z"
+         *     }
+         */
+        'application/json': components['schemas']['LabelUpdate'];
+      };
+    };
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
+           *       "name": "Mañana",
+           *       "name_alt": "Morning",
+           *       "created_locale": "es",
+           *       "habits_count": 2,
+           *       "created_at": "2026-12-18T12:05:00Z",
+           *       "updated_at": "2026-12-18T12:05:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['Label'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       429: components['responses']['TooManyRequests'];
     };
   };

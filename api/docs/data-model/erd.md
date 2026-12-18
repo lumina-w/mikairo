@@ -60,6 +60,8 @@ erDiagram
     User ||--o{ AuditLog : "is actor of"
     User ||--o{ SyncTombstone : "deleted for"
     Category |o--o{ Habit : groups
+    Subcategory |o--o{ Habit : places
+    Label |o--o{ Habit : tags
     Habit ||--o{ HabitConfigVersion : "versions of"
     Habit ||--o{ Reminder : has
     Habit ||--o{ HabitLog : records
@@ -207,8 +209,11 @@ Written when a pulled row is hard deleted, so `GET /sync/pull` can send
 
 `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion` and `Label`
 exist in the code (ADR 0020) with the fields of `redesign.md` § Tree. The
-factory rows are seeded from `categories/data/life_area_tree.json`; only
-`GET /life-areas` serves them so far. Habits still point to `Category`.
+factory rows are seeded from `categories/data/life_area_tree.json` and served
+by `GET /life-areas` and `GET /life-areas/tree`; users create "Otro"
+subcategories and labels through `/subcategories` and `/labels`. Habits
+already carry nullable `subcategory_id` and `label_id`, and still point to
+`Category` until the habit core block (flows 06, 07, 08 and 10) lands.
 
 ### Habit
 
@@ -220,6 +225,8 @@ A change to the rule fields made mid-period is stored as a future
 |---|---|---|
 | `id`, `user_id` | | |
 | `category_id` | FK Category, nullable | Null means uncategorized |
+| `subcategory_id` | FK Subcategory, nullable, PROTECT | Being introduced by flow 06 |
+| `label_id` | FK Label, nullable, SET_NULL | Being introduced by flow 06 (R23) |
 | `kind` | enum `positive`, `negative` | Immutable after creation |
 | `title` | string, max 60 | |
 | `description` | string, max 500, nullable | |

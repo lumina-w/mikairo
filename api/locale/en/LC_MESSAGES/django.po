@@ -608,3 +608,30 @@ msgstr "Finish every onboarding step first."
 #: accounts/serializers.py
 msgid "Choose each area only once."
 msgstr "Choose each area only once."
+
+msgid "That subcategory already exists"
+msgstr "That subcategory already exists"
+
+msgid "The subcategory has active habits"
+msgstr "The subcategory has active habits"
+
+msgid "That label already exists"
+msgstr "That label already exists"
+
+msgid "Use letters and spaces only."
+msgstr "Use letters and spaces only."
+
+msgid "Use a single word."
+msgstr "Use a single word."
+
+msgid "That category already has a subcategory with that name."
+msgstr "That category already has a subcategory with that name."
+
+msgid "Choose a category of the tree."
+msgstr "Choose a category of the tree."
+
+msgid "Archive or move its active habits first."
+msgstr "Archive or move its active habits first."
+
+msgid "You already have a label with that name."
+msgstr "You already have a label with that name."

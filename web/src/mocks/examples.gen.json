@@ -341,6 +341,314 @@
       ]
     }
   },
+  "getLifeAreaTree": {
+    "method": "GET",
+    "path": "/life-areas/tree",
+    "responses": {
+      "200": [
+        {
+          "key": "health",
+          "name_es": "Salud",
+          "name_en": "Health",
+          "description_es": "Salud física, mental y emocional.",
+          "description_en": "Physical, mental and emotional health.",
+          "categories": [
+            {
+              "key": "health.physical",
+              "name_es": "Física",
+              "name_en": "Physical",
+              "subcategories": [
+                {
+                  "id": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+                  "key": "health.physical.hydration",
+                  "category": "health.physical",
+                  "polarity": "build",
+                  "name_es": "Hidratación",
+                  "name_en": "Hydration",
+                  "created_locale": null,
+                  "is_custom": false,
+                  "allowed_units": ["milliliters", "times"],
+                  "default_unit": "milliliters",
+                  "suggestions": [
+                    {
+                      "unit": "milliliters",
+                      "minimum": 2000,
+                      "target": 3000,
+                      "serving": 250
+                    },
+                    {
+                      "unit": "times",
+                      "minimum": 1,
+                      "target": 3,
+                      "serving": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "createSubcategory": {
+    "method": "POST",
+    "path": "/subcategories",
+    "responses": {
+      "201": {
+        "id": "2b7e4c1a-9d3f-4e8b-a6c5-1f0e9d8c7b6a",
+        "key": null,
+        "category": "health.physical",
+        "polarity": "build",
+        "name_es": "Pilates",
+        "name_en": null,
+        "created_locale": "es",
+        "is_custom": true,
+        "allowed_units": [
+          "times",
+          "yes_no",
+          "minutes",
+          "milliliters",
+          "grams",
+          "steps",
+          "meters",
+          "pages",
+          "words",
+          "kilocalories",
+          "money"
+        ],
+        "default_unit": "times",
+        "suggestions": [
+          {
+            "unit": "times",
+            "minimum": 1,
+            "target": 3,
+            "serving": null
+          },
+          {
+            "unit": "yes_no",
+            "minimum": 1,
+            "target": 1,
+            "serving": null
+          },
+          {
+            "unit": "minutes",
+            "minimum": 15,
+            "target": 30,
+            "serving": null
+          },
+          {
+            "unit": "milliliters",
+            "minimum": 1500,
+            "target": 2000,
+            "serving": null
+          },
+          {
+            "unit": "grams",
+            "minimum": 100,
+            "target": 150,
+            "serving": null
+          },
+          {
+            "unit": "steps",
+            "minimum": 6000,
+            "target": 8000,
+            "serving": null
+          },
+          {
+            "unit": "meters",
+            "minimum": 2000,
+            "target": 3000,
+            "serving": null
+          },
+          {
+            "unit": "pages",
+            "minimum": 10,
+            "target": 20,
+            "serving": null
+          },
+          {
+            "unit": "words",
+            "minimum": 300,
+            "target": 500,
+            "serving": null
+          },
+          {
+            "unit": "kilocalories",
+            "minimum": null,
+            "target": null,
+            "serving": null
+          },
+          {
+            "unit": "money",
+            "minimum": null,
+            "target": null,
+            "serving": null
+          }
+        ]
+      }
+    }
+  },
+  "updateSubcategory": {
+    "method": "PATCH",
+    "path": "/subcategories/{id}",
+    "responses": {
+      "200": {
+        "id": "2b7e4c1a-9d3f-4e8b-a6c5-1f0e9d8c7b6a",
+        "key": null,
+        "category": "health.physical",
+        "polarity": "build",
+        "name_es": "Pilates",
+        "name_en": null,
+        "created_locale": "es",
+        "is_custom": true,
+        "allowed_units": [
+          "times",
+          "yes_no",
+          "minutes",
+          "milliliters",
+          "grams",
+          "steps",
+          "meters",
+          "pages",
+          "words",
+          "kilocalories",
+          "money"
+        ],
+        "default_unit": "times",
+        "suggestions": [
+          {
+            "unit": "times",
+            "minimum": 1,
+            "target": 3,
+            "serving": null
+          },
+          {
+            "unit": "yes_no",
+            "minimum": 1,
+            "target": 1,
+            "serving": null
+          },
+          {
+            "unit": "minutes",
+            "minimum": 15,
+            "target": 30,
+            "serving": null
+          },
+          {
+            "unit": "milliliters",
+            "minimum": 1500,
+            "target": 2000,
+            "serving": null
+          },
+          {
+            "unit": "grams",
+            "minimum": 100,
+            "target": 150,
+            "serving": null
+          },
+          {
+            "unit": "steps",
+            "minimum": 6000,
+            "target": 8000,
+            "serving": null
+          },
+          {
+            "unit": "meters",
+            "minimum": 2000,
+            "target": 3000,
+            "serving": null
+          },
+          {
+            "unit": "pages",
+            "minimum": 10,
+            "target": 20,
+            "serving": null
+          },
+          {
+            "unit": "words",
+            "minimum": 300,
+            "target": 500,
+            "serving": null
+          },
+          {
+            "unit": "kilocalories",
+            "minimum": null,
+            "target": null,
+            "serving": null
+          },
+          {
+            "unit": "money",
+            "minimum": null,
+            "target": null,
+            "serving": null
+          }
+        ]
+      }
+    }
+  },
+  "deleteSubcategory": {
+    "method": "DELETE",
+    "path": "/subcategories/{id}",
+    "responses": {}
+  },
+  "listLabels": {
+    "method": "GET",
+    "path": "/labels",
+    "responses": {
+      "200": {
+        "count": 1,
+        "next": null,
+        "previous": null,
+        "results": [
+          {
+            "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
+            "name": "Mañana",
+            "name_alt": "Morning",
+            "created_locale": "es",
+            "habits_count": 2,
+            "created_at": "2026-12-18T12:05:00Z",
+            "updated_at": "2026-12-18T12:05:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "createLabel": {
+    "method": "POST",
+    "path": "/labels",
+    "responses": {
+      "201": {
+        "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
+        "name": "Mañana",
+        "name_alt": "Morning",
+        "created_locale": "es",
+        "habits_count": 2,
+        "created_at": "2026-12-18T12:05:00Z",
+        "updated_at": "2026-12-18T12:05:00Z"
+      }
+    }
+  },
+  "updateLabel": {
+    "method": "PATCH",
+    "path": "/labels/{id}",
+    "responses": {
+      "200": {
+        "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
+        "name": "Mañana",
+        "name_alt": "Morning",
+        "created_locale": "es",
+        "habits_count": 2,
+        "created_at": "2026-12-18T12:05:00Z",
+        "updated_at": "2026-12-18T12:05:00Z"
+      }
+    }
+  },
+  "deleteLabel": {
+    "method": "DELETE",
+    "path": "/labels/{id}",
+    "responses": {}
+  },
   "listCategories": {
     "method": "GET",
     "path": "/categories",

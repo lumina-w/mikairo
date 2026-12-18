@@ -614,3 +614,30 @@ msgstr "Primero completa todos los pasos de la bienvenida."
 #: accounts/serializers.py
 msgid "Choose each area only once."
 msgstr "Elige cada área una sola vez."
+
+msgid "That subcategory already exists"
+msgstr "Esa subcategoría ya existe"
+
+msgid "The subcategory has active habits"
+msgstr "La subcategoría tiene hábitos activos"
+
+msgid "That label already exists"
+msgstr "Esa etiqueta ya existe"
+
+msgid "Use letters and spaces only."
+msgstr "Usa solo letras y espacios."
+
+msgid "Use a single word."
+msgstr "Usa una sola palabra."
+
+msgid "That category already has a subcategory with that name."
+msgstr "Esa categoría ya tiene una subcategoría con ese nombre."
+
+msgid "Choose a category of the tree."
+msgstr "Elige una categoría del árbol."
+
+msgid "Archive or move its active habits first."
+msgstr "Primero archiva o mueve sus hábitos activos."
+
+msgid "You already have a label with that name."
+msgstr "Ya tienes una etiqueta con ese nombre."

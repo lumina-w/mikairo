@@ -1010,6 +1010,499 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
+  /life-areas/tree:
+    get:
+      tags:
+      - categories
+      operationId: getLifeAreaTree
+      summary: The life area tree
+      description: |-
+        The eight areas with their categories and subcategories: the factory ones and the user's own live "Otro" subcategories (R21, R22). Each subcategory lists its allowed units, default first, and one suggestion per allowed unit: its own override, else the unit default of `life-area-tree.md`, else null values (the user enters them).
+
+        **Permission:** Authenticated user.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: Tree
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LifeAreaTree'
+              example:
+              - key: health
+                name_es: Salud
+                name_en: Health
+                description_es: Salud física, mental y emocional.
+                description_en: Physical, mental and emotional health.
+                categories:
+                - key: health.physical
+                  name_es: Física
+                  name_en: Physical
+                  subcategories:
+                  - id: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
+                    key: health.physical.hydration
+                    category: health.physical
+                    polarity: build
+                    name_es: Hidratación
+                    name_en: Hydration
+                    created_locale: null
+                    is_custom: false
+                    allowed_units:
+                    - milliliters
+                    - times
+                    default_unit: milliliters
+                    suggestions:
+                    - unit: milliliters
+                      minimum: 2000
+                      target: 3000
+                      serving: 250
+                    - unit: times
+                      minimum: 1
+                      target: 3
+                      serving: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+  /subcategories:
+    post:
+      tags:
+      - categories
+      operationId: createSubcategory
+      summary: Create an "Otro" subcategory
+      description: |-
+        One word of letters in the user's language (`name`), optionally its name in the other language (`name_alt`), inside a category, with a polarity fixed from then on. Unique by name key (R24) inside the category, also against the Spanish and English names of its factory subcategories. Every unit is allowed (R22).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubcategoryCreate'
+            example:
+              category: health.physical
+              name: Pilates
+              polarity: build
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subcategory'
+              example:
+                id: 2b7e4c1a-9d3f-4e8b-a6c5-1f0e9d8c7b6a
+                key: null
+                category: health.physical
+                polarity: build
+                name_es: Pilates
+                name_en: null
+                created_locale: es
+                is_custom: true
+                allowed_units:
+                - times
+                - yes_no
+                - minutes
+                - milliliters
+                - grams
+                - steps
+                - meters
+                - pages
+                - words
+                - kilocalories
+                - money
+                default_unit: times
+                suggestions:
+                - unit: times
+                  minimum: 1
+                  target: 3
+                  serving: null
+                - unit: yes_no
+                  minimum: 1
+                  target: 1
+                  serving: null
+                - unit: minutes
+                  minimum: 15
+                  target: 30
+                  serving: null
+                - unit: milliliters
+                  minimum: 1500
+                  target: 2000
+                  serving: null
+                - unit: grams
+                  minimum: 100
+                  target: 150
+                  serving: null
+                - unit: steps
+                  minimum: 6000
+                  target: 8000
+                  serving: null
+                - unit: meters
+                  minimum: 2000
+                  target: 3000
+                  serving: null
+                - unit: pages
+                  minimum: 10
+                  target: 20
+                  serving: null
+                - unit: words
+                  minimum: 300
+                  target: 500
+                  serving: null
+                - unit: kilocalories
+                  minimum: null
+                  target: null
+                  serving: null
+                - unit: money
+                  minimum: null
+                  target: null
+                  serving: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - subcategory_name_taken
+  /subcategories/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    patch:
+      tags:
+      - categories
+      operationId: updateSubcategory
+      summary: Rename an "Otro" subcategory
+      description: |-
+        Only the user's own subcategories; the name key is checked again. The polarity never changes.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubcategoryUpdate'
+            example:
+              name_alt: Pilates
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subcategory'
+              example:
+                id: 2b7e4c1a-9d3f-4e8b-a6c5-1f0e9d8c7b6a
+                key: null
+                category: health.physical
+                polarity: build
+                name_es: Pilates
+                name_en: null
+                created_locale: es
+                is_custom: true
+                allowed_units:
+                - times
+                - yes_no
+                - minutes
+                - milliliters
+                - grams
+                - steps
+                - meters
+                - pages
+                - words
+                - kilocalories
+                - money
+                default_unit: times
+                suggestions:
+                - unit: times
+                  minimum: 1
+                  target: 3
+                  serving: null
+                - unit: yes_no
+                  minimum: 1
+                  target: 1
+                  serving: null
+                - unit: minutes
+                  minimum: 15
+                  target: 30
+                  serving: null
+                - unit: milliliters
+                  minimum: 1500
+                  target: 2000
+                  serving: null
+                - unit: grams
+                  minimum: 100
+                  target: 150
+                  serving: null
+                - unit: steps
+                  minimum: 6000
+                  target: 8000
+                  serving: null
+                - unit: meters
+                  minimum: 2000
+                  target: 3000
+                  serving: null
+                - unit: pages
+                  minimum: 10
+                  target: 20
+                  serving: null
+                - unit: words
+                  minimum: 300
+                  target: 500
+                  serving: null
+                - unit: kilocalories
+                  minimum: null
+                  target: null
+                  serving: null
+                - unit: money
+                  minimum: null
+                  target: null
+                  serving: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - subcategory_name_taken
+    delete:
+      tags:
+      - categories
+      operationId: deleteSubcategory
+      summary: Delete an "Otro" subcategory
+      description: |-
+        Refused with `subcategory_in_use` while an active habit uses it; archived habits keep it. Soft delete (sync tombstone).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - subcategory_in_use
+  /labels:
+    get:
+      tags:
+      - categories
+      operationId: listLabels
+      summary: List labels
+      description: |-
+        The user's live labels, ordered by name key, with the number of live habits carrying each (R23).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Page
+          content:
+            application/json:
+              schema:
+                type: object
+                description: Page-number pagination (`page`, `page_size`).
+                required:
+                - count
+                - next
+                - previous
+                - results
+                properties:
+                  count:
+                    type: integer
+                    minimum: 0
+                  next:
+                    type:
+                    - string
+                    - 'null'
+                    format: uri
+                  previous:
+                    type:
+                    - string
+                    - 'null'
+                    format: uri
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Label'
+                additionalProperties: false
+              example:
+                count: 1
+                next: null
+                previous: null
+                results:
+                - id: 5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0
+                  name: Mañana
+                  name_alt: Morning
+                  created_locale: es
+                  habits_count: 2
+                  created_at: '2026-12-18T12:05:00Z'
+                  updated_at: '2026-12-18T12:05:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+    post:
+      tags:
+      - categories
+      operationId: createLabel
+      summary: Create a label
+      description: |-
+        1 to 30 letters and spaces, unique per user by name key (R23, R24). A taken key answers `label_name_taken` with `existing_id`, so the app offers the existing label.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabelInput'
+            example:
+              name: Mañana
+              name_alt: Morning
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Label'
+              example:
+                id: 5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0
+                name: Mañana
+                name_alt: Morning
+                created_locale: es
+                habits_count: 2
+                created_at: '2026-12-18T12:05:00Z'
+                updated_at: '2026-12-18T12:05:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - label_name_taken
+  /labels/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    patch:
+      tags:
+      - categories
+      operationId: updateLabel
+      summary: Rename a label
+      description: |-
+        The name key is checked again.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/IfUnmodifiedSince'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabelUpdate'
+            example:
+              name: Mañanas
+              updated_at: '2026-12-18T12:05:00Z'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Label'
+              example:
+                id: 5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0
+                name: Mañana
+                name_alt: Morning
+                created_locale: es
+                habits_count: 2
+                created_at: '2026-12-18T12:05:00Z'
+                updated_at: '2026-12-18T12:05:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - label_name_taken
+      - stale_update
+    delete:
+      tags:
+      - categories
+      operationId: deleteLabel
+      summary: Delete a label
+      description: |-
+        Removes the label from its habits and changes nothing else (R23). Soft delete (sync tombstone).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
   /categories:
     get:
       tags:
@@ -5323,7 +5816,8 @@ components:
     Conflict:
       description: 'State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`.
         Codes: `stale_update`, `duplicate_name`, `checkin_already_logged`, `focus_session_running`, `calendar_already_connected`,
-        `period_already_protected`, `import_already_confirmed`, `account_pending_deletion`.'
+        `period_already_protected`, `import_already_confirmed`, `account_pending_deletion`, `subcategory_name_taken`,
+        `subcategory_in_use`, `label_name_taken` (carries `existing_id`).'
       content:
         application/problem+json:
           schema:
@@ -5638,6 +6132,7 @@ components:
       - import_too_many_rows
       - insufficient_coins
       - invalid_cursor
+      - label_name_taken
       - method_not_allowed
       - not_acceptable
       - not_found
@@ -5652,6 +6147,8 @@ components:
       - reauthentication_required
       - server_error
       - stale_update
+      - subcategory_in_use
+      - subcategory_name_taken
       - sync_cursor_expired
       - unsupported_media_type
       - validation_error
@@ -5959,6 +6456,262 @@ components:
           type: boolean
         notify_weekly_report:
           type: boolean
+        updated_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+    MeasureUnit:
+      type: string
+      enum:
+      - yes_no
+      - times
+      - minutes
+      - milliliters
+      - grams
+      - steps
+      - meters
+      - pages
+      - words
+      - kilocalories
+      - money
+      description: ADR 0020 section 6. Quantities are integers in the base unit; `money` in minor units.
+    Polarity:
+      type: string
+      enum:
+      - build
+      - quit
+    UnitSuggestion:
+      type: object
+      required:
+      - unit
+      - minimum
+      - target
+      - serving
+      properties:
+        unit:
+          $ref: '#/components/schemas/MeasureUnit'
+        minimum:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: The limit for a quit subcategory. Null when the user enters it.
+        target:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        serving:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+      additionalProperties: false
+    Subcategory:
+      type: object
+      required:
+      - id
+      - key
+      - category
+      - polarity
+      - name_es
+      - name_en
+      - created_locale
+      - is_custom
+      - allowed_units
+      - default_unit
+      - suggestions
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        key:
+          type:
+          - string
+          - 'null'
+          description: Factory subcategories only, e.g. `health.physical.hydration`.
+        category:
+          type: string
+          description: The key of its category.
+        polarity:
+          $ref: '#/components/schemas/Polarity'
+        name_es:
+          type:
+          - string
+          - 'null'
+          maxLength: 40
+        name_en:
+          type:
+          - string
+          - 'null'
+          maxLength: 40
+        created_locale:
+          oneOf:
+          - $ref: '#/components/schemas/Locale'
+          - type: 'null'
+          description: Custom subcategories only; the name shown when the other language has none.
+        is_custom:
+          type: boolean
+        allowed_units:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeasureUnit'
+          minItems: 1
+        default_unit:
+          $ref: '#/components/schemas/MeasureUnit'
+        suggestions:
+          type: array
+          items:
+            $ref: '#/components/schemas/UnitSuggestion'
+      additionalProperties: false
+    SubcategoryCreate:
+      type: object
+      required:
+      - category
+      - name
+      - polarity
+      properties:
+        category:
+          type: string
+          description: The key of a category, e.g. `health.physical`.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+          description: One word of letters, in the user's language.
+        name_alt:
+          type:
+          - string
+          - 'null'
+          maxLength: 40
+          description: The name in the other language.
+        polarity:
+          $ref: '#/components/schemas/Polarity'
+      additionalProperties: false
+    SubcategoryUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 40
+        name_alt:
+          type:
+          - string
+          - 'null'
+          maxLength: 40
+      additionalProperties: false
+    LifeCategoryTree:
+      type: object
+      required:
+      - key
+      - name_es
+      - name_en
+      - subcategories
+      properties:
+        key:
+          type: string
+        name_es:
+          type: string
+        name_en:
+          type: string
+        subcategories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Subcategory'
+      additionalProperties: false
+    LifeAreaTree:
+      type: object
+      required:
+      - key
+      - name_es
+      - name_en
+      - description_es
+      - description_en
+      - categories
+      properties:
+        key:
+          $ref: '#/components/schemas/LifeAreaKey'
+        name_es:
+          type: string
+        name_en:
+          type: string
+        description_es:
+          type: string
+        description_en:
+          type: string
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/LifeCategoryTree'
+      additionalProperties: false
+    Label:
+      type: object
+      required:
+      - id
+      - name
+      - name_alt
+      - created_locale
+      - habits_count
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 30
+        name_alt:
+          type:
+          - string
+          - 'null'
+          maxLength: 30
+        created_locale:
+          $ref: '#/components/schemas/Locale'
+        habits_count:
+          type: integer
+          minimum: 0
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      additionalProperties: false
+    LabelInput:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 30
+        name_alt:
+          type:
+          - string
+          - 'null'
+          maxLength: 30
+      additionalProperties: false
+    LabelUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 30
+        name_alt:
+          type:
+          - string
+          - 'null'
+          maxLength: 30
         updated_at:
           type: string
           format: date-time

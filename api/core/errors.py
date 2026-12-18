@@ -12,6 +12,9 @@ class ErrorCode:
     ACCOUNT_PENDING_DELETION = "account_pending_deletion"
     AGE_BELOW_MINIMUM = "age_below_minimum"
     ONBOARDING_INCOMPLETE = "onboarding_incomplete"
+    SUBCATEGORY_NAME_TAKEN = "subcategory_name_taken"
+    SUBCATEGORY_IN_USE = "subcategory_in_use"
+    LABEL_NAME_TAKEN = "label_name_taken"
     ACCOUNT_RESTORE_UNAVAILABLE = "account_restore_unavailable"
     VALIDATION_ERROR = "validation_error"
     CONFIRMATION_MISMATCH = "confirmation_mismatch"
@@ -43,6 +46,9 @@ TITLES: dict[str, Any] = {
     ErrorCode.ACCOUNT_PENDING_DELETION: _("Account pending deletion"),
     ErrorCode.AGE_BELOW_MINIMUM: _("Below the minimum age"),
     ErrorCode.ONBOARDING_INCOMPLETE: _("Onboarding incomplete"),
+    ErrorCode.SUBCATEGORY_NAME_TAKEN: _("That subcategory already exists"),
+    ErrorCode.SUBCATEGORY_IN_USE: _("The subcategory has active habits"),
+    ErrorCode.LABEL_NAME_TAKEN: _("That label already exists"),
     ErrorCode.ACCOUNT_RESTORE_UNAVAILABLE: _("The deletion can no longer be cancelled here"),
     ErrorCode.VALIDATION_ERROR: _("Validation error"),
     ErrorCode.CONFIRMATION_MISMATCH: _("Confirmation does not match"),
