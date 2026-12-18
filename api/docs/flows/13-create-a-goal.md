@@ -1,0 +1,197 @@
+# Flow 13. Create a goal
+
+Status: proposal, written on 18-12-2026, waiting for the owner. Nothing of
+it is built.
+
+The user sets a SMART goal for a week, a month or a quarter, places it in a
+life area, measures it with metrics, splits it into sub-goals and links the
+habits that feed it. Following the goal during its period and closing it
+are flow 14. Rules: R21, R24 and R26 of `/docs/product/business-rules.md`,
+item 17 of `/docs/product/mvp-scope.md`, ADR 0019 sections 6 and 8, ADR 0020
+sections 5 to 7, the goal entities of `/docs/data-model/redesign.md` and the
+Goals screen of `/docs/product/navigation.md`.
+
+## Contents
+
+- [Journey](#journey)
+- [What exists and what changes](#what-exists-and-what-changes)
+- [API](#api)
+- [Web](#web)
+- [Owner decisions](#owner-decisions)
+
+## Journey
+
+1. **Start.** From Goals (the tab of a horizon, on a period of its
+   navigator), from a parent goal ("Add a weekly goal" on a monthly one, or
+   "Add a sub-goal"), or from the habit form when a calendar habit needs a
+   goal and none fits (flow 06).
+2. **Horizon and period.** Weekly, monthly or quarterly, and the period:
+   the current one or the next one (decision 1). A period that already has
+   a parent goal of that horizon shows it and offers to open it instead.
+   A monthly or quarterly horizon that is locked by an unpaid penalty
+   (ADR 0019 section 6) shows the lock and its repurchase price, with a
+   link to the Shop (flow 19); the form does not open.
+3. **Area.** One of the 8 areas. A goal under a parent (a weekly goal under
+   a monthly one) takes the parent's area and does not ask.
+4. **SMART fields** (ADR 0020 section 5):
+   - **Title** (S): 3 to 80 characters, no digits, an infinitive verb and
+     the outcome suggested ("Lanzar la tienda en línea").
+   - **Why it matters** (R): mandatory, 1 to 500 characters.
+   - **How it is verified** (A): 1 to 500 characters.
+   - **Deadline** (T): a day inside the period, its last day by default.
+   - **Notes:** optional, up to 2,000 characters.
+5. **Metrics** (M): at least one (decision 2). Each one is:
+   - **Outcome:** a title, a unit (the habit units plus centimeters and
+     percent), a direction (up or down), a starting value (decision 6), a
+     minimum and a target. Example: "Seguidores", up, from 1,200, minimum
+     1,500, target 2,000.
+   - **Process:** computed by the app, never typed. A linked habit's
+     compliance percentage, a linked habit's accumulated total in its unit,
+     or the plan progress of the goal's calendar habits. Each with a minimum
+     and a target. Only habits already linked to the goal or to one of its
+     sub-goals can be chosen (decision 4).
+   - Up: `0 <= start < minimum <= target`. Down: `start > minimum >=
+     target >= 0`. Percentages run from 0 to 100.
+6. **Sub-goals** (optional, decision 2). Each one is a category of the
+   goal's area, a title, its own metrics and the same why, verification and
+   deadline rules. A sub-goal belongs to its parent's period and counts
+   inside the parent's "one per period".
+7. **Habits** (optional). The user links existing habits of the same branch
+   (decision 4) or creates one from here (flow 06, with the goal already
+   chosen). A calendar habit needs a goal, so this is where a user with
+   calendar blocks comes after flow 12.
+8. **Save.** The goal opens in its detail (`/goals/:id`, Summary tab).
+
+**Editing** (R26). Title, why, verification and notes are always editable.
+Until the period starts everything can change, and the goal and its
+metrics can be deleted (decision 3). From the first day of the period:
+- a metric's minimum, target, starting value and direction are fixed;
+- metrics, sub-goals and habits can still be added;
+- metrics and sub-goals cannot be removed, and the goal cannot be deleted:
+  it can only be closed (flow 14);
+- the deadline can only move later, inside the period.
+
+## What exists and what changes
+
+| Today | After this flow |
+|---|---|
+| No `goals` app; `Habit` has no goal | New `goals` app with `Goal`, `GoalMetric` and `MetricReading` (`redesign.md`); `Habit.goal_id` and `HabitHorizon.goal_id` |
+| A calendar habit needs only a series | A calendar habit also needs a goal of its branch (ADR 0019 section 7); creating or editing one without it is refused |
+| Every habit horizon lasts 7, 30 or 90 days | A linked habit's horizon is its goal's period (decision 4) |
+| `GoalLock` does not exist | Only read here: a locked horizon refuses new goals. Writing the lock (a failed goal's penalty) is flow 14, repurchasing it flow 19 |
+
+Calendar habits keep a frequency until their due days come from the series
+events, which belongs to the focus session flow (16).
+
+## API
+
+Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
+
+### Operations
+
+| Operation | Purpose |
+|---|---|
+| `GET /goals?horizon=&period_start=` | Goals of a period with their sub-goals, metrics and linked habit ids. Without filters, the live goals of the current periods |
+| `POST /goals` | Create a parent goal (with `parent_id` optional) or a sub-goal (`subgoal_of_id`), with its metrics in the same body |
+| `GET /goals/{id}` | One goal with sub-goals, metrics, linked habits and the lock state of its horizon |
+| `PATCH /goals/{id}` | Edit under R26. Uses `If-Match` like habits |
+| `DELETE /goals/{id}` | Only before the period starts (decision 3) |
+| `POST /goals/{id}/metrics` | Add a metric |
+| `PATCH /goal-metrics/{id}`, `DELETE /goal-metrics/{id}` | Edit or remove, under R26 |
+| `GET /goals/locks` | The horizons locked by an unpaid penalty and their price |
+| `POST /habits`, `PATCH /habits/{id}` | Gain `goal_id` (nullable for free habits, required for calendar habits) |
+
+The goal routes are online only, like habits (R30); goals join the sync
+pull so the device can read them offline.
+
+### Validation and errors
+
+| Case | Answer |
+|---|---|
+| Period not current or next, or `period_start` not the first day of a week (by `week_start_day`), month or quarter | `422 goal_period_invalid` |
+| A parent goal already exists for that horizon and period | `409 goal_period_taken` with `existing_id` |
+| Horizon locked by an unpaid penalty | `409 goal_creation_locked` with `price` |
+| `parent_id` not one horizon above, not a parent goal, another area, or a period that does not hold this one (decision 5) | `422 goal_parent_invalid` |
+| Sub-goal category outside the parent's area, or a sub-goal of a sub-goal | `422 subgoal_category_invalid` |
+| Too many metrics or sub-goals, or no metric | `422 goal_limit_reached` with `limit` (decision 2) |
+| Metric values out of order for their direction, or a process metric on a habit not linked to the goal | `422` validation errors on the field |
+| Title with digits | `422 title_has_digits` (R24) |
+| Changing fixed values, removing a metric or sub-goal, or deleting the goal after the period started | `409 goal_started` |
+| Habit linked to a goal of another branch | `422 goal_branch_mismatch` |
+| Calendar habit without a goal | `422` on `goal_id` |
+| Stale `If-Match` | `412` as everywhere |
+
+### Tests
+
+- One parent goal per horizon and period; sub-goals do not count against
+  it; a deleted goal frees its period.
+- Current and next period accepted, past and later periods refused, for the
+  three horizons and both week start days.
+- A locked monthly horizon refuses monthly goals and accepts weekly ones.
+- Hierarchy: weekly under monthly by the week's first day, monthly under
+  quarterly, the parent's area enforced.
+- Metric order rules for up and down; process metrics only on linked
+  habits.
+- Before and after the first day of the period: what can be edited, added,
+  removed and deleted.
+- Habit linking: branch rule, horizon replaced by the goal's period,
+  unlinking starts a new 30-day horizon, calendar habits cannot unlink.
+- Scoping: another user's goal, metric or habit answers 404; `user` never
+  comes from the body.
+- Export and account deletion include goals, metrics and readings.
+
+## Web
+
+### Routes
+
+- `/goals`: tabs Quarter, Month and Week with a period navigator
+  (`navigation.md`). An empty period shows "Create a goal".
+- `/goals/new?horizon=&period_start=&parent_id=&subgoal_of_id=`: the form.
+- `/goals/:id/edit`: the same form, with the fixed fields read-only once
+  the period started and a note that says why.
+
+### States
+
+| State | What the user sees |
+|---|---|
+| Period taken | The existing goal and "Open it" |
+| Horizon locked | The lock, its price and a link to the Shop |
+| Offline | The form is disabled and says it needs the connection (R30) |
+| No habit of the branch | The habits step offers to create one |
+| Period started | Fixed fields read-only with the reason; delete hidden |
+
+### Components from `@mikairo/ui`
+
+Tabs, a period navigator, a segmented control for the horizon, select for
+area and category, text field, text area, date field, a metric editor row
+(title, unit, direction, start, minimum, target), list rows for sub-goals
+and habits, banner, dialog and buttons. To be requested from the UI Mikairo
+session once this flow is approved.
+
+## Owner decisions
+
+To be approved. Each one has a recommendation.
+
+1. **Which periods.** A goal is created for the current period or the next
+   one of its horizon, never a past one or one further ahead. Creating it
+   mid-period is allowed; its process metrics count from the day it is
+   created.
+2. **Limits.** A goal or sub-goal has 1 to 5 metrics, and a parent goal up
+   to 5 sub-goals. A parent goal always has at least one metric of its own.
+   Two sub-goals may share a category.
+3. **Deleting.** A goal, a sub-goal or a metric can be deleted only before
+   the period starts. After that the goal can only be closed (flow 14), so
+   a failing goal cannot dodge its penalty. Deleting a goal unlinks its
+   free habits (each starts a new 30-day horizon) and is refused while a
+   calendar habit is linked to it (`409 goal_has_calendar_habits`).
+4. **Linking habits.** A habit links to a goal of its area, or to a sub-goal
+   of its category. Linking replaces the habit's current horizon with the
+   goal's period from that day; the rest of the old horizon closes without
+   a result, coins or bonus. Unlinking or changing goal starts a new 30-day
+   horizon. A calendar habit can change goal but never unlink.
+5. **Weeks inside months.** A weekly goal belongs to the monthly goal of
+   the month in which its week starts (by the user's week start day).
+6. **Starting value.** Every outcome metric has a starting value, saved as
+   its first reading. Progress is measured from it: (current − start) /
+   (target − start), capped at 100%. Without it, a goal of "reach 2,000
+   followers" starting at 1,200 would open at 60%.
