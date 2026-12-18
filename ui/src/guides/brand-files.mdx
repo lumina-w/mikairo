@@ -1,0 +1,237 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { PracticeExample } from '@/foundations/blocks';
+
+<Meta title="Guides/Brand files" />
+
+# Brand files
+
+Mi Kairo publishes five browser and installation icons and one scalable interface mark. Web, page and docs share the files from `@mikairo/ui/brands/*`. See [Brand](?path=/docs/foundations-brand--docs) for how to use the marks.
+
+## Files
+
+<table>
+  <thead>
+    <tr>
+      <th>File</th>
+      <th>Format and size</th>
+      <th>Use</th>
+      <th>Preview</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <a href="/brands/apple-touch-icon.png">apple-touch-icon.png</a>
+        <code className="block break-all">@mikairo/ui/brands/apple-touch-icon.png</code>
+      </td>
+      <td>PNG, 180 × 180</td>
+      <td>iOS and iPadOS home screen, opaque background</td>
+      <td>
+        <img src="/brands/apple-touch-icon.png" width={48} height={48} alt="" />
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <a href="/brands/favicon.ico">favicon.ico</a>
+        <code className="block break-all">@mikairo/ui/brands/favicon.ico</code>
+      </td>
+      <td>ICO, 16 × 16, 32 × 32, 48 × 48</td>
+      <td>Browser tabs, bookmarks and browser shortcuts</td>
+      <td>
+        <div className="flex items-end gap-3">
+          <img src="/brands/favicon.ico" width={16} height={16} alt="" />
+          <img src="/brands/favicon.ico" width={32} height={32} alt="" />
+          <img src="/brands/favicon.ico" width={48} height={48} alt="" />
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <a href="/brands/icon-192.png">icon-192.png</a>
+        <code className="block break-all">@mikairo/ui/brands/icon-192.png</code>
+      </td>
+      <td>PNG, 192 × 192</td>
+      <td>Manifest, any</td>
+      <td>
+        <img src="/brands/icon-192.png" width={48} height={48} alt="" />
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <a href="/brands/icon-512.png">icon-512.png</a>
+        <code className="block break-all">@mikairo/ui/brands/icon-512.png</code>
+      </td>
+      <td>PNG, 512 × 512</td>
+      <td>Manifest, any, high-resolution installation surfaces</td>
+      <td>
+        <img src="/brands/icon-512.png" width={48} height={48} alt="" />
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <a href="/brands/icon-maskable-512.png">icon-maskable-512.png</a>
+        <code className="block break-all">@mikairo/ui/brands/icon-maskable-512.png</code>
+      </td>
+      <td>PNG, 512 × 512</td>
+      <td>Manifest, maskable, Android adaptive home screen</td>
+      <td>
+        <img src="/brands/icon-maskable-512.png" width={48} height={48} alt="" />
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <a href="/brands/mark.svg">mark.svg</a>
+        <code className="block break-all">@mikairo/ui/brands/mark.svg</code>
+      </td>
+      <td>SVG, scalable</td>
+      <td>Interface mark, rendered through Logo in navbars and footers</td>
+      <td>
+        <div data-theme="light" className="inline-flex bg-surface rounded-control p-2">
+          <img src="/brands/mark.svg" width={48} height={48} alt="" />
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+The ICO holds three separately rendered sizes in one file. The 16 px frame fits standard browser tabs, the 32 px frame fits higher-density tabs, and the 48 px frame supports larger browser and shortcut surfaces. The browser selects the frame it needs. Every variant is generated from the same 24 × 24 vector mark. Its stroke width and geometry stay proportional at every size. The regular icons and ICO use the same rounded background and 90 percent mark share. The PNG frames are lossless, rendered from a high-density vector rasterization. The maskable mark is scaled to a diagonal of 72 percent of the icon, inside the central safe circle with a diameter of 80 percent. The Apple touch icon has an opaque brand background. Preview images never upscale small raster files. The linked files can be inspected at their native sizes.
+
+The single geometry master for browser, installation and interface icons is `src/brands/source/mark.svg`. The on-action color treatment comes from the color tokens. Run `pnpm --filter @mikairo/ui run brand:build` from the repository root to generate the six files and `pnpm --filter @mikairo/ui run brand:check` to verify them. The source vectors are used to produce the raster variants. Use the SVG mark through the Logo molecule in a navbar, footer or another interface element. WebP is used for raster content assets when needed. The browser and installation files use the formats in the table.
+
+## In a page
+
+Web, page and docs use the same set of files. During development and build, the library sync script materializes the shared files in each consumer's ignored `public/brands/` directory. Each origin serves its own offline-compatible URLs and owns its own manifest and start URL.
+
+The document head references the multi-resolution favicon and the Apple touch icon. Use the same URLs at each origin. The manifest URL in the example is the owning site's own manifest; adjust it to the consumer's configured route.
+
+```html
+<link
+  rel="icon"
+  href="/brands/favicon.ico"
+  sizes="16x16 32x32 48x48"
+  type="image/vnd.microsoft.icon"
+/>
+<link rel="apple-touch-icon" href="/brands/apple-touch-icon.png" sizes="180x180" />
+<link rel="manifest" href="/manifest.webmanifest" />
+```
+
+The installed app uses the three manifest icons below. The docs consumer receives the same files and will reference them when it adds its offline PWA manifest. The two regular PNG sizes meet Chromium's installation requirements; the 512 px maskable file provides the adaptive Android treatment. [Chrome web app manifest guidance](https://web.dev/learn/pwa/web-app-manifest).
+
+```json
+{
+  "icons": [
+    { "src": "/brands/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brands/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/brands/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
+```
+
+## Access from code
+
+The library exposes the generated vector mark through its public package subpath. In a Vite-based library implementation it can be resolved as an asset URL.
+
+```ts
+import markUrl from '@mikairo/ui/brands/mark.svg?url';
+```
+
+The future Logo molecule uses the mark and the appropriate theme treatment, with the accessible name and clearance applied once. The generated installation icons are for the browser and operating system. See [Brand](?path=/docs/foundations-brand--docs) for the use of each treatment.
+
+The existing consumer configurations invoke `ui/scripts/sync-brand-files.mjs` with `web`, `page` or `docs` as the consumer name during development and build. The script copies the canonical generated files, removes stale generated files and leaves each consumer's other public files intact. The generated copy is excluded from Git.
+
+For package setup and framework-specific styles, see [Installation](?path=/docs/guides-installation--docs).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Use the ICO for the document favicon and the PNG touch icon for iOS.
+        <PracticeExample>
+          <div className="flex items-center gap-inline">
+            <img src="/brands/favicon.ico" width={16} height={16} alt="" />
+            <img src="/brands/apple-touch-icon.png" width={48} height={48} alt="" />
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Commit separate 16 px and 32 px favicon PNGs alongside the multi-resolution ICO.
+        <PracticeExample>
+          <code>
+            {'favicon-16.png'}
+            <br />
+            {'favicon-32.png'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the 192 and 512 px regular icons and the 512 px maskable icon in the manifest.
+        <PracticeExample>
+          <div className="flex items-center gap-inline">
+            <img src="/brands/icon-192.png" width={32} height={32} alt="" />
+            <img src="/brands/icon-512.png" width={32} height={32} alt="" />
+            <img src="/brands/icon-maskable-512.png" width={32} height={32} alt="" />
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Upscale a favicon for an installation surface.
+        <PracticeExample>
+          <code>16 × 16 → 512 × 512</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the scalable mark through the library's Logo molecule for interface branding.
+        <PracticeExample mode="light">
+          <div className="flex items-center gap-inline">
+            <img src="/brands/mark.svg" width={24} height={24} alt="" />
+            {'Mi Kairo'}
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Use the 512 px PWA bitmap as a navbar or footer symbol.
+        <PracticeExample mode="light">
+          <div className="flex items-center gap-inline">
+            <img src="/brands/icon-512.png" width={24} height={24} alt="" />
+            {'Mi Kairo'}
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Regenerate the central assets and let each build materialize its local copies.
+        <PracticeExample>
+          <code>pnpm --filter @mikairo/ui run brand:build</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Keep manually maintained icon copies in individual consumers.
+        <PracticeExample>
+          <code>
+            {'web/public/icons/'}
+            <br />
+            {'page/public/icons/'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

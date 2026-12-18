@@ -1,70 +1,53 @@
 # Mi Kairo UI
 
-The `ui/` component of the Mi Kairo monorepo: the product design system package `@mikairo/ui`. It is the source of truth for Mi Kairo's design tokens, brand assets, font files, and approved reusable UI components. Repository-wide rules (agent standard, git flow, commits, CI, CD, release, deploy) live in the root `CLAUDE.md` and `AGENTS.md`.
+The `ui/` component of the Mi Kairo monorepo: the product design system package `@mikairo/ui`. It is the source of truth for Mi Kairo's design tokens, brand assets, font files, and future approved reusable UI components. Repository-wide rules (agent standard, git flow, commits, CI, CD, release, deploy) live in the root `CLAUDE.md` and `AGENTS.md`.
 
 ## Scope
 
-- Tokens and assets come from `src/tokens/tokens.json` and `src/assets/`.
+- Tokens come from `src/tokens/tokens.json`; brand masters and generated files live in `src/brands/`, and other assets in `src/assets/`.
 - `src/styles/tokens.css` is generated from the token source. Do not edit it by hand.
-- `MikairoLoader` is the first composed component. The atoms in `src/components/atoms/` follow the approved design handoff. Further components require an existing product specification or owner approval.
+- The current catalog contains the two Guides pages (Brand files, Installation) and the eight Foundations pages. Components will be added after the foundations are approved.
 - No product or business logic belongs in this package.
 - The package is a private workspace package: it is not published to npm or GitHub Packages. It follows the `dev -> stg -> main` flow of the repository and is released by `release.yml` with tags `ui-vX.Y.Z` and the changelog in `ui/CHANGELOG.md`.
-- Components inside the repository consume it as a workspace dependency, `"@mikairo/ui": "workspace:^1.1.0"`. `web` and `page` do not consume it yet.
+- Web, page and docs consume the shared brand files during development and build. Component adoption will use the workspace dependency `"@mikairo/ui": "workspace:^1.1.0"`.
 
 ## Naming
 
 Token source groups use `color`, `font`, `space`, `size`, `radius`, `shadow`, `motion`, `breakpoint`, `layout`, and `zIndex`. The spacing base is 4 px. Breakpoints are 360, 768, 1024, and 1440 px; the page, reading-content, modal, and onboarding container widths are 1200, 720, 480, and 560 px. Generated CSS variables use the `--mk-` prefix and kebab case:
 
-- `--mk-color-primary`, `--mk-color-text-secondary`
+- `--mk-color-action`, `--mk-color-fg-muted`
 - `--mk-font-family-sans`, `--mk-font-size-lg`, `--mk-line-height-lg`, `--mk-font-weight-semibold`
 - `--mk-space-4`, `--mk-size-header`, `--mk-radius-card`
 - `--mk-shadow-md`, `--mk-motion-duration-base`, `--mk-motion-easing-standard`
 - `--mk-breakpoint-md`, `--mk-container-page`, `--mk-z-index-modal`
 
-Color names describe use, not a product-specific hue. `primary` is Mi Kairo Teal. Light and dark values are selected through `data-theme="light|dark"`; if no explicit theme exists, the operating-system preference applies. Existing `--k-*` names are emitted as compatibility aliases during migration.
+Color roles are named by purpose, never by appearance or rank (`action`, `fg-muted`, `streak`, not `teal`, `primary` or `secondary`); `action` holds the Mi Kairo teal. The category swatches are the exception: their names are the `CategoryColor` codes of the API contract, because the user picks a hue. Every color value is hexadecimal (`#RRGGBB`, or `#RRGGBBAA` with transparency). Light and dark values are selected through `data-theme="light|dark"`; if no explicit theme exists, the operating-system preference applies. Existing `--k-*` names are emitted as compatibility aliases during migration.
 
 Run `pnpm --filter @mikairo/ui run tokens:build` after editing the JSON source. Breakpoints are also mapped to Tailwind's `sm`, `md`, `lg`, and `xl`; CSS media queries must use their literal values because custom properties cannot be used in media conditions.
 
 ## Fonts and assets
 
-Fonts are self-hosted WOFF2 files for Inter 400/500/600, Plus Jakarta Sans 600/700, and JetBrains Mono 500. Import `@mikairo/ui/fonts.css` to load them without a font CDN, or import `@mikairo/ui/styles.css` for fonts, tokens, Tailwind theme, and component styles together.
+Fonts are self-hosted WOFF2 files for Inter 400/500/600, Plus Jakarta Sans 600/700, and JetBrains Mono 500. Import `@mikairo/ui/fonts.css` to load them without a font CDN, or import `@mikairo/ui/styles.css` for fonts, tokens and Tailwind theme together.
 
-Brand marks, custom SVG icons, illustrations, and PWA icons are exported as URL strings, so consumers import named assets instead of maintaining handwritten SVG markup:
+Brand marks, graphics, illustrations, and PWA icons are exported as URL strings, so consumers import named assets instead of maintaining handwritten SVG markup:
 
 ```ts
-import { favicon, kairoIsotype } from '@mikairo/ui/assets';
+import { kairoIsotype } from '@mikairo/ui/assets';
 
 const navbarMark = kairoIsotype;
 ```
 
-The `assets/pwa/manifest.webmanifest` and `assets/pwa/head-snippet.html` files provide the PWA metadata reference. Product-specific names, route values, and descriptions remain in each consuming product's manifest.
+The `@mikairo/ui/brands/*` subpath publishes the five shared browser and installation icons and the scalable interface mark. `pnpm --filter @mikairo/ui run brand:build` generates them from the single SVG mark master and `pnpm --filter @mikairo/ui run brand:check` verifies the output. The sync script materializes these files in each consumer's ignored `public/brands/` directory during development and build. Each consumer owns its own manifest, routes and offline policy. See Storybook's Brand files guide.
 
 ## Icons
 
-Lucide is the only icon family for general interface icons. Use `lucide-react` throughout the library. Keep the icon family, size scale, and 1.75 stroke width consistent. Mi Kairo's logo, favicon, custom marks, coins, progress markers, and illustrations remain the supplied brand SVG assets, not replacements from Lucide. See the [official Lucide packages](https://lucide.dev/packages).
+Lucide is the only icon family for interface icons, including currency and reward indicators. Use existing `lucide-react` exports throughout the library with a consistent size scale and 1.75 stroke width. Brand and vendor logos, illustrations, and data visualizations may use dedicated artwork. See the [official Lucide packages](https://lucide.dev/packages).
 
-## Atoms and approved component
+## Foundations
 
-The atom set includes controls (`Button`, `IconButton`, `Input`, `Textarea`, `TimeInput`, `Select`, `Checkbox`, `Radio`, `Switch`, `Chip`), horizontal and vertical `Separator`, field labels and messages, text and accessibility helpers, layout primitives, page primitives (`Eyebrow`, `PendingValue`, `Section`, `SectionTitle`), configurable documentation text (`AppName`, `SupportEmail`), status and progress indicators, surfaces, actions and brand assets. `Icon` wraps Lucide at a fixed 1.75 stroke width. Import general icon components from `lucide-react`; do not write SVG markup by hand. Original Mi Kairo and vendor brand marks remain named SVG asset imports.
+Storybook documents Brand, Colors, Elevation, Iconography, Motion, Shape, Spacing and Typography as written MDX pages in `src/foundations/`. The guides in `src/guides/` document how a product installs the library (Installation) and the published brand files (Brand files). Each foundation renders examples from the existing token source.
 
-The molecule set composes these atoms into shared patterns: `AccordionItem`, `Banner`, `EmptyState`, `TextField`, `SelectField`, `TimeField`, `SearchField`, `CheckboxField`, `RadioGroup`, `RadioField`, `SegmentedControl`, `KpiCard`, `LinkListRow`, `ButtonListRow`, `StaticListRow`, `ListGroup`, `PageHeader`, `StepList`, and `Tooltip`.
-
-The organism set currently contains `Dialog`, `ConfirmDialog`, and `ToastRegion`: reusable modal, confirmation, and notification compositions. Toast content, action, duration, and dismissal are controlled by the consuming product. Product-specific page sections, navigation routes, and business behavior remain in the consuming component.
-
-## Component visuals
-
-Components with surfaces and controls use the shared radius tokens; square corners are not part of the Mi Kairo visual language. Interactive surfaces use the shared shadow and motion tokens, with transitions for state changes and reduced-motion support for animation. New components must follow this rule and existing atoms are being aligned to it.
-
-`MikairoLoader` animates the Mi Kairo mark for indeterminate loading states. The ring rotates and the Ember dot travels from the center to its endpoint. It accepts a localized `label`, optional pixel `size`, and `className`. Reduced-motion preferences show a static mark. It contains no product logic and uses the shared primary and Ember tokens.
-
-```tsx
-import '@mikairo/ui/styles.css';
-import { MikairoLoader } from '@mikairo/ui';
-
-<MikairoLoader label="Loading" size={28} />;
-```
-
-React consumers import the component directly. Astro consumers render it with `@astrojs/react` and omit client directives, so the loader is server-rendered without client hydration. React components in Astro require that integration to be configured. Astro sites can import only `tokens.css`, `fonts.css`, and `loader.css`; they do not need the Tailwind preflight in `styles.css`.
+`tests/foundations.test.ts` checks every color pair of `src/foundations/contrast-pairs.ts` against its WCAG minimum in both modes, that every color role has a Tailwind utility and that no component uses a primitive. The token source is not yet in the DTCG format with primitives and aliases that the corporate standard requires.
 
 ## Astro consumers
 
@@ -78,6 +61,7 @@ Requires Node 24 and pnpm 11.29.0, pinned at the repository root. Run from the r
 
 ```sh
 pnpm --filter @mikairo/ui run tokens:build
+pnpm --filter @mikairo/ui run tokens:check
 pnpm --filter @mikairo/ui run format:check
 pnpm --filter @mikairo/ui run lint
 pnpm --filter @mikairo/ui run typecheck
@@ -87,7 +71,7 @@ pnpm --filter @mikairo/ui run storybook:build
 pnpm --filter @mikairo/ui run test:a11y
 ```
 
-The root `pnpm run lint`, `typecheck`, `test`, `build` and `format:check` run every component through Turborepo. Vitest covers component behavior, and Playwright with axe (`test:a11y`) checks the Storybook organisms for WCAG A/AA violations. React and React DOM remain peer dependencies. CI runs the `ui / verify` job of `.github/workflows/ci.yml`.
+The root `pnpm run lint`, `typecheck`, `test`, `build` and `format:check` run every component through Turborepo. Vitest checks foundation tokens and Playwright checks the foundation documentation. React and React DOM remain peer dependencies. CI runs the `ui / verify` job of `.github/workflows/ci.yml`.
 
 ## References
 

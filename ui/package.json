@@ -15,14 +15,12 @@
       "import": "./dist/index.js"
     },
     "./assets": "./dist/assets/index.js",
-    "./brand/*": "./dist/brand/*",
+    "./base.css": "./dist/base.css",
+    "./brands/*": "./dist/brand-files/*",
     "./fonts.css": "./dist/fonts.css",
     "./fonts/*": "./dist/fonts/*",
     "./icons/*": "./dist/icons/*",
     "./illustrations/*": "./dist/illustrations/*",
-    "./loader.css": "./dist/loader.css",
-    "./logo/*": "./dist/logo/*",
-    "./pwa/*": "./dist/pwa/*",
     "./styles.css": "./dist/styles.css",
     "./theme.css": "./dist/theme.css",
     "./tokens.css": "./dist/tokens.css"
@@ -31,8 +29,9 @@
     "dist"
   ],
   "scripts": {
-    "build": "bash ../scripts/node-container.sh ui -- sh -c 'node scripts/generate-tokens.mjs && vite build && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs'",
+    "build": "bash ../scripts/node-container.sh ui -- sh -c 'node scripts/generate-brands.mjs --check && node scripts/generate-tokens.mjs --check && vite build && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs'",
     "tokens:build": "bash ../scripts/node-container.sh ui -- node scripts/generate-tokens.mjs",
+    "tokens:check": "bash ../scripts/node-container.sh ui -- node scripts/generate-tokens.mjs --check",
     "typecheck": "bash ../scripts/node-container.sh ui -- tsc -p tsconfig.json --noEmit",
     "lint": "bash ../scripts/node-container.sh ui -- eslint . --max-warnings=0",
     "format": "bash ../scripts/node-container.sh ui -- prettier --write .",
@@ -50,7 +49,9 @@
     "clean": "rm -rf dist coverage storybook-static playwright-report test-results .turbo node_modules",
     "test:integration": "echo 'ui test:integration: not applicable (no test is marked as integration yet)'",
     "test:e2e": "bash ../scripts/node-container.sh ui -- playwright test",
-    "test:watch": "bash ../scripts/node-container.sh ui --tty -- vitest"
+    "test:watch": "bash ../scripts/node-container.sh ui --tty -- vitest",
+    "brand:build": "bash ../scripts/node-container.sh ui -- node scripts/generate-brands.mjs",
+    "brand:check": "bash ../scripts/node-container.sh ui -- node scripts/generate-brands.mjs --check"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -83,6 +84,7 @@
     "prettier": "3.10.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "0.35.6",
     "storybook": "10.6.10",
     "tailwindcss": "4.3.5",
     "ts-dedent": "^2.3.0",
@@ -95,5 +97,8 @@
     "lucide-react": "^1.70.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "tailwind-merge": "3.7.3"
   }
 }

@@ -1,0 +1,122 @@
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const source = join(root, 'src/brands/source');
+const output = join(root, 'src/brands/generated');
+const { color } = JSON.parse(readFileSync(join(root, 'src/tokens/tokens.json'), 'utf8'));
+const check = process.argv.includes('--check');
+const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
+
+const png = (image) =>
+  image.png({ adaptiveFiltering: false, compressionLevel: 9, palette: false }).toBuffer();
+
+const markSvg = readFileSync(join(source, 'mark.svg'), 'utf8')
+  .replace(/<metadata(?:\s[^>]*)?>[\s\S]*?<\/metadata>/g, '')
+  .replace(/\s+xmlns:c2pa="[^"]*"/g, '')
+  .trim();
+
+const onPrimarySvg = markSvg.replace(
+  `stroke="${color.light.action}"`,
+  `stroke="${color.light['on-action']}"`,
+);
+if (onPrimarySvg === markSvg) {
+  throw new Error('The master mark must use the action color (the brand teal).');
+}
+
+const onPrimaryMark = await sharp(Buffer.from(onPrimarySvg), { density: 2400 })
+  .ensureAlpha()
+  .trim({ background: transparent })
+  .png()
+  .toBuffer();
+
+async function placeMark(size, width, height, rounded = false) {
+  const mark = await sharp(onPrimaryMark)
+    .resize(width, height, { fit: 'inside', kernel: 'lanczos3' })
+    .png()
+    .toBuffer();
+  const canvas = rounded
+    ? sharp(
+        Buffer.from(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" rx="${size * 0.22}" fill="${color.light.action}"/></svg>`,
+        ),
+      )
+    : sharp({
+        create: { width: size, height: size, channels: 4, background: color.light.action },
+      });
+  return png(canvas.composite([{ input: mark, gravity: 'centre' }]));
+}
+
+function regularIcon(size) {
+  const box = Math.round(size * 0.9);
+  return placeMark(size, box, box, true);
+}
+
+function appleTouchIcon() {
+  const size = 180;
+  const box = Math.round(size * 0.75);
+  return placeMark(size, box, box);
+}
+
+async function maskableIcon() {
+  const size = 512;
+  const { width, height } = await sharp(onPrimaryMark).metadata();
+  const scale = (size * 0.72) / Math.hypot(width, height);
+  return placeMark(size, Math.round(width * scale), Math.round(height * scale));
+}
+
+async function favicon() {
+  const sizes = [16, 32, 48];
+  const images = await Promise.all(sizes.map(regularIcon));
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(images.length, 4);
+  let offset = header.length + 16 * images.length;
+  const entries = images.map((data, index) => {
+    const size = sizes[index];
+    const entry = Buffer.alloc(16);
+    entry.writeUInt8(size, 0);
+    entry.writeUInt8(size, 1);
+    entry.writeUInt16LE(1, 4);
+    entry.writeUInt16LE(32, 6);
+    entry.writeUInt32LE(data.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    offset += data.length;
+    return entry;
+  });
+
+  return Buffer.concat([header, ...entries, ...images]);
+}
+
+const files = {
+  'apple-touch-icon.png': await appleTouchIcon(),
+  'favicon.ico': await favicon(),
+  'icon-192.png': await regularIcon(192),
+  'icon-512.png': await regularIcon(512),
+  'icon-maskable-512.png': await maskableIcon(),
+  'mark.svg': Buffer.from(markSvg + '\n'),
+};
+
+if (!check) mkdirSync(output, { recursive: true });
+const drift = [];
+for (const [name, bytes] of Object.entries(files)) {
+  const path = join(output, name);
+  if (check) {
+    if (!existsSync(path) || !readFileSync(path).equals(bytes)) drift.push(name);
+  } else {
+    writeFileSync(path, bytes);
+  }
+}
+for (const name of readdirSync(output)) {
+  if (!(name in files)) {
+    if (check) drift.push(name);
+    else rmSync(join(output, name));
+  }
+}
+if (drift.length) {
+  throw new Error(
+    `Brand files differ from their masters: ${drift.join(', ')}. Run pnpm run brand:build.`,
+  );
+}

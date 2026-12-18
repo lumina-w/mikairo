@@ -1,0 +1,1539 @@
+import {
+  type CSSProperties,
+  Fragment,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  Archive,
+  BarChart3,
+  Bell,
+  BookOpen,
+  CalendarDays,
+  CalendarX,
+  CalendarX2,
+  Check,
+  CheckCheck,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Circle,
+  Clock,
+  CloudCheck,
+  CloudOff,
+  Coffee,
+  Coins,
+  Download,
+  Eye,
+  EyeOff,
+  FileText,
+  FileUp,
+  Flame,
+  Home,
+  Info,
+  Languages,
+  LayoutGrid,
+  LineChart,
+  Lock,
+  LogOut,
+  Mail,
+  Medal,
+  Minus,
+  MonitorSmartphone,
+  Moon,
+  MoreHorizontal,
+  Pause,
+  Pencil,
+  Play,
+  Plus,
+  RefreshCw,
+  Search,
+  Settings,
+  Shield,
+  ShieldCheck,
+  SkipForward,
+  Smartphone,
+  Sparkles,
+  Sprout,
+  Square,
+  Sun,
+  Tag,
+  Target,
+  Timer,
+  Trash2,
+  TrendingUp,
+  Trophy,
+  Upload,
+  User,
+  UserRound,
+  X,
+  XCircle,
+} from 'lucide-react';
+import * as assets from '@/assets';
+import { contrastRatio } from '@/foundations/contrast';
+import {
+  type ColorRole,
+  type ContrastKind,
+  contrastPairs,
+  minimumContrast,
+} from '@/foundations/contrast-pairs';
+import themeCss from '@/styles/theme.css?raw';
+import tokenCss from '@/styles/tokens.css?raw';
+import tokens from '@/tokens/tokens.json';
+
+export { tokens };
+
+type Value = string | number;
+
+export function PracticeExample({
+  children,
+  mode,
+}: {
+  children: ReactNode;
+  mode?: 'light' | 'dark';
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      data-theme={mode}
+      className="mt-2 rounded-sm border border-border bg-surface p-3 text-fg"
+    >
+      {children}
+    </div>
+  );
+}
+
+const publishedVariables = new Set(
+  Array.from(tokenCss.matchAll(/(--mk-[a-z0-9-]+):/g), ([, name]) => name),
+);
+const themeAliases = Array.from(
+  themeCss.matchAll(/--([a-z0-9-]+):\s*var\((--mk-[a-z0-9-]+)\)/g),
+  ([, alias = '', variable = '']) => ({ alias, variable }),
+);
+const kebab = (name: string) =>
+  name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`).replaceAll('_', '-');
+
+function tokenVariable(group: string, name: string): string {
+  const suffix = group === 'color' ? name : kebab(name);
+  const variable =
+    group === 'layout' && name.startsWith('container')
+      ? `--mk-container-${kebab(name.slice('container'.length)).replace(/^-/, '')}`
+      : `--mk-${group}-${suffix}`;
+  if (!publishedVariables.has(variable)) throw new Error(`Undocumented token mapping: ${variable}`);
+  return variable;
+}
+
+function tailwindUtilities(variable: string, group: string, name: string): string[] {
+  if (group === 'space') {
+    const step = name.replace('2-5', '2.5');
+    return [`gap-${step}`, `p-${step}`];
+  }
+  if (group === 'breakpoint') return [`${name}:`];
+  if (group === 'gap' || group === 'inset')
+    return themeAliases
+      .filter((entry) => entry.variable === variable)
+      .map(({ alias }) => `${group === 'gap' ? 'gap' : 'p'}-${alias.slice('spacing-'.length)}`);
+  if (group === 'motion-duration' && ['base', 'micro', 'sheet'].includes(name))
+    return [`duration-${name}`];
+
+  return themeAliases
+    .filter((entry) => entry.variable === variable)
+    .flatMap(({ alias }) => {
+      if (alias.startsWith('color-')) {
+        const color = alias.slice('color-'.length);
+        if (color.startsWith('border') || color.endsWith('-border')) return [`border-${color}`];
+        if (color.endsWith('-bg')) return [`bg-${color}`];
+        if (color === 'focus-ring') return [`ring-${color}`];
+        if (
+          color.startsWith('fg') ||
+          color.startsWith('on-') ||
+          color.endsWith('-text') ||
+          /-fg(-|$)/.test(color)
+        )
+          return [`text-${color}`];
+        return [`bg-${color}`, `text-${color}`];
+      }
+      if (alias.startsWith('radius-')) return [`rounded-${alias.slice('radius-'.length)}`];
+      if (alias.startsWith('spacing-control-')) return [`h-${alias.slice('spacing-'.length)}`];
+      if (alias.startsWith('spacing-')) return [`size-${alias.slice('spacing-'.length)}`];
+      return [alias];
+    });
+}
+
+function Utilities({ variable, group, name }: { variable: string; group: string; name: string }) {
+  const utilities = tailwindUtilities(variable, group, name);
+  return utilities.length ? (
+    <div className="grid gap-1">
+      {utilities.map((utility) => (
+        <code key={utility}>{utility}</code>
+      ))}
+    </div>
+  ) : (
+    <span>CSS variable</span>
+  );
+}
+
+type PreviewKind =
+  | 'radius'
+  | 'shadow'
+  | 'space'
+  | 'font'
+  | 'icon'
+  | 'size'
+  | 'layout'
+  | 'breakpoint'
+  | 'border'
+  | 'weight'
+  | 'tracking'
+  | 'opacity'
+  | 'layer'
+  | 'duration'
+  | 'easing';
+
+function MotionGraph({ name, kind }: { name: string; kind: 'duration' | 'easing' }) {
+  if (kind === 'duration') {
+    const duration = tokens.motion.duration[name as keyof typeof tokens.motion.duration];
+    const longest = Math.max(...Object.values(tokens.motion.duration).map(parseFloat));
+    const percentage = (parseFloat(duration) / longest) * 100;
+    return (
+      <div role="img" aria-label={`${duration} on a ${longest} ms timeline`}>
+        <div className="rounded-full bg-track" style={{ height: 'var(--mk-space-2)' }}>
+          <span
+            className="block h-full rounded-full bg-action"
+            style={{ width: `${percentage}%` }}
+          />
+        </div>
+        <div className="flex justify-between text-xs text-fg-muted">
+          <span>0 ms</span>
+          <span>{longest} ms</span>
+        </div>
+      </div>
+    );
+  }
+
+  const easing = tokens.motion.easing[name as keyof typeof tokens.motion.easing];
+  const points = easing.match(/-?\d*\.?\d+/g)?.map(Number);
+  const path =
+    points && points.length === 4
+      ? `M 0 100 C ${points[0]! * 100} ${100 - points[1]! * 100}, ${points[2]! * 100} ${100 - points[3]! * 100}, 100 0`
+      : 'M 0 100 L 100 0';
+
+  return (
+    <div
+      role="img"
+      aria-label={`${name} easing: ${easing}. Horizontal axis is elapsed time and vertical axis is completion.`}
+    >
+      <div className="text-xs text-fg-muted">Progress</div>
+      <svg
+        aria-hidden="true"
+        viewBox="-4 -4 108 108"
+        className="block w-full"
+        style={{ maxHeight: 'calc(var(--mk-space-12) * 3)' }}
+      >
+        <path
+          d="M 0 0 V 100 H 100"
+          fill="none"
+          stroke="var(--mk-color-border-control)"
+          strokeWidth={1}
+        />
+        <path
+          d="M 0 50 H 100 M 50 0 V 100"
+          fill="none"
+          stroke="var(--mk-color-border)"
+          strokeWidth={0.75}
+          strokeDasharray="3 3"
+        />
+        <path
+          d={path}
+          fill="none"
+          stroke="var(--mk-color-action)"
+          strokeWidth={2}
+          strokeLinecap="round"
+        />
+        <circle cx={0} cy={100} r={2} fill="var(--mk-color-action)" />
+        <circle cx={100} cy={0} r={2} fill="var(--mk-color-action)" />
+      </svg>
+      <div className="flex justify-between text-xs text-fg-muted">
+        <span>0%</span>
+        <span>Time</span>
+        <span>100%</span>
+      </div>
+    </div>
+  );
+}
+
+const animationVariables = Array.from(
+  themeCss.matchAll(/--(animate-[a-z0-9-]+):\s*([^;]+);/g),
+  ([, utility = '', value = '']) => ({ utility, value: value.replace(/\s+/g, ' ').trim() }),
+);
+const reducedMotionCss = themeCss.split('@media (prefers-reduced-motion: reduce)')[1] ?? '';
+
+function reducedMotionFallback(utility: string): string {
+  const rule = reducedMotionCss.split('}').find((block) => block.includes(`.${utility}`));
+  if (rule?.includes('animation: none')) return 'Stopped';
+  if (rule?.includes('fade-in')) return 'Opacity fade';
+  return 'Duration 0 ms';
+}
+
+export function AnimationTable({ uses }: { uses: Record<string, string> }) {
+  const rows = [...animationVariables].sort((a, b) => a.utility.localeCompare(b.utility, 'en'));
+  return (
+    <div className="max-w-full overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>CSS custom property</th>
+            <th>Tailwind</th>
+            <th>Value</th>
+            <th>Reduced motion</th>
+            <th>Use</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ utility, value }) => (
+            <tr key={utility}>
+              <td>
+                <code className="break-all">--{utility}</code>
+              </td>
+              <td>
+                <code>{utility}</code>
+              </td>
+              <td>
+                <code className="break-all">{value}</code>
+              </td>
+              <td>{reducedMotionFallback(utility)}</td>
+              <td>{uses[utility.slice('animate-'.length)]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const MOTION_PREVIEW_HOLD_MS = 700;
+
+function MotionPreview({
+  name,
+  variable,
+  kind,
+}: {
+  name: string;
+  variable: string;
+  kind: 'duration' | 'easing';
+}) {
+  const durationName = kind === 'duration' ? name : 'sheet';
+  const durationMs = parseFloat(
+    tokens.motion.duration[durationName as keyof typeof tokens.motion.duration],
+  );
+  const [phase, setPhase] = useState<'start' | 'moving'>('start');
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Each cycle plays start to end with the token, holds, then snaps back without a transition.
+    const delay = phase === 'start' ? MOTION_PREVIEW_HOLD_MS : durationMs + MOTION_PREVIEW_HOLD_MS;
+    const timer = window.setTimeout(() => setPhase(phase === 'start' ? 'moving' : 'start'), delay);
+    return () => window.clearTimeout(timer);
+  }, [phase, durationMs]);
+
+  const moving = phase === 'moving';
+  return (
+    <div
+      style={{
+        display: 'grid',
+        gap: 'var(--mk-gap-inline)',
+        minWidth: 'calc(var(--mk-space-12) * 3)',
+      }}
+    >
+      <MotionGraph name={name} kind={kind} />
+      <div aria-hidden="true" className="relative h-6 rounded-full bg-track">
+        <span
+          data-motion-preview={phase}
+          className="absolute top-0 size-6 rounded-full bg-action"
+          style={{
+            left: moving ? 'calc(100% - var(--mk-space-6))' : 0,
+            transitionProperty: moving ? 'left' : 'none',
+            transitionDuration: `var(${kind === 'duration' ? variable : '--mk-motion-duration-sheet'})`,
+            transitionTimingFunction: `var(${kind === 'easing' ? variable : '--mk-motion-easing-standard'})`,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function SpacingRuler({
+  length,
+  vertical = false,
+}: {
+  length: string | number;
+  vertical?: boolean;
+}) {
+  const tick = 'var(--mk-space-3)';
+  const line = 'var(--mk-border-width-default) solid var(--mk-color-action)';
+  return (
+    <div
+      aria-hidden="true"
+      data-spacing-ruler=""
+      style={{
+        width: vertical ? tick : length,
+        height: vertical ? length : tick,
+        position: 'relative',
+        flexShrink: 0,
+      }}
+    >
+      <span
+        style={{
+          position: 'absolute',
+          ...(vertical
+            ? { top: 0, bottom: 0, left: '50%', borderLeft: line }
+            : { left: 0, right: 0, top: '50%', borderTop: line }),
+        }}
+      />
+      {(['start', 'end'] as const).map((end) => (
+        <span
+          key={end}
+          style={{
+            position: 'absolute',
+            ...(vertical
+              ? {
+                  left: 0,
+                  right: 0,
+                  [end === 'start' ? 'top' : 'bottom']: 0,
+                  borderTop: line,
+                  transform: end === 'start' ? 'translateY(-50%)' : 'translateY(50%)',
+                }
+              : {
+                  top: 0,
+                  bottom: 0,
+                  [end === 'start' ? 'left' : 'right']: 0,
+                  borderLeft: line,
+                  transform: end === 'start' ? 'translateX(-50%)' : 'translateX(50%)',
+                }),
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function SpacingMeasure({
+  length,
+  vertical = false,
+}: {
+  length: string | number;
+  vertical?: boolean;
+}) {
+  return (
+    <div
+      style={{
+        width: 'max-content',
+        padding: 'var(--mk-space-1)',
+      }}
+    >
+      <SpacingRuler length={length} vertical={vertical} />
+    </div>
+  );
+}
+
+function TokenPreview({
+  kind,
+  group,
+  name,
+  variable,
+  mode,
+}: {
+  kind: PreviewKind;
+  group: string;
+  name: string;
+  variable: string;
+  mode: 'light' | 'dark';
+}) {
+  const value = `var(${variable})`;
+  const block: CSSProperties = {
+    display: 'block',
+    backgroundColor: 'var(--mk-color-action)',
+    width: 'var(--mk-space-12)',
+    height: 'var(--mk-space-6)',
+    maxWidth: '100%',
+  };
+  if (kind === 'icon') {
+    return (
+      <Search
+        aria-hidden="true"
+        strokeWidth={1.75}
+        style={{ width: value, height: value, color: 'var(--mk-color-fg)' }}
+      />
+    );
+  }
+  if (kind === 'font' || kind === 'weight' || kind === 'tracking') {
+    const family = kind === 'weight' && name === 'bold' ? 'display' : 'sans';
+    return (
+      <span
+        style={{
+          fontFamily: kind === 'font' ? value : `var(--mk-font-family-${family})`,
+          fontWeight: kind === 'weight' ? value : undefined,
+          letterSpacing: kind === 'tracking' ? value : undefined,
+          fontSize: 'var(--mk-font-size-xl)',
+        }}
+      >
+        Aa 123
+      </span>
+    );
+  }
+  if (kind === 'duration' || kind === 'easing')
+    return <MotionPreview name={name} variable={variable} kind={kind} />;
+  if (kind === 'layer') {
+    const layers = Object.keys(tokens.zIndex) as (keyof typeof tokens.zIndex)[];
+    return (
+      <div
+        aria-hidden="true"
+        className="relative isolate"
+        style={{ width: 'var(--mk-space-12)', height: 'var(--mk-space-12)' }}
+      >
+        {layers.map((layer, index) => (
+          <span
+            key={layer}
+            className="absolute rounded-sm border border-border-control"
+            style={{
+              width: 'var(--mk-space-6)',
+              height: 'var(--mk-space-6)',
+              left: `calc(var(--mk-space-1) * ${index})`,
+              top: `calc(var(--mk-space-1) * ${index})`,
+              zIndex: `var(${tokenVariable('z-index', layer)})`,
+              backgroundColor:
+                layer === name ? 'var(--mk-color-action)' : 'var(--mk-color-surface)',
+            }}
+          />
+        ))}
+      </div>
+    );
+  }
+  if (kind === 'breakpoint' || (kind === 'layout' && name.startsWith('container'))) {
+    return <SpacingMeasure length={value} />;
+  }
+  if (kind === 'layout') {
+    if (name === 'pageGutter' || name === 'pageGutterEnd' || name === 'sectionSpacing') {
+      return <ResponsiveLayoutValue name={name} width={tokens.breakpoint.sm} preview />;
+    }
+    return <SpacingMeasure length={value} vertical={name.startsWith('sectionSpacing')} />;
+  }
+  if (kind === 'size') {
+    const horizontal = name === 'sidebar' || name === 'rail';
+    return <SpacingMeasure length={value} vertical={!horizontal} />;
+  }
+  if (kind === 'space')
+    return <SpacingMeasure length={value} vertical={group === 'gap' && name !== 'inline'} />;
+  return (
+    <div
+      data-theme={mode}
+      style={{
+        background: kind === 'shadow' ? 'var(--mk-color-surface-sunken)' : undefined,
+        padding: kind === 'shadow' ? 'var(--mk-space-3)' : undefined,
+      }}
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          ...block,
+          backgroundColor:
+            kind === 'shadow'
+              ? 'var(--mk-color-surface-elevated)'
+              : kind === 'border'
+                ? 'var(--mk-color-surface)'
+                : block.backgroundColor,
+          border: kind === 'border' ? `${value} solid var(--mk-color-border-control)` : undefined,
+          borderRadius: kind === 'radius' ? value : undefined,
+          boxShadow: kind === 'shadow' ? value : undefined,
+          opacity: kind === 'opacity' ? value : undefined,
+        }}
+      />
+    </div>
+  );
+}
+
+export function TokenTable({
+  group,
+  values,
+  darkValues,
+  preview,
+  scale = false,
+  uses,
+}: {
+  group: string;
+  values: Record<string, Value>;
+  darkValues?: Record<string, Value>;
+  preview: PreviewKind;
+  scale?: boolean;
+  uses?: Record<string, string>;
+}) {
+  const entries = Object.entries(values).sort(([a, x], [b, y]) =>
+    scale ? parseFloat(String(x)) - parseFloat(String(y)) : a.localeCompare(b, 'en'),
+  );
+  const widePreview = preview === 'layout' || preview === 'breakpoint';
+  const columns = 2 + (darkValues ? 2 : 1) + (uses ? 1 : 0);
+  const sample = (name: string, variable: string, mode: 'light' | 'dark' = 'light') => (
+    <TokenPreview kind={preview} group={group} name={name} variable={variable} mode={mode} />
+  );
+
+  return (
+    <div className="max-w-full overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>CSS custom property</th>
+            <th>Tailwind</th>
+            {darkValues ? (
+              <>
+                <th>Light</th>
+                <th>Dark</th>
+              </>
+            ) : (
+              <th>Value</th>
+            )}
+            {uses && <th>Use</th>}
+            {!widePreview && !darkValues && <th>Preview</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map(([name, value]) => {
+            const variable = tokenVariable(group, name);
+            return (
+              <Fragment key={name}>
+                <tr>
+                  <td>
+                    <code className="break-all">{variable}</code>
+                  </td>
+                  <td>
+                    <Utilities variable={variable} group={group} name={name} />
+                  </td>
+                  {darkValues ? (
+                    (['light', 'dark'] as const).map((mode) => (
+                      <td key={mode}>
+                        <div className="grid gap-2">
+                          {sample(name, variable, mode)}
+                          <code className="break-all">
+                            {mode === 'light' ? value : darkValues[name]}
+                          </code>
+                        </div>
+                      </td>
+                    ))
+                  ) : (
+                    <td>
+                      <code>{value}</code>
+                    </td>
+                  )}
+                  {uses && <td>{uses[name]}</td>}
+                  {!widePreview && !darkValues && <td>{sample(name, variable)}</td>}
+                </tr>
+                {widePreview && (
+                  <tr>
+                    <td colSpan={columns}>{sample(name, variable)}</td>
+                  </tr>
+                )}
+              </Fragment>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const responsiveWidths = [
+  { label: 'Mobile', width: tokens.breakpoint.sm },
+  { label: 'Tablet', width: tokens.breakpoint.md },
+  { label: 'Desktop', width: tokens.breakpoint.xl },
+];
+
+function ResponsiveLayoutValue({
+  name,
+  width,
+  preview = false,
+}: {
+  name: keyof typeof tokens.layout;
+  width: string;
+  preview?: boolean;
+}) {
+  const variable = `var(${tokenVariable('layout', name)})`;
+  const container = name.startsWith('container');
+  const section = name === 'sectionSpacing';
+  const property = container
+    ? 'width'
+    : section
+      ? 'row-gap'
+      : name === 'pageGutterEnd'
+        ? 'padding-inline-end'
+        : 'padding-inline-start';
+  const [measurement, setMeasurement] = useState<number>();
+  const measure = useCallback(
+    (element: HTMLDivElement | null) => {
+      if (element) {
+        const value = parseFloat(getComputedStyle(element).getPropertyValue(property));
+        setMeasurement(value);
+      }
+    },
+    [property],
+  );
+
+  return (
+    <div className="relative">
+      <div
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          width: 0,
+          height: 0,
+          overflow: 'hidden',
+          visibility: 'hidden',
+        }}
+      >
+        <div key={width} style={{ width, containerType: 'inline-size' }}>
+          <div
+            ref={measure}
+            style={{
+              display: 'grid',
+              width: container ? `min(100%, ${variable})` : '100%',
+              rowGap: section ? variable : undefined,
+              paddingInlineStart: name === 'pageGutter' ? variable : undefined,
+              paddingInlineEnd:
+                name === 'pageGutterEnd' || name === 'pageGutter' ? variable : undefined,
+            }}
+          />
+        </div>
+      </div>
+      {measurement !== undefined &&
+        (preview ? (
+          <SpacingMeasure length={measurement} vertical={section} />
+        ) : (
+          <span>{Math.round(measurement * 10) / 10} px</span>
+        ))}
+    </div>
+  );
+}
+
+function ResponsiveShellValue({
+  kind,
+  index,
+  preview = false,
+}: {
+  kind: 'header' | 'navigation';
+  index: number;
+  preview?: boolean;
+}) {
+  const size =
+    kind === 'header'
+      ? index === 0
+        ? 'header'
+        : 'headerDesktop'
+      : (['bottomNav', 'rail', 'sidebar'] as const)[index]!;
+  const value = tokens.size[size];
+  const horizontal = kind === 'header' || index === 0;
+  if (preview) return <SpacingMeasure length={value} vertical={horizontal} />;
+  return (
+    <div className="grid gap-1">
+      <code style={{ fontSize: 'var(--mk-font-size-xs)', overflowWrap: 'anywhere' }}>
+        {tokenVariable('size', size)}
+      </code>
+      <span>{parseFloat(value)} px</span>
+    </div>
+  );
+}
+
+export function ResponsiveSpacing() {
+  const [selected, setSelected] = useState(0);
+  const [selectedRole, setSelectedRole] = useState<
+    keyof typeof tokens.layout | 'header' | 'navigation'
+  >('pageGutter');
+  const activeWidth = responsiveWidths[selected]!.width;
+  const roles = [
+    'containerPage',
+    'containerContent',
+    'containerModal',
+    'containerOnboarding',
+    'pageGutter',
+    'pageGutterEnd',
+    'sectionSpacing',
+  ] as const;
+  return (
+    <div className="max-w-full overflow-x-auto" data-spacing-document="">
+      <div className="flex flex-wrap items-center gap-inline pb-3">
+        <span>Preview:</span>
+        {responsiveWidths.map(({ label }, index) => (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={selected === index}
+            className="rounded-control border border-border-control px-3 py-2"
+            style={{
+              backgroundColor:
+                selected === index ? 'var(--mk-color-action)' : 'var(--mk-color-surface)',
+              color: selected === index ? 'var(--mk-color-on-action)' : 'var(--mk-color-fg)',
+            }}
+            onClick={() => setSelected(index)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div
+        className="rounded-control border border-border p-3 mb-3"
+        data-responsive-spacing-preview=""
+        style={{ width: 'max-content', minWidth: '100%' }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-inline">
+          <code>
+            {selectedRole === 'header'
+              ? 'Header height'
+              : selectedRole === 'navigation'
+                ? 'Navigation size'
+                : tokenVariable('layout', selectedRole)}
+          </code>
+          {selectedRole === 'header' || selectedRole === 'navigation' ? (
+            <ResponsiveShellValue kind={selectedRole} index={selected} />
+          ) : (
+            <ResponsiveLayoutValue name={selectedRole} width={activeWidth} />
+          )}
+        </div>
+        {selectedRole === 'header' || selectedRole === 'navigation' ? (
+          <ResponsiveShellValue kind={selectedRole} index={selected} preview />
+        ) : (
+          <ResponsiveLayoutValue name={selectedRole} width={activeWidth} preview />
+        )}
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Role</th>
+            {responsiveWidths.map(({ label, width }) => (
+              <th key={label}>
+                {label} ({width})
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {roles.map((name) => (
+            <tr key={name}>
+              <td>
+                <button
+                  type="button"
+                  aria-pressed={selectedRole === name}
+                  className="text-left rounded-control px-2 py-1"
+                  style={{
+                    color:
+                      selectedRole === name ? 'var(--mk-color-action-text)' : 'var(--mk-color-fg)',
+                    backgroundColor:
+                      selectedRole === name ? 'var(--mk-color-action-subtle)' : undefined,
+                  }}
+                  onClick={() => setSelectedRole(name)}
+                >
+                  <code>{tokenVariable('layout', name)}</code>
+                </button>
+              </td>
+              {responsiveWidths.map(({ width }) => (
+                <td key={width}>
+                  <ResponsiveLayoutValue name={name} width={width} />
+                </td>
+              ))}
+            </tr>
+          ))}
+          {(['header', 'navigation'] as const).map((kind) => (
+            <tr key={kind}>
+              <td>
+                <button
+                  type="button"
+                  aria-pressed={selectedRole === kind}
+                  className="text-left rounded-control px-2 py-1"
+                  style={{
+                    color:
+                      selectedRole === kind ? 'var(--mk-color-action-text)' : 'var(--mk-color-fg)',
+                    backgroundColor:
+                      selectedRole === kind ? 'var(--mk-color-action-subtle)' : undefined,
+                  }}
+                  onClick={() => setSelectedRole(kind)}
+                >
+                  {kind === 'header' ? 'Header height' : 'Navigation size'}
+                </button>
+              </td>
+              {responsiveWidths.map(({ width }, index) => (
+                <td key={width}>
+                  <ResponsiveShellValue kind={kind} index={index} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const productColor = (name: string) =>
+  name.startsWith('heatmap-') ||
+  name.startsWith('terminal-') ||
+  name === 'device-frame' ||
+  name === 'manual-entry';
+
+export function ColorRoles({ product = false }: { product?: boolean }) {
+  const values = Object.fromEntries(
+    Object.entries(tokens.color.light).filter(([name]) => productColor(name) === product),
+  );
+  return <ColorTable group="color" values={values} darkValues={tokens.color.dark} />;
+}
+
+function ColorValue({ value }: { value: string }) {
+  return (
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--mk-gap-inline)' }}>
+      <span
+        aria-hidden="true"
+        style={{
+          display: 'inline-block',
+          width: 'var(--mk-space-6)',
+          height: 'var(--mk-space-6)',
+          flexShrink: 0,
+          backgroundColor: value,
+          border: 'var(--mk-border-width-default) solid var(--mk-color-border-control)',
+        }}
+      />
+      <code>{value}</code>
+    </div>
+  );
+}
+
+export function ColorTable({
+  group,
+  values,
+  darkValues,
+}: {
+  group: 'color' | 'color-category';
+  values: Record<string, string>;
+  darkValues?: Record<string, string>;
+}) {
+  return (
+    <div className="max-w-full overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>CSS custom property</th>
+            <th>Tailwind</th>
+            <th>{darkValues ? 'Light' : 'Value'}</th>
+            {darkValues && <th>Dark</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(values)
+            .sort(([a], [b]) => a.localeCompare(b, 'en'))
+            .map(([name, value]) => {
+              const variable = tokenVariable(group, name);
+              return (
+                <tr key={name}>
+                  <td>
+                    <code className="break-all">{variable}</code>
+                  </td>
+                  <td>
+                    <Utilities variable={variable} group={group} name={name} />
+                  </td>
+                  <td>
+                    <ColorValue value={value} />
+                  </td>
+                  {darkValues && (
+                    <td>
+                      <ColorValue value={darkValues[name]!} />
+                    </td>
+                  )}
+                </tr>
+              );
+            })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const textStyleName = (key: string) => kebab(key).replace(/(\D)(\d)/, '$1-$2');
+
+export function TextStyles({ uses }: { uses: Record<string, string> }) {
+  const styles = Object.entries(tokens.font.textStyle).sort(
+    ([a, x], [b, y]) =>
+      parseFloat(tokens.font.size[x.size as keyof typeof tokens.font.size].size) -
+        parseFloat(tokens.font.size[y.size as keyof typeof tokens.font.size].size) ||
+      a.localeCompare(b, 'en'),
+  );
+  return (
+    <div className="max-w-full overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>CSS custom property</th>
+            <th>Tailwind</th>
+            <th>Value</th>
+            <th>Use</th>
+            <th>Preview</th>
+          </tr>
+        </thead>
+        <tbody>
+          {styles.map(([key, style]) => {
+            const name = textStyleName(key);
+            const variable = `--mk-text-style-${name}`;
+            if (!publishedVariables.has(`${variable}-font-size`))
+              throw new Error(`Undocumented token mapping: ${variable}`);
+            const size = tokens.font.size[style.size as keyof typeof tokens.font.size];
+            return (
+              <tr key={key}>
+                <td>
+                  <code className="break-all">{variable}-*</code>
+                </td>
+                <td>
+                  <code>text-style-{name}</code>
+                </td>
+                <td>
+                  <code className="block">
+                    {style.family}, {size.size}/{size.lineHeight}
+                  </code>
+                  <code className="block">
+                    {style.weight}
+                    {style.letterSpacing !== 'normal' && `, ${style.letterSpacing} tracking`}
+                    {style.textTransform !== 'none' && `, ${style.textTransform}`}
+                  </code>
+                </td>
+                <td>{uses[name]}</td>
+                <td>
+                  <span
+                    style={{
+                      fontFamily: `var(${variable}-font-family)`,
+                      fontSize: `var(${variable}-font-size)`,
+                      lineHeight: `var(${variable}-line-height)`,
+                      fontWeight: `var(${variable}-font-weight)`,
+                      letterSpacing: `var(${variable}-letter-spacing)`,
+                      textTransform:
+                        `var(${variable}-text-transform)` as CSSProperties['textTransform'],
+                    }}
+                  >
+                    Build progress
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function TextSizeTable({ numeric = false }: { numeric?: boolean }) {
+  const entries = numeric
+    ? (['kpi', 'timerMobile', 'timerDesktop'] as const).map(
+        (name) => [name, tokens.font.numeric[name]] as const,
+      )
+    : Object.entries(tokens.font.size).sort(
+        ([, a], [, b]) => parseFloat(a.size) - parseFloat(b.size),
+      );
+  return (
+    <div className="max-w-full overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>CSS custom property</th>
+            <th>Tailwind</th>
+            <th>Size</th>
+            <th>Line height</th>
+            <th>Preview</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map(([name, style]) => {
+            const size = tokenVariable('font-size', name);
+            const leading = tokenVariable('line-height', name);
+            const utility =
+              name === 'timerMobile'
+                ? 'text-timer'
+                : name === 'timerDesktop'
+                  ? 'text-timer-lg'
+                  : `text-${name}`;
+            return (
+              <tr key={name}>
+                <td>
+                  <div className="grid gap-1">
+                    <code className="break-all">{size}</code>
+                    <code className="break-all">{leading}</code>
+                  </div>
+                </td>
+                <td>
+                  <code>{utility}</code>
+                </td>
+                <td>
+                  <code>{style.size}</code>
+                </td>
+                <td>
+                  <code>{style.lineHeight}</code>
+                </td>
+                <td>
+                  <span
+                    style={{
+                      display: 'block',
+                      fontFamily: 'var(--mk-font-family-sans)',
+                      fontSize: `var(${size})`,
+                      lineHeight: `var(${leading})`,
+                      fontWeight: numeric
+                        ? 'var(--mk-font-weight-semibold)'
+                        : 'var(--mk-font-weight-regular)',
+                      fontVariantNumeric: numeric ? 'var(--mk-font-variant-numeric)' : undefined,
+                      color: 'var(--mk-color-fg)',
+                    }}
+                  >
+                    {numeric
+                      ? name === 'kpi'
+                        ? '128'
+                        : '24:59'
+                      : 'Build progress one day at a time.'}
+                  </span>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function TypeSpecimens() {
+  return <TextSizeTable />;
+}
+
+export function NumericSpecimens() {
+  return <TextSizeTable numeric />;
+}
+
+export function IconCatalog() {
+  const icons = {
+    AlertCircle,
+    AlertTriangle,
+    Archive,
+    BarChart3,
+    Bell,
+    BookOpen,
+    CalendarDays,
+    CalendarX,
+    CalendarX2,
+    Check,
+    CheckCheck,
+    CheckCircle2,
+    ChevronDown,
+    ChevronLeft,
+    ChevronRight,
+    Circle,
+    Clock,
+    CloudCheck,
+    CloudOff,
+    Coffee,
+    Coins,
+    Download,
+    Eye,
+    EyeOff,
+    FileText,
+    FileUp,
+    Flame,
+    Home,
+    Info,
+    Languages,
+    LayoutGrid,
+    LineChart,
+    Lock,
+    LogOut,
+    Mail,
+    Medal,
+    Minus,
+    MonitorSmartphone,
+    Moon,
+    MoreHorizontal,
+    Pause,
+    Pencil,
+    Play,
+    Plus,
+    RefreshCw,
+    Search,
+    Settings,
+    Shield,
+    ShieldCheck,
+    SkipForward,
+    Smartphone,
+    Sparkles,
+    Sprout,
+    Square,
+    Sun,
+    Tag,
+    Target,
+    Timer,
+    Trash2,
+    TrendingUp,
+    Trophy,
+    Upload,
+    User,
+    UserRound,
+    X,
+    XCircle,
+  };
+  return (
+    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      {Object.entries(icons).map(([name, Icon]) => (
+        <li className="flex items-center gap-2" key={name}>
+          <Icon
+            aria-hidden="true"
+            style={{ width: tokens.size.iconLg, height: tokens.size.iconLg }}
+            strokeWidth={1.75}
+          />
+          <code>{name}</code>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PairPreview({
+  foreground,
+  background,
+  mode,
+  kind,
+}: {
+  foreground: ColorRole;
+  background: ColorRole;
+  mode: 'light' | 'dark';
+  kind: ContrastKind;
+}) {
+  return (
+    <div
+      data-theme={mode}
+      style={{
+        display: 'grid',
+        placeItems: 'center',
+        backgroundColor: `var(${tokenVariable('color', background)})`,
+        color: `var(${tokenVariable('color', foreground)})`,
+        minHeight: 'var(--mk-space-10)',
+        padding: 'var(--mk-space-2)',
+        border: 'var(--mk-border-width-default) solid var(--mk-color-border)',
+        borderRadius: 'var(--mk-radius-sm)',
+      }}
+    >
+      {kind === 'text' ? (
+        <span aria-hidden="true" style={{ fontSize: 'var(--mk-font-size-lg)' }}>
+          Aa
+        </span>
+      ) : kind === 'non-text' ? (
+        <Search
+          aria-hidden="true"
+          strokeWidth={1.75}
+          style={{ width: 'var(--mk-size-icon-lg)', height: 'var(--mk-size-icon-lg)' }}
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          style={{
+            display: 'block',
+            width: 'var(--mk-space-6)',
+            height: 'var(--mk-space-6)',
+            backgroundColor: 'currentColor',
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+export function IconColors() {
+  const variants: [string, ColorRole, ColorRole][] = [
+    ['Default', 'fg', 'bg'],
+    ['Default', 'fg', 'surface'],
+    ['Default', 'fg', 'surface-elevated'],
+    ['Default', 'fg', 'surface-sunken'],
+    ['Muted', 'fg-muted', 'surface'],
+    ['Subtle', 'fg-subtle', 'surface'],
+    ['Action', 'action', 'bg'],
+    ['Action', 'action', 'surface'],
+    ['Selected', 'action-text', 'action-subtle'],
+    ['On action', 'on-action', 'action'],
+    ['Achievement', 'achievement', 'surface'],
+    ['On achievement', 'on-achievement', 'achievement'],
+    ['Streak', 'streak', 'surface'],
+    ['Streak message', 'streak-text', 'streak-subtle'],
+    ['On streak', 'on-streak', 'streak'],
+    ['Reward', 'reward-text', 'surface'],
+    ['Reward message', 'reward-text', 'reward-subtle'],
+    ['Success', 'success', 'surface'],
+    ['Success message', 'success-text', 'success-subtle'],
+    ['On success', 'on-success', 'success'],
+    ['Warning', 'warning-text', 'surface'],
+    ['Warning message', 'warning-text', 'warning-subtle'],
+    ['Danger', 'danger', 'surface'],
+    ['Danger message', 'danger-text', 'danger-subtle'],
+    ['Information', 'info', 'surface'],
+    ['Information message', 'info-text', 'info-subtle'],
+    ['Toast', 'toast-fg', 'toast-bg'],
+  ];
+
+  return (
+    <div className="max-w-full overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Use</th>
+            <th>Icon / background</th>
+            <th>Light</th>
+            <th>Dark</th>
+          </tr>
+        </thead>
+        <tbody>
+          {variants.map(([label, foreground, background]) => (
+            <tr key={`${foreground}/${background}`}>
+              <td>{label}</td>
+              <td>
+                <code className="block">{foreground}</code>
+                <code className="block">{background}</code>
+              </td>
+              {(['light', 'dark'] as const).map((mode) => (
+                <td key={mode}>
+                  <PairPreview
+                    foreground={foreground}
+                    background={background}
+                    mode={mode}
+                    kind="non-text"
+                  />
+                  <span>
+                    {contrastRatio(
+                      tokens.color[mode][foreground],
+                      tokens.color[mode][background],
+                    ).toFixed(2)}
+                    :1
+                  </span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function BrandMarks() {
+  const marks = [
+    {
+      name: 'Dark isotype',
+      asset: 'kairoIsotypeDark',
+      url: assets.kairoIsotypeDark,
+      mode: 'dark',
+      surface: 'bg',
+      width: 64,
+    },
+    {
+      name: 'Dark logo',
+      asset: 'kairoLogoDark',
+      url: assets.kairoLogoDark,
+      mode: 'dark',
+      surface: 'bg',
+      width: 180,
+    },
+    {
+      name: 'Default isotype',
+      asset: 'kairoIsotype',
+      url: assets.kairoIsotype,
+      mode: 'light',
+      surface: 'bg',
+      width: 64,
+    },
+    {
+      name: 'Default logo',
+      asset: 'kairoLogo',
+      url: assets.kairoLogo,
+      mode: 'light',
+      surface: 'bg',
+      width: 180,
+    },
+    {
+      name: 'Monochrome isotype',
+      asset: 'kairoIsotypeMono',
+      url: assets.kairoIsotypeMono,
+      mode: 'light',
+      surface: 'bg',
+      width: 64,
+    },
+    {
+      name: 'On-action isotype',
+      asset: 'kairoIsotypeOnAction',
+      url: assets.kairoIsotypeOnAction,
+      mode: 'light',
+      surface: 'action',
+      width: 64,
+    },
+    {
+      name: 'On-action logo',
+      asset: 'kairoLogoOnAction',
+      url: assets.kairoLogoOnAction,
+      mode: 'light',
+      surface: 'action',
+      width: 180,
+    },
+  ];
+
+  return (
+    <div className="grid gap-4" style={{ marginBlockEnd: 'var(--mk-space-12)' }}>
+      {marks.map(({ name, asset, url, mode, surface, width }) => (
+        <figure
+          key={asset}
+          data-theme={mode}
+          className="border border-border rounded-card p-4 m-0"
+          style={{
+            background: `var(${tokenVariable('color', surface)})`,
+            color: surface === 'action' ? 'var(--mk-color-on-action)' : 'var(--mk-color-fg)',
+          }}
+        >
+          <img
+            src={url}
+            alt="Mi Kairo"
+            width={width}
+            style={{ maxWidth: '100%', height: 'auto' }}
+          />
+          <figcaption className="mt-3 grid gap-1">
+            <span>{name}</span>
+            <span
+              style={{
+                fontFamily: 'var(--mk-font-family-mono)',
+                fontSize: 'var(--mk-font-size-xs)',
+              }}
+            >
+              {asset}
+            </span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+export function BrandContrast() {
+  const backgrounds = [
+    {
+      title: 'Dark canvas',
+      background: tokens.color.dark.bg,
+      ring: tokens.color.dark.action,
+      dot: tokens.color.dark.streak,
+      mark: assets.kairoIsotypeDark,
+    },
+    {
+      title: 'Light canvas',
+      background: tokens.color.light.bg,
+      ring: tokens.color.light.action,
+      dot: tokens.color.light.streak,
+      mark: assets.kairoIsotype,
+    },
+    {
+      title: 'Primary fill',
+      background: tokens.color.light.action,
+      ring: tokens.color.light['on-action'],
+      dot: tokens.color.light.streak,
+      mark: assets.kairoIsotypeOnAction,
+    },
+  ];
+
+  return (
+    <div className="max-w-full overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Background</th>
+            <th>Ring contrast</th>
+            <th>Dot contrast</th>
+            <th>Preview</th>
+          </tr>
+        </thead>
+        <tbody>
+          {backgrounds.map(({ title, background, ring, dot, mark }) => (
+            <tr key={title}>
+              <td>{title}</td>
+              <td>{contrastRatio(ring, background).toFixed(2)}:1</td>
+              <td>{contrastRatio(dot, background).toFixed(2)}:1</td>
+              <td>
+                <div
+                  className="grid place-items-center rounded-sm p-2"
+                  style={{ backgroundColor: background }}
+                >
+                  <img src={mark} alt="" width={48} height={48} />
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const contrastLabel: Record<ContrastKind, string> = {
+  decorative: 'Decorative',
+  'non-text': '3:1',
+  text: '4.5:1',
+};
+
+export function ContrastPairs() {
+  return (
+    <div className="max-w-full overflow-x-auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Foreground / background</th>
+            <th>Minimum</th>
+            <th>Light</th>
+            <th>Dark</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...contrastPairs]
+            .sort((a, b) =>
+              `${tokenVariable('color', a.foreground)}/${tokenVariable('color', a.background)}`.localeCompare(
+                `${tokenVariable('color', b.foreground)}/${tokenVariable('color', b.background)}`,
+              ),
+            )
+            .map(({ foreground, background, kind }) => (
+              <tr key={`${foreground}/${background}`}>
+                <td>
+                  <code className="block break-all">{tokenVariable('color', foreground)}</code>
+                  <code className="block break-all">{tokenVariable('color', background)}</code>
+                </td>
+                <td>{contrastLabel[kind]}</td>
+                {(['light', 'dark'] as const).map((mode) => {
+                  const ratio = contrastRatio(
+                    tokens.color[mode][foreground],
+                    tokens.color[mode][background],
+                  );
+                  const result =
+                    kind === 'decorative'
+                      ? 'not required'
+                      : ratio >= minimumContrast[kind]
+                        ? 'Pass'
+                        : 'Below minimum';
+                  return (
+                    <td key={mode}>
+                      <PairPreview
+                        foreground={foreground}
+                        background={background}
+                        mode={mode}
+                        kind={kind}
+                      />
+                      {ratio.toFixed(2)}:1 ({result})
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

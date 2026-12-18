@@ -1,16 +1,20 @@
 html {
-  background: var(--k-bg);
-  color: var(--k-text);
-  font-family: var(--k-font-sans);
+  background: var(--mk-color-bg);
+  color: var(--mk-color-fg);
+  font-family: var(--mk-font-family-sans);
   -webkit-font-smoothing: antialiased;
 }
+::selection {
+  background: var(--mk-color-selection);
+  color: var(--mk-color-fg);
+}
 a {
-  color: var(--k-primary-text);
+  color: var(--mk-color-action-text);
 }
 a:hover {
-  color: var(--k-primary-hover);
+  color: var(--mk-color-action-hover);
 }
 :focus-visible {
-  outline: 2px solid var(--k-primary);
-  outline-offset: 2px;
+  outline: var(--mk-border-width-focus) solid var(--mk-color-action);
+  outline-offset: var(--mk-offset-focus);
 }

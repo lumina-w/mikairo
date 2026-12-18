@@ -1,10 +1,15 @@
+import { join } from 'node:path';
 import type { StorybookConfig } from '@storybook/react-vite';
 
 const config: StorybookConfig = {
-  stories: ['../src/**/*.stories.@(ts|tsx)'],
-  addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-themes'],
+  stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)'],
+  staticDirs: [{ from: join(process.cwd(), 'src/brands/generated'), to: '/brands' }],
+  addons: ['@storybook/addon-docs', '@storybook/addon-a11y'],
   framework: { name: '@storybook/react-vite', options: {} },
-  core: { disableTelemetry: true },
+  core: {
+    allowedHosts: ['ui.mikairo.localhost', 'localhost', '127.0.0.1'],
+    disableTelemetry: true,
+  },
 };
 
 export default config;

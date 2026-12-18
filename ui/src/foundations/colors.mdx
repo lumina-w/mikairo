@@ -1,0 +1,168 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import {
+  ColorRoles,
+  ColorTable,
+  ContrastPairs,
+  PracticeExample,
+  tokens,
+} from '@/foundations/blocks';
+
+<Meta title="Foundations/Colors" />
+
+# Colors
+
+## Overview
+
+Semantic color roles give each surface, action, text and status a consistent purpose across the light and dark modes. A role is named by what it is for, never by how it looks or by rank: `action`, not `teal` or `primary`; `fg-muted`, not `gray` or `secondary`. The value of a role can then change with the theme or a rebrand without renaming anything. Every value is hexadecimal: `#RRGGBB`, or `#RRGGBBAA` when the color is translucent.
+
+## When to use which
+
+- **Achievement and rewards:** `achievement` fills a goal that was met and `on-achievement` is its content. `reward` (coins, streak shields, wallet) and `streak` (streaks and the running focus session) each have a `-text` role for text below the large-text threshold (24 px, or 18.66 px bold), a `-subtle` surface, and `reward-border` for the coin ring. `on-streak` is the content on a `streak` fill. These roles carry meaning: never use them as decoration. The `reward` fill and `reward-border` ring stay below 3:1 on a light surface, so a coin or shield always comes with its amount or a text label.
+- **Actions:** `action` fills the main action and marks links, selection and progress; `action-hover` is its hover state; `action-subtle` is a tinted surface for a selected or highlighted item; `action-text` colors action text on `bg`, `surface`, `surface-sunken` and `action-subtle`; `on-action` is the content on an `action` fill.
+- **Feedback:** choose `danger`, `info`, `success` or `warning` by the state. The base role colors icons and indicators, `-text` colors text, `-subtle` is the tinted surface of a message, `on-success` is content on a `success` fill, `danger-strong` is the fill of a destructive button and `on-danger` is its content. Include an icon or text label alongside the color. The `warning` base is below 3:1 on a light surface: an icon that carries the warning on its own uses `warning-text`.
+- **Focus and boundaries:** `action` is the focus outline (its width and offset are in [Shape](?path=/docs/foundations-shape--docs)); the translucent `focus-ring` halo only supplements it. `border-control` is the boundary of an input, select, checkbox or any control whose edge tells the user it is there; `border` only separates content and never identifies a control on its own.
+- **Surfaces:** `bg` is the page canvas, `surface` holds ordinary content, `surface-elevated` stands above it (dialogs, banners, floating panels) and `surface-sunken` is recessed (input groups, inset areas). `header-bg` is the translucent sticky header and `scrim` dims the page behind a dialog. `toast-bg` with `toast-fg` is an inverted pair for toasts.
+- **Text:** `fg` carries the main content, `fg-muted` adds context, `fg-subtle` is for placeholders and the lowest emphasis. All three pass 4.5:1 on `bg`, `surface`, `surface-elevated` and `surface-sunken`. `selection` is the background of selected text, which keeps `fg`.
+- **Tracks and placeholders:** `track` is the empty part of a progress bar or ring and `skeleton` the loading placeholder. The moving state belongs in [Motion](?path=/docs/foundations-motion--docs).
+
+## Tokens
+
+### Semantic roles
+
+Each row shows the generated CSS custom property, its Tailwind utilities and both mode values.
+
+<ColorRoles />
+
+### Product roles
+
+Roles that only one product view uses, documented here so a component never hard-codes them: `heatmap-0` to `heatmap-4` are the five activity levels of the heatmap and calendar (levels 0 to 2 are below 3:1 against the surface, so every cell exposes its value as text, in its accessible name or a tooltip), `manual-entry` is the manually logged share of a planned-versus-logged bar, and `device-frame` and the `terminal-*` roles draw the phone and terminal mockups of the landing page.
+
+<ColorRoles product />
+
+### Category swatches
+
+The twelve hues a person can give a habit category. Their names are the `CategoryColor` codes of the API contract (`api/openapi.yaml`), which stores the hue the person chose; here the color itself is the meaning, so the names describe the hue on purpose. They keep the contract's order, two rows of six in the picker, and the same value in both modes. Each swatch is meant for the category dot, ring and icon, not for text. `green` and `cyan` are below 3:1 on a light surface and the others barely reach it, so a swatch never identifies a category alone: the category name sits next to the dot, and each swatch of the color picker has the color name as its accessible name.
+
+<ColorTable group="color-category" values={tokens.color.category} />
+
+### Contrast pairs
+
+<ContrastPairs />
+
+The table evaluates actual foreground and background values. A translucent foreground is composited over the indicated opaque surface before measuring. "Below minimum" identifies a pair that requires a different accessible role or a token review; decorative borders are measured here only to identify where they would be unsuitable as the sole control boundary.
+
+### Palette
+
+<ColorTable group="color" values={tokens.color.palette} />
+
+The primitive palette holds `white` only, the fixed white of a switch thumb and of icons on a colored fill. The semantic roles still hold their own values; aliasing them to primitives arrives with the move of the source to the Design Tokens Community Group format. Components reference the semantic roles.
+
+## Modes and preferences
+
+The two modes set `color-scheme` and select the corresponding semantic colors using `data-theme="light|dark"`. Without an explicit root theme, the system preference selects the dark values. Reduced motion leaves these colors unchanged. Forced colors require meaningful controls to retain a system-color border, outline or text label even when fills and shadows disappear. Selected text uses the `selection` background in both modes, set by the base styles; under forced colors the system `Highlight` colors replace it.
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Convey status through visible text or iconography in addition to color. Every feedback and achievement role above names the label or icon that goes with it. Not yet verified by a test: each component checks it on its own page.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Use 4.5:1 for ordinary text and 3:1 for large text (at least 24 CSS px, or 18.66 CSS px bold). Every text pair the roles define is in the contrast table and passes in both modes. Verified by `tests/foundations.test.ts`, which reads the pairs from `src/foundations/contrast-pairs.ts`; a new role adds its pairs there.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Control boundaries (`border-control`), the `action` focus outline and status indicators need 3:1 and pass in both modes; pairs marked Decorative never identify a control or carry meaning alone. Verified by `tests/foundations.test.ts`, with the same list of pairs.
+
+## In code
+
+```css
+.action {
+  background-color: var(--mk-color-action);
+  color: var(--mk-color-on-action);
+}
+.action:hover {
+  background-color: var(--mk-color-action-hover);
+}
+```
+
+```html
+<button class="bg-action text-on-action hover:bg-action-hover">Continue</button>
+<p class="bg-success-subtle text-success-text">Saved</p>
+```
+
+Load the package styles first ([Installation](?path=/docs/guides-installation--docs)). See [Shape](?path=/docs/foundations-shape--docs) for focus styling and [Elevation](?path=/docs/foundations-elevation--docs) for layered surfaces.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pair each fill with its <code>on-</code> role.
+        <PracticeExample>
+          <span className="inline-block rounded-control bg-danger-strong text-on-danger p-2">
+            {'Delete'}
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Put an arbitrary white label on any colored fill.
+        <PracticeExample>
+          <code>{'<span className="bg-reward text-white">Delete</span>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use <code>fg</code> on a surface for body text.
+        <PracticeExample>
+          <span className="text-fg">Your next habit</span>
+        </PracticeExample>
+      </td>
+      <td>
+        Use <code>fg-subtle</code> to make critical content appear lighter.
+        <PracticeExample>
+          <span className="text-fg-subtle">Your next habit</span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a visible outline and a meaningful label.
+        <PracticeExample>
+          <span
+            className="inline-block rounded-control border border-border-control p-2"
+            style={{
+              outline: 'var(--mk-border-width-focus) solid var(--mk-color-action)',
+              outlineOffset: 'var(--mk-offset-focus)',
+            }}
+          >
+            {'Save'}
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Rely solely on the translucent ring or a decorative border to identify a control.
+        <PracticeExample>
+          <span className="inline-block rounded-control border border-border p-2 shadow-focus">
+            {'Save'}
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Reference semantic color roles.
+        <PracticeExample>
+          <code>bg-action</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hard-code hex values, or use a category swatch or <code>streak</code> as decoration.
+        <PracticeExample>
+          <code>bg-[#0E7C7B]</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

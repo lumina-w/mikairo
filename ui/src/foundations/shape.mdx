@@ -1,0 +1,158 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { PracticeExample, TokenTable, tokens } from '@/foundations/blocks';
+
+<Meta title="Foundations/Shape" />
+
+# Shape
+
+## Overview
+
+Shape defines the consistent rounded geometry of controls and surfaces. Select a radius by the role of the element and maintain a visible focus boundary.
+
+## When to use which
+
+- **Border width:** `default` (1 px) for every border; `emphasis` (1.5 px) for a control that is focused or invalid, so the state does not rely on color alone; `focus` (2 px) for the keyboard focus outline, placed at the `offset-focus` distance from [Spacing](?path=/docs/foundations-spacing--docs). The colors are `border`, `border-control` and `action` in [Colors](?path=/docs/foundations-colors--docs); the translucent halo of [Elevation](?path=/docs/foundations-elevation--docs) only supplements the outline.
+- **Card:** use for contained content and ordinary panels.
+- **Control:** use for interactive controls and input fields.
+- **Full:** use for deliberately pill-shaped or circular elements.
+- **Sheet:** use for sheets and larger overlay surfaces.
+- **Small:** use for small supporting surfaces, such as compact badges or inset artwork.
+
+## Tokens
+
+### Radii
+
+<TokenTable group="radius" values={tokens.radius} preview="radius" scale />
+
+### Border widths
+
+<TokenTable group="border-width" values={tokens.borderWidth} preview="border" scale />
+
+The base styles (`base.css`, part of `styles.css`) draw every `:focus-visible` outline with `--mk-border-width-focus` in `--mk-color-action`, offset by `--mk-offset-focus`.
+
+## Modes and preferences
+
+Radii stay constant across light and dark modes and reduced motion. Under forced colors, preserve a visible system-color focus outline and any border necessary to identify an interactive control.
+
+## Accessibility
+
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Required control boundaries and focus states need 3:1 with adjacent colors. `border-control` and the `action` outline pass in both modes. Verified by `tests/foundations.test.ts` through the pairs of [Colors](?path=/docs/foundations-colors--docs).
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Provide a visible indicator when the user navigates by keyboard. The base styles draw a 2 px `action` outline on every `:focus-visible` element. Not yet verified by a test: each control story checks focus in both modes and under forced colors.
+
+## In code
+
+```css
+.control {
+  border-radius: var(--mk-radius-control);
+  border: var(--mk-border-width-default) solid var(--mk-color-border-control);
+}
+
+.control:focus-visible {
+  border-width: var(--mk-border-width-emphasis);
+  outline: var(--mk-border-width-focus) solid var(--mk-color-action);
+  outline-offset: var(--mk-offset-focus);
+}
+```
+
+```html
+<div class="rounded-card border border-border bg-surface">...</div>
+```
+
+The radius utilities map to the shared tokens. Tailwind has no theme scale for border widths: use `border-(length:--mk-border-width-emphasis)` when a utility is needed.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Use the control radius for inputs and buttons.
+        <PracticeExample>
+          <div className="flex gap-inline">
+            <span className="rounded-control border border-border-control p-2">Name</span>
+            <span className="rounded-control bg-action text-on-action p-2">Save</span>
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Give each control a different radius.
+        <PracticeExample>
+          <div className="flex gap-inline">
+            <span className="border border-border-control p-2">Name</span>
+            <span className="rounded-full bg-action text-on-action p-2">Save</span>
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the sheet radius for large floating surfaces.
+        <PracticeExample>
+          <div className="rounded-sheet border border-border-control p-4">Panel</div>
+        </PracticeExample>
+      </td>
+      <td>
+        Apply the full pill radius to rectangular cards.
+        <PracticeExample>
+          <div className="rounded-full border border-border-control p-4">Panel</div>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Provide a visible focus outline.
+        <PracticeExample>
+          <span
+            className="inline-block rounded-control border border-border-control p-2"
+            style={{
+              outline: 'var(--mk-border-width-focus) solid var(--mk-color-action)',
+              outlineOffset: 'var(--mk-offset-focus)',
+            }}
+          >
+            {'Save'}
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Remove the native outline without a visible replacement.
+        <PracticeExample>
+          <span className="inline-block rounded-control border border-border-control p-2">
+            {'Save'}
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a border-width token, and propose a new one before using another width.
+        <PracticeExample>
+          <div
+            className="rounded-control p-2"
+            style={{
+              border: 'var(--mk-border-width-default) solid var(--mk-color-border-control)',
+            }}
+          >
+            {'1 px'}
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Introduce an undocumented one-off border width.
+        <PracticeExample>
+          <div
+            className="rounded-control p-2"
+            style={{ border: '5px solid var(--mk-color-border-control)' }}
+          >
+            {'5 px'}
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

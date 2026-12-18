@@ -1,0 +1,174 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { PracticeExample, TokenTable, tokens } from '@/foundations/blocks';
+
+<Meta title="Foundations/Elevation" />
+
+# Elevation
+
+## Overview
+
+Elevation describes surface separation and the relative order of content, floating controls and overlays. Use a defined shadow with an appropriate surface and choose stacking levels by their role.
+
+## When to use which
+
+- **Float:** reserve the floating shadow for controls or notifications that sit above a page.
+- **Focus and marker:** these shadows carry the focus halo and a surface-colored marker halo, rather than depth.
+- **Opacity:** `disabled` dims a control that cannot be used, always together with the native `disabled` or `aria-disabled` state. Disabled controls are exempt from the contrast minimums of WCAG 1.4.3 and 1.4.11, so this is the only opacity role. The library has no blur: translucent surfaces (`header-bg`, `scrim`) use a color with transparency.
+- **Small, medium and large:** select small for subtle separation, medium for raised surfaces and large for dialogs or large overlays.
+- **Stacking:** the header is the lowest shared layer, then the compact floating controls, sheets and modals. Popovers (menus, selects, comboboxes) open above a modal because a modal can contain them; toasts sit above both so a notification raised while a modal is open stays visible, and tooltips are the top layer. A z-index only orders elements in the relevant stacking context.
+- Supplement a required visual boundary with an accessible border in forced colors. See [Colors](?path=/docs/foundations-colors--docs) and [Shape](?path=/docs/foundations-shape--docs).
+
+## Tokens
+
+### Layers
+
+<TokenTable
+  group="z-index"
+  values={tokens.zIndex}
+  preview="layer"
+  scale
+  uses={{
+    header: 'Persistent header',
+    miniTimer: 'Compact floating session control',
+    sheet: 'Sheet overlay',
+    modal: 'Blocking modal',
+    popover: 'Menu, select or popover, also inside a modal',
+    toast: 'Transient notification',
+    tooltip: 'Contextual hint',
+  }}
+/>
+
+### Shadows
+
+<TokenTable
+  group="shadow"
+  values={tokens.shadow.light}
+  darkValues={tokens.shadow.dark}
+  preview="shadow"
+/>
+
+### Opacity
+
+<TokenTable group="opacity" values={tokens.opacity} preview="opacity" />
+
+The shadows carry their transparency in their hexadecimal colors (`#RRGGBBAA`), and the scrim is a translucent color in [Colors](?path=/docs/foundations-colors--docs). There are no blur tokens because no surface blurs what is behind it.
+
+## Modes and preferences
+
+Dark mode selects the dark shadow values (the Dark column above); the layer order is stable. Reduced motion leaves elevation and layer values unchanged. Forced colors can suppress shadows, so a surface that needs a visual boundary must provide a system-color border or outline.
+
+## Accessibility
+
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A boundary that identifies an interactive surface or its state must meet 3:1; a shadow is decorative and may disappear without loss of information, so a floating surface keeps a `border-control` or system-color border. Not yet verified by a test: the surface components check it under forced colors when they are built.
+- [2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum). Keep the focused item at least partly visible when a header, sheet or modal is present. The layer order above keeps popovers, toasts and tooltips over a modal. Verified by `tests/foundations.test.ts` for the order; occlusion by keyboard is checked by each overlay component.
+
+## In code
+
+```css
+.floating-surface {
+  background: var(--mk-color-surface-elevated);
+  box-shadow: var(--mk-shadow-float);
+  z-index: var(--mk-z-index-tooltip);
+}
+
+@media (forced-colors: active) {
+  .floating-surface {
+    border: 1px solid CanvasText;
+  }
+}
+```
+
+```html
+<div class="bg-surface-elevated shadow-float z-[var(--mk-z-index-tooltip)]">...</div>
+```
+
+Load the package styles first ([Installation](?path=/docs/guides-installation--docs)).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Use shadow-sm for subtle separation.
+        <PracticeExample>
+          <div className="bg-surface-sunken p-3 rounded-control">
+            <div className="rounded-card bg-surface-elevated p-3 shadow-sm">Surface</div>
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Add large shadows to every surface.
+        <PracticeExample>
+          <div className="bg-surface-sunken p-3 rounded-control">
+            <div className="rounded-card bg-surface-elevated p-3 shadow-lg">Surface</div>
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the assigned modal stacking role.
+        <PracticeExample>
+          <code>z-index: var(--mk-z-index-modal)</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Keep increasing arbitrary z-index numbers.
+        <PracticeExample>
+          <code>z-index: 99999</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Provide a border when a required shadow disappears.
+        <PracticeExample>
+          <div className="rounded-control border border-border-control p-2">Control</div>
+        </PracticeExample>
+      </td>
+      <td>
+        Rely on shadows as the only boundary in forced colors.
+        <PracticeExample>
+          <div className="rounded-control p-2">Control</div>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep focus visible when a layer opens.
+        <PracticeExample>
+          <div className="grid gap-stack">
+            <span className="bg-surface-sunken p-2">Header</span>
+            <span
+              className="p-2 rounded-control"
+              style={{ outline: 'var(--mk-border-width-focus) solid var(--mk-color-action)' }}
+            >
+              {'Focus'}
+            </span>
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Allow a sticky layer to cover the focused item completely.
+        <PracticeExample>
+          <div className="relative">
+            <span
+              className="block p-2 rounded-control"
+              style={{ outline: 'var(--mk-border-width-focus) solid var(--mk-color-action)' }}
+            >
+              {'Focus'}
+            </span>
+            <span className="absolute inset-0 bg-surface-sunken p-2">Header</span>
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

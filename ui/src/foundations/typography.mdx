@@ -1,0 +1,210 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import {
+  NumericSpecimens,
+  PracticeExample,
+  TextStyles,
+  TokenTable,
+  TypeSpecimens,
+  tokens,
+} from '@/foundations/blocks';
+
+<Meta title="Foundations/Typography" />
+
+# Typography
+
+## Overview
+
+Typography establishes a readable type scale, font families, weights and line heights. The library self-hosts Inter, Plus Jakarta Sans and JetBrains Mono fonts.
+
+## When to use which
+
+- **Code and fixed-width values:** use JetBrains Mono at weight 500 where character alignment conveys information.
+- **Display:** use Plus Jakarta Sans for display headings and high-emphasis titles. The shipped weights are 600 and 700.
+- **Interface:** use Inter for body copy, controls, helper text and labels; the shipped weights are 400, 500 and 600.
+- **Numbers:** use tabular numerals for timers, counters and aligned values. Choose the timer or KPI style for larger numerical emphasis; they use the sans family at the semibold weight.
+- **Scale:** pick a text style by role first; use a raw size only where no style fits, and select it by the role and available reading width. Use caption and extra-small styles for short supporting text. `md` (15 px) sits between `sm` and `base` on purpose: it is the size of form field text and list row titles. Use semantic heading levels in document order independently of visual size.
+- Use existing line heights and tracking. Increase flexibility when a user enlarges or changes text spacing.
+
+## Tokens
+
+### Text styles
+
+A text style composes a family, a size with its line height, a weight, tracking and case into one role. Components use a text style; the primitives below exist to build them.
+
+<TextStyles
+  uses={{
+    display: 'Hero and onboarding titles',
+    'heading-1': 'Page title',
+    'heading-2': 'Section title',
+    'heading-3': 'Card or group title',
+    title: 'List row and dialog title',
+    body: 'Body copy',
+    'body-sm': 'Secondary copy and helper text',
+    control: 'Text inside a field, select or button',
+    label: 'Field label and button text',
+    caption: 'Metadata and timestamps',
+    eyebrow: 'Short overline above a title',
+  }}
+/>
+
+### Text sizes
+
+<TypeSpecimens />
+
+### Numeric styles
+
+<NumericSpecimens />
+
+Each numeric style is a size and line-height pair (`--mk-font-size-kpi`, `--mk-line-height-kpi`) drawn with `--mk-font-family-sans` at `--mk-font-weight-semibold`. Use `var(--mk-font-variant-numeric)` or `tabular-nums` for numbers that must align.
+
+### Families
+
+<TokenTable group="font-family" values={tokens.font.family} preview="font" />
+
+### Letter spacing
+
+<TokenTable group="letter-spacing" values={tokens.font.letterSpacing} preview="tracking" />
+
+### Weights
+
+<TokenTable group="font-weight" values={tokens.font.weight} preview="weight" scale />
+
+The actual self-hosted font files are exported through `@mikairo/ui/fonts/*`. Use the font stylesheet instead of importing a separate CDN font.
+
+## Modes and preferences
+
+Typography retains the scale in light and dark modes, under reduced motion and forced colors. Font fallback follows each family stack. The layout must accommodate user font enlargement and spacing overrides without truncating meaningful content.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Encode heading levels and document relationships semantically: the heading level follows the outline, never the text style. Not yet verified by a test: the Heading component checks it when it is built.
+- [1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text). Text must remain usable at 200 percent enlargement. Sizes and line heights are in CSS px that scale with browser zoom. Not yet verified by a test: templates check 200 percent zoom when they are built.
+- [1.4.12 Text Spacing](https://www.w3.org/TR/WCAG22/#text-spacing). Content remains usable when users set line height to 1.5 times the font size, paragraph spacing to 2 times, letter spacing to 0.12em and word spacing to 0.16em. The requirement concerns overriding text spacing, not the default ramp. Not yet verified by a test: component stories check it with the override applied.
+
+## In code
+
+```css
+.heading {
+  font-family: var(--mk-text-style-heading-2-font-family);
+  font-size: var(--mk-text-style-heading-2-font-size);
+  line-height: var(--mk-text-style-heading-2-line-height);
+  font-weight: var(--mk-text-style-heading-2-font-weight);
+  letter-spacing: var(--mk-text-style-heading-2-letter-spacing);
+}
+```
+
+```html
+<h2 class="text-style-heading-2">Overview</h2>
+<p class="text-style-body">Supporting text.</p>
+<span class="font-sans text-kpi font-semibold tabular-nums">128</span>
+```
+
+Load the package styles first ([Installation](?path=/docs/guides-installation--docs)).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Choose semantic heading levels by document structure.
+        <PracticeExample>
+          <code>{'<h2 className="text-xl">'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Select an HTML heading solely for its visual size.
+        <PracticeExample>
+          <code>{'<h5>Section heading</h5>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a shipped weight for each family.
+        <PracticeExample>
+          <span
+            style={{
+              fontFamily: 'var(--mk-font-family-sans)',
+              fontWeight: 'var(--mk-font-weight-semibold)',
+            }}
+          >
+            {'Inter 600'}
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Request an unshipped weight and rely on browser synthesis.
+        <PracticeExample>
+          <span style={{ fontFamily: 'var(--mk-font-family-sans)', fontWeight: 900 }}>
+            {'Inter 900'}
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use tabular numerals for changing timer values.
+        <PracticeExample>
+          <div
+            className="grid justify-items-start gap-2"
+            style={{
+              fontFamily: 'var(--mk-font-family-sans)',
+              fontVariantNumeric: 'tabular-nums',
+              fontSize: 'var(--mk-font-size-xl)',
+            }}
+          >
+            <span className="border-b border-border-control">11:11</span>
+            <span className="border-b border-border-control">88:88</span>
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Let digit widths change the layout every second.
+        <PracticeExample>
+          <div
+            className="grid justify-items-start gap-2"
+            style={{
+              fontFamily: 'var(--mk-font-family-sans)',
+              fontVariantNumeric: 'proportional-nums',
+              fontSize: 'var(--mk-font-size-xl)',
+            }}
+          >
+            <span className="border-b border-border-control">11:11</span>
+            <span className="border-b border-border-control">88:88</span>
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Allow text and its container to grow.
+        <PracticeExample>
+          <div
+            className="border border-border-control p-2"
+            style={{ maxWidth: 'var(--mk-space-12)' }}
+          >
+            {'Daily progress'}
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Clip meaningful text inside a fixed-height box.
+        <PracticeExample>
+          <div
+            className="border border-border-control overflow-hidden"
+            style={{ width: 'var(--mk-space-12)', height: 'var(--mk-space-5)' }}
+          >
+            {'Daily progress'}
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

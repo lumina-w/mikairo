@@ -1,0 +1,49 @@
+.sbdocs-wrapper.sbdocs-wrapper {
+  background-color: var(--mk-color-surface);
+  color: var(--mk-color-fg);
+}
+
+.sbdocs-content.sbdocs-content {
+  color: var(--mk-color-fg);
+}
+
+.sbdocs-content :is(h1, h2, h3, h4, h5, h6, p, li, td, th, blockquote) {
+  color: inherit;
+}
+
+.sbdocs-content :is(a, a code) {
+  color: var(--mk-color-action-text);
+}
+
+.sbdocs-content.sbdocs-content table :is(th, td) {
+  color: var(--mk-color-fg);
+  border-color: var(--mk-color-border);
+}
+
+.sbdocs-content table :is(thead, tbody) > tr {
+  background-color: var(--mk-color-surface);
+  border-color: var(--mk-color-border);
+}
+
+.sbdocs-content table tbody > tr:nth-child(even) {
+  background-color: var(--mk-color-surface-sunken);
+}
+
+.sbdocs-content :not(pre) > code {
+  color: inherit;
+  background-color: var(--mk-color-surface-sunken);
+  border-color: var(--mk-color-border);
+}
+
+.sbdocs-content:has([data-spacing-document]) .overflow-x-auto {
+  overflow: visible;
+}
+
+.sbdocs-content:has([data-spacing-document]) [data-radix-scroll-area-content] {
+  min-width: 0 !important;
+}
+
+.sbdocs-content:has([data-spacing-document]) pre [class^='language-'] {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+}

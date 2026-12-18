@@ -36,7 +36,7 @@ tokens/
 assets/
   logo/                   isotype + lockup (default, dark, mono, on-primary) — SVG
   illustrations/          empty states, locked calendar, verify email, notifications blocked, 3 milestone discs — SVG (colors via CSS vars with fallbacks)
-  icons/                  custom icons (coin, coin-outline, kairo-mark, progress-markers). Everything else is lucide-react.
+  icons/                  legacy reference artwork and progress-marker graphics. All interface icons use lucide-react.
   pwa/                    icon-192/512 (any), icon-maskable-192/512, apple-touch-icon (180), favicon-32/16 PNG, favicon.svg, SVG sources, manifest.webmanifest, head-snippet.html
 i18n/
   es/*.json, en/*.json    17 namespaces, one per screen area (react-i18next format, {{var}} interpolation, _one/_other plurals)

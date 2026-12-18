@@ -1,0 +1,229 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Search } from 'lucide-react';
+import { PracticeExample, ResponsiveSpacing, TokenTable, tokens } from '@/foundations/blocks';
+
+<Meta title="Foundations/Spacing" />
+
+# Spacing
+
+## Overview
+
+Spacing governs the distance between elements, available content width and shared control sizes. The primitive scale uses four-pixel steps with a documented 10 px intermediate value.
+
+## When to use which
+
+- **Container roles:** page sets the outer content width; content is the reading width; modal and onboarding constrain focused layouts. Prefer the semantic container over a fixed ad hoc width.
+- **Control sizes:** `control-sm` (36 px) for compact controls such as filter chips, with its hit area extended to `tap`; `control-md` (44 px) for buttons and dense fields; `control-lg` (48 px) for text fields and main actions. `tap` is the shared minimum interactive target. A component that needs another height declares its own component token. The icon drawing may be smaller than its interactive target.
+- **Gap roles:** the space between siblings. `inline` separates items on one line (an icon and its label, chips), `stack` separates items stacked in a list or form, `section` separates groups inside a page or card.
+- **Gutter and sections:** use the page gutter roles for horizontal layout and section-spacing for vertical section rhythm. These fluid expressions use container query units; establish an inline-size query container.
+- **Inset roles:** the padding inside an element. `control` is the horizontal padding of an input or select, `card` the padding of a card or list row, `sheet` the padding of a dialog or bottom sheet.
+- **Offset roles:** the distance outside an element. `focus` separates the focus outline from the control.
+- **Responsive layout:** design the base layout to reflow below the first breakpoint. Use the ordered breakpoints for layout changes and avoid tying a content width to a specific device.
+- **Space scale:** use a step of the scale only where no gap, inset or offset role fits.
+
+## Tokens
+
+### Gap roles
+
+<TokenTable group="gap" values={tokens.gap} preview="space" />
+
+### Inset roles
+
+<TokenTable group="inset" values={tokens.inset} preview="space" />
+
+### Offset roles
+
+<TokenTable group="offset" values={tokens.offset} preview="space" />
+
+### Layout roles
+
+Container widths are shown at their actual size. The fluid gutter and section-spacing previews use the 360 px mobile example.
+
+<TokenTable group="layout" values={tokens.layout} preview="layout" />
+
+### Responsive values
+
+Mobile uses the base layout below `md` (768 px), tablet starts at `md`, and desktop starts at `lg` (1024 px). The examples use 360, 768 and 1440 px containers. Layout widths show the effective width before any additional page padding. Fluid gutters and section spacing show the resolved CSS values at that width. Select a device and a role in the table to see its real dimension above the table. The distance between the ruler marks matches the actual CSS pixel value. Use the page's horizontal scrollbar to inspect long measurements.
+
+<ResponsiveSpacing />
+
+The gap, inset, offset, primitive spacing scale and shared control heights are fixed across devices. The container maximums are also fixed; their rendered widths shrink to fit the available space. The page gutter and section spacing are fluid, and the header and navigation switch roles at the shell breakpoints. The desktop example uses the 1440 px design frame; the main page gutter can exceed its 40 px fluid maximum to center content inside the 1200 px page limit.
+
+### Shared sizes
+
+<TokenTable
+  group="size"
+  values={Object.fromEntries(
+    Object.entries(tokens.size).filter(([name]) =>
+      [
+        'tap',
+        'controlSm',
+        'controlMd',
+        'controlLg',
+        'header',
+        'headerDesktop',
+        'bottomNav',
+        'sidebar',
+        'rail',
+      ].includes(name),
+    ),
+  )}
+  preview="size"
+/>
+
+The icon-size scale is in [Iconography](?path=/docs/foundations-iconography--docs). Indicator, switch and other component-specific sizes remain in the token source for the owning component's documentation.
+
+### Scale
+
+<TokenTable group="space" values={tokens.space} preview="space" scale />
+
+### Breakpoints
+
+<TokenTable group="breakpoint" values={tokens.breakpoint} preview="breakpoint" scale />
+
+Breakpoint widths are shown at their actual size. The page scrollbar accommodates the longer rulers.
+
+The Tailwind breakpoint aliases are available as responsive prefixes. Native CSS media conditions use the documented literal breakpoint because custom properties are not available in media query conditions.
+
+## Modes and preferences
+
+Spacing and breakpoint values remain unchanged across light and dark modes, reduced motion and forced colors. Fluid layout and flexible control heights permit content to reflow as the user changes the font size or platform settings.
+
+## Accessibility
+
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content must reflow at 320 CSS px without horizontal scrolling, except content that inherently requires two-dimensional layout, such as a data table. The base layout works below the first 360 px breakpoint and the gutters are fluid. Not yet verified by a test: templates check reflow at 320 px when they are built. This page scrolls horizontally on purpose, to show rulers at their real size.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The AA criterion specifies 24 CSS px targets with defined exceptions. The shared touch target `tap` is 44 CSS px and `control-md` reaches it. Verified by `tests/foundations.test.ts`; each component checks its own hit area.
+
+## In code
+
+```css
+.page {
+  container-type: inline-size;
+}
+.content {
+  max-inline-size: var(--mk-container-content);
+  padding-inline: var(--mk-layout-page-gutter);
+}
+```
+
+```html
+<div class="flex flex-col gap-4 md:flex-row">
+  <div class="min-h-tap p-4">...</div>
+</div>
+```
+
+The Tailwind spacing base maps to `--mk-space-1`. For example, `gap-4` uses the 16 px step and `min-h-tap` uses `--mk-size-tap`. See [Installation](?path=/docs/guides-installation--docs) for the CSS and Tailwind entry points.
+
+## Do and don't
+
+<div className="max-w-full overflow-x-auto">
+  <table>
+    <thead>
+      <tr>
+        <th>Do</th>
+        <th>Don't</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          Use an established container or gutter role.
+          <PracticeExample>
+            <div
+              className="border border-border-control"
+              style={{
+                containerType: 'inline-size',
+                width: 'calc(var(--mk-space-12) * 4)',
+                maxWidth: '100%',
+              }}
+            >
+              <div
+                className="bg-surface-sunken p-2"
+                style={{ marginInline: 'var(--mk-layout-page-gutter)' }}
+              >
+                {'Content'}
+              </div>
+            </div>
+          </PracticeExample>
+        </td>
+        <td>
+          Assign a fixed width to a responsive page.
+          <PracticeExample>
+            <div
+              className="overflow-hidden border border-border-control"
+              style={{ width: 'calc(var(--mk-space-12) * 4)', maxWidth: '100%' }}
+            >
+              <div className="bg-surface-sunken p-2" style={{ width: 'var(--mk-container-page)' }}>
+                {'Fixed-width content'}
+              </div>
+            </div>
+          </PracticeExample>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          Use gap for siblings and padding for a surface.
+          <PracticeExample>
+            <div className="flex gap-inline bg-surface-sunken p-inset-card">
+              <span className="size-4 bg-action" />
+              <span className="size-4 bg-action" />
+            </div>
+          </PracticeExample>
+        </td>
+        <td>
+          Introduce a one-off spacing value for every layout.
+          <PracticeExample>
+            <div className="flex bg-surface-sunken" style={{ gap: 3, padding: 7 }}>
+              <span className="size-4 bg-action" />
+              <span className="size-4 bg-action" />
+            </div>
+          </PracticeExample>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          Keep targets large enough for touch.
+          <PracticeExample>
+            <span className="inline-grid size-tap place-items-center rounded-control border border-border-control">
+              <Search size={20} strokeWidth={1.75} />
+            </span>
+          </PracticeExample>
+        </td>
+        <td>
+          Use the icon drawing size as the target size.
+          <PracticeExample>
+            <span className="inline-grid size-5 place-items-center border border-border-control">
+              <Search size={20} strokeWidth={1.75} />
+            </span>
+          </PracticeExample>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          Let the base layout reflow below sm.
+          <PracticeExample>
+            <div
+              className="flex flex-wrap gap-inline border border-border-control p-2"
+              style={{ width: 80 }}
+            >
+              <span className="size-8 bg-action" />
+              <span className="size-8 bg-action" />
+            </div>
+          </PracticeExample>
+        </td>
+        <td>
+          Assume a 360 px or wider viewport.
+          <PracticeExample>
+            <div
+              className="flex overflow-hidden gap-inline border border-border-control p-2"
+              style={{ width: 80 }}
+            >
+              <span className="size-8 shrink-0 bg-action" />
+              <span className="size-8 shrink-0 bg-action" />
+            </div>
+          </PracticeExample>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

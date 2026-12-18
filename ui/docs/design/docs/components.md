@@ -151,7 +151,7 @@ Optional note line (13/18 `text-ink-2`) for the `missed`, `protected` and `goal-
 ## Gamification
 
 ### `CoinCounter`
-- **Shape:** 36 px pill with `border-border bg-surface`, holding the coin icon (`assets/icons/coin.svg`, 18 px) and the balance (14/600 tabular).
+- **Shape:** 36 px pill with `border-border bg-surface`, holding the Lucide `Coins` icon (18 px) and the balance (14/600 tabular).
 - **On earn:** the pill turns `bg-gold-soft border-gold` for 600 ms, a "+N" label (13/700 `text-gold-text`) runs `coin-rise` above it, and the number counts up over 250 ms.
 - **Accessibility:** `aria-label="{{count}} monedas"`. Coin changes are announced through the toast region, not the counter.
 

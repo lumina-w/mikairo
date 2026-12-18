@@ -1,0 +1,172 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { AnimationTable, PracticeExample, TokenTable, tokens } from '@/foundations/blocks';
+
+<Meta title="Foundations/Motion" />
+
+# Motion
+
+## Overview
+
+Motion communicates changes in state and hierarchy through shared duration and easing roles. Effects must remain understandable when animation is disabled.
+
+## When to use which
+
+- **Base:** use for ordinary state changes, entrances and exits.
+- **Brand intro:** reserve for an approved short brand entrance.
+- **Linear:** use for a continuous uniform progression or rotation.
+- **Micro:** use for short tactile feedback and subtle UI transitions.
+- **Sheet:** use for movement of a large floating surface.
+- **Skeleton and sync:** reserve these loop durations for loading and active synchronization. Provide a static status when reduced motion is requested; stop the loop when the operation ends.
+- **Standard:** use for state transitions that settle into their destination.
+- Delay, duration and easing must communicate state. Do not delay access to functionality merely to complete an effect.
+
+## Tokens
+
+### Durations
+
+The bars share a timeline from zero to the longest duration, so their lengths show the relative duration of each role. Each preview replays its transition in a continuous loop, unless the operating system requests reduced motion.
+
+<TokenTable
+  group="motion-duration"
+  values={tokens.motion.duration}
+  preview="duration"
+  scale
+  uses={{
+    micro: 'Tactile feedback',
+    base: 'Ordinary state changes',
+    sheet: 'Large surface transitions',
+    brandIntro: 'Short brand entrance',
+    skeleton: 'Loading placeholder cycle',
+    sync: 'Synchronization cycle',
+  }}
+/>
+
+### Easings
+
+Each graph plots progress against elapsed time. A straight line maintains constant speed; the standard curve changes speed and settles into the destination. The looping previews share the sheet duration so the easing itself can be compared.
+
+<TokenTable
+  group="motion-easing"
+  values={tokens.motion.easing}
+  preview="easing"
+  uses={{ linear: 'Continuous rotation or progression', standard: 'State changes and entrances' }}
+/>
+
+### Animations
+
+Each animation of the theme combines a keyframe set with the duration and easing roles above. The Reduced motion column shows what replaces it when reduced motion is requested.
+
+<AnimationTable
+  uses={{
+    'check-pop': 'Check mark of a completed item',
+    'coin-rise': 'Coin earned',
+    'dialog-in': 'Dialog entrance',
+    'fade-in': 'Opacity entrance, and the reduced-motion replacement',
+    'flame-grow': 'Streak flame growing',
+    'milestone-disc': 'Milestone badge entrance',
+    'sheet-in': 'Sheet entrance',
+    skeleton: 'Loading placeholder',
+    sync: 'Active synchronization',
+    'toast-in': 'Toast entrance',
+  }}
+/>
+
+## Modes and preferences
+
+Dark mode and forced colors retain the motion scale. The generated duration variables become `0ms` in reduced-motion mode. The theme additionally replaces the entrance animations with a short opacity fade and stops the skeleton and sync loops (the Reduced motion column above). Consumers must respect reduced motion and use static feedback for nonessential movement. See [Installation](?path=/docs/guides-installation--docs) for theme configuration.
+
+## Accessibility
+
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). When nonessential automatically moving content lasts more than five seconds alongside other content, give the user a way to pause, stop or hide it. The only loops are `skeleton` and `sync`, which run while their operation is active and stop under reduced motion. Not yet verified by a test: the loading and sync components check that the loop ends with the operation.
+- [2.3.1 Three Flashes or Below Threshold](https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold). Keep flashing effects within the criterion's limit. No animation flashes: each one moves, scales or fades once, or pulses slower than once a second. Verified by review of the Animations table; no automated test.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). AAA, required by the corporate design-system standard. Nonessential interaction animation must be disableable: every duration becomes `0ms` under reduced motion. Verified by `tests/foundations.test.ts`.
+
+## In code
+
+```css
+.feedback {
+  transition: opacity var(--mk-motion-duration-micro) var(--mk-motion-easing-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback {
+    transition: none;
+  }
+}
+```
+
+```html
+<div class="transition-opacity duration-micro ease-standard motion-reduce:transition-none">...</div>
+```
+
+Use the CSS variables for custom transitions inside the library rather than hard-coded timing values. Use `animate-sync` or `animate-skeleton` only when the corresponding operation is active.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Choose duration by the amount of change.
+        <PracticeExample>
+          <code>duration-micro</code> for feedback
+        </PracticeExample>
+      </td>
+      <td>
+        Apply the longest duration to every interaction.
+        <PracticeExample>
+          <code>var(--mk-motion-duration-sync)</code> for feedback
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the shared easing.
+        <PracticeExample>
+          <code>ease-standard</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Introduce a one-off timing curve.
+        <PracticeExample>
+          <code>cubic-bezier(0.8, 0, 0.9, 1)</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Stop a loading animation when loading completes.
+        <PracticeExample>
+          <span className="text-success-text">Saved</span>
+        </PracticeExample>
+      </td>
+      <td>
+        Keep the loop running indefinitely.
+        <PracticeExample>
+          <span className="inline-block rounded-full size-5 border border-border-control" /> Still
+          loading
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Provide static feedback under reduced motion.
+        <PracticeExample>
+          <span className="text-fg">Syncing…</span>
+        </PracticeExample>
+      </td>
+      <td>
+        Require motion to communicate the only state change.
+        <PracticeExample>
+          <span className="inline-block rounded-full size-5 border border-border-control" />
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

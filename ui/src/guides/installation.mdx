@@ -1,0 +1,369 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as assets from '@/assets';
+import { cn } from '@/lib/cn';
+import { PracticeExample } from '@/foundations/blocks';
+
+<Meta title="Guides/Installation" />
+
+# Installation
+
+Mi Kairo UI is the private React design-system package in the monorepo. It exposes framework-neutral CSS tokens, a Tailwind theme, self-hosted fonts and shared brand assets. React applications and Astro sites consume the same library.
+
+## Workspace access
+
+Build the UI package from the repository root to populate its published entry points.
+
+```sh
+pnpm --filter @mikairo/ui run build
+```
+
+When a consumer adopts the library, declare the workspace dependency in its package manifest.
+
+```json
+{
+  "dependencies": {
+    "@mikairo/ui": "workspace:^1.1.0"
+  }
+}
+```
+
+The package is private to this workspace. The current web, page and docs consumers already share the brand files during their builds; the component catalog and the remaining CSS adoption are still pending. Component integration uses the workspace dependency and a build that includes the library.
+
+## Entry points
+
+<table>
+  <thead>
+    <tr>
+      <th>Package entry</th>
+      <th>Use</th>
+      <th>Example</th>
+      <th>Preview</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>@mikairo/ui</code>
+      </td>
+      <td>
+        React component entry and shared utilities; the current package exports the class name
+        utility <code>cn</code>.
+      </td>
+      <td>
+        <code>import &#123; cn &#125; from '@mikairo/ui'</code>
+      </td>
+      <td>
+        <span className={cn('rounded-control', 'bg-action', 'text-on-action', 'px-3', 'py-2')}>
+          {'Example'}
+        </span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/assets</code>
+      </td>
+      <td>Named URLs for marks and approved artwork used inside library components.</td>
+      <td>
+        <code>kairoIsotype</code>, <code>googleMark</code>
+      </td>
+      <td>
+        <div
+          data-theme="light"
+          className="inline-flex items-center gap-inline bg-surface rounded-control p-2"
+        >
+          <img src={assets.kairoIsotype} width={32} height={32} alt="Mi Kairo" />
+          <img src={assets.googleMark} width={24} height={24} alt="Google" />
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/base.css</code>
+      </td>
+      <td>Base element styles: page colors, links, text selection and the focus outline.</td>
+      <td>For a consumer that loads the CSS entry points separately.</td>
+      <td>
+        <span
+          className="inline-block rounded-control border border-border-control p-2"
+          style={{
+            outline: 'var(--mk-border-width-focus) solid var(--mk-color-action)',
+            outlineOffset: 'var(--mk-offset-focus)',
+          }}
+        >
+          {'Focus'}
+        </span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/brands/*</code>
+      </td>
+      <td>Browser, installation and scalable mark files.</td>
+      <td>
+        <a href="?path=/docs/guides-brand-files--docs">Brand files</a>
+      </td>
+      <td>
+        <img src="/brands/icon-192.png" width={48} height={48} alt="Application icon" />
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/fonts.css</code>
+      </td>
+      <td>Self-hosted typeface declarations.</td>
+      <td>
+        <a href="?path=/docs/foundations-typography--docs">Typography</a>
+      </td>
+      <td>
+        <div style={{ fontFamily: 'var(--mk-font-family-sans)' }}>Inter</div>
+        <div style={{ fontFamily: 'var(--mk-font-family-display)', fontWeight: 600 }}>
+          {'Plus Jakarta Sans'}
+        </div>
+        <div style={{ fontFamily: 'var(--mk-font-family-mono)' }}>JetBrains Mono</div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/fonts/*</code>
+      </td>
+      <td>Font files by package subpath, for an explicitly justified preload.</td>
+      <td>
+        <code>inter-latin-400-normal.woff2</code>
+      </td>
+      <td>
+        <span
+          style={{
+            fontFamily: 'var(--mk-font-family-sans)',
+            fontWeight: 'var(--mk-font-weight-regular)',
+          }}
+        >
+          {'Aa 123'}
+        </span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/icons/*</code>
+      </td>
+      <td>
+        Product icons Lucide does not have and vendor marks. Use Lucide for every other interface
+        icon.
+      </td>
+      <td>
+        <code>google-mark.svg</code>
+      </td>
+      <td>
+        <div data-theme="light" className="inline-flex bg-surface rounded-control p-2">
+          <img src={assets.googleMark} width={24} height={24} alt="Google" />
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/illustrations/*</code>
+      </td>
+      <td>Approved illustration artwork, distinct from the interface icon set.</td>
+      <td>
+        <code>empty-dashboard.svg</code>
+      </td>
+      <td>
+        <div data-theme="light" className="inline-flex bg-surface rounded-control p-2">
+          <img
+            src={assets.emptyDashboardIllustration}
+            width={96}
+            alt="Empty dashboard illustration"
+          />
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/styles.css</code>
+      </td>
+      <td>Compiled stylesheet including fonts, tokens, base styles and compiled library styles.</td>
+      <td>For a consumer that does not compile Tailwind over the library.</td>
+      <td>
+        <span className="rounded-control bg-action px-3 py-2 text-on-action">Action</span>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/theme.css</code>
+      </td>
+      <td>Tailwind v4 theme mappings and utilities.</td>
+      <td>For a consumer's own Tailwind build.</td>
+      <td>
+        <div className="rounded-card border border-border bg-surface p-3 text-fg shadow-md">
+          {'Surface'}
+        </div>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/tokens.css</code>
+      </td>
+      <td>Framework-neutral custom properties, themes and reduced-motion values.</td>
+      <td>
+        <code>var(--mk-color-action)</code>
+      </td>
+      <td>
+        <span
+          aria-hidden="true"
+          style={{
+            display: 'block',
+            width: 'var(--mk-space-12)',
+            height: 'var(--mk-space-6)',
+            backgroundColor: 'var(--mk-color-action)',
+          }}
+        />
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## CSS integration
+
+Choose the entry point that matches the consuming application. Load one instance of the library styles at the application root.
+
+### Framework-neutral CSS
+
+For a site that manages its own stylesheet and needs the shared values:
+
+```css
+@import '@mikairo/ui/fonts.css';
+@import '@mikairo/ui/tokens.css';
+@import '@mikairo/ui/base.css';
+
+.example {
+  background: var(--mk-color-surface);
+  color: var(--mk-color-fg);
+}
+```
+
+### Tailwind v4
+
+For a consumer compiling utilities against the library's theme:
+
+```css
+@import 'tailwindcss';
+@import '@mikairo/ui/fonts.css';
+@import '@mikairo/ui/tokens.css' layer(base);
+@import '@mikairo/ui/theme.css';
+@import '@mikairo/ui/base.css' layer(base);
+@source '../node_modules/@mikairo/ui/dist';
+```
+
+The theme maps the semantic custom properties to utility names such as `bg-surface`, `text-fg`, `rounded-control` and `shadow-md`. Tailwind generates the utilities used by the consuming sources; it skips `node_modules`, so the `@source` line, relative to the stylesheet, adds the library's compiled components. Each Foundation lists the actual public variable and available mapping.
+
+### Compiled stylesheet
+
+For a consumer using the precompiled library stylesheet:
+
+```ts
+import '@mikairo/ui/styles.css';
+```
+
+This stylesheet already includes fonts, tokens, base styles and compiled styles. Use the Tailwind integration when a consumer needs to compile additional utility classes.
+
+## React and Astro
+
+The library uses React and its components will be safe for server rendering. React applications will import the approved components from `@mikairo/ui`. Astro sites will render those same React components using the React integration and hydrate a component only when it needs client interaction.
+
+Static CSS, brand files and font files do not require React hydration. See [Brand files](?path=/docs/guides-brand-files--docs) for the current shared static-asset integration.
+
+## Themes and user preferences
+
+Apply an explicit theme to the document root when the consumer has a user-selected preference.
+
+```html
+<html data-theme="light">
+  <!-- Application content -->
+</html>
+```
+
+Use `data-theme="dark"` for an explicit dark theme. Remove the root attribute for system-based preference. The token stylesheet handles the system dark media query and native `color-scheme`. The Tailwind `dark:` variant follows an explicit `data-theme="dark"` scope, so use the semantic color roles for automatic token-based mode switching.
+
+Reduced-motion duration overrides are built into the token stylesheet. Interactive components must also respect keyboard access, forced colors and text scaling. See [Motion](?path=/docs/foundations-motion--docs), [Colors](?path=/docs/foundations-colors--docs) and [Spacing](?path=/docs/foundations-spacing--docs).
+
+## Token source and verification
+
+The current source is `src/tokens/tokens.json`; its generated CSS is `src/styles/tokens.css`. The theme maps these properties to Tailwind utilities. `build` fails when the generated CSS is stale, and `test` fails when a color pair defined in `src/foundations/contrast-pairs.ts` is below its WCAG minimum, when a color role has no Tailwind utility or when a component uses a primitive. The source format still requires the DTCG adoption described in the corporate [React Design System Standard](https://github.com/lumina-w/engineering-standards/blob/main/docs/engineering-standard/react-design-system-standard.md).
+
+Regenerate and verify the existing sources from the repository root.
+
+```sh
+pnpm --filter @mikairo/ui run brand:build
+pnpm --filter @mikairo/ui run brand:check
+pnpm --filter @mikairo/ui run tokens:build
+pnpm --filter @mikairo/ui run tokens:check
+pnpm --filter @mikairo/ui run test
+```
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Use the workspace package and its documented subpaths.
+        <PracticeExample>
+          <code>@mikairo/ui/assets</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Import files from another component's private source tree.
+        <PracticeExample>
+          <code>ui/src/assets/…</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Choose one stylesheet integration appropriate to the consumer.
+        <PracticeExample>
+          <code>@mikairo/ui/styles.css</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Load compiled styles and duplicate fonts and token imports.
+        <PracticeExample>
+          <code>styles.css + fonts.css + tokens.css</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Read semantic variables and preserve the user's theme preference.
+        <PracticeExample>
+          <code>color: var(--mk-color-fg)</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Duplicate token values or introduce a separate product palette.
+        <PracticeExample>
+          <code>color: #101828</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Propose missing components in the library.
+        <PracticeExample>
+          <code>@mikairo/ui</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Build local look-alikes in a consumer.
+        <PracticeExample>
+          <code>web/src/components/custom-button.tsx</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
