@@ -26,7 +26,7 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 9 | Stopwatch | [09-stopwatch.md](09-stopwatch.md) | Approved; API done |
 | 10 | Period evaluation and closing | [10-period-evaluation.md](10-period-evaluation.md) | Approved; API done |
 | 11 | CSV import of habits | | Removed from the MVP (18-12-2026) |
-| 12 | Connect the calendar | | Not written |
+| 12 | Connect the calendar | [12-connect-the-calendar.md](12-connect-the-calendar.md) | Proposal |
 | 13 | Create a goal | | Not written |
 | 14 | Follow and close a goal | | Not written |
 | 15 | Calendar habit backlog | | Not written |
