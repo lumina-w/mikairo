@@ -1,8 +1,10 @@
 import {
+  createContext,
   type CSSProperties,
   Fragment,
   type ReactNode,
   useCallback,
+  useContext,
   useEffect,
   useState,
 } from 'react';
@@ -318,6 +320,23 @@ export function AnimationTable({ uses }: { uses: Record<string, string> }) {
 }
 
 const MOTION_PREVIEW_HOLD_MS = 700;
+const MotionPaused = createContext(false);
+
+// One control per table pauses every looping preview in it (WCAG 2.2.2).
+function MotionPauseButton({ paused, onToggle }: { paused: boolean; onToggle: () => void }) {
+  const Icon = paused ? Play : Pause;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      data-motion-pause=""
+      className="inline-flex h-control-sm items-center gap-inline rounded-control border border-border-control bg-surface px-3 font-sans text-caption text-fg hover:bg-surface-sunken"
+    >
+      <Icon aria-hidden="true" className="size-4" />
+      {paused ? 'Play animations' : 'Pause animations'}
+    </button>
+  );
+}
 
 function MotionPreview({
   name,
@@ -333,16 +352,18 @@ function MotionPreview({
     tokens.motion.duration[durationName as keyof typeof tokens.motion.duration],
   );
   const [phase, setPhase] = useState<'start' | 'moving'>('start');
+  const paused = useContext(MotionPaused);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // Each cycle plays start to end with the token, holds, then snaps back without a transition.
     const delay = phase === 'start' ? MOTION_PREVIEW_HOLD_MS : durationMs + MOTION_PREVIEW_HOLD_MS;
     const timer = window.setTimeout(() => setPhase(phase === 'start' ? 'moving' : 'start'), delay);
     return () => window.clearTimeout(timer);
-  }, [phase, durationMs]);
+  }, [phase, durationMs, paused]);
 
-  const moving = phase === 'moving';
+  const shown = paused ? 'start' : phase;
+  const moving = shown === 'moving';
   return (
     <div
       style={{
@@ -354,7 +375,7 @@ function MotionPreview({
       <MotionGraph name={name} kind={kind} />
       <div aria-hidden="true" className="relative h-6 rounded-full bg-track">
         <span
-          data-motion-preview={phase}
+          data-motion-preview={shown}
           className="absolute top-0 size-6 rounded-full bg-action"
           style={{
             left: moving ? 'calc(100% - var(--mk-space-6))' : 0,
@@ -577,6 +598,8 @@ export function TokenTable({
     scale ? parseFloat(String(x)) - parseFloat(String(y)) : a.localeCompare(b, 'en'),
   );
   const widePreview = preview === 'layout' || preview === 'breakpoint';
+  const loops = preview === 'duration' || preview === 'easing';
+  const [paused, setPaused] = useState(false);
   const columns = 2 + (darkValues ? 2 : 1) + (uses ? 1 : 0);
   const sample = (name: string, variable: string, mode: 'light' | 'dark' = 'light') => (
     <TokenPreview kind={preview} group={group} name={name} variable={variable} mode={mode} />
@@ -598,49 +621,62 @@ export function TokenTable({
               <th>Value</th>
             )}
             {uses && <th>Use</th>}
-            {!widePreview && !darkValues && <th>Preview</th>}
+            {!widePreview && !darkValues && (
+              <th>
+                {loops ? (
+                  <div className="flex flex-wrap items-center justify-between gap-inline">
+                    Preview
+                    <MotionPauseButton paused={paused} onToggle={() => setPaused(!paused)} />
+                  </div>
+                ) : (
+                  'Preview'
+                )}
+              </th>
+            )}
           </tr>
         </thead>
-        <tbody>
-          {entries.map(([name, value]) => {
-            const variable = tokenVariable(group, name);
-            return (
-              <Fragment key={name}>
-                <tr>
-                  <td>
-                    <code className="break-all">{variable}</code>
-                  </td>
-                  <td>
-                    <Utilities variable={variable} group={group} name={name} />
-                  </td>
-                  {darkValues ? (
-                    (['light', 'dark'] as const).map((mode) => (
-                      <td key={mode}>
-                        <div className="grid gap-2">
-                          {sample(name, variable, mode)}
-                          <code className="break-all">
-                            {mode === 'light' ? value : darkValues[name]}
-                          </code>
-                        </div>
-                      </td>
-                    ))
-                  ) : (
-                    <td>
-                      <code>{value}</code>
-                    </td>
-                  )}
-                  {uses && <td>{uses[name]}</td>}
-                  {!widePreview && !darkValues && <td>{sample(name, variable)}</td>}
-                </tr>
-                {widePreview && (
+        <MotionPaused.Provider value={paused}>
+          <tbody>
+            {entries.map(([name, value]) => {
+              const variable = tokenVariable(group, name);
+              return (
+                <Fragment key={name}>
                   <tr>
-                    <td colSpan={columns}>{sample(name, variable)}</td>
+                    <td>
+                      <code className="break-all">{variable}</code>
+                    </td>
+                    <td>
+                      <Utilities variable={variable} group={group} name={name} />
+                    </td>
+                    {darkValues ? (
+                      (['light', 'dark'] as const).map((mode) => (
+                        <td key={mode}>
+                          <div className="grid gap-2">
+                            {sample(name, variable, mode)}
+                            <code className="break-all">
+                              {mode === 'light' ? value : darkValues[name]}
+                            </code>
+                          </div>
+                        </td>
+                      ))
+                    ) : (
+                      <td>
+                        <code>{value}</code>
+                      </td>
+                    )}
+                    {uses && <td>{uses[name]}</td>}
+                    {!widePreview && !darkValues && <td>{sample(name, variable)}</td>}
                   </tr>
-                )}
-              </Fragment>
-            );
-          })}
-        </tbody>
+                  {widePreview && (
+                    <tr>
+                      <td colSpan={columns}>{sample(name, variable)}</td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </MotionPaused.Provider>
       </table>
     </div>
   );

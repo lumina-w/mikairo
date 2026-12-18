@@ -24,7 +24,7 @@ Motion communicates changes in state and hierarchy through shared duration and e
 
 ### Durations
 
-The bars share a timeline from zero to the longest duration, so their lengths show the relative duration of each role. Each preview replays its transition in a continuous loop, unless the operating system requests reduced motion.
+The bars share a timeline from zero to the longest duration, so their lengths show the relative duration of each role. Each preview replays its transition in a continuous loop, unless the operating system requests reduced motion. The button in the Preview header pauses and resumes every preview of the table.
 
 <TokenTable
   group="motion-duration"
@@ -43,7 +43,7 @@ The bars share a timeline from zero to the longest duration, so their lengths sh
 
 ### Easings
 
-Each graph plots progress against elapsed time. A straight line maintains constant speed; the standard curve changes speed and settles into the destination. The looping previews share the sheet duration so the easing itself can be compared.
+Each graph plots progress against elapsed time. A straight line maintains constant speed; the standard curve changes speed and settles into the destination. The looping previews share the sheet duration so the easing itself can be compared, and the button in the Preview header pauses them.
 
 <TokenTable
   group="motion-easing"
@@ -77,7 +77,7 @@ Dark mode and forced colors retain the motion scale. The generated duration vari
 
 ## Accessibility
 
-- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). When nonessential automatically moving content lasts more than five seconds alongside other content, give the user a way to pause, stop or hide it. The only loops are `skeleton` and `sync`, which run while their operation is active and stop under reduced motion. Not yet verified by a test: the loading and sync components check that the loop ends with the operation.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). When nonessential automatically moving content lasts more than five seconds alongside other content, give the user a way to pause, stop or hide it. In the product the only loops are `skeleton` and `sync`, which run while their operation is active and stop under reduced motion; on this page each table of looping previews has one pause button. The page control is verified by `e2e/foundations.a11y.spec.ts`; not yet verified by a test in the product: the loading and sync components check that the loop ends with the operation.
 - [2.3.1 Three Flashes or Below Threshold](https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold). Keep flashing effects within the criterion's limit. No animation flashes: each one moves, scales or fades once, or pulses slower than once a second. Verified by review of the Animations table; no automated test.
 - [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). AAA, required by the corporate design-system standard. Nonessential interaction animation must be disableable: every duration becomes `0ms` under reduced motion. Verified by `tests/foundations.test.ts`.
 

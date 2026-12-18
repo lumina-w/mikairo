@@ -203,6 +203,21 @@ test('shows duration timelines and easing curves', async ({ page }) => {
   const ball = page.locator('[data-motion-preview]').first();
   await expect(ball).toHaveAttribute('data-motion-preview', 'moving');
   await expect(ball).toHaveAttribute('data-motion-preview', 'start');
+  const pauses = page.getByRole('button', { name: 'Pause animations' });
+  await expect(pauses).toHaveCount(2);
+  for (const table of await page
+    .locator('.sbdocs-content table:has([data-motion-preview])')
+    .all()) {
+    await expect(table.locator('thead [data-motion-pause]')).toHaveCount(1);
+    await expect(table.locator('tbody [data-motion-pause]')).toHaveCount(0);
+  }
+  await pauses.first().click();
+  const play = page.getByRole('button', { name: 'Play animations' });
+  await expect(play).toHaveCount(1);
+  await page.waitForTimeout(3000);
+  await expect(ball).toHaveAttribute('data-motion-preview', 'start');
+  await play.click();
+  await expect(ball).toHaveAttribute('data-motion-preview', 'moving');
 });
 
 test('shows text and numeric sizes in tables at their actual size', async ({ page }) => {
