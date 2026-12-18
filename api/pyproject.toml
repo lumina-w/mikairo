@@ -44,7 +44,7 @@ dev = [
     "pip-audit==2.10.1",
     "bandit==1.9.4",
     "pre-commit==4.7.0",
-    "PyYAML==6.0.4",
+    "PyYAML==6.0.5",
 ]
 
 [tool.uv]
