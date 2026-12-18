@@ -31,6 +31,7 @@ intermittent connectivity. Implements rule R13 of
 |---|---|---|---|
 | `HabitLog` | yes | yes | Client id, `local_date`, `value`, `extra_value`, `moment`, `source` |
 | `FocusSession` | yes | yes | Client id; full state (start, close, edit, delete) |
+| `StopwatchRun` | yes | yes | Client id; full state (start, pause, resume, stop with `confirmed_minutes` and `log_id`, discard); a pushed delete discards; one open run per user (`stopwatch_already_running`) |
 | Own `Subcategory`, `Label`, `Habit`, `HabitHorizon`, `Reminder`, `FocusPreset` | no, edited online through REST | yes | The UI says when an edit needs the connection; the factory tree is read through `GET /life-areas/tree` |
 | `PeriodResult`, `Milestone`, `Notification` | no | yes | Server-generated |
 | `CalendarEventInstance`, `WeeklyReport`, wallet | no | no | Read through their REST endpoints and cached by the client |
@@ -39,7 +40,7 @@ intermittent connectivity. Implements rule R13 of
 ## Endpoints
 
 - `POST /api/v1/sync/push` with `Idempotency-Key`: body
-  `{ "device_id", "operations": [ { "entity": "habit_log" | "focus_session", "op": "upsert" | "delete", "data": {...} } ] }`,
+  `{ "device_id", "operations": [ { "entity": "habit_log" | "focus_session" | "stopwatch_run", "op": "upsert" | "delete", "data": {...} } ] }`,
   at most `SYNC_MAX_OPERATIONS` (500). For `upsert`, `data` is the full
   resource with `id` and `updated_at`; for `delete`, `{ "id", "updated_at" }`.
   Response `{ "results": [ { "index", "entity", "id", "status", "code", "errors", "clock_skew", "server_version" } ], "cursor" }`.

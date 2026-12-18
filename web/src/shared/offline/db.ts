@@ -53,6 +53,7 @@ export class KairoDb extends Dexie {
   reminders!: EntityTable<Local<S['Reminder']>, 'id'>;
   habit_logs!: EntityTable<Local<S['HabitLog']>, 'id'>;
   focus_sessions!: EntityTable<Local<S['FocusSession']>, 'id'>;
+  stopwatch_runs!: EntityTable<Local<S['StopwatchRun']>, 'id'>;
   focus_presets!: EntityTable<Local<S['FocusPreset']>, 'id'>;
   period_results!: EntityTable<Local<S['PeriodResult']>, 'id'>;
   milestones!: EntityTable<Local<S['Milestone']>, 'id'>;
@@ -97,6 +98,8 @@ export class KairoDb extends Dexie {
           tx.db.tables.filter((table) => table.name !== 'ui_state').map((table) => table.clear()),
         );
       });
+    // Stopwatch (flow 09): a new pulled table; no run existed before it.
+    this.version(3).stores({ stopwatch_runs: 'id, habit, status' });
   }
 }
 

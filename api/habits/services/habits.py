@@ -403,6 +403,9 @@ def archive_habit(habit: Habit) -> Habit:
             ends_on__isnull=True,
             defaults={"user_id": habit.user_id, "starts_on": local_today(habit.user)},
         )
+        from tracking.services.stopwatch import discard_open_runs
+
+        discard_open_runs(habit)
     return habit
 
 
@@ -431,7 +434,11 @@ def unarchive_habit(habit: Habit) -> Habit:
     return habit
 
 
+@transaction.atomic
 def delete_habit(habit: Habit) -> None:
+    from tracking.services.stopwatch import discard_open_runs
+
+    discard_open_runs(habit)
     habit.deleted_at = timezone.now()
     habit.save(update_fields=["deleted_at", "updated_at"])
 

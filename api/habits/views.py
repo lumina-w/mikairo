@@ -36,6 +36,7 @@ class HabitFilterSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=HabitStatus.choices, required=False)
     kind = serializers.ChoiceField(choices=HabitKind.choices, required=False)
     link_type = serializers.ChoiceField(choices=LinkType.choices, required=False)
+    timed = serializers.ChoiceField(choices=["true", "false"], required=False)
     area = serializers.ChoiceField(choices=LifeAreaKey.choices, required=False)
     category = serializers.CharField(required=False, max_length=60)
     subcategory = serializers.UUIDField(required=False)
@@ -53,6 +54,12 @@ HABIT_FILTERS = [
     OpenApiParameter("subcategory", str),
     OpenApiParameter("label", str),
     OpenApiParameter("link_type", str, enum=LinkType.values),
+    OpenApiParameter(
+        "timed",
+        str,
+        enum=["true", "false"],
+        description="Free habits whose unit or extra unit is minutes (the stopwatch).",
+    ),
     OpenApiParameter("search", str),
 ]
 

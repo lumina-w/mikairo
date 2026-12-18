@@ -12,7 +12,11 @@ class TrackingConfig(AppConfig):
         from focus.models import FocusPreset
         from habits.models import Reminder
         from tracking.models import PeriodResult
-        from tracking.services.export import export_logs, export_period_results
+        from tracking.services.export import (
+            export_logs,
+            export_period_results,
+            export_stopwatch_runs,
+        )
         from tracking.services.sync import record_tombstone
 
         def tombstone(entity: str):
@@ -31,3 +35,4 @@ class TrackingConfig(AppConfig):
             )
         registry.register_exporter("habit_logs", export_logs)
         registry.register_exporter("period_results", export_period_results)
+        registry.register_exporter("stopwatch_runs", export_stopwatch_runs)

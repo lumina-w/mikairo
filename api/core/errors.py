@@ -35,6 +35,9 @@ class ErrorCode:
     CALENDAR_CONNECTION_REQUIRED = "calendar_connection_required"
     CALENDAR_SERIES_INVALID = "calendar_series_invalid"
     HABIT_TRACKED_BY_SESSIONS = "habit_tracked_by_sessions"
+    STOPWATCH_ALREADY_RUNNING = "stopwatch_already_running"
+    STOPWATCH_NOT_ALLOWED = "stopwatch_not_allowed"
+    STOPWATCH_CLOSED = "stopwatch_closed"
     EXPORT_EXPIRED = "export_expired"
     PAYLOAD_TOO_LARGE = "payload_too_large"
     UNSUPPORTED_MEDIA_TYPE = "unsupported_media_type"
@@ -64,6 +67,9 @@ TITLES: dict[str, Any] = {
     ErrorCode.NOT_ACCEPTABLE: _("Not acceptable"),
     ErrorCode.STALE_UPDATE: _("The resource changed since you read it"),
     ErrorCode.CALENDAR_ALREADY_CONNECTED: _("Calendar already connected"),
+    ErrorCode.STOPWATCH_ALREADY_RUNNING: _("A stopwatch is already open"),
+    ErrorCode.STOPWATCH_NOT_ALLOWED: _("The stopwatch does not time this habit"),
+    ErrorCode.STOPWATCH_CLOSED: _("The stopwatch is closed"),
     "focus_habit_not_linked": _("Habit not linked to the calendar"),
     "focus_unit_not_time": _("Habit not measured in time"),
     "focus_calendar_not_connected": _("Calendar not connected"),

@@ -50,6 +50,8 @@ tags:
   description: Google Calendar
 - name: focus
   description: Focus presets and sessions
+- name: stopwatch
+  description: Stopwatch of free habits measured in minutes
 - name: gamification
   description: Wallet and streak freezes
 - name: notifications
@@ -1536,6 +1538,14 @@ paths:
         in: query
         schema:
           $ref: '#/components/schemas/LinkType'
+      - name: timed
+        in: query
+        description: Free habits whose unit or extra unit is minutes (the stopwatch).
+        schema:
+          type: string
+          enum:
+          - 'true'
+          - 'false'
       - name: search
         in: query
         schema:
@@ -4083,6 +4093,300 @@ paths:
       x-throttle-scope: user
       x-error-codes:
       - validation_error
+  /stopwatch-runs:
+    post:
+      tags:
+      - stopwatch
+      operationId: startStopwatch
+      summary: Start the stopwatch on a habit
+      description: |-
+        Idempotent by the client `id` (replay answers `200`). Free habits whose unit or extra unit is `minutes`; one open run per user. `local_date` is the start day, where the log goes.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rules:** R13, R28.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StopwatchRunCreate'
+            example:
+              id: 7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f
+              habit: 5b4c3d2e-1f0a-4987-a654-32fedcba9876
+              local_date: '2026-11-09'
+              started_at: '2026-11-09T07:00:00Z'
+              updated_at: '2026-11-09T07:00:00Z'
+      responses:
+        '201':
+          description: Started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StopwatchRun'
+              example:
+                id: 7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f
+                habit: 5b4c3d2e-1f0a-4987-a654-32fedcba9876
+                local_date: '2026-11-09'
+                started_at: '2026-11-09T07:00:00Z'
+                paused_at: null
+                paused_seconds: 0
+                status: running
+                stopped_at: null
+                measured_minutes: null
+                confirmed_minutes: null
+                log: null
+                created_at: '2026-11-09T07:00:01Z'
+                updated_at: '2026-11-09T07:00:00Z'
+        '200':
+          description: Replay of an existing id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StopwatchRun'
+              example:
+                id: 7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f
+                habit: 5b4c3d2e-1f0a-4987-a654-32fedcba9876
+                local_date: '2026-11-09'
+                started_at: '2026-11-09T07:00:00Z'
+                paused_at: null
+                paused_seconds: 0
+                status: running
+                stopped_at: null
+                measured_minutes: null
+                confirmed_minutes: null
+                log: null
+                created_at: '2026-11-09T07:00:01Z'
+                updated_at: '2026-11-09T07:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - stopwatch_already_running
+      - stopwatch_not_allowed
+      - habit_archived
+      - day_already_logged
+  /stopwatch-runs/current:
+    get:
+      tags:
+      - stopwatch
+      operationId: getCurrentStopwatch
+      summary: The open run
+      description: |-
+        The running or paused run of the user, or `204` when there is none.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: The open run
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StopwatchRun'
+              example:
+                id: 7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f
+                habit: 5b4c3d2e-1f0a-4987-a654-32fedcba9876
+                local_date: '2026-11-09'
+                started_at: '2026-11-09T07:00:00Z'
+                paused_at: null
+                paused_seconds: 0
+                status: running
+                stopped_at: null
+                measured_minutes: null
+                confirmed_minutes: null
+                log: null
+                created_at: '2026-11-09T07:00:01Z'
+                updated_at: '2026-11-09T07:00:00Z'
+        '204':
+          description: No open run
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+  /stopwatch-runs/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    patch:
+      tags:
+      - stopwatch
+      operationId: updateStopwatch
+      summary: Pause or resume
+      description: |-
+        The device sends the state and its instants; the elapsed time is computed from them, never counted on the server.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rules:** R28.
+
+        **Rate limit scope:** `user`.
+      parameters:
+      - $ref: '#/components/parameters/IfUnmodifiedSince'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StopwatchRunUpdate'
+            example:
+              status: paused
+              paused_at: '2026-11-09T07:20:00Z'
+              paused_seconds: 0
+              updated_at: '2026-11-09T07:20:00Z'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StopwatchRun'
+              example:
+                id: 7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f
+                habit: 5b4c3d2e-1f0a-4987-a654-32fedcba9876
+                local_date: '2026-11-09'
+                started_at: '2026-11-09T07:00:00Z'
+                paused_at: null
+                paused_seconds: 0
+                status: running
+                stopped_at: null
+                measured_minutes: null
+                confirmed_minutes: null
+                log: null
+                created_at: '2026-11-09T07:00:01Z'
+                updated_at: '2026-11-09T07:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - stopwatch_closed
+      - stale_update
+  /stopwatch-runs/{id}/stop:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      tags:
+      - stopwatch
+      operationId: stopStopwatch
+      summary: Stop and log the confirmed minutes
+      description: |-
+        Closes the run and creates its log (`source = stopwatch`) on the run's `local_date`, in one transaction. With unit `minutes` the confirmed minutes are the value; with extra unit `minutes` they are the extra value and `value` is required. `measured_minutes` is computed from the instants, rounded half up, at least 1.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rules:** R13, R25, R28.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StopwatchStop'
+            example:
+              stopped_at: '2026-11-09T07:40:20Z'
+              paused_seconds: 300
+              confirmed_minutes: 35
+              log_id: 8d2e3f4a-5b6c-4d7e-9f0a-1b2c3d4e5f6a
+              note: null
+      responses:
+        '200':
+          description: Stopped and logged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StopwatchRun'
+              example:
+                id: 7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f
+                habit: 5b4c3d2e-1f0a-4987-a654-32fedcba9876
+                local_date: '2026-11-09'
+                started_at: '2026-11-09T07:00:00Z'
+                paused_at: null
+                paused_seconds: 300
+                status: stopped
+                stopped_at: '2026-11-09T07:40:20Z'
+                measured_minutes: 35
+                confirmed_minutes: 35
+                log: 8d2e3f4a-5b6c-4d7e-9f0a-1b2c3d4e5f6a
+                created_at: '2026-11-09T07:00:01Z'
+                updated_at: '2026-11-09T07:40:21Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - stopwatch_closed
+      - habit_archived
+      - day_already_logged
+  /stopwatch-runs/{id}/discard:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      tags:
+      - stopwatch
+      operationId: discardStopwatch
+      summary: Throw the run away without a log
+      description: |-
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rules:** R28.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: Discarded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StopwatchRun'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - stopwatch_closed
   /focus/presets:
     get:
       tags:
@@ -5787,7 +6091,8 @@ components:
       description: 'State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries
         `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`,
         `period_already_protected`, `import_already_confirmed`, `account_pending_deletion`, `subcategory_name_taken`,
-        `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`.'
+        `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running`
+        (carries `existing_id`), `stopwatch_closed`.'
       content:
         application/problem+json:
           schema:
@@ -5838,7 +6143,7 @@ components:
         `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`,
         `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`,
         `habit_archived`, `import_too_many_rows`, `import_invalid_encoding`, `import_invalid_header`, `import_has_errors`,
-        `export_not_ready`, `month_day_confirmation_required`.'
+        `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`.'
       content:
         application/problem+json:
           schema:
@@ -6056,6 +6361,7 @@ components:
       enum:
       - habit_log
       - focus_session
+      - stopwatch_run
     PullEntity:
       type: string
       enum:
@@ -6067,6 +6373,7 @@ components:
       - habit_log
       - focus_session
       - focus_preset
+      - stopwatch_run
       - period_result
       - milestone
       - notification
@@ -6149,6 +6456,9 @@ components:
       - reauthentication_required
       - server_error
       - stale_update
+      - stopwatch_already_running
+      - stopwatch_closed
+      - stopwatch_not_allowed
       - subcategory_in_use
       - subcategory_name_taken
       - sync_cursor_expired
@@ -8199,6 +8509,241 @@ components:
           items:
             $ref: '#/components/schemas/CalendarEventInstance'
       additionalProperties: false
+    StopwatchStatus:
+      type: string
+      enum:
+      - running
+      - paused
+      - stopped
+      - discarded
+    StopwatchRun:
+      type: object
+      description: One timing of a free habit (flow 09). Instants come from the device.
+      required:
+      - id
+      - habit
+      - local_date
+      - started_at
+      - paused_at
+      - paused_seconds
+      - status
+      - stopped_at
+      - measured_minutes
+      - confirmed_minutes
+      - log
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        habit:
+          type: string
+          format: uuid
+        local_date:
+          type: string
+          format: date
+          description: The start day; the log goes there.
+        started_at:
+          type: string
+          format: date-time
+        paused_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Set while paused.
+        paused_seconds:
+          type: integer
+          minimum: 0
+          description: Finished pauses, in seconds.
+        status:
+          $ref: '#/components/schemas/StopwatchStatus'
+        stopped_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        measured_minutes:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+        confirmed_minutes:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 1440
+        log:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The log the stop created.
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+    StopwatchRunCreate:
+      type: object
+      required:
+      - id
+      - habit
+      - local_date
+      - started_at
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        habit:
+          type: string
+          format: uuid
+        local_date:
+          type: string
+          format: date
+        started_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+    StopwatchRunUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - running
+          - paused
+        paused_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        paused_seconds:
+          type: integer
+          minimum: 0
+        updated_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+    StopwatchStop:
+      type: object
+      required:
+      - stopped_at
+      - paused_seconds
+      - confirmed_minutes
+      - log_id
+      properties:
+        stopped_at:
+          type: string
+          format: date-time
+        paused_seconds:
+          type: integer
+          minimum: 0
+        confirmed_minutes:
+          type: integer
+          minimum: 1
+          maximum: 1440
+        log_id:
+          type: string
+          format: uuid
+          description: Client id of the log the stop creates.
+        value:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 9007199254740991
+          format: int64
+          description: Required when the extra unit is `minutes`; refused when the unit is.
+        moment:
+          oneOf:
+          - $ref: '#/components/schemas/Moment'
+          - type: 'null'
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 280
+      additionalProperties: false
+    StopwatchRunSync:
+      type: object
+      description: Full run state pushed through `/sync/push`; `stopped_at`, `confirmed_minutes` and `log_id` go
+        with `stopped`. A pushed delete discards the run.
+      required:
+      - id
+      - habit
+      - local_date
+      - started_at
+      - paused_seconds
+      - status
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        habit:
+          type: string
+          format: uuid
+        local_date:
+          type: string
+          format: date
+        started_at:
+          type: string
+          format: date-time
+        paused_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        paused_seconds:
+          type: integer
+          minimum: 0
+        status:
+          $ref: '#/components/schemas/StopwatchStatus'
+        stopped_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        confirmed_minutes:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 1440
+        log_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        value:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          maximum: 9007199254740991
+          format: int64
+        moment:
+          oneOf:
+          - $ref: '#/components/schemas/Moment'
+          - type: 'null'
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 280
+        updated_at:
+          type: string
+          format: date-time
+      additionalProperties: false
     SyncOperation:
       type: object
       required:
@@ -8217,6 +8762,7 @@ components:
           oneOf:
           - $ref: '#/components/schemas/HabitLogCreate'
           - $ref: '#/components/schemas/FocusSessionSync'
+          - $ref: '#/components/schemas/StopwatchRunSync'
           - $ref: '#/components/schemas/SyncDelete'
       additionalProperties: false
     SyncDelete:
@@ -8289,6 +8835,7 @@ components:
           oneOf:
           - $ref: '#/components/schemas/HabitLog'
           - $ref: '#/components/schemas/FocusSession'
+          - $ref: '#/components/schemas/StopwatchRun'
           - type: 'null'
       additionalProperties: false
     SyncPushResponse:

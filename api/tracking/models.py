@@ -2,6 +2,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 from core.enums import EvaluationHorizon, Moment, ResultState
 from core.models import BaseModel, ChangeSeqModel
@@ -96,5 +97,48 @@ class Milestone(BaseModel, ChangeSeqModel):
             models.UniqueConstraint(
                 fields=["habit", "threshold_days", "streak_started_on"],
                 name="uniq_milestone_per_streak",
+            ),
+        ]
+
+
+class StopwatchStatus(models.TextChoices):
+    RUNNING = "running", "running"
+    PAUSED = "paused", "paused"
+    STOPPED = "stopped", "stopped"
+    DISCARDED = "discarded", "discarded"
+
+
+OPEN_STOPWATCH = (StopwatchStatus.RUNNING, StopwatchStatus.PAUSED)
+
+
+class StopwatchRun(ChangeSeqModel):
+    """Times a free habit measured in minutes (flow 09, R28). Instants come from the device."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    habit = models.ForeignKey(
+        "habits.Habit", on_delete=models.CASCADE, related_name="stopwatch_runs"
+    )
+    local_date = models.DateField()
+    started_at = models.DateTimeField()
+    paused_at = models.DateTimeField(null=True, blank=True)
+    paused_seconds = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=9, choices=StopwatchStatus.choices)
+    stopped_at = models.DateTimeField(null=True, blank=True)
+    measured_minutes = models.PositiveIntegerField(null=True, blank=True)
+    confirmed_minutes = models.PositiveIntegerField(null=True, blank=True)
+    log = models.OneToOneField(
+        HabitLog, null=True, blank=True, on_delete=models.SET_NULL, related_name="stopwatch_run"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField()
+
+    class Meta:
+        indexes = [models.Index(fields=["user", "started_at"])]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=Q(status__in=["running", "paused"]),
+                name="uniq_open_stopwatch_per_user",
             ),
         ]

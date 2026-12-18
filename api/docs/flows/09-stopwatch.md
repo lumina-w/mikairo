@@ -1,7 +1,8 @@
 # Flow 09. Stopwatch
 
-Status: approved by the owner on 18-12-2026. Not built yet:
-`HabitLog.source` already accepts `stopwatch`.
+Status: approved by the owner on 18-12-2026. API built on 18-12-2026
+(`tracking/services/stopwatch.py`); the web screens wait for their
+`@mikairo/ui` components, and the local database already pulls the runs.
 
 The user times a free habit that uses Time, pauses and resumes it, and on
 stop confirms the minutes, which become a normal log. Rules: R13, R25, R28

@@ -48,6 +48,7 @@ erDiagram
     User ||--o| CalendarConnection : has
     User ||--o{ FocusPreset : owns
     User ||--o{ FocusSession : owns
+    User ||--o{ StopwatchRun : owns
     User ||--o{ Milestone : receives
     User ||--o{ WeeklyReport : receives
     User ||--o{ CoinTransaction : has
@@ -67,6 +68,8 @@ erDiagram
     Habit ||--o{ HabitLog : records
     Habit ||--o{ PeriodResult : evaluates
     Habit ||--o{ FocusSession : focuses
+    Habit ||--o{ StopwatchRun : times
+    StopwatchRun |o--o| HabitLog : produces
     Habit ||--o{ Milestone : earns
     Habit }o--o| CalendarEventSeries : "linked to"
     HabitConfigVersion ||--o{ PeriodResult : "rules of"
@@ -483,6 +486,30 @@ and "50/10" (50, 10, 2 cycles, no long break).
 | `change_seq` | bigint | |
 
 At most one `in_progress` session per user (partial unique index).
+
+### StopwatchRun
+
+`tracking` app (flow 09, R28). Times a free habit whose unit or extra unit is
+`minutes`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | uuid | Generated on the client |
+| `user_id`, `habit_id` | | |
+| `local_date` | date | The start day; the log goes there |
+| `started_at` | datetime | From the device |
+| `paused_at` | datetime, nullable | Set while paused |
+| `paused_seconds` | integer >= 0 | Finished pauses |
+| `status` | enum `running`, `paused`, `stopped`, `discarded` | |
+| `stopped_at` | datetime, nullable | |
+| `measured_minutes` | integer, nullable | From the instants, nearest minute half up, at least 1 |
+| `confirmed_minutes` | integer `1..1440`, nullable | The minutes logged |
+| `log_id` | FK HabitLog, nullable, unique | The log the stop created |
+| `updated_at` | datetime | From the device (R13) |
+| `change_seq` | bigint | |
+
+At most one `running` or `paused` run per user (partial unique index).
+Archiving or deleting the habit discards its open run.
 
 ## Gamification and notifications
 

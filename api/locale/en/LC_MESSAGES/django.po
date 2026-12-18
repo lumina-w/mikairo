@@ -749,3 +749,45 @@ msgstr "Unknown subcategory key."
 
 msgid "Another row of the file has this habit."
 msgstr "Another row of the file has this habit."
+
+msgid "A stopwatch is already open"
+msgstr "A stopwatch is already open"
+
+msgid "The stopwatch does not time this habit"
+msgstr "The stopwatch does not time this habit"
+
+msgid "The stopwatch is closed"
+msgstr "The stopwatch is closed"
+
+msgid "The stopwatch times free habits measured in minutes."
+msgstr "The stopwatch times free habits measured in minutes."
+
+msgid "This stopwatch is already closed."
+msgstr "This stopwatch is already closed."
+
+msgid "Another stopwatch is open. Stop or discard it first."
+msgstr "Another stopwatch is open. Stop or discard it first."
+
+msgid "The start cannot be in the future."
+msgstr "The start cannot be in the future."
+
+msgid "Pick a day between the habit's start and today."
+msgstr "Pick a day between the habit's start and today."
+
+msgid "Before the start."
+msgstr "Before the start."
+
+msgid "Longer than the run."
+msgstr "Longer than the run."
+
+msgid "Send when it paused."
+msgstr "Send when it paused."
+
+msgid "The stop must come after the start."
+msgstr "The stop must come after the start."
+
+msgid "The minutes are the value of this habit."
+msgstr "The minutes are the value of this habit."
+
+msgid "Enter the habit's value."
+msgstr "Enter the habit's value."

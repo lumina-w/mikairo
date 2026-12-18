@@ -19,7 +19,12 @@ from focus.serializers import FocusSessionSerializer, FocusSessionSyncSerializer
 from habits.models import HabitStatus
 from habits.serializers import quantity_field
 from integrations.serializers import CalendarEventInstanceSerializer
-from tracking.serializers import HabitLogCreateSerializer, HabitLogSerializer
+from tracking.serializers import (
+    HabitLogCreateSerializer,
+    HabitLogSerializer,
+    StopwatchRunSerializer,
+    StopwatchRunSyncSerializer,
+)
 
 DAY_STATUSES = [
     "failed",
@@ -41,11 +46,12 @@ PULL_ENTITIES = [
     "habit_log",
     "focus_session",
     "focus_preset",
+    "stopwatch_run",
     "period_result",
     "milestone",
     "notification",
 ]
-SYNC_ENTITIES = ["habit_log", "focus_session"]
+SYNC_ENTITIES = ["habit_log", "focus_session", "stopwatch_run"]
 
 
 def amount(**kwargs: Any) -> serializers.IntegerField:
@@ -236,7 +242,12 @@ class SyncDeleteSerializer(serializers.Serializer):
 
 SYNC_DATA = PolymorphicProxySerializer(
     component_name="SyncOperationData",
-    serializers=[HabitLogCreateSerializer, FocusSessionSyncSerializer, SyncDeleteSerializer],
+    serializers=[
+        HabitLogCreateSerializer,
+        FocusSessionSyncSerializer,
+        StopwatchRunSyncSerializer,
+        SyncDeleteSerializer,
+    ],
     resource_type_field_name=None,
 )
 # Components emitted by the logs and sessions endpoints, plus null.
@@ -244,6 +255,7 @@ SERVER_VERSION = {
     "oneOf": [
         {"$ref": "#/components/schemas/HabitLog"},
         {"$ref": "#/components/schemas/FocusSession"},
+        {"$ref": "#/components/schemas/StopwatchRun"},
         {"type": "null"},
     ]
 }
@@ -286,6 +298,8 @@ class SyncResultSerializer(serializers.Serializer):
             return None
         if obj["entity"] == "habit_log":
             return HabitLogSerializer(row).data
+        if obj["entity"] == "stopwatch_run":
+            return StopwatchRunSerializer(row).data
         return FocusSessionSerializer(row).data
 
 

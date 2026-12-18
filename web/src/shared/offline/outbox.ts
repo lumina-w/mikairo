@@ -1,5 +1,5 @@
 import type { components } from '@/shared/api/schema.gen';
-import { db, type OutboxEntry, type SyncEntity } from '@/shared/offline/db';
+import { db, type OutboxEntry } from '@/shared/offline/db';
 
 type HabitLog = components['schemas']['HabitLog'];
 type FocusSession = components['schemas']['FocusSession'];
@@ -14,7 +14,9 @@ function notify() {
   for (const listener of listeners) listener();
 }
 
+// Stopwatch runs are written here once the stopwatch screen exists (flow 09).
 const tableOf = { habit_log: 'habit_logs', focus_session: 'focus_sessions' } as const;
+type WritableEntity = keyof typeof tableOf;
 
 /**
  * Writes a row and its outbox entry in one Dexie transaction (offline
@@ -29,12 +31,12 @@ export async function writeLocal(
   row: FocusSession,
 ): Promise<void>;
 export async function writeLocal(
-  entity: SyncEntity,
+  entity: WritableEntity,
   op: 'delete',
   row: { id: string; updated_at: string },
 ): Promise<void>;
 export async function writeLocal(
-  entity: SyncEntity,
+  entity: WritableEntity,
   op: 'upsert' | 'delete',
   row: { id: string; updated_at: string },
 ): Promise<void> {

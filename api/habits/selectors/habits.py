@@ -2,6 +2,7 @@ from typing import Any
 
 from django.db.models import Count, Prefetch, Q, QuerySet
 
+from core.enums import LinkType, MeasureUnit
 from core.time import local_today
 from habits.models import Habit, HabitConfigVersion, HabitHorizon
 
@@ -39,6 +40,11 @@ def filter_habits(qs: QuerySet[Habit], params: Any) -> QuerySet[Habit]:
         qs = qs.filter(kind=params["kind"])
     if params.get("link_type"):
         qs = qs.filter(link_type=params["link_type"])
+    if params.get("timed"):
+        timed = Q(link_type=LinkType.FREE) & (
+            Q(unit=MeasureUnit.MINUTES) | Q(extra_unit=MeasureUnit.MINUTES)
+        )
+        qs = qs.filter(timed) if params["timed"] == "true" else qs.exclude(timed)
     if params.get("area"):
         qs = qs.filter(subcategory__category__area__key=params["area"])
     if params.get("category"):

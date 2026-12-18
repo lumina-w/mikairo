@@ -84,7 +84,7 @@ login is by email and password only.
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET | `/habits?status=&kind=&category=&area=&subcategory=&label=&link_type=&search=` | page | List; `category` is a tree key such as `health.physical` | | |
+| GET | `/habits?status=&kind=&category=&area=&subcategory=&label=&link_type=&timed=&search=` | page | List; `category` is a tree key such as `health.physical`; `timed=true` lists the stopwatch habits (free, unit or extra unit `minutes`) | | |
 | POST | `/habits` | | Create in a subcategory, with unit, horizons (minimum and target per period), schedule, labels and reminders (flow 06) | `validation_error`, `habit_title_taken`, `month_day_confirmation_required`, `calendar_connection_required`, `calendar_series_invalid` | R3, R4, R6 |
 | GET | `/habits/{id}` | | Detail | `not_found` | |
 | PATCH | `/habits/{id}` | | Update; rule fields scheduled from the next period (`scheduled_config`); relink or unlink a calendar series; title, labels and reminders apply at once | same as create, `stale_update` | R6, R14 |
@@ -169,6 +169,19 @@ Common filters: `period=week|month|quarter`, `anchor=YYYY-MM-DD`,
 | PATCH | `/focus/sessions/{id}` | | Close, interrupt or edit | `focus_seconds_exceed_duration`, `stale_update` | R16 |
 | DELETE | `/focus/sessions/{id}` | | Tombstone | `not_found` | |
 | GET | `/focus/current-block?habit=` | none | Calendar instance in progress | `focus_habit_not_linked` | |
+
+## Stopwatch
+
+Flow 09: free habits whose unit or extra unit is `minutes`, one open run per
+user, instants from the device.
+
+| Method | Path | Pagination | Purpose | Main error codes | Rules |
+|---|---|---|---|---|---|
+| POST | `/stopwatch-runs` | | Start; idempotent by the client id | `stopwatch_already_running` (carries `existing_id`), `stopwatch_not_allowed`, `habit_archived`, `day_already_logged` | R28 |
+| GET | `/stopwatch-runs/current` | none | The open run, or `204` | | |
+| PATCH | `/stopwatch-runs/{id}` | | Pause or resume | `stopwatch_closed`, `stale_update` | R28 |
+| POST | `/stopwatch-runs/{id}/stop` | | Close and create the log (`source = stopwatch`) on the start day | `stopwatch_closed`, `habit_archived`, `day_already_logged` | R25, R28 |
+| POST | `/stopwatch-runs/{id}/discard` | | Close without a log | `stopwatch_closed` | R28 |
 
 ## Gamification
 

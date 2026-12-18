@@ -1574,6 +1574,138 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/stopwatch-runs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start the stopwatch on a habit
+     * @description Idempotent by the client `id` (replay answers `200`). Free habits whose unit or extra unit is `minutes`; one open run per user. `local_date` is the start day, where the log goes.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rules:** R13, R28.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['startStopwatch'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stopwatch-runs/current': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The open run
+     * @description The running or paused run of the user, or `204` when there is none.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getCurrentStopwatch'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stopwatch-runs/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Pause or resume
+     * @description The device sends the state and its instants; the elapsed time is computed from them, never counted on the server.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rules:** R28.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateStopwatch'];
+    trace?: never;
+  };
+  '/stopwatch-runs/{id}/stop': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Stop and log the confirmed minutes
+     * @description Closes the run and creates its log (`source = stopwatch`) on the run's `local_date`, in one transaction. With unit `minutes` the confirmed minutes are the value; with extra unit `minutes` they are the extra value and `value` is required. `measured_minutes` is computed from the instants, rounded half up, at least 1.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rules:** R13, R25, R28.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['stopStopwatch'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stopwatch-runs/{id}/discard': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Throw the run away without a log
+     * @description **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rules:** R28.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['discardStopwatch'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/focus/presets': {
     parameters: {
       query?: never;
@@ -2199,7 +2331,7 @@ export interface components {
     /** @enum {string} */
     DashboardPeriod: 'week' | 'month' | 'quarter';
     /** @enum {string} */
-    SyncEntity: 'habit_log' | 'focus_session';
+    SyncEntity: 'habit_log' | 'focus_session' | 'stopwatch_run';
     /** @enum {string} */
     PullEntity:
       | 'subcategory'
@@ -2210,6 +2342,7 @@ export interface components {
       | 'habit_log'
       | 'focus_session'
       | 'focus_preset'
+      | 'stopwatch_run'
       | 'period_result'
       | 'milestone'
       | 'notification';
@@ -2276,6 +2409,9 @@ export interface components {
       | 'reauthentication_required'
       | 'server_error'
       | 'stale_update'
+      | 'stopwatch_already_running'
+      | 'stopwatch_closed'
+      | 'stopwatch_not_allowed'
       | 'subcategory_in_use'
       | 'subcategory_name_taken'
       | 'sync_cursor_expired'
@@ -3060,6 +3196,108 @@ export interface components {
       }[];
       events: components['schemas']['CalendarEventInstance'][];
     };
+    /** @enum {string} */
+    StopwatchStatus: 'running' | 'paused' | 'stopped' | 'discarded';
+    /** @description One timing of a free habit (flow 09). Instants come from the device. */
+    StopwatchRun: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      habit: string;
+      /**
+       * Format: date
+       * @description The start day; the log goes there.
+       */
+      local_date: string;
+      /** Format: date-time */
+      started_at: string;
+      /**
+       * Format: date-time
+       * @description Set while paused.
+       */
+      paused_at: string | null;
+      /** @description Finished pauses, in seconds. */
+      paused_seconds: number;
+      status: components['schemas']['StopwatchStatus'];
+      /** Format: date-time */
+      stopped_at: string | null;
+      measured_minutes: number | null;
+      confirmed_minutes: number | null;
+      /**
+       * Format: uuid
+       * @description The log the stop created.
+       */
+      log: string | null;
+      /** Format: date-time */
+      created_at: string;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    StopwatchRunCreate: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      habit: string;
+      /** Format: date */
+      local_date: string;
+      /** Format: date-time */
+      started_at: string;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    StopwatchRunUpdate: {
+      /** @enum {string} */
+      status?: 'running' | 'paused';
+      /** Format: date-time */
+      paused_at?: string | null;
+      paused_seconds?: number;
+      /** Format: date-time */
+      updated_at?: string;
+    };
+    StopwatchStop: {
+      /** Format: date-time */
+      stopped_at: string;
+      paused_seconds: number;
+      confirmed_minutes: number;
+      /**
+       * Format: uuid
+       * @description Client id of the log the stop creates.
+       */
+      log_id: string;
+      /**
+       * Format: int64
+       * @description Required when the extra unit is `minutes`; refused when the unit is.
+       */
+      value?: number | null;
+      moment?: components['schemas']['Moment'] | null;
+      note?: string | null;
+    };
+    /** @description Full run state pushed through `/sync/push`; `stopped_at`, `confirmed_minutes` and `log_id` go with `stopped`. A pushed delete discards the run. */
+    StopwatchRunSync: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      habit: string;
+      /** Format: date */
+      local_date: string;
+      /** Format: date-time */
+      started_at: string;
+      /** Format: date-time */
+      paused_at?: string | null;
+      paused_seconds: number;
+      status: components['schemas']['StopwatchStatus'];
+      /** Format: date-time */
+      stopped_at?: string | null;
+      confirmed_minutes?: number | null;
+      /** Format: uuid */
+      log_id?: string | null;
+      /** Format: int64 */
+      value?: number | null;
+      moment?: components['schemas']['Moment'] | null;
+      note?: string | null;
+      /** Format: date-time */
+      updated_at: string;
+    };
     SyncOperation: {
       entity: components['schemas']['SyncEntity'];
       /** @enum {string} */
@@ -3067,6 +3305,7 @@ export interface components {
       data:
         | components['schemas']['HabitLogCreate']
         | components['schemas']['FocusSessionSync']
+        | components['schemas']['StopwatchRunSync']
         | components['schemas']['SyncDelete'];
     };
     SyncDelete: {
@@ -3092,7 +3331,10 @@ export interface components {
       errors: Record<string, never> | null;
       clock_skew: boolean;
       server_version:
-        components['schemas']['HabitLog'] | components['schemas']['FocusSession'] | null;
+        | components['schemas']['HabitLog']
+        | components['schemas']['FocusSession']
+        | components['schemas']['StopwatchRun']
+        | null;
     };
     SyncPushResponse: {
       results: components['schemas']['SyncResult'][];
@@ -3716,7 +3958,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `import_already_confirmed`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`. */
+    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `import_already_confirmed`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`. */
     Conflict: {
       headers: {
         [name: string]: unknown;
@@ -3784,7 +4026,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `habit_archived`, `import_too_many_rows`, `import_invalid_encoding`, `import_invalid_header`, `import_has_errors`, `export_not_ready`, `month_day_confirmation_required`. */
+    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `habit_archived`, `import_too_many_rows`, `import_invalid_encoding`, `import_invalid_header`, `import_has_errors`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`. */
     Unprocessable: {
       headers: {
         [name: string]: unknown;
@@ -5347,6 +5589,8 @@ export interface operations {
         subcategory?: string;
         label?: string;
         link_type?: components['schemas']['LinkType'];
+        /** @description Free habits whose unit or extra unit is minutes (the stopwatch). */
+        timed?: 'true' | 'false';
         /** @description Case-insensitive match on the title. */
         search?: string;
         page?: components['parameters']['Page'];
@@ -7857,6 +8101,277 @@ export interface operations {
       };
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  startStopwatch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+         *       "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+         *       "local_date": "2026-11-09",
+         *       "started_at": "2026-11-09T07:00:00Z",
+         *       "updated_at": "2026-11-09T07:00:00Z"
+         *     }
+         */
+        'application/json': components['schemas']['StopwatchRunCreate'];
+      };
+    };
+    responses: {
+      /** @description Replay of an existing id */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+           *       "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+           *       "local_date": "2026-11-09",
+           *       "started_at": "2026-11-09T07:00:00Z",
+           *       "paused_at": null,
+           *       "paused_seconds": 0,
+           *       "status": "running",
+           *       "stopped_at": null,
+           *       "measured_minutes": null,
+           *       "confirmed_minutes": null,
+           *       "log": null,
+           *       "created_at": "2026-11-09T07:00:01Z",
+           *       "updated_at": "2026-11-09T07:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['StopwatchRun'];
+        };
+      };
+      /** @description Started */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+           *       "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+           *       "local_date": "2026-11-09",
+           *       "started_at": "2026-11-09T07:00:00Z",
+           *       "paused_at": null,
+           *       "paused_seconds": 0,
+           *       "status": "running",
+           *       "stopped_at": null,
+           *       "measured_minutes": null,
+           *       "confirmed_minutes": null,
+           *       "log": null,
+           *       "created_at": "2026-11-09T07:00:01Z",
+           *       "updated_at": "2026-11-09T07:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['StopwatchRun'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getCurrentStopwatch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The open run */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+           *       "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+           *       "local_date": "2026-11-09",
+           *       "started_at": "2026-11-09T07:00:00Z",
+           *       "paused_at": null,
+           *       "paused_seconds": 0,
+           *       "status": "running",
+           *       "stopped_at": null,
+           *       "measured_minutes": null,
+           *       "confirmed_minutes": null,
+           *       "log": null,
+           *       "created_at": "2026-11-09T07:00:01Z",
+           *       "updated_at": "2026-11-09T07:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['StopwatchRun'];
+        };
+      };
+      /** @description No open run */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateStopwatch: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description HTTP-date. Alternative to sending `updated_at` in the body; a newer server copy answers `409 stale_update`. */
+        'If-Unmodified-Since'?: components['parameters']['IfUnmodifiedSince'];
+      };
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "status": "paused",
+         *       "paused_at": "2026-11-09T07:20:00Z",
+         *       "paused_seconds": 0,
+         *       "updated_at": "2026-11-09T07:20:00Z"
+         *     }
+         */
+        'application/json': components['schemas']['StopwatchRunUpdate'];
+      };
+    };
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+           *       "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+           *       "local_date": "2026-11-09",
+           *       "started_at": "2026-11-09T07:00:00Z",
+           *       "paused_at": null,
+           *       "paused_seconds": 0,
+           *       "status": "running",
+           *       "stopped_at": null,
+           *       "measured_minutes": null,
+           *       "confirmed_minutes": null,
+           *       "log": null,
+           *       "created_at": "2026-11-09T07:00:01Z",
+           *       "updated_at": "2026-11-09T07:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['StopwatchRun'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  stopStopwatch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "stopped_at": "2026-11-09T07:40:20Z",
+         *       "paused_seconds": 300,
+         *       "confirmed_minutes": 35,
+         *       "log_id": "8d2e3f4a-5b6c-4d7e-9f0a-1b2c3d4e5f6a",
+         *       "note": null
+         *     }
+         */
+        'application/json': components['schemas']['StopwatchStop'];
+      };
+    };
+    responses: {
+      /** @description Stopped and logged */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+           *       "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+           *       "local_date": "2026-11-09",
+           *       "started_at": "2026-11-09T07:00:00Z",
+           *       "paused_at": null,
+           *       "paused_seconds": 300,
+           *       "status": "stopped",
+           *       "stopped_at": "2026-11-09T07:40:20Z",
+           *       "measured_minutes": 35,
+           *       "confirmed_minutes": 35,
+           *       "log": "8d2e3f4a-5b6c-4d7e-9f0a-1b2c3d4e5f6a",
+           *       "created_at": "2026-11-09T07:00:01Z",
+           *       "updated_at": "2026-11-09T07:40:21Z"
+           *     }
+           */
+          'application/json': components['schemas']['StopwatchRun'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  discardStopwatch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Discarded */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StopwatchRun'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       429: components['responses']['TooManyRequests'];
     };
   };

@@ -183,7 +183,34 @@ def _push_session(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, b
     return sync_session(user, values, existing, updated_at), APPLIED, skew
 
 
-PUSHERS = {"habit_log": _push_log, "focus_session": _push_session}
+def _push_run(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool]:
+    """A run is never deleted: a pushed delete discards it."""
+    from tracking.models import StopwatchRun, StopwatchStatus
+    from tracking.serializers import StopwatchRunSyncSerializer
+    from tracking.services.stopwatch import discard_run, sync_run
+    from tracking.view_serializers import SyncDeleteSerializer
+
+    serializer: Any = SyncDeleteSerializer if op == "delete" else StopwatchRunSyncSerializer
+    payload = serializer(data=data)
+    payload.is_valid(raise_exception=True)
+    values = dict(payload.validated_data)
+    updated_at, skew = clamp_updated_at(values["updated_at"])
+    existing = _owned(StopwatchRun, user, values["id"])
+    if existing is not None:
+        if updated_at == existing.updated_at:
+            return existing, DUPLICATE, skew
+        if updated_at < existing.updated_at:
+            return existing, CONFLICT, skew
+    if op == "delete":
+        if existing is None:
+            raise ApiError(404, ErrorCode.NOT_FOUND)
+        if existing.status == StopwatchStatus.DISCARDED:
+            return existing, DUPLICATE, skew
+        return discard_run(existing, updated_at), APPLIED, skew
+    return sync_run(user, values, existing, updated_at), APPLIED, skew
+
+
+PUSHERS = {"habit_log": _push_log, "focus_session": _push_session, "stopwatch_run": _push_run}
 
 
 def push(user: Any, operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -217,8 +244,12 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
     from habits.serializers import HabitHorizonSyncSerializer, HabitSerializer, ReminderSerializer
     from notifications.models import Notification
     from notifications.serializers import MilestoneSerializer, NotificationSerializer
-    from tracking.models import Milestone, PeriodResult
-    from tracking.serializers import HabitLogSerializer, PeriodResultSerializer
+    from tracking.models import Milestone, PeriodResult, StopwatchRun
+    from tracking.serializers import (
+        HabitLogSerializer,
+        PeriodResultSerializer,
+        StopwatchRunSerializer,
+    )
 
     deleted_at = Q(deleted_at__isnull=False)
     tombstone = Q(is_deleted=True)
@@ -258,6 +289,7 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
             None,
             FocusPresetSerializer,
         ),
+        ("stopwatch_run", StopwatchRun.objects.filter(user=user), None, StopwatchRunSerializer),
         (
             "period_result",
             PeriodResult.objects.filter(user=user).select_related("config_version", "user"),

@@ -29,6 +29,7 @@ type LocalTable =
   | 'reminders'
   | 'habit_logs'
   | 'focus_sessions'
+  | 'stopwatch_runs'
   | 'focus_presets'
   | 'period_results'
   | 'milestones'
@@ -42,6 +43,7 @@ const pullTables: Record<PullEntity, LocalTable> = {
   reminder: 'reminders',
   habit_log: 'habit_logs',
   focus_session: 'focus_sessions',
+  stopwatch_run: 'stopwatch_runs',
   focus_preset: 'focus_presets',
   period_result: 'period_results',
   milestone: 'milestones',

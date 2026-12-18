@@ -6,12 +6,13 @@ Client side of the sync protocol in
 `api/docs/architecture/offline-sync.md` (rule R13), which is canonical.
 Code: `src/shared/offline/`.
 
-## Dexie schema (version 2, `db.ts`)
+## Dexie schema (version 3, `db.ts`)
 
 | Table | Key | Content |
 |---|---|---|
 | `subcategories` (the user's own), `labels`, `habits`, `habit_horizons`, `reminders`, `focus_presets` | `id` | Pulled; edited online through REST |
 | `habit_logs`, `focus_sessions` | `id` (client UUID) | Written on the device and pushed; also pulled |
+| `stopwatch_runs` | `id` (client UUID) | Pulled; written on the device once the stopwatch screen exists (flow 09) |
 | `period_results`, `milestones`, `notifications` | `id` | Pulled, server generated |
 | `outbox` | `seq` (insertion order), unique `[entity+id]` | Pending `upsert` or `delete` operations |
 | `sync_rejections` | `seq` | Conflicts and rejections for the sync report |
@@ -58,7 +59,7 @@ the two device alert preferences (`notify_focus_phase_end`,
 Dexie schema came with the habit rules redesign (ADR 0020): it drops
 `categories`, adds `subcategories`, `labels` and `habit_horizons`, indexes
 habits by subcategory, and its upgrade clears every table except `ui_state`,
-so the device starts over with a full pull.
+so the device starts over with a full pull. Version 3 adds `stopwatch_runs`.
 
 ## Account switch, logout and expiry
 

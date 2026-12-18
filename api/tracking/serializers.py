@@ -6,7 +6,7 @@ from rest_framework import serializers
 from core.enums import Moment
 from core.time import local_midnight
 from habits.serializers import HabitConfigSerializer, quantity_field
-from tracking.models import HabitLog, LogSource, PeriodResult
+from tracking.models import HabitLog, LogSource, PeriodResult, StopwatchRun, StopwatchStatus
 
 FREEZE_WINDOW_SETTING = "STREAK_FREEZE_WINDOW_HOURS"
 
@@ -171,3 +171,81 @@ class DateRangeSerializer(serializers.Serializer):
             if (end - start).days > self.max_days:
                 raise serializers.ValidationError({"to": f"At most {self.max_days} days apart."})
         return attrs
+
+
+class StopwatchRunSerializer(serializers.ModelSerializer):
+    habit = serializers.UUIDField(source="habit_id")
+    paused_at = serializers.DateTimeField(allow_null=True)
+    paused_seconds = serializers.IntegerField(min_value=0)
+    stopped_at = serializers.DateTimeField(allow_null=True)
+    measured_minutes = serializers.IntegerField(min_value=1, allow_null=True)
+    confirmed_minutes = serializers.IntegerField(min_value=1, max_value=1440, allow_null=True)
+    log = serializers.UUIDField(source="log_id", allow_null=True)
+
+    class Meta:
+        model = StopwatchRun
+        fields = [
+            "id",
+            "habit",
+            "local_date",
+            "started_at",
+            "paused_at",
+            "paused_seconds",
+            "status",
+            "stopped_at",
+            "measured_minutes",
+            "confirmed_minutes",
+            "log",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = fields
+
+
+class StopwatchRunCreateSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    habit = serializers.UUIDField()
+    local_date = serializers.DateField()
+    started_at = serializers.DateTimeField()
+    updated_at = serializers.DateTimeField()
+
+
+OPEN_STATUSES = [(StopwatchStatus.RUNNING, "running"), (StopwatchStatus.PAUSED, "paused")]
+
+
+class StopwatchRunUpdateSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=OPEN_STATUSES, required=False)
+    paused_at = serializers.DateTimeField(allow_null=True, required=False)
+    paused_seconds = serializers.IntegerField(min_value=0, required=False)
+    updated_at = serializers.DateTimeField(required=False, write_only=True)
+
+
+class StopwatchStopSerializer(serializers.Serializer):
+    stopped_at = serializers.DateTimeField()
+    paused_seconds = serializers.IntegerField(min_value=0)
+    confirmed_minutes = serializers.IntegerField(min_value=1, max_value=1440)
+    log_id = serializers.UUIDField()
+    value = quantity_field(allow_null=True, required=False)
+    moment = serializers.ChoiceField(choices=Moment.choices, allow_null=True, required=False)
+    note = serializers.CharField(allow_null=True, required=False, max_length=280, allow_blank=True)
+
+
+class StopwatchRunSyncSerializer(serializers.Serializer):
+    """Full run state pushed through `/sync/push`; the stop fields go with `stopped`."""
+
+    id = serializers.UUIDField()
+    habit = serializers.UUIDField()
+    local_date = serializers.DateField()
+    started_at = serializers.DateTimeField()
+    paused_at = serializers.DateTimeField(allow_null=True, required=False)
+    paused_seconds = serializers.IntegerField(min_value=0)
+    status = serializers.ChoiceField(choices=StopwatchStatus.choices)
+    stopped_at = serializers.DateTimeField(allow_null=True, required=False)
+    confirmed_minutes = serializers.IntegerField(
+        min_value=1, max_value=1440, allow_null=True, required=False
+    )
+    log_id = serializers.UUIDField(allow_null=True, required=False)
+    value = quantity_field(allow_null=True, required=False)
+    moment = serializers.ChoiceField(choices=Moment.choices, allow_null=True, required=False)
+    note = serializers.CharField(allow_null=True, required=False, max_length=280, allow_blank=True)
+    updated_at = serializers.DateTimeField()

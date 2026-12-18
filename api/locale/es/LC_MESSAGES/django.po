@@ -755,3 +755,45 @@ msgstr "Clave de subcategoría desconocida."
 
 msgid "Another row of the file has this habit."
 msgstr "Otra fila del archivo tiene este hábito."
+
+msgid "A stopwatch is already open"
+msgstr "Ya hay un cronómetro abierto"
+
+msgid "The stopwatch does not time this habit"
+msgstr "El cronómetro no mide este hábito"
+
+msgid "The stopwatch is closed"
+msgstr "El cronómetro está cerrado"
+
+msgid "The stopwatch times free habits measured in minutes."
+msgstr "El cronómetro mide hábitos libres medidos en minutos."
+
+msgid "This stopwatch is already closed."
+msgstr "Este cronómetro ya está cerrado."
+
+msgid "Another stopwatch is open. Stop or discard it first."
+msgstr "Hay otro cronómetro abierto. Detenlo o descártalo primero."
+
+msgid "The start cannot be in the future."
+msgstr "El inicio no puede estar en el futuro."
+
+msgid "Pick a day between the habit's start and today."
+msgstr "Elige un día entre el inicio del hábito y hoy."
+
+msgid "Before the start."
+msgstr "Antes del inicio."
+
+msgid "Longer than the run."
+msgstr "Más largo que la medición."
+
+msgid "Send when it paused."
+msgstr "Envía cuándo se pausó."
+
+msgid "The stop must come after the start."
+msgstr "La detención debe ser posterior al inicio."
+
+msgid "The minutes are the value of this habit."
+msgstr "Los minutos son el valor de este hábito."
+
+msgid "Enter the habit's value."
+msgstr "Ingresa el valor del hábito."
