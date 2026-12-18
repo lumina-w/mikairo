@@ -19,6 +19,13 @@ describe('foundation tokens', () => {
     }
   });
 
+  it('keeps timings under reduced motion, since they are not motion', () => {
+    const css = readFileSync('src/styles/tokens.css', 'utf8');
+    const [base, reduced] = css.split('@media (prefers-reduced-motion: reduce)');
+    expect(base).toContain(`--mk-timing-toast-dwell: ${tokens.timing.toastDwell};`);
+    expect(reduced).not.toContain('--mk-timing-');
+  });
+
   it('calculates the WCAG contrast range', () => {
     expect(contrastRatio('#FFFFFF', '#000000')).toBeCloseTo(21);
     expect(contrastRatio('#FFFFFF', '#FFFFFF')).toBe(1);

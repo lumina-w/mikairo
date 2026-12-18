@@ -45,7 +45,9 @@ describe('Button', () => {
     expect(button).toHaveAccessibleDescription('Fill in every field first');
     await user.tab();
     expect(button).toHaveFocus();
-    expect(screen.getByRole('tooltip')).toBeVisible();
+    expect(
+      await screen.findByText('Fill in every field first', { selector: '[data-side]' }),
+    ).toBeVisible();
     await user.click(button);
     expect(onClick).not.toHaveBeenCalled();
   });

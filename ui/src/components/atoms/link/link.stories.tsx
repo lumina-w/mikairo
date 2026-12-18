@@ -7,7 +7,6 @@ const meta = {
   component: Link,
   tags: ['beta'],
   args: { children: 'Forgot your password?', href: '#' },
-  argTypes: { as: { control: false } },
 } satisfies Meta<typeof Link>;
 
 export default meta;

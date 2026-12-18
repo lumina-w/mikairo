@@ -19,7 +19,7 @@ const sections = [
 ];
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-const layers = ['atoms'];
+const layers = ['atoms', 'molecules'];
 const components = layers.flatMap((layer) =>
   readdirSync(join(process.cwd(), 'src/components', layer), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -132,9 +132,10 @@ test('every component story passes axe in light and dark', async ({ page, reques
     for (const theme of ['light', 'dark'] as const) {
       await page.goto(`/iframe.html?id=${story.id}&viewMode=story`);
       await page.locator('#storybook-root').waitFor();
-      // Colour transitions would let axe measure a half-switched theme.
+      // Transitions and enter animations would let axe measure half-faded colours.
       await page.addStyleTag({
-        content: '*, *::before, *::after { transition: none !important; }',
+        content:
+          '*, *::before, *::after { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; }',
       });
       await page.evaluate(
         (mode) => document.documentElement.setAttribute('data-theme', mode),

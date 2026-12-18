@@ -36,11 +36,15 @@ describe('Checkbox', () => {
     const disabled = screen.getByRole('checkbox', { name: 'Disabled' });
     expect(disabled).toHaveAttribute('aria-disabled', 'true');
     expect(disabled).toHaveAccessibleDescription('Accept the terms first');
-    await user.click(disabled);
-    expect(disabled).not.toBeChecked();
-    disabled.focus();
+    await user.tab();
+    await user.tab();
+    expect(disabled).toHaveFocus();
+    expect(
+      await screen.findByText('Accept the terms first', { selector: '[data-side]' }),
+    ).toBeVisible();
     await user.keyboard(' ');
     expect(disabled).not.toBeChecked();
-    expect(screen.getByRole('tooltip')).toBeVisible();
+    await user.click(disabled);
+    expect(disabled).not.toBeChecked();
   });
 });

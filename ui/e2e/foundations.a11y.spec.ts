@@ -196,7 +196,7 @@ test('shows duration timelines and easing curves', async ({ page }) => {
   await page.goto('/iframe.html?id=foundations-motion--docs&viewMode=docs');
   const timelines = page.getByRole('img', { name: /on a .* ms timeline/ });
   const curves = page.getByRole('img', { name: /easing: .*Horizontal axis/ });
-  await expect(timelines).toHaveCount(6);
+  await expect(timelines).toHaveCount(7);
   await expect(curves).toHaveCount(2);
   await expect(curves.first().locator('svg')).toBeVisible();
   await expect(page.getByRole('button', { name: /^(Play|Reset)$/ })).toHaveCount(0);
@@ -204,7 +204,7 @@ test('shows duration timelines and easing curves', async ({ page }) => {
   await expect(ball).toHaveAttribute('data-motion-preview', 'moving');
   await expect(ball).toHaveAttribute('data-motion-preview', 'start');
   const pauses = page.getByRole('button', { name: 'Pause animations' });
-  await expect(pauses).toHaveCount(2);
+  await expect(pauses).toHaveCount(3);
   for (const table of await page
     .locator('.sbdocs-content table:has([data-motion-preview])')
     .all()) {

@@ -137,6 +137,8 @@ for (const [key, value] of Object.entries(tokens.layout)) {
     add(`layout-${kebab(key)}`, value);
   }
 }
+// How long content stays before it leaves on its own: not motion, so reduced motion keeps it.
+for (const [key, value] of Object.entries(tokens.timing)) add(`timing-${kebab(key)}`, value);
 for (const [key, value] of Object.entries(tokens.zIndex)) add(`z-index-${kebab(key)}`, value);
 for (const [name, value] of legacyAliases) lines.push(`  --${name}: ${value};`);
 lines.push('}', '', '[data-theme="dark"] {', '  color-scheme: dark;');

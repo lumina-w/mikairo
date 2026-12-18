@@ -71,9 +71,20 @@ Each animation of the theme combines a keyframe set with the duration and easing
   }}
 />
 
+### Timing
+
+How long content stays before it leaves on its own. A timing is not motion: it keeps its value under reduced motion, and the content it governs pauses while the pointer or the focus is on it.
+
+<TokenTable
+  group="timing"
+  values={tokens.timing}
+  preview="duration"
+  uses={{ toastDwell: 'Time a toast stays before it dismisses itself' }}
+/>
+
 ## Modes and preferences
 
-Dark mode and forced colors retain the motion scale. The generated duration variables become `0ms` in reduced-motion mode. The theme additionally replaces the entrance animations with a short opacity fade and stops the skeleton and sync loops (the Reduced motion column above). Consumers must respect reduced motion and use static feedback for nonessential movement. See [Installation](?path=/docs/guides-installation--docs) for theme configuration.
+Dark mode and forced colors retain the motion scale. The generated duration variables become `0ms` in reduced-motion mode; the timing variables keep their value. The theme additionally replaces the entrance animations with a short opacity fade and stops the skeleton and sync loops (the Reduced motion column above). Consumers must respect reduced motion and use static feedback for nonessential movement. See [Installation](?path=/docs/guides-installation--docs) for theme configuration.
 
 ## Accessibility
 

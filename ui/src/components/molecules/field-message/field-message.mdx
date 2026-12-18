@@ -1,0 +1,194 @@
+import { FieldMessage } from '@/components/molecules/field-message';
+import * as FieldMessageStories from './field-message.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={FieldMessageStories} />
+
+# FieldMessage
+
+## Overview
+
+**Status:** `beta`
+
+A field message is the short text under a field: a hint before the person types, an error that says how to fix the value, or a confirmation. It joins an [Icon](?path=/docs/atoms-icon--docs) and a [Text](?path=/docs/atoms-text--docs), and FormField links it to its control with `aria-describedby`.
+
+## When to use
+
+- **A hint the label cannot hold:** the `helper` tone, such as the format a value needs.
+- **A value that cannot be accepted:** the `error` tone, which says how to fix it.
+- **A value checked as it is typed:** the `success` tone, such as an email that is free to use.
+- **A message about the whole form:** Use a Banner instead.
+
+## Anatomy
+
+1. **Icon (error and success):** a [Lucide](?path=/docs/foundations-iconography--docs) glyph at `icon-sm`, hidden from assistive technology, on the first line of the text.
+2. **Text:** the message, in the `caption` text style of the [Typography](?path=/docs/foundations-typography--docs) foundation.
+
+<ThemePreview of={FieldMessageStories.ErrorTone} />
+
+## Variants
+
+### Helper
+
+A muted hint with no icon, since it reports no status.
+
+**When to use:** a format or a limit the person should know before typing.
+
+**When not to use:** a problem with the value; use `error`.
+
+<ThemePreview of={FieldMessageStories.Playground} />
+
+<ComponentTokens rows={[{ part: 'Text', token: '--mk-color-fg-muted' }]} />
+
+### Error
+
+An alert icon and text in `danger-text`, announced as soon as it appears.
+
+**When to use:** a value that cannot be accepted, after the person leaves the field or submits.
+
+**When not to use:** while the person is still typing; wait until they leave the field.
+
+<ThemePreview of={FieldMessageStories.ErrorTone} />
+
+<ComponentTokens rows={[{ part: 'Icon and text', token: '--mk-color-danger-text' }]} />
+
+### Success
+
+A check icon and text in `success-text`.
+
+**When to use:** a value the product checked as it was typed, when knowing it helps.
+
+**When not to use:** every valid field; a field with no message is already fine.
+
+<ThemePreview of={FieldMessageStories.SuccessTone} />
+
+<ComponentTokens rows={[{ part: 'Icon and text', token: '--mk-color-success-text' }]} />
+
+## Sizes
+
+FieldMessage has one size, the `caption` text style. A long message wraps, and the icon stays on its first line.
+
+<ThemePreview of={FieldMessageStories.Wrapping} />
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Appearing</td>
+      <td>The message enters with a short fade; under reduced motion it appears at once.</td>
+      <ThemePreview of={FieldMessageStories.ErrorTone} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Text', token: '--mk-text-style-caption' },
+    { part: 'Icon', token: '--mk-size-icon-sm' },
+    { part: 'Gap', token: '--mk-space-1' },
+    { part: 'Entrance', token: '--mk-motion-duration-micro' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={FieldMessageStories} />
+
+FieldMessage spreads the remaining attributes on its `p`, so the field that owns it passes the `id` it links with `aria-describedby`.
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Error and success lead with an icon and say the status in words. Verified by `src/components/molecules/field-message/field-message.test.tsx`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `fg-muted`, `danger-text` and `success-text` are contrast pairs of the [Colors](?path=/docs/foundations-colors--docs) foundation. Verified by `tests/foundations.test.ts`.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. The error tone says what is wrong and how to fix it. Verified by `src/components/molecules/field-message/field-message.test.tsx`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. An error has `role="alert"`, so it is announced when it appears. Verified by `src/components/molecules/field-message/field-message.test.tsx`.
+
+FieldMessage has no keyboard interaction.
+
+## Content
+
+- **Error:** what is wrong and how to fix it (Enter an email like name@example.com), never only Invalid.
+- **Language:** every message comes in through `children`, translated by the product.
+- **Length:** one sentence; two at most when the fix needs it.
+- **Tone:** plain and calm, with no blame and no exclamation marks.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say how to fix the value.
+        <PracticeExample>
+          <FieldMessage tone="error">Enter an email like name@example.com</FieldMessage>
+        </PracticeExample>
+      </td>
+      <td>
+        Only say it is wrong.
+        <PracticeExample>
+          <FieldMessage tone="error">Invalid input</FieldMessage>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the icon of a status.
+        <PracticeExample>
+          <FieldMessage tone="success">This email is free to use</FieldMessage>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a status by colour alone.
+        <PracticeExample>
+          <code>{'<Text tone="success">This email is free to use</Text>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the error when the person leaves the field.
+        <PracticeExample>
+          <code>{'onBlur → setError(…)'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the error on the first key.
+        <PracticeExample>
+          <code>{'onChange → setError(…)'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep it to one sentence.
+        <PracticeExample>
+          <FieldMessage>At least 12 characters</FieldMessage>
+        </PracticeExample>
+      </td>
+      <td>
+        Put a paragraph under a field.
+        <PracticeExample>
+          <code>{'<FieldMessage>Passwords must have at least … (5 lines)</FieldMessage>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

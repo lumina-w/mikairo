@@ -107,7 +107,9 @@ describe('Input disabled', () => {
     );
     await user.tab();
     expect(screen.getByRole('textbox')).toHaveFocus();
-    expect(screen.getByRole('tooltip')).toBeVisible();
+    expect(
+      await screen.findByText('Your email cannot change here', { selector: '[data-side]' }),
+    ).toBeVisible();
     await user.keyboard('x');
     expect(screen.getByRole('textbox')).toHaveValue('a@b.co');
   });

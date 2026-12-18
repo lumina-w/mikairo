@@ -122,14 +122,14 @@ Tooltip has one size: the bubble grows with its text up to 240 px wide, then wra
 
 <PropsTable of={TooltipStories} />
 
-The tooltip adds its id to the `aria-describedby` of the trigger. A control that manages its own description, such as Input, turns that off with `describeChild={false}` and adds the id itself.
+Tooltip is built on the Radix UI tooltip primitive, which handles hover, focus, Escape and placement: the bubble flips to the opposite side when there is no room and is positioned `fixed`, so no container with hidden overflow clips it. The text is also kept in the page, visually hidden, and its id is added to the `aria-describedby` of the trigger, so a screen reader reads the reason on focus. A control that manages its own description, such as Input, turns that off with `describeChild={false}` and adds the id itself.
 
 ## Accessibility
 
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `toast-fg` on `toast-bg` is a contrast pair of the [Colors](?path=/docs/foundations-colors--docs) foundation. Verified by `tests/foundations.test.ts`.
 - [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. Escape closes the bubble, the pointer can move onto it without closing it, and it stays until the pointer or the focus leaves. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Focus on the trigger opens the bubble, the same as hover. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The bubble is a `tooltip` that describes its trigger through `aria-describedby`. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The trigger is described by the tooltip text through `aria-describedby`, always present in the page; the visible bubble is hidden from assistive technology so the text is not read twice. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 
 <table>
   <thead>

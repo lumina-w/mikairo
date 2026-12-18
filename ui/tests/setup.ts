@@ -19,3 +19,10 @@ Object.defineProperties(HTMLDialogElement.prototype, {
     },
   },
 });
+
+// Radix measures its floating content with ResizeObserver, which jsdom lacks.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};

@@ -22,10 +22,10 @@ describe('Link', () => {
     expect(html).not.toContain('<svg');
   });
 
-  it('renders a router component through as', () => {
+  it('renders a router component through asChild', () => {
     render(
-      <Link as={RouterLink} to="/sign-up" variant="standalone">
-        Create an account
+      <Link asChild variant="standalone">
+        <RouterLink to="/sign-up">Create an account</RouterLink>
       </Link>,
     );
     const link = screen.getByRole('link', { name: 'Create an account' });
@@ -33,6 +33,7 @@ describe('Link', () => {
     expect(link).toHaveAttribute('href', '/sign-up');
     expect(link.className).toContain('min-h-tap');
     expect(link.querySelector('svg')).toBeNull();
+    expect(link.querySelector('span')).toHaveTextContent('Create an account');
   });
 
   it('opens an external link in a new tab and says so in its name', () => {
