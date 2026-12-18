@@ -39,8 +39,10 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 ## MVP (backend deliverables)
 
 - [ ] Repository setup: `dev` and `stg`, branch protection (required checks on `dev`), GitHub environments `staging` and `production` with the deploy secrets and variables (`deploy/DEPLOYMENT.md`), `@lumina-w/dev-standards`, CI (`ci.yml` with `gate`, gitleaks, commitlint, PR title, base validation)
-- [ ] Onboarding redesign (defined on 18-12-2026, not started): personal details with birth date and a minimum age of 18, a password for Google accounts, mandatory profiling questions, a personalized starting point and answers editable in Settings › Profile. Detail: [`product/onboarding.md`](product/onboarding.md). Depends on: the approved copy (es and en) and the life-area tree being seeded for the first habit step.
-- [ ] Life-area tree, labels, units, session plans and stopwatch (defined on 18-12-2026, ADR 0020; the API of the tree, labels, units, the habit core of flows 06, 07, 08 and 10 and the stopwatch of flow 09 is built, the rest not started): 8 areas, 27 categories and 138 subcategories plus "Otro", labels, 11 units with an informational extra unit, a backlog and a plan per session for calendar habits, a stopwatch for free habits, group evaluation and the new navigation. Detail: [`product/life-area-tree.md`](product/life-area-tree.md), [`product/navigation.md`](product/navigation.md), rules R21 to R31 of [`product/business-rules.md`](product/business-rules.md). Depends on: the English names of the tree and the suggested values, the screen designs, then the data model and the contract.
+- [ ] Onboarding redesign (defined on 18-12-2026; API built, flow 03, the web steps wait for their `@mikairo/ui` components): personal details with birth date and a minimum age of 18, a password for Google accounts, mandatory profiling questions, a personalized starting point and answers editable in Settings › Profile. Detail: [`product/onboarding.md`](product/onboarding.md). Depends on: the approved copy (es and en) and the life-area tree being seeded for the first habit step.
+- [ ] Life-area tree, labels, units, session plans and stopwatch (defined on 18-12-2026, ADR 0020; the API of the tree, labels, units, the habit core of flows 06, 07, 08 and 10, the stopwatch of flow 09 and the calendar connection of flow 12 is built; the CSV import left the MVP; the rest not started): 8 areas, 27 categories and 138 subcategories plus "Otro", labels, 11 units with an informational extra unit, a backlog and a plan per session for calendar habits, a stopwatch for free habits, group evaluation and the new navigation. Detail: [`product/life-area-tree.md`](product/life-area-tree.md), [`product/navigation.md`](product/navigation.md), rules R21 to R31 of [`product/business-rules.md`](product/business-rules.md). Depends on: the English names of the tree and the suggested values, the screen designs, then the data model and the contract.
+
+- [ ] Goals (ADR 0019 section 8, user flows in [`flows/`](flows/README.md)): creating a goal (flow 13) has its API built, with metrics, sub-goals, linked habits and the horizon lock; following and closing it (flow 14: readings, progress, closing window, goal coins, lock, archive and reschedule) is approved on 18-12-2026 and not built. Then flows 15 to 19 (backlog, focus session plan, reports, milestones and notifications, Shop). The web screens wait for their `@mikairo/ui` components.
 
 ## Production operations
 
@@ -155,11 +157,12 @@ screens and never keeps a look-alike, a copy, its own CSS or hard-coded
 values; a missing component is proposed, approved by the owner, built in the
 library and only then used.
 
-State on 13-12-2026: `ui/` is the private workspace package `@mikairo/ui`
-1.1.0 with 43 React components (`src/components/atoms` and `molecules`) and
-21 Astro components (`src/astro`), and no consumer. `web` keeps 182 files of
-its own components in `src/shared/ui`, `page` 60 Astro components and `docs`
-35, each with its own tokens, whose values differ from the library's.
+Current state (18-12-2026): `ui/` is the private workspace package
+`@mikairo/ui` 1.1.0, with the eight Foundations pages, the Brand files guide,
+16 atoms and 11 molecules. `web`, `page` and `docs` take their favicons and
+app icons from its generated brand files (`ui/scripts/sync-brand-files.mjs`);
+otherwise they keep their own components and tokens until their screens are
+rebuilt on the library.
 
 Foundation (phase 2):
 
