@@ -5,7 +5,7 @@ import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 import { cn } from '@/lib/cn';
 
 export type InputSize = 'md' | 'lg';
-export type InputType = 'email' | 'password' | 'text';
+export type InputType = 'date' | 'email' | 'number' | 'password' | 'text' | 'time';
 
 /**
  * A disabled input stays focusable (`aria-disabled` and read-only, never the native
@@ -75,19 +75,32 @@ export type InputTypeProps =
   | {
       /** Adds a toggle that shows the password, named by this text, such as "Show password". */
       revealLabel?: never;
-      /** The kind of value: text, an email (email keyboard and autofill) or a password (masked). */
-      type?: 'email' | 'text';
+      /**
+       * The kind of value, which sets the keyboard, the autofill and the browser's validation:
+       * text, an email, a whole number, a date, a time or a password (masked).
+       */
+      type?: Exclude<InputType, 'password'>;
     }
   | {
       /** Adds a toggle that shows the password, named by this text, such as "Show password". */
       revealLabel?: string;
-      /** The kind of value: text, an email (email keyboard and autofill) or a password (masked). */
+      /**
+       * The kind of value, which sets the keyboard, the autofill and the browser's validation:
+       * text, an email, a whole number, a date, a time or a password (masked).
+       */
       type: 'password';
     };
 
 export type InputProps = Omit<
   ComponentProps<'input'>,
-  'aria-label' | 'aria-labelledby' | 'disabled' | 'id' | 'readOnly' | 'size' | 'type'
+  | 'aria-label'
+  | 'aria-labelledby'
+  | 'disabled'
+  | 'id'
+  | 'placeholder'
+  | 'readOnly'
+  | 'size'
+  | 'type'
 > &
   InputDisabledProps &
   InputReadOnlyProps &
@@ -95,11 +108,25 @@ export type InputProps = Omit<
   InputTypeProps & {
     /** Shows the danger border and sets `aria-invalid`. Pair it with an error message. */
     invalid?: boolean;
+    /**
+     * An example of the expected value in `fg-subtle`, never a replacement for the label. Date and
+     * time inputs show the browser's own format instead.
+     */
+    placeholder: string;
     /** The control height: `control-md` (44 px) or `control-lg` (48 px). */
     size?: InputSize;
     /** Content after the text and the password toggle, such as a unit. */
     trailing?: ReactNode;
   };
+
+/**
+ * An address needs a dot in its domain: the browser's own email check accepts `name@host`.
+ * Whole numbers only: quantities are stored as integers in base units.
+ */
+const typeDefaults: Partial<Record<InputType, Partial<ComponentProps<'input'>>>> = {
+  email: { pattern: '[^@\\s]+@[^@\\s]+\\.[^@\\s]+', inputMode: 'email' },
+  number: { inputMode: 'numeric', step: 1 },
+};
 
 const sizeClasses: Record<InputSize, string> = {
   md: 'h-control-md',
@@ -168,8 +195,10 @@ export function Input({
         aria-invalid={invalid || undefined}
         className={cn(
           'h-full min-w-0 flex-1 bg-transparent px-3 text-style-body text-fg placeholder:text-fg-subtle focus-visible:outline-none',
+          (type === 'date' || type === 'number' || type === 'time') && 'tabular-nums',
           disabled && 'cursor-not-allowed',
         )}
+        {...typeDefaults[type]}
         {...props}
       />
       {reveal && (

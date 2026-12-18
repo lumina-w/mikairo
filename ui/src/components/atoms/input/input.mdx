@@ -11,13 +11,17 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-An input takes one line of text: a name, an email or a password. It passes `autoComplete` and `inputMode` through, so browsers and password managers can fill it, and a password input can show its value with its own toggle.
+An input takes one line: text, an email, a password, a whole number, a date or a time. `type` sets the keyboard, the autofill and what the browser validates. It passes `autoComplete` and `inputMode` through, so browsers and password managers can fill it, and a password input can show its value with its own toggle.
 
 ## When to use
 
-- **Email:** `type="email"` with `autoComplete="email"`.
+- **Date:** `type="date"`, with `min` and `max` when the range is limited, such as a start date.
+- **Email:** `type="email"` with `autoComplete="email"`; it also needs a dot in the domain.
 - **One line of text:** a name or a title, `type="text"`.
 - **Password:** `type="password"` with `revealLabel`, which adds the toggle that shows it.
+- **Time:** `type="time"`, such as a reminder.
+- **Whole number:** `type="number"`, with `min` and `max`; it takes integers only and opens the numeric keyboard.
+- **In a form:** use [FormField](?path=/docs/molecules-formfield--docs), which adds the label, the helper, the counter and the validation messages.
 
 ## Anatomy
 
@@ -84,7 +88,7 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
   <tbody>
     <tr>
       <td>Rest</td>
-      <td>Empty, with an optional placeholder.</td>
+      <td>Empty, with its placeholder.</td>
       <ThemePreview of={InputStories.Playground} layout="cells" />
     </tr>
     <tr>
@@ -204,7 +208,7 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
 
 ## Content
 
-- **Placeholder:** an example of the format, name@example.com, never the label.
+- **Placeholder:** required on every input: an example of the value, such as name@example.com, never the label. Date and time inputs show the browser's format instead.
 - **Autocomplete:** always set `autoComplete` on personal data, such as email, current-password or new-password.
 
 ## Do and don't
@@ -240,13 +244,19 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
             type="password"
             defaultValue="secret"
             revealLabel="Show password"
+            placeholder="Your password"
           />
         </PracticeExample>
       </td>
       <td>
         Hide the password with no way to check it.
         <PracticeExample>
-          <Input aria-label="Password" type="password" defaultValue="secret" />
+          <Input
+            aria-label="Password"
+            type="password"
+            defaultValue="secret"
+            placeholder="Your password"
+          />
         </PracticeExample>
       </td>
     </tr>
@@ -274,7 +284,7 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
       <td>
         Mark a field red with no message.
         <PracticeExample>
-          <Input aria-label="Email" invalid />
+          <Input aria-label="Email" placeholder="name@example.com" invalid />
         </PracticeExample>
       </td>
     </tr>

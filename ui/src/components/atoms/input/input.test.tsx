@@ -6,14 +6,22 @@ import { Input } from '@/components/atoms/input';
 
 describe('Input', () => {
   it('renders on the server as a text input at the medium height', () => {
-    const html = renderToStaticMarkup(<Input aria-label="Name" />);
+    const html = renderToStaticMarkup(<Input placeholder="Example" aria-label="Name" />);
     expect(html).toContain('type="text"');
     expect(html).toContain('h-control-md');
   });
 
   it('passes autocomplete and inputMode through and takes typing', async () => {
     const user = userEvent.setup();
-    render(<Input aria-label="Email" type="email" autoComplete="email" inputMode="email" />);
+    render(
+      <Input
+        placeholder="Example"
+        aria-label="Email"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+      />,
+    );
     const input = screen.getByRole('textbox', { name: 'Email' });
     expect(input).toHaveAttribute('autocomplete', 'email');
     expect(input).toHaveAttribute('inputmode', 'email');
@@ -22,7 +30,7 @@ describe('Input', () => {
   });
 
   it('marks itself invalid with aria-invalid and the danger border', () => {
-    render(<Input aria-label="Email" invalid />);
+    render(<Input placeholder="Example" aria-label="Email" invalid />);
     const input = screen.getByRole('textbox', { name: 'Email' });
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input.parentElement?.className).toContain('border-danger');
@@ -32,13 +40,24 @@ describe('Input', () => {
     render(
       <>
         <Input
+          placeholder="Example"
           aria-label="Password"
           type="password"
           size="lg"
           trailing={<button type="button">Show</button>}
         />
-        <Input aria-label="Disabled" disabled disabledReason="Your email cannot change here" />
-        <Input aria-label="Read only" readOnly readOnlyReason="It comes from your Google account" />
+        <Input
+          placeholder="Example"
+          aria-label="Disabled"
+          disabled
+          disabledReason="Your email cannot change here"
+        />
+        <Input
+          placeholder="Example"
+          aria-label="Read only"
+          readOnly
+          readOnlyReason="It comes from your Google account"
+        />
       </>,
     );
     expect(screen.getByRole('button', { name: 'Show' })).toBeInTheDocument();
@@ -58,6 +77,7 @@ describe('Input', () => {
     Object.assign(HTMLElement.prototype, { animate });
     render(
       <Input
+        placeholder="Example"
         aria-label="Password"
         type="password"
         revealLabel="Show password"
@@ -85,8 +105,8 @@ describe('Input', () => {
     const callback = vi.fn();
     render(
       <>
-        <Input aria-label="One" ref={objectRef} />
-        <Input aria-label="Two" ref={callback} />
+        <Input placeholder="Example" aria-label="One" ref={objectRef} />
+        <Input placeholder="Example" aria-label="Two" ref={callback} />
       </>,
     );
     expect(objectRef.current).toBe(screen.getByLabelText('One'));
@@ -99,6 +119,7 @@ describe('Input disabled', () => {
     const user = userEvent.setup();
     render(
       <Input
+        placeholder="Example"
         aria-label="Email"
         disabled
         disabledReason="Your email cannot change here"

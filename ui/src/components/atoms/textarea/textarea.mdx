@@ -1,0 +1,237 @@
+import { Textarea } from '@/components/atoms/textarea';
+import * as TextareaStories from './textarea.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={TextareaStories} />
+
+# Textarea
+
+## Overview
+
+**Status:** `beta`
+
+A textarea takes free text over several lines, such as a note on a session or the reason for a goal. It grows from three lines by default, the person can drag it taller, and it never gets shorter than a one-line control.
+
+## When to use
+
+- **Several lines of text:** a note, a reflection or a description.
+- **One line:** use [Input](?path=/docs/atoms-input--docs) instead.
+- **In a form:** use [FormField](?path=/docs/molecules-formfield--docs) with `type="multiline"`, which adds the label, the helper, the counter and the validation messages.
+
+## Anatomy
+
+1. **Container:** the bordered box, at least `control-md` high, that the person can resize vertically.
+2. **Text:** the value in the `body` text style, or the placeholder in `fg-subtle`.
+
+<ThemePreview of={TextareaStories.Playground} />
+
+## Variants
+
+Textarea has no visual variants. `rows` sets how many lines it shows before it scrolls:
+
+<ThemePreview of={TextareaStories.Tall} />
+
+## Sizes
+
+Textarea has one width, the width of its container, and its height comes from `rows` (3 by default). Its minimum height is `control-md`, so it lines up with an Input of the `md` size.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>Empty, with its placeholder.</td>
+      <ThemePreview of={TextareaStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Filled</td>
+      <td>It holds a value.</td>
+      <ThemePreview of={TextareaStories.Filled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>The pointer is over it.</td>
+      <ThemePreview of={TextareaStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>It has keyboard focus.</td>
+      <ThemePreview of={TextareaStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>Invalid</td>
+      <td>
+        The value fails a check; <code>invalid</code> sets <code>aria-invalid</code>.
+      </td>
+      <ThemePreview of={TextareaStories.Invalid} layout="cells" />
+    </tr>
+    <tr>
+      <td>Disabled</td>
+      <td>
+        It cannot change now; it keeps its focus and its <code>disabledReason</code> tooltip.
+      </td>
+      <ThemePreview of={TextareaStories.Disabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Read-only</td>
+      <td>
+        Its value can be read but not edited; <code>readOnlyReason</code> says why.
+      </td>
+      <ThemePreview of={TextareaStories.ReadOnly} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Container', token: '--mk-color-surface' },
+    { part: 'Border', token: '--mk-color-border-control' },
+    { part: 'Border on hover', token: '--mk-color-fg-subtle' },
+    { part: 'Border (invalid)', token: '--mk-color-danger' },
+    { part: 'Container (read-only, disabled)', token: '--mk-color-surface-sunken' },
+    { part: 'Container', token: '--mk-radius-control' },
+    { part: 'Minimum height', token: '--mk-size-control-md' },
+    { part: 'Text', token: '--mk-text-style-body' },
+    { part: 'Text', token: '--mk-color-fg' },
+    { part: 'Placeholder', token: '--mk-color-fg-subtle' },
+    { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Focus outline', token: '--mk-offset-focus' },
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+## Props
+
+<PropsTable
+  of={TextareaStories}
+  requiredWhen={{
+    'aria-label': 'Unless aria-labelledby or id names it',
+    disabledReason: 'When disabled is true',
+    readOnlyReason: 'When readOnly is true',
+  }}
+/>
+
+`disabled` does not set the native attribute: the textarea becomes read-only with `aria-disabled`, so it keeps its focus and its value is still read. A disabled textarea requires `disabledReason` and a read-only one `readOnlyReason`: the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows.
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid textarea sets `aria-invalid` and its form shows an error message. Verified by `src/components/atoms/textarea/textarea.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. Not yet verified by a test: the `border-control` pair is not in the contrast pairs.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native `textarea`. Verified by `src/components/atoms/textarea/textarea.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. `invalid` sets `aria-invalid`; the message comes from the form. Verified by `src/components/atoms/textarea/textarea.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the textarea, also when it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Starts a new line; it never submits the form.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip of a disabled textarea.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Placeholder:** required: an example of what to write, never the label.
+- **Length:** in a form, FormField sets `maxLength` and shows the counter.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Use it for text that runs over several lines.
+        <PracticeExample>
+          <Textarea aria-label="Note" placeholder="Read two chapters before work" />
+        </PracticeExample>
+      </td>
+      <td>
+        Use it for a one-line value, such as a name.
+        <PracticeExample>
+          <Textarea aria-label="Name" placeholder="Ana Ruiz" />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give an example as the placeholder.
+        <PracticeExample>
+          <code>{'<Textarea placeholder="Read two chapters before work" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat the label as the placeholder.
+        <PracticeExample>
+          <code>{'<Textarea placeholder="Note" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep a visible label through FormField.
+        <PracticeExample>
+          <code>{'<FormField type="multiline" label="Note" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a bare textarea in a form.
+        <PracticeExample>
+          <code>{'<Textarea aria-label="Note" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pair invalid with a message.
+        <PracticeExample>
+          <code>{'<Textarea invalid aria-describedby="note-error" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Mark it red with no message.
+        <PracticeExample>
+          <Textarea aria-label="Note" placeholder="A note" invalid />
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

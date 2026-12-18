@@ -1,67 +1,179 @@
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { Checkbox } from '@/components/atoms/checkbox';
-import { Input } from '@/components/atoms/input';
-import { FormField } from '@/components/molecules/form-field';
+import { FormField, type FormFieldProps } from '@/components/molecules/form-field';
+
+const errorMessages = {
+  valueMissing: 'Fill in this field',
+  typeMismatch: 'Enter an email like name@example.com',
+  patternMismatch: 'Enter an email like name@example.com',
+  rangeUnderflow: 'Enter a higher value',
+  rangeOverflow: 'Enter a lower value',
+};
+const text = {
+  label: 'Habit name',
+  helper: 'A short name',
+  placeholder: 'Morning reading',
+  maxLength: 40,
+  counterLabel: (length: number, maxLength: number) => `${length} of ${maxLength} characters`,
+  errorMessages,
+} satisfies FormFieldProps;
 
 describe('FormField', () => {
-  it('renders on the server with the label pointing at the control', () => {
-    const html = renderToStaticMarkup(
-      <FormField id="email" label="Email">
-        {(control) => <Input {...control} />}
-      </FormField>,
-    );
-    expect(html).toContain('for="email"');
-    expect(html).toContain('id="email"');
-    expect(html).not.toContain('aria-describedby');
+  it('renders on the server with its label, placeholder and helper', () => {
+    const html = renderToStaticMarkup(<FormField {...text} />);
+    expect(html).toContain('Habit name');
+    expect(html).toContain('placeholder="Morning reading"');
+    expect(html).toContain('A short name');
   });
 
-  it('names the control and describes it with the helper and the counter', () => {
-    render(
-      <FormField label="Name" helper="Shown on your profile" counter="3/40">
-        {(control) => <Input defaultValue="Ana" {...control} />}
-      </FormField>,
-    );
-    const input = screen.getByRole('textbox', { name: 'Name' });
-    expect(input).toHaveAccessibleDescription('Shown on your profile 3/40');
-    expect(input).not.toHaveAttribute('aria-invalid');
+  it('ties the label, the helper and the counter to the input', () => {
+    render(<FormField {...text} defaultValue="Read" />);
+    const input = screen.getByRole('textbox', { name: 'Habit name' });
+    expect(input).toHaveAccessibleDescription('A short name 4 of 40 characters');
+    expect(input).toHaveAttribute('maxlength', '40');
   });
 
-  it('replaces the helper with the error, announces it and marks the control invalid', () => {
+  it('counts as the person types', async () => {
+    render(<FormField {...text} />);
+    await userEvent.type(screen.getByRole('textbox'), 'Run');
+    expect(screen.getByText('3/40')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('3 of 40 characters')).toBeInTheDocument();
+  });
+
+  it('marks a required field with an asterisk and the required attribute', () => {
+    const { container } = render(<FormField {...text} required />);
+    expect(screen.getByRole('textbox', { name: 'Habit name' })).toBeRequired();
+    expect(container.querySelector('label [data-required]')).not.toBeNull();
+  });
+
+  it('waits for the person to leave before it shows an error, then checks every change', async () => {
+    render(<FormField {...text} required />);
+    const input = screen.getByRole('textbox');
+    await userEvent.click(input);
+    expect(screen.queryByText('Fill in this field')).toBeNull();
+    await userEvent.tab();
+    expect(screen.getByText('Fill in this field')).toBeInTheDocument();
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    await userEvent.type(input, 'Read');
+    expect(screen.queryByText('Fill in this field')).toBeNull();
+    expect(screen.getByText('A short name')).toBeInTheDocument();
+  });
+
+  it('checks an email for its shape and a dot in the domain', async () => {
     render(
-      <FormField label="Email" helper="Use your work email" error="Enter an email">
-        {(control) => <Input type="email" {...control} />}
-      </FormField>,
+      <FormField
+        {...text}
+        type="email"
+        label="Email"
+        placeholder="name@example.com"
+        maxLength={254}
+      />,
     );
     const input = screen.getByRole('textbox', { name: 'Email' });
-    expect(input).toHaveAttribute('aria-invalid', 'true');
-    expect(input).toHaveAccessibleDescription('Enter an email');
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter an email');
-    expect(screen.queryByText('Use your work email')).toBeNull();
+    await userEvent.type(input, 'ana@host');
+    await userEvent.tab();
+    expect(screen.getByText('Enter an email like name@example.com')).toBeInTheDocument();
+    await userEvent.type(input, '.com');
+    expect(screen.queryByText('Enter an email like name@example.com')).toBeNull();
   });
 
-  it('softens the label when disabled and keeps the control reachable', async () => {
-    const user = userEvent.setup();
+  it('keeps a number within its range and shows no counter', async () => {
     render(
-      <FormField label="Email" disabled>
-        {(control) => <Input disabled disabledReason="Comes from Google" {...control} />}
-      </FormField>,
+      <FormField
+        type="number"
+        label="Minimum"
+        helper="In pages"
+        placeholder="10"
+        min={1}
+        max={999}
+        errorMessages={errorMessages}
+      />,
     );
-    expect(screen.getByText('Email')).toHaveClass('text-fg-subtle');
-    await user.tab();
-    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveFocus();
+    const input = screen.getByRole('spinbutton', { name: 'Minimum' });
+    expect(input).toHaveAttribute('inputmode', 'numeric');
+    await userEvent.type(input, '1000');
+    await userEvent.tab();
+    expect(screen.getByText('Enter a lower value')).toBeInTheDocument();
+    expect(screen.queryByText(/\/\d+$/)).toBeNull();
   });
 
-  it('wires a checkbox the same way', () => {
-    render(
-      <FormField label="Remember this device" error="Choose an option">
-        {(control) => <Checkbox {...control} />}
-      </FormField>,
+  it('keeps a date after its minimum', async () => {
+    const { container } = render(
+      <FormField
+        type="date"
+        label="Start date"
+        helper="The first day"
+        placeholder="dd/mm/yyyy"
+        min="2026-12-01"
+        errorMessages={errorMessages}
+      />,
     );
-    expect(
-      screen.getByRole('checkbox', { name: 'Remember this device' }),
-    ).toHaveAccessibleDescription('Choose an option');
+    const input = container.querySelector('input[type="date"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '2026-11-30' } });
+    fireEvent.blur(input);
+    expect(screen.getByText('Enter a higher value')).toBeInTheDocument();
+  });
+
+  it('shows its messages when the form is submitted, not the browser bubble', () => {
+    const { container } = render(
+      <form>
+        <FormField {...text} required />
+      </form>,
+    );
+    const form = container.querySelector('form') as HTMLFormElement;
+    let valid = true;
+    act(() => {
+      valid = form.checkValidity();
+    });
+    expect(valid).toBe(false);
+    expect(screen.getByText('Fill in this field')).toBeInTheDocument();
+  });
+
+  it('falls back to the browser message for a reason the product left out', async () => {
+    render(<FormField {...text} required errorMessages={{}} />);
+    await userEvent.click(screen.getByRole('textbox'));
+    await userEvent.tab();
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('lets an outside error win over the helper', () => {
+    render(<FormField {...text} error="That name is taken" />);
+    expect(screen.getByText('That name is taken')).toBeInTheDocument();
+    expect(screen.queryByText('A short name')).toBeNull();
+  });
+
+  it('holds a password with its toggle and a note in a textarea', async () => {
+    const { rerender } = render(
+      <FormField
+        {...text}
+        type="password"
+        label="Password"
+        placeholder="Your password"
+        revealLabel="Show password"
+        defaultValue="secret"
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(screen.getByRole('textbox', { name: 'Password' })).toHaveValue('secret');
+    rerender(<FormField {...text} type="multiline" label="Note" rows={4} />);
+    expect(screen.getByRole('textbox', { name: 'Note' }).tagName).toBe('TEXTAREA');
+  });
+
+  it('follows a value the product owns', () => {
+    render(<FormField {...text} value="Walk" onChange={() => undefined} />);
+    expect(screen.getByText('4/40')).toBeInTheDocument();
+  });
+
+  it('softens the label and explains a disabled or read-only field', () => {
+    render(
+      <>
+        <FormField {...text} disabled disabledReason="Locked" />
+        <FormField {...text} label="Email" readOnly readOnlyReason="From Google" />
+      </>,
+    );
+    expect(screen.getByText('Habit name').className).toContain('text-fg-subtle');
+    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAttribute('readonly');
   });
 });

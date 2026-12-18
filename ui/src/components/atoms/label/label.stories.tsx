@@ -14,8 +14,5 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const Optional: Story = {
-  tags: ['!dev'],
-  args: { children: 'Display name', optionalText: '(optional)' },
-};
+export const Required: Story = { tags: ['!dev'], args: { required: true } };
 export const Disabled: Story = { tags: ['!dev'], args: { disabled: true } };

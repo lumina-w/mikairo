@@ -10,16 +10,24 @@ describe('Label', () => {
     );
   });
 
-  it('names its field and adds the optional text to the name', () => {
-    render(
+  it('names its field, and keeps the required asterisk out of the name', () => {
+    const { container } = render(
       <>
-        <Label htmlFor="name" optionalText="(optional)">
-          Display name
+        <Label htmlFor="email" required>
+          Email
         </Label>
-        <input id="name" />
+        <input id="email" required />
       </>,
     );
-    expect(screen.getByRole('textbox', { name: 'Display name (optional)' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Email' })).toBeRequired();
+    const mark = container.querySelector('[data-required] svg');
+    expect(mark).toHaveAttribute('aria-hidden', 'true');
+    expect(mark).toHaveClass('text-danger-text');
+  });
+
+  it('shows no asterisk on a field that is not required', () => {
+    const { container } = render(<Label htmlFor="name">Display name</Label>);
+    expect(container.querySelector('[data-required]')).toBeNull();
   });
 
   it('softens itself when disabled', () => {

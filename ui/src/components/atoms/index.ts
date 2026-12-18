@@ -46,6 +46,8 @@ export { Spinner } from '@/components/atoms/spinner';
 export type { SpinnerProps, SpinnerSize } from '@/components/atoms/spinner';
 export { Text } from '@/components/atoms/text';
 export type { TextElement, TextProps, TextTone, TextVariant } from '@/components/atoms/text';
+export { Textarea } from '@/components/atoms/textarea';
+export type { TextareaProps } from '@/components/atoms/textarea';
 export { Tooltip } from '@/components/atoms/tooltip';
 export type { TooltipProps, TooltipSide } from '@/components/atoms/tooltip';
 export { VisuallyHidden } from '@/components/atoms/visually-hidden';

@@ -1,5 +1,7 @@
 export { FormField } from '@/components/molecules/form-field/form-field';
 export type {
-  FormFieldControlProps,
   FormFieldProps,
+  FormFieldType,
+  FormFieldTypeProps,
+  FormFieldValidity,
 } from '@/components/molecules/form-field/form-field';
