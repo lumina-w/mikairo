@@ -2,19 +2,16 @@ import uuid
 
 from django.conf import settings
 from django.db import models
-from django.db.models import Q
 
+from core.enums import EvaluationHorizon, Moment, ResultState
 from core.models import BaseModel, ChangeSeqModel
-
-
-class NegativeStatus(models.TextChoices):
-    CLEAN = "clean", "clean"
-    RELAPSE = "relapse", "relapse"
 
 
 class LogSource(models.TextChoices):
     MANUAL = "manual", "manual"
-    QUICK = "quick", "quick"
+    SERVING = "serving", "serving"
+    STOPWATCH = "stopwatch", "stopwatch"
+    IMPORT = "import", "import"
 
 
 class HabitLogQuerySet(models.QuerySet["HabitLog"]):
@@ -23,18 +20,16 @@ class HabitLogQuerySet(models.QuerySet["HabitLog"]):
 
 
 class HabitLog(ChangeSeqModel):
-    """One check-in (R3, R4). `id` and `updated_at` come from the device (R13)."""
+    """One log of a day (flow 08). `id` and `updated_at` come from the device (R13)."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     habit = models.ForeignKey("habits.Habit", on_delete=models.CASCADE, related_name="logs")
     local_date = models.DateField()
-    value = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    checkin_index = models.PositiveSmallIntegerField(null=True, blank=True)
-    negative_status = models.CharField(
-        max_length=8, choices=NegativeStatus.choices, null=True, blank=True
-    )
-    source = models.CharField(max_length=6, choices=LogSource.choices)
+    value = models.BigIntegerField()
+    extra_value = models.BigIntegerField(null=True, blank=True)
+    moment = models.CharField(max_length=10, choices=Moment.choices, null=True, blank=True)
+    source = models.CharField(max_length=10, choices=LogSource.choices)
     note = models.CharField(max_length=280, null=True, blank=True)
     client_created_at = models.DateTimeField()
     is_deleted = models.BooleanField(default=False)
@@ -45,22 +40,10 @@ class HabitLog(ChangeSeqModel):
 
     class Meta:
         indexes = [models.Index(fields=["user", "habit", "local_date"])]
-        constraints = [
-            models.UniqueConstraint(
-                fields=["habit", "local_date", "checkin_index"],
-                condition=Q(is_deleted=False, checkin_index__isnull=False),
-                name="uniq_live_checkin_slot",
-            ),
-            models.UniqueConstraint(
-                fields=["habit", "local_date"],
-                condition=Q(is_deleted=False, negative_status__isnull=False),
-                name="uniq_live_negative_day",
-            ),
-        ]
 
 
 class PeriodResult(BaseModel, ChangeSeqModel):
-    """Evaluation of a closed period (R3 to R6)."""
+    """Evaluation of one closed period of one horizon (flow 10)."""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     habit = models.ForeignKey(
@@ -69,10 +52,17 @@ class PeriodResult(BaseModel, ChangeSeqModel):
     config_version = models.ForeignKey(
         "habits.HabitConfigVersion", on_delete=models.PROTECT, related_name="+"
     )
+    horizon = models.CharField(max_length=8, choices=EvaluationHorizon.choices)
+    # The horizon of the habit's own frequency: pays coins, takes freezes, drives milestones.
+    is_primary = models.BooleanField()
     period_start = models.DateField()
     period_end = models.DateField()
-    total_value = models.DecimalField(max_digits=12, decimal_places=2)
-    qualifying_days = models.PositiveIntegerField(null=True, blank=True)
+    state = models.CharField(max_length=16, choices=ResultState.choices)
+    total_value = models.BigIntegerField()
+    due_occurrences = models.PositiveIntegerField()
+    met_occurrences = models.PositiveIntegerField()
+    target_occurrences = models.PositiveIntegerField()
+    compliance_pct = models.DecimalField(max_digits=5, decimal_places=2)
     met_minimum = models.BooleanField()
     met_target = models.BooleanField()
     protected_by_freeze = models.BooleanField(default=False)
@@ -82,7 +72,9 @@ class PeriodResult(BaseModel, ChangeSeqModel):
     class Meta:
         ordering = ["period_start"]
         constraints = [
-            models.UniqueConstraint(fields=["habit", "period_start"], name="uniq_period_result"),
+            models.UniqueConstraint(
+                fields=["habit", "horizon", "period_start"], name="uniq_period_result"
+            ),
         ]
         indexes = [models.Index(fields=["user", "period_end"])]
 

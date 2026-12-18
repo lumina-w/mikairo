@@ -1,23 +1,22 @@
 """Focus sessions (R15, R16, R17)."""
 
 from datetime import date, datetime, timedelta
-from decimal import Decimal
 from typing import Any
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from core.enums import MeasureUnit
 from core.errors import ApiError, field_error
 from core.time import local_date_of, local_midnight
 from focus.models import FocusPreset, FocusSession, FocusSource, FocusStatus
-from habits.models import TIME_UNITS, Habit
-from habits.services.pauses import ensure_logging_on
+from habits.models import Habit
 from integrations.models import CalendarEventInstance
 from integrations.selectors.calendar import block_in_progress
 from integrations.services.links import active_connection
 from tracking.services.evaluation import evaluate_habit
-from tracking.services.logs import clamp_updated_at, habit_of, not_found
+from tracking.services.logs import clamp_updated_at, ensure_open, habit_of, not_found
 
 MAX_DURATION = timedelta(hours=24)
 
@@ -28,17 +27,15 @@ def check_preconditions(user: Any, habit: Habit) -> None:
         raise ApiError(
             422, "focus_habit_not_linked", _("Sessions need a habit linked to the calendar.")
         )
-    if habit.unit not in TIME_UNITS:
-        raise ApiError(
-            422, "focus_unit_not_time", _("Sessions need a habit measured in minutes or hours.")
-        )
+    if habit.unit != MeasureUnit.MINUTES:
+        raise ApiError(422, "focus_unit_not_time", _("Sessions need a habit measured in minutes."))
     if active_connection(user) is None:
         raise ApiError(422, "focus_calendar_not_connected", _("Connect a calendar first."))
     if habit.calendar_link_broken:
         raise ApiError(
             422, "focus_calendar_link_broken", _("Relink this habit to a calendar series first.")
         )
-    ensure_logging_on(habit)  # R8
+    ensure_open(habit)
 
 
 def _check_times(started: datetime, ended: datetime | None, focused: int) -> None:
@@ -230,7 +227,7 @@ def split_by_local_date(user: Any, start: datetime, end: datetime, seconds: int)
     return out
 
 
-def session_values(habit: Habit, start: date, end: date) -> dict[date, Decimal]:
+def session_values(habit: Habit, start: date, end: date) -> dict[date, int]:
     """Registered value provider: the habit's daily time from its sessions."""
     user = habit.user
     window_start = local_midnight(user, start)
@@ -247,10 +244,7 @@ def session_values(habit: Habit, start: date, end: date) -> dict[date, Decimal]:
         ).items():
             if start <= day <= end:
                 seconds[day] = seconds.get(day, 0) + value
-    divisor = Decimal(3600 if habit.unit == "hours" else 60)
-    return {
-        day: (Decimal(value) / divisor).quantize(Decimal("0.01")) for day, value in seconds.items()
-    }
+    return {day: value // 60 for day, value in seconds.items()}
 
 
 def minutes_by_source(

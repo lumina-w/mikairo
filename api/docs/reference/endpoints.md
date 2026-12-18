@@ -1,6 +1,6 @@
 # Endpoint reference
 
-Last updated: 10-11-2026
+Last updated: 18-12-2026
 
 Readable summary of `openapi.yaml`, the approved contract (schemas, examples,
 errors and permissions per operation live there). All paths are under
@@ -19,7 +19,7 @@ errors and permissions per operation live there). All paths are under
 | Method | Path | Auth | Pagination | Purpose | Main error codes |
 |---|---|---|---|---|---|
 | GET | `/health` | none | none | Liveness, no sensitive data | |
-| GET | `/meta/enums` | none | none | Units, frequencies, colors, milestone thresholds, limits (check-in label length, quick adds), gamification settings (freeze price, window and maximum), privacy policy version for signup | |
+| GET | `/meta/enums` | none | none | Units, frequencies, habit kinds, link types, moments, currencies, milestone thresholds, limits (title, description, note, reminders, import and sync sizes), gamification settings (freeze price, window and maximum), privacy policy version for signup | |
 
 ## Auth
 
@@ -79,25 +79,20 @@ login is by email and password only.
 | POST | `/labels` | | Create (letters and spaces, 1 to 30); a taken key returns `existing_id` | `validation_error`, `name_invalid_characters`, `label_name_taken` |
 | PATCH | `/labels/{id}` | | Rename; the key is checked again | `not_found`, `label_name_taken`, `stale_update` |
 | DELETE | `/labels/{id}` | | Soft delete; its habits lose the label, nothing else changes | `not_found` |
-| GET | `/categories` | page | List | |
-| POST | `/categories` | | Create (name unique per user, palette color) | `validation_error`, `duplicate_name` |
-| GET | `/categories/{id}` | | Detail | `not_found` |
-| PATCH | `/categories/{id}` | | Update | `duplicate_name`, `stale_update` |
-| DELETE | `/categories/{id}?reassign_to=` | | Delete; habits move to `reassign_to` or become uncategorized | `validation_error`, `not_found` |
 
 ## Habits
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET | `/habits?status=&kind=&category=&link_type=&search=` | page | List | | |
-| POST | `/habits` | | Create, with reminders, check-in labels and quick adds (positive habits only) | `validation_error`, `calendar_connection_required`, `calendar_series_invalid` | R3, R4, R6 |
+| GET | `/habits?status=&kind=&category=&area=&subcategory=&label=&link_type=&search=` | page | List; `category` is a tree key such as `health.physical` | | |
+| POST | `/habits` | | Create in a subcategory, with unit, horizons (minimum and target per period), schedule, labels and reminders (flow 06) | `validation_error`, `habit_title_taken`, `month_day_confirmation_required`, `calendar_connection_required`, `calendar_series_invalid` | R3, R4, R6 |
 | GET | `/habits/{id}` | | Detail | `not_found` | |
-| PATCH | `/habits/{id}` | | Update; rule fields scheduled from the next period (`scheduled_config`); relink or unlink a calendar series; labels, quick adds and `keep_logging` apply at once | same as create, `stale_update` | R6, R8, R14 |
-| DELETE | `/habits/{id}` | | Soft delete | `not_found` | R7 |
-| POST | `/habits/{id}/archive` | | Manual archive; the habit leaves Today, `keep_logging` decides whether it is still evaluated | `not_found` | R8 |
-| POST | `/habits/{id}/unarchive` | | Unarchive; a paused habit resumes its evaluation from that day | `not_found` | R8 |
+| PATCH | `/habits/{id}` | | Update; rule fields scheduled from the next period (`scheduled_config`); relink or unlink a calendar series; title, labels and reminders apply at once | same as create, `stale_update` | R6, R14 |
+| DELETE | `/habits/{id}` | | Soft delete | `not_found` | |
+| POST | `/habits/{id}/archive` | | Freeze the habit: it leaves Today, refuses logs and sessions (`habit_archived`), is not evaluated and frees its calendar series; streaks are kept | `not_found` | R7 |
+| POST | `/habits/{id}/unarchive` | | Resume from the local day of the call; archived days are never evaluated | `not_found` | R7 |
 | GET | `/habits/{id}/stats?period=week\|month\|quarter&anchor=` | none | Stats of a range | `validation_error` | R3 to R5 |
-| GET | `/habits/{id}/history?from=&to=` | page | Closed `PeriodResult`s | | R3, R6 |
+| GET | `/habits/{id}/history?from=&to=` | page | Closed `PeriodResult`s of every horizon, newest first | | R3, R6 |
 | GET | `/habits/{id}/reminders` | page | List reminders | | |
 | POST | `/habits/{id}/reminders` | | Add a reminder (max 10) | `validation_error` | |
 | PATCH | `/reminders/{id}` | | Update a reminder | `stale_update` | |
@@ -108,8 +103,8 @@ login is by email and password only.
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
 | GET | `/logs?from=&to=&habit=` | cursor | List (range required, max 366 days) | `validation_error` | |
-| POST | `/logs` | | Create with the client UUID; replay answers `200` | `checkin_already_logged`, `habit_tracked_by_sessions`, `habit_logging_off` | R1, R3, R4, R8, R13, R16 |
-| PATCH | `/logs/{id}` | | Edit; re-evaluates closed periods | `stale_update` | R3, R5, R13 |
+| POST | `/logs` | | Create with the client UUID; replay answers `200` | `day_already_logged`, `habit_tracked_by_sessions`, `habit_archived` | R1, R3, R4, R13, R16 |
+| PATCH | `/logs/{id}` | | Edit; re-evaluates closed periods | `stale_update`, `day_already_logged`, `habit_archived` | R3, R5, R13 |
 | DELETE | `/logs/{id}` | | Tombstone | `not_found` | R13 |
 
 ## Aggregated views
@@ -118,7 +113,7 @@ One call per screen; all computed in the user's timezone.
 
 | Method | Path | Purpose | Rules |
 |---|---|---|---|
-| GET | `/today?date=` | Active habits with today's and the period's progress (archived habits never appear), today's linked calendar blocks, week header, the seven days of the week (`week_days`), summary, wallet | R3, R4, R5, R8, R10, R12 |
+| GET | `/today?date=` | Active habits due or loggable today with the period's progress against minimum and target (archived habits never appear), today's linked calendar blocks, week header, the seven days of the week (`week_days`), summary, wallet | R3, R4, R5, R10, R12 |
 | GET | `/week?start=` | Grid of habits by day with counters | R2, R3, R12 |
 | GET | `/calendar/month?year=&month=` | Compliance of each day | R3, R4 |
 | GET | `/calendar/days/{date}` | Day detail: habits, logs, sessions, events | |
@@ -127,21 +122,21 @@ One call per screen; all computed in the user's timezone.
 
 | Method | Path | Purpose | Main error codes | Rules |
 |---|---|---|---|---|
-| POST | `/sync/push` | Batch of up to 500 log and session operations, `Idempotency-Key`; per item `applied`, `duplicate`, `conflict` or `rejected` | `payload_too_large`, `idempotency_key_required`; per item `habit_logging_off` among others | R8, R13 |
-| GET | `/sync/pull?cursor=&limit=` | Changes since the cursor (categories, habits, reminders, logs, sessions, presets, period results, milestones, notifications), tombstones included | `invalid_cursor`, `sync_cursor_expired` | R13 |
+| POST | `/sync/push` | Batch of up to 500 log and session operations, `Idempotency-Key`; per item `applied`, `duplicate`, `conflict` or `rejected` | `payload_too_large`, `idempotency_key_required`; per item `habit_archived` among others | R13 |
+| GET | `/sync/pull?cursor=&limit=` | Changes since the cursor (own subcategories, labels, habits, habit horizons, reminders, logs, sessions, presets, period results, milestones, notifications), tombstones included | `invalid_cursor`, `sync_cursor_expired` | R13 |
 
 Protocol: `/docs/architecture/offline-sync.md`.
 
 ## Dashboard
 
 Common filters: `period=week|month|quarter`, `anchor=YYYY-MM-DD`,
-`category=<id>|none`, `kind=positive|negative`.
+`category=<tree category key>` (for example `health.physical`), `kind=positive|negative`.
 
 | Method | Path | Purpose | Rules |
 |---|---|---|---|
 | GET | `/dashboard/summary` | KPIs: compliance, longest streak, habits at risk, coins, focus minutes | R5, R10, R18 |
 | GET | `/dashboard/habits` | Compliance per habit | |
-| GET | `/dashboard/categories` | Compliance per category | |
+| GET | `/dashboard/categories` | Compliance per tree category, with its area and names in both languages | |
 | GET | `/dashboard/trend` | Weekly trend | |
 | GET | `/dashboard/heatmap?year=` | Day levels of the year | |
 | GET | `/dashboard/planned-vs-logged` | Planned versus focused minutes, timer and manual | R17 |
@@ -170,7 +165,7 @@ Common filters: `period=week|month|quarter`, `anchor=YYYY-MM-DD`,
 | PATCH | `/focus/presets/{id}` | | Update | `preset_not_editable` | |
 | DELETE | `/focus/presets/{id}` | | Delete | `preset_not_editable` | |
 | GET | `/focus/sessions?from=&to=&habit=&status=` | cursor | List | | |
-| POST | `/focus/sessions` | | Start (timer) or record (manual); suggests the block in progress | `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_session_running`, `focus_seconds_exceed_duration`, `habit_logging_off` | R8, R15, R16 |
+| POST | `/focus/sessions` | | Start (timer) or record (manual); suggests the block in progress | `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_session_running`, `focus_seconds_exceed_duration`, `habit_archived` | R15, R16 |
 | PATCH | `/focus/sessions/{id}` | | Close, interrupt or edit | `focus_seconds_exceed_duration`, `stale_update` | R16 |
 | DELETE | `/focus/sessions/{id}` | | Tombstone | `not_found` | |
 | GET | `/focus/current-block?habit=` | none | Calendar instance in progress | `focus_habit_not_linked` | |

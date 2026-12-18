@@ -207,14 +207,14 @@ def push(user: Any, operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
     """(entity, queryset, tombstone filter, serializer class) for every pulled table."""
-    from django.db.models import Q
+    from django.db.models import Count, Q
 
-    from categories.models import Category
-    from categories.serializers import CategorySerializer
+    from categories.models import Label, Subcategory
+    from categories.serializers import LabelSerializer, SubcategorySerializer
     from focus.models import FocusPreset, FocusSession
     from focus.serializers import FocusPresetSerializer, FocusSessionSerializer
-    from habits.models import Habit, Reminder
-    from habits.serializers import HabitSerializer, ReminderSerializer
+    from habits.models import Habit, HabitHorizon, Reminder
+    from habits.serializers import HabitHorizonSyncSerializer, HabitSerializer, ReminderSerializer
     from notifications.models import Notification
     from notifications.serializers import MilestoneSerializer, NotificationSerializer
     from tracking.models import Milestone, PeriodResult
@@ -223,8 +223,27 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
     deleted_at = Q(deleted_at__isnull=False)
     tombstone = Q(is_deleted=True)
     return [
-        ("category", Category.objects.filter(user=user), deleted_at, CategorySerializer),
-        ("habit", Habit.objects.filter(user=user), deleted_at, HabitSerializer),
+        (
+            "subcategory",
+            Subcategory.objects.filter(user=user).select_related("category"),
+            deleted_at,
+            SubcategorySerializer,
+        ),
+        (
+            "label",
+            Label.objects.filter(user=user).annotate(
+                habits_count=Count("habits", filter=Q(habits__deleted_at__isnull=True))
+            ),
+            deleted_at,
+            LabelSerializer,
+        ),
+        (
+            "habit",
+            Habit.objects.filter(user=user).select_related("user"),
+            deleted_at,
+            HabitSerializer,
+        ),
+        ("habit_horizon", HabitHorizon.objects.filter(user=user), None, HabitHorizonSyncSerializer),
         ("reminder", Reminder.objects.filter(user=user), None, ReminderSerializer),
         ("habit_log", HabitLog.objects.filter(user=user), tombstone, HabitLogSerializer),
         (

@@ -46,7 +46,9 @@ export interface KeyValue {
  * account switch.
  */
 export class KairoDb extends Dexie {
-  categories!: EntityTable<Local<S['Category']>, 'id'>;
+  subcategories!: EntityTable<Local<S['Subcategory']>, 'id'>;
+  labels!: EntityTable<Local<S['Label']>, 'id'>;
+  habit_horizons!: EntityTable<Local<S['HabitHorizon']>, 'id'>;
   habits!: EntityTable<Local<S['Habit']>, 'id'>;
   reminders!: EntityTable<Local<S['Reminder']>, 'id'>;
   habit_logs!: EntityTable<Local<S['HabitLog']>, 'id'>;
@@ -79,6 +81,22 @@ export class KairoDb extends Dexie {
       query_cache: 'key',
       ui_state: 'key',
     });
+    // Habit rules redesign (ADR 0020): categories became the fixed tree and
+    // every old habit was deleted on the server, so the device starts over
+    // with a full pull. Only the UI preferences survive.
+    this.version(2)
+      .stores({
+        categories: null,
+        subcategories: 'id, category',
+        labels: 'id',
+        habit_horizons: 'id',
+        habits: 'id, status, subcategory, sort_order',
+      })
+      .upgrade(async (tx) => {
+        await Promise.all(
+          tx.db.tables.filter((table) => table.name !== 'ui_state').map((table) => table.clear()),
+        );
+      });
   }
 }
 

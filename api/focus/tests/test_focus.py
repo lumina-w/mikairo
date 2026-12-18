@@ -2,7 +2,6 @@
 
 import uuid
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal
 
 import pytest
 
@@ -34,7 +33,7 @@ def linked(user):
         user=user, source=source, external_id="s", title="Focus"
     )
     habit = make_habit(
-        user, datetime.now(UTC).date() - timedelta(days=3), unit="hours", minimum=Decimal("2")
+        user, datetime.now(UTC).date() - timedelta(days=3), unit="minutes", minimum=120
     )
     Habit.objects.filter(id=habit.id).update(link_type="calendar", calendar_series_id=series.id)
     habit.refresh_from_db()
@@ -95,12 +94,12 @@ class TestPresets:
 
 class TestPreconditions:
     def test_free_habit_is_refused(self, auth_client, user):
-        habit = make_habit(user, datetime.now(UTC).date(), unit="hours", minimum=Decimal("1"))
+        habit = make_habit(user, datetime.now(UTC).date(), unit="minutes", minimum=60)
         assert start(auth_client, habit).json()["code"] == "focus_habit_not_linked"
 
     def test_non_time_unit_is_refused(self, auth_client, linked):
         habit, _series = linked
-        Habit.objects.filter(id=habit.id).update(unit="liters")
+        Habit.objects.filter(id=habit.id).update(unit="milliliters")
         assert start(auth_client, habit).json()["code"] == "focus_unit_not_time"
 
     def test_needs_an_active_connection(self, auth_client, user, linked):
@@ -177,7 +176,7 @@ class TestSessions:
 
         today = datetime.now(UTC).date()
         values = session_values(habit, today - timedelta(days=1), today)
-        assert sum(values.values()) == Decimal("2.50")
+        assert sum(values.values()) == 150
 
     def test_focused_seconds_cannot_exceed_the_duration(self, auth_client, linked):
         habit, _series = linked
@@ -267,26 +266,20 @@ class TestMidnight:
         )
         evaluate_habit(habit)
         result = PeriodResult.objects.get(habit=habit, period_start=day_start.date())
-        assert result.total_value == Decimal("2.17") and result.met_minimum
+        assert result.total_value == 130 and result.met_minimum
 
 
-def test_r8_session_on_an_archived_habit_with_logging_off_is_refused(auth_client, linked):
+def test_session_on_an_archived_habit_is_refused(auth_client, linked):
     habit, _series = linked
-    Habit.objects.filter(id=habit.id).update(status="archived", keep_logging=False)
+    Habit.objects.filter(id=habit.id).update(status="archived")
     response = start(auth_client, habit)
-    assert response.status_code == 422 and response.json()["code"] == "habit_logging_off"
+    assert response.status_code == 422 and response.json()["code"] == "habit_archived"
     assert not FocusSession.objects.filter(habit=habit).exists()
 
 
-def test_r8_session_on_an_archived_habit_that_keeps_logging_is_accepted(auth_client, linked):
+def test_sync_push_rejects_a_new_session_on_an_archived_habit(auth_client, linked):
     habit, _series = linked
     Habit.objects.filter(id=habit.id).update(status="archived")
-    assert start(auth_client, habit).status_code == 201
-
-
-def test_r8_sync_push_rejects_a_new_session_with_logging_off(auth_client, linked):
-    habit, _series = linked
-    Habit.objects.filter(id=habit.id).update(status="archived", keep_logging=False)
     started = datetime.now(UTC) - timedelta(hours=1)
     state = {
         "id": str(uuid.uuid4()),
@@ -311,5 +304,5 @@ def test_r8_sync_push_rejects_a_new_session_with_logging_off(auth_client, linked
     ).json()
     assert (body["results"][0]["status"], body["results"][0]["code"]) == (
         "rejected",
-        "habit_logging_off",
+        "habit_archived",
     )

@@ -113,7 +113,7 @@ export function WeekTable({ data, locale }: { data: Week; locale: string }) {
         className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink-2"
         aria-label={t('tableLabel')}
       >
-        {(['met', 'missed', 'protected', 'pending', 'empty'] as const).map((status) => (
+        {(['minimum', 'failed', 'protected', 'pending', 'empty'] as const).map((status) => (
           <li key={status} className="inline-flex items-center gap-1.5">
             <DayStatusMark status={status} size="sm" />
             {t(`common:${dayStatusStyle[status].labelKey}`)}

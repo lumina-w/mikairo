@@ -103,12 +103,11 @@ The contract of `mikairo-docs` PR 18 (owner decisions on the design gaps) is
 served: `Wallet` and `Enums.gamification.streak_freeze_max_available`
 (`freeze_limit_reached`), `User.onboarding_completed_at` with
 `UserUpdate.onboarding_completed`, `User.notify_focus_phase_end` and
-`notify_weekly_report`, the new `CategoryColor` palette, `Habit`
-`checkin_labels`, `quick_adds` and `keep_logging` (`habit_logging_off` on
-logs, sessions and sync push), `Enums.limits.checkin_label_max` and
-`quick_adds_max`, `Enums.privacy_policy_version`, `Today.week_days`,
+`notify_weekly_report`, `Enums.privacy_policy_version`, `Today.week_days`,
 `CalendarSource.events_this_week` and the weekly report `best_streak`,
-`days_due` and `days_met`.
+`days_due` and `days_met`. The habit fields of that round (`checkin_labels`,
+`quick_adds`, `keep_logging`, the category palette) left with the habit rules
+redesign (ADR 0019, ADR 0020, flows 06 to 10).
 
 ## Sync specifics
 
@@ -118,12 +117,13 @@ logs, sessions and sync push), `Enums.limits.checkin_label_max` and
   (`api/docs/adr/0013-serialized-change-seq-for-sync-pull.md`), so a
   slow writer is never skipped.
 - `GET /sync/pull` reads every pulled table by `change_seq` and merges them.
-  Soft deletes (`Category`, `Habit`, `HabitLog`, `FocusSession`) are sent as
+  Soft deletes (own `Subcategory`, `Label`, `Habit`, `HabitLog`,
+  `FocusSession`) are sent as
   `op = delete`; hard deletes (`Reminder`, user `FocusPreset`,
   `PeriodResult`) leave a `core.SyncTombstone` row written by a `post_delete`
   signal. The cursor is opaque (sequence value and issue time); one older
   than `TOMBSTONE_RETENTION_DAYS` answers `410 sync_cursor_expired`.
 - `POST /sync/push` validates each item with the same services as REST and
   keeps the device `updated_at` (clamped at 24 h ahead) for last-write-wins.
-  A new log or session for an archived habit with `keep_logging = false` is
-  `rejected` with `habit_logging_off` (R8).
+  A new log or session for an archived habit is `rejected` with
+  `habit_archived`.

@@ -14,7 +14,7 @@ names match `/docs/data-model/erd.md`. A rename happens everywhere in one change
 | **Habit** | Something the user wants to do regularly (positive) or stop doing (negative). Has a kind, a title, a description, an optional category, a link type, a unit, a minimum, an optional target, a frequency, reminders and a status. Entity `Habit`. |
 | **Kind** | `positive` (a habit to build) or `negative` (a habit to quit). Field `Habit.kind`, immutable. |
 | **Positive habit** | It meets its **minimum** on a period when the logged value reaches it, and its **target** when the value reaches the target. |
-| **Negative habit** | Unit `check`; each day is **clean** or has a **relapse** (`HabitLog.negative_status`). A day with no log counts as clean once it closes. Minimum and target do not apply. Changes with ADR 0019. |
+| **Negative habit** | A habit to quit, in a subcategory of polarity `quit` (ADR 0019). Its `minimum` is the limit and its `target` a lower value (default 0): a day at or under the target meets the target, at or under the limit the minimum, above the limit it fails. A day with no log counts as at the target once it closes. |
 | **Link type** | `free` (done any time, drinking water) or `calendar` (linked to one calendar series). Field `Habit.link_type`. |
 | **Linked habit** | A habit with `link_type = calendar`. The only kind of habit that can have focus sessions. |
 | **Free habit** | A habit with `link_type = free`. It never has focus sessions. |
@@ -45,8 +45,6 @@ names match `/docs/data-model/erd.md`. A rename happens everywhere in one change
 | **Frequency** | `daily` (optionally on `schedule_days`), `weekly` or `monthly` (optionally "times per period"). Changes with ADR 0019. |
 | **Schedule days** | ISO weekdays (`1 = Monday`) on which a daily habit is due. |
 | **Times per period** | For weekly and monthly habits: number of qualifying days needed in the period. |
-| **Check-ins per day** | For unit `check`: number of check-in slots per day (`checkin_index`). Each slot can have a label (`Habit.checkin_labels`). Changes with ADR 0019. |
-| **Quick add** | One of up to four values of a positive habit that Today offers as one-tap logs (`Habit.quick_adds`). Presentation only. Changes with ADR 0019. |
 | **Period** | The unit of evaluation implied by the frequency: a day, a week (starting on the user's week start day) or a calendar month, in the user's timezone. Changes with ADR 0019. |
 | **Check-in** | Logging a value for a habit on a date. Creates a `HabitLog`. |
 | **HabitLog** | One logged value for a habit on a `local_date`, with a source (`manual` or `quick`), a client-generated id and `updated_at`. Entity `HabitLog`. |
@@ -58,10 +56,9 @@ names match `/docs/data-model/erd.md`. A rename happens everywhere in one change
 | **Streak freeze** | A protector bought with coins and applied by the user to a closed, failed period within 48 hours: the streak continues. Entity `StreakFreeze`. Price: `STREAK_FREEZE_PRICE`; at most `STREAK_FREEZE_MAX_AVAILABLE` (3) available at a time. Changes with ADR 0019. |
 | **Coins** | The gamification currency. Earned when a period closes meeting the minimum (`COINS_PER_MINIMUM`) and the target (`COINS_PER_TARGET`), spent on streak freezes. Every movement is a `CoinTransaction`. Changes with ADR 0019. |
 | **Wallet** | The user's coin balance, available freezes and their maximum (`GET /wallet`). |
-| **Archive** | Where a habit goes after 30 consecutive met periods (`archived_reason = auto_consolidated`) or by hand (`manual`). It never appears in the Today view. With **keep logging** on (default) it stays loggable and evaluated; with it off it is paused (R8). Changes with ADR 0019. |
-| **Keep logging** | `Habit.keep_logging`, the Archive switch that decides whether an archived habit still accepts logs and sessions and is evaluated (R8). Changes with ADR 0019. |
+| **Archive** | Freezing a habit, only by the user (the app offers it when a horizon closes approved). An archived habit never appears in the Today view, takes no new logs or sessions and is not evaluated; its streaks resume where they stopped when it is unarchived (R8, ADR 0019). |
 | **Milestone** | An in-app congratulation once per threshold and per streak. Entity `Milestone`. With ADR 0020 the thresholds depend on the frequency: 7 to 365 days, 4 to 52 weeks, or 3 to 12 months (R9). |
-| **Notification** | An in-app message: milestone, habit consolidated, weekly report, calendar sync error, calendar link broken. Entity `Notification`. |
+| **Notification** | An in-app message: milestone, weekly report, calendar sync error, calendar link broken. Entity `Notification`. |
 | **Session** (focus session) | A pomodoro-style block of work on a linked habit, `timer` or `manual`; only focused seconds count. Entity `FocusSession`. Changes with ADR 0019. |
 | **Focus preset** | A saved session configuration: the read-only defaults 25/5 and 50/10 plus custom ones. Entity `FocusPreset`. |
 | **Calendar connection** | The user's read-only authorization for Google Calendar, with encrypted tokens. Entity `CalendarConnection`. |

@@ -18,46 +18,76 @@ class LinkType(models.TextChoices):
     CALENDAR = "calendar", "calendar"
 
 
-class Unit(models.TextChoices):
-    CHECK = "check", "check"
-    TIMES = "times", "times"
-    MINUTES = "minutes", "minutes"
-    HOURS = "hours", "hours"
-    LITERS = "liters", "liters"
-    MILLILITERS = "milliliters", "milliliters"
-    GRAMS = "grams", "grams"
-
-
 class Frequency(models.TextChoices):
+    """ADR 0019 section 3."""
+
     DAILY = "daily", "daily"
     WEEKLY = "weekly", "weekly"
+    BIWEEKLY = "biweekly", "biweekly"
     MONTHLY = "monthly", "monthly"
+    QUARTERLY = "quarterly", "quarterly"
 
 
-class CategoryColor(models.TextChoices):
-    """The 12 category swatches of the visual design, in its order."""
-
-    BLUE = "blue", "blue"
-    INDIGO = "indigo", "indigo"
-    VIOLET = "violet", "violet"
-    FUCHSIA = "fuchsia", "fuchsia"
-    ROSE = "rose", "rose"
-    ORANGE = "orange", "orange"
-    AMBER = "amber", "amber"
-    LIME = "lime", "lime"
-    GREEN = "green", "green"
-    TEAL = "teal", "teal"
-    CYAN = "cyan", "cyan"
-    SLATE = "slate", "slate"
+class MonthlyMode(models.TextChoices):
+    WEEKDAYS = "weekdays", "weekdays"
+    NTH_WEEKDAY = "nth_weekday", "nth_weekday"
+    MONTH_DAYS = "month_days", "month_days"
 
 
-# Codes removed on 10-11-2026 and the code that replaced each one.
-REMOVED_CATEGORY_COLORS = {"red": "rose", "yellow": "indigo", "pink": "fuchsia"}
+class RecurrenceEnd(models.TextChoices):
+    NEVER = "never", "never"
+    ON_DATE = "on_date", "on_date"
+    AFTER_COUNT = "after_count", "after_count"
+    ONCE = "once", "once"
+
+
+class Moment(models.TextChoices):
+    MORNING = "morning", "morning"
+    AFTERNOON = "afternoon", "afternoon"
+    EVENING = "evening", "evening"
+
+
+class Currency(models.TextChoices):
+    COP = "cop", "cop"
+    USD = "usd", "usd"
+
+
+HORIZON_DAYS = (7, 30, 90)
+DEFAULT_HORIZON_DAYS = 30
+
+
+class EvaluationHorizon(models.TextChoices):
+    DAY = "day", "day"
+    WEEK = "week", "week"
+    BIWEEKLY = "biweekly", "biweekly"
+    MONTH = "month", "month"
+    QUARTER = "quarter", "quarter"
+
+
+class StreakHorizon(models.TextChoices):
+    DAY = "day", "day"
+    WEEK = "week", "week"
+    MONTH = "month", "month"
+    QUARTER = "quarter", "quarter"
+
+
+class ResultState(models.TextChoices):
+    FAILED = "failed", "failed"
+    MINIMUM = "minimum", "minimum"
+    PARTIAL = "partial", "partial"
+    TARGET = "target", "target"
+    APPROVED = "approved", "approved"
+    APPROVED_TARGET = "approved_target", "approved_target"
+
+
+class HorizonResult(models.TextChoices):
+    OPEN = "open", "open"
+    APPROVED = "approved", "approved"
+    FAILED = "failed", "failed"
 
 
 class NotificationType(models.TextChoices):
     MILESTONE = "milestone", "milestone"
-    HABIT_CONSOLIDATED = "habit_consolidated", "habit_consolidated"
     WEEKLY_REPORT = "weekly_report", "weekly_report"
     CALENDAR_SYNC_ERROR = "calendar_sync_error", "calendar_sync_error"
     CALENDAR_LINK_BROKEN = "calendar_link_broken", "calendar_link_broken"
@@ -67,16 +97,12 @@ MILESTONE_THRESHOLDS = (7, 14, 30, 90, 180, 365)
 
 LIMITS = {
     "habit_title_max": 60,
-    "habit_description_max": 500,
-    "category_name_max": 40,
+    "habit_description_max": 280,
     "note_max": 280,
-    "checkins_per_day_max": 10,
     "reminders_per_habit_max": 10,
     "import_max_bytes": 1024 * 1024,
     "import_max_rows": 500,
     "sync_max_operations": 500,
-    "checkin_label_max": 24,
-    "quick_adds_max": 4,
 }
 
 

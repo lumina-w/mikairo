@@ -127,12 +127,6 @@ describe('milestones (R8, R9)', () => {
     expect(nextThreshold(365)).toBeNull();
     expect(milestoneVariant(base, undefined)).toBe('build');
     expect(milestoneVariant(base, { kind: 'negative' } as S['Habit'])).toBe('quit');
-    expect(
-      milestoneVariant({ ...base, threshold_days: 30 }, {
-        kind: 'positive',
-        archived_reason: 'auto_consolidated',
-      } as S['Habit']),
-    ).toBe('consolidated');
   });
 
   it('queues unseen milestones from the server and marks them seen', async () => {
@@ -167,7 +161,6 @@ describe('notifications', () => {
     const notice = (type: AppNotification['type'], payload: Record<string, unknown>) =>
       ({ id: 'n', type, payload, read_at: null, created_at: '' }) as AppNotification;
     expect(noticeTarget(notice('milestone', { habit_id: 'h1' }))).toBe('/habits/h1');
-    expect(noticeTarget(notice('habit_consolidated', {}))).toBeNull();
     expect(noticeTarget(notice('weekly_report', { week_start: '2026-11-09' }))).toBe(
       '/report/2026-11-09',
     );

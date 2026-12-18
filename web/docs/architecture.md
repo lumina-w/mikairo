@@ -1,6 +1,6 @@
 # Frontend architecture
 
-Last updated: 10-11-2026
+Last updated: 18-12-2026
 
 Repository view of the PWA architecture. The canonical document is
 `web/docs/frontend-architecture.md` (routes, state
@@ -38,7 +38,10 @@ As in `web/docs/frontend-architecture.md`: `/today`,
 `/week/:isoWeek?`, `/calendar/:param?`, `/sessions` (plus `/active`,
 `/manual`, `/:id/summary`), `/dashboard`, `/report/:weekStart`, `/archive`,
 `/shop`, `/habits/new`, `/habits/:id(/edit)`, `/categories/:id?`,
-`/settings/*`, `/welcome/:step` and the auth routes. Route strings are stable
+`/settings/*`, `/welcome/:step` and the auth routes. `/today`, `/archive`, the
+habit routes and `/categories/:id?` render the redesign notice
+(`features/redesign/`) while the habit rules redesign (ADR 0020) rebuilds
+their screens. Route strings are stable
 English identifiers; screen titles are translated. Each route is a lazy chunk
 that loads its translation namespaces together with its code.
 

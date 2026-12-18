@@ -1,4 +1,7 @@
-"""Dashboard read models (R5, R10, R16, R17, R18), filtered by period, category and kind."""
+"""Dashboard read models (R5, R10, R16, R17, R18), filtered by period, tree category and kind.
+
+Counts use the habit's own horizon (`PeriodResult.is_primary`).
+"""
 
 from datetime import date, datetime, timedelta
 from typing import Any
@@ -10,11 +13,12 @@ from core.periods import week_number, week_start
 from core.time import local_midnight, local_today
 from focus.services.sessions import minutes_by_source
 from habits.models import Habit, HabitStatus
+from habits.schedule import primary_horizon
 from reports.services.weekly import planned_minutes
 from tracking.models import PeriodResult
 from tracking.selectors.stats import stats_range
 from tracking.selectors.views import daily_compliance, load, period_progress, summary_of
-from tracking.services.evaluation import open_period_progress
+from tracking.services.evaluation import period_progress as open_progress
 
 
 def rate(met: int, due: int) -> float | None:
@@ -39,14 +43,14 @@ class Scope:
         self.period = period
         self.start, self.end = stats_range(period, anchor or self.today, user.week_start_day)
         qs = Habit.objects.live().filter(user=user, start_date__lte=self.end)
-        if category == "none":
-            qs = qs.filter(category__isnull=True)
-        elif category is not None:
-            qs = qs.filter(category_id=category)
+        if category:
+            qs = qs.filter(subcategory__category__key=category)
         if kind:
             qs = qs.filter(kind=kind)
         self.habits = list(
-            qs.select_related("category", "user").order_by("sort_order", "created_at")
+            qs.select_related("subcategory__category__area", "user").order_by(
+                "sort_order", "created_at"
+            )
         )
 
     def header(self) -> dict[str, Any]:
@@ -65,7 +69,10 @@ class Scope:
             h.id: {"due": 0, "met": 0, "target": 0} for h in self.habits
         }
         for result in PeriodResult.objects.filter(
-            habit__in=self.habits, period_start__gte=self.start, period_start__lte=self.end
+            habit__in=self.habits,
+            is_primary=True,
+            period_start__gte=self.start,
+            period_start__lte=self.end,
         ):
             bucket = out[result.habit_id]
             bucket["due"] += 1
@@ -74,14 +81,14 @@ class Scope:
         for habit in self.habits:
             if habit.kind != "positive":
                 continue
-            current = open_period_progress(habit, self.today)
-            if current is None:
+            if habit.start_date > self.today:
                 continue
-            period, outcome = current
+            outcome = open_progress(habit, primary_horizon(habit.frequency), self.today)
             if (
                 outcome is not None
+                and outcome.end >= self.today
                 and outcome.met_minimum
-                and self.start <= period.start <= self.end
+                and self.start <= outcome.start <= self.end
             ):
                 bucket = out[habit.id]
                 bucket["due"] += 1
@@ -94,7 +101,7 @@ class Scope:
         return {
             h.id: bool(
                 h.start_date <= self.today
-                and period_progress(loaded[h.id], self.today, self.today, self.now)["at_risk"]
+                and period_progress(loaded[h.id], self.today, self.now)["at_risk"]
             )
             for h in self.habits
         }
@@ -162,24 +169,30 @@ def habits(scope: Scope) -> dict[str, Any]:
     }
 
 
-def _category_key(habit: Habit) -> tuple[Any, str | None, str | None]:
-    category = habit.category if habit.category_id else None
-    if category is None:
-        return None, None, None
-    return category.id, category.name, category.color
+def _category_row(habit: Habit) -> dict[str, Any]:
+    category = habit.subcategory.category
+    return {
+        "category": category.key,
+        "area": category.area.key,
+        "name_es": category.name_es,
+        "name_en": category.name_en,
+    }
+
+
+def _tree_order(habit: Habit) -> tuple[int, int]:
+    category = habit.subcategory.category
+    return category.area.sort_order, category.sort_order
 
 
 def categories(scope: Scope) -> dict[str, Any]:
     counts = scope.counts()
     groups: dict[Any, dict[str, Any]] = {}
-    for habit in scope.habits:
-        key, name, color = _category_key(habit)
-        group = groups.setdefault(
-            key, {"category": key, "name": name, "color": color, "periods_due": 0, "periods_met": 0}
-        )
+    for habit in sorted(scope.habits, key=_tree_order):
+        row = _category_row(habit)
+        group = groups.setdefault(row["category"], {**row, "periods_due": 0, "periods_met": 0})
         group["periods_due"] += counts[habit.id]["due"]
         group["periods_met"] += counts[habit.id]["met"]
-    rows = sorted(groups.values(), key=lambda g: (g["name"] is None, (g["name"] or "").lower()))
+    rows = list(groups.values())
     for row in rows:
         row["compliance_rate"] = rate(row["periods_met"], row["periods_due"])
     return {**scope.header(), "categories": rows}
@@ -199,7 +212,10 @@ def trend(scope: Scope) -> dict[str, Any]:
         }
         cursor += timedelta(days=7)
     for result in PeriodResult.objects.filter(
-        habit__in=scope.habits, period_end__gte=first, period_end__lte=scope.end + timedelta(days=6)
+        habit__in=scope.habits,
+        is_primary=True,
+        period_end__gte=first,
+        period_end__lte=scope.end + timedelta(days=6),
     ):
         bucket = weeks.get(week_start(result.period_end, wsd))
         if bucket is None:
@@ -271,16 +287,14 @@ def focus(scope: Scope) -> dict[str, Any]:
     minutes = minutes_by_source([h.id for h in tracked], *scope.range_instants)
     by_habit: list[dict[str, Any]] = []
     by_category: dict[Any, dict[str, Any]] = {}
-    for habit in tracked:
+    for habit in sorted(tracked, key=_tree_order):
         spent = minutes.get(habit.id, {})
         total = spent.get("timer", 0) + spent.get("manual", 0)
         by_habit.append(
             {"habit": summary_of(habit), "minutes": total, "sessions": spent.get("sessions", 0)}
         )
-        key, name, color = _category_key(habit)
-        group = by_category.setdefault(
-            key, {"category": key, "name": name, "color": color, "minutes": 0}
-        )
+        row = _category_row(habit)
+        group = by_category.setdefault(row["category"], {**row, "minutes": 0})
         group["minutes"] += total
     by_habit.sort(key=lambda row: -row["minutes"])
     groups = sorted(by_category.values(), key=lambda g: -g["minutes"])

@@ -27,29 +27,6 @@ def period_bounds(frequency: str, day: date, week_start_day: int) -> tuple[date,
     raise ValueError(f"unknown frequency {frequency!r}")
 
 
-def period_from(frequency: str, start: date, week_start_day: int) -> tuple[date, date]:
-    """The period that starts at `start` (shorter when `start` is not a boundary, R12)."""
-    _boundary_start, end = period_bounds(frequency, start, week_start_day)
-    return start, end
-
-
-def next_period_start(frequency: str, day: date, week_start_day: int) -> date:
-    return period_bounds(frequency, day, week_start_day)[1] + timedelta(days=1)
-
-
-def first_boundary_on_or_after(frequency: str, day: date, week_start_day: int) -> date:
-    """First day >= `day` on which a period of `frequency` starts."""
-    start, _end = period_bounds(frequency, day, week_start_day)
-    return day if start == day else next_period_start(frequency, day, week_start_day)
-
-
 def week_number(start: date) -> int:
     """R12: ISO week number of the fourth day of the user's week."""
     return (start + timedelta(days=3)).isocalendar().week
-
-
-def is_due(frequency: str, schedule_days: list[int] | None, day: date) -> bool:
-    """Daily habits are due on their schedule days; weekly and monthly periods always are."""
-    if frequency != DAILY or not schedule_days:
-        return True
-    return day.isoweekday() in schedule_days

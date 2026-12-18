@@ -1,6 +1,6 @@
 # Frontend architecture
 
-Last updated: 10-11-2026
+Last updated: 18-12-2026
 
 `web` is an offline-first PWA built with React, Vite, TypeScript,
 Tailwind, vite-plugin-pwa, Dexie.js (IndexedDB), Recharts and react-i18next.
@@ -20,14 +20,14 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 |---|---|---|
 | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` | Auth screens | Public; redirect to `/today` when signed in |
 | `/welcome/:step` | Onboarding steps | Signed in; a user with `onboarding_completed_at = null` is sent to `/welcome/preferences` after sign in |
-| `/today` | Today (active habits only, the week strip from `week_days`) | Signed in |
+| `/today` | Today; shows the redesign notice (`features/redesign/redesign-page.tsx`) until flows 08 and 10 rebuild it | Signed in |
 | `/week` | Week (header, per-day compliance, weekly report) | Signed in |
 | `/calendar` | Monthly calendar of compliance | Signed in |
 | `/sessions` | Sessions (start, running timer, day history) | Signed in; actions require a calendar connection |
 | `/dashboard` | Dashboard with week / month / quarter filter | Signed in |
-| `/archive` | Archived habits, with the `keep_logging` switch per habit and, while it is on, the same logging controls as Today (R8) | Signed in |
-| `/habits/new`, `/habits/:id` | Habit form | Signed in |
-| `/categories` | Categories | Signed in |
+| `/archive` | Archived habits; shows the redesign notice until flow 07 rebuilds it | Signed in |
+| `/habits/new`, `/habits/:id`, `/habits/:id/edit` | Habit form and detail; show the redesign notice until flows 06 and 07 rebuild them | Signed in |
+| `/categories/:id?` | Life areas and labels; shows the redesign notice until the tree screens are built | Signed in |
 | `/settings` and sub-routes (`profile`, `calendar`, `presets`, `import`, `privacy`) | Settings | Signed in |
 
 Guards read the session state from the local store first (a cached

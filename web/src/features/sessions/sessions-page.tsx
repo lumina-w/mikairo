@@ -59,7 +59,7 @@ import type { Habit } from '@/features/habits/use-habits';
 /** R15 preconditions checked on the client too; the server answers the same codes. */
 function unavailableReason(habit: Habit): 'unitNotTime' | 'linkBroken' | null {
   if (habit.calendar_link_broken) return 'linkBroken';
-  if (habit.unit !== 'minutes' && habit.unit !== 'hours') return 'unitNotTime';
+  if (habit.unit !== 'minutes') return 'unitNotTime';
   return null;
 }
 

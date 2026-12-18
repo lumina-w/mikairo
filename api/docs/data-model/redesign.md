@@ -4,10 +4,17 @@ Status: approved by the owner on 18-12-2026. Implemented so far: the tree
 (`LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label`),
 seeded from `categories/data/life_area_tree.json` (served by
 `GET /life-areas` and `GET /life-areas/tree`), the "Otro" subcategory and
-label endpoints with the nullable `Habit.subcategory_id` and `label_id`
-(flow 06, stage 1), `User.birth_date` and `OnboardingAnswers` (flow 03).
-The rest lands with its flow; `Category` stays until flow 6 moves habits
-to subcategories.
+label endpoints, `User.birth_date` and `OnboardingAnswers` (flow 03), and
+the habit core of flows 06, 07, 08 and 10 (18-12-2026): `Habit`,
+`HabitConfigVersion`, `HabitHorizon`, `HabitStreak`, `HabitLog` and
+`PeriodResult` as `erd.md` describes them, with `Category` dropped. The
+habit core differs from this target where `erd.md` says so: `goal_id` waits
+for the goals; `Habit.current_streak` and `best_streak` stay as a cache of
+the own horizon's streak; `PeriodResult` keeps `protected_by_freeze` and
+adds `is_primary`, `met_minimum` and `met_target`; `Milestone` keeps
+`threshold_days`; `HabitPause` became `HabitArchivedRange` (the archive
+freezes a habit, ADR 0019 section 5). `ScheduleMove` is deferred. The rest
+lands with its flow.
 
 The target model for goals, the life-area tree, horizons, labels, units,
 session plans and the stopwatch. `erd.md` keeps describing the code as it is;
@@ -40,9 +47,9 @@ deletes. One convention changes: **quantities are integers in a base unit**
 
 | Change | Entities |
 |---|---|
-| New | `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label`, `OnboardingAnswers`, `HabitHorizon`, `HabitStreak`, `ScheduleMove`, `Goal`, `GoalMetric`, `MetricReading`, `GoalLock`, `BacklogStage`, `BacklogItem`, `SessionPlanItem`, `StopwatchRun`, `Report` |
+| New | `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label`, `OnboardingAnswers`, `HabitHorizon`, `HabitStreak`, `HabitArchivedRange` (replaces `HabitPause`), `ScheduleMove`, `Goal`, `GoalMetric`, `MetricReading`, `GoalLock`, `BacklogStage`, `BacklogItem`, `SessionPlanItem`, `StopwatchRun`, `Report` |
 | Changed | `User`, `Habit`, `HabitConfigVersion`, `HabitLog`, `PeriodResult`, `Milestone`, `FocusSession`, `CoinTransaction`, `StreakFreeze`, `Notification`, `ImportJob` |
-| Removed | `Category`, `HabitPause`, `WeeklyReport` (replaced by `Report`) |
+| Removed | `Category`, `HabitPause` (replaced by `HabitArchivedRange`), `WeeklyReport` (replaced by `Report`) |
 | Removed fields | `Habit.category_id`, `keep_logging`, `checkins_per_day`, `checkin_labels`, `quick_adds`, `archived_reason`, `consecutive_met_periods`, `consolidation_from`; `HabitLog.checkin_index`, `negative_status`; `FocusSession.source` (no manual sessions) |
 
 Calendar entities (`CalendarConnection`, `CalendarSource`,

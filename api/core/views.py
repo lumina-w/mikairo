@@ -44,11 +44,10 @@ class EnumsView(APIView):
     )
     def get(self, request: Request) -> Response:
         data = {
-            "units": enums.Unit.values,
+            "units": enums.MeasureUnit.values,
             "frequencies": enums.Frequency.values,
             "habit_kinds": enums.HabitKind.values,
             "link_types": enums.LinkType.values,
-            "category_colors": enums.CategoryColor.values,
             "milestone_thresholds": list(enums.MILESTONE_THRESHOLDS),
             "locales": [code for code, _name in settings.LANGUAGES],
             "themes": ["light", "dark", "system"],
@@ -62,6 +61,8 @@ class EnumsView(APIView):
                 "streak_freeze_max_available": settings.STREAK_FREEZE_MAX_AVAILABLE,
             },
             "privacy_policy_version": settings.PRIVACY_POLICY_VERSION,
+            "currencies": enums.Currency.values,
+            "moments": enums.Moment.values,
         }
         response = Response(data)
         response["Cache-Control"] = "public, max-age=3600"

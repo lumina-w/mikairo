@@ -1,6 +1,6 @@
 # Components
 
-Last updated: 10-11-2026
+Last updated: 18-12-2026
 
 The UI kit follows atomic design in `src/shared/ui/`. Visual values come from
 the design handoff (`ui/docs/design/docs/components.md` and the
@@ -79,17 +79,12 @@ sign-in (`ConfirmDialog`, design decision 14).
   the stepper step is not repeated); `StreakShieldCard` gets `max` from
   `Wallet.streak_freeze_max_available` and disables the purchase at the
   maximum with its reason; `TimeChip` takes an optional `icon` (the habit
-  form shows quick adds without the bell); `MilestoneDialog` words the
-  consolidated secondary button "Seguir registrándolo", since an archived
-  habit never returns to Today by itself (R8). The Archive rows add the
-  "Seguir registrando" `Switch` (`keep_logging`) and Settings binds the two
-  alert switches to the account.
-- Archive logging (owner decision of 10-11-2026, R8): with `keep_logging` on,
-  an archived habit shows the Today `HabitCard` in place of its title row
-  (archive date as the card description, rows for the switch and
-  "Reactivar" below it); a calendar-linked habit gets the control of its
-  unit, since Sessions list active habits only. With the switch off the
-  title `ListRow` stays and no logging control is shown.
+  form shows quick adds without the bell); Settings binds the two alert
+  switches to the account. The habit rules redesign (ADR 0019, ADR 0020)
+  removed check-in labels, quick adds, the "keep logging" switch and the
+  consolidated milestone; the screens that used them show the redesign
+  notice until flows 06 to 10 rebuild them, and `MilestoneDialog` keeps its
+  unused `consolidated` variant until then.
 
 - `ChartCard` takes `interactive` for charts that are accessible on their
   own (the keyboard heatmap): the chart is not hidden and its table renders

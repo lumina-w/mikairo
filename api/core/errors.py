@@ -27,9 +27,11 @@ class ErrorCode:
     METHOD_NOT_ALLOWED = "method_not_allowed"
     NOT_ACCEPTABLE = "not_acceptable"
     STALE_UPDATE = "stale_update"
-    DUPLICATE_NAME = "duplicate_name"
     CALENDAR_ALREADY_CONNECTED = "calendar_already_connected"
-    CHECKIN_ALREADY_LOGGED = "checkin_already_logged"
+    DAY_ALREADY_LOGGED = "day_already_logged"
+    HABIT_ARCHIVED = "habit_archived"
+    HABIT_TITLE_TAKEN = "habit_title_taken"
+    MONTH_DAY_CONFIRMATION_REQUIRED = "month_day_confirmation_required"
     CALENDAR_CONNECTION_REQUIRED = "calendar_connection_required"
     CALENDAR_SERIES_INVALID = "calendar_series_invalid"
     HABIT_TRACKED_BY_SESSIONS = "habit_tracked_by_sessions"
@@ -61,7 +63,6 @@ TITLES: dict[str, Any] = {
     ErrorCode.METHOD_NOT_ALLOWED: _("Method not allowed"),
     ErrorCode.NOT_ACCEPTABLE: _("Not acceptable"),
     ErrorCode.STALE_UPDATE: _("The resource changed since you read it"),
-    ErrorCode.DUPLICATE_NAME: _("That name is already in use"),
     ErrorCode.CALENDAR_ALREADY_CONNECTED: _("Calendar already connected"),
     "focus_habit_not_linked": _("Habit not linked to the calendar"),
     "focus_unit_not_time": _("Habit not measured in time"),
@@ -77,7 +78,6 @@ TITLES: dict[str, Any] = {
     "period_not_closed": _("The period is not closed yet"),
     "period_not_failed": _("The period was not failed"),
     "period_already_protected": _("The period is already protected"),
-    "habit_logging_off": _("Logging is off for this archived habit"),
     "import_too_many_rows": _("Too many rows"),
     "import_invalid_encoding": _("The file is not UTF-8"),
     "import_invalid_header": _("Invalid header"),
@@ -86,7 +86,10 @@ TITLES: dict[str, Any] = {
     "import_already_confirmed": _("Import already confirmed"),
     "sync_cursor_expired": _("Sync cursor expired"),
     "export_not_ready": _("Export not ready"),
-    ErrorCode.CHECKIN_ALREADY_LOGGED: _("Already logged"),
+    ErrorCode.DAY_ALREADY_LOGGED: _("Already logged"),
+    ErrorCode.HABIT_ARCHIVED: _("The habit is archived"),
+    ErrorCode.HABIT_TITLE_TAKEN: _("That habit already exists"),
+    ErrorCode.MONTH_DAY_CONFIRMATION_REQUIRED: _("Confirm the last day of short months"),
     ErrorCode.CALENDAR_CONNECTION_REQUIRED: _("Calendar connection required"),
     ErrorCode.CALENDAR_SERIES_INVALID: _("Invalid calendar series"),
     ErrorCode.HABIT_TRACKED_BY_SESSIONS: _("This habit is tracked by focus sessions"),

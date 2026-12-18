@@ -91,7 +91,7 @@ for COP); `yes_no` is 0 or 1.
 | `repeatable` | No | Default false. Not for `yes_no` or calendar habits |
 | `serving` | No | Repeatable only, > 0; `minimum` and `target` are multiples of it |
 | `moments` | No | Repeatable only: 1 to 3 of `morning`, `afternoon`, `evening` |
-| `frequency` | Yes | `daily`, `weekly`, `biweekly`, `monthly`, `quarterly`; calendar habits take none (their due days are the series events) |
+| `frequency` | Yes | `daily`, `weekly`, `biweekly`, `monthly`, `quarterly`. Calendar habits take one too, like today; due days from the series events arrive with goals (flow 13) |
 | `schedule_days` | Depends | ISO weekdays 1 to 7. Daily (default all), weekly and biweekly: required. Monthly `weekdays`: required. Monthly `nth_weekday`: exactly one |
 | `times_per_period` | Weekly | 1 to the number of `schedule_days` |
 | `monthly_mode` | Monthly | `weekdays`, `nth_weekday`, `month_days` |
@@ -183,6 +183,7 @@ banner, buttons. Requested level by level once the owner approves.
 
 - Habits move from user categories to the tree; categories, check-in slots,
   quick adds, `keep_logging` and the automatic archive leave the API.
+  Archiving freezes the habit instead (R8).
 - Quantities become integers in base units (liters and hours go away).
 - The migration deletes the existing habits and everything that hangs from
   them (logs, sessions, period results, milestones, coins and freezes),

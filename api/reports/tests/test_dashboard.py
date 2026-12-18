@@ -2,11 +2,10 @@
 
 import uuid
 from datetime import timedelta
-from decimal import Decimal
 
 import pytest
 
-from categories.models import Category
+from categories.models import Subcategory
 from core.time import local_today
 from habits.models import Habit
 from reports.selectors.dashboard import Scope, heatmap, level, trend
@@ -19,17 +18,22 @@ pytestmark = pytest.mark.django_db
 @pytest.fixture
 def setup(user):
     today = local_today(user)
-    health = Category.objects.create(user=user, name="Health", color="green")
-    water = make_habit(user, today - timedelta(days=10), minimum=Decimal("1.5"))
-    Habit.objects.filter(id=water.id).update(category=health)
-    quit_ = make_habit(user, today - timedelta(days=10), kind="negative")
+    water = make_habit(user, today - timedelta(days=10), minimum=1500)
+    elsewhere = (
+        Subcategory.objects.filter(user__isnull=True, polarity="quit")
+        .exclude(category=water.subcategory.category)
+        .first()
+    )
+    quit_ = make_habit(
+        user, today - timedelta(days=10), kind="negative", unit="times", subcategory=elsewhere
+    )
     for n in range(1, 11):
-        log(water, today - timedelta(days=n), 2 if n % 2 else 1)
-    log(quit_, today - timedelta(days=2), negative_status="relapse")
+        log(water, today - timedelta(days=n), 2000 if n % 2 else 1000)
+    log(quit_, today - timedelta(days=2), 1)
     evaluate_habit(water)
     evaluate_habit(quit_)
     water.refresh_from_db()
-    return water, quit_, health, today
+    return water, quit_, water.subcategory.category, today
 
 
 def test_summary(mid_month, auth_client, user, setup):
@@ -49,19 +53,24 @@ def test_habits_and_filters(auth_client, user, setup):
     assert {r["habit"]["id"] for r in rows} == {str(water.id), str(quit_.id)}
     negative = auth_client.get("/api/v1/dashboard/habits", {"kind": "negative"}).json()["habits"]
     assert [r["habit"]["id"] for r in negative] == [str(quit_.id)] and negative[0]["at_risk"]
-    by_cat = auth_client.get("/api/v1/dashboard/habits", {"category": str(health.id)}).json()
+    by_cat = auth_client.get("/api/v1/dashboard/habits", {"category": health.key}).json()
     assert [r["habit"]["id"] for r in by_cat["habits"]] == [str(water.id)]
-    none = auth_client.get("/api/v1/dashboard/habits", {"category": "none"}).json()["habits"]
-    assert [r["habit"]["id"] for r in none] == [str(quit_.id)]
-    assert auth_client.get("/api/v1/dashboard/habits", {"category": "x"}).status_code == 400
+    unknown = auth_client.get("/api/v1/dashboard/habits", {"category": "nowhere"}).json()
+    assert unknown["habits"] == []
     assert auth_client.get("/api/v1/dashboard/habits", {"period": "year"}).status_code == 400
 
 
-def test_categories_group_uncategorized(auth_client, setup):
+def test_categories_follow_the_tree(auth_client, setup):
+    water, quit_, health, _today = setup
     body = auth_client.get("/api/v1/dashboard/categories", {"period": "quarter"}).json()
-    names = [c["name"] for c in body["categories"]]
-    assert names == ["Health", None]
-    assert body["categories"][0]["color"] == "green"
+    keys = {water.subcategory.category.key, quit_.subcategory.category.key}
+    assert {c["category"] for c in body["categories"]} == keys
+    row = next(c for c in body["categories"] if c["category"] == health.key)
+    assert (row["area"], row["name_es"], row["name_en"]) == (
+        health.area.key,
+        health.name_es,
+        health.name_en,
+    )
 
 
 def test_trend_weeks(user, setup):
@@ -98,7 +107,7 @@ def test_planned_vs_logged_and_focus(mid_month, auth_client, user):
     series = CalendarEventSeries.objects.create(
         user=user, source=source, external_id="s", title="Deep"
     )
-    habit = make_habit(user, today - timedelta(days=3), unit="hours", minimum=Decimal("1"))
+    habit = make_habit(user, today - timedelta(days=3), unit="minutes", minimum=60)
     Habit.objects.filter(id=habit.id).update(link_type="calendar", calendar_series_id=series.id)
     # A fixed "now": three hours back must stay inside the current week, which
     # the real clock breaks early on a Monday.
@@ -125,7 +134,16 @@ def test_planned_vs_logged_and_focus(mid_month, auth_client, user):
     assert planned["total"] == {"planned_minutes": 120, "timer_minutes": 50, "manual_minutes": 0}
     focus = auth_client.get("/api/v1/dashboard/focus").json()
     assert focus["by_habit"][0]["minutes"] == 50 and focus["by_habit"][0]["sessions"] == 1
-    assert focus["by_category"] == [{"category": None, "name": None, "color": None, "minutes": 50}]
+    category = habit.subcategory.category
+    assert focus["by_category"] == [
+        {
+            "category": category.key,
+            "area": category.area.key,
+            "name_es": category.name_es,
+            "name_en": category.name_en,
+            "minutes": 50,
+        }
+    ]
 
 
 def test_scope_is_the_requesting_user(auth_client, other_user, setup):

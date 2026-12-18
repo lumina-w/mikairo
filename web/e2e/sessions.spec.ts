@@ -16,7 +16,7 @@ test.describe('focus sessions', () => {
     await expect(page.getByRole('button', { name: 'Reanudar' })).toBeVisible();
     await expectAccessible(page);
 
-    await page.goto('/today');
+    await page.goto('/week');
     const pauseLabel = testInfo.project.name === 'mobile' ? 'Reanudar' : 'Reanudar';
     await expect(page.getByRole('button', { name: pauseLabel }).first()).toBeVisible();
     await page.reload();

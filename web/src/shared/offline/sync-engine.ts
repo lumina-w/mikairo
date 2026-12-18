@@ -19,10 +19,12 @@ const BACKOFF_START_MS = 5000;
 const BACKOFF_MAX_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = 6;
 /** Rejection codes after which the local row is removed instead of kept as pending. */
-const DROPPED_ON_REJECT = new Set(['not_found', 'habit_logging_off']);
+const DROPPED_ON_REJECT = new Set(['not_found', 'habit_archived']);
 
 type LocalTable =
-  | 'categories'
+  | 'subcategories'
+  | 'labels'
+  | 'habit_horizons'
   | 'habits'
   | 'reminders'
   | 'habit_logs'
@@ -33,7 +35,9 @@ type LocalTable =
   | 'notifications';
 
 const pullTables: Record<PullEntity, LocalTable> = {
-  category: 'categories',
+  subcategory: 'subcategories',
+  label: 'labels',
+  habit_horizon: 'habit_horizons',
   habit: 'habits',
   reminder: 'reminders',
   habit_log: 'habit_logs',

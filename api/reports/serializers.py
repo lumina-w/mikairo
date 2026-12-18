@@ -2,12 +2,14 @@ from typing import Any
 
 from rest_framework import serializers
 
-from core.enums import Frequency, HabitKind, Unit
+from core.enums import Frequency, HabitKind, MeasureUnit
 from reports.models import WeeklyReport
 
 
-def _amount(**kwargs: Any) -> serializers.FloatField:
-    return serializers.FloatField(allow_null=True, min_value=0, max_value=99999999.99, **kwargs)
+def _amount(**kwargs: Any) -> serializers.IntegerField:
+    return serializers.IntegerField(
+        allow_null=True, min_value=0, max_value=9007199254740991, **kwargs
+    )
 
 
 class FocusMinutesSerializer(serializers.Serializer):
@@ -20,12 +22,12 @@ class WeeklyReportHabitSerializer(serializers.Serializer):
     habit = serializers.UUIDField()
     title = serializers.CharField()
     kind = serializers.ChoiceField(choices=HabitKind.choices)
-    unit = serializers.ChoiceField(choices=Unit.choices)
+    unit = serializers.ChoiceField(choices=MeasureUnit.choices)
     frequency = serializers.ChoiceField(choices=Frequency.choices)
     minimum = _amount()
     target = _amount()
     total_value = _amount()
-    daily_average = _amount()
+    daily_average = serializers.FloatField(allow_null=True, min_value=0)
     met_minimum = serializers.BooleanField()
     met_target = serializers.BooleanField()
     clean_days = serializers.IntegerField(allow_null=True, min_value=0)

@@ -24,9 +24,11 @@ from catalog.models import (
     ProductProfile,
     ProductTechnicalProfile,
 )
-from tracking.services.evaluation import CONSOLIDATION_PERIODS
 
 VALID_LANGS = frozenset({"es", "en"})
+# Auto-archive after consolidation left with ADR 0020; the catalog contract
+# (dev-standards) still requires the field, so it keeps its last value.
+CONSOLIDATION_PERIODS = 30
 
 
 def _iso(dt: datetime) -> str:

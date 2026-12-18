@@ -7,7 +7,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
-import { useCategories } from '@/features/categories/use-categories';
+import { localizedName, useLifeTree } from '@/features/categories/use-life-tree';
 import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
 import { useOnline } from '@/shared/hooks/use-online';
 import {
@@ -23,6 +23,7 @@ import {
 } from '@/shared/lib/dates';
 import { capitalizeFirst, formatNumber, formatPercent, splitMinutes } from '@/shared/lib/format';
 import { Button } from '@/shared/ui/atoms/button';
+import { areaColor } from '@/shared/ui/atoms/category-colors';
 import { DashboardEmptyArt } from '@/shared/ui/molecules/app-illustrations';
 import { Banner } from '@/shared/ui/molecules/banner';
 import { EmptyState } from '@/shared/ui/molecules/empty-state';
@@ -80,7 +81,7 @@ export function DashboardPage() {
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const [search, setSearch] = useSearchParams();
   const me = useMe();
-  const categories = useCategories();
+  const tree = useLifeTree();
 
   const periodParam = search.get('period');
   const period: DashboardPeriod = PERIODS.includes(periodParam as DashboardPeriod)
@@ -164,7 +165,13 @@ export function DashboardPage() {
       onNext={() => update({ offset: offset + 1 >= 0 ? null : String(offset + 1) })}
       kind={kind}
       onKindChange={(value) => update({ type: value === 'all' ? null : value })}
-      categories={categories.data ?? []}
+      categories={(tree.data ?? []).flatMap((area) =>
+        area.categories.map((item) => ({
+          id: item.key,
+          name: localizedName(item, locale),
+          color: areaColor[area.key] ?? 'slate',
+        })),
+      )}
       category={category ?? null}
       onCategoryChange={(value) => update({ cat: category === value ? null : value })}
     />
@@ -234,7 +241,6 @@ export function DashboardPage() {
       : null;
   const signed = (value: number) => (value > 0 ? `+${String(value)}` : String(value));
   const listFormat = new Intl.ListFormat(locale, { type: 'conjunction' });
-  const uncategorized = t('filters.uncategorized');
 
   return (
     <Page title={t('title')} actions={header} wrapActions>
@@ -346,7 +352,7 @@ export function DashboardPage() {
                   t('charts.cols.share'),
                 ],
                 rows: categoriesPanel.categories.map((item) => [
-                  item.name ?? uncategorized,
+                  localizedName(item, locale),
                   pct(item.compliance_rate),
                   item.periods_due,
                 ]),
@@ -356,9 +362,9 @@ export function DashboardPage() {
                 centerValue={pct(summary.compliance_rate)}
                 centerLabel={t('charts.overall')}
                 segments={categoriesPanel.categories.map((item) => ({
-                  id: item.category ?? 'none',
-                  name: item.name ?? uncategorized,
-                  color: item.color ?? 'slate',
+                  id: item.category,
+                  name: localizedName(item, locale),
+                  color: areaColor[item.area] ?? 'slate',
                   value: item.periods_due,
                   valueLabel: pct(item.compliance_rate),
                 }))}

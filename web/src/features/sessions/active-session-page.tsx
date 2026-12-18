@@ -37,8 +37,7 @@ export function ActiveSessionPage() {
   const item = today.data?.habits.find((h) => h.habit.id === active.habitId);
   const unitKey = item ? unitSymbolKey[item.habit.unit] : null;
   const unit = unitKey ? t(`common:units.${unitKey}`) : '';
-  const runningInUnit =
-    item?.habit.unit === 'hours' ? state.focusedSec / 3600 : state.focusedSec / 60;
+  const runningInUnit = state.focusedSec / 60;
   const value = (item?.period.total_value ?? 0) + runningInUnit;
 
   async function onEnd() {
@@ -75,15 +74,15 @@ export function ActiveSessionPage() {
               <ProgressBar
                 value={value}
                 min={item.period.minimum}
-                goal={item.period.target ?? item.period.minimum ?? 1}
+                goal={item.period.target || 1}
                 label={active.habitTitle}
                 valueText={`${formatNumber(value, i18n.language)} ${unit}`}
               />
               <ProgressCaption
                 value={`${formatNumber(value, i18n.language)} ${unit}`}
                 detail={t('common:target.minGoal', {
-                  min: formatNumber(item.period.minimum ?? 0, i18n.language),
-                  goal: formatNumber(item.period.target ?? item.period.minimum ?? 0, i18n.language),
+                  min: formatNumber(item.period.minimum, i18n.language),
+                  goal: formatNumber(item.period.target, i18n.language),
                 })}
               />
             </ContentSection>

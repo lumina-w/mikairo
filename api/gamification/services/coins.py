@@ -132,7 +132,7 @@ def apply_freeze(
         lock_change_seq()  # before the row locks (ADR 0013, lock order)
         result = (
             PeriodResult.objects.select_for_update()
-            .filter(habit=habit, period_start=period_start)
+            .filter(habit=habit, is_primary=True, period_start=period_start)
             .first()
         )
         if result is None:

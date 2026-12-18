@@ -2,7 +2,7 @@ import { UnreadIndicator } from '@/shared/ui/atoms/unread-indicator';
 import { VisuallyHidden } from '@/shared/ui/atoms/visually-hidden';
 import { Stack } from '@/shared/ui/atoms/stack';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Bell, CalendarX, Medal, Sparkles, FileText } from 'lucide-react';
+import { Bell, CalendarX, Medal, FileText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import { useOnline } from '@/shared/hooks/use-online';
@@ -26,7 +26,6 @@ import {
 
 const icons: Record<AppNotification['type'], { icon: typeof Bell; tone: ListRowIconTone }> = {
   milestone: { icon: Medal, tone: 'ember' },
-  habit_consolidated: { icon: Sparkles, tone: 'success' },
   weekly_report: { icon: FileText, tone: 'primary' },
   calendar_sync_error: { icon: CalendarX, tone: 'danger' },
   calendar_link_broken: { icon: CalendarX, tone: 'danger' },

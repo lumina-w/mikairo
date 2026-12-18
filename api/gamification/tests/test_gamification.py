@@ -1,7 +1,6 @@
 """Coins (R18) and streak freezes (R19)."""
 
 from datetime import timedelta
-from decimal import Decimal
 
 import pytest
 from django.test import override_settings
@@ -24,7 +23,7 @@ def today(user):
 
 @pytest.fixture
 def water(user, today):
-    return make_habit(user, today - timedelta(days=4), minimum=Decimal("1.5"), target=Decimal("2"))
+    return make_habit(user, today - timedelta(days=4), minimum=1500, target=2000)
 
 
 def balance(user):
@@ -34,28 +33,28 @@ def balance(user):
 
 class TestCoins:
     def test_minimum_and_target_each_earn_coins_once(self, user, water, today):
-        log(water, today - timedelta(days=1), 2)
-        log(water, today - timedelta(days=2), 1.5)
+        log(water, today - timedelta(days=1), 2000)
+        log(water, today - timedelta(days=2), 1500)
         evaluate_habit(water)
         evaluate_habit(water)
         assert balance(user) == 15
         assert CoinTransaction.objects.filter(user=user).count() == 3
 
     def test_retroactive_edit_adjusts_without_going_negative(self, user, water, today):
-        entry = log(water, today - timedelta(days=1), 2)
+        entry = log(water, today - timedelta(days=1), 2000)
         evaluate_habit(water)
         assert balance(user) == 10
-        HabitLog.objects.filter(id=entry.id).update(value=Decimal("1"))
+        HabitLog.objects.filter(id=entry.id).update(value=1000)
         evaluate_habit(water)
         assert balance(user) == 0
         reasons = sorted(CoinTransaction.objects.filter(user=user).values_list("reason", flat=True))
         assert reasons == ["adjustment", "adjustment", "minimum_met", "target_met"]
-        HabitLog.objects.filter(id=entry.id).update(value=Decimal("2"))
+        HabitLog.objects.filter(id=entry.id).update(value=2000)
         evaluate_habit(water)
         assert balance(user) == 10
 
     def test_wallet_and_transactions(self, auth_client, user, water, today):
-        log(water, today - timedelta(days=1), 2)
+        log(water, today - timedelta(days=1), 2000)
         evaluate_habit(water)
         wallet = auth_client.get("/api/v1/wallet").json()
         assert wallet == {
@@ -94,8 +93,8 @@ class TestApplyFreeze:
         return f"/api/v1/habits/{habit.id}/streak-freeze"
 
     def test_protects_a_failed_period_and_keeps_the_streak(self, auth_client, user, water, today):
-        log(water, today - timedelta(days=3), 2)
-        log(water, today - timedelta(days=1), 2)
+        log(water, today - timedelta(days=3), 2000)
+        log(water, today - timedelta(days=1), 2000)
         evaluate_habit(water)
         user.coin_balance = 100
         user.save()
@@ -111,7 +110,7 @@ class TestApplyFreeze:
         assert not CoinTransaction.objects.filter(period_start=failed).exists()
 
     def test_error_cases(self, auth_client, user, water, today):
-        log(water, today - timedelta(days=1), 2)
+        log(water, today - timedelta(days=1), 2000)
         evaluate_habit(water)
 
         def post(day):

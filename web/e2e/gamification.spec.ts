@@ -26,13 +26,6 @@ test.describe('shop and streak freeze', () => {
     await expect(page.getByRole('heading', { name: 'Periodos que puedes proteger' })).toBeHidden();
   });
 
-  test('offers the freeze from Today', async ({ page }) => {
-    await page.goto('/today');
-    await expect(page.getByText('Puedes proteger tu racha de Deep work')).toBeVisible();
-    await page.getByRole('button', { name: 'Usar protector' }).click();
-    await expect(page).toHaveURL(/\/shop$/);
-  });
-
   test('lists notices and marks them read', async ({ page }) => {
     await page.goto('/settings/notifications');
     await expect(page.getByRole('link', { name: /Nuevo hito: 7 días.*Sin leer/ })).toBeVisible();
@@ -49,7 +42,7 @@ test.describe('milestones', () => {
   test.use({ milestonesSeen: false });
 
   test('shows an unseen milestone once', async ({ page }) => {
-    await page.goto('/today');
+    await page.goto('/week');
     const dialog = page.getByRole('dialog', { name: '7 días seguidos de Drink water' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Próximo hito: 14 días')).toBeVisible();

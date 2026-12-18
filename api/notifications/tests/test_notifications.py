@@ -16,7 +16,7 @@ def streak(user, django_capture_on_commit_callbacks):
     today = local_today(user)
     habit = make_habit(user, today - timedelta(days=8))
     for n in range(1, 8):
-        log(habit, today - timedelta(days=n), 2)
+        log(habit, today - timedelta(days=n), 1500)
     with django_capture_on_commit_callbacks(execute=True):
         evaluate_habit(habit)
     return habit

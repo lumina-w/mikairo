@@ -10,15 +10,11 @@ class HealthSerializer(serializers.Serializer):
 class LimitsSerializer(serializers.Serializer):
     habit_title_max = serializers.IntegerField()
     habit_description_max = serializers.IntegerField()
-    category_name_max = serializers.IntegerField()
     note_max = serializers.IntegerField()
-    checkins_per_day_max = serializers.IntegerField()
     reminders_per_habit_max = serializers.IntegerField()
     import_max_bytes = serializers.IntegerField()
     import_max_rows = serializers.IntegerField()
     sync_max_operations = serializers.IntegerField()
-    checkin_label_max = serializers.IntegerField()
-    quick_adds_max = serializers.IntegerField()
 
 
 class GamificationSettingsSerializer(serializers.Serializer):
@@ -30,7 +26,7 @@ class GamificationSettingsSerializer(serializers.Serializer):
 
 
 class EnumsSerializer(serializers.Serializer):
-    units = serializers.ListField(child=serializers.ChoiceField(choices=enums.Unit.choices))
+    units = serializers.ListField(child=serializers.ChoiceField(choices=enums.MeasureUnit.choices))
     frequencies = serializers.ListField(
         child=serializers.ChoiceField(choices=enums.Frequency.choices)
     )
@@ -39,9 +35,6 @@ class EnumsSerializer(serializers.Serializer):
     )
     link_types = serializers.ListField(
         child=serializers.ChoiceField(choices=enums.LinkType.choices)
-    )
-    category_colors = serializers.ListField(
-        child=serializers.ChoiceField(choices=enums.CategoryColor.choices)
     )
     milestone_thresholds = serializers.ListField(
         child=serializers.ChoiceField(choices=[(t, str(t)) for t in enums.MILESTONE_THRESHOLDS])
@@ -60,3 +53,7 @@ class EnumsSerializer(serializers.Serializer):
     limits = LimitsSerializer()
     gamification = GamificationSettingsSerializer()
     privacy_policy_version = serializers.CharField(min_length=1)
+    currencies = serializers.ListField(
+        child=serializers.ChoiceField(choices=enums.Currency.choices)
+    )
+    moments = serializers.ListField(child=serializers.ChoiceField(choices=enums.Moment.choices))

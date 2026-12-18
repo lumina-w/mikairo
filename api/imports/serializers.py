@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from core.enums import Frequency, HabitKind, Unit
+from core.enums import Frequency, MeasureUnit
 from imports.models import ImportJob, ImportStatus
 
 
@@ -15,9 +15,8 @@ class ImportPreviewRowSerializer(serializers.Serializer):
     row = serializers.IntegerField()
     valid = serializers.BooleanField()
     title = serializers.CharField(allow_null=True)
-    kind = serializers.ChoiceField(choices=HabitKind.choices, allow_null=True)
-    category = serializers.CharField(allow_null=True)
-    unit = serializers.ChoiceField(choices=Unit.choices, allow_null=True)
+    subcategory = serializers.CharField(allow_null=True, help_text="Key of a factory subcategory.")
+    unit = serializers.ChoiceField(choices=MeasureUnit.choices, allow_null=True)
     frequency = serializers.ChoiceField(choices=Frequency.choices, allow_null=True)
 
 

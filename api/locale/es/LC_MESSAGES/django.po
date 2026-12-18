@@ -641,3 +641,117 @@ msgstr "Primero archiva o mueve sus hábitos activos."
 
 msgid "You already have a label with that name."
 msgstr "Ya tienes una etiqueta con ese nombre."
+
+msgid "Titles cannot have digits."
+msgstr "Los títulos no pueden tener números."
+
+msgid "Use at least 3 characters."
+msgstr "Usa al menos 3 caracteres."
+
+msgid "You already have a habit with that name."
+msgstr "Ya tienes un hábito con ese nombre."
+
+msgid "Not found."
+msgstr "No encontrado."
+
+msgid "Use another unit of the subcategory's list."
+msgstr "Usa otra unidad de la lista de la subcategoría."
+
+msgid "Only repeatable habits use moments."
+msgstr "Solo los hábitos repetibles usan momentos del día."
+
+msgid "This unit is not used by the subcategory."
+msgstr "Esta subcategoría no usa esa unidad."
+
+msgid "Calendar habits count minutes."
+msgstr "Los hábitos de calendario cuentan minutos."
+
+msgid "Calendar habits are not repeatable."
+msgstr "Los hábitos de calendario no son repetibles."
+
+msgid "Yes or no habits are not repeatable."
+msgstr "Los hábitos de sí o no no son repetibles."
+
+msgid "Only money habits use a currency."
+msgstr "Solo los hábitos de dinero usan moneda."
+
+msgid "A habit to quit never raises its limit."
+msgstr "Un hábito para dejar nunca sube su límite."
+
+msgid "Must be less than or equal to the limit."
+msgstr "Debe ser menor o igual al límite."
+
+msgid "Yes or no habits count 1 a day."
+msgstr "Los hábitos de sí o no cuentan 1 al día."
+
+msgid "Only repeatable habits use servings."
+msgstr "Solo los hábitos repetibles usan porciones."
+
+msgid "Must be a whole number of servings."
+msgstr "Debe ser un número entero de porciones."
+
+msgid "Choose at least one weekday."
+msgstr "Elige al menos un día de la semana."
+
+msgid "At most one time per chosen weekday."
+msgstr "Como máximo una vez por cada día elegido."
+
+msgid "Choose exactly one weekday."
+msgstr "Elige exactamente un día de la semana."
+
+msgid "Choose at least one day of the month."
+msgstr "Elige al menos un día del mes."
+
+msgid "Use days 1 to 31."
+msgstr "Usa días del 1 al 31."
+
+msgid "Shorter months use their last day instead. Confirm to continue."
+msgstr "Los meses más cortos usan su último día. Confirma para continuar."
+
+msgid "Must be after the start date."
+msgstr "Debe ser posterior a la fecha de inicio."
+
+msgid "Only used when the habit ends on a date."
+msgstr "Solo se usa cuando el hábito termina en una fecha."
+
+msgid "Use 2 to 365 occurrences."
+msgstr "Usa de 2 a 365 repeticiones."
+
+msgid "Only used when the habit ends after a count."
+msgstr "Solo se usa cuando el hábito termina tras un número de repeticiones."
+
+msgid "The habit is archived"
+msgstr "El hábito está archivado"
+
+msgid "That habit already exists"
+msgstr "Ese hábito ya existe"
+
+msgid "Confirm the last day of short months"
+msgstr "Confirma el último día de los meses cortos"
+
+msgid "This habit is archived. Unarchive it to log again."
+msgstr "Este hábito está archivado. Desarchívalo para registrar de nuevo."
+
+msgid "Yes or no habits log 0 or 1."
+msgstr "Los hábitos de sí o no registran 0 o 1."
+
+msgid "A serving log adds exactly one serving."
+msgstr "Un registro por porción suma exactamente una porción."
+
+msgid "This habit has no extra unit."
+msgstr "Este hábito no tiene unidad extra."
+
+msgid "Pick one of the habit's moments."
+msgstr "Elige uno de los momentos del hábito."
+
+msgid "That day is already logged. Edit it instead."
+msgstr "Ese día ya está registrado. Edítalo en su lugar."
+
+msgid "Sessions need a habit measured in minutes."
+msgstr "Las sesiones necesitan un hábito medido en minutos."
+
+msgid "Unknown subcategory key."
+msgstr "Clave de subcategoría desconocida."
+
+msgid "Another row of the file has this habit."
+msgstr "Otra fila del archivo tiene este hábito."

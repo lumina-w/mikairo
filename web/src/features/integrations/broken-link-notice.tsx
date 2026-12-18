@@ -30,7 +30,10 @@ export function BrokenLinkNotice({ habitId, habitTitle }: { habitId: string; hab
       onRelink={() => void navigate(`/habits/${habitId}/edit`)}
       onFree={() =>
         void update
-          .mutateAsync({ id: habitId, body: { link_type: 'free', calendar_series: null } })
+          .mutateAsync({
+            id: habitId,
+            body: { calendar_series: null, month_days_confirmed: false },
+          })
           .then(() => toast.success(t('broken.done')))
       }
       onArchive={() => void archive.mutateAsync({ id: habitId, archive: true })}

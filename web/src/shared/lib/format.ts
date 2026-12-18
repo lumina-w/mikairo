@@ -1,16 +1,23 @@
 import type { components } from '@/shared/api/schema.gen';
 
-export type Unit = components['schemas']['Unit'];
+export type Unit = components['schemas']['MeasureUnit'];
 
-/** Contract unit to the short symbol key of `common:units`. `check` has no symbol. */
+/**
+ * Contract unit to the short symbol key of `common:units`. Yes or no habits
+ * have no symbol, and money shows the habit's currency instead.
+ */
 export const unitSymbolKey: Record<Unit, string | null> = {
-  check: null,
+  yes_no: null,
   times: 'times',
   minutes: 'min',
-  hours: 'h',
-  liters: 'L',
   milliliters: 'ml',
   grams: 'g',
+  steps: 'steps',
+  meters: 'm',
+  pages: 'pages',
+  words: 'words',
+  kilocalories: 'kcal',
+  money: null,
 };
 
 /** Numbers with the locale's separators (es "1,5" and "1.020", en "1.5" and "1,020"). */

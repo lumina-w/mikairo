@@ -7,7 +7,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from core.concurrency import ensure_not_stale
-from core.enums import HabitKind, LinkType
+from core.enums import HabitKind, LifeAreaKey, LinkType
 from core.schema import IF_UNMODIFIED_SINCE
 from core.time import local_today
 from habits.models import HabitStatus, Reminder
@@ -36,21 +36,22 @@ class HabitFilterSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=HabitStatus.choices, required=False)
     kind = serializers.ChoiceField(choices=HabitKind.choices, required=False)
     link_type = serializers.ChoiceField(choices=LinkType.choices, required=False)
-    category = serializers.CharField(required=False)
+    area = serializers.ChoiceField(choices=LifeAreaKey.choices, required=False)
+    category = serializers.CharField(required=False, max_length=60)
+    subcategory = serializers.UUIDField(required=False)
+    label = serializers.UUIDField(required=False)  # type: ignore[assignment]
     search = serializers.CharField(required=False, max_length=60)
-
-    def validate_category(self, value: str) -> str:
-        if value != "none":
-            serializers.UUIDField().to_internal_value(value)
-        return value
 
 
 HABIT_FILTERS = [
     OpenApiParameter("status", str, enum=HabitStatus.values),
     OpenApiParameter("kind", str, enum=HabitKind.values),
     OpenApiParameter(
-        "category", str, description="Category id, or `none` for uncategorized habits."
+        "category", str, description="Key of a tree category, e.g. `health.physical`."
     ),
+    OpenApiParameter("area", str, enum=LifeAreaKey.values),
+    OpenApiParameter("subcategory", str),
+    OpenApiParameter("label", str),
     OpenApiParameter("link_type", str, enum=LinkType.values),
     OpenApiParameter("search", str),
 ]

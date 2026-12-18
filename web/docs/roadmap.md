@@ -30,6 +30,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 ## MVP (frontend deliverables)
 
 - [ ] Repository setup: `dev` and `stg`, branch protection, `@lumina-w/dev-standards`, CI callers (`shared-ci-vite-react.yml`, gitleaks, audit, Lighthouse, commitlint, PR title, base validation): own `ci.yml` calls `kairo-frontend-ci.yml` for lint, types, tests, build, budget, audit and e2e with a `ci / gate`; gitleaks remains a separate shared check; Lighthouse in CI and the GitHub settings are pending
+- [ ] Habit screens of the rules redesign (ADR 0019, ADR 0020; flows 06, 07, 08 and 10 in `api/docs/flows/`): Today, the habit form and detail, the Archive and the life-area and label screens show the redesign notice (`src/features/redesign/`) until they are rebuilt with `@mikairo/ui`, together with the client rules mirror and its shared fixtures (the earlier `shared/lib/rules.ts` was removed with the old rules). Depends on: the owner's approval of flows 07, 08 and 10 and the library components
 - [ ] Missed habit reminders summarized in the Today view (`docs/pwa.md`): reminders fire while the app is alive and an occurrence older than 10 minutes is dropped; the summary needs copy and a design state
 
 ## Phase 2 and later

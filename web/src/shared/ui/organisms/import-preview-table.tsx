@@ -36,9 +36,7 @@ export function ImportPreviewTable({ job }: { job: components['schemas']['Import
                     <p className="mt-1 text-xs font-normal text-danger-text">{error.message}</p>
                   ) : null}
                 </th>
-                <td className="px-3 py-2 text-ink-2">
-                  {row.kind === 'negative' ? t('import.negative') : t('import.positive')}
-                </td>
+                <td className="px-3 py-2 text-ink-2">{row.subcategory ?? '-'}</td>
                 <td className="px-3 py-2">
                   {row.valid ? (
                     <StatusPill kind="min-met" label={t('import.ready')} />

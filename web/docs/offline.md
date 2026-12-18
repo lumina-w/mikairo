@@ -1,16 +1,16 @@
 # Offline layer
 
-Last updated: 10-11-2026
+Last updated: 18-12-2026
 
 Client side of the sync protocol in
 `api/docs/architecture/offline-sync.md` (rule R13), which is canonical.
 Code: `src/shared/offline/`.
 
-## Dexie schema (version 1, `db.ts`)
+## Dexie schema (version 2, `db.ts`)
 
 | Table | Key | Content |
 |---|---|---|
-| `categories`, `habits`, `reminders`, `focus_presets` | `id` | Pulled; edited online through REST |
+| `subcategories` (the user's own), `labels`, `habits`, `habit_horizons`, `reminders`, `focus_presets` | `id` | Pulled; edited online through REST |
 | `habit_logs`, `focus_sessions` | `id` (client UUID) | Written on the device and pushed; also pulled |
 | `period_results`, `milestones`, `notifications` | `id` | Pulled, server generated |
 | `outbox` | `seq` (insertion order), unique `[entity+id]` | Pending `upsert` or `delete` operations |
@@ -24,12 +24,8 @@ Code: `src/shared/offline/`.
 - A log or session row and its outbox entry are written in one Dexie
   transaction with a client UUID and `updated_at`; the UI patches the cached
   view at once and shows the "Sin sincronizar" pill.
-- Archived habits with `keep_logging` on are logged from the Archive with the
-  same write functions as Today (`writeQuantityLog`, `writeCheckinLog`,
-  `writeNegativeLog` in `features/today/use-today.ts`). `GET /today` does not
-  carry them, so there is no cached view to patch: the Archive reads the live
-  local logs of the open period and computes its progress with the rule
-  mirror (`r3LocalProgress`, `r3PeriodBounds` in `shared/lib/rules.ts`).
+- Archived habits take no logs (`habit_archived`), so only active habits are
+  written, through `writeQuantityLog` in `features/today/use-today.ts`.
 - Repeated edits of a pending row collapse into one entry. Deleting a row the
   server never acknowledged drops it locally; otherwise a tombstone is queued.
 
@@ -41,9 +37,9 @@ Code: `src/shared/offline/`.
   the device id. Per item: `applied` and `duplicate` keep the server version;
   `conflict` keeps the server version (last write wins) and records the local
   one; `rejected` records the code. A row the server will never take is
-  dropped locally: `not_found`, and `habit_logging_off` (a log or session of
-  an archived habit with `keep_logging` off, R8); the sync report keeps the
-  local copy and explains the reason.
+  dropped locally: `not_found`, and `habit_archived` (a log or session of an
+  archived habit); the sync report keeps the local copy and explains the
+  reason.
 - Pull: from the stored cursor until `has_more` is false; rows with a pending
   outbox entry wait for their push; `410 sync_cursor_expired` restarts without
   a cursor.
@@ -55,13 +51,14 @@ Code: `src/shared/offline/`.
 ## Online writes
 
 Everything other than logs and focus sessions is edited online through REST
-(habits, categories, reminders, `PATCH /me`), as the protocol defines. That
-includes the onboarding completion (`onboarding_completed`), the two device
-alert preferences (`notify_focus_phase_end`, `notify_weekly_report`) and the
-Archive "keep logging" switch (`Habit.keep_logging`); their controls are
-disabled offline. The Dexie schema stays at version 1: the new habit fields
-(`checkin_labels`, `quick_adds`, `keep_logging`) live inside the stored rows,
-which are not indexed by them.
+(habits, own subcategories, labels, reminders, `PATCH /me`), as the protocol
+defines. That includes the onboarding completion (`onboarding_completed`) and
+the two device alert preferences (`notify_focus_phase_end`,
+`notify_weekly_report`); their controls are disabled offline. Version 2 of the
+Dexie schema came with the habit rules redesign (ADR 0020): it drops
+`categories`, adds `subcategories`, `labels` and `habit_horizons`, indexes
+habits by subcategory, and its upgrade clears every table except `ui_state`,
+so the device starts over with a full pull.
 
 ## Account switch, logout and expiry
 

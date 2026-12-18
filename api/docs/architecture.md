@@ -52,8 +52,8 @@ Every MVP app is built.
 |---|---|---|---|
 | `core` | `AuditLog`, `IdempotencyRecord`, `SyncTombstone`, shared base classes | Conventions | Built |
 | `accounts` | `User`, `DataExport` | R1, R12, privacy | Built |
-| `categories` | `Category` | | Built |
-| `habits` | `Habit`, `HabitConfigVersion`, `Reminder`, `HabitPause` | R2, R6, R7, R8, R14 | Built |
+| `categories` | `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label` | R21 to R25 | Built |
+| `habits` | `Habit`, `HabitConfigVersion`, `HabitHorizon`, `HabitStreak`, `HabitArchivedRange`, `Reminder` | R2, R6, R7, R8, R14, R26 | Built |
 | `tracking` | `HabitLog`, `PeriodResult`, `Milestone`; aggregated views and sync | R1 to R5, R8, R9, R10, R13 | Built |
 | `focus` | `FocusPreset`, `FocusSession` | R15, R16 | Built |
 | `integrations` | `CalendarConnection`, `CalendarSource`, `CalendarEventSeries`, `CalendarEventInstance` | R14, R17 | Built |
@@ -129,59 +129,56 @@ flowchart LR
   the transaction commits: by the hourly job when the user's week closes, and
   again when a later edit changes a period of a reported week.
 - Other modules subscribe to `tracking.signals` (`period_evaluated`,
-  `habit_consolidated`, `milestone_achieved`, `milestone_revoked`,
-  `user_evaluated`) and plug in through `core.registry` (calendar link
+  `milestone_achieved`, `milestone_revoked`, `user_evaluated`) and plug in through `core.registry` (calendar link
   validation, session values): `gamification` settles the coins of each
   evaluated period (idempotent keys, adjustments never below zero),
   `notifications` writes the notices, `reports` writes the weekly report
   after the user's week closes and regenerates it when a late edit changes
   one of its periods.
 
-## Paused habits (`habits/services/pauses.py`, R8)
+## Archived habits (`habits.HabitArchivedRange`, ADR 0019 section 5)
 
-An archived habit with `keep_logging = false` is not evaluated and refuses
-new logs and sessions (`422 habit_logging_off`, also per item in
-`/sync/push`). The ERD (`api/docs/data-model/erd.md`) leaves the storage to the
-implementation:
+Archiving freezes a habit: it leaves Today, refuses new logs and sessions
+(`422 habit_archived`, also per item in `/sync/push`) and is not evaluated;
+its streaks are kept. The ERD (`api/docs/data-model/erd.md`) leaves the
+storage to the implementation:
 
-- `habits.HabitPause` keeps one row per paused range of a habit:
-  `starts_on` (the local day the habit became archived with logging off) and
-  `ends_on` (the local day it was unarchived or logging was turned back on,
-  exclusive; null while the pause lasts). One open row per habit at most
-  (`uniq_open_habit_pause`); a range is never empty (paused and resumed on
-  the same day deletes the row).
-- `sync_pause(habit)` opens or closes the row and runs from every path that
-  changes the state: `archive_habit`, `unarchive_habit`, `update_habit` with
-  `keep_logging`, and the automatic archive of R8 inside the evaluation.
-- `evaluate_habit` skips a period when any of its due days falls in a paused
-  range: no `PeriodResult`, no coins, the streak neither grows nor breaks.
-  For a weekly or monthly habit the whole period that touches a pause is
-  skipped, so a partial week never breaks the streak. Paused days inside a
-  streak run do not count toward the milestone thresholds (R9). The ranges
-  stay after the pause ends, so a later re-evaluation (a late log on a paused
-  day) skips them too.
-- The read models show paused days as `not_due`. The rows are internal: not
-  serialized, not pulled, not exported; they cascade with the habit and the
-  user.
-- `ensure_logging_on(habit)` guards `create_log` and the focus session
-  preconditions (R15, checked last). Edits and deletes of existing logs and
-  sessions stay allowed.
+- `habits.HabitArchivedRange` keeps one row per archived range of a habit:
+  `starts_on` (the local day of the archive) and `ends_on` (the local day of
+  the unarchive, exclusive; null while the habit stays archived). One open
+  row per habit at most (`uniq_open_habit_archived_range`); a range is never
+  empty (archived and unarchived on the same day deletes the row).
+- `archive_habit` opens the row and `unarchive_habit` closes it
+  (`habits/services/habits.py`).
+- The evaluation (`tracking/services/evaluation.py`) skips every period that
+  touches an archived day: no `PeriodResult`, no coins, the streak neither
+  grows nor breaks. A week or month that touches the range is skipped whole.
+  Archived days inside a streak run do not count toward the milestone
+  thresholds (R9), and a horizon whose due slots are all archived stays
+  open. The ranges stay after the unarchive, so a later re-evaluation skips
+  them too.
+- The read models show archived days as `not_due`. The rows are internal:
+  not serialized, not pulled, not exported; they cascade with the habit and
+  the user.
+- `ensure_open` (`tracking/services/logs.py`) guards new and edited logs
+  and the focus session preconditions (R15, checked last). Deleting a log
+  and editing or deleting an existing session stay allowed.
 
 ## Read models of the views (`tracking/selectors/views.py`)
 
-- One batched load per request (logs and stored results of the range;
-  session values for calendar-linked time habits), then `day_status` per
-  cell: `met`, `partial`, `missed`, `clean`, `relapse`, `protected`,
-  `not_due`, `pending` for daily habits; `logged` and `empty` for weekly and
-  monthly ones.
+- One batched load per request (logs, stored primary results and archived
+  ranges of the range, and one evaluation plan per habit), then `day_status`
+  per cell: `failed`, `minimum`, `partial`, `target`, `protected`,
+  `not_due`, `pending` for day slots; `logged` and `empty` for weekly and
+  quarterly ones.
 - `period_progress` gives the stored result of a closed period or the open
-  progress, with `at_risk` (R10: elapsed share above
-  `AT_RISK_ELAPSED_RATIO` without the minimum; a relapse in the last 7 days
-  for a habit to quit).
+  progress against the minimum and the target, with `at_risk` (R10:
+  elapsed share above `AT_RISK_ELAPSED_RATIO` without the minimum; for a
+  habit to quit, a failed day in the last 7 days).
 - `daily_compliance` feeds `/calendar/month`, `/dashboard/heatmap` and
   `Today.week_days` (the seven days of the current week, same counts); the
   rate only counts closed days, protected days count as met.
-- `/today` lists active habits only: archived habits never appear (R8).
+- `/today` lists active habits only: archived habits never appear.
 - Dashboard counts (`reports/selectors/dashboard.py`) follow
   `/habits/{id}/stats`: closed periods starting in the range plus the open
   one once it meets the minimum.

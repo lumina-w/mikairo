@@ -20,7 +20,7 @@ const habit = (patch: Partial<WeeklyReportHabit>): WeeklyReportHabit => ({
   habit: 'h',
   title: 'Water',
   kind: 'positive',
-  unit: 'liters',
+  unit: 'milliliters',
   frequency: 'daily',
   minimum: 1.5,
   target: 2,

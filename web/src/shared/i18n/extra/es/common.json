@@ -42,5 +42,20 @@
     "weeklyReportTitle": "Tu reporte semanal está listo",
     "weeklyReportBody": "Mira cómo te fue en la semana {{number}}.",
     "reminderBody": "Es hora de registrar tu hábito."
+  },
+  "redesign": {
+    "title": "Estamos rediseñando esta pantalla",
+    "body": "Los hábitos tienen reglas nuevas. Esta pantalla vuelve pronto con ellas.",
+    "cta": "Ir a la semana"
+  },
+  "units": {
+    "steps": "pasos",
+    "m": "m",
+    "pages": "páginas",
+    "words": "palabras",
+    "kcal": "kcal"
+  },
+  "status": {
+    "partial": "Parcial"
   }
 }

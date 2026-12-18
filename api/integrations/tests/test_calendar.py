@@ -18,7 +18,7 @@ from integrations.models import (
 from integrations.providers.google import SCOPE, ProviderError, SyncResult, TokenSet
 from integrations.services.sync import sync_connection
 from integrations.signals import calendar_link_broken, calendar_sync_error
-from tracking.tests.helpers import TODAY, make_habit
+from tracking.tests.helpers import TODAY, make_habit, subcategory
 
 pytestmark = pytest.mark.django_db
 
@@ -300,11 +300,12 @@ class TestSourcesSeriesEvents:
         connect(auth_client)
         series = CalendarEventSeries.objects.get()
         payload = {
-            "kind": "positive",
+            "subcategory": str(subcategory().id),
             "title": "Deep work",
             "link_type": "calendar",
-            "unit": "hours",
-            "minimum": 2,
+            "unit": "minutes",
+            "minimum": 120,
+            "target": 120,
             "frequency": "daily",
             "calendar_series": str(series.id),
         }

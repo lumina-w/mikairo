@@ -27,8 +27,8 @@ describe('number formatting', () => {
   });
 
   it('maps contract units to symbols', () => {
-    expect(unitSymbolKey.liters).toBe('L');
-    expect(unitSymbolKey.check).toBeNull();
+    expect(unitSymbolKey.milliliters).toBe('ml');
+    expect(unitSymbolKey.yes_no).toBeNull();
   });
 
   it('capitalizes only the first letter', () => {

@@ -25,7 +25,7 @@ export const queryKeys = {
   },
   categories: {
     all: ['categories'] as const,
-    list: () => ['categories', 'list'] as const,
+    tree: () => ['categories', 'tree'] as const,
   },
   habits: {
     all: ['habits'] as const,

@@ -11,8 +11,9 @@ by `SR-n` (`/docs/security/security-requirements.md`).
 - Every business rule has at least one automated test named after it
   (`test_r3_positive_habit_met_at_minimum`), on the server and, where the
   client computes it offline, on the client too, with shared fixtures
-  (`api/docs/quality/fixtures/`: JSON cases consumed by both test suites,
-  `period-evaluation.json` for R3 and R4).
+  (`api/docs/quality/fixtures/`: JSON cases consumed by both test suites).
+  The habit rules redesign (ADR 0020) retired the old R3 and R4 cases; the
+  new ones come with the client mirror of flows 08 and 10.
 - Every endpoint has an authentication test (401 without a session) and an
   isolation test with two users (404 across users, SR-1).
 - Every bug fix ships with the test that would have caught it.

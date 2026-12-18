@@ -22,17 +22,11 @@ function renderStep(route: string) {
 }
 
 describe('onboarding first habit step', () => {
-  it('offers every rule of a habit: unit, minimum, target and period', async () => {
-    const { user } = renderStep('/welcome/first-habit');
-
-    expect(await screen.findByLabelText('Unidad')).toBeInTheDocument();
-    expect(screen.getByLabelText('Mínimo')).toBeInTheDocument();
-    expect(screen.getByLabelText('Objetivo')).toBeInTheDocument();
-    expect(screen.getByText('Días específicos')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('radio', { name: 'Semanal' }));
-    expect(screen.getByText('X veces por periodo')).toBeInTheDocument();
-    expect(screen.queryByText('Días específicos')).not.toBeInTheDocument();
+  it('offers the CSV import while the habit form is redesigned', async () => {
+    renderStep('/welcome/first-habit');
+    expect(
+      await screen.findByRole('button', { name: 'Prefiero importar un CSV' }),
+    ).toBeInTheDocument();
   });
 
   it('sends an unknown or numbered step to the named first step', async () => {

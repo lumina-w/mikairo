@@ -10,13 +10,12 @@ and rules R15, R16 and R17 of `/docs/product/business-rules.md`. Endpoints:
 
 - An active `CalendarConnection` for the user.
 - A habit with `link_type = calendar`, `calendar_link_broken = false`, unit
-  `minutes` or `hours`, not deleted, active or archived with
-  `keep_logging = true` (R8).
+  `minutes`, not deleted and not archived.
 - No other `in_progress` session of the user.
 - Validated twice: the client disables the start action and explains why; the
   server answers `422` (`focus_calendar_not_connected`,
   `focus_habit_not_linked`, `focus_calendar_link_broken`,
-  `focus_unit_not_time`, `habit_logging_off`) or `409 focus_session_running`.
+  `focus_unit_not_time`, `habit_archived`) or `409 focus_session_running`.
 
 ## Presets
 
@@ -65,8 +64,8 @@ stateDiagram-v2
 - The server accepts it when `0 <= focused_seconds <= ended_at - started_at`
   and the session lasts at most 24 hours; otherwise
   `focus_seconds_exceed_duration` or `validation_error`.
-- The time of a linked habit measured in minutes or hours is the sum of its
-  sessions (timer and manual); `HabitLog`s are refused on such a habit
+- The time of a calendar habit (always measured in minutes) is the sum of
+  its sessions (timer and manual); `HabitLog`s are refused on such a habit
   (`habit_tracked_by_sessions`).
 - A session crossing local midnight counts on each local date in proportion
   to the wall-clock overlap of `[started_at, ended_at]` with that date, the

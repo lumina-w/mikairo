@@ -1,31 +1,29 @@
 import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('app shell', () => {
-  test('opens Today with the week header, coins and navigation', async ({ page }, testInfo) => {
-    await page.goto('/today');
-    await expect(page.getByRole('heading', { level: 1, name: /^Buen/ })).toBeVisible();
-    await expect(page.getByText(/Semana \d+/)).toBeVisible();
+  test('opens the week with coins and navigation', async ({ page }, testInfo) => {
+    await page.goto('/week');
+    await expect(page.getByRole('heading', { level: 1, name: 'Semana' })).toBeVisible();
     await expect(page.getByRole('link', { name: /monedas/ })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible();
-    await expect(page).toHaveTitle(/Hoy · /);
     if (testInfo.project.name === 'mobile') {
       await page.getByRole('button', { name: 'Más' }).click();
       await expect(page.getByRole('dialog', { name: 'Más' })).toBeVisible();
-      await page.getByRole('link', { name: 'Semana' }).click();
-      await expect(page).toHaveURL(/\/week$/);
+      await page.getByRole('link', { name: 'Tienda' }).click();
+      await expect(page).toHaveURL(/\/shop$/);
     } else {
       await page
         .getByRole('navigation', { name: 'Principal' })
-        .getByRole('link', { name: 'Semana' })
+        .getByRole('link', { name: 'Calendario' })
         .click();
-      await expect(page.getByRole('heading', { level: 1, name: 'Semana' })).toBeFocused();
+      await expect(page).toHaveURL(/\/calendar/);
     }
     await expectAccessible(page);
   });
 
   test('skip link moves focus to the main content', async ({ page }) => {
-    await page.goto('/today');
-    await expect(page.getByRole('heading', { level: 1, name: /^Buen/ })).toBeVisible();
+    await page.goto('/week');
+    await expect(page.getByRole('heading', { level: 1, name: 'Semana' })).toBeVisible();
     await page.keyboard.press('Tab');
     const skip = page.getByRole('link', { name: 'Saltar al contenido' });
     await expect(skip).toBeFocused();

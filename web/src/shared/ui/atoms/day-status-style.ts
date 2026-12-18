@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Circle, Clock, Minus, Shield, type LucideIcon } from 'lucide-react';
+import { Check, Circle, Clock, Minus, Shield, type LucideIcon } from 'lucide-react';
 import type { components } from '@/shared/api/schema.gen';
 
 export type DayStatus = components['schemas']['DayStatus'];
@@ -8,8 +8,8 @@ export const dayStatusStyle: Record<
   DayStatus,
   { icon: LucideIcon | null; className: string; labelKey: string }
 > = {
-  met: { icon: Check, className: 'bg-success text-success-on', labelKey: 'status.minMet' },
-  clean: { icon: Check, className: 'bg-success text-success-on', labelKey: 'status.cleanDay' },
+  target: { icon: Check, className: 'bg-success text-success-on', labelKey: 'status.goalMet' },
+  minimum: { icon: Check, className: 'bg-success text-success-on', labelKey: 'status.minMet' },
   logged: {
     icon: Check,
     className: 'bg-success-soft text-success-text',
@@ -18,14 +18,9 @@ export const dayStatusStyle: Record<
   partial: {
     icon: Clock,
     className: 'bg-primary-soft text-primary-soft-text',
-    labelKey: 'status.inProgress',
+    labelKey: 'status.partial',
   },
-  missed: { icon: Minus, className: 'bg-sunken text-ink-2', labelKey: 'status.missed' },
-  relapse: {
-    icon: AlertTriangle,
-    className: 'bg-danger-soft text-danger-text',
-    labelKey: 'status.relapse',
-  },
+  failed: { icon: Minus, className: 'bg-sunken text-ink-2', labelKey: 'status.missed' },
   protected: {
     icon: Shield,
     className: 'bg-gold-soft text-gold-text',

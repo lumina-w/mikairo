@@ -37,7 +37,7 @@ def test_export_is_built_and_downloadable(auth_client, user):
     assert download.status_code == 200
     assert download["Content-Type"] == "application/zip"
     archive = zipfile.ZipFile(io.BytesIO(b"".join(download.streaming_content)))
-    assert {"data.json", "profile.csv", "categories.csv", "habits.csv", "habit_logs.csv"} <= set(
+    assert {"data.json", "profile.csv", "subcategories.csv", "habits.csv", "habit_logs.csv"} <= set(
         archive.namelist()
     )
     data = json.loads(archive.read("data.json"))

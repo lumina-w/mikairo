@@ -20,10 +20,6 @@ def on_milestone(sender: Any, milestone: Any, **kwargs: Any) -> None:
     )
 
 
-def on_consolidated(sender: Any, habit: Any, **kwargs: Any) -> None:
-    notify(habit.user_id, NotificationType.HABIT_CONSOLIDATED, {"habit_id": str(habit.id)})
-
-
 def on_link_broken(sender: Any, habit: Any, **kwargs: Any) -> None:
     notify(habit.user_id, NotificationType.CALENDAR_LINK_BROKEN, {"habit_id": str(habit.id)})
 

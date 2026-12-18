@@ -1,12 +1,19 @@
-import type { components } from '@/shared/api/schema.gen';
+/** The 12 category swatches of the design palette. */
+export type CategoryColor =
+  | 'blue'
+  | 'indigo'
+  | 'violet'
+  | 'fuchsia'
+  | 'rose'
+  | 'orange'
+  | 'amber'
+  | 'lime'
+  | 'green'
+  | 'teal'
+  | 'cyan'
+  | 'slate';
 
-export type CategoryColor = components['schemas']['CategoryColor'];
-
-/**
- * Contract color code to design token: the contract codes are the 12 design
- * swatches (CategoryColor), so each code maps to the token of the same name.
- * Ordered as the design palette (6 per row).
- */
+/** Design swatch codes, ordered as the design palette (6 per row). */
 export const categoryColors: CategoryColor[] = [
   'blue',
   'indigo',
@@ -21,6 +28,21 @@ export const categoryColors: CategoryColor[] = [
   'cyan',
   'slate',
 ];
+
+/**
+ * Swatch of each life area of the fixed tree (ADR 0020). Provisional until
+ * the redesign's components assign area colors.
+ */
+export const areaColor: Record<string, CategoryColor> = {
+  health: 'green',
+  relationships: 'rose',
+  work: 'indigo',
+  education: 'violet',
+  money: 'amber',
+  purpose: 'teal',
+  leisure: 'orange',
+  home: 'cyan',
+};
 
 /** Literal class names per token, so the Tailwind scanner keeps every one of them. */
 export const categoryColorClass: Record<

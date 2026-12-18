@@ -36,6 +36,9 @@ test.describe('authentication and onboarding', () => {
   }) => {
     expect(signedOut).toBeUndefined();
     await page.goto('/register');
+    await expect(page.getByRole('button', { name: 'Crear cuenta' })).toBeDisabled();
+    await page.getByRole('checkbox').first().check();
+    await page.getByRole('checkbox').nth(1).check();
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
     await expect(page.getByText('Escribe tu nombre.')).toBeVisible();
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
@@ -43,8 +46,6 @@ test.describe('authentication and onboarding', () => {
     await page.getByLabel('Contraseña', { exact: true }).fill('habitos2026');
     await expect(page.getByText('Al menos 12 caracteres')).not.toHaveClass(/text-success-text/);
     await page.getByLabel('Contraseña', { exact: true }).fill('habitos-2026');
-    await page.getByRole('checkbox').first().check();
-    await page.getByRole('checkbox').nth(1).check();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
     await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible();
@@ -56,11 +57,12 @@ test.describe('authentication and onboarding', () => {
     await page.addInitScript(() => localStorage.setItem('kairo.mock.googlePending', 'true'));
     await page.goto('/auth/google?next=%2Ftoday');
     await expect(page.getByRole('heading', { name: 'Completa tu cuenta' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+    await page.getByRole('checkbox').first().check();
+    await page.getByRole('checkbox').nth(1).check();
     await page.getByRole('button', { name: 'Continuar' }).click();
     await expect(page.getByText('Escribe tu nombre.')).toBeVisible();
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
-    await page.getByRole('checkbox').first().check();
-    await page.getByRole('checkbox').nth(1).check();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Continuar' }).click();
     await expect(page).toHaveURL(/\/welcome\/preferences$/);
@@ -137,10 +139,8 @@ test.describe('authentication and onboarding', () => {
     await expectAccessible(page);
     await page.getByRole('button', { name: 'Continuar' }).click();
     await expect(page).toHaveURL(/\/welcome\/first-habit$/);
-    await page.getByLabel('Nombre', { exact: true }).fill('Salud');
-    await page.getByLabel('Título corto', { exact: true }).fill('Tomar agua');
-    await expect(page.getByRole('heading', { name: 'Tomar agua' })).toBeVisible();
-    await page.getByRole('button', { name: 'Crear y continuar' }).click();
+    await expect(page.getByRole('button', { name: 'Prefiero importar un CSV' })).toBeVisible();
+    await page.getByRole('link', { name: 'Saltar' }).click();
     await expect(page).toHaveURL(/\/welcome\/calendar$/);
     await page.getByRole('button', { name: /Ahora no/ }).click();
     await expect(page).toHaveURL(/\/today$/);

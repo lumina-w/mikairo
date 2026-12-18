@@ -10,7 +10,8 @@ Last updated: 18-12-2026
 > `/docs/adr/0019-goals-life-areas-and-horizons-in-the-mvp.md` or
 > `/docs/adr/0020-tree-content-labels-units-and-session-plans.md`, the ADRs
 > win until these rules are rewritten with the data model and the contract.
-> R21 to R31 at the end already follow them.
+> R8 and R21 to R31 already follow them, and since 18-12-2026 the code of
+> the habit core (flows 06, 07, 08 and 10) does too.
 
 Every rule has an identifier (`R1`, `R2`, ...) that other documents and tests
 reference: a test that covers a rule carries its id in its name
@@ -118,8 +119,8 @@ Edge cases:
   unit (days, weeks or months). `not_due` days are skipped, not counted.
 - The current period never breaks the streak while it is open; views show it
   as in progress and add it to the streak once it is met.
-- Periods of an archived habit with `keep_logging = false` are not evaluated
-  (R8): they are skipped, like `not_due` days, so the streak is paused, not
+- Periods that touch a day the habit was archived are not evaluated (R8):
+  they are skipped, like `not_due` days, so the streak is paused, not
   broken.
 - `current_streak` and `best_streak` are caches recomputed when a period
   closes and when a log, a session or a freeze changes a closed period.
@@ -151,33 +152,23 @@ Edge cases:
 
 ## Archive and milestones
 
-### R8. Automatic archive after 30 consecutive met periods
+### R8. Archive freezes a habit
 
-- When `consecutive_met_periods` reaches 30 (30 days for a daily habit) the
-  evaluation job sets `status = archived`, `archived_at`,
-  `archived_reason = auto_consolidated`, and creates a milestone check (R9)
-  and a `habit_consolidated` notification.
-- Periods protected by a freeze do not break the count and do not add to it.
-- Unarchiving resets `consecutive_met_periods` to 0. Manual archive uses
-  `archived_reason = manual`.
+Replaced on 17-12-2026 (ADR 0019 section 5); built with flows 06 to 10 on
+18-12-2026. The automatic archive after 30 met periods, `archived_reason`
+and the "keep logging" switch are gone.
 
-Archived habits (automatic or manual), owner decision of 10-11-2026:
-
-- An archived habit never appears in the Today view; it is listed in the
-  Archive view.
-- `Habit.keep_logging` (default `true`, set by the user in the Archive view)
-  decides what else happens:
-  - `true`: the habit accepts logs and sessions, is evaluated, keeps its
-    streak and earns coins as an active habit does. It is logged from the
-    Archive view (owner decision, 10-11-2026), which shows the same logging
-    controls as Today for that habit.
-  - `false`: the habit is not evaluated (no `PeriodResult`, no coins, the
-    streak is paused, not broken, R5) and new logs and focus sessions for it
-    are refused with `422 habit_logging_off`, also per item in
-    `POST /sync/push`.
-- Turning `keep_logging` back on, or unarchiving, resumes the evaluation from
-  that local day; the paused days are never evaluated.
-- For an active habit the field is stored but has no effect.
+- Only the user archives a habit. When a horizon closes approved, the app
+  offers to archive it (`HabitHorizon.archive_offered_at`); it never
+  archives by itself.
+- An archived habit never appears in the Today view, refuses new logs and
+  focus sessions (`422 habit_archived`, also per item in `POST /sync/push`),
+  frees its calendar series and is not evaluated: a period that touches an
+  archived day has no `PeriodResult` and earns no coins, and the streak
+  neither grows nor breaks. Its logs can be deleted but not edited.
+- Unarchiving resumes the habit from that local day; the archived days are
+  never evaluated, its streaks resume where they stopped, and a new horizon
+  opens when the last one has closed.
 
 ### R9. Milestones at 7, 14, 30, 90, 180 and 365 days
 
@@ -266,12 +257,12 @@ Edge cases:
 
 - **Duplicate offline logs.** The same check-in sent twice: same id, one row.
 - **The same habit logged on two devices.** Two ids: both rows kept and
-  summed (R3), except where a uniqueness constraint applies (same
-  `checkin_index`, or a second log of a negative habit on one day): the later
-  one is `rejected` with `checkin_already_logged`.
+  summed (R3), except for a habit that takes one log a day
+  (`repeatable = false`): the later one is `rejected` with
+  `day_already_logged`.
 - **Soft-deleted habit.** Logs pushed for it are `rejected` with `not_found`.
-- **Archived habit with `keep_logging = false`.** New logs and sessions pushed
-  for it are `rejected` with `habit_logging_off` (R8).
+- **Archived habit.** New logs and sessions pushed for it are `rejected` with
+  `habit_archived` (R8).
 
 ### R14. Calendar series removed
 
@@ -288,11 +279,11 @@ Edge cases:
 ### R15. Session preconditions
 
 - A session needs: an active `CalendarConnection`, a habit with
-  `link_type = calendar`, `calendar_link_broken = false`, unit `minutes` or
-  `hours`, not deleted, and not archived with `keep_logging = false` (R8).
+  `link_type = calendar`, `calendar_link_broken = false`, unit `minutes`, not
+  deleted and not archived (R8).
   Each failure answers `422` with a stable code:
   `focus_calendar_not_connected`, `focus_habit_not_linked`,
-  `focus_calendar_link_broken`, `focus_unit_not_time`, `habit_logging_off`.
+  `focus_calendar_link_broken`, `focus_unit_not_time`, `habit_archived`.
 - At most one `in_progress` session per user (`409 focus_session_running`).
 - Validated on the client too (start disabled with the reason).
 
@@ -343,8 +334,8 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
 - A re-evaluation that turns a paid period into a failed one writes an
   `adjustment` with the negative amount (key `adjust:<habit>:<period_start>:<reason>`);
   the balance never goes below zero (the adjustment is capped).
-- Frozen periods earn nothing; paused periods of an archived habit with
-  `keep_logging = false` are not evaluated and earn nothing (R8).
+- Frozen periods earn nothing; periods that touch a day the habit was
+  archived are not evaluated and earn nothing (R8).
 - `User.coin_balance` is the cached sum of the transactions.
 
 ### R19. Streak freeze

@@ -1,7 +1,6 @@
 """Weekly report (R11), generated when the user's week closes."""
 
 from datetime import date, datetime, timedelta
-from decimal import Decimal
 from functools import partial
 from typing import Any
 
@@ -15,12 +14,6 @@ from focus.services.sessions import minutes_by_source
 from habits.models import Habit
 from reports.models import WeeklyReport
 from tracking.models import PeriodResult
-
-ZERO = Decimal("0")
-
-
-def _num(value: Decimal | None) -> float | None:
-    return None if value is None else float(value)
 
 
 def planned_minutes(
@@ -43,7 +36,9 @@ def planned_minutes(
 def best_streaks(habit_ids: list[Any], week_end: date) -> dict[Any, int]:
     """R11: the longest streak each habit reached up to the end of the week."""
     rows = (
-        PeriodResult.objects.filter(habit_id__in=habit_ids, period_start__lte=week_end)
+        PeriodResult.objects.filter(
+            habit_id__in=habit_ids, is_primary=True, period_start__lte=week_end
+        )
         .values("habit_id")
         .annotate(best=Max("streak_after"))
     )
@@ -51,9 +46,9 @@ def best_streaks(habit_ids: list[Any], week_end: date) -> dict[Any, int]:
 
 
 def daily_days(results: list[PeriodResult]) -> tuple[int, int]:
-    """R11 `days_due` and `days_met` of one habit: its closed daily periods of the
+    """R11 `days_due` and `days_met` of one habit: its closed day periods of the
     week and those met; a period protected by a freeze is due, not met."""
-    daily = [r for r in results if r.config_version.frequency == "daily"]
+    daily = [r for r in results if r.horizon == "day"]
     return len(daily), sum(1 for r in daily if r.met_minimum)
 
 
@@ -62,42 +57,28 @@ def _habit_line(
 ) -> dict[str, Any]:
     config = results[-1].config_version
     protected = any(r.protected_by_freeze for r in results)
+    total = sum(r.total_value for r in results)
+    days = [r for r in results if r.horizon == "day"]
     line: dict[str, Any] = {
         "habit": str(habit.id),
         "title": habit.title,
         "kind": habit.kind,
-        "unit": config.unit,
+        "unit": habit.unit,
         "frequency": config.frequency,
-        "minimum": _num(config.minimum),
-        "target": _num(config.target),
-        "total_value": None,
-        "daily_average": None,
-        "met_minimum": False,
-        "met_target": False,
+        "minimum": config.minimum,
+        "target": config.target,
+        "total_value": total,
+        "daily_average": round(total / len(days), 2) if days else None,
+        "met_minimum": all(r.met_minimum or r.protected_by_freeze for r in results),
+        "met_target": all(r.met_target for r in results),
         "clean_days": None,
-        "due_days": None,
+        "due_days": len(days) if days else None,
         "protected_by_freeze": protected,
         "best_streak": best_streak,
         "focus": focus,
     }
-    if habit.kind == "negative":
-        # R4: total_value counts relapse days, qualifying_days the clean ones.
-        clean = sum(r.qualifying_days or 0 for r in results)
-        line["clean_days"] = clean
-        line["due_days"] = clean + sum(int(r.total_value) for r in results)
-        line["met_minimum"] = all(r.met_minimum or r.protected_by_freeze for r in results)
-        return line
-    total = sum((r.total_value for r in results), ZERO)
-    line["total_value"] = float(total)
-    if config.frequency == "daily":
-        average = (total / len(results)).quantize(Decimal("0.01"))
-        line["daily_average"] = float(average)
-        line["due_days"] = len(results)
-        line["met_minimum"] = config.minimum is not None and average >= config.minimum
-        line["met_target"] = config.target is not None and average >= config.target
-    else:
-        line["met_minimum"] = all(r.met_minimum or r.protected_by_freeze for r in results)
-        line["met_target"] = all(r.met_target for r in results)
+    if habit.kind == "negative" and days:
+        line["clean_days"] = sum(1 for r in days if r.met_minimum)
     return line
 
 
@@ -109,7 +90,7 @@ def build_payload(user: Any, start: date) -> dict[str, Any]:
     results_by_habit: dict[Any, list[PeriodResult]] = {}
     for result in (
         PeriodResult.objects.filter(
-            user=user, habit__in=habits, period_end__gte=start, period_end__lte=end
+            user=user, habit__in=habits, is_primary=True, period_end__gte=start, period_end__lte=end
         )
         .select_related("config_version")
         .order_by("period_start")

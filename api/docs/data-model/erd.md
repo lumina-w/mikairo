@@ -2,12 +2,11 @@
 
 Last updated: 18-12-2026
 
-> **Being redesigned (ADR 0019, 17-12-2026).** The life-area tree, goals,
-> metrics, plans, habit horizons and monthly and quarterly reports add
-> entities, and user categories, `keep_logging`, manual sessions, check-in
-> slots and quick adds go away. This model still describes the code as it is
-> until the redesign lands with the contract. The target model, with ADR 0020,
-> is in `redesign.md`.
+> **Being redesigned (ADR 0019, ADR 0020).** The habit core (flows 06, 07,
+> 08 and 10: the tree, habits, horizons, streaks, logs and period results)
+> is in the code and below. Goals, metrics, plans, the stopwatch, schedule
+> moves and monthly and quarterly reports are still targets, described in
+> `redesign.md`.
 
 Entity relationship diagram and field reference of Mikairo. It is the contract
 the Django models of `api` implement and the shape the Dexie tables of
@@ -34,7 +33,7 @@ the Django models of `api` implement and the shape the Dexie tables of
 - Rows the client pulls through sync carry `change_seq` (bigint from one
   PostgreSQL sequence, set on every insert, update and soft delete) so
   `GET /sync/pull` can return changes in order (`/docs/architecture/offline-sync.md`).
-- Soft deletes: `deleted_at` on `User`, `Category` and `Habit`; `is_deleted`
+- Soft deletes: `deleted_at` on `User`, own `Subcategory`, `Label` and `Habit`; `is_deleted`
   (tombstone) on `HabitLog` and `FocusSession`. Pulled rows that are deleted
   for real (`Reminder`, a user's `FocusPreset`, a `PeriodResult` whose period
   is no longer due) leave a `SyncTombstone` row instead. Tombstones are
@@ -44,7 +43,6 @@ the Django models of `api` implement and the shape the Dexie tables of
 
 ```mermaid
 erDiagram
-    User ||--o{ Category : owns
     User ||--o{ Habit : owns
     User ||--o{ HabitLog : owns
     User ||--o| CalendarConnection : has
@@ -59,10 +57,12 @@ erDiagram
     User ||--o{ DataExport : requests
     User ||--o{ AuditLog : "is actor of"
     User ||--o{ SyncTombstone : "deleted for"
-    Category |o--o{ Habit : groups
-    Subcategory |o--o{ Habit : places
+    Subcategory ||--o{ Habit : places
     Label |o--o{ Habit : tags
     Habit ||--o{ HabitConfigVersion : "versions of"
+    Habit ||--o{ HabitHorizon : "implemented in"
+    Habit ||--o{ HabitStreak : "streaks of"
+    Habit ||--o{ HabitArchivedRange : "frozen in"
     Habit ||--o{ Reminder : has
     Habit ||--o{ HabitLog : records
     Habit ||--o{ PeriodResult : evaluates
@@ -194,97 +194,72 @@ Written when a pulled row is hard deleted, so `GET /sync/pull` can send
 
 ## Habits
 
-### Category
-
-| Field | Type | Notes |
-|---|---|---|
-| `id`, `user_id` | | |
-| `name` | string, max 40 | Unique per user, case-insensitive, among live rows |
-| `color` | enum (palette code) | One of `/docs/api/openapi.yaml` `CategoryColor`: `blue`, `indigo`, `violet`, `fuchsia`, `rose`, `orange`, `amber`, `lime`, `green`, `teal`, `cyan`, `slate` (the 12 design swatches); the frontend maps each code to the design token of the same name. Stored rows of the earlier palette are migrated `red` to `rose`, `yellow` to `indigo`, `pink` to `fuchsia` |
-| `sort_order` | integer | |
-| `deleted_at` | datetime, nullable | Soft delete, so `GET /sync/pull` can send the tombstone |
-| `change_seq` | bigint | |
-
 ### Life area tree and labels
 
 `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion` and `Label`
-exist in the code (ADR 0020) with the fields of `redesign.md` § Tree. The
-factory rows are seeded from `categories/data/life_area_tree.json` and served
-by `GET /life-areas` and `GET /life-areas/tree`; users create "Otro"
-subcategories and labels through `/subcategories` and `/labels`. Habits
-already carry nullable `subcategory_id` and `label_id`, and still point to
-`Category` until the habit core block (flows 06, 07, 08 and 10) lands.
+(ADR 0020) have the fields of `redesign.md` § Tree. The factory rows are
+seeded from `categories/data/life_area_tree.json` and served by
+`GET /life-areas` and `GET /life-areas/tree`; users create "Otro"
+subcategories and labels through `/subcategories` and `/labels`. The old
+user `Category` table was dropped with every habit of the earlier rules
+(test accounts only, owner decision of 18-12-2026).
 
 ### Habit
 
 The habit row holds the configuration that governs the **current** period.
 A change to the rule fields made mid-period is stored as a future
 `HabitConfigVersion` and copied onto the habit when that period starts (R6).
+Quantities are integers in the base unit of the habit's unit (ADR 0019
+section 2).
 
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id` | | |
-| `category_id` | FK Category, nullable | Null means uncategorized |
-| `subcategory_id` | FK Subcategory, nullable, PROTECT | Being introduced by flow 06 |
-| `label_id` | FK Label, nullable, SET_NULL | Being introduced by flow 06 (R23) |
-| `kind` | enum `positive`, `negative` | Immutable after creation |
-| `title` | string, max 60 | |
-| `description` | string, max 500, nullable | |
+| `subcategory_id` | FK Subcategory, PROTECT | Required; immutable (R26) |
+| `label_id` | FK Label, nullable, SET_NULL | At most one (R23) |
+| `kind` | enum `positive`, `negative` | Copied from the subcategory's polarity; immutable |
+| `title` | string, 3 to 60 | No digits (R24) |
+| `title_key` | string | Unique per `(user_id, subcategory_id)` among live rows (`habit_title_taken`) |
+| `description` | string, max 280, nullable | |
 | `link_type` | enum `free`, `calendar` | |
-| `calendar_series_id` | FK CalendarEventSeries, nullable | Required when `link_type = calendar` |
+| `calendar_series_id` | uuid, nullable | Required when `link_type = calendar` |
 | `calendar_link_broken` | boolean | R14 |
-| `unit` | enum `check`, `times`, `minutes`, `hours`, `liters`, `milliliters`, `grams` | Negative habits: always `check` |
-| `minimum` | decimal(10,2), nullable | Positive habits; > 0. Null for negative habits |
-| `target` | decimal(10,2), nullable | Optional; >= `minimum` |
-| `frequency` | enum `daily`, `weekly`, `monthly` | |
-| `schedule_days` | array of integer `1..7`, nullable | Daily habits only; null means every day |
-| `times_per_period` | integer, nullable | Weekly (`1..7`) and monthly (`1..31`) positive habits only |
-| `checkins_per_day` | integer `1..10` | Default 1; only above 1 for unit `check` (R3) |
-| `checkin_labels` | array of string, nullable | Presentation only, not versioned (R6). At most 10 items, each 1 to 24 characters after trimming; item `i` (0-based) names `checkin_index = i + 1`. Missing labels fall back to the number, extra ones are ignored |
-| `quick_adds` | array of decimal(10,2), nullable | Presentation only, not versioned. 1 to 4 unique values > 0 in the habit unit, offered by Today as one-tap logs. Positive habits only |
+| `unit` | enum `yes_no`, `times`, `minutes`, `milliliters`, `grams`, `steps`, `meters`, `pages`, `words`, `kilocalories`, `money` | One of the subcategory's allowed units; immutable (R26); `minutes` for calendar habits |
+| `currency` | enum `cop`, `usd`, nullable | `money` only |
+| `extra_unit` | unit code, nullable | Another allowed unit, informational, never evaluated (R25) |
+| `minimum` | bigint | Positive: > 0. Negative: the limit, >= 0 |
+| `target` | bigint | Positive: >= `minimum`. Negative: `0..minimum` |
+| `repeatable` | boolean | Several logs a day, summed; otherwise one live log a day |
+| `serving` | bigint, nullable | Repeatable only; minimum and target are whole servings |
+| `moments` | array of `morning`, `afternoon`, `evening`, nullable | Labels and reminders only |
+| `frequency` | enum `daily`, `weekly`, `biweekly`, `monthly`, `quarterly` | ADR 0019 section 3 |
+| `schedule_days` | array of integer `1..7`, nullable | Weekdays of daily, weekly, biweekly and monthly-by-weekday habits |
+| `times_per_period` | integer, nullable | Weekly "X times" |
+| `monthly_mode` | enum `weekdays`, `nth_weekday`, `month_days`, nullable | Monthly only |
+| `nth_week` | integer `1..5`, nullable | `nth_weekday` only |
+| `month_days` | array of integer `1..31`, nullable | `month_days` only; a day a month lacks moves to its last day once the user confirms (`month_day_confirmation_required`) |
+| `recurrence_end` | enum `never`, `on_date`, `after_count`, `once` | |
+| `end_date` | date, nullable | `on_date` |
+| `end_count` | integer, nullable | `after_count` |
+| `start_date` | date | Today or the first day of next month; logs are accepted from it (R1) |
+| `horizon_days` | integer `7`, `30`, `90`, nullable | Length of the implementation horizon; default 30 |
 | `status` | enum `active`, `archived` | |
 | `archived_at` | datetime, nullable | |
-| `archived_reason` | enum `auto_consolidated`, `manual`, nullable | R8 |
-| `keep_logging` | boolean | Default `true`. Only has an effect while archived (R8): `false` pauses the evaluation and refuses new logs and sessions (`habit_logging_off`) |
-| `current_streak` | integer | Cache, in periods (R5) |
-| `best_streak` | integer | Cache |
-| `consecutive_met_periods` | integer | Cache for R8, reset on unarchive |
-| `consolidation_from` | date, nullable | R8 counts periods starting on or after it; null until the first unarchive, then the unarchive date |
-| `start_date` | date | Local date of creation: logs are accepted from it (R1), negative habits count clean days from it |
+| `current_streak`, `best_streak` | integer | Cache of the streak of the habit's own horizon (`HabitStreak` keeps every horizon) |
 | `config_effective_from` | date | `effective_from` of the configuration version copied onto the habit (R6) |
 | `sort_order` | integer | Today ordering |
-| `deleted_at` | datetime, nullable | Soft delete (R7) |
+| `deleted_at` | datetime, nullable | Soft delete |
 | `change_seq` | bigint | |
 
-Validations (enforced in `habits/services/`, mirrored by the client):
+Validations live in `habits/services/rules.py` (flow 06). Calendar habits:
+`calendar_series_id` and `unit = minutes` required, and the subcategory must
+allow `minutes`; their due days are the series events.
 
-- `kind = negative`: `unit = check`, `minimum`, `target` and
-  `times_per_period` null, `checkins_per_day = 1`.
-- `unit = check`: `minimum` and `target` are counts of check-ins per period
-  (R3); for daily habits `minimum <= checkins_per_day`.
-- `checkins_per_day > 1` only with `unit = check`.
-- `link_type = calendar` requires an active `CalendarConnection` and a
-  `calendar_series_id` of that user whose source is included; `free` requires
-  `calendar_series_id = null`.
-- `frequency = daily`: `times_per_period` null. `weekly` and `monthly`:
-  `schedule_days` null (specific weekdays are expressed as a daily habit with
-  `schedule_days`).
-- `quick_adds` non-null only when `kind = positive` (`validation_error` on
-  `quick_adds`).
-
-Paused evaluation (R8): while an archived habit has `keep_logging = false` its
-periods are not evaluated, and turning it back on (or unarchiving) resumes the
-evaluation from that local day without evaluating the paused days. The
-service keeps the paused date ranges of the habit so a later re-evaluation
-(R4, R5) skips them too; how they are stored is an implementation detail of
-`api` and is not exposed by the API.
-
-Why the fields beyond the minimum: `consecutive_met_periods` and
-`consolidation_from` make R8 a cache read instead of a history scan;
-`start_date` bounds logs and clean days; `config_effective_from` tells which
-version is applied, so a version whose period started is copied once;
-`change_seq` is the sync cursor. `calendar_series_id` is stored as a plain
-id until the `integrations` module adds the foreign key.
+Archive (ADR 0019 section 5): an archived habit leaves Today, refuses new
+logs and sessions (`habit_archived`) and is not evaluated; its streaks are
+kept. `HabitArchivedRange` keeps the archived days so a later re-evaluation
+(R4, R5) skips them too; it is internal and not exposed by the API
+(`api/docs/architecture.md`, "Archived habits").
 
 ### HabitConfigVersion
 
@@ -292,12 +267,51 @@ id until the `integrations` module adds the foreign key.
 |---|---|---|
 | `id`, `user_id`, `habit_id` | | |
 | `effective_from` | date | First day of the first period this version governs |
-| `unit`, `minimum`, `target`, `frequency`, `schedule_days`, `times_per_period`, `checkins_per_day` | | Snapshot of the rule fields |
+| `minimum`, `target`, `serving`, `frequency`, `schedule_days`, `times_per_period`, `monthly_mode`, `nth_week`, `month_days` | | Snapshot of the rule fields; `unit` never changes |
 | `created_at` | datetime | |
 
 Unique on `(habit_id, effective_from)`. One version is written at creation
-(`effective_from` = the creation date). Needed so every `PeriodResult` is
+(`effective_from` = the start date). Needed so every `PeriodResult` is
 evaluated with the configuration in force in its period (R6).
+
+### HabitHorizon
+
+The implementation horizon of a habit (ADR 0019 section 5), pulled by sync.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `user_id`, `habit_id` | | |
+| `start_date`, `end_date` | date | |
+| `result` | enum `open`, `approved`, `failed` | Closed on the 90% rule after `end_date` |
+| `compliance_pct` | numeric(5,2), nullable | Stored when closed |
+| `closed_at` | datetime, nullable | |
+| `archive_offered_at` | datetime, nullable | The app offers to archive an approved habit; it never archives by itself |
+| `change_seq` | bigint | |
+
+Unique on `(habit_id, start_date)`. An active habit opens the next horizon
+when one closes.
+
+### HabitStreak
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `user_id`, `habit_id` | | |
+| `horizon` | enum `day`, `week`, `month`, `quarter` | ADR 0019 section 4 |
+| `current`, `best` | integer | In units of the horizon (a biweekly period adds 2 weeks) |
+| `started_on` | date, nullable | First day of the current streak |
+
+Unique on `(habit_id, horizon)`. Internal; the habit exposes its streaks.
+
+### HabitArchivedRange
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `user_id`, `habit_id` | | |
+| `starts_on` | date | Local day of the archive |
+| `ends_on` | date, nullable | Local day of the unarchive, exclusive; null while archived |
+
+One open row per habit; a range is never empty. Internal: not serialized,
+not pulled, not exported.
 
 ### Reminder
 
@@ -319,42 +333,44 @@ habit.
 | `id` | uuid | Generated on the client; the server never changes it |
 | `user_id`, `habit_id` | | |
 | `local_date` | date | Day of the user the log belongs to (R1) |
-| `value` | decimal(10,2), nullable | Positive habits, in the habit unit, >= 0; `1` for `check`; null for negative habits |
-| `checkin_index` | integer, nullable | Unit `check` only: `1..checkins_per_day` |
-| `negative_status` | enum `clean`, `relapse`, nullable | Negative habits only, required there |
-| `source` | enum `manual`, `quick` | `quick` = one-tap check-in from Today |
+| `value` | bigint | Base unit, >= 0; `1` for `yes_no`; a serving tap adds `serving` |
+| `extra_value` | bigint, nullable | In `Habit.extra_unit`; never evaluated (R25) |
+| `moment` | enum `morning`, `afternoon`, `evening`, nullable | One of the habit's moments |
+| `source` | enum `manual`, `serving`, `stopwatch`, `import` | |
 | `note` | string, max 280, nullable | Personal data |
 | `client_created_at` | datetime | Instant on the device |
 | `updated_at` | datetime | The device's instant of the last change (R13 last-write-wins); REST edits set server time; more than 24 h ahead is replaced by server time |
 | `is_deleted` | boolean | Tombstone |
 | `change_seq` | bigint | |
 
-Constraints: unique `(habit_id, local_date, checkin_index)` among live rows
-when `checkin_index` is set; unique `(habit_id, local_date)` among live rows of
-negative habits. Logs are refused on calendar-linked habits measured in
-`minutes` or `hours`: their time is the sum of their sessions (R16).
+A habit that is not `repeatable` takes one live log per `(habit_id,
+local_date)` (`day_already_logged`). Logs are refused on calendar habits:
+their time is the sum of their sessions (R16).
 
 ### PeriodResult
 
-Server-generated evaluation of a closed period (R3 to R6), pull-only.
+Server-generated evaluation of a closed period of one horizon (flow 10),
+pull-only.
 
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id`, `habit_id` | | |
 | `config_version_id` | FK HabitConfigVersion | Rules used |
+| `horizon` | enum `day`, `week`, `biweekly`, `month`, `quarter` | Every horizon of the habit's frequency |
+| `is_primary` | boolean | The horizon of the habit's own frequency: pays coins, takes freezes, drives milestones |
 | `period_start`, `period_end` | date | Inclusive, user's timezone |
-| `total_value` | decimal(10,2) | Period sum (positive) or relapse days (negative) |
-| `qualifying_days` | integer, nullable | `times_per_period` habits: days that met the per-day minimum; negative: clean days |
-| `met_minimum` | boolean | Negative: no relapse in the period |
-| `met_target` | boolean | False when the habit has no target |
+| `state` | enum `failed`, `minimum`, `partial`, `target`, `approved`, `approved_target` | Day: the first four. Above the day: `failed`, `approved`, `approved_target` |
+| `total_value` | bigint | Period sum |
+| `due_occurrences`, `met_occurrences`, `target_occurrences` | integer | |
+| `compliance_pct` | numeric(5,2) | |
+| `met_minimum`, `met_target` | boolean | |
 | `protected_by_freeze` | boolean | R19 |
-| `streak_after` | integer | Streak at the end of this period |
+| `streak_after` | integer | Streak of its streak horizon at the end of this period |
 | `evaluated_at` | datetime | Last (re)evaluation |
 | `change_seq` | bigint | |
 
-Unique on `(habit_id, period_start)`. Base of streaks, metrics and the weekly
-report. `qualifying_days`, `streak_after` and `config_version_id` are added
-so stats and reports never recompute history.
+Unique on `(habit_id, horizon, period_start)`. A period that touches an
+archived day has no row. Base of streaks, metrics and the weekly report.
 
 ### Milestone
 
@@ -506,7 +522,7 @@ user; a purchase at the limit is refused (`freeze_limit_reached`, R19).
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id` | | |
-| `type` | enum `milestone`, `habit_consolidated`, `weekly_report`, `calendar_sync_error`, `calendar_link_broken` | |
+| `type` | enum `milestone`, `weekly_report`, `calendar_sync_error`, `calendar_link_broken` | |
 | `payload` | json | Ids and codes only (`habit_id`, `milestone_id`, `week_start`, `error_code`); the client renders the text |
 | `read_at` | datetime, nullable | |
 | `created_at` | datetime | |

@@ -1,5 +1,4 @@
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal
 
 import pytest
 
@@ -21,11 +20,11 @@ def habits(user):
     user.timezone = "America/Bogota"
     user.week_start_day = 0
     user.save()
-    water = make_habit(user, WEEK - timedelta(days=3), minimum=Decimal("1.5"), target=Decimal("2"))
-    quit_ = make_habit(user, WEEK, kind="negative")
+    water = make_habit(user, WEEK - timedelta(days=3), minimum=1500, target=2000)
+    quit_ = make_habit(user, WEEK, kind="negative", unit="times")
     for n in range(7):
-        log(water, WEEK + timedelta(days=n), 2 if n < 5 else 1)
-    log(quit_, WEEK + timedelta(days=2), negative_status="relapse")
+        log(water, WEEK + timedelta(days=n), 2000 if n < 5 else 1000)
+    log(quit_, WEEK + timedelta(days=2), 1)
     evaluate_habit(water, NOW)
     evaluate_habit(quit_, NOW)
     return water, quit_
@@ -45,10 +44,12 @@ def test_the_hourly_job_writes_the_report_once(user, habits, django_capture_on_c
         45,
     )
     summary = report.payload["summary"]
-    assert summary["habits_due"] == 2 and summary["habits_met"] == 1
-    assert summary["coins_earned"] == 10 * 5 + 5 * 6
+    # Water misses its minimum on two days and the quit habit goes over its limit once.
+    assert summary["habits_due"] == 2 and summary["habits_met"] == 0
+    # Water reaches its target on five days; the quit habit stays at its target on six.
+    assert summary["coins_earned"] == 10 * 5 + 10 * 6
     lines = {line["kind"]: line for line in report.payload["habits"]}
-    assert lines["positive"]["daily_average"] == 1.71 and lines["positive"]["met_minimum"]
+    assert lines["positive"]["daily_average"] == 1714.29 and not lines["positive"]["met_minimum"]
     assert not lines["positive"]["met_target"]
     assert lines["negative"]["clean_days"] == 6 and lines["negative"]["due_days"] == 7
     assert Notification.objects.filter(user=user, type="weekly_report").count() == 1
@@ -64,13 +65,13 @@ def test_late_edit_regenerates(user, habits, django_capture_on_commit_callbacks)
     water, _quit = habits
     with django_capture_on_commit_callbacks(execute=True):
         evaluate_user(user, NOW)
-    log(water, WEEK + timedelta(days=5), 1)
+    log(water, WEEK + timedelta(days=5), 1000)
     with django_capture_on_commit_callbacks(execute=True) as queued:
         evaluate_habit(water, NOW)
     assert queued, "the edit must queue the regeneration after commit"
     report = WeeklyReport.objects.get(user=user)
     line = next(line for line in report.payload["habits"] if line["kind"] == "positive")
-    assert line["total_value"] == 13.0
+    assert line["total_value"] == 13000
     assert Notification.objects.filter(user=user, type="weekly_report").count() == 1
 
 
@@ -105,7 +106,7 @@ def test_r11_best_streak_and_days_due_and_met(user, habits):
     del habits  # the fixture writes the week
     report = generate(user, WEEK, NOW)
     lines = {line["kind"]: line for line in report.payload["habits"]}
-    # Water: met on days 1 to 5 of the week (1.5 L minimum), not on days 6 and 7.
+    # Water: met on days 1 to 5 of the week (1500 ml minimum), not on days 6 and 7.
     assert lines["positive"]["best_streak"] == 5
     # Quit: clean on days 1 and 2, relapse on day 3, clean on days 4 to 7.
     assert lines["negative"]["best_streak"] == 4
@@ -119,9 +120,14 @@ def test_r11_frozen_day_is_due_not_met_and_weekly_habits_do_not_count(user, habi
 
     water, _quit = habits
     weekly = make_habit(
-        user, WEEK - timedelta(days=7), frequency="weekly", times_per_period=1, minimum=Decimal("1")
+        user,
+        WEEK - timedelta(days=7),
+        frequency="weekly",
+        schedule_days=[1, 2, 3, 4, 5, 6, 7],
+        times_per_period=1,
+        minimum=1000,
     )
-    log(weekly, WEEK, 1)
+    log(weekly, WEEK, 1000)
     evaluate_habit(weekly, NOW)
     PeriodResult.objects.filter(habit=water, period_start=WEEK).update(
         met_minimum=False, protected_by_freeze=True
@@ -142,29 +148,3 @@ def test_r11_best_streak_ignores_periods_after_the_week(user, habits):
         line for line in generate(user, WEEK, NOW).payload["habits"] if line["kind"] == "positive"
     )
     assert line["best_streak"] < 99
-
-
-def test_r11_backfill_adds_the_fields_to_stored_reports(user, habits, auth_client):
-    import importlib
-
-    from django.apps import apps
-
-    report = generate(user, WEEK, NOW)
-    expected = report.payload
-    stripped = {
-        "summary": {
-            k: v
-            for k, v in expected["summary"].items()
-            if k not in ("best_streak", "days_due", "days_met")
-        },
-        "habits": [
-            {k: v for k, v in line.items() if k != "best_streak"} for line in expected["habits"]
-        ],
-    }
-    WeeklyReport.objects.filter(id=report.id).update(payload=stripped)
-    module = importlib.import_module("reports.migrations.0002_backfill_best_streak_and_days")
-    module.backfill(apps, None)
-    report.refresh_from_db()
-    assert report.payload == expected
-    served = auth_client.get(f"/api/v1/reports/weekly/{WEEK}").json()["payload"]
-    assert served["summary"]["days_due"] == 14

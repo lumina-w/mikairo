@@ -23,11 +23,11 @@ export function nextThreshold(days: number): number | null {
   return MILESTONE_THRESHOLDS.find((threshold) => threshold > days) ?? null;
 }
 
-/** Build, quit or consolidated (R8: 30 met periods archive the habit as consolidated). */
-export function milestoneVariant(milestone: Milestone, habit: Habit | undefined): MilestoneVariant {
-  if (habit?.archived_reason === 'auto_consolidated' && milestone.threshold_days === 30) {
-    return 'consolidated';
-  }
+/** Build or quit, after the habit's kind. */
+export function milestoneVariant(
+  _milestone: Milestone,
+  habit: Habit | undefined,
+): MilestoneVariant {
   return habit?.kind === 'negative' ? 'quit' : 'build';
 }
 

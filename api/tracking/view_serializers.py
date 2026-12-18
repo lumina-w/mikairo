@@ -5,21 +5,27 @@ from typing import Any
 from drf_spectacular.utils import PolymorphicProxySerializer, extend_schema_field
 from rest_framework import serializers
 
-from core.enums import CategoryColor, HabitKind, LinkType, Unit
+from core.enums import (
+    EvaluationHorizon,
+    Frequency,
+    HabitKind,
+    LifeAreaKey,
+    LinkType,
+    MeasureUnit,
+    ResultState,
+)
 from core.errors import ERROR_CODES
 from focus.serializers import FocusSessionSerializer, FocusSessionSyncSerializer
 from habits.models import HabitStatus
-from habits.serializers import decimal_field
+from habits.serializers import quantity_field
 from integrations.serializers import CalendarEventInstanceSerializer
-from tracking.models import NegativeStatus
 from tracking.serializers import HabitLogCreateSerializer, HabitLogSerializer
 
 DAY_STATUSES = [
-    "met",
+    "failed",
+    "minimum",
     "partial",
-    "missed",
-    "clean",
-    "relapse",
+    "target",
     "protected",
     "not_due",
     "pending",
@@ -27,8 +33,10 @@ DAY_STATUSES = [
     "empty",
 ]
 PULL_ENTITIES = [
-    "category",
+    "subcategory",
+    "label",
     "habit",
+    "habit_horizon",
     "reminder",
     "habit_log",
     "focus_session",
@@ -40,8 +48,8 @@ PULL_ENTITIES = [
 SYNC_ENTITIES = ["habit_log", "focus_session"]
 
 
-def amount(**kwargs: Any) -> serializers.DecimalField:
-    return decimal_field(**kwargs)
+def amount(**kwargs: Any) -> serializers.IntegerField:
+    return quantity_field(**kwargs)
 
 
 class WeekInfoSerializer(serializers.Serializer):
@@ -54,22 +62,26 @@ class HabitSummarySerializer(serializers.Serializer):
     id = serializers.UUIDField()
     title = serializers.CharField()
     kind = serializers.ChoiceField(choices=HabitKind.choices)
-    category = serializers.UUIDField(allow_null=True)
-    category_color = serializers.ChoiceField(choices=CategoryColor.choices, allow_null=True)
-    unit = serializers.ChoiceField(choices=Unit.choices)
+    subcategory = serializers.UUIDField()
+    category = serializers.CharField(help_text="Key of the tree category.")
+    area = serializers.ChoiceField(choices=LifeAreaKey.choices)
+    label = serializers.UUIDField(allow_null=True)  # type: ignore[assignment]
+    unit = serializers.ChoiceField(choices=MeasureUnit.choices)
+    frequency = serializers.ChoiceField(choices=Frequency.choices)
     link_type = serializers.ChoiceField(choices=LinkType.choices)
     status = serializers.ChoiceField(choices=HabitStatus.choices)
     calendar_link_broken = serializers.BooleanField()
 
 
 class PeriodProgressSerializer(serializers.Serializer):
+    horizon = serializers.ChoiceField(choices=EvaluationHorizon.choices)
     period_start = serializers.DateField()
     period_end = serializers.DateField()
     total_value = amount()
-    minimum = amount(allow_null=True)
-    target = amount(allow_null=True)
-    qualifying_days = serializers.IntegerField(allow_null=True, min_value=0)
-    required_days = serializers.IntegerField(allow_null=True, min_value=0)
+    minimum = amount()
+    target = amount()
+    due_occurrences = serializers.IntegerField(min_value=0)
+    met_occurrences = serializers.IntegerField(min_value=0)
     met_minimum = serializers.BooleanField()
     met_target = serializers.BooleanField()
     at_risk = serializers.BooleanField()
@@ -88,9 +100,7 @@ class CalendarBlockSerializer(serializers.Serializer):
 class TodayProgressSerializer(serializers.Serializer):
     total_value = amount()
     logs_count = serializers.IntegerField(min_value=0)
-    checkins_done = serializers.ListField(child=serializers.IntegerField())
-    checkins_per_day = serializers.IntegerField()
-    negative_status = serializers.ChoiceField(choices=NegativeStatus.choices, allow_null=True)
+    day_state = serializers.ChoiceField(choices=ResultState.choices, allow_null=True)
     focused_minutes = serializers.IntegerField(allow_null=True, min_value=0)
 
 
@@ -103,10 +113,7 @@ class TodayHabitSerializer(serializers.Serializer):
     habit = HabitSummarySerializer()
     is_due_today = serializers.BooleanField()
     priority = serializers.IntegerField(
-        help_text=(
-            "Ascending sort key: linked block in progress first, then the other habits. "
-            "Archived habits never appear in Today (R8)."
-        )
+        help_text=("Ascending sort key: linked block in progress first, then the other habits.")
     )
     period = PeriodProgressSerializer()
     today = TodayProgressSerializer()

@@ -635,3 +635,117 @@ msgstr "Archive or move its active habits first."
 
 msgid "You already have a label with that name."
 msgstr "You already have a label with that name."
+
+msgid "Titles cannot have digits."
+msgstr "Titles cannot have digits."
+
+msgid "Use at least 3 characters."
+msgstr "Use at least 3 characters."
+
+msgid "You already have a habit with that name."
+msgstr "You already have a habit with that name."
+
+msgid "Not found."
+msgstr "Not found."
+
+msgid "Use another unit of the subcategory's list."
+msgstr "Use another unit of the subcategory's list."
+
+msgid "Only repeatable habits use moments."
+msgstr "Only repeatable habits use moments."
+
+msgid "This unit is not used by the subcategory."
+msgstr "This unit is not used by the subcategory."
+
+msgid "Calendar habits count minutes."
+msgstr "Calendar habits count minutes."
+
+msgid "Calendar habits are not repeatable."
+msgstr "Calendar habits are not repeatable."
+
+msgid "Yes or no habits are not repeatable."
+msgstr "Yes or no habits are not repeatable."
+
+msgid "Only money habits use a currency."
+msgstr "Only money habits use a currency."
+
+msgid "A habit to quit never raises its limit."
+msgstr "A habit to quit never raises its limit."
+
+msgid "Must be less than or equal to the limit."
+msgstr "Must be less than or equal to the limit."
+
+msgid "Yes or no habits count 1 a day."
+msgstr "Yes or no habits count 1 a day."
+
+msgid "Only repeatable habits use servings."
+msgstr "Only repeatable habits use servings."
+
+msgid "Must be a whole number of servings."
+msgstr "Must be a whole number of servings."
+
+msgid "Choose at least one weekday."
+msgstr "Choose at least one weekday."
+
+msgid "At most one time per chosen weekday."
+msgstr "At most one time per chosen weekday."
+
+msgid "Choose exactly one weekday."
+msgstr "Choose exactly one weekday."
+
+msgid "Choose at least one day of the month."
+msgstr "Choose at least one day of the month."
+
+msgid "Use days 1 to 31."
+msgstr "Use days 1 to 31."
+
+msgid "Shorter months use their last day instead. Confirm to continue."
+msgstr "Shorter months use their last day instead. Confirm to continue."
+
+msgid "Must be after the start date."
+msgstr "Must be after the start date."
+
+msgid "Only used when the habit ends on a date."
+msgstr "Only used when the habit ends on a date."
+
+msgid "Use 2 to 365 occurrences."
+msgstr "Use 2 to 365 occurrences."
+
+msgid "Only used when the habit ends after a count."
+msgstr "Only used when the habit ends after a count."
+
+msgid "The habit is archived"
+msgstr "The habit is archived"
+
+msgid "That habit already exists"
+msgstr "That habit already exists"
+
+msgid "Confirm the last day of short months"
+msgstr "Confirm the last day of short months"
+
+msgid "This habit is archived. Unarchive it to log again."
+msgstr "This habit is archived. Unarchive it to log again."
+
+msgid "Yes or no habits log 0 or 1."
+msgstr "Yes or no habits log 0 or 1."
+
+msgid "A serving log adds exactly one serving."
+msgstr "A serving log adds exactly one serving."
+
+msgid "This habit has no extra unit."
+msgstr "This habit has no extra unit."
+
+msgid "Pick one of the habit's moments."
+msgstr "Pick one of the habit's moments."
+
+msgid "That day is already logged. Edit it instead."
+msgstr "That day is already logged. Edit it instead."
+
+msgid "Sessions need a habit measured in minutes."
+msgstr "Sessions need a habit measured in minutes."
+
+msgid "Unknown subcategory key."
+msgstr "Unknown subcategory key."
+
+msgid "Another row of the file has this habit."
+msgstr "Another row of the file has this habit."

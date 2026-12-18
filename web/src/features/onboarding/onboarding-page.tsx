@@ -2,42 +2,19 @@ import { FeatureList } from '@/shared/ui/molecules/feature-list';
 import { FieldLabel } from '@/shared/ui/atoms/field-label';
 import { SupportingText } from '@/shared/ui/atoms/supporting-text';
 import { Stack } from '@/shared/ui/atoms/stack';
-import { PreviewSection } from '@/shared/ui/templates/preview-section';
-import { FieldGroup } from '@/shared/ui/molecules/field-group';
 import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { CalendarDays, LineChart, Timer } from 'lucide-react';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useMemo, useState } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { useMe, useUpdateMe } from '@/features/account/use-me';
-import { useCreateCategory } from '@/features/categories/use-categories';
-import {
-  TITLE_MAX,
-  habitFormDefaults,
-  toHabitBody,
-  type HabitFormValues,
-} from '@/features/habits/habit-form-schema';
-import {
-  previewHabit,
-  useHabitFormSchema,
-  useUnitLabel,
-} from '@/features/habits/habit-form-helpers';
-import { HabitRulesFields } from '@/features/habits/habit-rules-fields';
-import { useCreateHabit } from '@/features/habits/use-habits';
 import { ImportWizard } from '@/features/imports/import-wizard';
 import { useConnectGoogleCalendar } from '@/features/integrations/use-calendar';
 import { deviceTimeZone, type WeekStartDay } from '@/shared/lib/dates';
 import { Button } from '@/shared/ui/atoms/button';
-import type { CategoryColor } from '@/shared/ui/atoms/category-dot';
 import { Banner } from '@/shared/ui/molecules/banner';
-import { ColorPicker } from '@/shared/ui/molecules/color-picker';
 import { SegmentedControl } from '@/shared/ui/molecules/segmented-control';
 import { SelectField } from '@/shared/ui/molecules/select-field';
-import { TextField } from '@/shared/ui/molecules/text-field';
-import { HabitCard } from '@/shared/ui/organisms/habit-card';
-import { toast } from '@/shared/ui/organisms/toast-store';
 import { OnboardingTemplate } from '@/shared/ui/templates/onboarding-template';
 
 /** IANA zones the browser knows, with the detected one first. */
@@ -129,42 +106,12 @@ function StepPreferences() {
 }
 
 /**
- * Step 2 (3i, 3m): first category and habit with every rule the habit form
- * offers (unit, minimum, target, period, times per period, check-ins per day),
- * free link only, and a live preview card. Reminders and the calendar link
- * are set later from the habit.
+ * Step 2 (3i, 3j): while the habit screens are redesigned (ADR 0020) the
+ * first habit comes from a CSV import; the step can be skipped.
  */
 function StepFirstHabit() {
-  const { t } = useTranslation(['onboarding', 'habitForm', 'categories', 'auth']);
+  const { t } = useTranslation(['onboarding', 'common']);
   const navigate = useNavigate();
-  const createCategory = useCreateCategory();
-  const createHabit = useCreateHabit();
-  const schema = useHabitFormSchema();
-  const unitLabel = useUnitLabel();
-  const [categoryName, setCategoryName] = useState('');
-  const [color, setColor] = useState<CategoryColor>('blue');
-  const form = useForm<HabitFormValues>({
-    resolver: zodResolver(schema),
-    mode: 'onTouched',
-    defaultValues: habitFormDefaults,
-    shouldFocusError: true,
-  });
-  const values = useWatch({ control: form.control }) as HabitFormValues;
-  const titleError = form.formState.errors.title?.message;
-  const busy = createCategory.isPending || createHabit.isPending;
-
-  const onSubmit = form.handleSubmit(async (formValues) => {
-    const category = categoryName.trim()
-      ? await createCategory.mutateAsync({ name: categoryName.trim(), color })
-      : null;
-    await createHabit.mutateAsync({
-      ...toHabitBody({ ...formValues, category: category?.id ?? '' }),
-      keep_logging: true,
-    });
-    toast.success(t('step2.created'));
-    await navigate('/welcome/calendar');
-  });
-
   return (
     <OnboardingTemplate
       step={2}
@@ -172,71 +119,10 @@ function StepFirstHabit() {
       subtitle={t('step2.subtitle')}
       skipTo="/welcome/calendar"
     >
-      <StackedForm
-        spacing={5}
-        onSubmit={(event) => {
-          void onSubmit(event).catch(() => undefined);
-        }}
-      >
-        <FieldGroup variant="spacious" legend={t('step2.category')}>
-          <TextField
-            label={t('step2.categoryName')}
-            value={categoryName}
-            maxLength={40}
-            onChange={(event) => setCategoryName(event.target.value)}
-          />
-          <ColorPicker label={t('categories:color')} value={color} onChange={setColor} />
-        </FieldGroup>
-        <FieldGroup variant="spacious" legend={t('step2.habit')}>
-          <Controller
-            control={form.control}
-            name="kind"
-            render={({ field }) => (
-              <SegmentedControl
-                label={t('habitForm:type.label')}
-                value={field.value}
-                onChange={field.onChange}
-                options={[
-                  { value: 'positive', label: t('habitForm:type.build') },
-                  { value: 'negative', label: t('habitForm:type.quit') },
-                ]}
-              />
-            )}
-          />
-          <TextField
-            label={t('habitForm:title.label')}
-            placeholder={t('habitForm:title.placeholder')}
-            maxLength={TITLE_MAX}
-            showCounter
-            value={values.title}
-            error={titleError ? t(`habitForm:errors.${titleError}`) : undefined}
-            {...form.register('title')}
-          />
-        </FieldGroup>
-        <HabitRulesFields form={form} values={values} />
-        <SupportingText size="xs">{t('step2.rulesHelp')}</SupportingText>
-        <PreviewSection label={t('step2.preview')}>
-          <HabitCard
-            habit={previewHabit(values, {
-              title: values.title.trim() || t('habitForm:title.placeholder'),
-              unitLabel: unitLabel(values.unit),
-              category: categoryName.trim() ? { name: categoryName.trim(), color } : null,
-            })}
-            status="pending"
-            detailsHref="#"
-            onLog={() => undefined}
-          />
-        </PreviewSection>
-        {createHabit.isError || createCategory.isError ? (
-          <Banner variant="error">{t('auth:errors.generic')}</Banner>
-        ) : null}
-        <Button type="submit" size={48} fullWidth loading={busy}>
-          {t('step2.submit')}
-        </Button>
-        <Button variant="ghost" onClick={() => void navigate('/welcome/first-habit/import')}>
-          {t('step2.importCsv')}
-        </Button>
-      </StackedForm>
+      <Banner variant="info">{t('common:redesign.body')}</Banner>
+      <Button size={48} fullWidth onClick={() => void navigate('/welcome/first-habit/import')}>
+        {t('step2.importCsv')}
+      </Button>
     </OnboardingTemplate>
   );
 }

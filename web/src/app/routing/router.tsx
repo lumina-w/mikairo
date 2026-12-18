@@ -108,11 +108,7 @@ export const routes: RouteObject[] = [
                   { path: '/', element: <Navigate to="/today" replace /> },
                   {
                     path: '/today',
-                    ...page(() => import('@/features/today/today-page'), 'TodayPage', [
-                      'today',
-                      'report',
-                      'shop',
-                    ]),
+                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
                   },
                   {
                     path: '/week/:isoWeek?',
@@ -130,33 +126,19 @@ export const routes: RouteObject[] = [
                   },
                   {
                     path: '/habits/new',
-                    ...page(() => import('@/features/habits/habit-form-page'), 'HabitFormPage', [
-                      'habitForm',
-                      'categories',
-                    ]),
+                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
                   },
                   {
                     path: '/habits/:id/edit',
-                    ...page(() => import('@/features/habits/habit-form-page'), 'HabitFormPage', [
-                      'habitForm',
-                      'categories',
-                    ]),
+                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
                   },
                   {
                     path: '/habits/:id',
-                    ...page(
-                      () => import('@/features/habits/habit-detail-page'),
-                      'HabitDetailPage',
-                      ['habitDetail', 'dashboard'],
-                    ),
+                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
                   },
                   {
                     path: '/categories/:id?',
-                    ...page(
-                      () => import('@/features/categories/categories-page'),
-                      'CategoriesPage',
-                      ['categories'],
-                    ),
+                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
                   },
                   {
                     path: '/sessions',
@@ -203,9 +185,7 @@ export const routes: RouteObject[] = [
                   },
                   {
                     path: '/archive',
-                    ...page(() => import('@/features/archive/archive-page'), 'ArchivePage', [
-                      'archive',
-                    ]),
+                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
                   },
                   {
                     path: '/shop',

@@ -17,10 +17,10 @@ function log(id: string, overrides: Partial<HabitLog> = {}): HabitLog {
     id,
     habit: 'habit-1',
     local_date: '2026-11-09',
-    value: 0.5,
-    checkin_index: null,
-    negative_status: null,
-    source: 'quick',
+    value: 500,
+    extra_value: null,
+    moment: null,
+    source: 'manual',
     note: null,
     client_created_at: '2026-11-09T13:00:00Z',
     is_deleted: false,
@@ -130,11 +130,11 @@ describe('sync engine', () => {
             ? {
                 changes: [
                   {
-                    entity: 'category',
-                    id: 'cat',
+                    entity: 'label',
+                    id: 'lab',
                     op: 'upsert',
                     change_seq: 2,
-                    data: { id: 'cat', name: 'Salud' },
+                    data: { id: 'lab', name: 'Mañana' },
                   },
                 ],
                 next_cursor: 'p2',
@@ -168,7 +168,7 @@ describe('sync engine', () => {
       'rejected',
     ]);
     expect(await db.habit_logs.get('remote')).toBeDefined();
-    expect(await db.categories.get('cat')).toBeDefined();
+    expect(await db.labels.get('lab')).toBeDefined();
     expect(pulls).toBe(2);
     expect(useSyncStore.getState()).toMatchObject({
       state: 'synced',
@@ -177,7 +177,7 @@ describe('sync engine', () => {
     });
   });
 
-  it('drops a log refused with habit_logging_off and keeps it in the report (R8)', async () => {
+  it('drops a log refused for an archived habit and keeps it in the report', async () => {
     await writeLocal('habit_log', 'upsert', log('paused'));
     server.use(
       http.post(`${base}/sync/push`, () =>
@@ -188,7 +188,7 @@ describe('sync engine', () => {
               entity: 'habit_log',
               id: 'paused',
               status: 'rejected',
-              code: 'habit_logging_off',
+              code: 'habit_archived',
               errors: null,
               clock_skew: false,
               server_version: null,
@@ -205,7 +205,7 @@ describe('sync engine', () => {
     expect(await pendingCount()).toBe(0);
     expect(await db.habit_logs.get('paused')).toBeUndefined();
     expect(await db.sync_rejections.toArray()).toMatchObject([
-      { id: 'paused', status: 'rejected', code: 'habit_logging_off' },
+      { id: 'paused', status: 'rejected', code: 'habit_archived' },
     ]);
   });
 

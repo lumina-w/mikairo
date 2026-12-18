@@ -2,7 +2,6 @@
 
 import uuid
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal
 
 import pytest
 
@@ -19,7 +18,7 @@ PUSH, PULL = "/api/v1/sync/push", "/api/v1/sync/pull"
 
 @pytest.fixture
 def water(user):
-    return make_habit(user, local_today(user) - timedelta(days=3), minimum=Decimal("1.5"))
+    return make_habit(user, local_today(user) - timedelta(days=3), minimum=1500)
 
 
 def log_op(habit, day, value, log_id=None, updated=None, op="upsert"):
@@ -29,7 +28,7 @@ def log_op(habit, day, value, log_id=None, updated=None, op="upsert"):
         "habit": str(habit.id),
         "local_date": str(day),
         "value": value,
-        "source": "quick",
+        "source": "manual",
         "client_created_at": stamp,
         "updated_at": stamp,
     }
@@ -58,10 +57,10 @@ def test_apply_duplicate_conflict_and_lww(auth_client, user, water):
     assert first.status_code == 200 and statuses == ["applied", "duplicate"]
     newer = push(auth_client, [log_op(water, today, 2, log_id, t0 + timedelta(minutes=5))]).json()
     assert newer["results"][0]["status"] == "applied"
-    assert newer["results"][0]["server_version"]["value"] == 2.0
+    assert newer["results"][0]["server_version"]["value"] == 2
     older = push(auth_client, [log_op(water, today, 9, log_id, t0 + timedelta(minutes=1))]).json()
     assert older["results"][0]["status"] == "conflict"
-    assert older["results"][0]["server_version"]["value"] == 2.0
+    assert older["results"][0]["server_version"]["value"] == 2
     stale_delete = push(
         auth_client, [log_op(water, today, 0, log_id, t0 + timedelta(minutes=2), op="delete")]
     ).json()
@@ -138,9 +137,7 @@ def test_session_push(auth_client, user):
     series = CalendarEventSeries.objects.create(
         user=user, source=source, external_id="s", title="F"
     )
-    habit = make_habit(
-        user, local_today(user) - timedelta(days=2), unit="hours", minimum=Decimal("1")
-    )
+    habit = make_habit(user, local_today(user) - timedelta(days=2), unit="minutes", minimum=60)
     from habits.models import Habit
 
     Habit.objects.filter(id=habit.id).update(link_type="calendar", calendar_series_id=series.id)

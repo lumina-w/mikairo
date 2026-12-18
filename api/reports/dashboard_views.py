@@ -13,7 +13,7 @@ from reports.selectors import dashboard
 
 FILTERS = [
     OpenApiParameter(
-        "category", OpenApiTypes.STR, description="Category id, or `none` for uncategorized habits."
+        "category", OpenApiTypes.STR, description="Key of a tree category, e.g. `health.physical`."
     ),
     OpenApiParameter("kind", enum=["positive", "negative"]),
 ]

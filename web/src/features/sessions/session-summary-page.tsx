@@ -25,9 +25,7 @@ export function SessionSummaryPage() {
   const minimum = item?.period.minimum ?? 0;
   const metMinimum = minimum > 0 && value >= minimum;
   const remaining = Math.max(0, minimum - value);
-  const { hours, minutes: rest } = splitMinutes(
-    item?.habit.unit === 'hours' ? remaining * 60 : remaining,
-  );
+  const { hours, minutes: rest } = splitMinutes(remaining);
   const remainingLabel = hours ? `${hours} h ${rest} min` : `${rest} min`;
   return (
     <Page title={t('summary.title')}>
@@ -49,7 +47,7 @@ export function SessionSummaryPage() {
             ? {
                 value,
                 min: minimum,
-                goal: item.period.target ?? minimum,
+                goal: item.period.target,
                 label: title,
                 valueText: `${formatNumber(value, i18n.language)} ${unit}`,
               }

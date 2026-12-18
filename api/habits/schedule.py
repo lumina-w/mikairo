@@ -13,7 +13,7 @@ its recurrence end. Weekdays: `week_start_day` is 0..6 with 0 = Monday;
 """
 
 import calendar
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 
@@ -32,6 +32,25 @@ SHORT_MONTH_DAY = 28  # month days above it need the "last day" confirmation
 
 # Horizons of the evaluation (PeriodResult.horizon).
 DAY, WEEK, MONTH, QUARTER = "day", "week", "month", "quarter"
+BIWEEKLY_HORIZON = "biweekly"
+
+# The horizons each frequency is evaluated on, its own first (the primary one,
+# which pays coins, takes freezes and drives milestones). Day rows exist only
+# for the forms with due days.
+HORIZONS = {
+    DAILY: (DAY, WEEK, MONTH, QUARTER),
+    WEEKLY: (WEEK, MONTH, QUARTER),
+    BIWEEKLY: (BIWEEKLY_HORIZON, DAY, MONTH, QUARTER),
+    MONTHLY: (MONTH, DAY, QUARTER),
+    QUARTERLY: (QUARTER,),
+}
+# Streaks are kept per streak horizon; a biweekly period counts two weeks.
+STREAK_OF = {DAY: DAY, WEEK: WEEK, BIWEEKLY_HORIZON: WEEK, MONTH: MONTH, QUARTER: QUARTER}
+STREAK_STEP = {BIWEEKLY_HORIZON: 2}
+
+
+def primary_horizon(frequency: str) -> str:
+    return HORIZONS[frequency][0]
 
 
 @dataclass(frozen=True)
@@ -94,8 +113,15 @@ def biweekly_start(schedule: Schedule, day: date) -> date:
     return anchor + timedelta(weeks=offset - offset % 2)
 
 
-def horizon_bounds(horizon: str, day: date, week_start_day: int) -> tuple[date, date]:
-    """The calendar period of `horizon` containing `day`."""
+def horizon_bounds(
+    horizon: str, day: date, week_start_day: int, anchor: Schedule | None = None
+) -> tuple[date, date]:
+    """The calendar period of `horizon` containing `day`; biweekly needs its schedule."""
+    if horizon == BIWEEKLY_HORIZON:
+        if anchor is None:
+            raise ValueError("biweekly periods need the schedule they are anchored on")
+        start = biweekly_start(anchor, day)
+        return start, start + timedelta(days=13)
     if horizon == DAY:
         return day, day
     if horizon == WEEK:
@@ -184,16 +210,36 @@ def _raw_slots(schedule: Schedule, through: date, cap: date | None) -> Iterator[
             day += timedelta(days=1)
 
 
+def segmented_slots(
+    segments: Sequence[tuple[Schedule, date | None]], through: date
+) -> Iterator[tuple[int, Slot]]:
+    """Slots of consecutive configuration segments, as (segment index, slot).
+
+    Each segment is a schedule starting where its configuration takes effect
+    and the last day it covers (None for the current one). The recurrence end
+    belongs to the habit, so the first schedule's is applied across segments.
+    """
+    if not segments:
+        return
+    last = _last_day(segments[0][0])
+    remaining = _count_limit(segments[0][0])
+    for index, (schedule, segment_end) in enumerate(segments):
+        cap = segment_end
+        if last is not None:
+            cap = last if cap is None else min(cap, last)
+        upto = through if cap is None else min(through, cap)
+        for slot in _raw_slots(schedule, upto, cap):
+            if remaining is not None:
+                if remaining <= 0:
+                    return
+                slot = Slot(slot.start, slot.end, min(slot.required, remaining))
+                remaining -= slot.required
+            yield index, slot
+
+
 def slots(schedule: Schedule, through: date) -> Iterator[Slot]:
     """Slots starting from the start date to `through`, honoring the recurrence end."""
-    last = _last_day(schedule)
-    remaining = _count_limit(schedule)
-    for slot in _raw_slots(schedule, through if last is None else min(through, last), last):
-        if remaining is not None:
-            if remaining <= 0:
-                return
-            slot = Slot(slot.start, slot.end, min(slot.required, remaining))
-            remaining -= slot.required
+    for _index, slot in segmented_slots([(schedule, None)], through):
         yield slot
 
 

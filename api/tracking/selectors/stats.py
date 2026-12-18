@@ -2,7 +2,6 @@
 
 import calendar
 from datetime import date
-from decimal import Decimal
 from typing import Any
 
 from django.db.models import QuerySet
@@ -10,10 +9,9 @@ from django.db.models import QuerySet
 from core.periods import week_start
 from core.time import local_today
 from habits.models import Habit
+from habits.schedule import primary_horizon
 from tracking.models import PeriodResult
-from tracking.services.evaluation import open_period_progress
-
-ZERO = Decimal("0")
+from tracking.services.evaluation import period_progress
 
 
 def stats_range(period: str, anchor: date, week_start_day: int) -> tuple[date, date]:
@@ -37,7 +35,7 @@ def habit_stats(habit: Habit, period: str, anchor: date | None) -> dict[str, Any
     start, end = stats_range(period, anchor or today, habit.user.week_start_day)
     results = list(
         PeriodResult.objects.filter(
-            habit=habit, period_start__gte=start, period_start__lte=end
+            habit=habit, is_primary=True, period_start__gte=start, period_start__lte=end
         ).order_by("period_start")
     )
     series = [
@@ -56,28 +54,26 @@ def habit_stats(habit: Habit, period: str, anchor: date | None) -> dict[str, Any
     met = sum(1 for r in results if r.met_minimum)
     met_target = sum(1 for r in results if r.met_target)
     protected = sum(1 for r in results if r.protected_by_freeze)
-    total = sum((r.total_value for r in results), ZERO)
+    total = sum(r.total_value for r in results)
 
-    current = open_period_progress(habit, today)
-    if current is not None:
-        open_period, outcome = current
-        if outcome is not None and start <= open_period.start <= end:
-            series.append(
-                {
-                    "period_start": open_period.start,
-                    "period_end": open_period.end,
-                    "total_value": outcome.total_value,
-                    "met_minimum": outcome.met_minimum,
-                    "met_target": outcome.met_target,
-                    "protected_by_freeze": False,
-                    "is_open": True,
-                }
-            )
-            total += outcome.total_value
-            if outcome.met_minimum and habit.kind == "positive":
-                due += 1
-                met += 1
-                met_target += 1 if outcome.met_target else 0
+    outcome = period_progress(habit, primary_horizon(habit.frequency), today)
+    if outcome is not None and outcome.end >= today and start <= outcome.start <= end:
+        series.append(
+            {
+                "period_start": outcome.start,
+                "period_end": outcome.end,
+                "total_value": outcome.total_value,
+                "met_minimum": outcome.met_minimum,
+                "met_target": outcome.met_target,
+                "protected_by_freeze": False,
+                "is_open": True,
+            }
+        )
+        total += outcome.total_value
+        if outcome.met_minimum and habit.kind == "positive":
+            due += 1
+            met += 1
+            met_target += 1 if outcome.met_target else 0
 
     return {
         "habit": habit.id,
@@ -90,7 +86,7 @@ def habit_stats(habit: Habit, period: str, anchor: date | None) -> dict[str, Any
         "periods_protected": protected,
         "compliance_rate": round(met / due, 4) if due else None,
         "total_value": total,
-        "average_per_period": (total / len(series)).quantize(Decimal("0.01")) if series else None,
+        "average_per_period": round(total / len(series), 2) if series else None,
         "focus": None,
         "current_streak": habit.current_streak,
         "best_streak": habit.best_streak,

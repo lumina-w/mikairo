@@ -22,7 +22,7 @@ export function CalendarDayDetail({
   const { t } = useTranslation(['calendar', 'common']);
   const habits = detail.habits;
   const done = habits.filter(
-    (h) => h.status === 'met' || h.status === 'clean' || h.status === 'protected',
+    (h) => h.status === 'minimum' || h.status === 'target' || h.status === 'protected',
   ).length;
   return (
     <section

@@ -1,15 +1,30 @@
-"""Habit validation (R3, R4, api/docs/data-model/erd.md "Habit")."""
+"""Habit validation (flow 06, R21 to R26, ADR 0019 section 3)."""
 
-from decimal import Decimal
 from typing import Any
 
 from django.utils.translation import gettext_lazy as _
 
 from core import registry
-from core.enums import Frequency, HabitKind, LinkType, Unit
+from core.enums import (
+    Frequency,
+    HabitKind,
+    LinkType,
+    MeasureUnit,
+    MonthlyMode,
+    RecurrenceEnd,
+)
 from core.errors import ApiError, ErrorCode
+from habits.schedule import SHORT_MONTH_DAY
 
-MAX_TIMES = {Frequency.WEEKLY: 7, Frequency.MONTHLY: 31}
+SCHEDULE_FIELDS = (
+    "frequency",
+    "schedule_days",
+    "times_per_period",
+    "monthly_mode",
+    "nth_week",
+    "month_days",
+)
+MIN_END_COUNT, MAX_END_COUNT = 2, 365
 
 
 class Errors:
@@ -29,101 +44,125 @@ class Errors:
             )
 
 
-def normalize_config(kind: str, config: dict[str, Any]) -> dict[str, Any]:
-    """Fill defaults: negative habits are `check`, one check-in, no minimum."""
+def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
+    """Clear the fields the frequency does not use and sort the day lists."""
     config = dict(config)
-    config.setdefault("checkins_per_day", 1)
-    if kind == HabitKind.NEGATIVE:
-        config.setdefault("unit", Unit.CHECK)
-        for name in ("minimum", "target", "times_per_period"):
-            config.setdefault(name, None)
-    for name in ("minimum", "target", "schedule_days", "times_per_period"):
+    for name in ("serving", *SCHEDULE_FIELDS[1:]):
         config.setdefault(name, None)
-    if config.get("schedule_days"):
-        config["schedule_days"] = sorted(set(config["schedule_days"]))
-    for name in ("minimum", "target"):
-        if config.get(name) is not None:
-            config[name] = Decimal(str(config[name])).quantize(Decimal("0.01"))
+    frequency = config["frequency"]
+    if frequency != Frequency.WEEKLY:
+        config["times_per_period"] = None
+    if frequency != Frequency.MONTHLY:
+        config["monthly_mode"] = None
+    if config["monthly_mode"] != MonthlyMode.NTH_WEEKDAY:
+        config["nth_week"] = None
+    if config["monthly_mode"] != MonthlyMode.MONTH_DAYS:
+        config["month_days"] = None
+    if frequency == Frequency.QUARTERLY or config["monthly_mode"] == MonthlyMode.MONTH_DAYS:
+        config["schedule_days"] = None
+    for name in ("schedule_days", "month_days"):
+        if config[name]:
+            config[name] = sorted(set(config[name]))
     return config
 
 
-def validate_presentation(kind: str, data: dict[str, Any], errors: Errors) -> None:
-    """Presentation fields (not versioned, R6): quick adds only on positive habits."""
-    if kind == HabitKind.NEGATIVE and data.get("quick_adds") is not None:
-        errors.add(
-            "quick_adds", "not_allowed_for_negative", _("Quick adds are for habits to build.")
-        )
-
-
-def validate_config(kind: str, config: dict[str, Any], errors: Errors) -> None:
-    unit = config.get("unit")
-    minimum, target = config.get("minimum"), config.get("target")
-    frequency = config.get("frequency")
-    checkins = config.get("checkins_per_day") or 1
-    times = config.get("times_per_period")
-    days = config.get("schedule_days")
-
-    if kind == HabitKind.NEGATIVE:
-        if unit != Unit.CHECK:
-            errors.add("unit", "negative_requires_check", _("A habit to quit uses check-ins."))
-        for name in ("minimum", "target", "times_per_period"):
-            if config.get(name) is not None:
-                errors.add(name, "not_allowed_for_negative", _("Not used by a habit to quit."))
-        if checkins != 1:
-            errors.add(
-                "checkins_per_day", "not_allowed_for_negative", _("Not used by a habit to quit.")
-            )
-    else:
-        if not unit:
-            errors.add("unit", "required", _("This field is required."))
-        if minimum is None:
-            errors.add("minimum", "required", _("This field is required."))
-        elif minimum <= 0:
+def validate_measure(
+    kind: str,
+    unit: str,
+    repeatable: bool,
+    config: dict[str, Any],
+    errors: Errors,
+) -> None:
+    """Minimum, target and serving against the kind and unit (flow 06 step 4)."""
+    minimum, target, serving = config["minimum"], config["target"], config.get("serving")
+    if kind == HabitKind.POSITIVE:
+        if minimum <= 0:
             errors.add("minimum", "min_value", _("Must be greater than zero."))
-        if target is not None and minimum is not None and target < minimum:
+        if target < minimum:
             errors.add(
                 "target", "target_below_minimum", _("Must be greater than or equal to the minimum.")
             )
-        if unit == Unit.CHECK and minimum is not None and minimum != minimum.to_integral_value():
-            errors.add("minimum", "whole_number", _("Check-ins are counted in whole numbers."))
-        if unit == Unit.CHECK and target is not None and target != target.to_integral_value():
-            errors.add("target", "whole_number", _("Check-ins are counted in whole numbers."))
-        if (
-            unit == Unit.CHECK
-            and frequency == Frequency.DAILY
-            and not times
-            and minimum is not None
-            and minimum > checkins
-        ):
-            errors.add(
-                "minimum", "minimum_above_checkins", _("Cannot exceed the check-ins per day.")
-            )
+    elif target > minimum:
+        errors.add("target", "target_above_limit", _("Must be less than or equal to the limit."))
+    if unit == MeasureUnit.YES_NO:
+        top = 1
+        for name, value in (("minimum", minimum), ("target", target)):
+            if value > top or (kind == HabitKind.POSITIVE and value != top):
+                errors.add(name, "yes_no_value", _("Yes or no habits count 1 a day."))
+    if serving is not None:
+        if not repeatable:
+            errors.add("serving", "requires_repeatable", _("Only repeatable habits use servings."))
+        elif serving <= 0:
+            errors.add("serving", "min_value", _("Must be greater than zero."))
+        else:
+            for name, value in (("minimum", minimum), ("target", target)):
+                if value % serving:
+                    errors.add(
+                        name, "not_serving_multiple", _("Must be a whole number of servings.")
+                    )
 
-    if checkins > 1 and unit != Unit.CHECK:
-        errors.add(
-            "checkins_per_day",
-            "checkins_require_check_unit",
-            _("Only check habits have several check-ins a day."),
-        )
 
-    if frequency == Frequency.DAILY:
-        if times is not None:
-            errors.add(
-                "times_per_period",
-                "not_allowed_for_frequency",
-                _("Daily habits use schedule days."),
-            )
-    elif frequency in MAX_TIMES:
-        if days is not None:
-            errors.add(
-                "schedule_days",
-                "not_allowed_for_frequency",
-                _("Use a daily habit with schedule days."),
-            )
-        if times is not None and not 1 <= times <= MAX_TIMES[frequency]:
-            errors.add("times_per_period", "out_of_range", _("Out of range for this frequency."))
-    if days is not None and (not days or any(d < 1 or d > 7 for d in days)):
+def validate_schedule(config: dict[str, Any], confirmed: bool, errors: Errors) -> None:
+    """The frequency forms (flow 06 step 5); raises 422 for an unconfirmed short month day."""
+    frequency = config["frequency"]
+    days = config.get("schedule_days")
+    mode = config.get("monthly_mode")
+    if days is not None and any(d < 1 or d > 7 for d in days):
         errors.add("schedule_days", "invalid", _("Use ISO weekdays 1 (Monday) to 7 (Sunday)."))
+    needs_days = frequency in (Frequency.WEEKLY, Frequency.BIWEEKLY) or (
+        frequency == Frequency.MONTHLY and mode in (MonthlyMode.WEEKDAYS, MonthlyMode.NTH_WEEKDAY)
+    )
+    if needs_days and not days:
+        errors.add("schedule_days", "required", _("Choose at least one weekday."))
+    if frequency == Frequency.WEEKLY:
+        times = config.get("times_per_period")
+        if times is None:
+            errors.add("times_per_period", "required", _("This field is required."))
+        elif days and not 1 <= times <= len(days):
+            errors.add(
+                "times_per_period", "out_of_range", _("At most one time per chosen weekday.")
+            )
+    if frequency == Frequency.MONTHLY:
+        if mode is None:
+            errors.add("monthly_mode", "required", _("This field is required."))
+        elif mode == MonthlyMode.NTH_WEEKDAY:
+            if days and len(days) != 1:
+                errors.add("schedule_days", "one_weekday", _("Choose exactly one weekday."))
+            if config.get("nth_week") is None:
+                errors.add("nth_week", "required", _("This field is required."))
+        elif mode == MonthlyMode.MONTH_DAYS:
+            month_days = config.get("month_days")
+            if not month_days:
+                errors.add("month_days", "required", _("Choose at least one day of the month."))
+            elif any(d < 1 or d > 31 for d in month_days):
+                errors.add("month_days", "invalid", _("Use days 1 to 31."))
+            elif max(month_days) > SHORT_MONTH_DAY and not confirmed:
+                errors.raise_if_any()
+                raise ApiError(
+                    422,
+                    ErrorCode.MONTH_DAY_CONFIRMATION_REQUIRED,
+                    _("Shorter months use their last day instead. Confirm to continue."),
+                )
+
+
+def validate_end(data: dict[str, Any], start_date: Any, errors: Errors) -> None:
+    end = data.get("recurrence_end", RecurrenceEnd.NEVER)
+    if end == RecurrenceEnd.ON_DATE:
+        end_date = data.get("end_date")
+        if end_date is None:
+            errors.add("end_date", "required", _("This field is required."))
+        elif end_date <= start_date:
+            errors.add("end_date", "before_start", _("Must be after the start date."))
+    elif data.get("end_date") is not None:
+        errors.add("end_date", "not_allowed", _("Only used when the habit ends on a date."))
+    if end == RecurrenceEnd.AFTER_COUNT:
+        count = data.get("end_count")
+        if count is None:
+            errors.add("end_count", "required", _("This field is required."))
+        elif not MIN_END_COUNT <= count <= MAX_END_COUNT:
+            errors.add("end_count", "out_of_range", _("Use 2 to 365 occurrences."))
+    elif data.get("end_count") is not None:
+        errors.add("end_count", "not_allowed", _("Only used when the habit ends after a count."))
 
 
 def validate_link(user: Any, link_type: str, series: Any, errors: Errors) -> None:

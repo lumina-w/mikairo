@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from core.enums import CategoryColor, Frequency, HabitKind
+from core.enums import Frequency, HabitKind, LifeAreaKey
 from tracking.view_serializers import HabitSummarySerializer
 
 PERIODS = ["week", "month", "quarter"]
@@ -13,24 +13,14 @@ def rate_field() -> serializers.FloatField:
 class DashboardQuerySerializer(serializers.Serializer):
     period = serializers.ChoiceField(choices=PERIODS, default="week")
     anchor = serializers.DateField(required=False)
-    category = serializers.CharField(required=False)
+    category = serializers.CharField(required=False, max_length=60)
     kind = serializers.ChoiceField(choices=HabitKind.choices, required=False)
-
-    def validate_category(self, value: str) -> str:
-        if value == "none":
-            return value
-        try:
-            return str(serializers.UUIDField().to_internal_value(value))
-        except serializers.ValidationError as exc:
-            raise serializers.ValidationError(exc.detail) from exc
 
 
 class HeatmapQuerySerializer(serializers.Serializer):
     year = serializers.IntegerField(min_value=2020, max_value=2100)
-    category = serializers.CharField(required=False)
+    category = serializers.CharField(required=False, max_length=60)
     kind = serializers.ChoiceField(choices=HabitKind.choices, required=False)
-
-    validate_category = DashboardQuerySerializer.validate_category
 
 
 class _Header(serializers.Serializer):
@@ -73,17 +63,21 @@ class DashboardHabitsSerializer(_Header):
     habits = DashboardHabitRowSerializer(many=True)
 
 
-class DashboardCategoryRowSerializer(serializers.Serializer):
-    category = serializers.UUIDField(allow_null=True)
-    name = serializers.CharField(allow_null=True)
-    color = serializers.ChoiceField(choices=CategoryColor.choices, allow_null=True)
+class TreeCategoryFields(serializers.Serializer):
+    category = serializers.CharField(help_text="Key of the tree category.")
+    area = serializers.ChoiceField(choices=LifeAreaKey.choices)
+    name_es = serializers.CharField()
+    name_en = serializers.CharField()
+
+
+class DashboardCategoryRowSerializer(TreeCategoryFields):
     compliance_rate = rate_field()
     periods_due = serializers.IntegerField(min_value=0)
     periods_met = serializers.IntegerField(min_value=0)
 
 
 class DashboardCategoriesSerializer(_Header):
-    """`category = null` groups uncategorized habits."""
+    """Compliance per category of the tree."""
 
     categories = DashboardCategoryRowSerializer(many=True)
 
@@ -136,10 +130,7 @@ class FocusHabitSerializer(serializers.Serializer):
     sessions = serializers.IntegerField(min_value=0)
 
 
-class FocusCategorySerializer(serializers.Serializer):
-    category = serializers.UUIDField(allow_null=True)
-    name = serializers.CharField(allow_null=True)
-    color = serializers.ChoiceField(choices=CategoryColor.choices, allow_null=True)
+class FocusCategorySerializer(TreeCategoryFields):
     minutes = serializers.IntegerField(min_value=0)
 
 

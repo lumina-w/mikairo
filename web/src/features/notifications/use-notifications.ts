@@ -45,7 +45,6 @@ export function noticeTarget(notice: AppNotification): string | null {
   const habit = typeof payload.habit_id === 'string' ? payload.habit_id : null;
   switch (notice.type) {
     case 'milestone':
-    case 'habit_consolidated':
       return habit ? `/habits/${habit}` : null;
     case 'weekly_report':
       return typeof payload.week_start === 'string' ? `/report/${payload.week_start}` : null;

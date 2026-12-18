@@ -1,6 +1,5 @@
 import uuid
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal
 from unittest import mock
 
 import pytest
@@ -21,7 +20,7 @@ def payload(habit, day, **extra):
         "id": str(uuid.uuid4()),
         "habit": str(habit.id),
         "local_date": str(day),
-        "source": "quick",
+        "source": "manual",
         "client_created_at": now,
         "updated_at": now,
     }
@@ -36,7 +35,7 @@ def today(user):
 
 @pytest.fixture
 def water(user, today):
-    return make_habit(user, today - timedelta(days=5), minimum=Decimal("1.5"))
+    return make_habit(user, today - timedelta(days=5), minimum=1500, target=2000, repeatable=True)
 
 
 class TestCreateLog:
@@ -44,7 +43,7 @@ class TestCreateLog:
         assert api_client.post(URL, payload(water, today, value=1)).status_code == 401
 
     def test_create_and_replay_is_idempotent(self, auth_client, water, today):
-        data = payload(water, today, value=0.5)
+        data = payload(water, today, value=500)
         first = auth_client.post(URL, data)
         second = auth_client.post(URL, data)
         assert (first.status_code, second.status_code) == (201, 200)
@@ -53,7 +52,7 @@ class TestCreateLog:
 
     def test_closed_period_is_reevaluated_on_write(self, auth_client, water, today):
         yesterday = today - timedelta(days=1)
-        auth_client.post(URL, payload(water, yesterday, value=2))
+        auth_client.post(URL, payload(water, yesterday, value=2000))
         result = PeriodResult.objects.get(habit=water, period_start=yesterday)
         assert result.met_minimum
 
@@ -89,28 +88,61 @@ class TestCreateLog:
         response = auth_client.post(URL, payload(water, today, value=-1))
         assert response.status_code == 400 and "value" in response.json()["errors"]
 
-    def test_check_slots(self, auth_client, user, today):
-        pills = make_habit(user, today, unit="check", minimum=Decimal("2"), checkins_per_day=2)
-        assert auth_client.post(URL, payload(pills, today, checkin_index=1)).status_code == 201
-        duplicate = auth_client.post(URL, payload(pills, today, checkin_index=1))
-        assert duplicate.status_code == 409 and duplicate.json()["code"] == "checkin_already_logged"
-        assert auth_client.post(URL, payload(pills, today, checkin_index=3)).status_code == 400
-        assert auth_client.post(URL, payload(pills, today)).status_code == 400
-        second = auth_client.post(URL, payload(pills, today, checkin_index=2))
-        assert second.status_code == 201 and second.json()["value"] == 1.0
-
-    def test_negative_habit_one_status_per_day(self, auth_client, user, today):
-        quit_ = make_habit(user, today, kind="negative")
+    def test_one_log_a_day_unless_repeatable(self, auth_client, user, today):
+        walk = make_habit(user, today - timedelta(days=1), unit="minutes", minimum=30)
+        assert auth_client.post(URL, payload(walk, today, value=20)).status_code == 201
+        again = auth_client.post(URL, payload(walk, today, value=10))
+        assert again.status_code == 409 and again.json()["code"] == "day_already_logged"
         assert (
-            auth_client.post(URL, payload(quit_, today, negative_status="relapse")).status_code
+            auth_client.post(URL, payload(walk, today - timedelta(days=1), value=5)).status_code
             == 201
         )
-        again = auth_client.post(URL, payload(quit_, today, negative_status="clean"))
-        assert again.status_code == 409
-        assert auth_client.post(URL, payload(quit_, today, value=1)).status_code == 400
+
+    def test_repeatable_habits_sum_several_logs(self, auth_client, water, today):
+        for value in (250, 250, 500):
+            assert auth_client.post(URL, payload(water, today, value=value)).status_code == 201
+        assert sum(HabitLog.objects.filter(habit=water).values_list("value", flat=True)) == 1000
+
+    def test_yes_no_logs_zero_or_one(self, auth_client, user, today):
+        bed = make_habit(user, today, unit="yes_no")
+        bad = auth_client.post(URL, payload(bed, today, value=2))
+        assert bad.status_code == 400 and bad.json()["errors"]["value"][0]["code"] == "yes_no_value"
+        assert auth_client.post(URL, payload(bed, today, value=1)).status_code == 201
+
+    def test_serving_logs_add_exactly_one_serving(self, auth_client, user, today):
+        glass = make_habit(user, today, minimum=1000, target=2000, serving=250, repeatable=True)
+        bad = auth_client.post(URL, payload(glass, today, value=200, source="serving"))
+        assert bad.json()["errors"]["value"][0]["code"] == "serving_value"
+        ok = auth_client.post(URL, payload(glass, today, value=250, source="serving"))
+        assert ok.status_code == 201 and ok.json()["source"] == "serving"
+
+    def test_extra_value_and_moment_follow_the_habit(self, auth_client, user, water, today):
+        run = make_habit(
+            user, today, unit="minutes", minimum=30, extra_unit="meters", moments=["morning"]
+        )
+        assert (
+            auth_client.post(
+                URL, payload(run, today, value=40, extra_value=5000, moment="morning")
+            ).status_code
+            == 201
+        )
+        refused = auth_client.post(URL, payload(water, today, value=1, extra_value=3))
+        assert refused.json()["errors"]["extra_value"][0]["code"] == "not_allowed"
+        wrong = auth_client.post(URL, payload(water, today, value=1, moment="evening"))
+        assert wrong.json()["errors"]["moment"][0]["code"] == "not_allowed"
+
+    def test_quit_habits_log_how_much(self, auth_client, user, today):
+        smoke = make_habit(user, today, kind="negative", unit="times", minimum=3, target=0)
+        created = auth_client.post(URL, payload(smoke, today, value=2))
+        assert created.status_code == 201 and created.json()["value"] == 2
+
+    def test_archived_habits_refuse_logs(self, auth_client, water, today):
+        Habit.objects.filter(id=water.id).update(status="archived")
+        response = auth_client.post(URL, payload(water, today, value=1))
+        assert response.status_code == 422 and response.json()["code"] == "habit_archived"
 
     def test_session_tracked_habits_refuse_logs(self, auth_client, user, today):
-        habit = make_habit(user, today, unit="hours", minimum=Decimal("2"))
+        habit = make_habit(user, today, unit="minutes", minimum=120)
         Habit.objects.filter(id=habit.id).update(link_type="calendar")
         response = auth_client.post(URL, payload(habit, today, value=1))
         assert (
@@ -162,8 +194,8 @@ class TestListUpdateDelete:
 
     def test_update_reevaluates_and_detects_staleness(self, auth_client, water, today):
         yesterday = today - timedelta(days=1)
-        created = auth_client.post(URL, payload(water, yesterday, value=2)).json()
-        auth_client.patch(f"{URL}/{created['id']}", {"value": 0.5})
+        created = auth_client.post(URL, payload(water, yesterday, value=2000)).json()
+        auth_client.patch(f"{URL}/{created['id']}", {"value": 500})
         assert not PeriodResult.objects.get(habit=water, period_start=yesterday).met_minimum
         stale = auth_client.patch(
             f"{URL}/{created['id']}", {"value": 3, "updated_at": created["updated_at"]}
@@ -201,7 +233,7 @@ class TestListUpdateDelete:
 class TestStatsAndHistory:
     def test_stats_for_the_week(self, mid_month, auth_client, water, today):
         for n in range(1, 4):
-            auth_client.post(URL, payload(water, today - timedelta(days=n), value=2))
+            auth_client.post(URL, payload(water, today - timedelta(days=n), value=2000))
         body = auth_client.get(
             f"/api/v1/habits/{water.id}/stats", {"period": "month", "anchor": str(today)}
         ).json()
@@ -211,15 +243,16 @@ class TestStatsAndHistory:
         assert body["current_streak"] >= 3
 
     def test_history_is_paginated_newest_first(self, auth_client, water, today):
-        auth_client.post(URL, payload(water, today - timedelta(days=1), value=2))
+        auth_client.post(URL, payload(water, today - timedelta(days=1), value=2000))
         body = auth_client.get(f"/api/v1/habits/{water.id}/history").json()
         starts = [r["period_start"] for r in body["results"]]
         assert starts == sorted(starts, reverse=True)
-        first = body["results"][0]
-        assert first["config"]["minimum"] == 1.5
-        failed = [r for r in body["results"] if not r["met_minimum"]]
-        assert all(r["freeze_deadline"] for r in failed)
-        assert body["results"][0]["freeze_deadline"] is None
+        days = [r for r in body["results"] if r["horizon"] == "day"]
+        assert days[0]["config"]["minimum"] == 1500 and days[0]["is_primary"] is True
+        assert days[0]["state"] == "target" and days[0]["freeze_deadline"] is None
+        failed = [r for r in days if not r["met_minimum"]]
+        assert failed and all(r["freeze_deadline"] for r in failed)
+        assert all(r["freeze_deadline"] is None for r in body["results"] if not r["is_primary"])
 
     def test_stats_period_validation(self, auth_client, water):
         assert (
@@ -245,7 +278,7 @@ class TestEvaluationJob:
         assert evaluate_user_periods(str(user.id)) == 1
         user.refresh_from_db()
         assert user.last_period_evaluation_at is not None
-        assert PeriodResult.objects.filter(habit=water).count() == 5
+        assert PeriodResult.objects.filter(habit=water, horizon="day").count() == 5
 
 
 def test_stats_ranges():

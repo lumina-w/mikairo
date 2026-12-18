@@ -14,7 +14,22 @@ def test_enums_are_public_and_cacheable(api_client):
     response = api_client.get("/api/v1/meta/enums")
     assert response.status_code == 200
     body = response.json()
-    assert body["units"] == ["check", "times", "minutes", "hours", "liters", "milliliters", "grams"]
+    assert body["units"] == [
+        "yes_no",
+        "times",
+        "minutes",
+        "milliliters",
+        "grams",
+        "steps",
+        "meters",
+        "pages",
+        "words",
+        "kilocalories",
+        "money",
+    ]
+    assert body["frequencies"] == ["daily", "weekly", "biweekly", "monthly", "quarterly"]
+    assert body["currencies"] == ["cop", "usd"]
+    assert body["moments"] == ["morning", "afternoon", "evening"]
     assert body["milestone_thresholds"] == [7, 14, 30, 90, 180, 365]
     assert body["gamification"] == {
         "coins_per_minimum": 5,
@@ -23,20 +38,10 @@ def test_enums_are_public_and_cacheable(api_client):
         "streak_freeze_window_hours": 48,
         "streak_freeze_max_available": 3,
     }
-    assert body["category_colors"] == [
-        "blue",
-        "indigo",
-        "violet",
-        "fuchsia",
-        "rose",
-        "orange",
-        "amber",
-        "lime",
-        "green",
-        "teal",
-        "cyan",
-        "slate",
-    ]
-    assert (body["limits"]["checkin_label_max"], body["limits"]["quick_adds_max"]) == (24, 4)
+    assert "category_colors" not in body
+    assert (body["limits"]["habit_title_max"], body["limits"]["reminders_per_habit_max"]) == (
+        60,
+        10,
+    )
     assert body["privacy_policy_version"] == "1"
     assert response["Cache-Control"] == "public, max-age=3600"
