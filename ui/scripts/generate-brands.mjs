@@ -32,15 +32,15 @@ const onPrimaryMark = await sharp(Buffer.from(onPrimarySvg), { density: 2400 })
   .png()
   .toBuffer();
 
-async function placeMark(size, width, height, rounded = false) {
+async function placeMark(size, width, height, circular = false) {
   const mark = await sharp(onPrimaryMark)
     .resize(width, height, { fit: 'inside', kernel: 'lanczos3' })
     .png()
     .toBuffer();
-  const canvas = rounded
+  const canvas = circular
     ? sharp(
         Buffer.from(
-          `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><rect width="${size}" height="${size}" rx="${size * 0.22}" fill="${color.light.action}"/></svg>`,
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${size / 2}" fill="${color.light.action}"/></svg>`,
         ),
       )
     : sharp({
@@ -49,8 +49,10 @@ async function placeMark(size, width, height, rounded = false) {
   return png(canvas.composite([{ input: mark, gravity: 'centre' }]));
 }
 
+// The browser and `any` icons are a full circle; the Apple touch and maskable
+// icons stay square because iOS and the launcher apply their own mask.
 function regularIcon(size) {
-  const box = Math.round(size * 0.9);
+  const box = Math.round(size * 0.72);
   return placeMark(size, box, box, true);
 }
 
