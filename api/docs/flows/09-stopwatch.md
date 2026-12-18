@@ -1,0 +1,154 @@
+# Flow 09. Stopwatch
+
+Status: proposal, written on 18-12-2026 and waiting for the owner. Nothing
+of it is built: `HabitLog.source` already accepts `stopwatch`, the rest
+waits for approval.
+
+The user times a free habit that uses Time, pauses and resumes it, and on
+stop confirms the minutes, which become a normal log. Rules: R13, R25, R28
+and R30 of `/docs/product/business-rules.md`, item 18 of
+`/docs/product/mvp-scope.md`, ADR 0020 and `StopwatchRun` in
+`/docs/data-model/redesign.md`.
+
+## Contents
+
+- [Journey](#journey)
+- [API](#api)
+- [Web](#web)
+- [Owner decisions](#owner-decisions)
+
+## Journey
+
+1. **Pick the habit.** From the Stopwatch tab (a list of the active free
+   habits whose unit or extra unit is `minutes`) or from the habit's card in
+   Today. Calendar habits use focus sessions instead (R16).
+2. **Start.** The run starts at once. The screen shows the elapsed time, the
+   habit and its progress today. Only one run per user; while one is open
+   the Stopwatch tab opens it.
+3. **Pause and resume**, as many times as needed. The elapsed time leaves
+   out the pauses.
+4. **Stop.** The screen proposes the measured minutes (rounded to the
+   nearest minute, half up, at least 1) and the user confirms or adjusts them.
+   - Unit `minutes`: the minutes are the log's value.
+   - Extra unit `minutes`: the minutes are the extra value and the user
+     enters the main value on the same screen.
+   - An optional moment (repeatable habits) and an optional note, as in
+     Today.
+   The log goes on the day the run started, even when it is stopped after
+   midnight.
+5. **Discard.** A running or paused run can be thrown away; nothing is
+   logged.
+6. **Away from the app.** The run keeps counting with the app closed or
+   offline, because the time comes from timestamps. A local notification
+   shows that it is running.
+
+## API
+
+All paths are under `/api/v1/`, session authentication, scope `user`
+(`sync` for the sync endpoints).
+
+### Model
+
+`tracking.StopwatchRun`: client `id`, `user`, `habit`, `local_date` (the
+start day), `started_at`, `paused_at` (null while running),
+`paused_seconds`, `status` (`running`, `paused`, `stopped`, `discarded`),
+`stopped_at`, `measured_minutes`, `confirmed_minutes`, `log` (the log it
+produced), `updated_at`, `change_seq`. At most one `running` or `paused`
+run per user (partial unique index). The log keeps `source = stopwatch` and
+a link back to the run.
+
+### Operations
+
+| Step | Method and path | Notes |
+|---|---|---|
+| 1 | `GET /habits?link_type=free&timed=true&status=active` | `timed` is new: unit or extra unit `minutes` |
+| 2 | `POST /stopwatch-runs` | Start; idempotent by the client `id` (replay answers `200`) |
+| 2 | `GET /stopwatch-runs/current` | The open run, or `204` |
+| 3 | `PATCH /stopwatch-runs/{id}` | Pause and resume: the device sends `status`, `paused_at` and `paused_seconds`; `If-Unmodified-Since` |
+| 4 | `POST /stopwatch-runs/{id}/stop` | Closes the run and creates the log in one transaction |
+| 5 | `POST /stopwatch-runs/{id}/discard` | |
+| 6 | `POST /sync/push`, `GET /sync/pull` | New entity `stopwatch_run`: full state, last write wins (R13) |
+
+### Data of `POST /stopwatch-runs`
+
+| Field | Required | Rule |
+|---|---|---|
+| `id` | Yes | Client UUID |
+| `habit` | Yes | An active free habit of the user with unit or extra unit `minutes` |
+| `started_at` | Yes | Device instant, not in the future beyond the skew R13 allows |
+| `local_date` | Yes | The start day in the user's timezone; from the habit's start to today |
+
+### Data of `POST /stopwatch-runs/{id}/stop`
+
+| Field | Required | Rule |
+|---|---|---|
+| `stopped_at` | Yes | Device instant, after `started_at` |
+| `paused_seconds` | Yes | Total of the pauses, >= 0 |
+| `confirmed_minutes` | Yes | Integer, 1 to 1440 |
+| `log_id` | Yes | Client UUID of the log it creates, so the device can show it before the answer |
+| `value` | When the extra unit is `minutes` | The main value, by the rules of `POST /logs` |
+| `moment`, `note` | No | As in `POST /logs` |
+
+The server computes `measured_minutes` from the instants, stores both
+values and creates the `HabitLog` with the log rules of flow 08 (value or
+extra value = `confirmed_minutes`).
+
+### Answers and errors
+
+| Case | Answer |
+|---|---|
+| Started | `201`; a replay `200` |
+| A field rule above | `400` `validation_error` on the field |
+| Another run open | `409` `stopwatch_already_running` with the open run's `id` |
+| Calendar habit, or no `minutes` unit | `422` `stopwatch_not_allowed` |
+| Archived habit (start or stop) | `422` `habit_archived` |
+| Non-repeatable habit already logged that day (start or stop) | `409` `day_already_logged` |
+| Stop or pause of a closed run | `409` `stopwatch_closed` |
+| Another user's habit or run | `404` |
+| Sync push item with any of these | `rejected` with the same code |
+
+Archiving or deleting a habit discards its open run.
+
+### Tests
+
+`api/tracking/tests/test_stopwatch.py`: each field rule, one open run per
+user (also through sync push from two devices), pause and resume
+arithmetic, the rounding (half a minute rounds up; 29 s is 1 minute, 150 s
+is 3), the log on the
+start day across midnight, both unit cases, the archived habit, discard,
+idempotent replays, the export section and user scoping.
+
+## Web
+
+### Route
+
+`/stopwatch`, and a start button on free Time habits in Today.
+
+### States
+
+- The run lives in Dexie with its outbox entries; the elapsed time is
+  `now - started_at - paused_seconds` (minus the current pause), redrawn
+  each second while visible, never counted with intervals.
+- Opening the app with an open run (this device or, after a pull, another)
+  goes back to it.
+- On stop, the log is written to Dexie at once with the run's `log_id`
+  ("Sin sincronizar" until pushed).
+- A local notification while running, removed on stop or discard.
+
+### Components from `@mikairo/ui`
+
+Large time display, start, pause, resume and stop buttons, a minutes
+stepper for the confirmation, number field with unit for the main value,
+moment chips, habit picker list, banner. Requested once the owner approves.
+
+## Owner decisions
+
+Waiting for the owner; recommended answers first.
+
+1. **Where the run lives.** On the server, synced like focus sessions, so
+   another device sees it and the one-run rule holds across devices.
+2. **A non-repeatable habit already logged that day** cannot start a run;
+   the user edits the existing log instead.
+3. **A run left open for days** still logs on its start day, with the
+   confirmation capped at 1440 minutes (one day).
+4. **Archiving or deleting a habit** discards its open run without a log.

@@ -23,7 +23,7 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 6 | Create a habit | [06-create-a-habit.md](06-create-a-habit.md) | Approved; API done |
 | 7 | Manage habits | [07-manage-habits.md](07-manage-habits.md) | Approved; API done |
 | 8 | Log the day (Today) | [08-log-the-day.md](08-log-the-day.md) | Approved; API done |
-| 9 | Stopwatch | | Not written |
+| 9 | Stopwatch | [09-stopwatch.md](09-stopwatch.md) | Proposal |
 | 10 | Period evaluation and closing | [10-period-evaluation.md](10-period-evaluation.md) | Approved; API done |
 | 11 | CSV import of habits | | Not written |
 | 12 | Connect the calendar | | Not written |
