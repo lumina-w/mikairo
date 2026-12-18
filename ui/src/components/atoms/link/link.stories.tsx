@@ -19,10 +19,6 @@ export const Standalone: Story = {
   tags: ['!dev'],
   args: { variant: 'standalone', children: 'Create an account' },
 };
-export const StandaloneArrow: Story = {
-  tags: ['!dev'],
-  args: { variant: 'standalone', arrow: true, children: 'See all habits' },
-};
 export const Muted: Story = { tags: ['!dev'], args: { tone: 'muted', children: 'Terms of use' } };
 export const External: Story = {
   tags: ['!dev'],

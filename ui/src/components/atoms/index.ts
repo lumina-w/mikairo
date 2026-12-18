@@ -16,6 +16,7 @@ export type { IconProps, IconSize, IconTone } from '@/components/atoms/icon';
 export { IconButton } from '@/components/atoms/icon-button';
 export type {
   IconButtonDisabledProps,
+  IconButtonLoadingProps,
   IconButtonProps,
   IconButtonShape,
   IconButtonVariant,

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Bell, Eye, X } from 'lucide-react';
+import { Bell, Eye, EyeOff, X } from 'lucide-react';
 import { IconButton } from '@/components/atoms/icon-button';
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
@@ -20,6 +20,14 @@ export const Secondary: Story = {
   tags: ['!dev'],
   args: { variant: 'secondary', icon: Bell, 'aria-label': 'Reminders' },
 };
+export const Field: Story = {
+  tags: ['!dev'],
+  args: { variant: 'field', icon: Eye, pressedIcon: EyeOff, 'aria-label': 'Show password' },
+};
+export const FieldPressed: Story = {
+  tags: ['!dev'],
+  args: { ...Field.args, pressed: true },
+};
 export const Circle: Story = { tags: ['!dev'], args: { shape: 'circle', variant: 'secondary' } };
 
 export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: ['button'] } } };
@@ -35,4 +43,8 @@ export const Pressed: Story = {
 export const Disabled: Story = {
   tags: ['!dev'],
   args: { disabled: true, disabledReason: 'Nothing to close yet' },
+};
+export const Loading: Story = {
+  tags: ['!dev'],
+  args: { loading: true, loadingReason: 'Closing the session' },
 };

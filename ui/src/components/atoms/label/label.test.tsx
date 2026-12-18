@@ -22,8 +22,8 @@ describe('Label', () => {
     expect(screen.getByRole('textbox', { name: 'Display name (optional)' })).toBeInTheDocument();
   });
 
-  it('dims itself when disabled', () => {
+  it('softens itself when disabled', () => {
     render(<Label disabled>Email</Label>);
-    expect(screen.getByText('Email').className).toContain('opacity-(--mk-opacity-disabled)');
+    expect(screen.getByText('Email').className).toContain('text-fg-subtle');
   });
 });

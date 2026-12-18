@@ -58,15 +58,19 @@ export function Checkbox({
       <span
         aria-hidden="true"
         className={cn(
-          'pointer-events-none flex size-5.5 items-center justify-center rounded-sm border-(length:--mk-border-width-emphasis) bg-surface text-on-action transition-colors duration-micro',
+          'pointer-events-none flex size-5.5 items-center justify-center rounded-sm border-(length:--mk-border-width-emphasis) bg-surface text-on-action transition-control',
           invalid ? 'border-danger' : 'border-border-control',
           !disabled && 'peer-hover:border-fg-subtle',
-          'peer-checked:border-action peer-checked:bg-action peer-checked:[&>svg]:opacity-100',
+          'peer-checked:border-action peer-checked:bg-action peer-checked:[&>svg]:scale-100 peer-checked:[&>svg]:opacity-100',
+          !disabled && 'peer-active:scale-90',
           'peer-focus-visible:outline-(length:--mk-border-width-focus) peer-focus-visible:outline-offset-(--mk-offset-focus) peer-focus-visible:outline-action peer-focus-visible:outline-solid',
           disabled && 'opacity-(--mk-opacity-disabled)',
         )}
       >
-        <Check strokeWidth={3} className="size-(--mk-size-icon-sm) opacity-0" />
+        <Check
+          strokeWidth={3}
+          className="size-(--mk-size-icon-sm) scale-50 opacity-0 transition-control"
+        />
       </span>
     </span>
   );

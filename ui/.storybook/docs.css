@@ -7,17 +7,24 @@
   color: var(--mk-color-fg);
 }
 
-.sbdocs-content :is(h1, h2, h3, h4, h5, h6, p, li, td, th, blockquote) {
+/* Previews and samples (sb-unstyled) keep the component's own colour and margins. */
+.sbdocs-content :is(h1, h2, h3, h4, h5, h6, p, li, td, th, blockquote):not(.sb-unstyled *) {
   color: inherit;
 }
 
-.sbdocs-content :is(a, a code) {
+.sbdocs-content :is(a, a code):not(.sb-unstyled *) {
   color: var(--mk-color-action-text);
 }
 
 .sbdocs-content.sbdocs-content table :is(th, td) {
   color: var(--mk-color-fg);
   border-color: var(--mk-color-border);
+  vertical-align: top;
+}
+
+/* Tailwind's preflight drops list markers; numbered lists such as Anatomy keep them. */
+.sbdocs-content ol:not(.sb-unstyled *) {
+  list-style: decimal;
 }
 
 .sbdocs-content table :is(thead, tbody) > tr {
@@ -29,7 +36,7 @@
   background-color: var(--mk-color-surface-sunken);
 }
 
-.sbdocs-content :not(pre) > code {
+.sbdocs-content :not(pre) > code:not(.sb-unstyled *) {
   color: inherit;
   background-color: var(--mk-color-surface-sunken);
   border-color: var(--mk-color-border);

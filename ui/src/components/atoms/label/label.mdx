@@ -1,4 +1,3 @@
-import { Input } from '@/components/atoms/input';
 import { Label } from '@/components/atoms/label';
 import * as LabelStories from './label.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
 import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
@@ -61,7 +60,9 @@ Label has one size, the `label` text style.
     </tr>
     <tr>
       <td>Disabled</td>
-      <td>Its field is disabled.</td>
+      <td>
+        Its field is disabled: the text turns <code>fg-subtle</code>, which keeps 4.5:1.
+      </td>
       <ThemePreview of={LabelStories.Disabled} layout="cells" />
     </tr>
   </tbody>
@@ -75,7 +76,7 @@ Label has one size, the `label` text style.
     { part: 'Text', token: '--mk-color-fg' },
     { part: 'Optional text', token: '--mk-color-fg-muted' },
     { part: 'Optional text', token: '--mk-font-weight-regular' },
-    { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Text (disabled)', token: '--mk-color-fg-subtle' },
   ]}
 />
 
@@ -86,7 +87,7 @@ Label has one size, the `label` text style.
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. `htmlFor` links the label to its field. Verified by `src/components/atoms/label/label.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `fg` and `fg-muted` are contrast pairs of the Colors foundation. Verified by `tests/foundations.test.ts`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `fg` and `fg-muted` are contrast pairs of the [Colors](?path=/docs/foundations-colors--docs) foundation. Verified by `tests/foundations.test.ts`.
 - [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Fields that take input have labels. The optional text is part of the accessible name. Verified by `src/components/atoms/label/label.test.tsx`.
 
 Label has no keyboard interaction.
@@ -110,16 +111,13 @@ Label has no keyboard interaction.
       <td>
         Link the label with htmlFor.
         <PracticeExample>
-          <span className="flex flex-col gap-1">
-            <Label htmlFor="do-email">Email</Label>
-            <Input id="do-email" type="email" />
-          </span>
+          <code>{'<Label htmlFor="email">Email</Label>'}</code>
         </PracticeExample>
       </td>
       <td>
         Use the placeholder as the label.
         <PracticeExample>
-          <Input aria-label="Email" placeholder="Email" />
+          <code>{'<Input placeholder="Email" />'}</code>
         </PracticeExample>
       </td>
     </tr>

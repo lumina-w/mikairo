@@ -1,4 +1,6 @@
-import { type ComponentProps, type ReactNode, useId } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
+import { type ComponentProps, type ReactNode, type Ref, useId, useRef, useState } from 'react';
+import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 import { cn } from '@/lib/cn';
 
@@ -12,14 +14,41 @@ export type InputType = 'email' | 'password' | 'text';
 export type InputDisabledProps =
   { disabled?: false; disabledReason?: never } | { disabled: true; disabledReason: string };
 
-export type InputProps = Omit<ComponentProps<'input'>, 'disabled' | 'size' | 'type'> &
-  InputDisabledProps & {
+/** A read-only input says why it cannot be edited, in the same tooltip. */
+export type InputReadOnlyProps =
+  { readOnly?: false; readOnlyReason?: never } | { readOnly: true; readOnlyReason: string };
+
+/**
+ * An input always has an accessible name: `aria-label`, `aria-labelledby`, or an `id` that a
+ * visible Label points at with `htmlFor`.
+ */
+export type InputNameProps =
+  | { 'aria-label': string; 'aria-labelledby'?: string; id?: string }
+  | { 'aria-label'?: string; 'aria-labelledby': string; id?: string }
+  | { 'aria-label'?: string; 'aria-labelledby'?: string; id: string };
+
+/** Only a password input can show its value, with a toggle named by `revealLabel`. */
+export type InputTypeProps =
+  | { revealLabel?: never; type?: 'email' | 'text' }
+  | {
+      /** Adds a toggle that shows the password, named by this text, such as "Show password". */
+      revealLabel?: string;
+      type: 'password';
+    };
+
+export type InputProps = Omit<
+  ComponentProps<'input'>,
+  'aria-label' | 'aria-labelledby' | 'disabled' | 'id' | 'readOnly' | 'size' | 'type'
+> &
+  InputDisabledProps &
+  InputReadOnlyProps &
+  InputNameProps &
+  InputTypeProps & {
     /** Shows the danger border and sets `aria-invalid`. Pair it with an error message. */
     invalid?: boolean;
     size?: InputSize;
-    /** Content after the text, such as an IconButton that shows the password. */
+    /** Content after the text and the password toggle, such as a unit. */
     trailing?: ReactNode;
-    type?: InputType;
   };
 
 const sizeClasses: Record<InputSize, string> = {
@@ -27,25 +56,48 @@ const sizeClasses: Record<InputSize, string> = {
   lg: 'h-control-lg',
 };
 
+/** Fades the text in when the password shows or hides; a fade is allowed under reduced motion. */
+function fadeIn(element: HTMLInputElement | null) {
+  if (!element || typeof element.animate !== 'function') return;
+  const duration = Number.parseFloat(
+    getComputedStyle(element).getPropertyValue('--mk-motion-duration-base'),
+  );
+  element.animate([{ opacity: 0 }, { opacity: 1 }], {
+    duration: Number.isFinite(duration) ? duration : 200,
+    easing: 'ease-out',
+  });
+}
+
 export function Input({
   'aria-describedby': describedBy,
   className,
   disabled = false,
   disabledReason,
   invalid = false,
-  readOnly,
+  readOnly = false,
+  readOnlyReason,
+  ref,
+  revealLabel,
   size = 'md',
   trailing,
   type = 'text',
   ...props
 }: InputProps) {
   const tooltipId = useId();
-  const withReason = disabled && Boolean(disabledReason);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const reason = disabled ? disabledReason : readOnly ? readOnlyReason : undefined;
+  const reveal = type === 'password' && revealLabel !== undefined;
+  const setRef = (element: HTMLInputElement | null) => {
+    inputRef.current = element;
+    if (typeof ref === 'function') ref(element);
+    else if (ref) (ref as { current: HTMLInputElement | null }).current = element;
+  };
   const field = (
     <div
       data-invalid={invalid || undefined}
       className={cn(
-        'flex w-full items-center rounded-control border border-border-control bg-surface transition-colors duration-micro',
+        'flex w-full items-center rounded-control border border-border-control bg-surface transition-control',
         'has-[input:focus-visible]:outline-(length:--mk-border-width-focus) has-[input:focus-visible]:outline-offset-(--mk-offset-focus) has-[input:focus-visible]:outline-action has-[input:focus-visible]:outline-solid',
         !disabled && !readOnly && !invalid && 'hover:border-fg-subtle',
         invalid && 'border-danger',
@@ -56,11 +108,12 @@ export function Input({
       )}
     >
       <input
-        type={type}
+        ref={setRef as Ref<HTMLInputElement>}
+        type={reveal && revealed ? 'text' : type}
         readOnly={disabled || readOnly}
         aria-disabled={disabled || undefined}
         aria-describedby={
-          [describedBy, withReason ? tooltipId : undefined].filter(Boolean).join(' ') || undefined
+          [describedBy, reason ? tooltipId : undefined].filter(Boolean).join(' ') || undefined
         }
         aria-invalid={invalid || undefined}
         className={cn(
@@ -69,17 +122,25 @@ export function Input({
         )}
         {...props}
       />
+      {reveal && (
+        <IconButton
+          variant="field"
+          icon={Eye}
+          pressedIcon={EyeOff}
+          pressed={revealed}
+          aria-label={revealLabel}
+          onClick={() => {
+            setRevealed((value) => !value);
+            fadeIn(inputRef.current);
+          }}
+        />
+      )}
       {trailing && <div className="flex shrink-0 items-center">{trailing}</div>}
     </div>
   );
-  if (!withReason) return field;
+  if (!reason) return field;
   return (
-    <Tooltip
-      content={disabledReason ?? ''}
-      id={tooltipId}
-      describeChild={false}
-      className="flex w-full"
-    >
+    <Tooltip content={reason} id={tooltipId} describeChild={false} className="flex w-full">
       {field}
     </Tooltip>
   );

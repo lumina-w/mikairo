@@ -108,7 +108,7 @@ export function PracticeExample({
       inert
       data-practice-example=""
       data-theme={mode}
-      className="mt-2 rounded-sm border border-border bg-surface p-3 text-fg"
+      className="sb-unstyled mt-2 rounded-sm border border-border bg-surface p-3 text-fg"
     >
       {children}
     </div>
@@ -1783,7 +1783,7 @@ function ThemeCard({ of, mode }: { of: StoryExport; mode: 'light' | 'dark' }) {
       ref={ref}
       data-theme={mode}
       data-theme-preview={mode}
-      className="overflow-hidden rounded-card border border-border bg-bg text-fg"
+      className="sb-unstyled overflow-hidden rounded-card border border-border bg-bg text-fg"
     >
       <Story of={of} />
     </div>

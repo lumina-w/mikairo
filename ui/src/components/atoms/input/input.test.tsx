@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Input } from '@/components/atoms/input';
 
 describe('Input', () => {
@@ -38,7 +38,7 @@ describe('Input', () => {
           trailing={<button type="button">Show</button>}
         />
         <Input aria-label="Disabled" disabled disabledReason="Your email cannot change here" />
-        <Input aria-label="Read only" readOnly />
+        <Input aria-label="Read only" readOnly readOnlyReason="It comes from your Google account" />
       </>,
     );
     expect(screen.getByRole('button', { name: 'Show' })).toBeInTheDocument();
@@ -47,7 +47,50 @@ describe('Input', () => {
     expect(disabled).toHaveAttribute('aria-disabled', 'true');
     expect(disabled).toHaveAttribute('readonly');
     expect(disabled).toHaveAccessibleDescription('Your email cannot change here');
-    expect(screen.getByRole('textbox', { name: 'Read only' })).toHaveAttribute('readonly');
+    const readOnly = screen.getByRole('textbox', { name: 'Read only' });
+    expect(readOnly).toHaveAttribute('readonly');
+    expect(readOnly).toHaveAccessibleDescription('It comes from your Google account');
+  });
+
+  it('shows and hides the password with its toggle, cross-fading the icons', async () => {
+    const user = userEvent.setup();
+    const animate = vi.fn();
+    Object.assign(HTMLElement.prototype, { animate });
+    render(
+      <Input
+        aria-label="Password"
+        type="password"
+        revealLabel="Show password"
+        defaultValue="correct horse"
+      />,
+    );
+    const input = screen.getByLabelText('Password');
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+    expect(input).toHaveAttribute('type', 'password');
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(toggle);
+    expect(input).toHaveAttribute('type', 'text');
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(animate).toHaveBeenCalledTimes(1);
+    const [eye, eyeOff] = Array.from(toggle.querySelectorAll('svg'));
+    expect(eye).toHaveClass('opacity-0');
+    expect(eyeOff).toHaveClass('opacity-100');
+    await user.click(toggle);
+    expect(input).toHaveAttribute('type', 'password');
+    Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+  });
+
+  it('passes its ref to the native input', () => {
+    const objectRef = { current: null as HTMLInputElement | null };
+    const callback = vi.fn();
+    render(
+      <>
+        <Input aria-label="One" ref={objectRef} />
+        <Input aria-label="Two" ref={callback} />
+      </>,
+    );
+    expect(objectRef.current).toBe(screen.getByLabelText('One'));
+    expect(callback).toHaveBeenCalledWith(screen.getByLabelText('Two'));
   });
 });
 

@@ -1,10 +1,7 @@
-import { IconButton } from '@/components/atoms/icon-button';
 import { Input } from '@/components/atoms/input';
 import * as InputStories from './input.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { Label } from '@/components/atoms/label';
 import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
 import { Meta } from '@storybook/addon-docs/blocks';
-import { Eye } from 'lucide-react';
 
 <Meta of={InputStories} />
 
@@ -14,19 +11,20 @@ import { Eye } from 'lucide-react';
 
 **Status:** `beta`
 
-An input takes one line of text: a name, an email or a password. It passes `autoComplete` and `inputMode` through, so browsers and password managers can fill it, and has a slot after the text for a control such as Show password.
+An input takes one line of text: a name, an email or a password. It passes `autoComplete` and `inputMode` through, so browsers and password managers can fill it, and a password input can show its value with its own toggle.
 
 ## When to use
 
 - **Email:** `type="email"` with `autoComplete="email"`.
 - **One line of text:** a name or a title, `type="text"`.
-- **Password:** `type="password"`, with an IconButton in `trailing` to show it.
+- **Password:** `type="password"` with `revealLabel`, which adds the toggle that shows it.
 
 ## Anatomy
 
 1. **Container:** the bordered box at `control-md` or `control-lg`.
 2. **Text:** the value in the `body` text style, or the placeholder in `fg-subtle`.
-3. **Trailing slot (optional):** a control after the text, such as an IconButton.
+3. **Password toggle (password only):** an [IconButton](?path=/docs/atoms-iconbutton--docs) of the `field` variant, with no fill, named by `revealLabel`; its two glyphs cross-fade and the text fades in when the password shows or hides.
+4. **Trailing slot (optional):** content after the text, such as a unit.
 
 <ThemePreview of={InputStories.Password} />
 
@@ -119,7 +117,10 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
     </tr>
     <tr>
       <td>Read-only</td>
-      <td>The value can be read and copied but not changed.</td>
+      <td>
+        The value can be read, copied and is sent with the form, but not changed; a tooltip on hover
+        and focus says why. Unlike disabled, the text keeps full contrast.
+      </td>
       <ThemePreview of={InputStories.ReadOnly} layout="cells" />
     </tr>
   </tbody>
@@ -141,20 +142,30 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
     { part: 'Focus outline', token: '--mk-border-width-focus' },
     { part: 'Focus outline', token: '--mk-offset-focus' },
     { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Transition', token: '--mk-motion-easing-standard' },
+    { part: 'Password text fade', token: '--mk-motion-duration-base' },
   ]}
 />
 
 ## Props
 
-<PropsTable of={InputStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+<PropsTable
+  of={InputStories}
+  requiredWhen={{
+    'aria-label': 'Unless aria-labelledby or id names it',
+    disabledReason: 'When disabled is true',
+    readOnlyReason: 'When readOnly is true',
+  }}
+/>
 
-`disabled` does not set the native attribute: the input becomes read-only with `aria-disabled`, so it keeps its focus and its value is still read. A disabled input requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows.
+`disabled` does not set the native attribute: the input becomes read-only with `aria-disabled`, so it keeps its focus and its value is still read. A disabled input requires `disabledReason` and a read-only one `readOnlyReason`: the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows. The type also requires a name: `aria-label`, `aria-labelledby`, or an `id` that a [Label](?path=/docs/atoms-label--docs) points at.
 
 ## Accessibility
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid input sets `aria-invalid` and its form shows an error message. Verified by `src/components/atoms/input/input.test.tsx`.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. Not yet verified by a test: the `border-control` pair is not in the contrast pairs.
-- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled input closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or read-only input closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native `input`. Verified by `src/components/atoms/input/input.test.tsx`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Both sizes are at least 44 px high. Verified by `src/components/atoms/input/input.test.tsx`.
@@ -226,7 +237,7 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
             aria-label="Password"
             type="password"
             defaultValue="secret"
-            trailing={<IconButton icon={Eye} aria-label="Show password" />}
+            revealLabel="Show password"
           />
         </PracticeExample>
       </td>
@@ -241,10 +252,7 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
       <td>
         Keep a visible label.
         <PracticeExample>
-          <span className="flex flex-col gap-1">
-            <Label htmlFor="dont-email">Email</Label>
-            <Input id="dont-email" />
-          </span>
+          <code>{'<Label htmlFor="email">Email</Label><Input id="email" />'}</code>
         </PracticeExample>
       </td>
       <td>

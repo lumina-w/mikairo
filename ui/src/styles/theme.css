@@ -364,6 +364,13 @@
   text-transform: var(--mk-text-style-eyebrow-text-transform);
 }
 
+/* Every state change of a control (hover, press, focus, check, disable) eases in and out. */
+@utility transition-control {
+  transition-property: color, background-color, border-color, outline-color, opacity, scale;
+  transition-duration: var(--mk-motion-duration-micro);
+  transition-timing-function: var(--mk-motion-easing-standard);
+}
+
 @utility duration-micro {
   transition-duration: var(--mk-motion-duration-micro);
 }
@@ -391,5 +398,10 @@
   }
   html[data-theme-ready] body {
     transition: none;
+  }
+  /* The press and check scales are movement: under reduced motion only colour and opacity change. */
+  .transition-control {
+    transition-property: color, background-color, border-color, outline-color, opacity;
+    scale: none !important;
   }
 }

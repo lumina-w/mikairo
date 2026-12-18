@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react';
 import { Icon } from '@/components/atoms/icon/icon';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
@@ -10,8 +10,6 @@ export type LinkVariant = 'inline' | 'standalone';
 interface LinkOwnProps<E extends ElementType> {
   /** The element or router component to render, such as a router's `Link`. Defaults to `a`. */
   as?: E;
-  /** Shows a trailing arrow. Only for the standalone variant. */
-  arrow?: boolean;
   children: ReactNode;
   className?: string;
   /**
@@ -26,10 +24,20 @@ interface LinkOwnProps<E extends ElementType> {
 export type LinkProps<E extends ElementType = 'a'> = LinkOwnProps<E> &
   Omit<ComponentPropsWithoutRef<E>, keyof LinkOwnProps<E>>;
 
+/*
+ * No resting underline: the line is a background that grows from the left on hover and focus,
+ * and on the way out shrinks towards the right, so it always travels left to right. Inline links
+ * are semibold, because the link colour alone does not reach 3:1 against body text (WCAG 1.4.1).
+ */
+// The line sits on a span around the text, not on the link box, so it keeps the same distance
+// from the text whatever the height of the box (a standalone link is 44 px high).
+const underlineClasses =
+  'bg-[linear-gradient(currentColor,currentColor)] bg-no-repeat bg-[position:100%_100%] bg-[length:0%_var(--mk-border-width-default)] transition-[background-size] duration-base ease-standard group-hover:bg-[position:0%_100%] group-hover:bg-[length:100%_var(--mk-border-width-default)] group-focus-visible:bg-[position:0%_100%] group-focus-visible:bg-[length:100%_var(--mk-border-width-default)]';
+
 const variantClasses: Record<LinkVariant, string> = {
-  inline: 'underline decoration-1 underline-offset-2 hover:decoration-2',
+  inline: 'font-(weight:--mk-font-weight-semibold)',
   standalone:
-    'inline-flex min-h-tap items-center gap-inline text-style-label font-(weight:--mk-font-weight-semibold) no-underline hover:underline',
+    'inline-flex min-h-tap items-center text-style-label font-(weight:--mk-font-weight-semibold)',
 };
 
 const toneClasses: Record<LinkTone, string> = {
@@ -39,7 +47,6 @@ const toneClasses: Record<LinkTone, string> = {
 
 export function Link<E extends ElementType = 'a'>({
   as,
-  arrow = false,
   children,
   className,
   externalLabel,
@@ -52,7 +59,7 @@ export function Link<E extends ElementType = 'a'>({
   return (
     <Component
       className={cn(
-        'rounded-sm transition-colors duration-micro',
+        'group rounded-sm no-underline transition-colors duration-base ease-standard',
         variantClasses[variant],
         toneClasses[tone],
         className,
@@ -60,14 +67,14 @@ export function Link<E extends ElementType = 'a'>({
       {...(external ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
       {...props}
     >
-      {children}
+      <span className={underlineClasses}>{children}</span>
+      {/* The only icon a link carries: external, centred on the text. */}
       {external && (
         <>
-          <Icon icon={ExternalLink} size="xs" className="ms-1 inline align-baseline" />{' '}
+          <Icon icon={ExternalLink} size="xs" className="ms-1 inline-block align-middle" />{' '}
           <VisuallyHidden>{externalLabel}</VisuallyHidden>
         </>
       )}
-      {arrow && variant === 'standalone' && !external && <Icon icon={ArrowRight} size="sm" />}
     </Component>
   );
 }

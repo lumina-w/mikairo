@@ -93,6 +93,33 @@ describe('Tooltip', () => {
         'translateX(-50%)',
       );
     });
+
+    it.each([
+      ['left', 'translate(-100%, -50%)', 'pr-1'],
+      ['right', 'translateY(-50%)', 'pl-1'],
+    ] as const)('places a %s bubble beside its trigger', (side, transform, gap) => {
+      Object.assign(HTMLElement.prototype, { showPopover: vi.fn(), hidePopover: vi.fn() });
+      render(
+        <Tooltip content="Why" side={side} defaultOpen>
+          <button type="button">Save</button>
+        </Tooltip>,
+      );
+      const tooltip = screen.getByRole('tooltip', { hidden: true });
+      expect(tooltip.style.transform).toBe(transform);
+      expect(tooltip).toHaveClass(gap);
+    });
+  });
+
+  it.each([
+    ['left', 'right-full'],
+    ['right', 'left-full'],
+  ] as const)('keeps a %s bubble beside its trigger without the popover API', (side, edge) => {
+    render(
+      <Tooltip content="Why" side={side} defaultOpen>
+        <button type="button">Save</button>
+      </Tooltip>,
+    );
+    expect(screen.getByRole('tooltip')).toHaveClass(edge, 'top-1/2');
   });
 
   it('leaves the description to the caller when describeChild is off', () => {

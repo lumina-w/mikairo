@@ -196,7 +196,11 @@ Danger text with no fill until the pointer is over it.
     </tr>
     <tr>
       <td>Active</td>
-      <td>The pointer or a key is pressing the button.</td>
+      <td>
+        The pointer or a key is pressing the button: it shrinks to 97% and grows back on release.
+        Every state change, in and out, is a smooth transition; with reduced motion only the colour
+        changes.
+      </td>
       <ThemePreview of={ButtonStories.Active} layout="cells" />
     </tr>
     <tr>
@@ -236,6 +240,8 @@ Danger text with no fill until the pointer is over it.
     { part: 'Disabled', token: '--mk-opacity-disabled' },
     { part: 'Label', token: '--mk-text-style-control' },
     { part: 'Icons', token: '--mk-size-icon-sm' },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Transition', token: '--mk-motion-easing-standard' },
   ]}
 />
 
@@ -254,7 +260,7 @@ Danger text with no fill until the pointer is over it.
 
 ## Accessibility
 
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. Every label and fill pair is a contrast pair of the Colors foundation. Verified by `tests/foundations.test.ts`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. Every label and fill pair is a contrast pair of the [Colors](?path=/docs/foundations-colors--docs) foundation. Verified by `tests/foundations.test.ts`.
 - [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or loading button closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. The button is a native `button`, activated with Enter and Space. Verified by `src/components/atoms/button/button.test.tsx`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.

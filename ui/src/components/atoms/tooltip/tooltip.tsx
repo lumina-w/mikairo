@@ -10,10 +10,10 @@ import {
 } from 'react';
 import { cn } from '@/lib/cn';
 
-export type TooltipSide = 'top' | 'bottom';
+export type TooltipSide = 'top' | 'right' | 'bottom' | 'left';
 
 export interface TooltipProps {
-  /** The trigger: one focusable element, such as a disabled Button. */
+  /** The trigger: one focusable element, such as a disabled Button or an info icon. */
   children: ReactElement<{ 'aria-describedby'?: string }>;
   /** Classes for the wrapper, such as `w-full` around a full-width trigger. */
   className?: string;
@@ -28,18 +28,23 @@ export interface TooltipProps {
   describeChild?: boolean;
   /** The tooltip's id, when the focusable element links it itself. */
   id?: string;
+  /** Where the bubble sits; pick the side with room, away from the screen edge. */
   side?: TooltipSide;
 }
 
 // The padding bridges the gap to the trigger, so the pointer can move onto the text.
 const topLayerClasses: Record<TooltipSide, string> = {
   bottom: 'fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 pt-1',
+  left: 'fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 pr-1',
+  right: 'fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 pl-1',
   top: 'fixed inset-auto m-0 overflow-visible border-0 bg-transparent p-0 pb-1',
 };
 
 // Where the popover API is missing, the bubble stays inside the wrapper.
 const inlineClasses: Record<TooltipSide, string> = {
   bottom: 'absolute left-1/2 top-full -translate-x-1/2 pt-1',
+  left: 'absolute right-full top-1/2 -translate-y-1/2 pr-1',
+  right: 'absolute left-full top-1/2 -translate-y-1/2 pl-1',
   top: 'absolute bottom-full left-1/2 -translate-x-1/2 pb-1',
 };
 
@@ -51,9 +56,18 @@ const supportsPopover = () => typeof HTMLElement.prototype.showPopover === 'func
 /** Places the bubble, which lives in the top layer, next to its trigger. */
 function place(bubble: HTMLElement, trigger: HTMLElement, side: TooltipSide) {
   const rect = trigger.getBoundingClientRect();
-  bubble.style.left = `${rect.left + rect.width / 2}px`;
-  bubble.style.top = `${side === 'top' ? rect.top : rect.bottom}px`;
-  bubble.style.transform = side === 'top' ? 'translate(-50%, -100%)' : 'translateX(-50%)';
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  const positions: Record<TooltipSide, [number, number, string]> = {
+    bottom: [centerX, rect.bottom, 'translateX(-50%)'],
+    left: [rect.left, centerY, 'translate(-100%, -50%)'],
+    right: [rect.right, centerY, 'translateY(-50%)'],
+    top: [centerX, rect.top, 'translate(-50%, -100%)'],
+  };
+  const [left, top, transform] = positions[side];
+  bubble.style.left = `${left}px`;
+  bubble.style.top = `${top}px`;
+  bubble.style.transform = transform;
 }
 
 /**

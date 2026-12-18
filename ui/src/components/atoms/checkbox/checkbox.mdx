@@ -1,6 +1,5 @@
 import { Checkbox } from '@/components/atoms/checkbox';
 import * as CheckboxStories from './checkbox.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { Label } from '@/components/atoms/label';
 import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
 import { Meta } from '@storybook/addon-docs/blocks';
 
@@ -55,7 +54,10 @@ Checkbox has one size: a 22 px box (`size-5.5`, the size the request set; there 
     </tr>
     <tr>
       <td>Checked</td>
-      <td>The option is on.</td>
+      <td>
+        The option is on. The box shrinks while pressed and the check grows and fades in; unchecking
+        reverses it. With reduced motion only the colour changes.
+      </td>
       <ThemePreview of={CheckboxStories.Checked} layout="cells" />
     </tr>
     <tr>
@@ -106,6 +108,8 @@ Checkbox has one size: a 22 px box (`size-5.5`, the size the request set; there 
     { part: 'Check', token: '--mk-color-on-action' },
     { part: 'Check', token: '--mk-size-icon-sm' },
     { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Transition', token: '--mk-motion-easing-standard' },
   ]}
 />
 
@@ -175,10 +179,7 @@ It follows the WAI-ARIA Authoring Practices [checkbox pattern](https://www.w3.or
       <td>
         Label the checkbox.
         <PracticeExample>
-          <span className="inline-flex items-center">
-            <Checkbox id="do-terms" />
-            <Label htmlFor="do-terms">I accept the terms</Label>
-          </span>
+          <code>{'<Checkbox id="terms" /><Label htmlFor="terms">I accept the terms</Label>'}</code>
         </PracticeExample>
       </td>
       <td>
@@ -206,13 +207,13 @@ It follows the WAI-ARIA Authoring Practices [checkbox pattern](https://www.w3.or
       <td>
         Use a positive statement.
         <PracticeExample>
-          <Label>Remember this device</Label>
+          <code>{'aria-label="Remember this device"'}</code>
         </PracticeExample>
       </td>
       <td>
         Use a negative statement.
         <PracticeExample>
-          <Label>Don't forget this device</Label>
+          <code>{'aria-label="Don\'t forget this device"'}</code>
         </PracticeExample>
       </td>
     </tr>

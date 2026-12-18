@@ -1,6 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Eye } from 'lucide-react';
-import { IconButton } from '@/components/atoms/icon-button';
 import { Input } from '@/components/atoms/input';
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
@@ -30,7 +28,7 @@ export const Password: Story = {
     placeholder: undefined,
     type: 'password',
     defaultValue: 'correct horse',
-    trailing: <IconButton icon={Eye} aria-label="Show password" />,
+    revealLabel: 'Show password',
   },
 };
 export const Large: Story = { tags: ['!dev'], args: { size: 'lg' } };
@@ -52,5 +50,9 @@ export const Disabled: Story = {
 };
 export const ReadOnly: Story = {
   tags: ['!dev'],
-  args: { readOnly: true, defaultValue: 'ana@example.com' },
+  args: {
+    readOnly: true,
+    readOnlyReason: 'Your email comes from your Google account',
+    defaultValue: 'ana@example.com',
+  },
 };

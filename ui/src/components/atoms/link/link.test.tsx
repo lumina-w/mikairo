@@ -13,15 +13,18 @@ function RouterLink({ children, to, ...props }: ComponentProps<'a'> & { to: stri
 }
 
 describe('Link', () => {
-  it('renders on the server as an underlined anchor', () => {
+  it('renders on the server as a semibold anchor with no resting underline', () => {
     const html = renderToStaticMarkup(<Link href="/terms">Terms</Link>);
     expect(html).toContain('href="/terms"');
-    expect(html).toContain('underline');
+    expect(html).toContain('no-underline');
+    expect(html).toContain('font-(weight:--mk-font-weight-semibold)');
+    expect(html).toContain('group-hover:bg-[length:100%_var(--mk-border-width-default)]');
+    expect(html).not.toContain('<svg');
   });
 
   it('renders a router component through as', () => {
     render(
-      <Link as={RouterLink} to="/sign-up" variant="standalone" arrow>
+      <Link as={RouterLink} to="/sign-up" variant="standalone">
         Create an account
       </Link>,
     );
@@ -29,7 +32,7 @@ describe('Link', () => {
     expect(link).toHaveAttribute('data-router', 'true');
     expect(link).toHaveAttribute('href', '/sign-up');
     expect(link.className).toContain('min-h-tap');
-    expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(link.querySelector('svg')).toBeNull();
   });
 
   it('opens an external link in a new tab and says so in its name', () => {
@@ -41,5 +44,6 @@ describe('Link', () => {
     const link = screen.getByRole('link', { name: 'Privacy policy (opens in a new tab)' });
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link.querySelector('svg')).toHaveClass('align-middle');
   });
 });

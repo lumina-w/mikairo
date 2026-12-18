@@ -24,7 +24,7 @@ An icon button runs an action shown only by an icon, such as closing a sheet or 
 ## Anatomy
 
 1. **Container:** a 44 px `tap` square or circle, transparent or outlined.
-2. **Icon:** a Lucide glyph at `icon-md`, hidden from assistive technology.
+2. **Icon:** a Lucide glyph at `icon-md`, hidden from assistive technology. A toggle can pass `pressedIcon`, and the two glyphs cross-fade when it changes.
 
 <ThemePreview of={IconButtonStories.Playground} />
 
@@ -34,9 +34,9 @@ An icon button runs an action shown only by an icon, such as closing a sheet or 
 
 No container until hover; the quiet default.
 
-**When to use:** toolbars, sheet headers and the trailing slot of a field.
+**When to use:** toolbars and sheet headers.
 
-**When not to use:** over a photo or busy content, where a borderless icon gets lost; use `secondary`.
+**When not to use:** over a photo or busy content, where a borderless icon gets lost; use `secondary`. Inside a field, where the hover fill covers the text; use `field`.
 
 <ThemePreview of={IconButtonStories.Playground} />
 
@@ -54,7 +54,7 @@ An outlined container, so the button reads as a control on its own.
 
 **When to use:** a standalone action over content, such as a round button on a card.
 
-**When not to use:** inside a field or a toolbar row, where the outline adds noise; use `ghost`.
+**When not to use:** a toolbar row, where the outline adds noise; use `ghost`. Inside a field; use `field`.
 
 <ThemePreview of={IconButtonStories.Secondary} />
 
@@ -64,6 +64,41 @@ An outlined container, so the button reads as a control on its own.
     { part: 'Border', token: '--mk-color-border-control' },
     { part: 'Icon', token: '--mk-color-fg' },
     { part: 'Container on hover and active', token: '--mk-color-surface-sunken' },
+  ]}
+/>
+
+### Field
+
+Only for a control inside a field, such as the password toggle of [Input](?path=/docs/atoms-input--docs). It never has a fill, so it does not cover the field: hover and pressed only darken the icon, and a toggle swaps its glyph with `pressedIcon`.
+
+**When to use:** an action that lives inside an input, such as show password or clear.
+
+**When not to use:** anywhere outside a field; with no fill or outline it does not read as a button on its own. Use `ghost` or `secondary`.
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <ThemePreview of={IconButtonStories.Field} layout="cells" />
+    </tr>
+    <tr>
+      <td>Pressed</td>
+      <ThemePreview of={IconButtonStories.FieldPressed} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+<ComponentTokens
+  rows={[
+    { part: 'Icon', token: '--mk-color-fg-muted' },
+    { part: 'Icon on hover and pressed', token: '--mk-color-fg' },
   ]}
 />
 
@@ -100,7 +135,10 @@ IconButton has one size, `tap` (44 px), so it always meets the target size. The 
     </tr>
     <tr>
       <td>Active</td>
-      <td>It is being pressed.</td>
+      <td>
+        It is being pressed: it shrinks to 94% and grows back on release. With reduced motion only
+        the colour changes.
+      </td>
       <ThemePreview of={IconButtonStories.Active} layout="cells" />
     </tr>
     <tr>
@@ -120,6 +158,16 @@ IconButton has one size, `tap` (44 px), so it always meets the target size. The 
       </td>
       <ThemePreview of={IconButtonStories.Disabled} layout="cells" />
     </tr>
+    <tr>
+      <td>
+        Loading (<code>loading</code>, <code>aria-busy</code>, <code>aria-disabled</code>)
+      </td>
+      <td>
+        The action is running: it looks disabled and ignores clicks, a spinner takes the icon's
+        place, and a tooltip on hover and focus says what is running.
+      </td>
+      <ThemePreview of={IconButtonStories.Loading} layout="cells" />
+    </tr>
   </tbody>
 </table>
 
@@ -135,14 +183,18 @@ IconButton has one size, `tap` (44 px), so it always meets the target size. The 
     { part: 'Pressed icon', token: '--mk-color-action-text' },
     { part: 'Disabled', token: '--mk-opacity-disabled' },
     { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Transition', token: '--mk-motion-easing-standard' },
   ]}
 />
 
 ## Props
 
-<PropsTable of={IconButtonStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+<PropsTable
+  of={IconButtonStories}
+  requiredWhen={{ disabledReason: 'When disabled is true', loadingReason: 'When loading is true' }}
+/>
 
-A disabled icon button requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows.
+A disabled icon button requires `disabledReason` and a loading one requires `loadingReason`: the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows.
 
 ## Accessibility
 

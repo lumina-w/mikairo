@@ -76,7 +76,7 @@ export function Button({
       aria-disabled={inactive || undefined}
       data-inactive={inactive || undefined}
       className={cn(
-        'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-inline rounded-control text-style-control font-(weight:--mk-font-weight-semibold) whitespace-nowrap transition-colors duration-micro',
+        'relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-inline rounded-control text-style-control font-(weight:--mk-font-weight-semibold) whitespace-nowrap transition-control not-data-inactive:active:scale-[0.97]',
         variantClasses[variant],
         sizeClasses[size],
         fullWidth && 'w-full',
