@@ -1,6 +1,6 @@
 # Flow 07. Manage habits
 
-Status: proposal, written on 18-12-2026 and waiting for the owner. The API
+Status: approved by the owner on 18-12-2026. The API
 was built with flows 06, 08 and 10 in the habit core block; the web screens
 wait for their `@mikairo/ui` components.
 

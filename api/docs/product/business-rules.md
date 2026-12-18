@@ -5,13 +5,13 @@ Last updated: 18-12-2026
 > **Being rewritten (ADR 0019, 17-12-2026, and ADR 0020, 18-12-2026).** The
 > owner moved goals, the fixed life-area tree, evaluation horizons and
 > calendar plans into the MVP, then fixed the tree content, labels, units,
-> session plans and the stopwatch. Where R2 to R6, R8, R9, R11, R13 and R15
-> to R20 below differ from
+> session plans and the stopwatch. Where R2, R5, R9, R11, R13 and R15 to
+> R19 below differ from
 > `/docs/adr/0019-goals-life-areas-and-horizons-in-the-mvp.md` or
 > `/docs/adr/0020-tree-content-labels-units-and-session-plans.md`, the ADRs
 > win until these rules are rewritten with the data model and the contract.
-> R8 and R21 to R31 already follow them, and since 18-12-2026 the code of
-> the habit core (flows 06, 07, 08 and 10) does too.
+> R3, R4, R6, R8, R20 and R21 to R31 already follow them, and since
+> 18-12-2026 the code of the habit core (flows 06, 07, 08 and 10) does too.
 
 Every rule has an identifier (`R1`, `R2`, ...) that other documents and tests
 reference: a test that covers a rule carries its id in its name
@@ -60,57 +60,60 @@ Edge cases:
 
 ### R3. Positive habit: minimum and target
 
-- **Period value**: the sum of the `value` of the live `HabitLog`s of the
-  period. For unit `check` every check-in has `value = 1`, so the value is the
-  number of check-ins. For calendar-linked habits measured in `minutes` or
-  `hours`, the value is the sum of their `FocusSession.focused_seconds`
-  (timer and manual) converted to the unit (R16).
-- **Plain habits** (no `times_per_period`): `met_minimum` when the period
-  value >= `minimum`; `met_target` when a target exists and the value >=
-  `target`.
-- **`times_per_period` habits**: a day qualifies when its value >= `minimum`
-  (the minimum is per occurrence). The period is `met_minimum` when the number
-  of qualifying days >= `times_per_period`, and `met_target` when the number of
-  days with value >= `target` >= `times_per_period`.
-- **Unit `check`**: `checkins_per_day` is the number of check-in slots per day
-  (`checkin_index` `1..checkins_per_day`); quantitative units accept any number
-  of logs per day, summed. `Habit.checkin_labels` and `Habit.quick_adds` are
-  presentation fields (names of the slots, one-tap values for Today) and never
-  change the evaluation.
-- Day status shown by the views: `met`, `partial` (0 < value < minimum),
-  `missed` (value 0 on a closed due day), `pending` (today or later),
-  `not_due`, `protected` (R19).
+Rewritten on 18-12-2026 with the habit core (ADR 0019 sections 3 and 4).
 
-Example: water, minimum 1.5 L, target 2 L, daily. Logs of 0.5, 0.7 and 0.4 L
-sum 1.6 L: `met_minimum`, not `met_target`.
+- **Quantities** are integers in the unit's base unit (minutes, milliliters,
+  grams, steps, times; `yes_no` is 1 or 0). A repeatable habit sums several
+  logs a day and may have a `serving`: each tap adds one, and `minimum` and
+  `target` are whole servings. A calendar habit's day value is its focused
+  minutes (R16).
+- **Day state**: below the minimum `failed`, at the minimum `minimum`,
+  between the two `partial`, at or above the target `target`.
+- **Above the day** every due occurrence counts. A day, week or biweekly
+  period needs all of them at the minimum; a month or quarter needs 90%,
+  rounded up (31 due days need 28). The period is `approved_target` when the
+  rule holds at the target, `approved` when it holds at the minimum, else
+  `failed`. A weekly "X times" or quarterly habit counts the days that
+  reached each level, capped at the times it requires.
+- Every frequency is judged on several horizons (flow 10); the first, its
+  own, pays coins, takes freezes and drives milestones.
+- Day status shown by the views: `met`, `partial`, `missed` (a closed due
+  day below the minimum), `pending` (today or later), `not_due`, `protected`
+  (R19).
 
-Example: run, weekly, `times_per_period = 3`, minimum 20 minutes. Runs of 25,
-15, 30 and 40 minutes on four days: three qualifying days, `met_minimum`.
+Example: water, minimum 2000 ml, target 3000 ml, daily. Logs of 500, 700 and
+900 ml sum 2100 ml: `partial`, approved at the minimum.
+
+Example: run, weekly, 3 times, minimum 20 minutes. Runs of 25, 15, 30 and 40
+minutes on four days: three days at the minimum, the week is `approved`.
 
 Edge cases:
 
 - **A log with value 0** is allowed (an explicit "nothing today") and never
   meets.
 - **Negative values** are rejected (`validation_error`).
-- **Several logs on one day** are summed, never averaged.
+- **A non-repeatable habit** takes one log a day (`day_already_logged`).
 
-### R4. Negative habit: clean days and relapses
+### R4. Negative habit: limit and target
 
-- Unit `check`, no minimum or target, one log per day at most, with
-  `negative_status` `clean` or `relapse`.
-- A due day is **clean** when it has no `relapse` log. An explicit `clean`
-  log is the user confirming the day; a day with no log counts as clean once
-  it closes. Days before the habit's `start_date` never count.
-- A relapse breaks the streak (R5). A daily negative habit's period is the
-  day; a weekly or monthly negative habit's period is met when it has no
-  relapse day.
-- `PeriodResult.total_value` counts relapse days and `qualifying_days` counts
-  clean days.
+Rewritten on 18-12-2026 with the habit core (ADR 0019 section 3).
+
+- A habit to quit has a limit (`minimum`) and a target at or under it, in the
+  same units as a positive habit; quitting outright is a limit and target of
+  0.
+- **Day state**: above the limit `failed`, at the limit `minimum`, between
+  the two `partial`, at or under the target `target`. A due day with no log
+  counts as 0, so it closes at the target (owner decision, 18-12-2026).
+- Periods above the day follow R3: all occurrences, or 90% for months and
+  quarters, within the limit.
+- The limit and the target never go up once set
+  (`limit_cannot_increase`).
 
 Edge cases:
 
-- **Relapse logged for a past day** re-evaluates that period and every later
-  one, recomputes the streak and revokes milestones that no longer hold (R9).
+- **A relapse logged for a past day** re-evaluates that period and every
+  later one, recomputes the streaks and revokes milestones that no longer
+  hold (R9).
 
 ### R5. Streaks
 
@@ -127,20 +130,27 @@ Edge cases:
 
 ### R6. Habit edited mid-period
 
-- A change to `unit`, `minimum`, `target`, `frequency`, `schedule_days`,
-  `times_per_period` or `checkins_per_day` applies **from the next period**:
-  the service writes a `HabitConfigVersion` with `effective_from` = the start
-  of the next period, and the habit keeps its current rules until then. The
-  API returns the pending version as `scheduled_config`.
+- A change to `minimum`, `target`, `frequency`, `schedule_days`,
+  `times_per_period`, `monthly_mode`, `nth_week` or `month_days` applies
+  **from the next period**: the service writes a `HabitConfigVersion` with
+  `effective_from` = the start of the next period, and the habit keeps its
+  current rules until then. The API returns the pending version as
+  `scheduled_config`; a second change replaces it.
 - When the frequency changes, `effective_from` is the first boundary of the
   **new** frequency on or after the end of the current period (daily to weekly
   on a Wednesday: the next week start).
-- Exception: on the habit's creation day (`start_date` is today) the change
+- Lowering a positive habit's minimum or target waits for the next
+  implementation horizon (owner decision, 18-12-2026). A habit to quit never
+  raises them (R4).
+- Exception: before the habit starts or on its creation day the change
   applies at once and replaces the first version, since the habit is still
   being set up (owner decision, 09-11-2026).
 - Every `PeriodResult` points at the `HabitConfigVersion` that governed it, so
   history keeps the rules in force at the time.
-- Title, description, category, reminders and calendar series apply at once.
+- Title, description, label, extra unit, moments, end, implementation
+  horizon, reminders and calendar series apply at once. The subcategory,
+  kind, unit, repeatable, serving and link type never change after
+  creation.
 
 ### R7. Habit deletion versus archive
 
@@ -365,12 +375,13 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
 ### R20. CSV import
 
 - `GET /imports/habits/template` returns a UTF-8 CSV with the English header
-  `title,description,kind,category,unit,minimum,target,frequency,schedule_days,times_per_period,checkins_per_day,reminders`
+  `title,description,subcategory,unit,minimum,target,frequency,schedule_days,times_per_period,reminders`
   and one example row commented with `#`.
-- `link_type` is always `free` in CSV; calendar links are made in the app.
-  `category` is a name, created on confirm when missing. `schedule_days` is
-  ISO numbers separated by `;` (`1;3;5`); `reminders` is `HH:MM` values
-  separated by `;`.
+- `subcategory` is the key of a factory subcategory
+  (`health.physical.hydration`); the habit's kind is its polarity.
+  `link_type` is always `free`; calendar links, labels, servings and "Otro"
+  subcategories are set in the app. `schedule_days` is ISO numbers separated
+  by `;` (`1;3;5`); `reminders` is `HH:MM` values separated by `;`.
 - `POST /imports/habits` (multipart, at most 1 MB and 500 data rows, UTF-8
   with or without BOM, CSV content type checked) validates every row with the
   habit rules and returns the job with a preview and per-row errors

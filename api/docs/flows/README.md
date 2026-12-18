@@ -21,10 +21,10 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 4 | Profile and settings | | Not written |
 | 5 | Account privacy | | Not written |
 | 6 | Create a habit | [06-create-a-habit.md](06-create-a-habit.md) | Approved; API done |
-| 7 | Manage habits | [07-manage-habits.md](07-manage-habits.md) | Proposal; API done |
-| 8 | Log the day (Today) | [08-log-the-day.md](08-log-the-day.md) | Proposal; API done |
+| 7 | Manage habits | [07-manage-habits.md](07-manage-habits.md) | Approved; API done |
+| 8 | Log the day (Today) | [08-log-the-day.md](08-log-the-day.md) | Approved; API done |
 | 9 | Stopwatch | | Not written |
-| 10 | Period evaluation and closing | [10-period-evaluation.md](10-period-evaluation.md) | Proposal; API done |
+| 10 | Period evaluation and closing | [10-period-evaluation.md](10-period-evaluation.md) | Approved; API done |
 | 11 | CSV import of habits | | Not written |
 | 12 | Connect the calendar | | Not written |
 | 13 | Create a goal | | Not written |

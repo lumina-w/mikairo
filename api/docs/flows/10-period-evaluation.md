@@ -1,6 +1,6 @@
 # Flow 10. Period evaluation and closing
 
-Status: proposal, written on 18-12-2026 and waiting for the owner. Built in
+Status: approved by the owner on 18-12-2026. Built in
 the API with flows 06, 07 and 08 in the habit core block; it has no screen
 of its own (Today, Week, Calendar, Dashboard and the reports read it).
 
