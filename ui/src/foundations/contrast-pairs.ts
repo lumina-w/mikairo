@@ -59,6 +59,8 @@ export const contrastPairs: ContrastPair[] = [
     ['terminal-accent', 'terminal-bg'],
     ['terminal-fg', 'terminal-bg'],
     ['terminal-fg-muted', 'terminal-bg'],
+    ['toast-action-text', 'toast-action-subtle'],
+    ['toast-action-text', 'toast-bg'],
     ['toast-fg', 'toast-bg'],
     ['warning-text', 'surface'],
     ['warning-text', 'warning-subtle'],

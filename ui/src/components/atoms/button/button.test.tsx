@@ -98,9 +98,18 @@ describe('Button', () => {
       <>
         <Button variant="ghost">Cancel</Button>
         <Button variant="dangerGhost">Delete</Button>
+        <Button variant="toast">Undo</Button>
       </>,
     );
     for (const button of screen.getAllByRole('button'))
       expect(button.querySelector('svg')).toBeNull();
+  });
+
+  it('paints the toast variant with the toast action roles and no fill at rest', () => {
+    render(<Button variant="toast">Undo</Button>);
+    const button = screen.getByRole('button', { name: 'Undo' });
+    expect(button).toHaveClass('bg-transparent', 'text-toast-action-text');
+    expect(button.className).toMatch(/hover:bg-toast-action-subtle/);
+    expect(button.className).toMatch(/focus-visible:outline-toast-action-text/);
   });
 });

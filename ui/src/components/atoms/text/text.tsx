@@ -18,7 +18,9 @@ export type TextVariant =
 export interface TextProps extends Omit<ComponentProps<'p'>, 'ref'> {
   /** The element; the text style never sets the heading level. */
   as?: TextElement;
+  /** The text colour role; status tones always come with words or an icon, never colour alone. */
   tone?: TextTone;
+  /** The composite text style (size, line height, weight and tracking) from the typography tokens. */
   variant?: TextVariant;
 }
 

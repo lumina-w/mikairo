@@ -54,3 +54,47 @@
   white-space: pre-wrap !important;
   overflow-wrap: anywhere;
 }
+
+/* Component pages never scroll sideways (only Guides and Foundations may): their tables take
+   the column width and long code wraps instead of widening a cell. */
+.sbdocs-content :is(td, th) code:not(.sb-unstyled *) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* A component page (it carries a Props table) fits its column: tables take the column width
+   with fixed layouts, and the examples inside shrink to their cell. */
+.sbdocs-content:has([data-props-table]) table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+/* States tables: State, When, Light, Dark. The explanation gets the room; previews fill the rest. */
+.sbdocs-content:has([data-props-table]) table:has(td > [data-theme-preview]) th:nth-child(1) {
+  width: 14%;
+}
+.sbdocs-content:has([data-props-table]) table:has(td > [data-theme-preview]) th:nth-child(2) {
+  width: 24%;
+}
+.sbdocs-content:has([data-props-table]) table:has(td > [data-theme-preview]) th:nth-child(n + 3) {
+  width: 31%;
+}
+
+/* Keyboard tables: a narrow Key column. */
+.sbdocs-content:has([data-props-table]) table:has(td > kbd) th:first-child {
+  width: 30%;
+}
+
+/* Props: Name, Required, Type, Default, Description. */
+.sbdocs-content [data-props-table] th:nth-child(1) {
+  width: 17%;
+}
+.sbdocs-content [data-props-table] th:nth-child(2) {
+  width: 13%;
+}
+.sbdocs-content [data-props-table] th:nth-child(3) {
+  width: 22%;
+}
+.sbdocs-content [data-props-table] th:nth-child(4) {
+  width: 13%;
+}

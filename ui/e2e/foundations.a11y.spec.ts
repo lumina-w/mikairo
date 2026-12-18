@@ -107,7 +107,7 @@ test('renders color swatches with space before their hex values', async ({ page 
     ]);
   }
   const swatches = page.locator('.sbdocs-content td > div > span[aria-hidden="true"]:has(+ code)');
-  await expect(swatches).toHaveCount(135);
+  await expect(swatches).toHaveCount(139);
   const measurements = await swatches.evaluateAll((elements) =>
     elements.map((element) => {
       const bounds = element.getBoundingClientRect();
@@ -273,7 +273,7 @@ test('uses Lucide for the interface icon catalog', async ({ page }) => {
   );
   expect(widths).toEqual([12, 16, 20, 24, 32, 56]);
   const variants = page.locator('.sbdocs-content table').nth(1).locator('tbody tr');
-  await expect(variants).toHaveCount(27);
+  await expect(variants).toHaveCount(29);
   const ratios = await variants.locator('td:nth-child(3), td:nth-child(4)').allTextContents();
   for (const ratio of ratios) expect(parseFloat(ratio)).toBeGreaterThanOrEqual(3);
 });

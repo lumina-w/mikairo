@@ -7,6 +7,7 @@ export interface SkeletonProps {
   className?: string;
   /** Any CSS length. Defaults: one line of text, the tap size for a circle, the large control height for a block. */
   height?: number | string;
+  /** The placeholder outline: a line of text, a block such as a card, or a circle such as an avatar. */
   shape?: SkeletonShape;
   /** Any CSS length. Defaults to the full width; a circle takes its height. */
   width?: number | string;

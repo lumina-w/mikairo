@@ -30,7 +30,7 @@ export const Wrapping: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="w-60">
+      <div className="w-full max-w-60">
         <Story />
       </div>
     ),

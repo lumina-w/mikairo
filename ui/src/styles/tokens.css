@@ -56,6 +56,8 @@
   --mk-color-info-subtle: #E8F0FF;
   --mk-color-manual-entry: #9ED3CF;
   --mk-color-scrim: #10182873;
+  --mk-color-toast-action-subtle: #103337;
+  --mk-color-toast-action-text: #4FD1CB;
   --mk-color-toast-bg: #101828;
   --mk-color-toast-fg: #F2F4F7;
   --mk-color-heatmap-0: #EEF1F4;
@@ -327,6 +329,8 @@
   --k-info-soft: var(--mk-color-info-subtle);
   --k-manual: var(--mk-color-manual-entry);
   --k-scrim: var(--mk-color-scrim);
+  --k-toast-action-subtle: var(--mk-color-toast-action-subtle);
+  --k-toast-action-text: var(--mk-color-toast-action-text);
   --k-toast-bg: var(--mk-color-toast-bg);
   --k-toast-fg: var(--mk-color-toast-fg);
   --k-heat-0: var(--mk-color-heatmap-0);
@@ -422,6 +426,8 @@
   --mk-color-info-subtle: #16244A;
   --mk-color-manual-entry: #1B5C5C;
   --mk-color-scrim: #03060C99;
+  --mk-color-toast-action-subtle: #E4F2F1;
+  --mk-color-toast-action-text: #0A6A69;
   --mk-color-toast-bg: #F2F4F7;
   --mk-color-toast-fg: #101828;
   --mk-color-heatmap-0: #1C2840;
@@ -494,6 +500,8 @@
   --mk-color-info-subtle: #16244A;
   --mk-color-manual-entry: #1B5C5C;
   --mk-color-scrim: #03060C99;
+  --mk-color-toast-action-subtle: #E4F2F1;
+  --mk-color-toast-action-text: #0A6A69;
   --mk-color-toast-bg: #F2F4F7;
   --mk-color-toast-fg: #101828;
   --mk-color-heatmap-0: #1C2840;

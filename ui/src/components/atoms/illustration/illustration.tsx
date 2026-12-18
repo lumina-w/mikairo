@@ -36,6 +36,7 @@ export interface IllustrationProps {
   label?: string;
   /** A file of `src/assets/illustrations`, without its extension. */
   name: IllustrationName;
+  /** The rendered size: small for inline states, large for empty pages. */
   size?: IllustrationSize;
 }
 

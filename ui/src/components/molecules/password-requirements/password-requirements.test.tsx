@@ -1,0 +1,45 @@
+import { render, screen, within } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import {
+  type PasswordRequirement,
+  PasswordRequirements,
+} from '@/components/molecules/password-requirements';
+
+const statusLabels = { failed: 'Not met', met: 'Met', pending: 'Not met yet' };
+const rules = (number: PasswordRequirement['status']): PasswordRequirement[] => [
+  { id: 'length', label: 'At least 8 characters', status: 'met' },
+  { id: 'number', label: 'One number', status: number },
+];
+
+describe('PasswordRequirements', () => {
+  it('renders on the server as a polite live list', () => {
+    const html = renderToStaticMarkup(
+      <PasswordRequirements requirements={rules('pending')} statusLabels={statusLabels} />,
+    );
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain('<ul');
+  });
+
+  it('reads each rule with its status word, not only its icon and colour', () => {
+    render(<PasswordRequirements requirements={rules('pending')} statusLabels={statusLabels} />);
+    const items = within(screen.getByRole('list')).getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('Met: At least 8 characters');
+    expect(items[1]).toHaveTextContent('Not met yet: One number');
+    expect(items[0]?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('updates a rule in place as its status changes', () => {
+    const { rerender } = render(
+      <PasswordRequirements requirements={rules('pending')} statusLabels={statusLabels} />,
+    );
+    rerender(<PasswordRequirements requirements={rules('met')} statusLabels={statusLabels} />);
+    expect(screen.getByText('One number').closest('li')).toHaveAttribute('data-status', 'met');
+    rerender(<PasswordRequirements requirements={rules('failed')} statusLabels={statusLabels} />);
+    const failed = screen.getByText('One number').closest('li');
+    expect(failed).toHaveAttribute('data-status', 'failed');
+    expect(failed).toHaveTextContent('Not met: One number');
+    expect(failed?.firstElementChild).toHaveClass('text-danger-text');
+  });
+});

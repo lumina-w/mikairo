@@ -4,6 +4,7 @@ export type DividerOrientation = 'horizontal' | 'vertical';
 
 export interface DividerProps {
   className?: string;
+  /** A horizontal line between stacked content, or a vertical one between items in a row. */
   orientation?: DividerOrientation;
 }
 

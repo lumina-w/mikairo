@@ -10,8 +10,11 @@ export interface LogoProps {
   label?: string;
   /** The wordmark shown by the full variant, passed by the product (never hardcoded). */
   name?: string;
+  /** The mark size (`icon-lg`, `icon-xl` or `icon-hero`) and the matching name text style. */
   size?: LogoSize;
+  /** The colours: brand colours by default, one colour (`mono`) or white on an action fill (`onAction`). */
   tone?: LogoTone;
+  /** The mark and the name (`full`) or the mark alone (`isotype`) where space is short. */
   variant?: LogoVariant;
 }
 

@@ -1,0 +1,338 @@
+import { CalendarSync, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/atoms/button';
+import { Link } from '@/components/atoms/link';
+import { Banner } from '@/components/molecules/banner';
+import * as BannerStories from './banner.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={BannerStories} />
+
+# Banner
+
+## Overview
+
+**Status:** `beta`
+
+A banner is a message about a page or a form that stays in the content until the situation changes or the person dismisses it. It joins an [Icon](?path=/docs/atoms-icon--docs), a title and a body in [Text](?path=/docs/atoms-text--docs), an optional follow-up with visible text and an optional close button. The follow-up is a [Button](?path=/docs/atoms-button--docs) when it does something on the page (retry, reconnect) and a [Link](?path=/docs/atoms-link--docs) when it goes somewhere (see the report). The close button is an [IconButton](?path=/docs/atoms-iconbutton--docs): it only shows an X, and `dismissLabel` gives it its name.
+
+## When to use
+
+- **A message about a field:** Use a FieldMessage under that field instead.
+- **A message about a whole page or form:** a sync that failed, access that expires, a form that could not be sent.
+- **A passing confirmation of an action:** Use a Toast instead.
+- **A state that lasts:** a banner stays until the cause is gone or the person dismisses it.
+
+## Anatomy
+
+1. **Icon:** a [Lucide](?path=/docs/foundations-iconography--docs) glyph of the tone at `icon-md`, hidden from assistive technology, on the first line.
+2. **Title:** a short heading in the `label` text style, semibold.
+3. **Body:** what happened or what to do, in the `body-sm` text style.
+4. **Action:** one follow-up with visible text, passed in `action`: a small secondary or ghost [Button](?path=/docs/atoms-button--docs), or a standalone [Link](?path=/docs/atoms-link--docs).
+5. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X and no visible text, named by `dismissLabel`.
+
+<ThemePreview of={BannerStories.Anatomy} />
+
+## Variants
+
+### Info
+
+An info icon on `info-subtle`, read politely.
+
+**When to use:** something the person should know that needs no action, such as a sync in progress.
+
+**When not to use:** a problem the person has to solve; use `warning` or `error`.
+
+<ThemePreview of={BannerStories.Playground} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Surface', token: '--mk-color-info-subtle' },
+    { part: 'Icon', token: '--mk-color-info-text' },
+  ]}
+/>
+
+### Success
+
+A check icon on `success-subtle`, read politely.
+
+**When to use:** a result that changes the page and stays true, such as a calendar that is now connected.
+
+**When not to use:** a quick confirmation of one action; use a Toast.
+
+<ThemePreview of={BannerStories.SuccessTone} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Surface', token: '--mk-color-success-subtle' },
+    { part: 'Icon', token: '--mk-color-success-text' },
+  ]}
+/>
+
+### Warning
+
+A warning icon on `warning-subtle`, read politely.
+
+**When to use:** something that will become a problem if nothing is done, such as access that expires.
+
+**When not to use:** something that already failed; use `error`.
+
+<ThemePreview of={BannerStories.WarningTone} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Surface', token: '--mk-color-warning-subtle' },
+    { part: 'Icon', token: '--mk-color-warning-text' },
+  ]}
+/>
+
+### Error
+
+An alert icon on `danger-subtle`, announced at once with `role="alert"`.
+
+**When to use:** something that failed and blocks the person, with what to do next.
+
+**When not to use:** a wrong value in one field; use the field's error.
+
+<ThemePreview of={BannerStories.ErrorTone} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Surface', token: '--mk-color-danger-subtle' },
+    { part: 'Icon', token: '--mk-color-danger-text' },
+  ]}
+/>
+
+## Sizes
+
+Banner has one size and takes the width of its container. A long body wraps, and the icon and the close button stay on the first line.
+
+<ThemePreview of={BannerStories.Wrapping} />
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Appearing</td>
+      <td>
+        The banner enters with a short fade, allowed under reduced motion. Here the follow-up goes
+        somewhere, such as a report, so it is a standalone Link.
+      </td>
+      <ThemePreview of={BannerStories.Appearing} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        With a button (<code>action</code>)
+      </td>
+      <td>
+        The follow-up does something on the page, such as trying again, so it is a small secondary
+        or ghost Button.
+      </td>
+      <ThemePreview of={BannerStories.WithButton} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Dismissing (<code>dismissLabel</code>, <code>onDismiss</code>)
+      </td>
+      <td>
+        The close button fades the banner out over <code>motion-duration-base</code>, then calls{' '}
+        <code>onDismiss</code> and renders nothing.
+      </td>
+      <ThemePreview of={BannerStories.Dismissing} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Corner', token: '--mk-radius-card' },
+    { part: 'Padding', token: '--mk-inset-card' },
+    { part: 'Gap', token: '--mk-gap-inline' },
+    { part: 'Text', token: '--mk-color-fg' },
+    { part: 'Title', token: '--mk-text-style-label' },
+    { part: 'Body', token: '--mk-text-style-body-sm' },
+    { part: 'Icon', token: '--mk-size-icon-md' },
+    { part: 'Close', token: '--mk-size-tap' },
+    { part: 'Exit', token: '--mk-motion-duration-base' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={BannerStories} />
+
+Every banner has a `title`, a body (`children`), an `action` and a `dismissLabel`. `action` takes one element with visible text: `<Button variant="secondary" size="sm" icon={…}>` or `<Button variant="ghost" size="sm">` when it acts on the page, `<Link variant="standalone">` when it goes somewhere. The close button is an IconButton with an X; `dismissLabel` is its accessible name. A dismissed banner removes itself; move the focus to the next useful place in `onDismiss`, since the close button is gone.
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each tone has its own icon, and the title or body says the status in words. Verified by `src/components/molecules/banner/banner.test.tsx`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The text is `fg` on each `-subtle` surface. Verified by `e2e/components.a11y.spec.ts`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. The action and the close button are reached with Tab and work with Enter. Verified by `src/components/molecules/banner/banner.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. The close button is named by `dismissLabel`. Verified by `src/components/molecules/banner/banner.test.tsx`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. Error has `role="alert"`; the other tones have `role="status"`. Verified by `src/components/molecules/banner/banner.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the action, then to the close button.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Runs the action or closes the banner.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Action:** one verb that solves the problem (Try again, Reconnect), never two follow-ups.
+- **Body:** what happened and what to do, in one or two sentences.
+- **Close:** `dismissLabel` names the X, such as Dismiss.
+- **Language:** the title, the body, the action and `dismissLabel` come in through props, translated by the product.
+- **Title:** the situation in a few words, sentence case, no full stop.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say what to do next.
+        <PracticeExample>
+          <Banner
+            tone="error"
+            title="We could not sync your calendar"
+            action={
+              <Button variant="secondary" size="sm" icon={RefreshCw}>
+                Try again
+              </Button>
+            }
+            dismissLabel="Dismiss"
+          >
+            Your habits are safe.
+          </Banner>
+        </PracticeExample>
+      </td>
+      <td>
+        Only report the failure.
+        <PracticeExample>
+          <Banner
+            tone="error"
+            title="Error"
+            action={
+              <Link href="#help" variant="standalone">
+                Help
+              </Link>
+            }
+            dismissLabel="Dismiss"
+          >
+            Something went wrong.
+          </Banner>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pick the tone by what the person must do.
+        <PracticeExample>
+          <Banner
+            tone="warning"
+            title="Calendar access expires soon"
+            action={
+              <Button variant="secondary" size="sm" icon={CalendarSync}>
+                Reconnect
+              </Button>
+            }
+            dismissLabel="Dismiss"
+          >
+            Reconnect it this week.
+          </Banner>
+        </PracticeExample>
+      </td>
+      <td>
+        Use error for something that has not failed yet.
+        <PracticeExample>
+          <Banner
+            tone="error"
+            title="Calendar access expires soon"
+            action={
+              <Button variant="secondary" size="sm" icon={CalendarSync}>
+                Reconnect
+              </Button>
+            }
+            dismissLabel="Dismiss"
+          >
+            Reconnect it this week.
+          </Banner>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show one banner per situation.
+        <PracticeExample>
+          <code>{'<Banner tone="warning" title="Calendar access expires soon" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Stack several banners at the top of a page.
+        <PracticeExample>
+          <code>{'<Banner … /><Banner … /><Banner … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a Toast for a quick confirmation.
+        <PracticeExample>
+          <code>{'<Toast tone="success">Habit saved</Toast>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a banner on the page for a saved form.
+        <PracticeExample>
+          <Banner
+            tone="success"
+            title="Saved"
+            action={
+              <Link href="#today" variant="standalone">
+                Go to Today
+              </Link>
+            }
+            dismissLabel="Dismiss"
+          >
+            Your habit is saved.
+          </Banner>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

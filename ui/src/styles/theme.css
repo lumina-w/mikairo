@@ -130,6 +130,8 @@
   --color-terminal-fg: var(--mk-color-terminal-fg);
   --color-terminal-fg-muted: var(--mk-color-terminal-fg-muted);
   --color-terminal-line: var(--mk-color-terminal-line);
+  --color-toast-action-subtle: var(--mk-color-toast-action-subtle);
+  --color-toast-action-text: var(--mk-color-toast-action-text);
   --color-toast-bg: var(--mk-color-toast-bg);
   --color-toast-fg: var(--mk-color-toast-fg);
   --color-track: var(--mk-color-track);

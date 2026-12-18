@@ -1,0 +1,244 @@
+import { Checkbox } from '@/components/atoms/checkbox';
+import { Link } from '@/components/atoms/link';
+import { CheckboxField } from '@/components/molecules/checkbox-field';
+import * as CheckboxFieldStories from './checkbox-field.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={CheckboxFieldStories} />
+
+# CheckboxField
+
+## Overview
+
+**Status:** `beta`
+
+A checkbox field joins a [Checkbox](?path=/docs/atoms-checkbox--docs), its [Label](?path=/docs/atoms-label--docs) beside it and a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) under it. The label can hold a [Link](?path=/docs/atoms-link--docs), such as the terms: clicking the text toggles the box, clicking the link opens it without toggling.
+
+## When to use
+
+- **Accepting terms:** a required checkbox with links to the documents.
+- **A single yes or no choice in a form:** such as Remember this device.
+- **A setting that applies at once:** Use a switch instead.
+- **Several options for one question:** Group checkboxes in a fieldset with a legend.
+
+## Anatomy
+
+1. **Checkbox:** the 22 px box inside its 44 px hit area.
+2. **Label:** beside the box, centred on its hit area; it may hold links.
+3. **Message (optional):** the helper, or the error in its place, aligned with the label.
+
+<ThemePreview of={CheckboxFieldStories.Invalid} />
+
+## Variants
+
+### With links
+
+The label holds links to documents the person accepts.
+
+**When to use:** terms, privacy policy and other consents.
+
+**When not to use:** a label with more than two links; split the consent.
+
+<ThemePreview of={CheckboxFieldStories.Playground} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Label', token: '--mk-text-style-label' },
+    { part: 'Link', token: '--mk-color-action' },
+  ]}
+/>
+
+### With helper
+
+A plain label with a hint under it.
+
+**When to use:** a choice whose effect is not obvious from the label.
+
+**When not to use:** a choice the label already explains.
+
+<ThemePreview of={CheckboxFieldStories.WithHelper} />
+
+<ComponentTokens rows={[{ part: 'Helper', token: '--mk-color-fg-muted' }]} />
+
+## Sizes
+
+CheckboxField has one size: the 44 px hit area of the Checkbox, with the label centred on it.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Unchecked</td>
+      <td>The person has not chosen the option.</td>
+      <ThemePreview of={CheckboxFieldStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Checked</td>
+      <td>The person chose the option; the box fills with the check.</td>
+      <ThemePreview of={CheckboxFieldStories.Checked} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Error (<code>error</code>)
+      </td>
+      <td>
+        A required box was left empty: the box turns danger, the error is announced and describes
+        the checkbox.
+      </td>
+      <ThemePreview of={CheckboxFieldStories.Invalid} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled (<code>disabled</code>)
+      </td>
+      <td>
+        The choice cannot change now; the box stays focusable and its tooltip says why, from{' '}
+        <code>disabledReason</code>.
+      </td>
+      <ThemePreview of={CheckboxFieldStories.Disabled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Gap', token: '--mk-space-1' },
+    { part: 'Hit area and message indent', token: '--mk-size-tap' },
+    { part: 'Error', token: '--mk-color-danger-text' },
+    { part: 'Label (disabled)', token: '--mk-color-fg-subtle' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CheckboxFieldStories} />
+
+Every prop of a native checkbox that the table does not list, such as `name`, `checked`, `defaultChecked`, `required` or `onChange`, goes to the checkbox.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label names the checkbox and the message describes it. Verified by `src/components/molecules/checkbox-field/checkbox-field.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The box takes clicks over 44 px and the label toggles it too. Verified by `e2e/components.a11y.spec.ts`.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. The error marks the checkbox invalid, describes it and is announced. Verified by `src/components/molecules/checkbox-field/checkbox-field.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The checkbox is named by the whole label, links included, and exposes checked, invalid and disabled. Verified by `src/components/molecules/checkbox-field/checkbox-field.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the checkbox, then to each link of the label.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>On the checkbox, checks or unchecks it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>On a link, opens it.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Error:** what to do, such as Accept the terms to create your account.
+- **Label:** the choice in first person when it is a consent (I accept the terms), otherwise a short phrase (Remember this device).
+- **Language:** every text, links included, comes in through props, translated by the product.
+- **Links:** name the document (terms, privacy policy), never click here.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Link the documents inside the label.
+        <PracticeExample>
+          <CheckboxField>
+            I accept the <Link href="#terms">terms</Link>
+          </CheckboxField>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the links in a separate line the box does not name.
+        <PracticeExample>
+          <code>{'<Checkbox aria-label="Accept" /><p>Read the <a>terms</a></p>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Leave consent boxes unchecked.
+        <PracticeExample>
+          <CheckboxField>I want product news by email</CheckboxField>
+        </PracticeExample>
+      </td>
+      <td>
+        Check a consent by default.
+        <PracticeExample>
+          <code>{'<CheckboxField defaultChecked>I want product news…</CheckboxField>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say what to do when a required box is empty.
+        <PracticeExample>
+          <CheckboxField error="Accept the terms to create your account">
+            I accept the terms
+          </CheckboxField>
+        </PracticeExample>
+      </td>
+      <td>
+        Mark the box red with no message.
+        <PracticeExample>
+          <Checkbox aria-label="I accept the terms" invalid />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the label short.
+        <PracticeExample>
+          <CheckboxField>Remember this device</CheckboxField>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the terms themselves in the label.
+        <PracticeExample>
+          <code>{'<CheckboxField>By checking this you agree that…</CheckboxField>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -9,6 +9,7 @@ export interface SpinnerProps {
   className?: string;
   /** Announced as a status when the spinner stands alone; inside a busy control leave it out. */
   label?: string;
+  /** Small inside a control such as a loading button, medium for a loading area. */
   size?: SpinnerSize;
 }
 

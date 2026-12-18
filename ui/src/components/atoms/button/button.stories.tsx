@@ -33,6 +33,19 @@ export const DangerGhost: Story = {
   args: { variant: 'dangerGhost', icon: undefined, children: 'Delete account' },
 };
 
+// A toast variant sits on the toast surface, so its preview carries that surface.
+export const Toast: Story = {
+  tags: ['!dev'],
+  args: { variant: 'toast', icon: undefined, size: 'sm', children: 'Undo' },
+  decorators: [
+    (Story) => (
+      <div className="w-fit rounded-card bg-toast-bg p-3">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 export const Small: Story = { tags: ['!dev'], args: { size: 'sm' } };
 export const Large: Story = { tags: ['!dev'], args: { size: 'lg' } };
 export const FullWidth: Story = { tags: ['!dev'], args: { fullWidth: true } };

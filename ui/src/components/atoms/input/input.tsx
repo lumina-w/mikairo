@@ -12,27 +12,76 @@ export type InputType = 'email' | 'password' | 'text';
  * `disabled`) so its tooltip can say why, on hover and on focus.
  */
 export type InputDisabledProps =
-  { disabled?: false; disabledReason?: never } | { disabled: true; disabledReason: string };
+  | {
+      /** Keeps the control focusable but inert; it then needs `disabledReason`. */
+      disabled?: false;
+      /** Why the control is disabled, shown in a tooltip on hover and on focus. */
+      disabledReason?: never;
+    }
+  | {
+      /** Keeps the control focusable but inert; it then needs `disabledReason`. */
+      disabled: true;
+      /** Why the control is disabled, shown in a tooltip on hover and on focus. */
+      disabledReason: string;
+    };
 
 /** A read-only input says why it cannot be edited, in the same tooltip. */
 export type InputReadOnlyProps =
-  { readOnly?: false; readOnlyReason?: never } | { readOnly: true; readOnlyReason: string };
+  | {
+      /** Shows the value without letting it change; it then needs `readOnlyReason`. */
+      readOnly?: false;
+      /** Why the value cannot be edited, shown in a tooltip on hover and on focus. */
+      readOnlyReason?: never;
+    }
+  | {
+      /** Shows the value without letting it change; it then needs `readOnlyReason`. */
+      readOnly: true;
+      /** Why the value cannot be edited, shown in a tooltip on hover and on focus. */
+      readOnlyReason: string;
+    };
 
 /**
  * An input always has an accessible name: `aria-label`, `aria-labelledby`, or an `id` that a
  * visible Label points at with `htmlFor`.
  */
 export type InputNameProps =
-  | { 'aria-label': string; 'aria-labelledby'?: string; id?: string }
-  | { 'aria-label'?: string; 'aria-labelledby': string; id?: string }
-  | { 'aria-label'?: string; 'aria-labelledby'?: string; id: string };
+  | {
+      /** The accessible name when there is no visible Label. */
+      'aria-label': string;
+      /** The id of the visible element that names the input. */
+      'aria-labelledby'?: string;
+      /** The id a visible Label points at with `htmlFor`. */
+      id?: string;
+    }
+  | {
+      /** The accessible name when there is no visible Label. */
+      'aria-label'?: string;
+      /** The id of the visible element that names the input. */
+      'aria-labelledby': string;
+      /** The id a visible Label points at with `htmlFor`. */
+      id?: string;
+    }
+  | {
+      /** The accessible name when there is no visible Label. */
+      'aria-label'?: string;
+      /** The id of the visible element that names the input. */
+      'aria-labelledby'?: string;
+      /** The id a visible Label points at with `htmlFor`. */
+      id: string;
+    };
 
 /** Only a password input can show its value, with a toggle named by `revealLabel`. */
 export type InputTypeProps =
-  | { revealLabel?: never; type?: 'email' | 'text' }
+  | {
+      /** Adds a toggle that shows the password, named by this text, such as "Show password". */
+      revealLabel?: never;
+      /** The kind of value: text, an email (email keyboard and autofill) or a password (masked). */
+      type?: 'email' | 'text';
+    }
   | {
       /** Adds a toggle that shows the password, named by this text, such as "Show password". */
       revealLabel?: string;
+      /** The kind of value: text, an email (email keyboard and autofill) or a password (masked). */
       type: 'password';
     };
 
@@ -46,6 +95,7 @@ export type InputProps = Omit<
   InputTypeProps & {
     /** Shows the danger border and sets `aria-invalid`. Pair it with an error message. */
     invalid?: boolean;
+    /** The control height: `control-md` (44 px) or `control-lg` (48 px). */
     size?: InputSize;
     /** Content after the text and the password toggle, such as a unit. */
     trailing?: ReactNode;

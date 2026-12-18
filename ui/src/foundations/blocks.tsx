@@ -1317,6 +1317,8 @@ export function IconColors() {
     ['Information', 'info', 'surface'],
     ['Information message', 'info-text', 'info-subtle'],
     ['Toast', 'toast-fg', 'toast-bg'],
+    ['Toast action', 'toast-action-text', 'toast-bg'],
+    ['Toast action on hover', 'toast-action-text', 'toast-action-subtle'],
   ];
 
   return (
@@ -1631,8 +1633,8 @@ function ComponentTokenUtilities({ variable }: { variable: string }) {
 /** The tokens a component part reads, with both mode values read from tokens.css. */
 export function ComponentTokens({ rows }: { rows: { part: string; token: string }[] }) {
   return (
-    <div className="max-w-full overflow-x-auto" data-component-tokens="">
-      <table>
+    <div className="max-w-full" data-component-tokens="">
+      <table className="w-full">
         <thead>
           <tr>
             <th>Part</th>
@@ -1680,6 +1682,68 @@ type PropArgType = {
 };
 
 /**
+ * What to show for props docgen leaves without a description or type: native HTML attributes and
+ * the shared state props. A component's own JSDoc always wins.
+ */
+const propFallbacks: Record<string, { description: string; type: string }> = {
+  'aria-label': {
+    description: 'The accessible name when no visible text names it.',
+    type: 'string',
+  },
+  'aria-labelledby': { description: 'The id of the visible text that names it.', type: 'string' },
+  autoComplete: {
+    description: 'The autofill hint, such as `email` or `current-password`.',
+    type: 'string',
+  },
+  children: {
+    description: 'The content, passed by the product in its language.',
+    type: 'ReactNode',
+  },
+  className: {
+    description:
+      'Extra classes for layout, such as width or margin; never to restyle the component.',
+    type: 'string',
+  },
+  defaultValue: {
+    description: 'The starting value when the component is uncontrolled.',
+    type: 'string',
+  },
+  disabled: {
+    description: 'Keeps the control focusable but inert; it then needs `disabledReason`.',
+    type: 'boolean',
+  },
+  disabledReason: {
+    description: 'Why the control is disabled, shown in a tooltip on hover and on focus.',
+    type: 'string',
+  },
+  fullWidth: { description: 'Stretches it to the width of its container.', type: 'boolean' },
+  href: { description: 'The address the link opens.', type: 'string' },
+  id: { description: 'The id a visible Label points at with `htmlFor`.', type: 'string' },
+  loading: {
+    description:
+      'Shows a spinner and blocks the action while it runs; it then needs `loadingReason`.',
+    type: 'boolean',
+  },
+  loadingReason: {
+    description: 'Why the control is waiting, shown in a tooltip on hover and on focus.',
+    type: 'string',
+  },
+  name: { description: 'The form field name sent with the value.', type: 'string' },
+  placeholder: {
+    description: 'An example of the value; never a replacement for the label.',
+    type: 'string',
+  },
+  readOnly: {
+    description: 'Shows the value without letting it change; it then needs `readOnlyReason`.',
+    type: 'boolean',
+  },
+  readOnlyReason: {
+    description: 'Why the value cannot be edited, shown in a tooltip on hover and on focus.',
+    type: 'string',
+  },
+};
+
+/**
  * The props of a component, with a Required column. `requiredWhen` names the props a type union
  * makes required only in some cases, which react-docgen reports as optional.
  */
@@ -1694,14 +1758,20 @@ export function PropsTable({
   const argTypes = (resolved.preparedMeta.argTypes ?? {}) as Record<string, PropArgType>;
   const rows = Object.values(argTypes)
     .filter((argType) => !argType.table?.disable)
-    .map((argType) => ({
-      ...argType,
-      required: Boolean(argType.type?.required),
-    }))
+    .map((argType) => {
+      const fallback = propFallbacks[argType.name];
+      const type = argType.table?.type?.summary;
+      return {
+        ...argType,
+        description: argType.description?.trim() || fallback?.description,
+        required: Boolean(argType.type?.required),
+        typeSummary: type && type !== 'unknown' ? type : (fallback?.type ?? type),
+      };
+    })
     .sort((a, b) => Number(b.required) - Number(a.required) || a.name.localeCompare(b.name));
   return (
-    <div className="max-w-full overflow-x-auto" data-props-table="">
-      <table>
+    <div className="max-w-full" data-props-table="">
+      <table className="w-full">
         <thead>
           <tr>
             <th>Name</th>
@@ -1719,7 +1789,7 @@ export function PropsTable({
               </td>
               <td>{row.required ? 'Required' : (requiredWhen[row.name] ?? 'Optional')}</td>
               <td>
-                <code className="break-all">{row.table?.type?.summary ?? 'unknown'}</code>
+                <code className="break-all">{row.typeSummary ?? 'unknown'}</code>
               </td>
               <td>
                 {row.table?.defaultValue?.summary ? (

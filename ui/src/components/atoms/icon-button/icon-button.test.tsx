@@ -49,6 +49,14 @@ describe('IconButton', () => {
     expect(pressed).toHaveClass('opacity-100');
   });
 
+  it('paints the toast variant with the toast action roles and no fill at rest', () => {
+    render(<IconButton variant="toast" icon={X} aria-label="Close" />);
+    const button = screen.getByRole('button', { name: 'Close' });
+    expect(button).toHaveClass('bg-transparent', 'text-toast-action-text');
+    expect(button.className).toMatch(/hover:bg-toast-action-subtle/);
+    expect(button.className).toMatch(/focus-visible:outline-toast-action-text/);
+  });
+
   it('reports its pressed state as a toggle', () => {
     render(<IconButton icon={Eye} aria-label="Show password" pressed />);
     expect(screen.getByRole('button', { name: 'Show password' })).toHaveAttribute(

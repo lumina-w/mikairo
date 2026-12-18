@@ -1,0 +1,122 @@
+import { CircleAlert, CircleCheck, Info, type LucideIcon, TriangleAlert, X } from 'lucide-react';
+import {
+  type ComponentProps,
+  isValidElement,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { Icon, type IconTone } from '@/components/atoms/icon/icon';
+import { IconButton } from '@/components/atoms/icon-button/icon-button';
+import { Link } from '@/components/atoms/link/link';
+import { Text } from '@/components/atoms/text/text';
+import { cn } from '@/lib/cn';
+
+export type BannerTone = 'info' | 'success' | 'warning' | 'error';
+
+export interface BannerProps extends Omit<
+  ComponentProps<'div'>,
+  'children' | 'ref' | 'role' | 'title'
+> {
+  /**
+   * The follow-up with visible text: a small secondary or ghost Button when it acts on the page,
+   * such as "Try again", or a standalone Link when it goes somewhere, such as "See report".
+   */
+  action: ReactNode;
+  /** The body: what happened or what to do, passed by the product in its language. */
+  children: string;
+  /** The accessible name of the close button, an X with no visible text, such as "Dismiss". */
+  dismissLabel: string;
+  /** Called once the dismissed banner has faded out; the banner then renders nothing. */
+  onDismiss?: () => void;
+  /** A short heading in bold, passed by the product in its language. */
+  title: string;
+  /** The kind of message; each tone has its own icon and surface. */
+  tone?: BannerTone;
+}
+
+const tones: Record<BannerTone, { background: string; icon: LucideIcon; iconTone: IconTone }> = {
+  error: { background: 'bg-danger-subtle', icon: CircleAlert, iconTone: 'danger' },
+  info: { background: 'bg-info-subtle', icon: Info, iconTone: 'info' },
+  success: { background: 'bg-success-subtle', icon: CircleCheck, iconTone: 'success' },
+  warning: { background: 'bg-warning-subtle', icon: TriangleAlert, iconTone: 'warning' },
+};
+
+/** Reads a duration token in milliseconds, with a fallback where the tokens are not loaded. */
+function readDuration(element: HTMLElement | null, token: string, fallback: number) {
+  if (!element) return fallback;
+  const value = Number.parseFloat(getComputedStyle(element).getPropertyValue(token));
+  return Number.isFinite(value) ? value : fallback;
+}
+
+/**
+ * A message about a page or a form, inside the content. Each tone leads with its own icon, so a
+ * status is never told by colour alone. Error is announced at once (`role="alert"`); the other
+ * tones are polite (`role="status"`). A dismissed banner fades out, then calls `onDismiss`.
+ */
+export function Banner({
+  action,
+  children,
+  className,
+  dismissLabel,
+  onDismiss,
+  title,
+  tone = 'info',
+  ...props
+}: BannerProps) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [state, setState] = useState<'shown' | 'leaving' | 'gone'>('shown');
+  const { background, icon, iconTone } = tones[tone];
+  const isLink = isValidElement(action) && action.type === Link;
+
+  useEffect(() => {
+    if (state !== 'leaving') return;
+    const timer = setTimeout(
+      () => {
+        setState('gone');
+        onDismiss?.();
+      },
+      readDuration(ref.current, '--mk-motion-duration-base', 200),
+    );
+    return () => clearTimeout(timer);
+  }, [onDismiss, state]);
+
+  if (state === 'gone') return null;
+  return (
+    <div
+      ref={ref}
+      role={tone === 'error' ? 'alert' : 'status'}
+      data-tone={tone}
+      className={cn(
+        'flex animate-fade-in items-start gap-inline rounded-card p-inset-card text-fg transition-opacity duration-base ease-standard',
+        background,
+        state === 'leaving' && 'opacity-0',
+        className,
+      )}
+      {...props}
+    >
+      {/* One line of the label style high, so the icon sits on the first line of text. */}
+      <span className="flex h-lh shrink-0 items-center text-style-label">
+        <Icon icon={icon} tone={iconTone} />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <Text as="p" variant="label" className="font-(weight:--mk-font-weight-semibold)">
+          {title}
+        </Text>
+        <Text as="p" variant="bodySm">
+          {children}
+        </Text>
+        {/* A button is a filled box, so it sits further from the text than a link does. */}
+        <div className={isLink ? 'mt-1' : 'mt-3'}>{action}</div>
+      </div>
+      <IconButton
+        variant="ghost"
+        icon={X}
+        aria-label={dismissLabel}
+        className="-my-3 -me-3"
+        onClick={() => setState('leaving')}
+      />
+    </div>
+  );
+}

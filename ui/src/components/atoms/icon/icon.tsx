@@ -11,6 +11,7 @@ export interface IconProps {
   icon: LucideIcon;
   /** The accessible name when the icon carries meaning; without it the icon is decorative. */
   label?: string;
+  /** The glyph size, from the `icon-xs` to `icon-xl` size tokens. */
   size?: IconSize;
   /** Without a tone the icon takes the colour of the text around it. */
   tone?: IconTone;

@@ -20,6 +20,18 @@ export const Secondary: Story = {
   tags: ['!dev'],
   args: { variant: 'secondary', icon: Bell, 'aria-label': 'Reminders' },
 };
+export const Toast: Story = {
+  tags: ['!dev'],
+  args: { variant: 'toast', 'aria-label': 'Close' },
+  decorators: [
+    (Story) => (
+      <div className="w-fit rounded-card bg-toast-bg p-2">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 export const Field: Story = {
   tags: ['!dev'],
   args: { variant: 'field', icon: Eye, pressedIcon: EyeOff, 'aria-label': 'Show password' },

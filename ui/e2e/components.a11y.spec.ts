@@ -42,6 +42,49 @@ test('lists only Docs and Playground for every component', async ({ request }) =
   }
 });
 
+// Every prop says what it does and has a real type.
+for (const { id } of components) {
+  test(`${id} props all have a type and a description`, async ({ page }) => {
+    await page.goto(`/iframe.html?id=${id}--docs&viewMode=docs`);
+    const rows = page.locator('[data-props-table] tbody tr');
+    await expect(rows.first()).toBeVisible();
+    const cells = await rows.evaluateAll((list) =>
+      list.map((row) => {
+        const [name, , type, , description] = Array.from(
+          (row as HTMLTableRowElement).cells,
+          (cell) => cell.textContent?.trim() ?? '',
+        );
+        return { name, type, description };
+      }),
+    );
+    for (const { name, type, description } of cells) {
+      expect(description, `${id} ${name} description`).not.toBe('');
+      expect(type, `${id} ${name} type`).not.toBe('unknown');
+    }
+  });
+}
+
+// Only Guides and Foundations pages may scroll sideways; a component page fits its column.
+for (const { id } of components) {
+  test(`${id} docs have no horizontal scroll`, async ({ page }) => {
+    await page.goto(`/iframe.html?id=${id}--docs&viewMode=docs`);
+    await expect(page.locator('.sbdocs-content table').last()).toBeVisible();
+    const scrolling = await page.evaluate(() => {
+      const found: string[] = [];
+      const scroller = document.scrollingElement;
+      if (scroller && scroller.scrollWidth > scroller.clientWidth + 1) found.push('page');
+      for (const element of document.querySelectorAll('.sbdocs-wrapper, .sbdocs-wrapper *')) {
+        const { overflowX } = getComputedStyle(element);
+        const scrolls = overflowX === 'auto' || overflowX === 'scroll';
+        if (scrolls && element.scrollWidth > element.clientWidth + 1)
+          found.push(`${element.tagName.toLowerCase()}.${String(element.className).slice(0, 60)}`);
+      }
+      return found;
+    });
+    expect(scrolling).toEqual([]);
+  });
+}
+
 for (const { id } of components) {
   test(`${id} has the page structure and passes axe`, async ({ page }) => {
     await page.goto(`/iframe.html?id=${id}--docs&viewMode=docs`);

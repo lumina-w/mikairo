@@ -19,7 +19,9 @@ export interface LinkProps extends ComponentProps<'a'> {
    * such as "(opens in a new tab)", passed in the product's language.
    */
   externalLabel?: string;
+  /** The text colour: `action` for links that lead somewhere, `muted` for secondary ones such as legal links. */
   tone?: LinkTone;
+  /** Inline sits inside a sentence; standalone stands on its own in the label style with a 44 px hit area. */
   variant?: LinkVariant;
 }
 

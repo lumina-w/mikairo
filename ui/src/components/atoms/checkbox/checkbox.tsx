@@ -8,7 +8,18 @@ import { cn } from '@/lib/cn';
  * ignores clicks, so its tooltip can say why, on hover and on focus.
  */
 export type CheckboxDisabledProps =
-  { disabled?: false; disabledReason?: never } | { disabled: true; disabledReason: string };
+  | {
+      /** Keeps the control focusable but inert; it then needs `disabledReason`. */
+      disabled?: false;
+      /** Why the control is disabled, shown in a tooltip on hover and on focus. */
+      disabledReason?: never;
+    }
+  | {
+      /** Keeps the control focusable but inert; it then needs `disabledReason`. */
+      disabled: true;
+      /** Why the control is disabled, shown in a tooltip on hover and on focus. */
+      disabledReason: string;
+    };
 
 export type CheckboxProps = Omit<ComponentProps<'input'>, 'disabled' | 'type'> &
   CheckboxDisabledProps & {

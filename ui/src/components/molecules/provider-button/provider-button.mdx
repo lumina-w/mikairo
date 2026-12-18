@@ -1,0 +1,288 @@
+import { Mail } from 'lucide-react';
+import { Button } from '@/components/atoms/button';
+import { LabeledDivider } from '@/components/molecules/labeled-divider';
+import { ProviderButton } from '@/components/molecules/provider-button';
+import * as ProviderButtonStories from './provider-button.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={ProviderButtonStories} />
+
+# ProviderButton
+
+## Overview
+
+**Status:** `beta`
+
+A provider button starts sign-in with an outside account. It is a secondary [Button](?path=/docs/atoms-button--docs) that leads with the provider's mark in place of a Lucide icon, so it keeps every Button rule: the hit area, the press feedback, the tooltip that says why it is disabled and the spinner while it loads.
+
+## When to use
+
+- **Sign-in and sign-up with a provider:** the Google button of the welcome and sign-in screens.
+- **Connecting a calendar of the same provider:** the same button, with the action in its label.
+- **The main action of a form:** Use a primary [Button](?path=/docs/atoms-button--docs).
+
+## Anatomy
+
+1. **Container:** the secondary Button: `surface`, a `border-control` border and the control radius.
+2. **Mark:** the provider's file, `googleMark` of the [Iconography](?path=/docs/foundations-iconography--docs) foundation, at `icon-sm`, with its own geometry and colours, hidden from assistive technology.
+3. **Label:** the action, in the `control` text style, which names the button.
+
+<ThemePreview of={ProviderButtonStories.Playground} />
+
+## Variants
+
+### Google
+
+The Google mark, the only provider of the MVP.
+
+**When to use:** to sign in, sign up or connect Google Calendar.
+
+**When not to use:** for an action that does not go through a Google account.
+
+<ThemePreview of={ProviderButtonStories.Playground} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Container', token: '--mk-color-surface' },
+    { part: 'Container on hover and active', token: '--mk-color-surface-sunken' },
+    { part: 'Border', token: '--mk-color-border-control' },
+    { part: 'Label', token: '--mk-color-fg' },
+    { part: 'Mark', token: '--mk-size-icon-sm' },
+  ]}
+/>
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>
+        <code>control-sm</code>
+      </td>
+      <td>A connect action inside a settings row; its hit area stays 44 px high.</td>
+      <ThemePreview of={ProviderButtonStories.Small} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>control-md</code>
+      </td>
+      <td>The default, in dialogs and settings.</td>
+      <ThemePreview of={ProviderButtonStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>
+        <code>control-lg</code>
+      </td>
+      <td>
+        The welcome and sign-in screens, usually with <code>fullWidth</code>.
+      </td>
+      <ThemePreview of={ProviderButtonStories.Large} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+<ThemePreview of={ProviderButtonStories.FullWidth} />
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Default</td>
+      <td>Sign-in is available.</td>
+      <ThemePreview of={ProviderButtonStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over the button: the container turns <code>surface-sunken</code>.
+      </td>
+      <ThemePreview of={ProviderButtonStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>The button has keyboard focus: the focus outline appears.</td>
+      <ThemePreview of={ProviderButtonStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled (<code>disabled</code>, <code>aria-disabled</code>)
+      </td>
+      <td>
+        Sign-in is not available yet, such as before the terms are accepted; the button stays
+        focusable and a tooltip gives the reason.
+      </td>
+      <ThemePreview of={ProviderButtonStories.Disabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Loading (<code>loading</code>, <code>aria-busy</code>, <code>aria-disabled</code>)
+      </td>
+      <td>
+        The provider's window is opening: a spinner takes the mark's place, the label stays, clicks
+        are ignored and a tooltip says what is running.
+      </td>
+      <ThemePreview of={ProviderButtonStories.Loading} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Container', token: '--mk-radius-control' },
+    { part: 'Container', token: '--mk-gap-inline' },
+    { part: 'Hit area', token: '--mk-size-tap' },
+    { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Disabled and loading', token: '--mk-opacity-disabled' },
+    { part: 'Label', token: '--mk-text-style-control' },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={ProviderButtonStories} />
+
+The other props of a `<button>`, such as `onClick` and `type`, pass through to the Button.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is decorative. The mark is hidden, and the label names the button. Verified by `src/components/molecules/provider-button/provider-button.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. The button is a native button, focusable also while disabled or loading. Verified by `src/components/molecules/provider-button/provider-button.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every size keeps a 44 px high hit area. Verified by `e2e/components.a11y.spec.ts`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button exposes `aria-disabled` and `aria-busy`, and the reason as its description. Verified by `src/components/molecules/provider-button/provider-button.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the button and shows the tooltip when it is disabled or loading.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>, <kbd>Space</kbd>
+      </td>
+      <td>Starts sign-in; does nothing while disabled or loading.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** a verb and the provider, such as Continue with Google; the same text signs in and signs up.
+- **Loading reason:** what is happening, such as Opening Google sign-in.
+- **Language:** every text comes in through props, translated by the product; the provider's name is not translated.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the provider in the label.
+        <PracticeExample>
+          <ProviderButton>Continue with Google</ProviderButton>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the mark to say who signs in.
+        <PracticeExample>
+          <code>{'<ProviderButton>Continue</ProviderButton>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put the provider first and the email path after a labeled divider.
+        <PracticeExample>
+          <div className="flex w-64 flex-col gap-3">
+            <ProviderButton fullWidth>Continue with Google</ProviderButton>
+            <LabeledDivider label="or" />
+            <Button variant="secondary" icon={Mail} fullWidth>
+              Use your email
+            </Button>
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Style a primary Button with the mark.
+        <PracticeExample>
+          <code>{'<Button icon={GoogleIcon}>Continue with Google</Button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the spinner while the provider opens.
+        <PracticeExample>
+          <ProviderButton loading loadingReason="Opening Google sign-in">
+            Continue with Google
+          </ProviderButton>
+        </PracticeExample>
+      </td>
+      <td>
+        Let a second click open another window.
+        <PracticeExample>
+          <code>{'<button onClick={signIn}>Continue with Google</button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the mark's own colours.
+        <PracticeExample>
+          <ProviderButton size="sm">Connect Google Calendar</ProviderButton>
+        </PracticeExample>
+      </td>
+      <td>
+        Recolour or redraw the mark.
+        <PracticeExample>
+          <code>{'<img src={googleMark} className="grayscale" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

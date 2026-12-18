@@ -102,6 +102,23 @@ Only for a control inside a field, such as the password toggle of [Input](?path=
   ]}
 />
 
+### Toast
+
+An accent icon with no fill, made for the dark surface of a toast.
+
+**When to use:** the close button of a Toast, and nothing else.
+
+**When not to use:** any action on a page or a card surface; use `ghost`.
+
+<ThemePreview of={IconButtonStories.Toast} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Container on hover and active', token: '--mk-color-toast-action-subtle' },
+    { part: 'Icon and focus ring', token: '--mk-color-toast-action-text' },
+  ]}
+/>
+
 ## Sizes
 
 IconButton has one size, `tap` (44 px), so it always meets the target size. The `shape` prop makes it `square` (radius `control`) or `circle` (radius `full`).
