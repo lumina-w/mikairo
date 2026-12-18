@@ -170,8 +170,8 @@ importers:
         specifier: 1.66.0
         version: 1.66.0
       '@storybook-astro/framework':
-        specifier: ^1.19.1
-        version: 1.19.1(@storybook/react@10.6.10(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(supports-color@10.2.2)(typescript@6.0.3))(@types/node@22.20.8)(@vitejs/plugin-react@6.3.1(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(@vitest/coverage-v8@5.1.2)(astro@7.5.1(@types/node@22.20.8)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(jsdom@31.0.0)(msw@3.0.11(@types/node@22.20.8)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@6.0.3)(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2)
+        specifier: ^2.0.0
+        version: 2.0.0(@storybook/react@10.6.10(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(supports-color@10.2.2)(typescript@6.0.3))(@types/node@22.20.8)(@vitejs/plugin-react@6.3.1(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(@vitest/coverage-v8@5.1.2)(astro@7.5.1(@types/node@22.20.8)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(jsdom@31.0.0)(msw@3.0.11(@types/node@22.20.8)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@6.0.3)(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2)
       '@storybook/addon-a11y':
         specifier: 10.6.10
         version: 10.6.10(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
@@ -2655,29 +2655,29 @@ packages:
   '@standard-schema/utils@0.3.0':
     resolution: {integrity: sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g==}
 
-  '@storybook-astro/framework@1.19.1':
-    resolution: {integrity: sha512-oj2+wB3s1bN9n4JJ2LMQUC2mPpBvyXgigKJoypdZNtYX+1+pPHKqiM2uCiQKAKezgd6V8Z6642O5JLIZCcJGUQ==}
-    engines: {node: '>=20.16.0 || >=22.19.0 || >=24.0.0'}
+  '@storybook-astro/framework@2.0.0':
+    resolution: {integrity: sha512-u2+hRG+/3SAaq5yPt2zAA/XKnddx+l3yvuzIiGMd6swl/8pCf+hxx67CYR/Wr9PqAh6ycGWvZ1pzpVVTL8oFDw==}
+    engines: {node: ^22.19.0 || >=24.0.0}
     peerDependencies:
-      '@astrojs/alpinejs': ^0.4.5 || ^0.5.0 || ^1.0.0
-      '@astrojs/preact': ^4.0.8 || ^5.0.0 || ^6.0.0
-      '@astrojs/react': ^4.2.3 || ^5.0.0 || ^6.0.0 || ^7.0.0
-      '@astrojs/solid-js': ^5.0.7 || ^6.0.0 || ^7.0.0
-      '@astrojs/svelte': ^7.0.9 || ^8.0.0 || ^9.0.0
-      '@astrojs/vue': ^5.0.9 || ^6.0.0 || ^7.0.0
+      '@astrojs/alpinejs': ^0.5.0 || ^1.0.0
+      '@astrojs/preact': ^5.0.0 || ^6.0.0
+      '@astrojs/react': ^5.0.0 || ^6.0.0 || ^7.0.0
+      '@astrojs/solid-js': ^6.0.0 || ^7.0.0
+      '@astrojs/svelte': ^8.0.0 || ^9.0.0
+      '@astrojs/vue': ^6.0.0 || ^7.0.0
       '@preact/preset-vite': ^2.10.1
-      '@storybook/preact': ^10.0.0 || ^11.0.0-beta.0
-      '@storybook/react': ^10.0.0 || ^11.0.0-beta.0
-      '@storybook/svelte': ^10.0.0 || ^11.0.0-beta.0
-      '@storybook/vue3': ^10.0.0 || ^11.0.0-beta.0
+      '@storybook/preact': ^10.0.0 || ^11.0.0
+      '@storybook/react': ^10.0.0 || ^11.0.0
+      '@storybook/svelte': ^10.0.0 || ^11.0.0
+      '@storybook/vue3': ^10.0.0 || ^11.0.0
       '@vitejs/plugin-react': ^5.0.0 || ^6.0.0
-      '@vitejs/plugin-vue': ^5.2.3 || ^6.0.0
-      '@vitejs/plugin-vue-jsx': ^4.1.2 || ^5.0.0
-      astro: ^5.5.3 || ^6.0.0 || ^7.0.0
-      storybook: ^10.0.0 || ^11.0.0-beta.0
-      storybook-solidjs-vite: '>=10.0.0 <10.1.0 || ^10.6.0 || ^11.0.0-beta.0'
+      '@vitejs/plugin-vue': ^6.0.0
+      '@vitejs/plugin-vue-jsx': ^5.0.0
+      astro: ^6.0.0 || ^7.0.0
+      storybook: ^10.0.0 || ^11.0.0
+      storybook-solidjs-vite: '>=10.0.0 <10.1.0 || ^10.6.0 || ^11.0.0'
       typescript: ^5.0.0 || ^6.0.0
-      vite: ^6.4.1 || ^7.0.0 || ^8.0.0
+      vite: ^7.0.0 || ^8.0.0
       vitest: ^4.1.0 || ^5.0.0
     peerDependenciesMeta:
       '@astrojs/alpinejs':
@@ -2715,13 +2715,13 @@ packages:
       vitest:
         optional: true
 
-  '@storybook-astro/renderer@1.19.1':
-    resolution: {integrity: sha512-HjSCABMxvbCd7373SArvBP+12HXJe5EK7tTaiZoJIVOKyB5RFEmtJHy0M/zAXAQBPVzrnicZCK9ZNtLcWL5QtA==}
-    engines: {node: '>=20.16.0 || >=22.19.0 || >=24.0.0'}
+  '@storybook-astro/renderer@2.0.0':
+    resolution: {integrity: sha512-bc1hPpsDRWaUmSHNHnR9QkGrUGaV20rVSAJfMkSzk8JOqR8plvv1n9ogpoG8bfHftS0AuidxMMhUNS4ja2aY4A==}
+    engines: {node: ^22.19.0 || >=24.0.0}
     peerDependencies:
-      '@storybook/react': ^10.0.0 || ^11.0.0-beta.0
-      astro: ^5.5.3 || ^6.0.0 || ^7.0.0
-      storybook: ^10.0.0 || ^11.0.0-beta.0
+      '@storybook/react': ^10.0.0 || ^11.0.0
+      astro: ^6.0.0 || ^7.0.0
+      storybook: ^10.0.0 || ^11.0.0
     peerDependenciesMeta:
       '@storybook/react':
         optional: true
@@ -8790,9 +8790,9 @@ snapshots:
 
   '@standard-schema/utils@0.3.0': {}
 
-  '@storybook-astro/framework@1.19.1(@storybook/react@10.6.10(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(supports-color@10.2.2)(typescript@6.0.3))(@types/node@22.20.8)(@vitejs/plugin-react@6.3.1(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(@vitest/coverage-v8@5.1.2)(astro@7.5.1(@types/node@22.20.8)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(jsdom@31.0.0)(msw@3.0.11(@types/node@22.20.8)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@6.0.3)(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2)':
+  '@storybook-astro/framework@2.0.0(@storybook/react@10.6.10(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(supports-color@10.2.2)(typescript@6.0.3))(@types/node@22.20.8)(@vitejs/plugin-react@6.3.1(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(@vitest/coverage-v8@5.1.2)(astro@7.5.1(@types/node@22.20.8)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(jsdom@31.0.0)(msw@3.0.11(@types/node@22.20.8)(supports-color@10.2.2)(typescript@6.0.3)(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@6.0.3)(vite@8.4.3(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
-      '@storybook-astro/renderer': 1.19.1(@storybook/react@10.6.10(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(supports-color@10.2.2)(typescript@6.0.3))(astro@7.5.1(@types/node@22.20.8)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
+      '@storybook-astro/renderer': 2.0.0(@storybook/react@10.6.10(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(supports-color@10.2.2)(typescript@6.0.3))(astro@7.5.1(@types/node@22.20.8)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))
       astro: 7.5.1(@types/node@22.20.8)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       get-tsconfig: 5.0.0-beta.4
       hono: 4.13.24
@@ -8810,7 +8810,7 @@ snapshots:
       - jsdom
       - msw
 
-  '@storybook-astro/renderer@1.19.1(@storybook/react@10.6.10(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(supports-color@10.2.2)(typescript@6.0.3))(astro@7.5.1(@types/node@22.20.8)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))':
+  '@storybook-astro/renderer@2.0.0(@storybook/react@10.6.10(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(supports-color@10.2.2)(typescript@6.0.3))(astro@7.5.1(@types/node@22.20.8)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(storybook@10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))':
     dependencies:
       astro: 7.5.1(@types/node@22.20.8)(@typescript-eslint/types@8.75.0)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       storybook: 10.6.10(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)
