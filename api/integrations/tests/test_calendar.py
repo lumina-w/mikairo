@@ -30,6 +30,7 @@ class FakeProvider:
     scopes = [SCOPE]
     revoked: list = []
     fail: str | None = None
+    calendars: list = []
 
     def authorization_url(self, state, challenge, login_hint=""):
         from integrations.providers.google import GoogleCalendarProvider
@@ -51,10 +52,7 @@ class FakeProvider:
         FakeProvider.revoked.append(token)
 
     def list_calendars(self, token):
-        return [
-            {"id": "ana@example.com", "name": "Ana", "color": "#111", "primary": True},
-            {"id": "work@group", "name": "Work", "color": "#222", "primary": False},
-        ]
+        return list(self.calendars)
 
     def sync_events(self, token, calendar_id, sync_token, start, end):
         if self.expired and sync_token:
@@ -64,6 +62,12 @@ class FakeProvider:
             self.full_events if (not sync_token and self.full_events is not None) else self.events
         )
         return SyncResult(events=list(events), next_sync_token=f"tok-{calendar_id}")
+
+
+CALENDARS = [
+    {"id": "ana@example.com", "name": "Ana", "color": "#111", "primary": True},
+    {"id": "work@group", "name": "Work", "color": "#222", "primary": False},
+]
 
 
 def event(eid, series=None, start=None, hours=2, status="confirmed", title="Focus block"):
@@ -84,14 +88,17 @@ def event(eid, series=None, start=None, hours=2, status="confirmed", title="Focu
 def fake(monkeypatch):
     FakeProvider.events, FakeProvider.full_events, FakeProvider.expired = [], None, False
     FakeProvider.scopes, FakeProvider.revoked, FakeProvider.fail = [SCOPE], [], None
+    FakeProvider.calendars = list(CALENDARS)
     monkeypatch.setattr("integrations.services.oauth.get_provider", lambda *a: FakeProvider())
     monkeypatch.setattr("integrations.services.sync.get_provider", lambda *a: FakeProvider())
     monkeypatch.setattr("django.db.transaction.on_commit", lambda func, **kw: func())
     return FakeProvider
 
 
-def connect(client):
-    url = client.post("/api/v1/integrations/google-calendar/connect").json()["authorization_url"]
+def connect(client, **body):
+    url = client.post("/api/v1/integrations/google-calendar/connect", body, format="json").json()[
+        "authorization_url"
+    ]
     state = parse_qs(urlsplit(url).query)["state"][0]
     return client.get(
         "/api/v1/integrations/google-calendar/callback", {"code": "c", "state": state}
@@ -255,7 +262,7 @@ class TestSync:
 
 
 class TestSourcesSeriesEvents:
-    def test_excluding_a_source_deletes_its_cache_and_breaks_links(self, auth_client, user, fake):
+    def test_excluding_a_source_drops_its_events_and_breaks_links(self, auth_client, user, fake):
         fake.events = [event("i1", series="s1")]
         connect(auth_client)
         source = CalendarSource.objects.get(is_primary=True)
@@ -268,7 +275,11 @@ class TestSourcesSeriesEvents:
             f"/api/v1/integrations/calendar/sources/{source.id}", {"included": False}
         )
         assert response.status_code == 200 and response.json()["included"] is False
-        assert not CalendarEventSeries.objects.exists()
+        assert not CalendarEventInstance.objects.exists()
+        # The linked series stays, inactive, so including the calendar again revives it.
+        assert list(CalendarEventSeries.objects.values_list("id", "is_active")) == [
+            (series.id, False)
+        ]
         habit.refresh_from_db()
         assert habit.calendar_link_broken
 

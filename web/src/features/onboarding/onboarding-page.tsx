@@ -127,7 +127,7 @@ function StepFirstHabit() {
 function StepCalendar() {
   const { t } = useTranslation(['onboarding', 'habitForm', 'categories', 'auth']);
   const navigate = useNavigate();
-  const connect = useConnectGoogleCalendar();
+  const connect = useConnectGoogleCalendar('today');
   const update = useUpdateMe();
   const [choice, setChoice] = useState<'connect' | 'later' | null>(null);
   const finish = (next: 'connect' | 'later') => {

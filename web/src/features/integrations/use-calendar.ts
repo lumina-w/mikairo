@@ -16,9 +16,13 @@ export function useCalendarIntegration(options: { enabled?: boolean } = {}) {
 }
 
 /** Starts the Google Calendar OAuth flow: the server returns the authorization URL (no client id in the bundle). */
-export function useConnectGoogleCalendar() {
+type ReturnTo = 'settings' | 'today' | 'habit_form';
+
+/** Sends the user to Google; the callback brings them back to `returnTo` (flow 12). */
+export function useConnectGoogleCalendar(returnTo: ReturnTo = 'settings') {
   return useMutation({
-    mutationFn: () => unwrap(api.POST('/integrations/google-calendar/connect')),
+    mutationFn: () =>
+      unwrap(api.POST('/integrations/google-calendar/connect', { body: { return_to: returnTo } })),
     onSuccess: ({ authorization_url }) => window.location.assign(authorization_url),
   });
 }

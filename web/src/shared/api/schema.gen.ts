@@ -855,7 +855,7 @@ export interface paths {
     put?: never;
     /**
      * Unarchive
-     * @description Resumes the habit from the local day of this call: the archived days are never evaluated and its streaks resume where they stopped.
+     * @description Resumes the habit from the local day of this call: the archived days are never evaluated and its streaks resume where they stopped. A calendar habit whose series another active habit took meanwhile comes back unlinked with `calendar_link_broken = true`, to relink (flow 12).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -1395,6 +1395,8 @@ export interface paths {
      * Start the Google Calendar OAuth flow
      * @description Returns the authorization URL with scope `calendar.readonly`, `access_type=offline`, a signed single-use `state` bound to the session (10 min) and PKCE (S256). When the user signs in with Google, `login_hint` carries that Google account's email, so Google preselects it and only asks for the calendar scope.
      *
+     *     `return_to` picks the screen the callback goes back to (`settings`, `today` or `habit_form`, flow 12); it is stored with the state. Allowed while a previous connection is `error` or `revoked`.
+     *
      *     **Permission:** Authenticated user.
      *
      *     **Rate limit scope:** `calendar_connect`.
@@ -1415,7 +1417,7 @@ export interface paths {
     };
     /**
      * Google Calendar OAuth callback
-     * @description Validates `state` and the PKCE verifier, exchanges the code, checks the granted scopes, stores the encrypted tokens (MultiFernet), lists the calendars (primary included by default) and enqueues the first sync. Always answers a redirect to `${APP_URL}/settings/calendar?result=connected|error&code=<code>`; never renders provider errors. `AuditLog` `calendar_connect`.
+     * @description Validates `state` and the PKCE verifier, exchanges the code, checks the granted scopes, stores the encrypted tokens (MultiFernet) and enqueues a sync. The same Google account as the existing connection keeps its calendars, choices, series and habit links (only the tokens change); another account replaces the connection and flags the old links (R14); a first connection lists the calendars with the primary one included. Always answers a redirect to `${APP_URL}<path>?result=connected|error&code=<code>`, where `<path>` is `/settings/calendar`, `/today` or `/habits/new` from the `return_to` of the connect call; never renders provider errors. `AuditLog` `calendar_connect`.
      *
      *     **Permission:** Authenticated user (session cookie), state bound to that session.
      *
@@ -2264,6 +2266,7 @@ export interface components {
       | 'calendar_already_connected'
       | 'calendar_connection_required'
       | 'calendar_series_invalid'
+      | 'calendar_series_taken'
       | 'confirmation_mismatch'
       | 'day_already_logged'
       | 'email_not_verified'
@@ -3304,6 +3307,18 @@ export interface components {
         end_at: string;
       } | null;
       linked_habits: string[];
+      /**
+       * Format: uuid
+       * @description The active habit linked to this series; no other active habit can link it (flow 12).
+       */
+      held_by: string | null;
+    };
+    CalendarConnect: {
+      /**
+       * @default settings
+       * @enum {string}
+       */
+      return_to: 'settings' | 'today' | 'habit_form';
     };
     CalendarEventInstance: {
       /** Format: uuid */
@@ -3813,7 +3828,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`. */
+    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`). */
     Conflict: {
       headers: {
         [name: string]: unknown;
@@ -5720,6 +5735,7 @@ export interface operations {
       };
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -7660,7 +7676,16 @@ export interface operations {
       path?: never;
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody?: {
+      content: {
+        /**
+         * @example {
+         *       "return_to": "habit_form"
+         *     }
+         */
+        'application/json': components['schemas']['CalendarConnect'];
+      };
+    };
     responses: {
       /** @description Authorization URL */
       200: {

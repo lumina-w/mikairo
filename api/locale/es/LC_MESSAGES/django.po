@@ -732,3 +732,9 @@ msgstr "Los minutos son el valor de este hábito."
 
 msgid "Enter the habit's value."
 msgstr "Ingresa el valor del hábito."
+
+msgid "Calendar series already linked"
+msgstr "Serie de calendario ya vinculada"
+
+msgid "Another active habit is linked to that calendar series."
+msgstr "Otro hábito activo ya está vinculado a esa serie del calendario."

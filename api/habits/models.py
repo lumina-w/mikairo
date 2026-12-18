@@ -124,6 +124,16 @@ class Habit(BaseModel, ChangeSeqModel, RuleFieldsMixin):
                 condition=models.Q(deleted_at__isnull=True),
                 name="uniq_live_habit_title",
             ),
+            models.UniqueConstraint(
+                "calendar_series_id",
+                condition=models.Q(
+                    deleted_at__isnull=True,
+                    status="active",
+                    link_type="calendar",
+                    calendar_series_id__isnull=False,
+                ),
+                name="uniq_active_habit_series",
+            ),
         ]
 
     def __str__(self) -> str:

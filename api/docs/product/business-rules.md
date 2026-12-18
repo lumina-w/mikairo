@@ -282,7 +282,13 @@ Edge cases:
   `calendar_link_broken` notification is created. Nothing is deleted.
 - The habit keeps `link_type = calendar` and its history. The user relinks it
   to another series or changes it to `free` with `PATCH /habits/{id}`.
-- A series that comes back clears the flag on the next sync.
+- A series that comes back clears the flag on the next sync. Excluding a
+  calendar keeps its linked series (inactive, without events), and
+  reconnecting the same Google account keeps every series, so both come back
+  without relinking (flow 12).
+- One series holds one active calendar habit at most
+  (`409 calendar_series_taken`); unarchiving a habit whose series another
+  active habit took comes back unlinked and flagged.
 
 ## Sessions
 

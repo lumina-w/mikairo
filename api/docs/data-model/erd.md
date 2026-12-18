@@ -224,7 +224,7 @@ section 2).
 | `title_key` | string | Unique per `(user_id, subcategory_id)` among live rows (`habit_title_taken`) |
 | `description` | string, max 280, nullable | |
 | `link_type` | enum `free`, `calendar` | |
-| `calendar_series_id` | uuid, nullable | Required when `link_type = calendar` |
+| `calendar_series_id` | uuid, nullable | Required when `link_type = calendar`; held by one active habit at most (flow 12) |
 | `calendar_link_broken` | boolean | R14 |
 | `unit` | enum `yes_no`, `times`, `minutes`, `milliliters`, `grams`, `steps`, `meters`, `pages`, `words`, `kilocalories`, `money` | One of the subcategory's allowed units; immutable (R26); `minutes` for calendar habits |
 | `currency` | enum `cop`, `usd`, nullable | `money` only |
@@ -633,6 +633,8 @@ Counts only; no user id is stored.
   unique `(user_id) WHERE status = 'in_progress' AND NOT is_deleted`.
 - `PeriodResult (habit_id, period_start)` unique, `(user_id, period_end)`.
 - `CalendarEventInstance (series_id, start_at)`, `(user_id, start_at)`.
+- `Habit (calendar_series_id)` unique where the habit is active, not deleted
+  and `link_type = calendar` (`uniq_active_habit_series`).
 - `CoinTransaction (user_id, created_at)`, unique `(user_id, idempotency_key)`.
 - `Notification (user_id, read_at, created_at)`.
 - `User (purge_after)` partial where not null.

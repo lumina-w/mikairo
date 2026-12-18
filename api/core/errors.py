@@ -34,6 +34,7 @@ class ErrorCode:
     MONTH_DAY_CONFIRMATION_REQUIRED = "month_day_confirmation_required"
     CALENDAR_CONNECTION_REQUIRED = "calendar_connection_required"
     CALENDAR_SERIES_INVALID = "calendar_series_invalid"
+    CALENDAR_SERIES_TAKEN = "calendar_series_taken"
     HABIT_TRACKED_BY_SESSIONS = "habit_tracked_by_sessions"
     STOPWATCH_ALREADY_RUNNING = "stopwatch_already_running"
     STOPWATCH_NOT_ALLOWED = "stopwatch_not_allowed"
@@ -92,6 +93,7 @@ TITLES: dict[str, Any] = {
     ErrorCode.MONTH_DAY_CONFIRMATION_REQUIRED: _("Confirm the last day of short months"),
     ErrorCode.CALENDAR_CONNECTION_REQUIRED: _("Calendar connection required"),
     ErrorCode.CALENDAR_SERIES_INVALID: _("Invalid calendar series"),
+    ErrorCode.CALENDAR_SERIES_TAKEN: _("Calendar series already linked"),
     ErrorCode.HABIT_TRACKED_BY_SESSIONS: _("This habit is tracked by focus sessions"),
     ErrorCode.EXPORT_EXPIRED: _("Export expired"),
     ErrorCode.PAYLOAD_TOO_LARGE: _("Payload too large"),

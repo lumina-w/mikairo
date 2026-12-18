@@ -1,8 +1,9 @@
 # Flow 12. Connect the calendar
 
-Status: approved by the owner on 18-12-2026. Most of the API exists since
-the MVP build (`integrations`); this flow fixes the gaps found while writing
-it and defines the web screens.
+Status: approved by the owner on 18-12-2026. API built on 18-12-2026
+(`integrations/services/oauth.py`, `cache.py`, `habits/services/rules.py`;
+tests in `integrations/tests/test_calendar_connection.py`); the web screens
+wait for their `@mikairo/ui` components.
 
 The user connects one Google account read-only, chooses which of its
 calendars count, keeps them in sync and can disconnect at any time. Linked
@@ -153,7 +154,7 @@ with a taken series; user scoping of every new path.
 Feature list (the value points), list row with switch and color dot, status
 badge, banner, toast, confirmation dialog with a list, button, search field
 and the series picker row (title, recurrence, next event, taken state).
-Requested once the owner approves.
+To be requested from the UI Mikairo session.
 
 ## Owner decisions (approved on 18-12-2026)
 

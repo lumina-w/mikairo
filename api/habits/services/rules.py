@@ -165,7 +165,33 @@ def validate_end(data: dict[str, Any], start_date: Any, errors: Errors) -> None:
         errors.add("end_count", "not_allowed", _("Only used when the habit ends after a count."))
 
 
-def validate_link(user: Any, link_type: str, series: Any, errors: Errors) -> None:
+def series_taken(holder: Any) -> ApiError:
+    return ApiError(
+        409,
+        ErrorCode.CALENDAR_SERIES_TAKEN,
+        _("Another active habit is linked to that calendar series."),
+        extra={"existing_id": str(holder)},
+    )
+
+
+def series_holder(user: Any, series: Any, exclude: Any = None) -> Any:
+    """The other active calendar habit holding `series`, if any (flow 12)."""
+    from habits.models import Habit, HabitStatus
+
+    qs = Habit.objects.live().filter(
+        user=user,
+        calendar_series_id=series,
+        status=HabitStatus.ACTIVE,
+        link_type=LinkType.CALENDAR,
+    )
+    if exclude is not None:
+        qs = qs.exclude(id=exclude)
+    return qs.values_list("id", flat=True).first()
+
+
+def validate_link(
+    user: Any, link_type: str, series: Any, errors: Errors, exclude: Any = None
+) -> None:
     if link_type == LinkType.FREE:
         if series is not None:
             errors.add(
@@ -179,3 +205,6 @@ def validate_link(user: Any, link_type: str, series: Any, errors: Errors) -> Non
     if validator is None:
         raise ApiError(422, ErrorCode.CALENDAR_CONNECTION_REQUIRED, _("Connect a calendar first."))
     validator(user, series)
+    holder = series_holder(user, series, exclude)
+    if holder is not None:
+        raise series_taken(holder)

@@ -19,6 +19,7 @@ from integrations.models import (
 )
 from integrations.providers import get_provider
 from integrations.providers.google import ProviderError
+from integrations.services.cache import clear_source, prune_unlinked
 from integrations.services.links import break_links, restore_links
 from integrations.services.oauth import access_token
 from integrations.signals import calendar_sync_error
@@ -115,6 +116,7 @@ def refresh_series_state(source: CalendarSource) -> None:
             is_active=True, updated_at=timezone.now()
         )
         restore_links(source.user, back)
+    prune_unlinked(source)
 
 
 def sync_source(source: CalendarSource, token: str, now: datetime) -> None:
@@ -123,7 +125,8 @@ def sync_source(source: CalendarSource, token: str, now: datetime) -> None:
     result = provider.sync_events(token, source.external_id, source.sync_token, start, end)
     full = not source.sync_token
     if result.full_resync_required:
-        CalendarEventSeries.objects.filter(source=source).delete()
+        # Series keep their ids, so linked habits survive the resync (flow 12).
+        CalendarEventInstance.objects.filter(series__source=source).delete()
         source.sync_token = ""  # nosec B105 - clears the sync cursor
         result = provider.sync_events(token, source.external_id, "", start, end)
         full = True
@@ -165,10 +168,7 @@ def set_source_included(source: CalendarSource, included: bool) -> CalendarSourc
         return source
     source.included = included
     if not included:
-        series_ids = list(source.series.values_list("id", flat=True))
-        source.series.all().delete()
-        source.sync_token = ""  # nosec B105 - clears the sync cursor
-        break_links(source.user, series_ids)
+        clear_source(source)
     source.save(update_fields=["included", "sync_token", "updated_at"])
     if included:
         from integrations.tasks import sync_calendar_connection

@@ -23,9 +23,10 @@ from integrations.serializers import (
     CalendarSeriesSerializer,
     CalendarSourceSerializer,
     CalendarSourceUpdateSerializer,
+    ConnectSerializer,
     SyncQueuedSerializer,
 )
-from integrations.services.links import linked_habit_ids
+from integrations.services.links import active_holders, linked_habit_ids
 from integrations.services.oauth import complete_callback, disconnect, start_connect
 from integrations.services.sync import set_source_included
 from tracking.serializers import DateRangeSerializer
@@ -47,11 +48,14 @@ class GoogleConnectView(APIView):
     @extend_schema(
         operation_id="connectGoogleCalendar",
         tags=["integrations"],
-        request=None,
+        request=ConnectSerializer,
         responses={200: AuthorizationUrlSerializer},
     )
     def post(self, request: Request) -> Response:
-        return Response({"authorization_url": start_connect(request._request)})
+        body = ConnectSerializer(data=request.data or {})
+        body.is_valid(raise_exception=True)
+        url = start_connect(request._request, body.validated_data["return_to"])
+        return Response({"authorization_url": url})
 
 
 class GoogleCallbackView(APIView):
@@ -68,7 +72,7 @@ class GoogleCallbackView(APIView):
         responses={302: OpenApiResponse(description="Redirect to the PWA")},
     )
     def get(self, request: Request) -> HttpResponseRedirect:
-        result = complete_callback(
+        result, path = complete_callback(
             request._request,
             request.query_params.get("code"),
             request.query_params.get("state"),
@@ -79,7 +83,7 @@ class GoogleCallbackView(APIView):
             if result == "connected"
             else {"result": "error", "code": result}
         )
-        return HttpResponseRedirect(f"{settings.APP_URL}/settings/calendar?{urlencode(query)}")
+        return HttpResponseRedirect(f"{settings.APP_URL}{path}?{urlencode(query)}")
 
 
 class GoogleDisconnectView(APIView):
@@ -168,7 +172,9 @@ class CalendarSeriesListView(generics.ListAPIView):
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
-        context["links"] = linked_habit_ids(list(self.get_queryset().values_list("id", flat=True)))
+        ids = list(self.get_queryset().values_list("id", flat=True))
+        context["links"] = linked_habit_ids(ids)
+        context["holders"] = active_holders(ids)
         return context
 
     @extend_schema(

@@ -43,6 +43,8 @@ from habits.schedule import (
 from habits.services.rules import (
     Errors,
     normalize_config,
+    series_holder,
+    series_taken,
     validate_end,
     validate_link,
     validate_measure,
@@ -78,6 +80,14 @@ def _title_taken(user: Any, subcategory_id: Any, key: str, exclude: Any = None) 
         raise ApiError(
             409, ErrorCode.HABIT_TITLE_TAKEN, _("You already have a habit with that name.")
         )
+
+
+def _conflict(exc: IntegrityError, user: Any, series: Any, exclude: Any = None) -> ApiError:
+    """Map a lost race on a unique index to its 409 (title or calendar series)."""
+    if "uniq_active_habit_series" in str(exc):
+        holder = series_holder(user, series, exclude)
+        return series_taken(holder)
+    return ApiError(409, ErrorCode.HABIT_TITLE_TAKEN, _("You already have a habit with that name."))
 
 
 def _not_found() -> ApiError:
@@ -208,10 +218,8 @@ def create_habit(user: Any, data: dict[str, Any]) -> Habit:
                 config_effective_from=start_date,
                 **config,
             )
-    except IntegrityError as exc:  # concurrent create with the same title
-        raise ApiError(
-            409, ErrorCode.HABIT_TITLE_TAKEN, _("You already have a habit with that name.")
-        ) from exc
+    except IntegrityError as exc:  # a concurrent create took the title or the series
+        raise _conflict(exc, user, data.get("calendar_series")) from exc
     HabitConfigVersion.objects.create(user=user, habit=habit, effective_from=start_date, **config)
     open_horizon(habit, start_date)
     _streak_rows(habit)
@@ -299,7 +307,7 @@ def update_habit(habit: Habit, data: dict[str, Any]) -> Habit:
                     _("Free habits are not linked to a calendar."),
                 )
         else:
-            validate_link(user, habit.link_type, data["calendar_series"], errors)
+            validate_link(user, habit.link_type, data["calendar_series"], errors, habit.id)
     end_fields = ("recurrence_end", "end_date", "end_count")
     if any(name in data for name in end_fields):
         merged = {name: data.get(name, getattr(habit, name)) for name in end_fields}
@@ -337,7 +345,11 @@ def update_habit(habit: Habit, data: dict[str, Any]) -> Habit:
     ):
         habit.calendar_series_id = data["calendar_series"]
         habit.calendar_link_broken = False
-    habit.save()
+    try:
+        with transaction.atomic():
+            habit.save()
+    except IntegrityError as exc:
+        raise _conflict(exc, user, habit.calendar_series_id, habit.id) from exc
 
     if rule_changes and habit.start_date >= today:
         # Not started, or created today: the habit is still being set up, so the
@@ -426,7 +438,15 @@ def unarchive_habit(habit: Habit) -> Habit:
     if habit.status == HabitStatus.ARCHIVED:
         habit.status = HabitStatus.ACTIVE
         habit.archived_at = None
-        habit.save(update_fields=["status", "archived_at", "updated_at"])
+        fields = ["status", "archived_at", "updated_at"]
+        if habit.calendar_series_id is not None and series_holder(
+            habit.user, habit.calendar_series_id, habit.id
+        ):
+            # Another habit took the series meanwhile: back flagged, to relink (flow 12).
+            habit.calendar_series_id = None
+            habit.calendar_link_broken = True
+            fields += ["calendar_series_id", "calendar_link_broken"]
+        habit.save(update_fields=fields)
         today = local_today(habit.user)
         _close_archived_range(habit, today)
         if not HabitHorizon.objects.filter(habit=habit, end_date__gte=today).exists():

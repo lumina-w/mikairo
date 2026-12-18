@@ -85,12 +85,12 @@ login is by email and password only.
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
 | GET | `/habits?status=&kind=&category=&area=&subcategory=&label=&link_type=&timed=&search=` | page | List; `category` is a tree key such as `health.physical`; `timed=true` lists the stopwatch habits (free, unit or extra unit `minutes`) | | |
-| POST | `/habits` | | Create in a subcategory, with unit, horizons (minimum and target per period), schedule, labels and reminders (flow 06) | `validation_error`, `habit_title_taken`, `month_day_confirmation_required`, `calendar_connection_required`, `calendar_series_invalid` | R3, R4, R6 |
+| POST | `/habits` | | Create in a subcategory, with unit, horizons (minimum and target per period), schedule, labels and reminders (flow 06) | `validation_error`, `habit_title_taken`, `month_day_confirmation_required`, `calendar_connection_required`, `calendar_series_invalid`, `calendar_series_taken` | R3, R4, R6 |
 | GET | `/habits/{id}` | | Detail | `not_found` | |
 | PATCH | `/habits/{id}` | | Update; rule fields scheduled from the next period (`scheduled_config`); relink or unlink a calendar series; title, labels and reminders apply at once | same as create, `stale_update` | R6, R14 |
 | DELETE | `/habits/{id}` | | Soft delete | `not_found` | |
 | POST | `/habits/{id}/archive` | | Freeze the habit: it leaves Today, refuses logs and sessions (`habit_archived`), is not evaluated and frees its calendar series; streaks are kept | `not_found` | R7 |
-| POST | `/habits/{id}/unarchive` | | Resume from the local day of the call; archived days are never evaluated | `not_found` | R7 |
+| POST | `/habits/{id}/unarchive` | | Resume from the local day of the call; archived days are never evaluated; a calendar habit whose series another active habit took comes back unlinked and flagged | `not_found` | R7, R14 |
 | GET | `/habits/{id}/stats?period=week\|month\|quarter&anchor=` | none | Stats of a range | `validation_error` | R3 to R5 |
 | GET | `/habits/{id}/history?from=&to=` | page | Closed `PeriodResult`s of every horizon, newest first | | R3, R6 |
 | GET | `/habits/{id}/reminders` | page | List reminders | | |
@@ -147,13 +147,13 @@ Common filters: `period=week|month|quarter`, `anchor=YYYY-MM-DD`,
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
 | GET | `/integrations/calendar` | none | Connection status (no tokens) | | |
-| POST | `/integrations/google-calendar/connect` | | Authorization URL (`calendar.readonly`, state, PKCE) | `calendar_already_connected` | |
-| GET | `/integrations/google-calendar/callback` | | OAuth callback, redirects to the PWA | | |
+| POST | `/integrations/google-calendar/connect` | | Authorization URL (`calendar.readonly`, state, PKCE); optional `return_to` (`settings`, `today`, `habit_form`); allowed while the connection is `error` or `revoked` | `calendar_already_connected` | |
+| GET | `/integrations/google-calendar/callback` | | OAuth callback, redirects to the `return_to` screen; the same Google account keeps calendars, choices and links, another one replaces the connection and breaks the old links | | R14 |
 | DELETE | `/integrations/google-calendar` | | Disconnect, revoke, delete the cache, break links | `not_found` | R14 |
 | GET | `/integrations/calendar/sources` | page | Calendars of the account, with linked habits and events this week | `not_found` | |
-| PATCH | `/integrations/calendar/sources/{id}` | | Include or exclude a calendar | `not_found` | R14 |
+| PATCH | `/integrations/calendar/sources/{id}` | | Include or exclude a calendar; excluding drops its events and keeps its linked series inactive, so including it again revives them | `not_found` | R14 |
 | POST | `/integrations/calendar/sync` | | Manual sync, once per minute | `rate_limited` | |
-| GET | `/calendar/series?search=&source=` | page | Series to link habits | | |
+| GET | `/calendar/series?search=&source=` | page | Series to link habits; `held_by` names the active habit holding one | | |
 | GET | `/calendar/events?from=&to=&series=` | none | Cached instances (max 62 days) | `validation_error` | |
 
 ## Focus

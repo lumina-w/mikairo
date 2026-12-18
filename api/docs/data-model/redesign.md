@@ -505,7 +505,8 @@ Unique on `(user_id, horizon, period_start)`.
   set and `deleted_at` is null.
 - `Label (user_id, name_key)` unique where `deleted_at` is null.
 - `Habit (user_id, subcategory_id, title_key)` unique where `deleted_at` is
-  null; `Habit (calendar_series_id)` unique where `status = 'active'`.
+  null; `Habit (calendar_series_id)` unique where `status = 'active'` (built on
+  18-12-2026, flow 12).
 - `PeriodResult (habit_id, horizon, period_start)` unique;
   `(user_id, horizon, period_end)`.
 - `Goal (user_id, horizon, period_start)` unique where `subgoal_of_id` and

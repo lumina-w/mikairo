@@ -1,6 +1,6 @@
 # Calendar integration
 
-Last updated: 10-11-2026
+Last updated: 18-12-2026
 
 Read-only Google Calendar integration for the MVP, built on a connector
 interface so Microsoft Calendar and Google Fit can be added in Phase 2 without
@@ -72,8 +72,19 @@ sequenceDiagram
     Google-->>API: access_token, refresh_token, expiry
     API->>API: check scopes, encrypt tokens (MultiFernet), store CalendarConnection(status=active)
     API->>Google: list calendars, store CalendarSource rows (primary included)
-    API-->>PWA: redirect to the PWA settings with result=connected
+    API-->>PWA: redirect to the return_to screen with result=connected
 ```
+
+- `return_to` (`settings`, `today`, `habit_form`) is sent with the connect
+  call and stored with the state; the callback maps it to
+  `/settings/calendar`, `/today` or `/habits/new` and never reads a target
+  from the request (flow 12).
+- Connecting is allowed while the connection is `error` or `revoked`. The
+  same Google account (the primary calendar's email) keeps its connection:
+  only the tokens change, calendars the account gained come in excluded,
+  calendars it lost are removed with their links broken (R14), and every
+  choice, series and habit link stays. Another account revokes and replaces
+  the old connection and breaks its links first.
 
 - Scopes: `https://www.googleapis.com/auth/calendar.readonly` only. When
   Google is also the sign-in provider, sign-in uses `openid email profile`
@@ -112,9 +123,11 @@ sequenceDiagram
 - Each source reports `events_this_week`: the cached instances of its active
   series that overlap the user's current week (R12, user timezone), 0 when the
   source is not included. Settings shows it per included calendar.
-- Excluding a source deletes its cached series and instances and sets
-  `calendar_link_broken` on the habits linked to its series (R14), after a
-  confirmation in the UI that lists them.
+- Excluding a source deletes its cached instances, keeps inactive only the
+  series habits are linked to (title and ids), deletes the others and sets
+  `calendar_link_broken` on the linked habits (R14), after a confirmation in
+  the UI that lists them. Including it again syncs it from scratch: the kept
+  series are found by external id, become active and clear the flag.
 
 ## Incremental sync
 
@@ -133,8 +146,9 @@ sequenceDiagram
 - A linked series no longer returned gets `is_active = false` and breaks its
   habits' links with a `calendar_link_broken` notification (R14); a series
   that comes back clears the flag.
-- On `410 Gone` (expired sync token), drop the source's cache and run a full
-  sync again.
+- On `410 Gone` (expired sync token), drop the source's instances and run a
+  full sync again; series keep their ids, so links survive.
+- Inactive series no habit links to are deleted after each sync.
 - Retries with exponential backoff on `403 rateLimitExceeded`, `429` and
   `5xx`; a permanent failure sets `status = error` with a stable
   `last_error` and a `calendar_sync_error` notification.
@@ -149,9 +163,12 @@ personal data and are treated as such (`/docs/privacy/privacy-requirements.md`).
 ## Linking habits to series
 
 - A habit with `link_type = calendar` points at one `CalendarEventSeries`
-  (`calendar_series`), recurring or single, of an included source.
-  `GET /api/v1/calendar/series` lists the candidates with their next
-  instance.
+  (`calendar_series`), recurring or single, of an included source, held by
+  no other active habit (`409 calendar_series_taken`, partial unique index
+  `uniq_active_habit_series`). `GET /api/v1/calendar/series` lists the
+  candidates with their next instance and `held_by`. Archiving frees the
+  series; unarchiving a habit whose series was taken meanwhile brings it
+  back unlinked and flagged.
 - `calendar_link_broken` flags a habit whose series disappeared (R14);
   relinking is a `PATCH /api/v1/habits/{id}` with another `calendar_series`,
   and `link_type = free` unlinks it.
