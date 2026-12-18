@@ -26,11 +26,26 @@ if (onPrimarySvg === markSvg) {
   throw new Error('The master mark must use the action color (the brand teal).');
 }
 
-const onPrimaryMark = await sharp(Buffer.from(onPrimarySvg), { density: 2400 })
-  .ensureAlpha()
-  .trim({ background: transparent })
-  .png()
-  .toBuffer();
+// The master's viewBox is centred on the ring, but the dot makes the mark's
+// bounding box taller at the top. A plain trim would centre that box and push
+// the ring below the icon's centre, so the margin is cut equally on every side.
+const onPrimaryMark = await (async () => {
+  const rendered = await sharp(Buffer.from(onPrimarySvg), { density: 2400 })
+    .ensureAlpha()
+    .png()
+    .toBuffer();
+  const { width: full } = await sharp(rendered).metadata();
+  const { info } = await sharp(rendered)
+    .trim({ background: transparent })
+    .toBuffer({ resolveWithObject: true });
+  const left = Math.abs(info.trimOffsetLeft);
+  const top = Math.abs(info.trimOffsetTop);
+  const margin = Math.min(left, top, full - left - info.width, full - top - info.height);
+  return sharp(rendered)
+    .extract({ left: margin, top: margin, width: full - 2 * margin, height: full - 2 * margin })
+    .png()
+    .toBuffer();
+})();
 
 async function placeMark(size, width, height, circular = false) {
   const mark = await sharp(onPrimaryMark)
