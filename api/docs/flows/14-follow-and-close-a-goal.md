@@ -1,0 +1,192 @@
+# Flow 14. Follow and close a goal
+
+Status: approved by the owner on 18-12-2026. Not built yet.
+
+During its period the user records the values of a goal's outcome
+metrics, the app computes its process metrics from the linked habits, and
+the goal shows its progress against the expected pace. After the deadline
+the goal closes approved or failed, pays or deducts coins, and offers to
+archive it (approved) or to reschedule it (failed). Creating a goal is
+flow 13; repurchasing a locked horizon is flow 19. Rules: R18, R26 and R30
+of `/docs/product/business-rules.md`, item 17 of `/docs/product/mvp-scope.md`,
+ADR 0019 sections 6 and 8, ADR 0020 sections 7 and 8, and the Goal detail
+of `/docs/product/navigation.md`.
+
+## Contents
+
+- [Journey](#journey)
+- [What exists and what changes](#what-exists-and-what-changes)
+- [API](#api)
+- [Web](#web)
+- [Owner decisions](#owner-decisions-approved-on-18-12-2026)
+
+## Journey
+
+1. **Follow.** The goal detail (`/goals/:id`) shows, per metric, the
+   current value, the minimum and the target, and for the goal its progress
+   next to the **expected pace**: the share of the goal's days already
+   gone (from its first counted day to the deadline). Sub-goals show their
+   own progress.
+2. **Record a value.** On an outcome metric, "Add value": a number in the
+   metric's unit, the day (today by default, never before the goal's first
+   counted day nor after the deadline) and an optional note. One value per
+   metric and day: a second one that day replaces it (decision 4). The
+   latest day's value is the current value.
+3. **Process metrics** update by themselves when the linked habits are
+   logged (decision 3). They are never typed.
+4. **Deadline passes.** From the next day the goal enters its **closing
+   window** (decision 1): it shows "Record your final values" and
+   "Close now". Only values dated up to the deadline are accepted.
+5. **Close.** By the user ("Close now") or by the evaluation job when the
+   window ends. The parent goal and its sub-goals close together, each with
+   its own result (decision 2). The Closing tab shows each metric's final
+   value against its minimum and target, the result and the coins.
+6. **Approved.** Coins are paid (decision 5) and the app offers "Archive
+   the goal and its habits", listing the linked habits with a checkbox
+   each. Nothing is archived by itself.
+7. **Failed.** Coins are deducted (decision 5); when a monthly or quarterly
+   goal's penalty cannot be covered, its horizon locks (flow 19 repurchases
+   it). The app offers "Reschedule": the goal form (flow 13) opens on the
+   next free period of the same horizon, prefilled with the title, texts,
+   metrics, sub-goals and habits, all editable before saving (decision 7).
+8. **Linked habits** leave a closed goal as decision 6 says.
+
+## What exists and what changes
+
+| Today | After this flow |
+|---|---|
+| `GoalMetric.current_value` and `progress_pct` are written once, at creation | Recomputed on every reading, on every log of a linked habit and by the evaluation job |
+| `MetricReading` holds only the starting value | The user records readings; they are pulled by sync (`metric_reading`) |
+| A goal stays `active` forever | The evaluation job closes it after its window: `approved` or `failed` |
+| `CoinReason` has no goal reasons | `goal_approved`, `goal_failed`; `CoinTransaction` gains `goal_id` |
+| `GoalLock` is only read | Written when a failed goal's penalty is not covered |
+| Notifications have no goal type | `goal_closed` (in-app) when the job closes a goal |
+
+## API
+
+Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
+
+### Operations
+
+| Operation | Purpose |
+|---|---|
+| `GET /goal-metrics/{id}/readings` | Readings of an outcome metric, newest day first |
+| `POST /goal-metrics/{id}/readings` | Record `{local_date, value, note}`; the same day replaces the earlier value |
+| `DELETE /metric-readings/{id}` | Remove a reading, never the starting value |
+| `POST /goals/{id}/close` | Close during the closing window (decision 1) |
+| `POST /goals/{id}/archive` | Archive an approved goal and the habits listed in `habits` |
+| `POST /goals` | Gains `rescheduled_from`: the failed goal this one replaces (decision 7) |
+| `GET /goals`, `GET /goals/{id}` | Gain `first_day`, `expected_pct`, `closing_ends_on` and, per metric, `reached_minimum` and `reached_target` |
+
+Readings, closing, archiving and rescheduling are online only (R30);
+readings join the sync pull so the device can read them offline.
+
+### Validation and errors
+
+| Case | Answer |
+|---|---|
+| Reading on a process metric | `422 metric_not_outcome` |
+| Reading dated before the first counted day or after the deadline, or a value out of range | `400 validation_error` on the field |
+| Reading, edit or close on a closed goal | `422 goal_not_open` |
+| Deleting the starting value | `409 reading_is_start` |
+| Closing before the deadline has passed | `409 goal_not_due` |
+| Archiving a goal that is not approved, or a listed habit not linked to it | `422 goal_not_approved`, `422 goal_branch_mismatch` |
+| Rescheduling a goal that is not failed, or already rescheduled | `422 goal_not_reschedulable` |
+| No free period for the reschedule, or its horizon locked | `409 goal_period_taken`, `409 goal_creation_locked` (as flow 13) |
+| Unlinking or moving a habit that feeds a process metric once the period started | `409 habit_feeds_metric` (decision 3) |
+
+### Closing (evaluation job)
+
+The hourly job that already evaluates habit periods per user (R1, R2) also,
+for each user:
+
+1. recomputes the process metrics and the progress of every active goal;
+2. closes every goal whose closing window ended, parent and sub-goals in
+   one transaction, idempotently (coins keyed by goal and reason, as R18);
+3. writes the `GoalLock` when the penalty was not covered;
+4. moves the linked habits (decision 6) and writes a `goal_closed`
+   notification.
+
+### Tests
+
+- Progress: outcome up and down from the starting value, capped at 100%;
+  process compliance and total over the counted days only; the expected
+  pace on the first and the last day.
+- Readings: one per day, the range rules, the starting value protected,
+  readings refused once closed; scoping (another user's metric is 404).
+- Closing: not before the deadline, by the user inside the window, by the
+  job after it; approved only when every own metric reaches its minimum;
+  sub-goals close with the parent; running the job twice pays once.
+- Coins: the amounts per horizon, the sub-goal share, the balance never
+  negative, the lock only for monthly and quarterly parents, never for a
+  weekly goal or a sub-goal.
+- Habits after closing: free habits start a 30-day horizon, calendar habits
+  stay linked and flagged, the archive offer archives only the chosen ones.
+- Reschedule: the next free period, the old goal marked `rescheduled` with
+  `rescheduled_to`, habits moved, refused while the horizon is locked.
+
+## Web
+
+- **Goal detail** (`/goals/:id`): Summary (progress against the expected
+  pace), Metrics ("Add value" on outcome metrics, a history of readings),
+  Habits, and Closing (the window, "Close now", the result, the coins, and
+  the archive or reschedule offer).
+- **Goals** (`/goals`): each goal shows its progress bar and a
+  "To close" badge during its window.
+- States: offline (readings and closing disabled, R30), window open,
+  approved, failed with the horizon locked (link to the Shop), rescheduled
+  (link to the new goal).
+- Components from `@mikairo/ui`: progress bar with a pace marker, metric
+  row with value, minimum and target, number field with unit, date field,
+  reading list, result banner, checkbox list for the archive offer, dialog
+  and buttons. To be requested from the UI Mikairo session once this flow
+  is approved.
+
+## Owner decisions (approved on 18-12-2026)
+
+1. **When a goal closes.** Metrics count up to the deadline. From the next
+   day a **closing window of 3 days** lets the user record final values
+   (dated up to the deadline) and "Close now"; when the window ends the job
+   closes the goal. There is no early close before the deadline, so a goal
+   cannot be approved halfway and then dropped.
+2. **What approves a goal.** A goal or a sub-goal is approved when every
+   one of **its own** metrics reaches its minimum. A parent goal's result
+   and progress use only its own metrics; its sub-goals close at the same
+   time with their own results and coins. Reaching the target shows a
+   "target reached" mark but pays nothing extra (ADR 0019 pays per goal).
+3. **Process metrics.**
+   - They count from the goal's first counted day (the later of the
+     period's start and the day the goal was created, flow 13 decision 1)
+     to the deadline. Compliance is the share of the habit's due
+     occurrences in those days that reached its minimum; total is the sum
+     of its logged values.
+   - Once the period started, a habit that feeds a process metric cannot
+     unlink or change goal (`habit_feeds_metric`), so a metric never loses
+     its source halfway. Before that, unlinking still clears the metric's
+     habit, as flow 13 does.
+   - A plan progress metric (backlogs, flow 15) cannot be created until
+     flow 15 exists; today it would always read 0 and fail the goal.
+4. **Readings.** One value per metric and day, the same day replaces it,
+   any day from the first counted day to the deadline, so a forgotten
+   value can be entered late. The current value is the value of the latest
+   day. The starting value cannot be deleted; it is edited only before the
+   period starts (R26).
+5. **Coins** (ADR 0019 section 6). Approved: 20 weekly, 100 monthly, 300
+   quarterly; a sub-goal 30% of its parent's (6, 30, 90). Failed: twice
+   that is deducted (40, 200, 600; a sub-goal 12, 60, 180). The balance
+   never goes below zero. The uncovered part of a failed **monthly or
+   quarterly parent goal** locks that horizon at that price; weekly goals
+   and sub-goals never lock.
+6. **Habits of a closed goal.** Free habits are unlinked when the goal
+   closes and start a new 30-day horizon. Calendar habits cannot be left
+   without a goal, so they stay linked to the closed goal, keep a 30-day
+   horizon and show "Choose a new goal" until the user links them or the
+   goal is rescheduled. The current horizon of each habit closes on its own
+   rule as always; the goal's result does not change habit results.
+7. **Reschedule.** Only a failed goal, once, into the **next free period**
+   of its horizon (the current or the next one, as flow 13 allows), and
+   only while that horizon is not locked: the lock is the penalty, so it
+   is repurchased first (flow 19). The form is prefilled from the failed
+   goal: outcome metrics start from their last value, sub-goals and habits
+   are carried over, and everything is editable before saving. Saving marks
+   the failed goal `rescheduled` and moves its habits to the new goal.
