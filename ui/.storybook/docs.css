@@ -80,6 +80,32 @@
   width: 31%;
 }
 
+/* States tables whose previews have a minimum width (Banner, Toast: 288 px): each preview column
+   fits that width plus the preview inset (2 x 16), its border and the cell padding (2 x 13),
+   with 4 px for rounding. */
+.sbdocs-content:has([data-props-table])
+  table[data-wide-previews]:has(td > [data-theme-preview])
+  th:nth-child(1) {
+  width: 11%;
+}
+.sbdocs-content:has([data-props-table])
+  table[data-wide-previews]:has(td > [data-theme-preview])
+  th:nth-child(2) {
+  width: auto;
+}
+.sbdocs-content:has([data-props-table])
+  table[data-wide-previews]:has(td > [data-theme-preview])
+  th:nth-child(n + 3) {
+  width: calc(18rem + 64px);
+}
+@media (width < 60rem) {
+  .sbdocs-content:has([data-props-table])
+    table[data-wide-previews]:has(td > [data-theme-preview])
+    th:nth-child(n + 3) {
+    width: 34%;
+  }
+}
+
 /* Keyboard tables: a narrow Key column. */
 .sbdocs-content:has([data-props-table]) table:has(td > kbd) th:first-child {
   width: 30%;
