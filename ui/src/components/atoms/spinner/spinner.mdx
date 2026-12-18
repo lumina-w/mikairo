@@ -1,7 +1,7 @@
 import { ArgTypes, Meta } from '@storybook/addon-docs/blocks';
 import { Button } from '@/components/atoms/button';
 import { Spinner } from '@/components/atoms/spinner';
-import * as SpinnerStories from './spinner.stories';
+import * as SpinnerStories from './spinner.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
 import { ComponentTokens, PracticeExample, ThemePreview } from '@/foundations/blocks';
 
 <Meta of={SpinnerStories} />
