@@ -78,3 +78,26 @@ LIMITS = {
     "checkin_label_max": 24,
     "quick_adds_max": 4,
 }
+
+
+class Polarity(models.TextChoices):
+    """Build or quit, fixed per subcategory (ADR 0019, R21)."""
+
+    BUILD = "build", "build"
+    QUIT = "quit", "quit"
+
+
+class MeasureUnit(models.TextChoices):
+    """The eleven units of ADR 0020 section 6, stored as integers in a base unit."""
+
+    YES_NO = "yes_no", "yes_no"
+    TIMES = "times", "times"
+    MINUTES = "minutes", "minutes"
+    MILLILITERS = "milliliters", "milliliters"
+    GRAMS = "grams", "grams"
+    STEPS = "steps", "steps"
+    METERS = "meters", "meters"
+    PAGES = "pages", "pages"
+    WORDS = "words", "words"
+    KILOCALORIES = "kilocalories", "kilocalories"
+    MONEY = "money", "money"

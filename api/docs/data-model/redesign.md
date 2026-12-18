@@ -1,6 +1,10 @@
 # Data model redesign (ADR 0019 and ADR 0020)
 
-Status: approved by the owner on 18-12-2026. Not implemented.
+Status: approved by the owner on 18-12-2026. Implemented so far: the tree
+(`LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label`),
+seeded from `categories/data/life_area_tree.json`, with no endpoint yet.
+The rest lands with its flow; `Category` stays until flow 6 moves habits
+to subcategories.
 
 The target model for goals, the life-area tree, horizons, labels, units,
 session plans and the stopwatch. `erd.md` keeps describing the code as it is;

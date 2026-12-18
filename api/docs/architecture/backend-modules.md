@@ -55,7 +55,7 @@ flowchart TB
 |---|---|---|---|
 | `core` | Base model (UUID pk, timestamps, `change_seq`), owner-scoped querysets, reusable permission classes, RFC 9457 exception handler and error codes, pagination classes, throttle scopes, `Idempotency-Key` handling, MultiFernet helpers, structured logging filters, audit service, `/health` and `/meta/enums` | `AuditLog`, `IdempotencyRecord` | `/docs/api/README.md` |
 | `accounts` | Custom `User` (email login), allauth headless adapters and signup form (consent fields), `/me`, export, account deletion and purge, `/auth/csrf` | `User`, `DataExport` | R1, R12, privacy |
-| `categories` | Categories, palette, reassignment on delete | `Category` | |
+| `categories` | Categories, palette, reassignment on delete; the life area tree and labels (ADR 0020) | `Category`, `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label` | |
 | `habits` | Habits, configuration versions, reminders, archive and unarchive, validations, stats and history selectors | `Habit`, `HabitConfigVersion`, `Reminder` | R2, R6, R7, R8, R14 |
 | `tracking` | Logs, period evaluation (`PeriodResult`), streaks, milestones, automatic archive, the aggregated views (`/today`, `/week`, `/calendar/*`) and offline sync (`/sync/push`, `/sync/pull`) | `HabitLog`, `PeriodResult`, `Milestone` | R1 to R5, R8, R9, R10, R13 |
 | `focus` | Presets (two read-only defaults), sessions, preconditions, block suggestion, midnight attribution | `FocusPreset`, `FocusSession` | R15, R16 |

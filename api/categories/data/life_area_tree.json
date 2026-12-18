@@ -1,0 +1,1728 @@
+{
+  "areas": [
+    {
+      "key": "health",
+      "name_es": "Salud",
+      "name_en": "Health",
+      "description_es": "Salud física, mental y emocional.",
+      "description_en": "Physical, mental and emotional health.",
+      "categories": [
+        {
+          "key": "health.physical",
+          "name_es": "Física",
+          "name_en": "Physical",
+          "subcategories": [
+            {
+              "key": "health.physical.training",
+              "name_es": "Entrenamiento",
+              "name_en": "Training",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "meters"
+              ]
+            },
+            {
+              "key": "health.physical.movement",
+              "name_es": "Movimiento",
+              "name_en": "Movement",
+              "polarity": "build",
+              "units": [
+                "steps",
+                "minutes",
+                "meters"
+              ]
+            },
+            {
+              "key": "health.physical.flexibility",
+              "name_es": "Flexibilidad",
+              "name_en": "Flexibility",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "health.physical.nutrition",
+              "name_es": "Alimentación",
+              "name_en": "Nutrition",
+              "polarity": "build",
+              "units": [
+                "times",
+                "grams",
+                "kilocalories",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "health.physical.hydration",
+              "name_es": "Hidratación",
+              "name_en": "Hydration",
+              "polarity": "build",
+              "units": [
+                "milliliters"
+              ]
+            },
+            {
+              "key": "health.physical.sleep",
+              "name_es": "Sueño",
+              "name_en": "Sleep",
+              "polarity": "build",
+              "units": [
+                "yes_no"
+              ]
+            },
+            {
+              "key": "health.physical.hygiene",
+              "name_es": "Higiene",
+              "name_en": "Hygiene",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            },
+            {
+              "key": "health.physical.checkups",
+              "name_es": "Chequeos",
+              "name_en": "Checkups",
+              "polarity": "build",
+              "units": [
+                "yes_no"
+              ]
+            },
+            {
+              "key": "health.physical.medication",
+              "name_es": "Medicación",
+              "name_en": "Medication",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            },
+            {
+              "key": "health.physical.nicotine",
+              "name_es": "Nicotina",
+              "name_en": "Nicotine",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "health.physical.alcohol",
+              "name_es": "Alcohol",
+              "name_en": "Alcohol",
+              "polarity": "quit",
+              "units": [
+                "times",
+                "milliliters"
+              ]
+            },
+            {
+              "key": "health.physical.drugs",
+              "name_es": "Drogas",
+              "name_en": "Drugs",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "health.physical.sugar",
+              "name_es": "Azúcar",
+              "name_en": "Sugar",
+              "polarity": "quit",
+              "units": [
+                "grams",
+                "times"
+              ]
+            },
+            {
+              "key": "health.physical.ultra_processed",
+              "name_es": "Ultraprocesados",
+              "name_en": "Ultra-processed",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "health.physical.caffeine",
+              "name_es": "Cafeína",
+              "name_en": "Caffeine",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "health.physical.bingeing",
+              "name_es": "Atracones",
+              "name_en": "Bingeing",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "health.mental",
+          "name_es": "Mental",
+          "name_en": "Mental",
+          "subcategories": [
+            {
+              "key": "health.mental.meditation",
+              "name_es": "Meditación",
+              "name_en": "Meditation",
+              "polarity": "build",
+              "units": [
+                "minutes"
+              ]
+            },
+            {
+              "key": "health.mental.visualization",
+              "name_es": "Visualización",
+              "name_en": "Visualization",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "health.mental.therapy",
+              "name_es": "Terapia",
+              "name_en": "Therapy",
+              "polarity": "build",
+              "units": [
+                "yes_no"
+              ]
+            },
+            {
+              "key": "health.mental.unplugging",
+              "name_es": "Desconexión",
+              "name_en": "Unplugging",
+              "polarity": "build",
+              "units": [
+                "minutes"
+              ]
+            },
+            {
+              "key": "health.mental.breaks",
+              "name_es": "Pausas",
+              "name_en": "Breaks",
+              "polarity": "build",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "health.mental.screens",
+              "name_es": "Pantallas",
+              "name_en": "Screens",
+              "polarity": "quit",
+              "units": [
+                "minutes"
+              ]
+            },
+            {
+              "key": "health.mental.social_media",
+              "name_es": "Redes",
+              "name_en": "Social media",
+              "polarity": "quit",
+              "units": [
+                "minutes"
+              ]
+            },
+            {
+              "key": "health.mental.gambling",
+              "name_es": "Apuestas",
+              "name_en": "Gambling",
+              "polarity": "quit",
+              "units": [
+                "money",
+                "times"
+              ]
+            },
+            {
+              "key": "health.mental.gaming",
+              "name_es": "Videojuegos",
+              "name_en": "Gaming",
+              "polarity": "quit",
+              "units": [
+                "minutes"
+              ]
+            },
+            {
+              "key": "health.mental.pornography",
+              "name_es": "Pornografía",
+              "name_en": "Pornography",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "health.emotional",
+          "name_es": "Emocional",
+          "name_en": "Emotional",
+          "subcategories": [
+            {
+              "key": "health.emotional.journaling",
+              "name_es": "Diario",
+              "name_en": "Journaling",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "words",
+                "minutes"
+              ]
+            },
+            {
+              "key": "health.emotional.gratitude",
+              "name_es": "Gratitud",
+              "name_en": "Gratitude",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "health.emotional.affirmations",
+              "name_es": "Afirmaciones",
+              "name_en": "Affirmations",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "health.emotional.breathing",
+              "name_es": "Respiración",
+              "name_en": "Breathing",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ]
+            },
+            {
+              "key": "health.emotional.self_knowledge",
+              "name_es": "Autoconocimiento",
+              "name_en": "Self-knowledge",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "health.emotional.boundaries",
+              "name_es": "Límites",
+              "name_en": "Boundaries",
+              "polarity": "build",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "health.emotional.self_criticism",
+              "name_es": "Autocrítica",
+              "name_en": "Self-criticism",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "health.emotional.complaining",
+              "name_es": "Quejas",
+              "name_en": "Complaining",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "health.emotional.comparison",
+              "name_es": "Comparación",
+              "name_en": "Comparison",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "relationships",
+      "name_es": "Relaciones",
+      "name_en": "Relationships",
+      "description_es": "Pareja, familia, amistades y relaciones de trabajo.",
+      "description_en": "Partner, family, friendships and work relationships.",
+      "categories": [
+        {
+          "key": "relationships.partner",
+          "name_es": "Pareja",
+          "name_en": "Partner",
+          "subcategories": [
+            {
+              "key": "relationships.partner.dates",
+              "name_es": "Citas",
+              "name_en": "Dates",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            },
+            {
+              "key": "relationships.partner.communication",
+              "name_es": "Comunicación",
+              "name_en": "Communication",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "relationships.partner.gestures",
+              "name_es": "Detalles",
+              "name_en": "Gestures",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "relationships.family",
+          "name_es": "Familia",
+          "name_en": "Family",
+          "subcategories": [
+            {
+              "key": "relationships.family.visits",
+              "name_es": "Visitas",
+              "name_en": "Visits",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            },
+            {
+              "key": "relationships.family.calls",
+              "name_es": "Llamadas",
+              "name_en": "Calls",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ]
+            },
+            {
+              "key": "relationships.family.parenting",
+              "name_es": "Crianza",
+              "name_en": "Parenting",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "relationships.family.pets",
+              "name_es": "Mascotas",
+              "name_en": "Pets",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ]
+            },
+            {
+              "key": "relationships.family.caregiving",
+              "name_es": "Cuidado",
+              "name_en": "Caregiving",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes",
+                "times"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "relationships.friendships",
+          "name_es": "Amistades",
+          "name_en": "Friendships",
+          "subcategories": [
+            {
+              "key": "relationships.friendships.contact",
+              "name_es": "Contacto",
+              "name_en": "Contact",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "relationships.friendships.meetups",
+              "name_es": "Encuentros",
+              "name_en": "Meetups",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "relationships.friendships.celebrations",
+              "name_es": "Celebraciones",
+              "name_en": "Celebrations",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "relationships.colleagues",
+          "name_es": "Colegas",
+          "name_en": "Colleagues",
+          "subcategories": [
+            {
+              "key": "relationships.colleagues.collaboration",
+              "name_es": "Colaboración",
+              "name_en": "Collaboration",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "relationships.colleagues.bonding",
+              "name_es": "Integración",
+              "name_en": "Bonding",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "work",
+      "name_es": "Trabajo",
+      "name_en": "Work",
+      "description_es": "Empleo, emprendimiento, trabajo independiente, carrera y productividad.",
+      "description_en": "Employment, entrepreneurship, freelancing, career and productivity.",
+      "categories": [
+        {
+          "key": "work.employment",
+          "name_es": "Empleo",
+          "name_en": "Employment",
+          "subcategories": [
+            {
+              "key": "work.employment.deliverables",
+              "name_es": "Entregas",
+              "name_en": "Deliverables",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "work.employment.meetings",
+              "name_es": "Reuniones",
+              "name_en": "Meetings",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            },
+            {
+              "key": "work.employment.follow_up",
+              "name_es": "Seguimiento",
+              "name_en": "Follow-up",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "work.entrepreneurship",
+          "name_es": "Emprendimiento",
+          "name_en": "Entrepreneurship",
+          "subcategories": [
+            {
+              "key": "work.entrepreneurship.strategy",
+              "name_es": "Estrategia",
+              "name_en": "Strategy",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.product",
+              "name_es": "Producto",
+              "name_en": "Product",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.sales",
+              "name_es": "Ventas",
+              "name_en": "Sales",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes",
+                "money"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.marketing",
+              "name_es": "Marketing",
+              "name_en": "Marketing",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.finance",
+              "name_es": "Finanzas",
+              "name_en": "Finance",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.operations",
+              "name_es": "Operaciones",
+              "name_en": "Operations",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.team",
+              "name_es": "Equipo",
+              "name_en": "Team",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.legal",
+              "name_es": "Legal",
+              "name_en": "Legal",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.support",
+              "name_es": "Servicio",
+              "name_en": "Support",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.partnerships",
+              "name_es": "Alianzas",
+              "name_en": "Partnerships",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "work.freelance",
+          "name_es": "Independiente",
+          "name_en": "Freelance",
+          "subcategories": [
+            {
+              "key": "work.freelance.prospecting",
+              "name_es": "Prospección",
+              "name_en": "Prospecting",
+              "polarity": "build",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "work.freelance.proposals",
+              "name_es": "Propuestas",
+              "name_en": "Proposals",
+              "polarity": "build",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "work.freelance.clients",
+              "name_es": "Clientes",
+              "name_en": "Clients",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ]
+            },
+            {
+              "key": "work.freelance.projects",
+              "name_es": "Proyectos",
+              "name_en": "Projects",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "work.freelance.invoicing",
+              "name_es": "Facturación",
+              "name_en": "Invoicing",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "money"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "work.career",
+          "name_es": "Carrera",
+          "name_en": "Career",
+          "subcategories": [
+            {
+              "key": "work.career.applications",
+              "name_es": "Postulaciones",
+              "name_en": "Applications",
+              "polarity": "build",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "work.career.interviews",
+              "name_es": "Entrevistas",
+              "name_en": "Interviews",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ]
+            },
+            {
+              "key": "work.career.networking",
+              "name_es": "Contactos",
+              "name_en": "Networking",
+              "polarity": "build",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "work.career.branding",
+              "name_es": "Marca",
+              "name_en": "Branding",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ]
+            },
+            {
+              "key": "work.career.portfolio",
+              "name_es": "Portafolio",
+              "name_en": "Portfolio",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "work.productivity",
+          "name_es": "Productividad",
+          "name_en": "Productivity",
+          "subcategories": [
+            {
+              "key": "work.productivity.planning",
+              "name_es": "Planificación",
+              "name_en": "Planning",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ]
+            },
+            {
+              "key": "work.productivity.prioritization",
+              "name_es": "Priorización",
+              "name_en": "Prioritization",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ]
+            },
+            {
+              "key": "work.productivity.focus",
+              "name_es": "Enfoque",
+              "name_en": "Focus",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "work.productivity.review",
+              "name_es": "Revisión",
+              "name_en": "Review",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ]
+            },
+            {
+              "key": "work.productivity.procrastination",
+              "name_es": "Procrastinación",
+              "name_en": "Procrastination",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "work.productivity.multitasking",
+              "name_es": "Multitarea",
+              "name_en": "Multitasking",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "education",
+      "name_es": "Educación",
+      "name_en": "Education",
+      "description_es": "Colegio, universidad, cursos y aprendizaje autodidacta.",
+      "description_en": "School, university, courses and self-taught learning.",
+      "categories": [
+        {
+          "key": "education.formal",
+          "name_es": "Formal",
+          "name_en": "Formal",
+          "subcategories": [
+            {
+              "key": "education.formal.classes",
+              "name_es": "Clases",
+              "name_en": "Classes",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ]
+            },
+            {
+              "key": "education.formal.study",
+              "name_es": "Estudio",
+              "name_en": "Study",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ]
+            },
+            {
+              "key": "education.formal.homework",
+              "name_es": "Tareas",
+              "name_en": "Homework",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "education.formal.exams",
+              "name_es": "Exámenes",
+              "name_en": "Exams",
+              "polarity": "build",
+              "units": [
+                "minutes"
+              ]
+            },
+            {
+              "key": "education.formal.thesis",
+              "name_es": "Tesis",
+              "name_en": "Thesis",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "words",
+                "pages"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education.complementary",
+          "name_es": "Complementaria",
+          "name_en": "Complementary",
+          "subcategories": [
+            {
+              "key": "education.complementary.classes",
+              "name_es": "Clases",
+              "name_en": "Classes",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ]
+            },
+            {
+              "key": "education.complementary.study",
+              "name_es": "Estudio",
+              "name_en": "Study",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ]
+            },
+            {
+              "key": "education.complementary.practice",
+              "name_es": "Práctica",
+              "name_en": "Practice",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ]
+            },
+            {
+              "key": "education.complementary.homework",
+              "name_es": "Tareas",
+              "name_en": "Homework",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education.self_taught",
+          "name_es": "Autodidacta",
+          "name_en": "Self-taught",
+          "subcategories": [
+            {
+              "key": "education.self_taught.reading",
+              "name_es": "Lectura",
+              "name_en": "Reading",
+              "polarity": "build",
+              "units": [
+                "pages",
+                "minutes"
+              ]
+            },
+            {
+              "key": "education.self_taught.study",
+              "name_es": "Estudio",
+              "name_en": "Study",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ]
+            },
+            {
+              "key": "education.self_taught.practice",
+              "name_es": "Práctica",
+              "name_en": "Practice",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ]
+            },
+            {
+              "key": "education.self_taught.revision",
+              "name_es": "Repaso",
+              "name_en": "Revision",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ]
+            },
+            {
+              "key": "education.self_taught.projects",
+              "name_es": "Proyectos",
+              "name_en": "Projects",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ]
+            },
+            {
+              "key": "education.self_taught.research",
+              "name_es": "Investigación",
+              "name_en": "Research",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "money",
+      "name_es": "Dinero",
+      "name_en": "Money",
+      "description_es": "Finanzas personales: gastos, ahorro e inversión.",
+      "description_en": "Personal finances: spending, saving and investing.",
+      "categories": [
+        {
+          "key": "money.spending",
+          "name_es": "Gastos",
+          "name_en": "Spending",
+          "subcategories": [
+            {
+              "key": "money.spending.budget",
+              "name_es": "Presupuesto",
+              "name_en": "Budget",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ]
+            },
+            {
+              "key": "money.spending.tracking",
+              "name_es": "Registro",
+              "name_en": "Tracking",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            },
+            {
+              "key": "money.spending.payments",
+              "name_es": "Pagos",
+              "name_en": "Payments",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "money"
+              ]
+            },
+            {
+              "key": "money.spending.repayments",
+              "name_es": "Abonos",
+              "name_en": "Repayments",
+              "polarity": "build",
+              "units": [
+                "money"
+              ]
+            },
+            {
+              "key": "money.spending.shopping",
+              "name_es": "Compras",
+              "name_en": "Shopping",
+              "polarity": "quit",
+              "units": [
+                "money",
+                "times"
+              ]
+            },
+            {
+              "key": "money.spending.borrowing",
+              "name_es": "Endeudamiento",
+              "name_en": "Borrowing",
+              "polarity": "quit",
+              "units": [
+                "money",
+                "times"
+              ]
+            },
+            {
+              "key": "money.spending.takeout",
+              "name_es": "Domicilios",
+              "name_en": "Takeout",
+              "polarity": "quit",
+              "units": [
+                "times",
+                "money"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "money.saving",
+          "name_es": "Ahorro",
+          "name_en": "Saving",
+          "subcategories": [
+            {
+              "key": "money.saving.emergency_fund",
+              "name_es": "Emergencias",
+              "name_en": "Emergency fund",
+              "polarity": "build",
+              "units": [
+                "money"
+              ]
+            },
+            {
+              "key": "money.saving.retirement",
+              "name_es": "Retiro",
+              "name_en": "Retirement",
+              "polarity": "build",
+              "units": [
+                "money"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "money.investing",
+          "name_es": "Inversión",
+          "name_en": "Investing",
+          "subcategories": [
+            {
+              "key": "money.investing.contributions",
+              "name_es": "Aportes",
+              "name_en": "Contributions",
+              "polarity": "build",
+              "units": [
+                "money"
+              ]
+            },
+            {
+              "key": "money.investing.follow_up",
+              "name_es": "Seguimiento",
+              "name_en": "Follow-up",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ]
+            },
+            {
+              "key": "money.investing.analysis",
+              "name_es": "Análisis",
+              "name_en": "Analysis",
+              "polarity": "build",
+              "units": [
+                "minutes"
+              ]
+            },
+            {
+              "key": "money.investing.speculation",
+              "name_es": "Especulación",
+              "name_en": "Speculation",
+              "polarity": "quit",
+              "units": [
+                "money",
+                "times"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "purpose",
+      "name_es": "Propósito",
+      "name_en": "Purpose",
+      "description_es": "Espiritualidad y contribución a otros.",
+      "description_en": "Spirituality and contribution to others.",
+      "categories": [
+        {
+          "key": "purpose.spirituality",
+          "name_es": "Espiritualidad",
+          "name_en": "Spirituality",
+          "subcategories": [
+            {
+              "key": "purpose.spirituality.prayer",
+              "name_es": "Oración",
+              "name_en": "Prayer",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "purpose.spirituality.contemplation",
+              "name_es": "Contemplación",
+              "name_en": "Contemplation",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "purpose.spirituality.reflection",
+              "name_es": "Reflexión",
+              "name_en": "Reflection",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ]
+            },
+            {
+              "key": "purpose.spirituality.community",
+              "name_es": "Comunidad",
+              "name_en": "Community",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "purpose.contribution",
+          "name_es": "Contribución",
+          "name_en": "Contribution",
+          "subcategories": [
+            {
+              "key": "purpose.contribution.volunteering",
+              "name_es": "Voluntariado",
+              "name_en": "Volunteering",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ]
+            },
+            {
+              "key": "purpose.contribution.donations",
+              "name_es": "Donaciones",
+              "name_en": "Donations",
+              "polarity": "build",
+              "units": [
+                "money",
+                "times"
+              ]
+            },
+            {
+              "key": "purpose.contribution.mentoring",
+              "name_es": "Mentoría",
+              "name_en": "Mentoring",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "leisure",
+      "name_es": "Ocio",
+      "name_en": "Leisure",
+      "description_es": "Hobbies, creatividad y salidas.",
+      "description_en": "Hobbies, creative practice and outings.",
+      "categories": [
+        {
+          "key": "leisure.hobbies",
+          "name_es": "Hobbies",
+          "name_en": "Hobbies",
+          "subcategories": [
+            {
+              "key": "leisure.hobbies.games",
+              "name_es": "Juegos",
+              "name_en": "Games",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ]
+            },
+            {
+              "key": "leisure.hobbies.movies",
+              "name_es": "Cine",
+              "name_en": "Movies",
+              "polarity": "build",
+              "units": [
+                "times"
+              ]
+            },
+            {
+              "key": "leisure.hobbies.concerts",
+              "name_es": "Conciertos",
+              "name_en": "Concerts",
+              "polarity": "build",
+              "units": [
+                "times"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leisure.creativity",
+          "name_es": "Creatividad",
+          "name_en": "Creativity",
+          "subcategories": [
+            {
+              "key": "leisure.creativity.music",
+              "name_es": "Música",
+              "name_en": "Music",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ]
+            },
+            {
+              "key": "leisure.creativity.drawing",
+              "name_es": "Dibujo",
+              "name_en": "Drawing",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ]
+            },
+            {
+              "key": "leisure.creativity.painting",
+              "name_es": "Pintura",
+              "name_en": "Painting",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ]
+            },
+            {
+              "key": "leisure.creativity.writing",
+              "name_es": "Escritura",
+              "name_en": "Writing",
+              "polarity": "build",
+              "units": [
+                "words",
+                "minutes",
+                "pages"
+              ]
+            },
+            {
+              "key": "leisure.creativity.photography",
+              "name_es": "Fotografía",
+              "name_en": "Photography",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ]
+            },
+            {
+              "key": "leisure.creativity.crafts",
+              "name_es": "Manualidades",
+              "name_en": "Crafts",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ]
+            },
+            {
+              "key": "leisure.creativity.dance",
+              "name_es": "Baile",
+              "name_en": "Dance",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leisure.outings",
+          "name_es": "Salidas",
+          "name_en": "Outings",
+          "subcategories": [
+            {
+              "key": "leisure.outings.nature",
+              "name_es": "Naturaleza",
+              "name_en": "Nature",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes",
+                "meters"
+              ]
+            },
+            {
+              "key": "leisure.outings.getaways",
+              "name_es": "Escapadas",
+              "name_en": "Getaways",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            },
+            {
+              "key": "leisure.outings.exploration",
+              "name_es": "Exploración",
+              "name_en": "Exploration",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "home",
+      "name_es": "Hogar",
+      "name_en": "Home",
+      "description_es": "Responsabilidades del hogar: limpieza, orden, cocina y mantenimiento.",
+      "description_en": "Home responsibilities: cleaning, order, cooking and upkeep.",
+      "categories": [
+        {
+          "key": "home.cleaning",
+          "name_es": "Limpieza",
+          "name_en": "Cleaning",
+          "subcategories": [
+            {
+              "key": "home.cleaning.housework",
+              "name_es": "Aseo",
+              "name_en": "Housework",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ]
+            },
+            {
+              "key": "home.cleaning.laundry",
+              "name_es": "Ropa",
+              "name_en": "Laundry",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            },
+            {
+              "key": "home.cleaning.dishes",
+              "name_es": "Loza",
+              "name_en": "Dishes",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "home.order",
+          "name_es": "Orden",
+          "name_en": "Order",
+          "subcategories": [
+            {
+              "key": "home.order.decluttering",
+              "name_es": "Depuración",
+              "name_en": "Decluttering",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ]
+            },
+            {
+              "key": "home.order.organizing",
+              "name_es": "Organización",
+              "name_en": "Organizing",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ]
+            },
+            {
+              "key": "home.order.hoarding",
+              "name_es": "Acumulación",
+              "name_en": "Hoarding",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "home.kitchen",
+          "name_es": "Cocina",
+          "name_en": "Kitchen",
+          "subcategories": [
+            {
+              "key": "home.kitchen.groceries",
+              "name_es": "Mercado",
+              "name_en": "Groceries",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            },
+            {
+              "key": "home.kitchen.meal_planning",
+              "name_es": "Menú",
+              "name_en": "Meal planning",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            },
+            {
+              "key": "home.kitchen.meal_prep",
+              "name_es": "Preparación",
+              "name_en": "Meal prep",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "home.maintenance",
+          "name_es": "Mantenimiento",
+          "name_en": "Maintenance",
+          "subcategories": [
+            {
+              "key": "home.maintenance.repairs",
+              "name_es": "Reparaciones",
+              "name_en": "Repairs",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            },
+            {
+              "key": "home.maintenance.plants",
+              "name_es": "Plantas",
+              "name_en": "Plants",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            },
+            {
+              "key": "home.maintenance.vehicle",
+              "name_es": "Vehículo",
+              "name_en": "Vehicle",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            },
+            {
+              "key": "home.maintenance.errands",
+              "name_es": "Trámites",
+              "name_en": "Errands",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "suggestions": [
+    {
+      "subcategory": "health.physical.hydration",
+      "unit": "milliliters",
+      "minimum": 2000,
+      "target": 3000,
+      "serving": 250
+    },
+    {
+      "subcategory": "health.physical.movement",
+      "unit": "steps",
+      "minimum": 6000,
+      "target": 8000,
+      "serving": null
+    },
+    {
+      "subcategory": "health.physical.training",
+      "unit": "minutes",
+      "minimum": 30,
+      "target": 45,
+      "serving": null
+    },
+    {
+      "subcategory": "health.physical.training",
+      "unit": "meters",
+      "minimum": 3000,
+      "target": 5000,
+      "serving": null
+    },
+    {
+      "subcategory": "health.mental.meditation",
+      "unit": "minutes",
+      "minimum": 10,
+      "target": 20,
+      "serving": null
+    },
+    {
+      "subcategory": "health.mental.screens",
+      "unit": "minutes",
+      "minimum": 240,
+      "target": 120,
+      "serving": null
+    },
+    {
+      "subcategory": "health.mental.social_media",
+      "unit": "minutes",
+      "minimum": 120,
+      "target": 60,
+      "serving": null
+    },
+    {
+      "subcategory": "health.mental.gaming",
+      "unit": "minutes",
+      "minimum": 120,
+      "target": 60,
+      "serving": null
+    },
+    {
+      "subcategory": "health.physical.sugar",
+      "unit": "grams",
+      "minimum": 50,
+      "target": 25,
+      "serving": null
+    },
+    {
+      "subcategory": "health.physical.caffeine",
+      "unit": "times",
+      "minimum": 3,
+      "target": 2,
+      "serving": null
+    },
+    {
+      "subcategory": "health.physical.alcohol",
+      "unit": "times",
+      "minimum": 2,
+      "target": 0,
+      "serving": null
+    },
+    {
+      "subcategory": "education.self_taught.reading",
+      "unit": "pages",
+      "minimum": 10,
+      "target": 20,
+      "serving": null
+    },
+    {
+      "subcategory": "health.physical.sleep",
+      "unit": "yes_no",
+      "minimum": 1,
+      "target": 1,
+      "serving": null
+    }
+  ]
+}
