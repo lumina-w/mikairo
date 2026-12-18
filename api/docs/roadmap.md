@@ -39,6 +39,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 ## MVP (backend deliverables)
 
 - [ ] Repository setup: `dev` and `stg`, branch protection (required checks on `dev`), GitHub environments `staging` and `production` with the deploy secrets and variables (`deploy/DEPLOYMENT.md`), `@lumina-w/dev-standards`, CI (`ci.yml` with `gate`, gitleaks, commitlint, PR title, base validation)
+- [ ] Onboarding redesign (in definition since 18-12-2026, not started): personal details with birth date and a minimum age of 18, a password for Google accounts, mandatory profiling questions and a personalized starting point. Detail: [`product/onboarding.md`](product/onboarding.md). Depends on: the owner closing the definition, and the life-area tree being seeded for the first habit step.
 
 ## Production operations
 
