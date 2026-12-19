@@ -28,7 +28,7 @@ by `SR-n` (`/docs/security/security-requirements.md`).
 | API | pytest + DRF test client | Every endpoint of `/docs/api/openapi.yaml`: status codes, problem details (RFC 9457), pagination, rate limit headers, CSRF enforcement, isolation (SR-1), field whitelists (SR-2) |
 | Sync | pytest | Push and pull with replay, conflicts, clock skew, tombstones, batch limits (R13) |
 | Integrations | pytest with a fake provider | OAuth state and PKCE, token encryption round trip and rotation, incremental sync, `410` resync, orphan flagging (R14), disconnect cleanup |
-| Jobs | pytest with Celery eager mode | Period evaluation idempotency, timezone buckets, weekly report generation, deletion job, purges |
+| Jobs | pytest with Celery eager mode | Period evaluation idempotency, timezone buckets, report generation, deletion job, purges |
 | Contract | schemathesis or an equivalent against the OpenAPI document | Generated requests must match documented responses |
 | i18n | `makemessages` check | No untranslated `es` or `en` strings |
 | Static | ruff, black, `manage.py check`, `makemigrations --check` | CI gate |

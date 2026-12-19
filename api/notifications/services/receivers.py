@@ -28,8 +28,12 @@ def on_sync_error(sender: Any, connection: Any, code: str, **kwargs: Any) -> Non
     notify(connection.user_id, NotificationType.CALENDAR_SYNC_ERROR, {"error_code": code})
 
 
-def on_weekly_report(user_id: Any, week_start: Any) -> None:
-    notify(user_id, NotificationType.WEEKLY_REPORT, {"week_start": str(week_start)})
+def on_report_ready(user_id: Any, horizon: str, period_start: Any) -> None:
+    notify(
+        user_id,
+        NotificationType.REPORT_READY,
+        {"horizon": horizon, "period_start": str(period_start)},
+    )
 
 
 def export_notifications(user: Any) -> list[dict[str, Any]]:

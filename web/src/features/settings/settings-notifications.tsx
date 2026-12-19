@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { useMe, useUpdateMe } from '@/features/account/use-me';
 import {
-  WEEKLY_REPORT_ALERT_HOUR,
+  REPORT_ALERT_HOUR,
   alertEnabled,
   permissionState,
   type AlertPreference,
@@ -33,16 +33,14 @@ export function SettingsNotifications() {
   const [permission, setPermission] = useState(permissionState());
   const reminders = useLiveQuery(() => db.reminders.toArray(), [], []);
   const habits = useLiveQuery(() => db.habits.toArray(), [], []);
-  const weekdays = t('common:weekdays.long', { returnObjects: true }) as string[];
-  const reportWhen = t('notifications.weeklyReportWhen', {
-    day: weekdays[me.data?.week_start_day ?? 0] ?? '',
+  const reportWhen = t('notifications.reportsWhen', {
     time: new Intl.DateTimeFormat(i18n.language, { hour: 'numeric', minute: '2-digit' }).format(
-      new Date(2000, 0, 3, WEEKLY_REPORT_ALERT_HOUR, 0),
+      new Date(2000, 0, 3, REPORT_ALERT_HOUR, 0),
     ),
   });
   const alerts: { key: AlertPreference; title: string; subtitle?: string }[] = [
     { key: 'notify_focus_phase_end', title: t('notifications.phaseEnd') },
-    { key: 'notify_weekly_report', title: t('notifications.weeklyReport'), subtitle: reportWhen },
+    { key: 'notify_reports', title: t('notifications.reports'), subtitle: reportWhen },
   ];
   const toggleReminder = useMutation({
     mutationFn: ({ id, enabled }: { id: string; enabled: boolean }) =>

@@ -21,10 +21,10 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` | Auth screens | Public; redirect to `/today` when signed in |
 | `/welcome/:step` | Onboarding steps | Signed in; a user with `onboarding_completed_at = null` is sent to `/welcome/preferences` after sign in |
 | `/today` | Today; shows the redesign notice (`features/redesign/redesign-page.tsx`) until flows 08 and 10 rebuild it | Signed in |
-| `/week` | Week (header, per-day compliance, weekly report) | Signed in |
+| `/week` | Week (header, per-day compliance, link to the week's report) | Signed in |
 | `/calendar` | Monthly calendar of compliance | Signed in |
 | `/sessions` | Sessions (start, running timer, day history) | Signed in; actions require a calendar connection |
-| `/dashboard` | Dashboard with week / month / quarter filter | Signed in |
+| `/reports/:horizon?/:periodStart?` | Weekly, monthly and quarterly reports (flow 17, replaces the Dashboard); shows the redesign notice until its `@mikairo/ui` components exist | Signed in |
 | `/archive` | Archived habits; shows the redesign notice until flow 07 rebuilds it | Signed in |
 | `/habits/new`, `/habits/:id`, `/habits/:id/edit` | Habit form and detail; show the redesign notice until flows 06 and 07 rebuild them | Signed in |
 | `/categories/:id?` | Life areas and labels; shows the redesign notice until the tree screens are built | Signed in |
@@ -48,12 +48,11 @@ Three layers, each with one job:
    `GET /sync/pull` (`categories`, `habits`, `reminders`, `habit_logs`,
    `focus_sessions`, `focus_presets`, `period_results`, `milestones`,
    `notifications`) plus `outbox`, `sync_state` and `sync_rejections`. Wallet,
-   weekly reports and calendar events are REST reads kept by the server state
-   cache.
+   reports and calendar events are REST reads kept by the server state
+   cache (opened reports stay readable offline).
    Views read with live queries so the UI updates on any local write.
 3. **UI state**: component state and a small store for cross-view concerns
-   (active session timer, online status, pending outbox count, selected
-   dashboard filter).
+   (active session timer, online status, pending outbox count).
 
 Business rule computations that the UI needs offline (period value, met /
 met target, streak, at risk, week header) live in a pure TypeScript module
@@ -97,11 +96,11 @@ sequenceDiagram
   reminder times in the user's timezone. On iOS they require the installed PWA
   and are best effort (`web/docs/pwa.md`).
 - Device alerts follow the synced preferences of the account
-  (`User.notify_focus_phase_end`, `User.notify_weekly_report`, read from the
+  (`User.notify_focus_phase_end`, `User.notify_reports`, read from the
   cached `/me` and written with `PATCH /me`), not a device-only setting. The
-  weekly report alert fires at 09:00 local time on the first day of the new
-  week (by the user's week start day), when R11 has already generated the
-  report. Every alert is fired locally; there is no server push in the MVP.
+  report alert fires at 09:00 local time on the first day of a new week (by
+  the user's week start day), month or quarter, once a day, when R11 has
+  already generated the report. Every alert is fired locally; there is no server push in the MVP.
 - Signup and provider signup send the `privacy_policy_version` read from
   `GET /meta/enums`; the PWA has no build variable for it.
 - **Account pending deletion** (owner decision, 10-11-2026). When the login

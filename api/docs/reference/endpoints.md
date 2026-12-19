@@ -59,7 +59,7 @@ login is by email and password only.
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
 | GET | `/me` | none | Current user | | |
-| PATCH | `/me` | none | Name, locale, timezone, week start day, theme, sensitive data consent, birth date, onboarding completion (`onboarding_completed`, refused while a step is missing), device alert preferences (`notify_focus_phase_end`, `notify_weekly_report`) | `validation_error`, `stale_update`, `age_below_minimum`, `onboarding_incomplete` | R1, R12, R31 |
+| PATCH | `/me` | none | Name, locale, timezone, week start day, theme, sensitive data consent, birth date, onboarding completion (`onboarding_completed`, refused while a step is missing), device alert preferences (`notify_focus_phase_end`, `notify_reports`) | `validation_error`, `stale_update`, `age_below_minimum`, `onboarding_incomplete` | R1, R12, R31 |
 | GET | `/me/onboarding-answers` | none | The six onboarding answers, null until answered | | |
 | PATCH | `/me/onboarding-answers` | none | Save answers, one or more per call (flow 03) | `validation_error` | |
 | DELETE | `/me` | none | Delete the account: recent reauthentication plus `confirm_email`; purge after the grace period | `reauthentication_required`, `confirmation_mismatch` | |
@@ -151,21 +151,6 @@ closes those whose closing window (3 days after the deadline) ended, with a
 
 Protocol: `/docs/architecture/offline-sync.md`.
 
-## Dashboard
-
-Common filters: `period=week|month|quarter`, `anchor=YYYY-MM-DD`,
-`category=<tree category key>` (for example `health.physical`), `kind=positive|negative`.
-
-| Method | Path | Purpose | Rules |
-|---|---|---|---|
-| GET | `/dashboard/summary` | KPIs: compliance, longest streak, habits at risk, coins, focus minutes | R5, R10, R18 |
-| GET | `/dashboard/habits` | Compliance per habit | |
-| GET | `/dashboard/categories` | Compliance per tree category, with its area and names in both languages | |
-| GET | `/dashboard/trend` | Weekly trend | |
-| GET | `/dashboard/heatmap?year=` | Day levels of the year | |
-| GET | `/dashboard/planned-vs-logged` | Planned versus focused minutes, timer and manual | R17 |
-| GET | `/dashboard/focus` | Focus minutes per habit and per category | R16 |
-
 ## Calendar integration
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
@@ -239,9 +224,12 @@ user, instants from the device.
 
 | Method | Path | Pagination | Purpose | Rules |
 |---|---|---|---|---|
-| GET | `/reports/weekly` | page | List | R11 |
-| GET | `/reports/weekly/{week_start}` | | One report (per habit best streak; days due and met of the daily habits) | R11 |
-| POST | `/reports/weekly/{week_start}/read` | | Mark read | |
+| GET | `/reports?horizon=` | cursor | Closed reports of `week`, `month` or `quarter`, newest first, with the R29 summary of all habits (`validation_error` without a horizon) | R11, R29 |
+| GET | `/reports/{horizon}/current` | | Live report of the open period, built on request and never stored (`in_progress: true`, `id: null`) | R11, R29 |
+| GET | `/reports/{horizon}/{period_start}` | | One report: habit lines, groups, heatmap, goals, coins and breakdown; `validation_error` when `period_start` does not start a period of the horizon, `not_found` when there is no report | R11, R29 |
+| POST | `/reports/{horizon}/{period_start}/read` | | Mark read (idempotent) | R11 |
+
+The device pools any filter from the habit lines with the R29 rule (flow 17).
 
 ## Rate limit scopes
 

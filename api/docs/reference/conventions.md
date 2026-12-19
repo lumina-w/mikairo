@@ -79,16 +79,16 @@ first.
 - Actions that are not CRUD are `POST` sub-resources (`/habits/{id}/archive`,
   `/notifications/{id}/read`).
 - Aggregated read endpoints (`/today`, `/week`, `/calendar/*`,
-  `/dashboard/*`) let a screen render with one call.
+  `/reports/*`) let a screen render with one call.
 
 ## Pagination
 
 - **Cursor** for large lists: logs, focus sessions, coin transactions,
-  notifications. Query `cursor` (opaque) and `limit` (1 to 200, default 50).
+  notifications, reports. Query `cursor` (opaque) and `limit` (1 to 200, default 50).
   Response `{ "next": url|null, "previous": url|null, "results": [] }`
   (DRF `CursorPagination`). Ordering is fixed per endpoint.
 - **Page number** for small lists: categories, habits, reminders, history,
-  presets, calendar sources and series, milestones, weekly reports. Query
+  presets, calendar sources and series, milestones. Query
   `page` and `page_size` (1 to 100, default 50). Response
   `{ "count", "next", "previous", "results" }`.
 - Range endpoints (`/calendar/events`, aggregated views) are unpaginated and

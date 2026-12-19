@@ -121,7 +121,7 @@ Acceptance criteria:
 - Two devices editing the same log keep the version with the latest
   `updated_at`; the losing version is recorded in the sync report, not lost
   silently (`/docs/architecture/offline-sync.md`).
-- Dashboard figures recompute after each successful sync.
+- Report figures recompute after each successful sync.
 
 ## 5. Compliance rules
 
@@ -234,28 +234,24 @@ Archive, Calendar absorbs Week, Reports replaces Dashboard).
   progress first; archived habits never appear), quick check-in with the
   check-in labels and quick add values, relapse button for negative habits,
   the days of the current week (`week_days` of `GET /today`).
-- Week: the week header, each day's compliance per habit, the weekly report
-  once generated.
+- Week: the week header, each day's compliance per habit, a link to the
+  week's report once generated.
 - Monthly calendar: compliance of each day (met, partial, missed, clean,
   relapse, frozen).
 - Sessions: start a session for a linked habit, running timer, history of the
   day.
-- Dashboard with a filter by week, month and quarter:
-  - Indicators: global compliance, longest streak, habits at risk, coins.
-  - Bars: compliance per habit.
-  - Donut: compliance per category.
-  - Line: weekly trend.
-  - GitHub-style heatmap (own component).
-  - Planned hours versus logged hours, separating session time and manual
-    time.
-  - Focus minutes per habit and per category.
+- Reports (flow 17, replaces the Dashboard): weekly, monthly and quarterly
+  tabs with a period navigator and a live preview of the open period;
+  filters by build or quit, result, area, category, subcategory, goal and
+  label pooled with R29; sections for habits, branches, heatmap, focused
+  against scheduled time, goals, session plans, the extra unit and coins.
 - Archive: archived habits and goals, their history, unarchive action.
 - Goals: the goals of each horizon with their sub-goals, metrics, plan and
   linked habits, and read-only progress bars against the horizon.
 - Settings: profile, timezone, week start day, language, calendar connection
   and calendar selection (with the number of events this week per included
   calendar), reminders permission, device alerts (end of a focus phase,
-  weekly report), focus presets, export and account deletion.
+  reports), focus presets, export and account deletion.
 
 Acceptance criteria: each view reads from the local database first and never
 blocks on the network; every figure matches the rules in `business-rules.md`

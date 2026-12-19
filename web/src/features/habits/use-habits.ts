@@ -8,13 +8,13 @@ export type HabitCreate = components['schemas']['HabitCreate'];
 export type HabitUpdate = components['schemas']['HabitUpdate'];
 export type HabitFilters = NonNullable<operations['listHabits']['parameters']['query']>;
 
-/** Habit edits change the aggregated views (Today, Week, Calendar) and the dashboard. */
+/** Habit edits change the aggregated views (Today, Week, Calendar) and the live reports. */
 async function invalidateHabitViews(client: ReturnType<typeof useQueryClient>) {
   await Promise.all([
     client.invalidateQueries({ queryKey: queryKeys.habits.all }),
     client.invalidateQueries({ queryKey: queryKeys.views.all }),
     client.invalidateQueries({ queryKey: queryKeys.categories.all }),
-    client.invalidateQueries({ queryKey: queryKeys.dashboard.all }),
+    client.invalidateQueries({ queryKey: queryKeys.reports.all }),
   ]);
 }
 

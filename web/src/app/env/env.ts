@@ -14,7 +14,6 @@ export type MockModule =
   | 'week'
   | 'calendar'
   | 'sync'
-  | 'dashboard'
   | 'integrations'
   | 'focus'
   | 'wallet'

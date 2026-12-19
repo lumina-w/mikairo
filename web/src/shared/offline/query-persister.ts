@@ -29,8 +29,8 @@ export const queryPersister = createAsyncStoragePersister({
   throttleTime: 1000,
 });
 
-/** Online-only reads (dashboard, exports, auth) are never persisted. */
-const ONLINE_ONLY = new Set(['dashboard', 'auth']);
+/** Online-only reads (auth) are never persisted; opened reports stay readable offline (flow 17). */
+const ONLINE_ONLY = new Set(['auth']);
 
 export function shouldPersistQuery(query: Query): boolean {
   const root = query.queryKey[0];

@@ -1,6 +1,8 @@
 # Flow 17. Reports
 
-Status: proposal, waiting for the owner (19-12-2026).
+Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
+recommended); API built on 19-12-2026. The Reports screen waits for its
+`@mikairo/ui` components.
 
 Reports tell the user how a week, a month or a quarter went: habits, branches
 of the tree, goals, focus time and session plans, with any filter of the
@@ -17,7 +19,8 @@ of `/docs/product/navigation.md`. Period results come from flow 10.
 - [Report content](#report-content)
 - [API](#api)
 - [Web](#web)
-- [Decisions for the owner](#decisions-for-the-owner)
+- [How it is built](#how-it-is-built-19-12-2026)
+- [Owner decisions](#owner-decisions-approved-on-19-12-2026)
 
 ## Journey
 
@@ -147,9 +150,38 @@ a week of the user (R12), of a calendar month or of a calendar quarter.
   row, branch table, heatmap, planned against focused bars, goal pace row,
   plan counts row, extra unit trend chart.
 
-## Decisions for the owner
+## How it is built (19-12-2026)
 
-Each one has a recommendation; the owner approves or changes it.
+- `reports/services/builder.py` builds the payload of one period: closed
+  periods read the stored period results (the horizon's result, or the day
+  results inside the period); the live preview evaluates the plans of the
+  open period with day results up to yesterday. The same `group` function
+  pools the summary and every stored group (R29).
+- A habit whose horizon has no result and no day results in the period
+  (archived, ended or not started) is left out; only a habit whose
+  frequency has neither horizon is listed as `not_evaluated`.
+- `reports/services/reports.py` generates a report when the hourly job
+  finishes a user whose period closed yesterday, and rebuilds every stored
+  report overlapping a changed primary period result, a changed session
+  (`focus.signals.session_changed`) or a goal that closed
+  (`goals.signals.goal_closed`). A period with no habit line stores no
+  report; `report_ready` is sent only when the row is created.
+- Group coins add the coins of the group's habits; the summary and
+  `payload.coins` count every coin of the period (goals included, freeze
+  purchases excluded, never below zero).
+- `GET /reports/{horizon}/current` answers `id: null` and
+  `in_progress: true`. A path horizon other than week, month or quarter
+  answers `400`, so the old `/reports/weekly/{date}` answers `400` while
+  `/reports/weekly` and `/dashboard/*` answer `404`.
+- The migrations drop `WeeklyReport` and the `weekly_report` notices and
+  rename `User.notify_weekly_report` to `notify_reports`. The habit stats
+  endpoint keeps its `DashboardPeriod` parameter name.
+- The web drops the Dashboard and weekly report screens; `/reports/*`
+  shows the redesign placeholder until the components are approved, the
+  notices and the local alert follow `report_ready` and `notify_reports`,
+  and opened reports stay in the persisted query cache for offline reading.
+
+## Owner decisions (approved on 19-12-2026)
 
 1. **One `Report` table** for the three horizons replaces `WeeklyReport`,
    as the redesign says. The weekly reports stored before (test accounts)

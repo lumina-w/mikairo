@@ -34,7 +34,7 @@ intermittent connectivity. Implements rule R13 of
 | `StopwatchRun` | yes | yes | Client id; full state (start, pause, resume, stop with `confirmed_minutes` and `log_id`, discard); a pushed delete discards; one open run per user (`stopwatch_already_running`) |
 | Own `Subcategory`, `Label`, `Habit`, `HabitHorizon`, `Reminder`, `FocusPreset` | no, edited online through REST | yes | The UI says when an edit needs the connection; the factory tree is read through `GET /life-areas/tree` |
 | `PeriodResult`, `Milestone`, `Notification` | no | yes | Server-generated |
-| `CalendarEventInstance`, `WeeklyReport`, wallet | no | no | Read through their REST endpoints and cached by the client |
+| `CalendarEventInstance`, `Report`, wallet | no | no | Read through their REST endpoints and cached by the client |
 | Streak freeze purchase and application, import | no | no | Online only |
 
 ## Endpoints
@@ -102,7 +102,7 @@ flowchart TD
 ## Triggers
 
 - App open, the `online` event, after a local write (debounced 2 s while
-  online), every 5 minutes while open, before showing the weekly report.
+  online), every 5 minutes while open, before showing a report.
 - A network failure stops the run and keeps the outbox; `5xx` and `429` back
   off exponentially (5 s doubling to 10 min, 6 attempts per run).
 

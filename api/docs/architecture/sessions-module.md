@@ -85,9 +85,10 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
   reopening the app catches up from the timestamps, so no focus time is lost.
 - Server push is Phase 2 and is only listed in `/docs/roadmap.md`.
 
-## Dashboard and report contributions (R17)
+## Report contributions (R17, R29)
 
-- Focus minutes per habit and per category (`/dashboard/focus`).
-- Planned minutes (non-cancelled, non-all-day instances of the habit's series)
-  versus focused minutes split `timer` and `manual`
-  (`/dashboard/planned-vs-logged`, weekly report).
+- Per calendar habit and per group: scheduled minutes (non-cancelled,
+  non-all-day instances of the habit's series) against focused minutes, the
+  past manual sessions included (`/reports*`, flow 17).
+- Session plans: sessions, items planned, done and moved, and backlog items
+  done in the period (R27).

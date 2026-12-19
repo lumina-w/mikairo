@@ -39,7 +39,8 @@
   "notifications": {
     "noReminders": "Aún no tienes recordatorios. Agrégalos al crear o editar un hábito.",
     "iosNote": "En iPhone y iPad los avisos requieren la app instalada y no están garantizados en segundo plano.",
-    "weeklyReportWhen": "{{day}}, {{time}}",
+    "reports": "Reportes",
+    "reportsWhen": "Primer día de cada semana, mes y trimestre, {{time}}",
     "synced": "Se guardan en tu cuenta. Los avisos llegan a los dispositivos donde permitiste notificaciones."
   },
   "focus": {
@@ -101,11 +102,17 @@
     "types": {
       "milestone": "Nuevo hito: {{days}} días",
       "habit_consolidated": "Hábito consolidado",
-      "weekly_report": "Tu reporte semanal está listo",
+      "report_ready": "Tu reporte está listo",
       "calendar_sync_error": "No pudimos sincronizar tu calendario",
       "calendar_link_broken": "Un bloque vinculado ya no existe"
     },
     "unread": "Sin leer",
-    "weekOf": "Semana del {{date}}"
+    "weekOf": "Semana del {{date}}",
+    "quarterOf": "T{{number}} {{year}}",
+    "reportReady": {
+      "week": "Tu reporte semanal está listo",
+      "month": "Tu reporte mensual está listo",
+      "quarter": "Tu reporte trimestral está listo"
+    }
   }
 }

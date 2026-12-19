@@ -75,7 +75,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     last_period_evaluation_at = models.DateTimeField(null=True, blank=True)
     onboarding_completed_at = models.DateTimeField(null=True, blank=True)
     notify_focus_phase_end = models.BooleanField(default=True)
-    notify_weekly_report = models.BooleanField(default=True)
+    notify_reports = models.BooleanField(default=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
     purge_after = models.DateTimeField(null=True, blank=True, db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)

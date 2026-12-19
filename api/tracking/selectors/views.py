@@ -344,7 +344,7 @@ def _cell(data: HabitDays, day: date, today: date) -> dict[str, Any]:
 
 
 def week_view(user: Any, start: date, now: datetime | None = None) -> dict[str, Any]:
-    from reports.models import WeeklyReport
+    from reports.models import Report
 
     now = now or timezone.now()
     today = local_today(user, now)
@@ -366,7 +366,9 @@ def week_view(user: Any, start: date, now: datetime | None = None) -> dict[str, 
         "week": week_info(start),
         "days": days,
         "habits": rows,
-        "report_available": WeeklyReport.objects.filter(user=user, week_start=start).exists(),
+        "report_available": Report.objects.filter(
+            user=user, horizon="week", period_start=start
+        ).exists(),
     }
 
 

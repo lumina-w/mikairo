@@ -946,3 +946,9 @@ msgstr "La sesión ya terminó."
 
 msgid "This session plan is full."
 msgstr "El plan de esta sesión está lleno."
+
+msgid "Choose week, month or quarter."
+msgstr "Elige semana, mes o trimestre."
+
+msgid "That day does not start a period of this horizon."
+msgstr "Ese día no inicia un periodo de este horizonte."

@@ -22,14 +22,13 @@ export function moduleOf(path: string): MockModule | null {
     ['/calendar/events', 'integrations'],
     ['/calendar/', 'calendar'],
     ['/sync/', 'sync'],
-    ['/dashboard/', 'dashboard'],
     ['/integrations/', 'integrations'],
     ['/focus/', 'focus'],
     ['/wallet', 'wallet'],
     ['/store/', 'wallet'],
     ['/notifications', 'notifications'],
     ['/milestones', 'milestones'],
-    ['/reports/', 'reports'],
+    ['/reports', 'reports'],
   ];
   return map.find(([prefix]) => path.startsWith(prefix))?.[1] ?? null;
 }

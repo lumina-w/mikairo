@@ -19,7 +19,7 @@ Code: `src/shared/offline/`.
 | `sync_rejections` | `seq` | Conflicts and rejections for the sync report |
 | `sync_state` | `key` | `cursor`, `device_id`, `owner_user_id`, `last_synced_at` |
 | `query_cache` | `key` | Persisted TanStack Query cache (REST reads such as `/today`, `/week`, `/me`, `/meta/enums`) |
-| `ui_state` | `key` | Device-only state: the running focus session and the week whose weekly report alert this device already showed (`alert:weekly_report_shown`) |
+| `ui_state` | `key` | Device-only state: the running focus session and the day whose report alert this device already showed (`alert:report_shown`) |
 
 ## Writing (`outbox.ts`)
 
@@ -56,7 +56,7 @@ Everything other than logs and focus sessions is edited online through REST
 (habits, own subcategories, labels, reminders, `PATCH /me`), as the protocol
 defines. That includes the onboarding completion (`onboarding_completed`) and
 the two device alert preferences (`notify_focus_phase_end`,
-`notify_weekly_report`); their controls are disabled offline. Version 2 of the
+`notify_reports`); their controls are disabled offline. Version 2 of the
 Dexie schema came with the habit rules redesign (ADR 0020): it drops
 `categories`, adds `subcategories`, `labels` and `habit_horizons`, indexes
 habits by subcategory, and its upgrade clears every table except `ui_state`,

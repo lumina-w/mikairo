@@ -46,8 +46,6 @@ tags:
   description: 'Aggregated screens: today, week, calendar'
 - name: sync
   description: Offline sync
-- name: dashboard
-  description: Dashboard aggregates
 - name: integrations
   description: Google Calendar
 - name: focus
@@ -59,7 +57,7 @@ tags:
 - name: notifications
   description: Notifications and milestones
 - name: reports
-  description: Weekly reports
+  description: Weekly, monthly and quarterly reports
 paths:
   /health:
     get:
@@ -147,7 +145,7 @@ paths:
                 - system
                 notification_types:
                 - milestone
-                - weekly_report
+                - report_ready
                 - calendar_sync_error
                 - calendar_link_broken
                 limits:
@@ -629,7 +627,7 @@ paths:
                 birth_date: '1996-04-12'
                 onboarding_completed_at: '2026-11-01T12:05:00Z'
                 notify_focus_phase_end: true
-                notify_weekly_report: true
+                notify_reports: true
                 created_at: '2026-11-01T12:00:00Z'
                 updated_at: '2026-11-10T09:00:00Z'
         '403':
@@ -695,7 +693,7 @@ paths:
                 birth_date: '1996-04-12'
                 onboarding_completed_at: '2026-11-01T12:05:00Z'
                 notify_focus_phase_end: true
-                notify_weekly_report: true
+                notify_reports: true
                 created_at: '2026-11-01T12:00:00Z'
                 updated_at: '2026-11-09T14:30:00Z'
         '401':
@@ -709,7 +707,7 @@ paths:
       operationId: updateMe
       summary: Update profile and preferences
       description: |-
-        Changing `timezone` or `week_start_day` applies from the current day and week (R1, R12). `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. Completing is refused with `onboarding_incomplete` while the birth date, a password, any onboarding answer or a habit is missing; the problem lists them in `missing` (`birth_date`, `password`, `answers`, `habit`). An account already onboarded is never checked again. `birth_date` must give an age of at least 18 on today's date in the user's timezone (R31); a younger date answers `age_below_minimum` and is not stored. `notify_focus_phase_end` and `notify_weekly_report` are synced preferences of the alerts the PWA fires locally on the device.
+        Changing `timezone` or `week_start_day` applies from the current day and week (R1, R12). `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. Completing is refused with `onboarding_incomplete` while the birth date, a password, any onboarding answer or a habit is missing; the problem lists them in `missing` (`birth_date`, `password`, `answers`, `habit`). An account already onboarded is never checked again. `birth_date` must give an age of at least 18 on today's date in the user's timezone (R31); a younger date answers `age_below_minimum` and is not stored. `notify_focus_phase_end` and `notify_reports` are synced preferences of the alerts the PWA fires locally on the device.
 
         **Permission:** Authenticated user.
 
@@ -749,7 +747,7 @@ paths:
                 birth_date: '1996-04-12'
                 onboarding_completed_at: '2026-11-01T12:05:00Z'
                 notify_focus_phase_end: true
-                notify_weekly_report: true
+                notify_reports: true
                 created_at: '2026-11-01T12:00:00Z'
                 updated_at: '2026-11-09T14:30:00Z'
         '400':
@@ -3362,357 +3360,6 @@ paths:
       x-error-codes:
       - invalid_cursor
       - sync_cursor_expired
-  /dashboard/summary:
-    get:
-      tags:
-      - dashboard
-      operationId: getDashboardSummary
-      summary: KPIs
-      description: |-
-        **Permission:** Authenticated user; the resource must belong to them.
-
-        **Rules:** R5, R10, R18.
-
-        **Rate limit scope:** `user`.
-      parameters:
-      - $ref: '#/components/parameters/DashboardPeriod'
-      - $ref: '#/components/parameters/Anchor'
-      - $ref: '#/components/parameters/CategoryFilter'
-      - $ref: '#/components/parameters/KindFilter'
-      responses:
-        '200':
-          description: Summary
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DashboardSummary'
-              example:
-                period: month
-                range_start: '2026-11-01'
-                range_end: '2026-11-30'
-                compliance_rate: 0.78
-                periods_due: 45
-                periods_met: 35
-                periods_met_target: 12
-                habits_active: 5
-                habits_at_risk: 1
-                longest_current_streak:
-                  habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
-                  title: Drink water
-                  streak: 6
-                  frequency: daily
-                coins_earned: 210
-                coins_balance: 145
-                focus_minutes: 640
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: user
-      x-error-codes:
-      - validation_error
-  /dashboard/habits:
-    get:
-      tags:
-      - dashboard
-      operationId: getDashboardHabits
-      summary: Compliance per habit
-      description: |-
-        **Permission:** Authenticated user; the resource must belong to them.
-
-        **Rate limit scope:** `user`.
-      parameters:
-      - $ref: '#/components/parameters/DashboardPeriod'
-      - $ref: '#/components/parameters/Anchor'
-      - $ref: '#/components/parameters/CategoryFilter'
-      - $ref: '#/components/parameters/KindFilter'
-      responses:
-        '200':
-          description: Per habit
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DashboardHabits'
-              example:
-                period: month
-                range_start: '2026-11-01'
-                range_end: '2026-11-30'
-                habits:
-                - habit:
-                    id: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
-                    title: Drink water
-                    kind: positive
-                    subcategory: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
-                    category: health.physical
-                    area: health
-                    label: null
-                    unit: milliliters
-                    frequency: daily
-                    link_type: free
-                    status: active
-                    calendar_link_broken: false
-                  compliance_rate: 0.86
-                  periods_due: 9
-                  periods_met: 8
-                  periods_met_target: 3
-                  current_streak: 6
-                  at_risk: false
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: user
-      x-error-codes:
-      - validation_error
-  /dashboard/categories:
-    get:
-      tags:
-      - dashboard
-      operationId: getDashboardCategories
-      summary: Compliance per category
-      description: |-
-        **Permission:** Authenticated user; the resource must belong to them.
-
-        **Rate limit scope:** `user`.
-      parameters:
-      - $ref: '#/components/parameters/DashboardPeriod'
-      - $ref: '#/components/parameters/Anchor'
-      - $ref: '#/components/parameters/CategoryFilter'
-      - $ref: '#/components/parameters/KindFilter'
-      responses:
-        '200':
-          description: Per category
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DashboardCategories'
-              example:
-                period: month
-                range_start: '2026-11-01'
-                range_end: '2026-11-30'
-                categories:
-                - category: health.physical
-                  area: health
-                  name_es: Física
-                  name_en: Physical
-                  compliance_rate: 0.8
-                  periods_due: 20
-                  periods_met: 16
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: user
-      x-error-codes:
-      - validation_error
-  /dashboard/trend:
-    get:
-      tags:
-      - dashboard
-      operationId: getDashboardTrend
-      summary: Weekly compliance trend
-      description: |-
-        **Permission:** Authenticated user; the resource must belong to them.
-
-        **Rate limit scope:** `user`.
-      parameters:
-      - $ref: '#/components/parameters/DashboardPeriod'
-      - $ref: '#/components/parameters/Anchor'
-      - $ref: '#/components/parameters/CategoryFilter'
-      - $ref: '#/components/parameters/KindFilter'
-      responses:
-        '200':
-          description: Trend
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DashboardTrend'
-              example:
-                period: month
-                range_start: '2026-11-01'
-                range_end: '2026-11-30'
-                weeks:
-                - week_start: '2026-11-02'
-                  week_number: 45
-                  compliance_rate: 0.75
-                  periods_due: 20
-                  periods_met: 15
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: user
-      x-error-codes:
-      - validation_error
-  /dashboard/heatmap:
-    get:
-      tags:
-      - dashboard
-      operationId: getDashboardHeatmap
-      summary: Yearly heatmap
-      description: |-
-        **Permission:** Authenticated user; the resource must belong to them.
-
-        **Rate limit scope:** `user`.
-      parameters:
-      - name: year
-        in: query
-        required: true
-        schema:
-          type: integer
-          minimum: 2020
-          maximum: 2100
-      - $ref: '#/components/parameters/CategoryFilter'
-      - $ref: '#/components/parameters/KindFilter'
-      responses:
-        '200':
-          description: Heatmap
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DashboardHeatmap'
-              example:
-                year: 2026
-                days:
-                - date: '2026-11-08'
-                  due: 3
-                  met: 2
-                  completion_rate: 0.67
-                  level: 3
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: user
-      x-error-codes:
-      - validation_error
-  /dashboard/planned-vs-logged:
-    get:
-      tags:
-      - dashboard
-      operationId: getDashboardPlannedVsLogged
-      summary: Planned versus focused time
-      description: |-
-        **Permission:** Authenticated user; the resource must belong to them.
-
-        **Rules:** R17.
-
-        **Rate limit scope:** `user`.
-      parameters:
-      - $ref: '#/components/parameters/DashboardPeriod'
-      - $ref: '#/components/parameters/Anchor'
-      - $ref: '#/components/parameters/CategoryFilter'
-      - $ref: '#/components/parameters/KindFilter'
-      responses:
-        '200':
-          description: Planned vs logged
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DashboardPlannedVsLogged'
-              example:
-                period: month
-                range_start: '2026-11-01'
-                range_end: '2026-11-30'
-                total:
-                  planned_minutes: 960
-                  timer_minutes: 600
-                  manual_minutes: 40
-                habits:
-                - habit:
-                    id: 5b4c3d2e-1f0a-4987-a654-32fedcba9876
-                    title: Deep work
-                    kind: positive
-                    subcategory: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
-                    category: health.physical
-                    area: health
-                    label: null
-                    unit: minutes
-                    frequency: daily
-                    link_type: calendar
-                    status: active
-                    calendar_link_broken: false
-                  planned_minutes: 960
-                  timer_minutes: 600
-                  manual_minutes: 40
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: user
-      x-error-codes:
-      - validation_error
-  /dashboard/focus:
-    get:
-      tags:
-      - dashboard
-      operationId: getDashboardFocus
-      summary: Focus minutes per habit and category
-      description: |-
-        **Permission:** Authenticated user; the resource must belong to them.
-
-        **Rules:** R16.
-
-        **Rate limit scope:** `user`.
-      parameters:
-      - $ref: '#/components/parameters/DashboardPeriod'
-      - $ref: '#/components/parameters/Anchor'
-      - $ref: '#/components/parameters/CategoryFilter'
-      - $ref: '#/components/parameters/KindFilter'
-      responses:
-        '200':
-          description: Focus
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DashboardFocus'
-              example:
-                period: month
-                range_start: '2026-11-01'
-                range_end: '2026-11-30'
-                by_habit:
-                - habit:
-                    id: 5b4c3d2e-1f0a-4987-a654-32fedcba9876
-                    title: Deep work
-                    kind: positive
-                    subcategory: 7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817
-                    category: health.physical
-                    area: health
-                    label: null
-                    unit: minutes
-                    frequency: daily
-                    link_type: calendar
-                    status: active
-                    calendar_link_broken: false
-                  minutes: 640
-                  sessions: 9
-                by_category:
-                - category: health.physical
-                  area: health
-                  name_es: Física
-                  name_en: Physical
-                  minutes: 640
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: user
-      x-error-codes:
-      - validation_error
   /integrations/calendar:
     get:
       tags:
@@ -6489,6 +6136,526 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
+  /reports:
+    get:
+      tags:
+      - reports
+      operationId: listReports
+      summary: Reports of a horizon
+      description: 'Closed periods of one horizon, newest first, with the summary of all habits. The open period is
+        `/reports/{horizon}/current`.
+
+
+        **Permission:** Authenticated user.
+
+
+        **Rules:** R11, R29.
+
+
+        **Rate limit scope:** `user`.'
+      parameters:
+      - name: horizon
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/ReportHorizon'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/CursorLimit'
+      responses:
+        '200':
+          description: Cursor page
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 'Cursor pagination: follow `next` and `previous` (opaque `cursor` query parameter).'
+                required:
+                - next
+                - previous
+                - results
+                properties:
+                  next:
+                    type:
+                    - string
+                    - 'null'
+                    format: uri
+                  previous:
+                    type:
+                    - string
+                    - 'null'
+                    format: uri
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReportListItem'
+                additionalProperties: false
+              example:
+                next: null
+                previous: null
+                results:
+                - id: 26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b
+                  horizon: week
+                  period_start: '2026-11-02'
+                  period_end: '2026-11-08'
+                  week_number: 45
+                  summary:
+                    result: approved
+                    due: 14
+                    met: 13
+                    at_target: 7
+                    required: 13
+                    compliance_pct: 92.86
+                    average_pct: 92.86
+                    habits: 2
+                    habits_approved: 1
+                    habits_not_evaluated: 0
+                    best_streak: 12
+                    coins: 85
+                    freezes_used: 0
+                    focused_minutes: 0
+                    scheduled_minutes: 0
+                    sessions: 0
+                    items_planned: 0
+                    items_done: 0
+                    items_moved: 0
+                    backlog_done: 0
+                  generated_at: '2026-11-09T05:15:00Z'
+                  read_at: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+  /reports/{horizon}/current:
+    get:
+      tags:
+      - reports
+      operationId: getCurrentReport
+      summary: Live report of the open period
+      description: 'The open week, month or quarter, built on request with the same rules and never stored (decision
+        4). Day results reach yesterday; the horizon result counts the days still ahead as not met.
+
+
+        **Permission:** Authenticated user.
+
+
+        **Rules:** R11, R29.
+
+
+        **Rate limit scope:** `user`.'
+      parameters:
+      - name: horizon
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/ReportHorizon'
+      responses:
+        '200':
+          description: Live report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+              example:
+                id: null
+                horizon: week
+                period_start: '2026-11-09'
+                period_end: '2026-11-15'
+                week_number: 46
+                in_progress: true
+                payload:
+                  summary:
+                    result: approved
+                    due: 14
+                    met: 13
+                    at_target: 7
+                    required: 13
+                    compliance_pct: 92.86
+                    average_pct: 92.86
+                    habits: 2
+                    habits_approved: 1
+                    habits_not_evaluated: 0
+                    best_streak: 12
+                    coins: 85
+                    freezes_used: 0
+                    focused_minutes: 0
+                    scheduled_minutes: 0
+                    sessions: 0
+                    items_planned: 0
+                    items_done: 0
+                    items_moved: 0
+                    backlog_done: 0
+                  habits:
+                  - habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    title: Drink water
+                    kind: positive
+                    polarity: build
+                    unit: milliliters
+                    frequency: daily
+                    area: health
+                    category: health.physical
+                    subcategory: 6c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f
+                    goal: null
+                    label: null
+                    source: horizon
+                    result: failed
+                    due: 7
+                    met: 6
+                    at_target: 0
+                    compliance_pct: 85.71
+                    total_value: 10000
+                    average_value: 1428.57
+                    protected_by_freeze: false
+                    days:
+                    - date: '2026-11-02'
+                      state: minimum
+                      protected: false
+                    best_streak: 12
+                    coins: 30
+                    freezes_used: 0
+                    time: null
+                    plan: null
+                    extra: null
+                  groups:
+                  - kind: polarity
+                    key: build
+                    result: failed
+                    due: 7
+                    met: 6
+                    at_target: 0
+                    required: 7
+                    compliance_pct: 85.71
+                    average_pct: 85.71
+                    habits: 1
+                    habits_approved: 0
+                    habits_not_evaluated: 0
+                    best_streak: 12
+                    coins: 30
+                    freezes_used: 0
+                    focused_minutes: 0
+                    scheduled_minutes: 0
+                    sessions: 0
+                    items_planned: 0
+                    items_done: 0
+                    items_moved: 0
+                    backlog_done: 0
+                  heatmap:
+                  - date: '2026-11-02'
+                    due: 2
+                    met: 2
+                    level: 4
+                  goals: []
+                  coins:
+                    earned: 85
+                    freezes_used: 0
+                  breakdown:
+                    weeks: []
+                    months: []
+                generated_at: '2026-11-11T15:00:00Z'
+                read_at: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+  /reports/{horizon}/{period_start}:
+    get:
+      tags:
+      - reports
+      operationId: getReport
+      summary: One report
+      description: 'A closed period. 404 when it has no report (not closed yet, or nothing was due).
+
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+
+        **Rules:** R11, R29.
+
+
+        **Rate limit scope:** `user`.'
+      parameters:
+      - name: horizon
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/ReportHorizon'
+      - name: period_start
+        in: path
+        required: true
+        schema:
+          type: string
+          format: date
+        description: First day of a week of the user (R12), of a calendar month or of a calendar quarter.
+      responses:
+        '200':
+          description: Report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+              example:
+                id: 26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b
+                horizon: week
+                period_start: '2026-11-02'
+                period_end: '2026-11-08'
+                week_number: 45
+                in_progress: false
+                payload:
+                  summary:
+                    result: approved
+                    due: 14
+                    met: 13
+                    at_target: 7
+                    required: 13
+                    compliance_pct: 92.86
+                    average_pct: 92.86
+                    habits: 2
+                    habits_approved: 1
+                    habits_not_evaluated: 0
+                    best_streak: 12
+                    coins: 85
+                    freezes_used: 0
+                    focused_minutes: 0
+                    scheduled_minutes: 0
+                    sessions: 0
+                    items_planned: 0
+                    items_done: 0
+                    items_moved: 0
+                    backlog_done: 0
+                  habits:
+                  - habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    title: Drink water
+                    kind: positive
+                    polarity: build
+                    unit: milliliters
+                    frequency: daily
+                    area: health
+                    category: health.physical
+                    subcategory: 6c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f
+                    goal: null
+                    label: null
+                    source: horizon
+                    result: failed
+                    due: 7
+                    met: 6
+                    at_target: 0
+                    compliance_pct: 85.71
+                    total_value: 10000
+                    average_value: 1428.57
+                    protected_by_freeze: false
+                    days:
+                    - date: '2026-11-02'
+                      state: minimum
+                      protected: false
+                    best_streak: 12
+                    coins: 30
+                    freezes_used: 0
+                    time: null
+                    plan: null
+                    extra: null
+                  groups:
+                  - kind: polarity
+                    key: build
+                    result: failed
+                    due: 7
+                    met: 6
+                    at_target: 0
+                    required: 7
+                    compliance_pct: 85.71
+                    average_pct: 85.71
+                    habits: 1
+                    habits_approved: 0
+                    habits_not_evaluated: 0
+                    best_streak: 12
+                    coins: 30
+                    freezes_used: 0
+                    focused_minutes: 0
+                    scheduled_minutes: 0
+                    sessions: 0
+                    items_planned: 0
+                    items_done: 0
+                    items_moved: 0
+                    backlog_done: 0
+                  heatmap:
+                  - date: '2026-11-02'
+                    due: 2
+                    met: 2
+                    level: 4
+                  goals: []
+                  coins:
+                    earned: 85
+                    freezes_used: 0
+                  breakdown:
+                    weeks: []
+                    months: []
+                generated_at: '2026-11-09T05:15:00Z'
+                read_at: null
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+  /reports/{horizon}/{period_start}/read:
+    post:
+      tags:
+      - reports
+      operationId: readReport
+      summary: Mark a report as read
+      description: 'Idempotent: the first `read_at` is kept.
+
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+
+        **Rules:** R11.
+
+
+        **Rate limit scope:** `user`.'
+      parameters:
+      - name: horizon
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/ReportHorizon'
+      - name: period_start
+        in: path
+        required: true
+        schema:
+          type: string
+          format: date
+        description: First day of a week of the user (R12), of a calendar month or of a calendar quarter.
+      responses:
+        '200':
+          description: Read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+              example:
+                id: 26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b
+                horizon: week
+                period_start: '2026-11-02'
+                period_end: '2026-11-08'
+                week_number: 45
+                in_progress: false
+                payload:
+                  summary:
+                    result: approved
+                    due: 14
+                    met: 13
+                    at_target: 7
+                    required: 13
+                    compliance_pct: 92.86
+                    average_pct: 92.86
+                    habits: 2
+                    habits_approved: 1
+                    habits_not_evaluated: 0
+                    best_streak: 12
+                    coins: 85
+                    freezes_used: 0
+                    focused_minutes: 0
+                    scheduled_minutes: 0
+                    sessions: 0
+                    items_planned: 0
+                    items_done: 0
+                    items_moved: 0
+                    backlog_done: 0
+                  habits:
+                  - habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
+                    title: Drink water
+                    kind: positive
+                    polarity: build
+                    unit: milliliters
+                    frequency: daily
+                    area: health
+                    category: health.physical
+                    subcategory: 6c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f
+                    goal: null
+                    label: null
+                    source: horizon
+                    result: failed
+                    due: 7
+                    met: 6
+                    at_target: 0
+                    compliance_pct: 85.71
+                    total_value: 10000
+                    average_value: 1428.57
+                    protected_by_freeze: false
+                    days:
+                    - date: '2026-11-02'
+                      state: minimum
+                      protected: false
+                    best_streak: 12
+                    coins: 30
+                    freezes_used: 0
+                    time: null
+                    plan: null
+                    extra: null
+                  groups:
+                  - kind: polarity
+                    key: build
+                    result: failed
+                    due: 7
+                    met: 6
+                    at_target: 0
+                    required: 7
+                    compliance_pct: 85.71
+                    average_pct: 85.71
+                    habits: 1
+                    habits_approved: 0
+                    habits_not_evaluated: 0
+                    best_streak: 12
+                    coins: 30
+                    freezes_used: 0
+                    focused_minutes: 0
+                    scheduled_minutes: 0
+                    sessions: 0
+                    items_planned: 0
+                    items_done: 0
+                    items_moved: 0
+                    backlog_done: 0
+                  heatmap:
+                  - date: '2026-11-02'
+                    due: 2
+                    met: 2
+                    level: 4
+                  goals: []
+                  coins:
+                    earned: 85
+                    freezes_used: 0
+                  breakdown:
+                    weeks: []
+                    months: []
+                generated_at: '2026-11-09T05:15:00Z'
+                read_at: '2026-11-09T14:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
   /milestones:
     get:
       tags:
@@ -6591,247 +6758,6 @@ paths:
                 achieved_at: '2026-11-09T05:05:11Z'
                 seen_at: '2026-11-09T14:30:00Z'
                 message: ¡Una semana seguida! Sigue así.
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: user
-      x-error-codes:
-      - not_found
-  /reports/weekly:
-    get:
-      tags:
-      - reports
-      operationId: listWeeklyReports
-      summary: Weekly reports
-      description: |-
-        Newest first.
-
-        **Permission:** Authenticated user.
-
-        **Rules:** R11.
-
-        **Rate limit scope:** `user`.
-      parameters:
-      - $ref: '#/components/parameters/Page'
-      - $ref: '#/components/parameters/PageSize'
-      responses:
-        '200':
-          description: Page
-          content:
-            application/json:
-              schema:
-                type: object
-                description: Page-number pagination (`page`, `page_size`).
-                required:
-                - count
-                - next
-                - previous
-                - results
-                properties:
-                  count:
-                    type: integer
-                    minimum: 0
-                  next:
-                    type:
-                    - string
-                    - 'null'
-                    format: uri
-                  previous:
-                    type:
-                    - string
-                    - 'null'
-                    format: uri
-                  results:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/WeeklyReportListItem'
-                additionalProperties: false
-              example:
-                count: 1
-                next: null
-                previous: null
-                results:
-                - id: 26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b
-                  week_start: '2026-11-02'
-                  week_end: '2026-11-08'
-                  week_number: 45
-                  habits_due: 2
-                  habits_met: 1
-                  generated_at: '2026-11-09T05:15:00Z'
-                  read_at: null
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: user
-  /reports/weekly/{week_start}:
-    get:
-      tags:
-      - reports
-      operationId: getWeeklyReport
-      summary: One weekly report
-      description: |-
-        **Permission:** Authenticated user; the resource must belong to them.
-
-        **Rules:** R11.
-
-        **Rate limit scope:** `user`.
-      parameters:
-      - name: week_start
-        in: path
-        required: true
-        schema:
-          type: string
-          format: date
-      responses:
-        '200':
-          description: Report
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WeeklyReport'
-              example:
-                id: 26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b
-                week_start: '2026-11-02'
-                week_end: '2026-11-08'
-                week_number: 45
-                payload:
-                  summary:
-                    habits_due: 2
-                    habits_met: 1
-                    habits_met_target: 0
-                    timer_minutes: 180
-                    manual_minutes: 30
-                    planned_minutes: 240
-                    coins_earned: 40
-                    freezes_used: 0
-                    best_streak: 12
-                    days_due: 14
-                    days_met: 12
-                  habits:
-                  - habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
-                    title: Drink water
-                    kind: positive
-                    unit: milliliters
-                    frequency: daily
-                    minimum: 1500
-                    target: 2
-                    total_value: 11200
-                    daily_average: 1.6
-                    met_minimum: true
-                    met_target: false
-                    clean_days: null
-                    due_days: 7
-                    protected_by_freeze: false
-                    best_streak: 12
-                    focus: null
-                  - habit: 4a3b2c1d-0e9f-4876-9543-21edcba98765
-                    title: Quit smoking
-                    kind: negative
-                    unit: yes_no
-                    frequency: daily
-                    minimum: null
-                    target: null
-                    total_value: null
-                    daily_average: null
-                    met_minimum: false
-                    met_target: false
-                    clean_days: 5
-                    due_days: 7
-                    protected_by_freeze: false
-                    best_streak: 5
-                    focus: null
-                generated_at: '2026-11-09T05:15:00Z'
-                read_at: null
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
-      x-throttle-scope: user
-      x-error-codes:
-      - not_found
-  /reports/weekly/{week_start}/read:
-    post:
-      tags:
-      - reports
-      operationId: readWeeklyReport
-      summary: Mark a report as read
-      description: |-
-        **Permission:** Authenticated user; the resource must belong to them.
-
-        **Rate limit scope:** `user`.
-      parameters:
-      - name: week_start
-        in: path
-        required: true
-        schema:
-          type: string
-          format: date
-      responses:
-        '200':
-          description: Read
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/WeeklyReport'
-              example:
-                id: 26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b
-                week_start: '2026-11-02'
-                week_end: '2026-11-08'
-                week_number: 45
-                payload:
-                  summary:
-                    habits_due: 2
-                    habits_met: 1
-                    habits_met_target: 0
-                    timer_minutes: 180
-                    manual_minutes: 30
-                    planned_minutes: 240
-                    coins_earned: 40
-                    freezes_used: 0
-                    best_streak: 12
-                    days_due: 14
-                    days_met: 12
-                  habits:
-                  - habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
-                    title: Drink water
-                    kind: positive
-                    unit: milliliters
-                    frequency: daily
-                    minimum: 1500
-                    target: 2
-                    total_value: 11200
-                    daily_average: 1.6
-                    met_minimum: true
-                    met_target: false
-                    clean_days: null
-                    due_days: 7
-                    protected_by_freeze: false
-                    best_streak: 12
-                    focus: null
-                  - habit: 4a3b2c1d-0e9f-4876-9543-21edcba98765
-                    title: Quit smoking
-                    kind: negative
-                    unit: yes_no
-                    frequency: daily
-                    minimum: null
-                    target: null
-                    total_value: null
-                    daily_average: null
-                    met_minimum: false
-                    met_target: false
-                    clean_days: 5
-                    due_days: 7
-                    protected_by_freeze: false
-                    best_streak: 5
-                    focus: null
-                generated_at: '2026-11-09T05:15:00Z'
-                read_at: '2026-11-09T14:30:00Z'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -7229,7 +7155,7 @@ components:
       type: string
       enum:
       - milestone
-      - weekly_report
+      - report_ready
       - calendar_sync_error
       - calendar_link_broken
       - goal_closed
@@ -7597,7 +7523,7 @@ components:
       - birth_date
       - onboarding_completed_at
       - notify_focus_phase_end
-      - notify_weekly_report
+      - notify_reports
       - created_at
       - updated_at
       properties:
@@ -7652,11 +7578,12 @@ components:
           default: true
           description: Device alert at the end of each focus phase. A synced preference only; the PWA fires the
             alert locally (no server push in the MVP).
-        notify_weekly_report:
+        notify_reports:
           type: boolean
           default: true
-          description: Device alert when the weekly report is ready, at 09:00 local time on the first day of the
-            new week (R11). A synced preference only; the PWA fires the alert locally (no server push in the MVP).
+          description: Device alert when a weekly, monthly or quarterly report is ready, at 09:00 local time on
+            the first day of the next period (R11). A synced preference only; the PWA fires the alert locally (no
+            server push in the MVP).
         created_at:
           type: string
           format: date-time
@@ -7696,7 +7623,7 @@ components:
             is missing.'
         notify_focus_phase_end:
           type: boolean
-        notify_weekly_report:
+        notify_reports:
           type: boolean
         updated_at:
           type: string
@@ -11586,6 +11513,736 @@ components:
           type: integer
           minimum: 0
       additionalProperties: false
+    ReportHorizon:
+      type: string
+      enum:
+      - week
+      - month
+      - quarter
+    ReportResult:
+      type: string
+      enum:
+      - approved_target
+      - approved
+      - failed
+    ReportHabitResult:
+      type: string
+      enum:
+      - approved_target
+      - approved
+      - failed
+      - not_evaluated
+      description: '`not_evaluated`: the habit''s frequency is longer than the report and it has no day results in it
+        (decision 2); it stays out of every group.'
+    GroupResult:
+      type: object
+      description: 'R29 result of a group of habits, pooled by occurrences. Information only: no coins, no streaks.'
+      required:
+      - result
+      - due
+      - met
+      - at_target
+      - required
+      - compliance_pct
+      - average_pct
+      - habits
+      - habits_approved
+      - habits_not_evaluated
+      - best_streak
+      - coins
+      - freezes_used
+      - focused_minutes
+      - scheduled_minutes
+      - sessions
+      - items_planned
+      - items_done
+      - items_moved
+      - backlog_done
+      properties:
+        result:
+          oneOf:
+          - $ref: '#/components/schemas/ReportResult'
+          - type: 'null'
+          description: 'R29: approved when the met occurrences reach 90% of the due ones, rounded up; null when nothing
+            was due.'
+        due:
+          type: integer
+          minimum: 0
+        met:
+          type: integer
+          minimum: 0
+        at_target:
+          type: integer
+          minimum: 0
+        required:
+          type: integer
+          minimum: 0
+          description: 'Occurrences the group needs: 90% of `due`, rounded up.'
+        compliance_pct:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 100
+        average_pct:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 100
+          description: Average of the habits' compliance percentages; informational only.
+        habits:
+          type: integer
+          minimum: 0
+          description: Habits evaluated in the group.
+        habits_approved:
+          type: integer
+          minimum: 0
+        habits_not_evaluated:
+          type: integer
+          minimum: 0
+        best_streak:
+          type: integer
+          minimum: 0
+        coins:
+          type: integer
+          description: Net coins of the group's habits; the summary counts every coin of the period (goals included,
+            freeze purchases excluded).
+        freezes_used:
+          type: integer
+          minimum: 0
+        focused_minutes:
+          type: integer
+          minimum: 0
+        scheduled_minutes:
+          type: integer
+          minimum: 0
+        sessions:
+          type: integer
+          minimum: 0
+        items_planned:
+          type: integer
+          minimum: 0
+        items_done:
+          type: integer
+          minimum: 0
+        items_moved:
+          type: integer
+          minimum: 0
+        backlog_done:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    ReportGroup:
+      type: object
+      required:
+      - kind
+      - key
+      - result
+      - due
+      - met
+      - at_target
+      - required
+      - compliance_pct
+      - average_pct
+      - habits
+      - habits_approved
+      - habits_not_evaluated
+      - best_streak
+      - coins
+      - freezes_used
+      - focused_minutes
+      - scheduled_minutes
+      - sessions
+      - items_planned
+      - items_done
+      - items_moved
+      - backlog_done
+      properties:
+        kind:
+          type: string
+          enum:
+          - polarity
+          - area
+          - category
+          - subcategory
+          - goal
+          - label
+        key:
+          type: string
+          description: '`build` or `quit`, an area or category key, or a subcategory, goal or label id.'
+        result:
+          oneOf:
+          - $ref: '#/components/schemas/ReportResult'
+          - type: 'null'
+          description: 'R29: approved when the met occurrences reach 90% of the due ones, rounded up; null when nothing
+            was due.'
+        due:
+          type: integer
+          minimum: 0
+        met:
+          type: integer
+          minimum: 0
+        at_target:
+          type: integer
+          minimum: 0
+        required:
+          type: integer
+          minimum: 0
+          description: 'Occurrences the group needs: 90% of `due`, rounded up.'
+        compliance_pct:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 100
+        average_pct:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 100
+          description: Average of the habits' compliance percentages; informational only.
+        habits:
+          type: integer
+          minimum: 0
+          description: Habits evaluated in the group.
+        habits_approved:
+          type: integer
+          minimum: 0
+        habits_not_evaluated:
+          type: integer
+          minimum: 0
+        best_streak:
+          type: integer
+          minimum: 0
+        coins:
+          type: integer
+          description: Net coins of the group's habits; the summary counts every coin of the period (goals included,
+            freeze purchases excluded).
+        freezes_used:
+          type: integer
+          minimum: 0
+        focused_minutes:
+          type: integer
+          minimum: 0
+        scheduled_minutes:
+          type: integer
+          minimum: 0
+        sessions:
+          type: integer
+          minimum: 0
+        items_planned:
+          type: integer
+          minimum: 0
+        items_done:
+          type: integer
+          minimum: 0
+        items_moved:
+          type: integer
+          minimum: 0
+        backlog_done:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    ReportHabit:
+      type: object
+      description: One habit of the period. Every figure is here, so the device pools any filter (decision 3).
+      required:
+      - habit
+      - title
+      - kind
+      - polarity
+      - unit
+      - frequency
+      - area
+      - category
+      - subcategory
+      - goal
+      - label
+      - source
+      - result
+      - due
+      - met
+      - at_target
+      - compliance_pct
+      - total_value
+      - average_value
+      - protected_by_freeze
+      - days
+      - best_streak
+      - coins
+      - freezes_used
+      - time
+      - plan
+      - extra
+      properties:
+        habit:
+          type: string
+          format: uuid
+        title:
+          type: string
+        kind:
+          $ref: '#/components/schemas/HabitKind'
+        polarity:
+          $ref: '#/components/schemas/Polarity'
+        unit:
+          $ref: '#/components/schemas/MeasureUnit'
+        frequency:
+          $ref: '#/components/schemas/Frequency'
+        area:
+          type: string
+          description: Key of the life area.
+        category:
+          type: string
+          description: Key of the tree category.
+        subcategory:
+          type: string
+          format: uuid
+        goal:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        label:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        source:
+          oneOf:
+          - type: string
+            enum:
+            - horizon
+            - days
+          - type: 'null'
+          description: '`horizon`: the result of the report''s horizon; `days`: the day results inside the period (decision
+            2).'
+        result:
+          $ref: '#/components/schemas/ReportHabitResult'
+        due:
+          type: integer
+          minimum: 0
+        met:
+          type: integer
+          minimum: 0
+        at_target:
+          type: integer
+          minimum: 0
+        compliance_pct:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 100
+        total_value:
+          type: integer
+          minimum: 0
+          description: In the habit's base unit.
+        average_value:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          description: Total per due occurrence.
+        protected_by_freeze:
+          type: boolean
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportDay'
+        best_streak:
+          type: integer
+          minimum: 0
+        coins:
+          type: integer
+        freezes_used:
+          type: integer
+          minimum: 0
+        time:
+          oneOf:
+          - $ref: '#/components/schemas/ReportTime'
+          - type: 'null'
+        plan:
+          oneOf:
+          - $ref: '#/components/schemas/ReportPlan'
+          - type: 'null'
+        extra:
+          oneOf:
+          - $ref: '#/components/schemas/ReportExtra'
+          - type: 'null'
+      additionalProperties: false
+    ReportDay:
+      type: object
+      required:
+      - date
+      - state
+      - protected
+      properties:
+        date:
+          type: string
+          format: date
+        state:
+          type: string
+          enum:
+          - failed
+          - minimum
+          - partial
+          - target
+        protected:
+          type: boolean
+      additionalProperties: false
+    ReportTime:
+      type: object
+      description: 'Calendar habits: focused minutes against the scheduled minutes of the series (R17, R29).'
+      required:
+      - focused_minutes
+      - scheduled_minutes
+      properties:
+        focused_minutes:
+          type: integer
+          minimum: 0
+        scheduled_minutes:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    ReportPlan:
+      type: object
+      description: 'Calendar habits: session plans (R27).'
+      required:
+      - sessions
+      - items_planned
+      - items_done
+      - items_moved
+      - backlog_done
+      properties:
+        sessions:
+          type: integer
+          minimum: 0
+        items_planned:
+          type: integer
+          minimum: 0
+        items_done:
+          type: integer
+          minimum: 0
+        items_moved:
+          type: integer
+          minimum: 0
+        backlog_done:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    ReportTrendPoint:
+      type: object
+      required:
+      - period_start
+      - value
+      properties:
+        period_start:
+          type: string
+          format: date
+        value:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    ReportExtra:
+      type: object
+      description: 'R25: the habit''s extra unit.'
+      required:
+      - unit
+      - total
+      - logs
+      - average_per_log
+      - average_per_day
+      - trend
+      - pace_min_per_km
+      properties:
+        unit:
+          $ref: '#/components/schemas/MeasureUnit'
+        total:
+          type: integer
+          minimum: 0
+        logs:
+          type: integer
+          minimum: 0
+          description: Logs that carry an extra value.
+        average_per_log:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+        average_per_day:
+          type: number
+          minimum: 0
+        trend:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportTrendPoint'
+          description: Per day of a week; per week of a month or quarter.
+        pace_min_per_km:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          description: Minutes per kilometer when the pair is Time and Distance, over the logs that carry both.
+      additionalProperties: false
+    ReportHeatmapDay:
+      type: object
+      required:
+      - date
+      - due
+      - met
+      - level
+      properties:
+        date:
+          type: string
+          format: date
+        due:
+          type: integer
+          minimum: 0
+        met:
+          type: integer
+          minimum: 0
+        level:
+          type: integer
+          minimum: 0
+          maximum: 4
+      additionalProperties: false
+    ReportGoal:
+      type: object
+      required:
+      - goal
+      - title
+      - horizon
+      - period_start
+      - period_end
+      - subgoal_of
+      - area
+      - category
+      - status
+      - progress_pct
+      - expected_pct
+      properties:
+        goal:
+          type: string
+          format: uuid
+        title:
+          type: string
+        horizon:
+          $ref: '#/components/schemas/GoalHorizon'
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        subgoal_of:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        area:
+          type: string
+        category:
+          type:
+          - string
+          - 'null'
+        status:
+          $ref: '#/components/schemas/GoalStatus'
+        progress_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+        expected_pct:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: The pace expected at the period's end (or today in a preview).
+      additionalProperties: false
+    ReportCoins:
+      type: object
+      required:
+      - earned
+      - freezes_used
+      properties:
+        earned:
+          type: integer
+          minimum: 0
+        freezes_used:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    ReportWeekLink:
+      type: object
+      required:
+      - period_start
+      - period_end
+      - week_number
+      properties:
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        week_number:
+          type: integer
+          minimum: 1
+          maximum: 53
+      additionalProperties: false
+    ReportMonthLink:
+      type: object
+      required:
+      - period_start
+      - period_end
+      properties:
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+      additionalProperties: false
+    ReportBreakdown:
+      type: object
+      required:
+      - weeks
+      - months
+      properties:
+        weeks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportWeekLink'
+          description: Weeks whose fourth day falls in the period (decision 5); empty in a weekly report.
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportMonthLink'
+          description: Months of a quarter; empty otherwise.
+      additionalProperties: false
+    ReportPayload:
+      type: object
+      required:
+      - summary
+      - habits
+      - groups
+      - heatmap
+      - goals
+      - coins
+      - breakdown
+      properties:
+        summary:
+          $ref: '#/components/schemas/GroupResult'
+        habits:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportHabit'
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportGroup'
+          description: Build, quit, every area, category and subcategory in tree order, every goal and label.
+        heatmap:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportHeatmapDay'
+        goals:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportGoal'
+          description: Goals of the period and of shorter horizons ending in it (decision 6).
+        coins:
+          $ref: '#/components/schemas/ReportCoins'
+        breakdown:
+          $ref: '#/components/schemas/ReportBreakdown'
+      additionalProperties: false
+    Report:
+      type: object
+      required:
+      - id
+      - horizon
+      - period_start
+      - period_end
+      - week_number
+      - in_progress
+      - payload
+      - generated_at
+      - read_at
+      properties:
+        id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Null in the live preview.
+        horizon:
+          $ref: '#/components/schemas/ReportHorizon'
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        week_number:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 53
+        in_progress:
+          type: boolean
+          description: True for the live preview of the open period (never stored).
+        payload:
+          $ref: '#/components/schemas/ReportPayload'
+        generated_at:
+          type: string
+          format: date-time
+        read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      additionalProperties: false
+    ReportListItem:
+      type: object
+      required:
+      - id
+      - horizon
+      - period_start
+      - period_end
+      - week_number
+      - summary
+      - generated_at
+      - read_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        horizon:
+          $ref: '#/components/schemas/ReportHorizon'
+        period_start:
+          type: string
+          format: date
+        period_end:
+          type: string
+          format: date
+        week_number:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 53
+        summary:
+          $ref: '#/components/schemas/GroupResult'
+        generated_at:
+          type: string
+          format: date-time
+        read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      additionalProperties: false
     Notification:
       type: object
       required:
@@ -11602,8 +12259,8 @@ components:
           $ref: '#/components/schemas/NotificationType'
         payload:
           type: object
-          description: 'Ids and codes only: `habit_id`, `milestone_id`, `threshold_days`, `week_start`, `error_code`.
-            The client renders the text.'
+          description: 'Ids and codes only: `habit_id`, `milestone_id`, `threshold_days`, `horizon` and `period_start`
+            (`report_ready`), `goal_id` and `status` (`goal_closed`), `error_code`. The client renders the text.'
         read_at:
           type:
           - string
@@ -11658,605 +12315,6 @@ components:
         message:
           type: string
           description: Congratulation text translated to the user's locale.
-      additionalProperties: false
-    WeeklyReportHabit:
-      type: object
-      required:
-      - habit
-      - title
-      - kind
-      - unit
-      - frequency
-      - minimum
-      - target
-      - total_value
-      - daily_average
-      - met_minimum
-      - met_target
-      - clean_days
-      - due_days
-      - protected_by_freeze
-      - best_streak
-      - focus
-      properties:
-        habit:
-          type: string
-          format: uuid
-        title:
-          type: string
-        kind:
-          $ref: '#/components/schemas/HabitKind'
-        unit:
-          $ref: '#/components/schemas/MeasureUnit'
-        frequency:
-          $ref: '#/components/schemas/Frequency'
-        minimum: *id021
-        target: *id021
-        total_value: *id021
-        daily_average:
-          type:
-          - number
-          - 'null'
-          minimum: 0
-        met_minimum:
-          type: boolean
-        met_target:
-          type: boolean
-        clean_days:
-          type:
-          - integer
-          - 'null'
-          minimum: 0
-        due_days:
-          type:
-          - integer
-          - 'null'
-          minimum: 0
-        protected_by_freeze:
-          type: boolean
-        best_streak:
-          type: integer
-          minimum: 0
-          description: Longest streak the habit reached up to the end of the week, in periods of its frequency like
-            `Habit.best_streak` (the maximum `streak_after` of its periods with `period_start <= week_end`, R11).
-        focus:
-          type:
-          - object
-          - 'null'
-          required:
-          - planned_minutes
-          - timer_minutes
-          - manual_minutes
-          properties:
-            planned_minutes:
-              type: integer
-              minimum: 0
-            timer_minutes:
-              type: integer
-              minimum: 0
-            manual_minutes:
-              type: integer
-              minimum: 0
-          additionalProperties: false
-      additionalProperties: false
-    WeeklyReportPayload:
-      type: object
-      required:
-      - summary
-      - habits
-      properties:
-        summary:
-          type: object
-          required:
-          - habits_due
-          - habits_met
-          - habits_met_target
-          - timer_minutes
-          - manual_minutes
-          - planned_minutes
-          - coins_earned
-          - freezes_used
-          - best_streak
-          - days_due
-          - days_met
-          properties:
-            habits_due:
-              type: integer
-              minimum: 0
-            habits_met:
-              type: integer
-              minimum: 0
-            habits_met_target:
-              type: integer
-              minimum: 0
-            timer_minutes:
-              type: integer
-              minimum: 0
-            manual_minutes:
-              type: integer
-              minimum: 0
-            planned_minutes:
-              type: integer
-              minimum: 0
-            coins_earned:
-              type: integer
-              minimum: 0
-            freezes_used:
-              type: integer
-              minimum: 0
-            best_streak:
-              type: integer
-              minimum: 0
-              description: Maximum `best_streak` of the report's habits, 0 when there are none.
-            days_due:
-              type: integer
-              minimum: 0
-              description: Closed daily periods of the week of the habits with a daily frequency (every day or specific
-                days). Habits with `times_per_period` do not count. A period protected by a freeze counts.
-            days_met:
-              type: integer
-              minimum: 0
-              description: The `days_due` periods that closed `met_minimum` (a clean day for a negative habit).
-                A period protected by a freeze is not met.
-          additionalProperties: false
-        habits:
-          type: array
-          items:
-            $ref: '#/components/schemas/WeeklyReportHabit'
-      additionalProperties: false
-    WeeklyReport:
-      type: object
-      required:
-      - id
-      - week_start
-      - week_end
-      - week_number
-      - payload
-      - generated_at
-      - read_at
-      properties:
-        id:
-          type: string
-          format: uuid
-        week_start:
-          type: string
-          format: date
-        week_end:
-          type: string
-          format: date
-        week_number:
-          type: integer
-        payload:
-          $ref: '#/components/schemas/WeeklyReportPayload'
-        generated_at:
-          type: string
-          format: date-time
-        read_at:
-          type:
-          - string
-          - 'null'
-          format: date-time
-      additionalProperties: false
-    WeeklyReportListItem:
-      type: object
-      required:
-      - id
-      - week_start
-      - week_end
-      - week_number
-      - habits_due
-      - habits_met
-      - generated_at
-      - read_at
-      properties:
-        id:
-          type: string
-          format: uuid
-        week_start:
-          type: string
-          format: date
-        week_end:
-          type: string
-          format: date
-        week_number:
-          type: integer
-        habits_due:
-          type: integer
-          minimum: 0
-        habits_met:
-          type: integer
-          minimum: 0
-        generated_at:
-          type: string
-          format: date-time
-        read_at:
-          type:
-          - string
-          - 'null'
-          format: date-time
-      additionalProperties: false
-    DashboardSummary:
-      type: object
-      required:
-      - period
-      - range_start
-      - range_end
-      - compliance_rate
-      - periods_due
-      - periods_met
-      - periods_met_target
-      - habits_active
-      - habits_at_risk
-      - longest_current_streak
-      - coins_earned
-      - coins_balance
-      - focus_minutes
-      properties:
-        period:
-          $ref: '#/components/schemas/DashboardPeriod'
-        range_start:
-          type: string
-          format: date
-        range_end:
-          type: string
-          format: date
-        compliance_rate:
-          type:
-          - number
-          - 'null'
-          minimum: 0
-          maximum: 1
-        periods_due:
-          type: integer
-          minimum: 0
-        periods_met:
-          type: integer
-          minimum: 0
-        periods_met_target:
-          type: integer
-          minimum: 0
-        habits_active:
-          type: integer
-          minimum: 0
-        habits_at_risk:
-          type: integer
-          minimum: 0
-        longest_current_streak:
-          type:
-          - object
-          - 'null'
-          required:
-          - habit
-          - title
-          - streak
-          - frequency
-          properties:
-            habit:
-              type: string
-              format: uuid
-            title:
-              type: string
-            streak:
-              type: integer
-              minimum: 0
-            frequency:
-              $ref: '#/components/schemas/Frequency'
-          additionalProperties: false
-        coins_earned:
-          type: integer
-          minimum: 0
-        coins_balance:
-          type: integer
-          minimum: 0
-        focus_minutes:
-          type: integer
-          minimum: 0
-      additionalProperties: false
-    DashboardHabits:
-      type: object
-      required:
-      - period
-      - range_start
-      - range_end
-      - habits
-      properties:
-        period:
-          $ref: '#/components/schemas/DashboardPeriod'
-        range_start:
-          type: string
-          format: date
-        range_end:
-          type: string
-          format: date
-        habits:
-          type: array
-          items:
-            type: object
-            required:
-            - habit
-            - compliance_rate
-            - periods_due
-            - periods_met
-            - periods_met_target
-            - current_streak
-            - at_risk
-            properties:
-              habit:
-                $ref: '#/components/schemas/HabitSummary'
-              compliance_rate:
-                type:
-                - number
-                - 'null'
-                minimum: 0
-                maximum: 1
-              periods_due:
-                type: integer
-                minimum: 0
-              periods_met:
-                type: integer
-                minimum: 0
-              periods_met_target:
-                type: integer
-                minimum: 0
-              current_streak:
-                type: integer
-                minimum: 0
-              at_risk:
-                type: boolean
-            additionalProperties: false
-      additionalProperties: false
-    DashboardCategories:
-      type: object
-      description: Compliance per category of the tree.
-      required:
-      - period
-      - range_start
-      - range_end
-      - categories
-      properties:
-        period:
-          $ref: '#/components/schemas/DashboardPeriod'
-        range_start:
-          type: string
-          format: date
-        range_end:
-          type: string
-          format: date
-        categories:
-          type: array
-          items:
-            type: object
-            required:
-            - category
-            - area
-            - name_es
-            - name_en
-            - compliance_rate
-            - periods_due
-            - periods_met
-            properties:
-              category:
-                type: string
-                description: Key of the tree category.
-              area:
-                $ref: '#/components/schemas/LifeAreaKey'
-              name_es:
-                type: string
-              name_en:
-                type: string
-              compliance_rate:
-                type:
-                - number
-                - 'null'
-                minimum: 0
-                maximum: 1
-              periods_due: *id002
-              periods_met: *id002
-            additionalProperties: false
-      additionalProperties: false
-    DashboardTrend:
-      type: object
-      required:
-      - period
-      - range_start
-      - range_end
-      - weeks
-      properties:
-        period:
-          $ref: '#/components/schemas/DashboardPeriod'
-        range_start:
-          type: string
-          format: date
-        range_end:
-          type: string
-          format: date
-        weeks:
-          type: array
-          items:
-            type: object
-            required:
-            - week_start
-            - week_number
-            - compliance_rate
-            - periods_due
-            - periods_met
-            properties:
-              week_start:
-                type: string
-                format: date
-              week_number:
-                type: integer
-              compliance_rate:
-                type:
-                - number
-                - 'null'
-                minimum: 0
-                maximum: 1
-              periods_due:
-                type: integer
-                minimum: 0
-              periods_met:
-                type: integer
-                minimum: 0
-            additionalProperties: false
-      additionalProperties: false
-    DashboardHeatmap:
-      type: object
-      description: '`level` buckets completion_rate: 0 nothing due or 0, 1 < 0.25, 2 < 0.5, 3 < 1, 4 = 1.'
-      required:
-      - year
-      - days
-      properties:
-        year:
-          type: integer
-        days:
-          type: array
-          items:
-            type: object
-            required:
-            - date
-            - due
-            - met
-            - completion_rate
-            - level
-            properties:
-              date:
-                type: string
-                format: date
-              due:
-                type: integer
-                minimum: 0
-              met:
-                type: integer
-                minimum: 0
-              completion_rate:
-                type:
-                - number
-                - 'null'
-                minimum: 0
-                maximum: 1
-              level:
-                type: integer
-                minimum: 0
-                maximum: 4
-            additionalProperties: false
-      additionalProperties: false
-    DashboardPlannedVsLogged:
-      type: object
-      required:
-      - period
-      - range_start
-      - range_end
-      - total
-      - habits
-      properties:
-        period:
-          $ref: '#/components/schemas/DashboardPeriod'
-        range_start:
-          type: string
-          format: date
-        range_end:
-          type: string
-          format: date
-        total:
-          type: object
-          required:
-          - planned_minutes
-          - timer_minutes
-          - manual_minutes
-          properties:
-            planned_minutes:
-              type: integer
-              minimum: 0
-            timer_minutes:
-              type: integer
-              minimum: 0
-            manual_minutes:
-              type: integer
-              minimum: 0
-          additionalProperties: false
-        habits:
-          type: array
-          items:
-            type: object
-            required:
-            - habit
-            - planned_minutes
-            - timer_minutes
-            - manual_minutes
-            properties:
-              habit:
-                $ref: '#/components/schemas/HabitSummary'
-              planned_minutes:
-                type: integer
-                minimum: 0
-              timer_minutes:
-                type: integer
-                minimum: 0
-              manual_minutes:
-                type: integer
-                minimum: 0
-            additionalProperties: false
-      additionalProperties: false
-    DashboardFocus:
-      type: object
-      required:
-      - period
-      - range_start
-      - range_end
-      - by_habit
-      - by_category
-      properties:
-        period:
-          $ref: '#/components/schemas/DashboardPeriod'
-        range_start:
-          type: string
-          format: date
-        range_end:
-          type: string
-          format: date
-        by_habit:
-          type: array
-          items:
-            type: object
-            required:
-            - habit
-            - minutes
-            - sessions
-            properties:
-              habit:
-                $ref: '#/components/schemas/HabitSummary'
-              minutes:
-                type: integer
-                minimum: 0
-              sessions:
-                type: integer
-                minimum: 0
-            additionalProperties: false
-        by_category:
-          type: array
-          items:
-            type: object
-            required:
-            - category
-            - area
-            - name_es
-            - name_en
-            - minutes
-            properties:
-              category:
-                type: string
-                description: Key of the tree category.
-              area:
-                $ref: '#/components/schemas/LifeAreaKey'
-              name_es:
-                type: string
-              name_en:
-                type: string
-              minutes:
-                type: integer
-                minimum: 0
-            additionalProperties: false
       additionalProperties: false
     AllauthEnvelope:
       type: object

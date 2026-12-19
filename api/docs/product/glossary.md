@@ -58,7 +58,7 @@ names match `/docs/data-model/erd.md`. A rename happens everywhere in one change
 | **Wallet** | The user's coin balance, available freezes and their maximum (`GET /wallet`). |
 | **Archive** | Freezing a habit, only by the user (the app offers it when a horizon closes approved). An archived habit never appears in the Today view, takes no new logs or sessions and is not evaluated; its streaks resume where they stopped when it is unarchived (R8, ADR 0019). |
 | **Milestone** | An in-app congratulation once per threshold and per streak. Entity `Milestone`. With ADR 0020 the thresholds depend on the frequency: 7 to 365 days, 4 to 52 weeks, or 3 to 12 months (R9). |
-| **Notification** | An in-app message: milestone, weekly report, calendar sync error, calendar link broken. Entity `Notification`. |
+| **Notification** | An in-app message: milestone, report ready, calendar sync error, calendar link broken, goal closed. Entity `Notification`. |
 | **Session** (focus session) | A pomodoro-style block of work on a linked habit, `timer` or `manual`; only focused seconds count. Entity `FocusSession`. Changes with ADR 0019. |
 | **Focus preset** | A saved session configuration: the read-only defaults 25/5 and 50/10 plus custom ones. Entity `FocusPreset`. |
 | **Calendar connection** | The user's read-only authorization for Google Calendar, with encrypted tokens. Entity `CalendarConnection`. |
@@ -67,7 +67,7 @@ names match `/docs/data-model/erd.md`. A rename happens everywhere in one change
 | **Calendar block** | One cached occurrence of a series. Entity `CalendarEventInstance`. |
 | **Broken link** | A linked habit whose series disappeared (`calendar_link_broken`); history is kept. |
 | **Week header** | Week number and date range from the user's week start day. Example: "Week 46 · Nov 9 to 15". |
-| **Weekly report** | An in-app summary generated when the user's week closes. Entity `WeeklyReport`. Changes with ADR 0019. |
+| **Report** | An in-app summary of a closed week, month or quarter, with the R29 group results; the open period is a live preview. Entity `Report` (R11, flow 17). |
 | **Outbox** | The client queue of offline log and session operations, replayed through `/sync/push`. |
 | **Last-write-wins** | The sync conflict rule: the version with the latest `updated_at` is kept. |
 | **Today view** | The main screen: active habits due today in priority order, with quick check-in and the days of the current week (`GET /today`). Archived habits never appear. |

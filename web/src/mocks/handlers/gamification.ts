@@ -46,8 +46,8 @@ export const gamificationDb = {
   notifications: [
     {
       id: crypto.randomUUID(),
-      type: 'weekly_report',
-      payload: { week_start: lastClosedWeek() } as never,
+      type: 'report_ready',
+      payload: { horizon: 'week', period_start: lastClosedWeek() } as never,
       read_at: null,
       created_at: iso(),
     },

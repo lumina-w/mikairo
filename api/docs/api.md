@@ -75,8 +75,7 @@ every environment (`stg` included, never on a landing):
   `/sync/*`), `integrations` (`/integrations/*`, `/calendar/series`,
   `/calendar/events`), `focus` (`/focus/*`), `gamification` (`/wallet`,
   `/store/*`, `/habits/{id}/streak-freeze`), `notifications`
-  (`/notifications`, `/milestones`), `reports` (`/reports/weekly*`,
-  `/dashboard/*`).
+  (`/notifications`, `/milestones`), `reports` (`/reports*`).
 
 ## Cancelling an account deletion
 
@@ -103,9 +102,9 @@ The contract of `mikairo-docs` PR 18 (owner decisions on the design gaps) is
 served: `Wallet` and `Enums.gamification.streak_freeze_max_available`
 (`freeze_limit_reached`), `User.onboarding_completed_at` with
 `UserUpdate.onboarding_completed`, `User.notify_focus_phase_end` and
-`notify_weekly_report`, `Enums.privacy_policy_version`, `Today.week_days`,
+`notify_weekly_report` (now `notify_reports`, flow 17), `Enums.privacy_policy_version`, `Today.week_days`,
 `CalendarSource.events_this_week` and the weekly report `best_streak`,
-`days_due` and `days_met`. The habit fields of that round (`checkin_labels`,
+`days_due` and `days_met` (the weekly report left with flow 17). The habit fields of that round (`checkin_labels`,
 `quick_adds`, `keep_logging`, the category palette) left with the habit rules
 redesign (ADR 0019, ADR 0020, flows 06 to 10).
 

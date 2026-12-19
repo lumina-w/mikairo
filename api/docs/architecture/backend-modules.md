@@ -66,7 +66,7 @@ flowchart TB
 | `integrations` | Connector interface and the Google Calendar provider: OAuth with state and PKCE, MultiFernet token storage, sources, series and instances cache, incremental sync, broken links | `CalendarConnection`, `CalendarSource`, `CalendarEventSeries`, `CalendarEventInstance` | R14, R17 |
 | `gamification` | Wallet, coin grants and adjustments, streak freeze purchase and application | `CoinTransaction`, `StreakFreeze`, `GoalLock` | R18, R19 |
 | `notifications` | In-app notifications; reminders are exposed by `habits` and fired by the client | `Notification` | |
-| `reports` | Weekly report generation and the dashboard selectors | `WeeklyReport` | R10, R11, R17 |
+| `reports` | Weekly, monthly and quarterly reports (flow 17): the builder (habit lines, R29 groups, heatmap, goals, coins, breakdown), generation after a period closes and rebuilds on late changes, the live preview of the open period | `Report` | R11, R17, R29 |
 | `commercial` | Internal commercial API for Lúmina OS (`/internal/commercial/v1/`): service assertion authentication, scopes, account and activity selectors across users (counts and allowlisted fields only), the outbox writer fed by `pre_save`, `post_save` and `post_delete` signals on `User`, daily activity snapshot. Its activity selectors (`commercial/selectors/activity.py`) count rows of the habit, log and focus models directly, returning counts only | `CommercialEvent`, `CommercialTombstone`, `ActivityDaily`, `InternalAccessLog` | ADR 0015, SR-27 to SR-30 |
 
 Why sync lives in `tracking`: it only writes logs and sessions and needs the

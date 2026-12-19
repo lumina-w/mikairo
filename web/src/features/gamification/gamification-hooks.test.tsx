@@ -151,7 +151,7 @@ describe('notifications', () => {
     );
     await waitFor(() => expect(result.current.unread.data).toHaveLength(2));
     const first = result.current.unread.data?.[0] as AppNotification;
-    expect(first.type).toBe('weekly_report');
+    expect(first.type).toBe('report_ready');
     await result.current.read.mutateAsync(first.id);
     await waitFor(() => expect(result.current.unread.data).toHaveLength(1));
     await result.current.readAll.mutateAsync();
@@ -161,10 +161,10 @@ describe('notifications', () => {
     const notice = (type: AppNotification['type'], payload: Record<string, unknown>) =>
       ({ id: 'n', type, payload, read_at: null, created_at: '' }) as AppNotification;
     expect(noticeTarget(notice('milestone', { habit_id: 'h1' }))).toBe('/habits/h1');
-    expect(noticeTarget(notice('weekly_report', { week_start: '2026-11-09' }))).toBe(
-      '/report/2026-11-09',
-    );
-    expect(noticeTarget(notice('weekly_report', {}))).toBeNull();
+    expect(
+      noticeTarget(notice('report_ready', { horizon: 'month', period_start: '2026-11-01' })),
+    ).toBe('/reports/month/2026-11-01');
+    expect(noticeTarget(notice('report_ready', {}))).toBeNull();
     expect(noticeTarget(notice('calendar_link_broken', {}))).toBe('/settings/calendar');
     expect(noticeTarget(notice('calendar_sync_error', {}))).toBe('/settings/calendar');
   });

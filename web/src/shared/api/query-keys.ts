@@ -48,11 +48,6 @@ export const queryKeys = {
     month: (year: number, month: number) => ['views', 'month', year, month] as const,
     day: (date: string) => ['views', 'day', date] as const,
   },
-  dashboard: {
-    all: ['dashboard'] as const,
-    panel: (panel: string, params: Record<string, unknown>) =>
-      ['dashboard', panel, params] as const,
-  },
   integrations: {
     all: ['integrations'] as const,
     calendar: () => ['integrations', 'calendar'] as const,
@@ -82,7 +77,9 @@ export const queryKeys = {
   },
   reports: {
     all: ['reports'] as const,
-    list: () => ['reports', 'list'] as const,
-    detail: (weekStart: string) => ['reports', 'detail', weekStart] as const,
+    list: (horizon: string) => ['reports', 'list', horizon] as const,
+    detail: (horizon: string, periodStart: string) =>
+      ['reports', 'detail', horizon, periodStart] as const,
+    current: (horizon: string) => ['reports', 'current', horizon] as const,
   },
 } as const;

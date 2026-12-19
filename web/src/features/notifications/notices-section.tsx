@@ -26,7 +26,7 @@ import {
 
 const icons: Record<AppNotification['type'], { icon: typeof Bell; tone: ListRowIconTone }> = {
   milestone: { icon: Medal, tone: 'ember' },
-  weekly_report: { icon: FileText, tone: 'primary' },
+  report_ready: { icon: FileText, tone: 'primary' },
   calendar_sync_error: { icon: CalendarX, tone: 'danger' },
   calendar_link_broken: { icon: CalendarX, tone: 'danger' },
   goal_closed: { icon: Target, tone: 'primary' },
@@ -57,14 +57,29 @@ export function NoticesSection() {
       month: 'short',
     });
     const habit = typeof payload.habit_id === 'string' ? habitTitles?.get(payload.habit_id) : null;
-    if (notice.type === 'weekly_report' && typeof payload.week_start === 'string') {
-      const week = formatLocalDate(payload.week_start, locale, { day: 'numeric', month: 'short' });
-      return `${t('notices.weekOf', { date: week })} · ${when}`;
+    if (notice.type === 'report_ready' && typeof payload.period_start === 'string') {
+      const start = payload.period_start;
+      const year = Number(start.slice(0, 4));
+      const month = Number(start.slice(5, 7));
+      const period =
+        payload.horizon === 'quarter'
+          ? t('notices.quarterOf', { number: Math.floor((month - 1) / 3) + 1, year })
+          : payload.horizon === 'month'
+            ? formatLocalDate(start, locale, { month: 'long', year: 'numeric' })
+            : t('notices.weekOf', {
+                date: formatLocalDate(start, locale, { day: 'numeric', month: 'short' }),
+              });
+      return `${period} · ${when}`;
     }
     return habit ? `${habit} · ${when}` : when;
   };
   const titleOf = (notice: AppNotification) => {
     const payload = noticePayload(notice);
+    if (notice.type === 'report_ready' && typeof payload.horizon === 'string') {
+      return t(`notices.reportReady.${payload.horizon}`, {
+        defaultValue: t('notices.types.report_ready'),
+      });
+    }
     if (notice.type === 'goal_closed') {
       return t(payload.status === 'approved' ? 'notices.goalApproved' : 'notices.goalFailed');
     }

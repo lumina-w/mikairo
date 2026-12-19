@@ -1,4 +1,7 @@
 {
+  "nav": {
+    "reports": "Reports"
+  },
   "a11y": {
     "skipToContent": "Skip to content",
     "mainNav": "Main",
@@ -39,8 +42,12 @@
     "viewAsChart": "View as chart"
   },
   "alerts": {
-    "weeklyReportTitle": "Your weekly report is ready",
-    "weeklyReportBody": "See how week {{number}} went.",
+    "reportTitle": "Your report is ready",
+    "reportBody": {
+      "week": "See how week {{number}} went.",
+      "month": "See how last month went.",
+      "quarter": "See how last quarter went."
+    },
     "reminderBody": "Time to log your habit."
   },
   "redesign": {

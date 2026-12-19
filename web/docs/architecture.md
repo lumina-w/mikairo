@@ -36,7 +36,7 @@ compose organisms and templates and own the data access.
 
 As in `web/docs/frontend-architecture.md`: `/today`,
 `/week/:isoWeek?`, `/calendar/:param?`, `/sessions` (plus `/active` and
-`/:id/summary`), `/dashboard`, `/report/:weekStart`, `/archive`,
+`/:id/summary`), `/reports/:horizon?/:periodStart?`, `/archive`,
 `/shop`, `/habits/new`, `/habits/:id(/edit)`, `/categories/:id?`,
 `/settings/*`, `/welcome/:step` and the auth routes. `/today`, `/archive`, the
 habit routes and `/categories/:id?` render the redesign notice
@@ -75,7 +75,7 @@ check (`/me`, prefetched into the query client), the local database chunk
 created before i18n resolves). The `common` and `errors` strings of both
 languages ship in the entry bundle; every other namespace loads with its
 route. Budget: 200 KB gzip for the initial load (`pnpm size`, 154.3 KB on
-10-11-2026); Recharts only loads with the dashboard and habit detail chunks.
+10-11-2026); Recharts only loads with the habit detail chunk.
 
 ## State layers
 
@@ -83,7 +83,7 @@ route. Budget: 200 KB gzip for the initial load (`pnpm size`, 154.3 KB on
    results), persisted to IndexedDB.
 2. Dexie tables for synced entities, read with live queries (`docs/offline.md`).
 3. UI state: component state plus a small store for the running session,
-   online status, outbox count and dashboard filter.
+   online status and outbox count.
 
 ## API client
 

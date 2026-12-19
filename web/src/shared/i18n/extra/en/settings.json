@@ -39,7 +39,8 @@
   "notifications": {
     "noReminders": "You have no reminders yet. Add them when you create or edit a habit.",
     "iosNote": "On iPhone and iPad alerts need the installed app and are not guaranteed in the background.",
-    "weeklyReportWhen": "{{day}}, {{time}}",
+    "reports": "Reports",
+    "reportsWhen": "First day of each week, month and quarter, {{time}}",
     "synced": "Saved to your account. Alerts reach the devices where you allowed notifications."
   },
   "focus": {
@@ -101,11 +102,17 @@
     "types": {
       "milestone": "New milestone: {{days}} days",
       "habit_consolidated": "Habit consolidated",
-      "weekly_report": "Your weekly report is ready",
+      "report_ready": "Your report is ready",
       "calendar_sync_error": "We could not sync your calendar",
       "calendar_link_broken": "A linked block no longer exists"
     },
     "unread": "Unread",
-    "weekOf": "Week of {{date}}"
+    "weekOf": "Week of {{date}}",
+    "quarterOf": "Q{{number}} {{year}}",
+    "reportReady": {
+      "week": "Your weekly report is ready",
+      "month": "Your monthly report is ready",
+      "quarter": "Your quarterly report is ready"
+    }
   }
 }

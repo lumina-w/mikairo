@@ -50,7 +50,7 @@ erDiagram
     User ||--o{ FocusSession : owns
     User ||--o{ StopwatchRun : owns
     User ||--o{ Milestone : receives
-    User ||--o{ WeeklyReport : receives
+    User ||--o{ Report : receives
     User ||--o{ CoinTransaction : has
     User ||--o{ StreakFreeze : owns
     User ||--o{ Notification : receives
@@ -118,7 +118,7 @@ Custom user model from the first migration (`accounts.User`, email login).
 | `birth_date` | date, nullable | Onboarding step 1; the age it gives is at least 18 in the user's timezone (R31). Included in the export |
 | `onboarding_completed_at` | datetime, nullable | Set by `PATCH /me` with `onboarding_completed: true` (first value kept), cleared with `false`; the migration that adds it sets `date_joined` on existing accounts. Included in the export |
 | `notify_focus_phase_end` | boolean | Default `true`. Synced preference of the local alert at the end of a focus phase; the PWA fires it. Included in the export |
-| `notify_weekly_report` | boolean | Default `true`. Synced preference of the local weekly report alert (09:00 local on the first day of the new week, R11). Included in the export |
+| `notify_reports` | boolean | Default `true`. Synced preference of the local report alert (09:00 local on the first day of the new week, month or quarter, R11; was `notify_weekly_report` until flow 17). Included in the export |
 | `last_period_evaluation_at` | datetime, nullable | Bookkeeping of the hourly evaluation job |
 | `deleted_at` | datetime, nullable | Set by `DELETE /me` (with `is_active = false`); until `purge_after` a sign-in with valid credentials offers to cancel the deletion (`/auth/restore`), which clears it |
 | `purge_after` | datetime, nullable | `deleted_at + ACCOUNT_DELETION_GRACE_DAYS`; the purge job deletes everything after it; cleared when the deletion is cancelled |
@@ -386,7 +386,7 @@ pull-only.
 | `change_seq` | bigint | |
 
 Unique on `(habit_id, horizon, period_start)`. A period that touches an
-archived day has no row. Base of streaks, metrics and the weekly report.
+archived day has no row. Base of streaks, metrics and the reports.
 
 ### Milestone
 
@@ -665,26 +665,28 @@ user; a purchase at the limit is refused (`freeze_limit_reached`, R19).
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id` | | |
-| `type` | enum `milestone`, `weekly_report`, `calendar_sync_error`, `calendar_link_broken`, `goal_closed` | |
-| `payload` | json | Ids and codes only (`habit_id`, `milestone_id`, `week_start`, `error_code`, `goal_id`, `status`); the client renders the text |
+| `type` | enum `milestone`, `report_ready`, `calendar_sync_error`, `calendar_link_broken`, `goal_closed` | The `weekly_report` notices were deleted with their reports (flow 17) |
+| `payload` | json | Ids and codes only (`habit_id`, `milestone_id`, `horizon`, `period_start`, `error_code`, `goal_id`, `status`); the client renders the text |
 | `read_at` | datetime, nullable | |
 | `created_at` | datetime | |
 | `change_seq` | bigint | |
 
-### WeeklyReport
+### Report
 
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id` | | |
-| `week_start`, `week_end` | date | By the user's `week_start_day` |
-| `week_number` | integer | R12 |
-| `payload` | json | Summary and per-habit detail, schema `WeeklyReportPayload` in `/docs/api/openapi.yaml` (R11) |
+| `horizon` | enum `week`, `month`, `quarter` | |
+| `period_start`, `period_end` | date | A week of the user's `week_start_day` (R12), a calendar month or a calendar quarter |
+| `week_number` | integer, nullable | R12; null for months and quarters |
+| `payload` | json | Habit lines, R29 summary and groups, heatmap, goals, coins and breakdown, schema `ReportPayload` in `/docs/api/openapi.yaml` (R11, flow 17) |
 | `generated_at` | datetime | |
 | `read_at` | datetime, nullable | |
 
-Unique on `(user_id, week_start)`. Reports generated before the payload
-gained `best_streak`, `days_due` and `days_met` (10-11-2026) are backfilled, so
-every stored payload matches the schema.
+Unique on `(user_id, horizon, period_start)`; indexed on `(user_id,
+horizon, period_end)`. Replaced `WeeklyReport` on 19-12-2026: the weekly
+reports stored before were dropped, not converted (flow 17 decision 1). The
+live preview of the open period is never stored.
 
 ## Internal commercial integration
 

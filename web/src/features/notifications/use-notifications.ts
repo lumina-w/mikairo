@@ -39,15 +39,17 @@ export function noticePayload(notice: AppNotification): Record<string, unknown> 
   return notice.payload;
 }
 
-/** Where a notice leads: the habit, its weekly report or the calendar settings. */
+/** Where a notice leads: the habit, its report or the calendar settings. */
 export function noticeTarget(notice: AppNotification): string | null {
   const payload = noticePayload(notice);
   const habit = typeof payload.habit_id === 'string' ? payload.habit_id : null;
   switch (notice.type) {
     case 'milestone':
       return habit ? `/habits/${habit}` : null;
-    case 'weekly_report':
-      return typeof payload.week_start === 'string' ? `/report/${payload.week_start}` : null;
+    case 'report_ready':
+      return typeof payload.horizon === 'string' && typeof payload.period_start === 'string'
+        ? `/reports/${payload.horizon}/${payload.period_start}`
+        : null;
     case 'calendar_sync_error':
     case 'calendar_link_broken':
       return '/settings/calendar';

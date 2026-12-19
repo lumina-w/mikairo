@@ -1,4 +1,7 @@
 {
+  "nav": {
+    "reports": "Reportes"
+  },
   "a11y": {
     "skipToContent": "Saltar al contenido",
     "mainNav": "Principal",
@@ -39,8 +42,12 @@
     "viewAsChart": "Ver como gráfica"
   },
   "alerts": {
-    "weeklyReportTitle": "Tu reporte semanal está listo",
-    "weeklyReportBody": "Mira cómo te fue en la semana {{number}}.",
+    "reportTitle": "Tu reporte está listo",
+    "reportBody": {
+      "week": "Mira cómo te fue en la semana {{number}}.",
+      "month": "Mira cómo te fue el mes pasado.",
+      "quarter": "Mira cómo te fue el trimestre pasado."
+    },
     "reminderBody": "Es hora de registrar tu hábito."
   },
   "redesign": {

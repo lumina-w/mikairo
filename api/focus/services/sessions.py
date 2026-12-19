@@ -11,6 +11,7 @@ from core.enums import MeasureUnit
 from core.errors import ApiError, field_error
 from core.time import local_date_of, local_midnight
 from focus.models import FocusPreset, FocusSession, FocusSource, FocusStatus
+from focus.signals import session_changed
 from habits.models import Habit
 from integrations.models import CalendarEventInstance
 from integrations.selectors.calendar import START_LEAD, next_block, startable_block
@@ -173,6 +174,7 @@ def update_session(session: FocusSession, data: dict[str, Any]) -> FocusSession:
     session.updated_at = timezone.now()
     session.save()
     evaluate_habit(habit)
+    session_changed.send(FocusSession, session=session)
     return session
 
 
@@ -186,6 +188,7 @@ def delete_session(session: FocusSession, updated_at: datetime | None = None) ->
     habit = Habit.objects.filter(id=session.habit_id, deleted_at__isnull=True).first()
     if habit is not None:
         evaluate_habit(habit)
+    session_changed.send(FocusSession, session=session)
 
 
 def sync_session(
@@ -235,6 +238,7 @@ def sync_session(
             409, "focus_session_running", _("Finish your running session first.")
         ) from exc
     evaluate_habit(habit)
+    session_changed.send(FocusSession, session=session)
     return session
 
 

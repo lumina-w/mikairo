@@ -34,7 +34,7 @@
         "themes": ["light", "dark", "system"],
         "notification_types": [
           "milestone",
-          "weekly_report",
+          "report_ready",
           "calendar_sync_error",
           "calendar_link_broken"
         ],
@@ -193,7 +193,7 @@
         "birth_date": "1996-04-12",
         "onboarding_completed_at": "2026-11-01T12:05:00Z",
         "notify_focus_phase_end": true,
-        "notify_weekly_report": true,
+        "notify_reports": true,
         "created_at": "2026-11-01T12:00:00Z",
         "updated_at": "2026-11-10T09:00:00Z"
       }
@@ -222,7 +222,7 @@
         "birth_date": "1996-04-12",
         "onboarding_completed_at": "2026-11-01T12:05:00Z",
         "notify_focus_phase_end": true,
-        "notify_weekly_report": true,
+        "notify_reports": true,
         "created_at": "2026-11-01T12:00:00Z",
         "updated_at": "2026-11-09T14:30:00Z"
       }
@@ -246,7 +246,7 @@
         "birth_date": "1996-04-12",
         "onboarding_completed_at": "2026-11-01T12:05:00Z",
         "notify_focus_phase_end": true,
-        "notify_weekly_report": true,
+        "notify_reports": true,
         "created_at": "2026-11-01T12:00:00Z",
         "updated_at": "2026-11-09T14:30:00Z"
       }
@@ -1749,204 +1749,6 @@
       }
     }
   },
-  "getDashboardSummary": {
-    "method": "GET",
-    "path": "/dashboard/summary",
-    "responses": {
-      "200": {
-        "period": "month",
-        "range_start": "2026-11-01",
-        "range_end": "2026-11-30",
-        "compliance_rate": 0.78,
-        "periods_due": 45,
-        "periods_met": 35,
-        "periods_met_target": 12,
-        "habits_active": 5,
-        "habits_at_risk": 1,
-        "longest_current_streak": {
-          "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-          "title": "Drink water",
-          "streak": 6,
-          "frequency": "daily"
-        },
-        "coins_earned": 210,
-        "coins_balance": 145,
-        "focus_minutes": 640
-      }
-    }
-  },
-  "getDashboardHabits": {
-    "method": "GET",
-    "path": "/dashboard/habits",
-    "responses": {
-      "200": {
-        "period": "month",
-        "range_start": "2026-11-01",
-        "range_end": "2026-11-30",
-        "habits": [
-          {
-            "habit": {
-              "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-              "title": "Drink water",
-              "kind": "positive",
-              "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
-              "category": "health.physical",
-              "area": "health",
-              "label": null,
-              "unit": "milliliters",
-              "frequency": "daily",
-              "link_type": "free",
-              "status": "active",
-              "calendar_link_broken": false
-            },
-            "compliance_rate": 0.86,
-            "periods_due": 9,
-            "periods_met": 8,
-            "periods_met_target": 3,
-            "current_streak": 6,
-            "at_risk": false
-          }
-        ]
-      }
-    }
-  },
-  "getDashboardCategories": {
-    "method": "GET",
-    "path": "/dashboard/categories",
-    "responses": {
-      "200": {
-        "period": "month",
-        "range_start": "2026-11-01",
-        "range_end": "2026-11-30",
-        "categories": [
-          {
-            "category": "health.physical",
-            "area": "health",
-            "name_es": "Física",
-            "name_en": "Physical",
-            "compliance_rate": 0.8,
-            "periods_due": 20,
-            "periods_met": 16
-          }
-        ]
-      }
-    }
-  },
-  "getDashboardTrend": {
-    "method": "GET",
-    "path": "/dashboard/trend",
-    "responses": {
-      "200": {
-        "period": "month",
-        "range_start": "2026-11-01",
-        "range_end": "2026-11-30",
-        "weeks": [
-          {
-            "week_start": "2026-11-02",
-            "week_number": 45,
-            "compliance_rate": 0.75,
-            "periods_due": 20,
-            "periods_met": 15
-          }
-        ]
-      }
-    }
-  },
-  "getDashboardHeatmap": {
-    "method": "GET",
-    "path": "/dashboard/heatmap",
-    "responses": {
-      "200": {
-        "year": 2026,
-        "days": [
-          {
-            "date": "2026-11-08",
-            "due": 3,
-            "met": 2,
-            "completion_rate": 0.67,
-            "level": 3
-          }
-        ]
-      }
-    }
-  },
-  "getDashboardPlannedVsLogged": {
-    "method": "GET",
-    "path": "/dashboard/planned-vs-logged",
-    "responses": {
-      "200": {
-        "period": "month",
-        "range_start": "2026-11-01",
-        "range_end": "2026-11-30",
-        "total": {
-          "planned_minutes": 960,
-          "timer_minutes": 600,
-          "manual_minutes": 40
-        },
-        "habits": [
-          {
-            "habit": {
-              "id": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
-              "title": "Deep work",
-              "kind": "positive",
-              "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
-              "category": "health.physical",
-              "area": "health",
-              "label": null,
-              "unit": "minutes",
-              "frequency": "daily",
-              "link_type": "calendar",
-              "status": "active",
-              "calendar_link_broken": false
-            },
-            "planned_minutes": 960,
-            "timer_minutes": 600,
-            "manual_minutes": 40
-          }
-        ]
-      }
-    }
-  },
-  "getDashboardFocus": {
-    "method": "GET",
-    "path": "/dashboard/focus",
-    "responses": {
-      "200": {
-        "period": "month",
-        "range_start": "2026-11-01",
-        "range_end": "2026-11-30",
-        "by_habit": [
-          {
-            "habit": {
-              "id": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
-              "title": "Deep work",
-              "kind": "positive",
-              "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
-              "category": "health.physical",
-              "area": "health",
-              "label": null,
-              "unit": "minutes",
-              "frequency": "daily",
-              "link_type": "calendar",
-              "status": "active",
-              "calendar_link_broken": false
-            },
-            "minutes": 640,
-            "sessions": 9
-          }
-        ],
-        "by_category": [
-          {
-            "category": "health.physical",
-            "area": "health",
-            "name_es": "Física",
-            "name_en": "Physical",
-            "minutes": 640
-          }
-        ]
-      }
-    }
-  },
   "getCalendarIntegration": {
     "method": "GET",
     "path": "/integrations/calendar",
@@ -3245,6 +3047,409 @@
       }
     }
   },
+  "listReports": {
+    "method": "GET",
+    "path": "/reports",
+    "responses": {
+      "200": {
+        "next": null,
+        "previous": null,
+        "results": [
+          {
+            "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
+            "horizon": "week",
+            "period_start": "2026-11-02",
+            "period_end": "2026-11-08",
+            "week_number": 45,
+            "summary": {
+              "result": "approved",
+              "due": 14,
+              "met": 13,
+              "at_target": 7,
+              "required": 13,
+              "compliance_pct": 92.86,
+              "average_pct": 92.86,
+              "habits": 2,
+              "habits_approved": 1,
+              "habits_not_evaluated": 0,
+              "best_streak": 12,
+              "coins": 85,
+              "freezes_used": 0,
+              "focused_minutes": 0,
+              "scheduled_minutes": 0,
+              "sessions": 0,
+              "items_planned": 0,
+              "items_done": 0,
+              "items_moved": 0,
+              "backlog_done": 0
+            },
+            "generated_at": "2026-11-09T05:15:00Z",
+            "read_at": null
+          }
+        ]
+      }
+    }
+  },
+  "getCurrentReport": {
+    "method": "GET",
+    "path": "/reports/{horizon}/current",
+    "responses": {
+      "200": {
+        "id": null,
+        "horizon": "week",
+        "period_start": "2026-11-09",
+        "period_end": "2026-11-15",
+        "week_number": 46,
+        "in_progress": true,
+        "payload": {
+          "summary": {
+            "result": "approved",
+            "due": 14,
+            "met": 13,
+            "at_target": 7,
+            "required": 13,
+            "compliance_pct": 92.86,
+            "average_pct": 92.86,
+            "habits": 2,
+            "habits_approved": 1,
+            "habits_not_evaluated": 0,
+            "best_streak": 12,
+            "coins": 85,
+            "freezes_used": 0,
+            "focused_minutes": 0,
+            "scheduled_minutes": 0,
+            "sessions": 0,
+            "items_planned": 0,
+            "items_done": 0,
+            "items_moved": 0,
+            "backlog_done": 0
+          },
+          "habits": [
+            {
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "title": "Drink water",
+              "kind": "positive",
+              "polarity": "build",
+              "unit": "milliliters",
+              "frequency": "daily",
+              "area": "health",
+              "category": "health.physical",
+              "subcategory": "6c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f",
+              "goal": null,
+              "label": null,
+              "source": "horizon",
+              "result": "failed",
+              "due": 7,
+              "met": 6,
+              "at_target": 0,
+              "compliance_pct": 85.71,
+              "total_value": 10000,
+              "average_value": 1428.57,
+              "protected_by_freeze": false,
+              "days": [
+                {
+                  "date": "2026-11-02",
+                  "state": "minimum",
+                  "protected": false
+                }
+              ],
+              "best_streak": 12,
+              "coins": 30,
+              "freezes_used": 0,
+              "time": null,
+              "plan": null,
+              "extra": null
+            }
+          ],
+          "groups": [
+            {
+              "kind": "polarity",
+              "key": "build",
+              "result": "failed",
+              "due": 7,
+              "met": 6,
+              "at_target": 0,
+              "required": 7,
+              "compliance_pct": 85.71,
+              "average_pct": 85.71,
+              "habits": 1,
+              "habits_approved": 0,
+              "habits_not_evaluated": 0,
+              "best_streak": 12,
+              "coins": 30,
+              "freezes_used": 0,
+              "focused_minutes": 0,
+              "scheduled_minutes": 0,
+              "sessions": 0,
+              "items_planned": 0,
+              "items_done": 0,
+              "items_moved": 0,
+              "backlog_done": 0
+            }
+          ],
+          "heatmap": [
+            {
+              "date": "2026-11-02",
+              "due": 2,
+              "met": 2,
+              "level": 4
+            }
+          ],
+          "goals": [],
+          "coins": {
+            "earned": 85,
+            "freezes_used": 0
+          },
+          "breakdown": {
+            "weeks": [],
+            "months": []
+          }
+        },
+        "generated_at": "2026-11-11T15:00:00Z",
+        "read_at": null
+      }
+    }
+  },
+  "getReport": {
+    "method": "GET",
+    "path": "/reports/{horizon}/{period_start}",
+    "responses": {
+      "200": {
+        "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
+        "horizon": "week",
+        "period_start": "2026-11-02",
+        "period_end": "2026-11-08",
+        "week_number": 45,
+        "in_progress": false,
+        "payload": {
+          "summary": {
+            "result": "approved",
+            "due": 14,
+            "met": 13,
+            "at_target": 7,
+            "required": 13,
+            "compliance_pct": 92.86,
+            "average_pct": 92.86,
+            "habits": 2,
+            "habits_approved": 1,
+            "habits_not_evaluated": 0,
+            "best_streak": 12,
+            "coins": 85,
+            "freezes_used": 0,
+            "focused_minutes": 0,
+            "scheduled_minutes": 0,
+            "sessions": 0,
+            "items_planned": 0,
+            "items_done": 0,
+            "items_moved": 0,
+            "backlog_done": 0
+          },
+          "habits": [
+            {
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "title": "Drink water",
+              "kind": "positive",
+              "polarity": "build",
+              "unit": "milliliters",
+              "frequency": "daily",
+              "area": "health",
+              "category": "health.physical",
+              "subcategory": "6c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f",
+              "goal": null,
+              "label": null,
+              "source": "horizon",
+              "result": "failed",
+              "due": 7,
+              "met": 6,
+              "at_target": 0,
+              "compliance_pct": 85.71,
+              "total_value": 10000,
+              "average_value": 1428.57,
+              "protected_by_freeze": false,
+              "days": [
+                {
+                  "date": "2026-11-02",
+                  "state": "minimum",
+                  "protected": false
+                }
+              ],
+              "best_streak": 12,
+              "coins": 30,
+              "freezes_used": 0,
+              "time": null,
+              "plan": null,
+              "extra": null
+            }
+          ],
+          "groups": [
+            {
+              "kind": "polarity",
+              "key": "build",
+              "result": "failed",
+              "due": 7,
+              "met": 6,
+              "at_target": 0,
+              "required": 7,
+              "compliance_pct": 85.71,
+              "average_pct": 85.71,
+              "habits": 1,
+              "habits_approved": 0,
+              "habits_not_evaluated": 0,
+              "best_streak": 12,
+              "coins": 30,
+              "freezes_used": 0,
+              "focused_minutes": 0,
+              "scheduled_minutes": 0,
+              "sessions": 0,
+              "items_planned": 0,
+              "items_done": 0,
+              "items_moved": 0,
+              "backlog_done": 0
+            }
+          ],
+          "heatmap": [
+            {
+              "date": "2026-11-02",
+              "due": 2,
+              "met": 2,
+              "level": 4
+            }
+          ],
+          "goals": [],
+          "coins": {
+            "earned": 85,
+            "freezes_used": 0
+          },
+          "breakdown": {
+            "weeks": [],
+            "months": []
+          }
+        },
+        "generated_at": "2026-11-09T05:15:00Z",
+        "read_at": null
+      }
+    }
+  },
+  "readReport": {
+    "method": "POST",
+    "path": "/reports/{horizon}/{period_start}/read",
+    "responses": {
+      "200": {
+        "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
+        "horizon": "week",
+        "period_start": "2026-11-02",
+        "period_end": "2026-11-08",
+        "week_number": 45,
+        "in_progress": false,
+        "payload": {
+          "summary": {
+            "result": "approved",
+            "due": 14,
+            "met": 13,
+            "at_target": 7,
+            "required": 13,
+            "compliance_pct": 92.86,
+            "average_pct": 92.86,
+            "habits": 2,
+            "habits_approved": 1,
+            "habits_not_evaluated": 0,
+            "best_streak": 12,
+            "coins": 85,
+            "freezes_used": 0,
+            "focused_minutes": 0,
+            "scheduled_minutes": 0,
+            "sessions": 0,
+            "items_planned": 0,
+            "items_done": 0,
+            "items_moved": 0,
+            "backlog_done": 0
+          },
+          "habits": [
+            {
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "title": "Drink water",
+              "kind": "positive",
+              "polarity": "build",
+              "unit": "milliliters",
+              "frequency": "daily",
+              "area": "health",
+              "category": "health.physical",
+              "subcategory": "6c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f",
+              "goal": null,
+              "label": null,
+              "source": "horizon",
+              "result": "failed",
+              "due": 7,
+              "met": 6,
+              "at_target": 0,
+              "compliance_pct": 85.71,
+              "total_value": 10000,
+              "average_value": 1428.57,
+              "protected_by_freeze": false,
+              "days": [
+                {
+                  "date": "2026-11-02",
+                  "state": "minimum",
+                  "protected": false
+                }
+              ],
+              "best_streak": 12,
+              "coins": 30,
+              "freezes_used": 0,
+              "time": null,
+              "plan": null,
+              "extra": null
+            }
+          ],
+          "groups": [
+            {
+              "kind": "polarity",
+              "key": "build",
+              "result": "failed",
+              "due": 7,
+              "met": 6,
+              "at_target": 0,
+              "required": 7,
+              "compliance_pct": 85.71,
+              "average_pct": 85.71,
+              "habits": 1,
+              "habits_approved": 0,
+              "habits_not_evaluated": 0,
+              "best_streak": 12,
+              "coins": 30,
+              "freezes_used": 0,
+              "focused_minutes": 0,
+              "scheduled_minutes": 0,
+              "sessions": 0,
+              "items_planned": 0,
+              "items_done": 0,
+              "items_moved": 0,
+              "backlog_done": 0
+            }
+          ],
+          "heatmap": [
+            {
+              "date": "2026-11-02",
+              "due": 2,
+              "met": 2,
+              "level": 4
+            }
+          ],
+          "goals": [],
+          "coins": {
+            "earned": 85,
+            "freezes_used": 0
+          },
+          "breakdown": {
+            "weeks": [],
+            "months": []
+          }
+        },
+        "generated_at": "2026-11-09T05:15:00Z",
+        "read_at": "2026-11-09T14:00:00Z"
+      }
+    }
+  },
   "listMilestones": {
     "method": "GET",
     "path": "/milestones",
@@ -3281,163 +3486,6 @@
         "achieved_at": "2026-11-09T05:05:11Z",
         "seen_at": "2026-11-09T14:30:00Z",
         "message": "¡Una semana seguida! Sigue así."
-      }
-    }
-  },
-  "listWeeklyReports": {
-    "method": "GET",
-    "path": "/reports/weekly",
-    "responses": {
-      "200": {
-        "count": 1,
-        "next": null,
-        "previous": null,
-        "results": [
-          {
-            "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
-            "week_start": "2026-11-02",
-            "week_end": "2026-11-08",
-            "week_number": 45,
-            "habits_due": 2,
-            "habits_met": 1,
-            "generated_at": "2026-11-09T05:15:00Z",
-            "read_at": null
-          }
-        ]
-      }
-    }
-  },
-  "getWeeklyReport": {
-    "method": "GET",
-    "path": "/reports/weekly/{week_start}",
-    "responses": {
-      "200": {
-        "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
-        "week_start": "2026-11-02",
-        "week_end": "2026-11-08",
-        "week_number": 45,
-        "payload": {
-          "summary": {
-            "habits_due": 2,
-            "habits_met": 1,
-            "habits_met_target": 0,
-            "timer_minutes": 180,
-            "manual_minutes": 30,
-            "planned_minutes": 240,
-            "coins_earned": 40,
-            "freezes_used": 0,
-            "best_streak": 12,
-            "days_due": 14,
-            "days_met": 12
-          },
-          "habits": [
-            {
-              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-              "title": "Drink water",
-              "kind": "positive",
-              "unit": "milliliters",
-              "frequency": "daily",
-              "minimum": 1500,
-              "target": 2,
-              "total_value": 11200,
-              "daily_average": 1.6,
-              "met_minimum": true,
-              "met_target": false,
-              "clean_days": null,
-              "due_days": 7,
-              "protected_by_freeze": false,
-              "best_streak": 12,
-              "focus": null
-            },
-            {
-              "habit": "4a3b2c1d-0e9f-4876-9543-21edcba98765",
-              "title": "Quit smoking",
-              "kind": "negative",
-              "unit": "yes_no",
-              "frequency": "daily",
-              "minimum": null,
-              "target": null,
-              "total_value": null,
-              "daily_average": null,
-              "met_minimum": false,
-              "met_target": false,
-              "clean_days": 5,
-              "due_days": 7,
-              "protected_by_freeze": false,
-              "best_streak": 5,
-              "focus": null
-            }
-          ]
-        },
-        "generated_at": "2026-11-09T05:15:00Z",
-        "read_at": null
-      }
-    }
-  },
-  "readWeeklyReport": {
-    "method": "POST",
-    "path": "/reports/weekly/{week_start}/read",
-    "responses": {
-      "200": {
-        "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
-        "week_start": "2026-11-02",
-        "week_end": "2026-11-08",
-        "week_number": 45,
-        "payload": {
-          "summary": {
-            "habits_due": 2,
-            "habits_met": 1,
-            "habits_met_target": 0,
-            "timer_minutes": 180,
-            "manual_minutes": 30,
-            "planned_minutes": 240,
-            "coins_earned": 40,
-            "freezes_used": 0,
-            "best_streak": 12,
-            "days_due": 14,
-            "days_met": 12
-          },
-          "habits": [
-            {
-              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-              "title": "Drink water",
-              "kind": "positive",
-              "unit": "milliliters",
-              "frequency": "daily",
-              "minimum": 1500,
-              "target": 2,
-              "total_value": 11200,
-              "daily_average": 1.6,
-              "met_minimum": true,
-              "met_target": false,
-              "clean_days": null,
-              "due_days": 7,
-              "protected_by_freeze": false,
-              "best_streak": 12,
-              "focus": null
-            },
-            {
-              "habit": "4a3b2c1d-0e9f-4876-9543-21edcba98765",
-              "title": "Quit smoking",
-              "kind": "negative",
-              "unit": "yes_no",
-              "frequency": "daily",
-              "minimum": null,
-              "target": null,
-              "total_value": null,
-              "daily_average": null,
-              "met_minimum": false,
-              "met_target": false,
-              "clean_days": 5,
-              "due_days": 7,
-              "protected_by_freeze": false,
-              "best_streak": 5,
-              "focus": null
-            }
-          ]
-        },
-        "generated_at": "2026-11-09T05:15:00Z",
-        "read_at": "2026-11-09T14:30:00Z"
       }
     }
   }

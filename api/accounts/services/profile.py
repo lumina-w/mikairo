@@ -49,7 +49,7 @@ def update_profile(user: Any, data: dict[str, Any]) -> Any:
         "week_start_day",
         "theme",
         "notify_focus_phase_end",
-        "notify_weekly_report",
+        "notify_reports",
     ]
     changed = []
     for name in fields:

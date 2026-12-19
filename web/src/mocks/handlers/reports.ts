@@ -9,59 +9,57 @@ type S = components['schemas'];
 const ZONE = 'America/Bogota';
 const read = new Map<string, string>();
 
-/** The contract example for any closed week, plus a calendar habit so the planned section shows. */
-function reportFor(weekStart: string): S['WeeklyReport'] {
-  const base = example<S['WeeklyReport']>('getWeeklyReport');
-  const deepWork = example<{ results: S['Habit'][] }>('listHabits').results[1];
+/** The contract example moved to any closed week (Monday weeks in the mocks). */
+function weekReport(start: string): S['Report'] {
+  const base = example<S['Report']>('getReport');
   return {
     ...base,
-    week_start: weekStart,
-    week_end: addDaysLocal(weekStart, 6),
-    week_number: weekInfo(weekStart, 0).number,
-    read_at: read.get(weekStart) ?? null,
-    payload: {
-      ...base.payload,
-      habits: [
-        ...base.payload.habits,
-        {
-          habit: deepWork?.id ?? '',
-          title: deepWork?.title ?? '',
-          kind: 'positive',
-          unit: 'minutes',
-          frequency: 'weekly',
-          minimum: 240,
-          target: 300,
-          total_value: 210,
-          daily_average: null,
-          met_minimum: false,
-          met_target: false,
-          clean_days: null,
-          due_days: null,
-          protected_by_freeze: false,
-          best_streak: 3,
-          focus: { planned_minutes: 240, timer_minutes: 180, manual_minutes: 30 },
-        },
-      ],
-    },
+    period_start: start,
+    period_end: addDaysLocal(start, 6),
+    week_number: weekInfo(start, 0).number,
+    read_at: read.get(`week:${start}`) ?? null,
   };
 }
 
-/** Weekly report mocks: a report exists for every week that already closed. */
+/** Report mocks: a weekly report exists for every week that already closed. */
 export const reportHandlers = [
-  http.get('/reports/weekly/{week_start}', ({ params }) => {
-    const current = weekInfo(todayIn(ZONE), 0).start;
-    if (params.week_start >= current) {
+  http.get('/reports', () => {
+    const last = lastClosedWeek();
+    const results = [0, 7, 14].map((back) => {
+      const report = weekReport(addDaysLocal(last, -back));
+      return {
+        id: report.id ?? crypto.randomUUID(),
+        horizon: report.horizon,
+        period_start: report.period_start,
+        period_end: report.period_end,
+        week_number: report.week_number,
+        summary: report.payload.summary,
+        generated_at: report.generated_at,
+        read_at: report.read_at,
+      };
+    });
+    return HttpResponse.json({ next: null, previous: null, results });
+  }),
+  http.get('/reports/{horizon}/current', () =>
+    HttpResponse.json(example<S['Report']>('getCurrentReport')),
+  ),
+  http.get('/reports/{horizon}/{period_start}', ({ params }) => {
+    if (params.horizon !== 'week' || params.period_start > lastClosedWeek()) {
       return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
     }
-    return HttpResponse.json(reportFor(params.week_start));
+    return HttpResponse.json(weekReport(params.period_start));
   }),
-  http.post('/reports/weekly/{week_start}/read', ({ params }) => {
-    if (!read.has(params.week_start)) read.set(params.week_start, new Date().toISOString());
-    return HttpResponse.json(reportFor(params.week_start));
+  http.post('/reports/{horizon}/{period_start}/read', ({ params }) => {
+    if (params.horizon !== 'week' || params.period_start > lastClosedWeek()) {
+      return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+    }
+    const key = `week:${params.period_start}`;
+    if (!read.has(key)) read.set(key, new Date().toISOString());
+    return HttpResponse.json(weekReport(params.period_start));
   }),
 ];
 
-/** Start of the last closed week (Monday weeks in the mocks), for the weekly report notice. */
+/** Start of the last closed week (Monday weeks in the mocks), for the report notice. */
 export function lastClosedWeek(): string {
   return addDaysLocal(weekInfo(todayIn(ZONE), 0).start, -7);
 }

@@ -29,7 +29,7 @@ USER_FIELDS = {
     "birth_date",
     "onboarding_completed_at",
     "notify_focus_phase_end",
-    "notify_weekly_report",
+    "notify_reports",
     "created_at",
     "updated_at",
 }
@@ -201,7 +201,7 @@ class TestOnboardingAndAlerts:
     def test_new_accounts_start_without_onboarding_and_with_alerts_on(self, auth_client):
         body = auth_client.get("/api/v1/me").json()
         assert body["onboarding_completed_at"] is None
-        assert body["notify_focus_phase_end"] is True and body["notify_weekly_report"] is True
+        assert body["notify_focus_phase_end"] is True and body["notify_reports"] is True
 
     def test_onboarding_completed_is_idempotent_and_can_be_cleared(self, auth_client, user):
         ready_to_complete(user)
@@ -225,18 +225,18 @@ class TestOnboardingAndAlerts:
     def test_alert_preferences_are_stored(self, auth_client, user):
         response = auth_client.patch(
             "/api/v1/me",
-            {"notify_focus_phase_end": False, "notify_weekly_report": False},
+            {"notify_focus_phase_end": False, "notify_reports": False},
             format="json",
         )
         body = response.json()
-        assert (body["notify_focus_phase_end"], body["notify_weekly_report"]) == (False, False)
+        assert (body["notify_focus_phase_end"], body["notify_reports"]) == (False, False)
         user.refresh_from_db()
-        assert not user.notify_focus_phase_end and not user.notify_weekly_report
+        assert not user.notify_focus_phase_end and not user.notify_reports
 
     def test_invalid_preference_answers_a_field_error(self, auth_client):
-        response = auth_client.patch("/api/v1/me", {"notify_weekly_report": "maybe"}, format="json")
+        response = auth_client.patch("/api/v1/me", {"notify_reports": "maybe"}, format="json")
         assert response.status_code == 400
-        assert "notify_weekly_report" in response.json()["errors"]
+        assert "notify_reports" in response.json()["errors"]
 
     def test_migration_marks_existing_accounts_as_onboarded(self, user):
         import importlib
@@ -254,6 +254,4 @@ class TestOnboardingAndAlerts:
         from accounts.services.export import export_profile
 
         row = export_profile(user)[0]
-        assert {"onboarding_completed_at", "notify_focus_phase_end", "notify_weekly_report"} <= set(
-            row
-        )
+        assert {"onboarding_completed_at", "notify_focus_phase_end", "notify_reports"} <= set(row)

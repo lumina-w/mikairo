@@ -15,7 +15,7 @@ import { useSyncEngine } from '@/app/layout/use-sync-engine';
 import { UpdatePrompt } from '@/app/layout/update-prompt';
 import { useAccountPreferences } from '@/app/layout/use-account-preferences';
 import { useHabitReminders } from '@/app/layout/use-habit-reminders';
-import { useWeeklyReportAlert } from '@/app/layout/use-weekly-report-alert';
+import { useReportAlert } from '@/app/layout/use-report-alert';
 import { useMe } from '@/features/account/use-me';
 
 /** Signed-in shell container: route focus management plus the AppShell template. */
@@ -24,7 +24,7 @@ export function AppShell() {
   const lastPath = useRef(location.pathname);
   useAccountPreferences();
   useSyncEngine();
-  useWeeklyReportAlert();
+  useReportAlert();
   useHabitReminders();
   const [syncOpen, setSyncOpen] = useState(false);
   const me = useMe();

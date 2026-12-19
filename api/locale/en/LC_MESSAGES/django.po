@@ -940,3 +940,9 @@ msgstr "The session has ended."
 
 msgid "This session plan is full."
 msgstr "This session plan is full."
+
+msgid "Choose week, month or quarter."
+msgstr "Choose week, month or quarter."
+
+msgid "That day does not start a period of this horizon."
+msgstr "That day does not start a period of this horizon."

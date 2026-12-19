@@ -22,7 +22,7 @@ export const navItems = {
   week: { to: '/week', labelKey: 'nav.week', icon: LayoutGrid },
   calendar: { to: '/calendar', labelKey: 'nav.calendar', icon: CalendarDays },
   sessions: { to: '/sessions', labelKey: 'nav.sessions', icon: Timer },
-  dashboard: { to: '/dashboard', labelKey: 'nav.dashboard', icon: BarChart3 },
+  reports: { to: '/reports', labelKey: 'nav.reports', icon: BarChart3 },
   archive: { to: '/archive', labelKey: 'nav.archive', icon: Archive },
   categories: { to: '/categories', labelKey: 'nav.categories', icon: Tag },
   settings: { to: '/settings', labelKey: 'nav.settings', icon: Settings },
@@ -34,7 +34,7 @@ export const bottomNav: NavItem[] = [
   navItems.today,
   navItems.calendar,
   navItems.sessions,
-  navItems.dashboard,
+  navItems.reports,
 ];
 export const moreNav: NavItem[] = [
   navItems.week,
@@ -50,7 +50,7 @@ export const sideNavPrimary: NavItem[] = [
   navItems.week,
   navItems.calendar,
   navItems.sessions,
-  navItems.dashboard,
+  navItems.reports,
 ];
 export const sideNavSecondary: NavItem[] = [
   navItems.archive,

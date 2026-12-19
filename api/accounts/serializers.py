@@ -36,7 +36,7 @@ class UserSerializer(serializers.ModelSerializer):
             "birth_date",
             "onboarding_completed_at",
             "notify_focus_phase_end",
-            "notify_weekly_report",
+            "notify_reports",
             "created_at",
             "updated_at",
         ]
@@ -59,7 +59,7 @@ class UserUpdateSerializer(serializers.Serializer):
     birth_date = serializers.DateField(required=False)
     onboarding_completed = serializers.BooleanField(required=False)
     notify_focus_phase_end = serializers.BooleanField(required=False)
-    notify_weekly_report = serializers.BooleanField(required=False)
+    notify_reports = serializers.BooleanField(required=False)
     updated_at = serializers.DateTimeField(required=False, write_only=True)
 
 

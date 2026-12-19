@@ -155,17 +155,8 @@ export const routes: RouteObject[] = [
                     ),
                   },
                   {
-                    path: '/dashboard',
-                    ...page(() => import('@/features/dashboard/dashboard-page'), 'DashboardPage', [
-                      'dashboard',
-                    ]),
-                  },
-                  {
-                    path: '/report/:isoWeek',
-                    ...page(() => import('@/features/report/report-page'), 'ReportPage', [
-                      'report',
-                      'dashboard',
-                    ]),
+                    path: '/reports/:horizon?/:periodStart?',
+                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
                   },
                   {
                     path: '/archive',

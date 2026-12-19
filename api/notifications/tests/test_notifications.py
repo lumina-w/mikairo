@@ -30,9 +30,9 @@ def test_milestone_creates_one_notification(user, streak):
 
 def test_list_read_and_read_all(auth_client, user, other_user, streak):
     Notification.objects.create(
-        user=user, type="weekly_report", payload={"week_start": "2026-11-02"}
+        user=user, type="report_ready", payload={"horizon": "week", "period_start": "2026-11-02"}
     )
-    Notification.objects.create(user=other_user, type="weekly_report", payload={})
+    Notification.objects.create(user=other_user, type="report_ready", payload={})
     page = auth_client.get("/api/v1/notifications", {"unread": "true"}).json()
     assert set(page) == {"next", "previous", "results"} and len(page["results"]) == 2
     first = page["results"][0]["id"]

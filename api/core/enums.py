@@ -91,7 +91,7 @@ class HorizonResult(models.TextChoices):
 
 class NotificationType(models.TextChoices):
     MILESTONE = "milestone", "milestone"
-    WEEKLY_REPORT = "weekly_report", "weekly_report"
+    REPORT_READY = "report_ready", "report_ready"
     CALENDAR_SYNC_ERROR = "calendar_sync_error", "calendar_sync_error"
     CALENDAR_LINK_BROKEN = "calendar_link_broken", "calendar_link_broken"
     GOAL_CLOSED = "goal_closed", "goal_closed"

@@ -28,6 +28,7 @@ from core.time import local_today
 from goals.models import Goal
 from goals.services.goals import LOCKABLE
 from goals.services.progress import closing_ends_on, is_due, reached_minimum, refresh_goal
+from goals.signals import goal_closed
 
 GOAL_COINS: dict[str, int] = {
     GoalHorizon.WEEKLY: 20,
@@ -96,6 +97,7 @@ def close_goal(goal: Goal, now: datetime | None = None, by_job: bool = False) ->
         item.status = GoalStatus.APPROVED if results[item.id] else GoalStatus.FAILED
         item.closed_at = now
         item.save(update_fields=["coins", "status", "closed_at", "updated_at"])
+        goal_closed.send(Goal, goal=item)
     _release_habits(family)
     if by_job:
         from notifications.services.receivers import notify

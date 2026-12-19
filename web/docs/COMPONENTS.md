@@ -53,11 +53,11 @@ collapsible sidebar with profile), `Dialog` (sheet, alert, dialog on the native 
 `ConfirmDialog`, `ToastRegion`, `UpdateBanner`, `FocusTimer`, `MiniTimer`
 (floating and header), `Heatmap`, `BarList`, `PlannedVsLogged`, `ChartCard`
 (table alternative), `DonutChart` and `TrendLine` (Recharts, loaded only by
-the dashboard and the habit detail), `StreakShieldCard`, `MilestoneDialog`, `WeekStrip`, `WeekTable`, `CalendarGrid`, `CalendarDayDetail`, `CalendarDayList`, `IntegrationConnectCard`, `SyncReport`, `BrokenLinkCard`, `WalletBalanceCard`, `TodaySummary`, `CalendarBlockList`, `HabitSection`, `NotificationsBlockedCard`, `SessionCalendarBlock`, `HistoryGroup`, `CategoryList`, `DashboardFilters`.
+the habit detail), `StreakShieldCard`, `MilestoneDialog`, `WeekStrip`, `WeekTable`, `CalendarGrid`, `CalendarDayDetail`, `CalendarDayList`, `IntegrationConnectCard`, `SyncReport`, `BrokenLinkCard`, `WalletBalanceCard`, `TodaySummary`, `CalendarBlockList`, `HabitSection`, `NotificationsBlockedCard`, `SessionCalendarBlock`, `HistoryGroup`, `CategoryList`.
 
 ## Templates (`templates/`)
 
-`CardGrid`, `SessionSummary`, `PreviewSection`, `SideColumn`, `SplitLayout`, `WeeklyReportContent`, `DashboardSkeleton`, `AppShellTemplate`, `Page` (document title, h1, focus after navigation),
+`SessionSummary`, `PreviewSection`, `SideColumn`, `SplitLayout`, `AppShellTemplate`, `Page` (document title, h1, focus after navigation),
 `PageSkeleton`, `AuthTemplate`, `OnboardingTemplate`, `SettingsTemplate`,
 `ErrorPage`.
 

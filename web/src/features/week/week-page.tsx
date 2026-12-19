@@ -70,7 +70,7 @@ export function WeekPage() {
           icon={BarChart3}
           title={t('today:reportBanner.title', { number: data.week.number })}
           description={t('today:reportBanner.body')}
-          onClick={() => void navigate(`/report/${data.week.start}`)}
+          onClick={() => void navigate(`/reports/week/${data.week.start}`)}
         />
       ) : null}
       <WeekTable data={data} locale={locale} />
