@@ -191,3 +191,39 @@ describe('brand files', () => {
     }
   });
 });
+
+describe('iconography', () => {
+  const components = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) return components(path);
+      return /\.tsx$/.test(entry.name) ? [path] : [];
+    });
+
+  it('lists every Lucide icon a component or its stories import in the catalog', () => {
+    const blocks = readFileSync('src/foundations/blocks.tsx', 'utf8');
+    const catalog = blocks
+      .split('export function IconCatalog()')[1]!
+      .split('const icons = {')[1]!
+      .split('};')[0]!;
+    const listed = new Set(catalog.split(',').map((name) => name.trim()));
+    const used = new Set(
+      components('src/components').flatMap((file) =>
+        Array.from(
+          readFileSync(file, 'utf8').matchAll(/import \{([^}]*)\} from 'lucide-react'/g),
+          ([, names = '']) =>
+            names
+              .split(',')
+              .map((name) =>
+                name
+                  .trim()
+                  .split(/\s+as\s+/)[0]!
+                  .replace(/^type\s+/, ''),
+              )
+              .filter((name) => /^[A-Z]/.test(name) && !name.startsWith('Lucide')),
+        ).flat(),
+      ),
+    );
+    expect([...used].filter((name) => !listed.has(name))).toEqual([]);
+  });
+});

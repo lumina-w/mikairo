@@ -1,7 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import * as assets from '@/assets';
 import { cn } from '@/lib/cn';
-import { PracticeExample } from '@/foundations/blocks';
+import { PracticeExample, PreviewCell } from '@/foundations/blocks';
 
 <Meta title="Guides/Installation" />
 
@@ -52,11 +52,11 @@ The package is private to this workspace. The current web, page and docs consume
       <td>
         <code>import &#123; cn &#125; from '@mikairo/ui'</code>
       </td>
-      <td>
+      <PreviewCell>
         <span className={cn('rounded-control', 'bg-action', 'text-on-action', 'px-3', 'py-2')}>
           {'Example'}
         </span>
-      </td>
+      </PreviewCell>
     </tr>
     <tr>
       <td>
@@ -66,7 +66,7 @@ The package is private to this workspace. The current web, page and docs consume
       <td>
         <code>mikairoIsotype</code>, <code>googleMark</code>
       </td>
-      <td>
+      <PreviewCell>
         <div
           data-theme="light"
           className="inline-flex items-center gap-inline bg-surface rounded-control p-2"
@@ -74,7 +74,7 @@ The package is private to this workspace. The current web, page and docs consume
           <img src={assets.mikairoIsotype} width={32} height={32} alt="Mi Kairo" />
           <img src={assets.googleMark} width={24} height={24} alt="Google" />
         </div>
-      </td>
+      </PreviewCell>
     </tr>
     <tr>
       <td>
@@ -82,7 +82,7 @@ The package is private to this workspace. The current web, page and docs consume
       </td>
       <td>Base element styles: page colors, links, text selection and the focus outline.</td>
       <td>For a consumer that loads the CSS entry points separately.</td>
-      <td>
+      <PreviewCell>
         <span
           className="inline-block rounded-control border border-border-control p-2"
           style={{
@@ -92,7 +92,7 @@ The package is private to this workspace. The current web, page and docs consume
         >
           {'Focus'}
         </span>
-      </td>
+      </PreviewCell>
     </tr>
     <tr>
       <td>
@@ -102,9 +102,9 @@ The package is private to this workspace. The current web, page and docs consume
       <td>
         <a href="?path=/docs/guides-brand-files--docs">Brand files</a>
       </td>
-      <td>
+      <PreviewCell>
         <img src="/brands/icon-192.png" width={48} height={48} alt="Application icon" />
-      </td>
+      </PreviewCell>
     </tr>
     <tr>
       <td>
@@ -114,13 +114,13 @@ The package is private to this workspace. The current web, page and docs consume
       <td>
         <a href="?path=/docs/foundations-typography--docs">Typography</a>
       </td>
-      <td>
+      <PreviewCell>
         <div style={{ fontFamily: 'var(--mk-font-family-sans)' }}>Inter</div>
         <div style={{ fontFamily: 'var(--mk-font-family-display)', fontWeight: 600 }}>
           {'Plus Jakarta Sans'}
         </div>
         <div style={{ fontFamily: 'var(--mk-font-family-mono)' }}>JetBrains Mono</div>
-      </td>
+      </PreviewCell>
     </tr>
     <tr>
       <td>
@@ -130,7 +130,7 @@ The package is private to this workspace. The current web, page and docs consume
       <td>
         <code>inter-latin-400-normal.woff2</code>
       </td>
-      <td>
+      <PreviewCell>
         <span
           style={{
             fontFamily: 'var(--mk-font-family-sans)',
@@ -139,7 +139,7 @@ The package is private to this workspace. The current web, page and docs consume
         >
           {'Aa 123'}
         </span>
-      </td>
+      </PreviewCell>
     </tr>
     <tr>
       <td>
@@ -152,11 +152,11 @@ The package is private to this workspace. The current web, page and docs consume
       <td>
         <code>google-mark.svg</code>
       </td>
-      <td>
+      <PreviewCell>
         <div data-theme="light" className="inline-flex bg-surface rounded-control p-2">
           <img src={assets.googleMark} width={24} height={24} alt="Google" />
         </div>
-      </td>
+      </PreviewCell>
     </tr>
     <tr>
       <td>
@@ -166,7 +166,7 @@ The package is private to this workspace. The current web, page and docs consume
       <td>
         <code>empty-dashboard.svg</code>
       </td>
-      <td>
+      <PreviewCell>
         <div data-theme="light" className="inline-flex bg-surface rounded-control p-2">
           <img
             src={assets.emptyDashboardIllustration}
@@ -174,7 +174,7 @@ The package is private to this workspace. The current web, page and docs consume
             alt="Empty dashboard illustration"
           />
         </div>
-      </td>
+      </PreviewCell>
     </tr>
     <tr>
       <td>
@@ -182,9 +182,9 @@ The package is private to this workspace. The current web, page and docs consume
       </td>
       <td>Compiled stylesheet including fonts, tokens, base styles and compiled library styles.</td>
       <td>For a consumer that does not compile Tailwind over the library.</td>
-      <td>
+      <PreviewCell>
         <span className="rounded-control bg-action px-3 py-2 text-on-action">Action</span>
-      </td>
+      </PreviewCell>
     </tr>
     <tr>
       <td>
@@ -192,11 +192,11 @@ The package is private to this workspace. The current web, page and docs consume
       </td>
       <td>Tailwind v4 theme mappings and utilities.</td>
       <td>For a consumer's own Tailwind build.</td>
-      <td>
+      <PreviewCell>
         <div className="rounded-card border border-border bg-surface p-3 text-fg shadow-md">
           {'Surface'}
         </div>
-      </td>
+      </PreviewCell>
     </tr>
     <tr>
       <td>
@@ -206,7 +206,7 @@ The package is private to this workspace. The current web, page and docs consume
       <td>
         <code>var(--mk-color-action)</code>
       </td>
-      <td>
+      <PreviewCell>
         <span
           aria-hidden="true"
           style={{
@@ -216,7 +216,7 @@ The package is private to this workspace. The current web, page and docs consume
             backgroundColor: 'var(--mk-color-action)',
           }}
         />
-      </td>
+      </PreviewCell>
     </tr>
   </tbody>
 </table>

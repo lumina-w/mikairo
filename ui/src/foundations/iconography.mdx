@@ -1,7 +1,14 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { Search } from 'lucide-react';
 import * as assets from '@/assets';
-import { IconCatalog, IconColors, PracticeExample, TokenTable, tokens } from '@/foundations/blocks';
+import {
+  IconCatalog,
+  IconColors,
+  PracticeExample,
+  PreviewCell,
+  TokenTable,
+  tokens,
+} from '@/foundations/blocks';
 
 <Meta title="Foundations/Iconography" />
 
@@ -44,7 +51,7 @@ The Search icon demonstrates how the same glyph inherits a semantic foreground o
 
 ### Catalog
 
-The following Lucide exports are used in the current product design. The displayed name is the exact React import name. Additional icons must use the same icon family and stroke convention.
+The following Lucide exports are used in the current product design. The displayed name is the exact React import name, and every icon a library component or its stories import is listed (a test checks it). Lucide's older aliases, such as `AlertCircle` for `CircleAlert`, draw the same glyphs: import the current names shown here. Additional icons must use the same icon family and stroke convention.
 
 <IconCatalog />
 
@@ -70,9 +77,9 @@ Glyphs Lucide does not have, published by the package under `@mikairo/ui/icons/*
         <code>icons/coin.svg</code>
       </td>
       <td>Filled coin of a reward balance or an earned reward</td>
-      <td>
+      <PreviewCell>
         <img src={assets.coinIcon} width={24} height={24} alt="" />
-      </td>
+      </PreviewCell>
     </tr>
     <tr>
       <td>
@@ -82,9 +89,9 @@ Glyphs Lucide does not have, published by the package under `@mikairo/ui/icons/*
         <code>icons/coin-outline.svg</code>
       </td>
       <td>Outline coin next to other interface icons, such as a wallet entry</td>
-      <td>
+      <PreviewCell>
         <img src={assets.coinOutlineIcon} width={24} height={24} alt="" />
-      </td>
+      </PreviewCell>
     </tr>
     <tr>
       <td>
@@ -94,9 +101,9 @@ Glyphs Lucide does not have, published by the package under `@mikairo/ui/icons/*
         <code>icons/google-mark.svg</code>
       </td>
       <td>Vendor mark of the Google sign-in and calendar actions</td>
-      <td>
+      <PreviewCell>
         <img src={assets.googleMark} width={24} height={24} alt="" />
-      </td>
+      </PreviewCell>
     </tr>
     <tr>
       <td>
@@ -106,9 +113,9 @@ Glyphs Lucide does not have, published by the package under `@mikairo/ui/icons/*
         <code>icons/progress-markers.svg</code>
       </td>
       <td>Marker strip drawn over a progress track</td>
-      <td>
+      <PreviewCell>
         <img src={assets.progressMarkersIcon} width={120} height={14} alt="" />
-      </td>
+      </PreviewCell>
     </tr>
   </tbody>
 </table>

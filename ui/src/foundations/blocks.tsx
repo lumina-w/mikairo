@@ -8,32 +8,37 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useRef,
   useState,
 } from 'react';
 import {
-  AlertCircle,
-  AlertTriangle,
   Archive,
+  Asterisk,
   BarChart3,
   Bell,
   BookOpen,
+  Calendar,
   CalendarDays,
+  CalendarSync,
   CalendarX,
   CalendarX2,
   Check,
   CheckCheck,
-  CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Circle,
+  CircleAlert,
+  CircleCheck,
+  CircleX,
   Clock,
   CloudCheck,
   CloudOff,
   Coffee,
   Coins,
   Download,
+  ExternalLink,
   Eye,
   EyeOff,
   FileText,
@@ -44,6 +49,7 @@ import {
   Languages,
   LayoutGrid,
   LineChart,
+  LoaderCircle,
   Lock,
   LogOut,
   Mail,
@@ -57,7 +63,10 @@ import {
   Play,
   Plus,
   RefreshCw,
+  RotateCcw,
+  Save,
   Search,
+  Send,
   Settings,
   Shield,
   ShieldCheck,
@@ -72,14 +81,20 @@ import {
   Timer,
   Trash2,
   TrendingUp,
+  TriangleAlert,
   Trophy,
   Upload,
   User,
   UserRound,
+  UserRoundCheck,
   X,
-  XCircle,
 } from 'lucide-react';
 import * as assets from '@/assets';
+import { Link } from '@/components/atoms/link';
+import {
+  SegmentedControl,
+  type SegmentedControlOptions,
+} from '@/components/molecules/segmented-control';
 import { contrastRatio } from '@/foundations/contrast';
 import {
   type ColorRole,
@@ -94,6 +109,18 @@ import tokens from '@/tokens/tokens.json';
 export { tokens };
 
 type Value = string | number;
+
+/**
+ * The table cell of a preview column: it wraps its example and centers it both ways. Every
+ * preview column of the docs uses it, except Typography, whose samples read from the start.
+ */
+export function PreviewCell({ children }: { children: ReactNode }) {
+  return (
+    <td data-preview-cell="">
+      <div className="flex flex-col items-center justify-center gap-2 text-center">{children}</div>
+    </td>
+  );
+}
 
 export function PracticeExample({
   children,
@@ -208,7 +235,11 @@ function MotionGraph({ name, kind }: { name: string; kind: 'duration' | 'easing'
     const longest = Math.max(...Object.values(tokens.motion.duration).map(parseFloat));
     const percentage = (parseFloat(duration) / longest) * 100;
     return (
-      <div role="img" aria-label={`${duration} on a ${longest} ms timeline`}>
+      <div
+        role="img"
+        aria-label={`${duration} on a ${longest} ms timeline`}
+        style={{ display: 'grid', gap: 'var(--mk-space-2)' }}
+      >
         <div className="rounded-full bg-track" style={{ height: 'var(--mk-space-2)' }}>
           <span
             className="block h-full rounded-full bg-action"
@@ -326,19 +357,15 @@ export function AnimationTable({ uses }: { uses: Record<string, string> }) {
 const MOTION_PREVIEW_HOLD_MS = 700;
 const MotionPaused = createContext(false);
 
-// One control per table pauses every looping preview in it (WCAG 2.2.2).
+// One control per table pauses every looping preview in it (WCAG 2.2.2). It reads as a link, not
+// a button, so it stays quieter than the table; it is still a button, because it acts in place.
 function MotionPauseButton({ paused, onToggle }: { paused: boolean; onToggle: () => void }) {
-  const Icon = paused ? Play : Pause;
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      data-motion-pause=""
-      className="inline-flex h-control-sm items-center gap-inline rounded-control border border-border-control bg-surface px-3 font-sans text-caption text-fg hover:bg-surface-sunken"
-    >
-      <Icon aria-hidden="true" className="size-4" />
-      {paused ? 'Play animations' : 'Pause animations'}
-    </button>
+    <Link asChild variant="standalone">
+      <button type="button" onClick={onToggle} data-motion-pause="" className="cursor-pointer">
+        {paused ? 'Play animations' : 'Pause animations'}
+      </button>
+    </Link>
   );
 }
 
@@ -372,8 +399,8 @@ function MotionPreview({
     <div
       style={{
         display: 'grid',
-        gap: 'var(--mk-gap-inline)',
-        minWidth: 'calc(var(--mk-space-12) * 3)',
+        gap: 'var(--mk-gap-stack)',
+        minWidth: 'calc(var(--mk-space-12) * 4)',
       }}
     >
       <MotionGraph name={name} kind={kind} />
@@ -603,6 +630,8 @@ export function TokenTable({
   );
   const widePreview = preview === 'layout' || preview === 'breakpoint';
   const loops = preview === 'duration' || preview === 'easing';
+  // Type samples read from the start of their cell, like the Typography tables.
+  const typographic = preview === 'font' || preview === 'weight' || preview === 'tracking';
   const [paused, setPaused] = useState(false);
   const columns = 2 + (darkValues ? 2 : 1) + (uses ? 1 : 0);
   const sample = (name: string, variable: string, mode: 'light' | 'dark' = 'light') => (
@@ -654,14 +683,14 @@ export function TokenTable({
                     </td>
                     {darkValues ? (
                       (['light', 'dark'] as const).map((mode) => (
-                        <td key={mode}>
-                          <div className="grid gap-2">
+                        <PreviewCell key={mode}>
+                          <div className="grid justify-items-center gap-2">
                             {sample(name, variable, mode)}
                             <code className="break-all">
                               {mode === 'light' ? value : darkValues[name]}
                             </code>
                           </div>
-                        </td>
+                        </PreviewCell>
                       ))
                     ) : (
                       <td>
@@ -669,7 +698,13 @@ export function TokenTable({
                       </td>
                     )}
                     {uses && <td>{uses[name]}</td>}
-                    {!widePreview && !darkValues && <td>{sample(name, variable)}</td>}
+                    {!widePreview &&
+                      !darkValues &&
+                      (typographic ? (
+                        <td>{sample(name, variable)}</td>
+                      ) : (
+                        <PreviewCell>{sample(name, variable)}</PreviewCell>
+                      ))}
                   </tr>
                   {widePreview && (
                     <tr>
@@ -792,6 +827,7 @@ export function ResponsiveSpacing() {
     keyof typeof tokens.layout | 'header' | 'navigation'
   >('pageGutter');
   const activeWidth = responsiveWidths[selected]!.width;
+  const labelId = useId();
   const roles = [
     'containerPage',
     'containerContent',
@@ -804,23 +840,19 @@ export function ResponsiveSpacing() {
   return (
     <div className="max-w-full overflow-x-auto" data-spacing-document="">
       <div className="flex flex-wrap items-center gap-inline pb-3">
-        <span>Preview:</span>
-        {responsiveWidths.map(({ label }, index) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={selected === index}
-            className="rounded-control border border-border-control px-3 py-2"
-            style={{
-              backgroundColor:
-                selected === index ? 'var(--mk-color-action)' : 'var(--mk-color-surface)',
-              color: selected === index ? 'var(--mk-color-on-action)' : 'var(--mk-color-fg)',
-            }}
-            onClick={() => setSelected(index)}
-          >
-            {label}
-          </button>
-        ))}
+        <span id={labelId}>Preview</span>
+        <SegmentedControl
+          aria-labelledby={labelId}
+          size="sm"
+          value={String(selected)}
+          onValueChange={(value) => setSelected(Number(value))}
+          options={
+            responsiveWidths.map(({ label }, index) => ({
+              label,
+              value: String(index),
+            })) as SegmentedControlOptions
+          }
+        />
       </div>
       <div
         className="rounded-control border border-border p-3 mb-3"
@@ -851,11 +883,9 @@ export function ResponsiveSpacing() {
         <thead>
           <tr>
             <th>Role</th>
-            {responsiveWidths.map(({ label, width }) => (
-              <th key={label}>
-                {label} ({width})
-              </th>
-            ))}
+            <th>
+              {responsiveWidths[selected]!.label} ({activeWidth})
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -877,11 +907,9 @@ export function ResponsiveSpacing() {
                   <code>{tokenVariable('layout', name)}</code>
                 </button>
               </td>
-              {responsiveWidths.map(({ width }) => (
-                <td key={width}>
-                  <ResponsiveLayoutValue name={name} width={width} />
-                </td>
-              ))}
+              <td>
+                <ResponsiveLayoutValue name={name} width={activeWidth} />
+              </td>
             </tr>
           ))}
           {(['header', 'navigation'] as const).map((kind) => (
@@ -902,11 +930,9 @@ export function ResponsiveSpacing() {
                   {kind === 'header' ? 'Header height' : 'Navigation size'}
                 </button>
               </td>
-              {responsiveWidths.map(({ width }, index) => (
-                <td key={width}>
-                  <ResponsiveShellValue kind={kind} index={index} />
-                </td>
-              ))}
+              <td>
+                <ResponsiveShellValue kind={kind} index={selected} />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -980,12 +1006,18 @@ export function ColorTable({
                   <td>
                     <Utilities variable={variable} group={group} name={name} />
                   </td>
-                  <td>
-                    <ColorValue value={value} />
-                  </td>
-                  {darkValues && (
+                  {darkValues ? (
+                    <>
+                      <PreviewCell>
+                        <ColorValue value={value} />
+                      </PreviewCell>
+                      <PreviewCell>
+                        <ColorValue value={darkValues[name]!} />
+                      </PreviewCell>
+                    </>
+                  ) : (
                     <td>
-                      <ColorValue value={darkValues[name]!} />
+                      <ColorValue value={value} />
                     </td>
                   )}
                 </tr>
@@ -1155,28 +1187,32 @@ export function NumericSpecimens() {
 
 export function IconCatalog() {
   const icons = {
-    AlertCircle,
-    AlertTriangle,
     Archive,
+    Asterisk,
     BarChart3,
     Bell,
     BookOpen,
+    Calendar,
     CalendarDays,
+    CalendarSync,
     CalendarX,
     CalendarX2,
     Check,
     CheckCheck,
-    CheckCircle2,
     ChevronDown,
     ChevronLeft,
     ChevronRight,
     Circle,
+    CircleAlert,
+    CircleCheck,
+    CircleX,
     Clock,
     CloudCheck,
     CloudOff,
     Coffee,
     Coins,
     Download,
+    ExternalLink,
     Eye,
     EyeOff,
     FileText,
@@ -1187,6 +1223,7 @@ export function IconCatalog() {
     Languages,
     LayoutGrid,
     LineChart,
+    LoaderCircle,
     Lock,
     LogOut,
     Mail,
@@ -1200,7 +1237,10 @@ export function IconCatalog() {
     Play,
     Plus,
     RefreshCw,
+    RotateCcw,
+    Save,
     Search,
+    Send,
     Settings,
     Shield,
     ShieldCheck,
@@ -1215,12 +1255,13 @@ export function IconCatalog() {
     Timer,
     Trash2,
     TrendingUp,
+    TriangleAlert,
     Trophy,
     Upload,
     User,
     UserRound,
+    UserRoundCheck,
     X,
-    XCircle,
   };
   return (
     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -1341,7 +1382,7 @@ export function IconColors() {
                 <code className="block">{background}</code>
               </td>
               {(['light', 'dark'] as const).map((mode) => (
-                <td key={mode}>
+                <PreviewCell key={mode}>
                   <PairPreview
                     foreground={foreground}
                     background={background}
@@ -1355,7 +1396,7 @@ export function IconColors() {
                     ).toFixed(2)}
                     :1
                   </span>
-                </td>
+                </PreviewCell>
               ))}
             </tr>
           ))}
@@ -1366,7 +1407,14 @@ export function IconColors() {
 }
 
 export function BrandMarks() {
-  const marks = [
+  const marks: {
+    name: string;
+    asset: string;
+    url: string;
+    mode: 'light' | 'dark';
+    surface: 'bg' | 'action';
+    width: number;
+  }[] = [
     {
       name: 'Dark isotype',
       asset: 'mikairoIsotypeDark',
@@ -1426,44 +1474,80 @@ export function BrandMarks() {
   ];
 
   return (
-    <div className="grid gap-4" style={{ marginBlockEnd: 'var(--mk-space-12)' }}>
-      {marks.map(({ name, asset, url, mode, surface, width }) => (
-        <figure
-          key={asset}
-          data-theme={mode}
-          className="border border-border rounded-card p-4 m-0"
-          style={{
-            background: `var(${tokenVariable('color', surface)})`,
-            color: surface === 'action' ? 'var(--mk-color-on-action)' : 'var(--mk-color-fg)',
-          }}
-        >
-          <img
-            src={url}
-            alt="Mi Kairo"
-            width={width}
-            style={{ maxWidth: '100%', height: 'auto' }}
-          />
-          <figcaption className="mt-3 grid gap-1">
-            <span>{name}</span>
-            <span
-              style={{
-                fontFamily: 'var(--mk-font-family-mono)',
-                fontSize: 'var(--mk-font-size-xs)',
-              }}
-            >
-              {asset}
-            </span>
-          </figcaption>
-        </figure>
-      ))}
+    <div className="max-w-full overflow-x-auto" style={{ marginBlockEnd: 'var(--mk-space-12)' }}>
+      <table>
+        <thead>
+          <tr>
+            <th>Mark</th>
+            <th>Export</th>
+            <th>Surface</th>
+            <th>Preview</th>
+          </tr>
+        </thead>
+        <tbody>
+          {marks.map(({ name, asset, url, mode, surface, width }) => (
+            <tr key={asset}>
+              <td>{name}</td>
+              <td>
+                <code className="break-all">{asset}</code>
+              </td>
+              <td>{surfaceLabel(mode, surface)}</td>
+              <PreviewCell>
+                <MarkTile mode={mode} surface={surface}>
+                  <img
+                    src={url}
+                    alt="Mi Kairo"
+                    width={width}
+                    style={{ maxWidth: '100%', height: 'auto' }}
+                  />
+                </MarkTile>
+              </PreviewCell>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const surfaceLabel = (mode: 'light' | 'dark', surface: 'bg' | 'action') =>
+  surface === 'action' ? 'Action fill' : mode === 'dark' ? 'Dark canvas' : 'Light canvas';
+
+/** A mark on its surface, drawn with the same theme tokens as the interface (`data-theme`). */
+function MarkTile({
+  mode,
+  surface,
+  children,
+}: {
+  mode: 'light' | 'dark';
+  surface: 'bg' | 'action';
+  children: ReactNode;
+}) {
+  return (
+    <div
+      data-theme={mode}
+      className="grid min-w-max place-items-center rounded-card border border-border p-4"
+      style={{ backgroundColor: `var(${tokenVariable('color', surface)})` }}
+    >
+      {children}
     </div>
   );
 }
 
 export function BrandContrast() {
-  const backgrounds = [
+  const backgrounds: {
+    title: string;
+    mode: 'light' | 'dark';
+    surface: 'bg' | 'action';
+    background: string;
+    ring: string;
+    dot: string;
+    mark: string;
+  }[] = [
     {
       title: 'Dark canvas',
+      mode: 'dark',
+      surface: 'bg',
       background: tokens.color.dark.bg,
       ring: tokens.color.dark.action,
       dot: tokens.color.dark.streak,
@@ -1471,13 +1555,17 @@ export function BrandContrast() {
     },
     {
       title: 'Light canvas',
+      mode: 'light',
+      surface: 'bg',
       background: tokens.color.light.bg,
       ring: tokens.color.light.action,
       dot: tokens.color.light.streak,
       mark: assets.mikairoIsotype,
     },
     {
-      title: 'Primary fill',
+      title: 'Action fill',
+      mode: 'light',
+      surface: 'action',
       background: tokens.color.light.action,
       ring: tokens.color.light['on-action'],
       dot: tokens.color.light.streak,
@@ -1497,19 +1585,16 @@ export function BrandContrast() {
           </tr>
         </thead>
         <tbody>
-          {backgrounds.map(({ title, background, ring, dot, mark }) => (
+          {backgrounds.map(({ title, mode, surface, background, ring, dot, mark }) => (
             <tr key={title}>
               <td>{title}</td>
               <td>{contrastRatio(ring, background).toFixed(2)}:1</td>
               <td>{contrastRatio(dot, background).toFixed(2)}:1</td>
-              <td>
-                <div
-                  className="grid place-items-center rounded-sm p-2"
-                  style={{ backgroundColor: background }}
-                >
+              <PreviewCell>
+                <MarkTile mode={mode} surface={surface}>
                   <img src={mark} alt="" width={48} height={48} />
-                </div>
-              </td>
+                </MarkTile>
+              </PreviewCell>
             </tr>
           ))}
         </tbody>
@@ -1562,15 +1647,17 @@ export function ContrastPairs() {
                         ? 'Pass'
                         : 'Below minimum';
                   return (
-                    <td key={mode}>
+                    <PreviewCell key={mode}>
                       <PairPreview
                         foreground={foreground}
                         background={background}
                         mode={mode}
                         kind={kind}
                       />
-                      {ratio.toFixed(2)}:1 ({result})
-                    </td>
+                      <span>
+                        {ratio.toFixed(2)}:1 ({result})
+                      </span>
+                    </PreviewCell>
                   );
                 })}
               </tr>
@@ -1654,12 +1741,12 @@ export function ComponentTokens({ rows }: { rows: { part: string; token: string 
               <td>
                 <ComponentTokenUtilities variable={token} />
               </td>
-              <td>
+              <PreviewCell>
                 <TokenValue variable={token} mode="light" />
-              </td>
-              <td>
+              </PreviewCell>
+              <PreviewCell>
                 <TokenValue variable={token} mode="dark" />
-              </td>
+              </PreviewCell>
             </tr>
           ))}
         </tbody>

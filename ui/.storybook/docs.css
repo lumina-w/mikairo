@@ -7,6 +7,20 @@
   color: var(--mk-color-fg);
 }
 
+/* A page that scrolls sideways (Spacing) shows the page behind the docs column past its edge;
+   it takes the column's colour, so the whole width reads as one surface. */
+html:has(.sbdocs-wrapper),
+body:has(.sbdocs-wrapper) {
+  background-color: var(--mk-color-surface);
+}
+
+/* A preview cell (PreviewCell in blocks.tsx) is as wide as its example, which it centers both
+   ways; the text columns share the rest. */
+.sbdocs-content.sbdocs-content td[data-preview-cell]:not([data-theme-preview] *) {
+  vertical-align: middle;
+  width: 1%;
+}
+
 /* Previews and samples (sb-unstyled) keep the component's own colour and margins. */
 .sbdocs-content :is(h1, h2, h3, h4, h5, h6, p, li, td, th, blockquote):not(.sb-unstyled *) {
   color: inherit;
@@ -71,9 +85,11 @@
   table-layout: fixed;
 }
 
-/* Tables with previews (sizes, tones, states): each Light and Dark column is as wide as its
-   widest example, so no preview is clipped, and the text columns share what is left. A preview
-   is at least 14rem wide, so examples that fill their cell (Input, FormField) keep room. */
+/* Tables with previews (sizes, tones, states): each Light and Dark column wraps its widest
+   example, so no preview is clipped or wider than it needs, and the text columns share what is
+   left. Every card fills its column; the example takes its own width (max-content), so examples
+   that fill their cell (Input, FormField) keep their natural width, up to 24rem, where long text
+   wraps (Banner), and sits in the middle of the card. */
 .sbdocs-content:has([data-props-table])
   table:has(> tbody > tr > td > [data-theme-preview]):not([data-theme-preview] *) {
   table-layout: auto;
@@ -82,7 +98,13 @@
   width: 1%;
 }
 .sbdocs-content:has([data-props-table]) td > [data-theme-preview] {
-  min-width: 14rem;
+  width: 100%;
+  min-width: max-content;
+}
+.sbdocs-content:has([data-props-table]) td > [data-theme-preview] > .sb-story {
+  align-self: center;
+  width: 100%;
+  max-width: 24rem;
 }
 
 /* A preview table wider than its column (blocks.tsx marks it data-stacked) would scroll sideways,
@@ -141,6 +163,7 @@
   flex: 0 0 auto;
   order: 2;
   width: auto;
+  height: auto;
 }
 
 /* Every preview centers its example both ways: the card fills its cell (or its grid row), and the
