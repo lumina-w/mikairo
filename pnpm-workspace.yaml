@@ -47,6 +47,6 @@ overrides:
   # compression (denial of service), through serve (E2E preview server).
   'compression@<1.8.2': '>=1.8.2'
   # cross-spawn (GHSA-ghv9-86vm-4v8m), command injection on Windows.
-  'cross-spawn@<7.1.2': '>=7.1.2 <8.0.0'
+  'cross-spawn@<7.1.2': '>=7.1.2 <9.0.0'
   # ws (denial of service), through the test tooling.
   'ws@<8.23.0': '>=8.23.0'
