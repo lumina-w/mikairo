@@ -93,20 +93,26 @@ export interface FormFieldClock {
   minuteStep?: number;
 }
 
-/** Free text is limited by length, so it carries a counter; the other types have a fixed shape. */
+/**
+ * Text and multiline are limited by length, so they carry a counter; email and password take one
+ * only when asked, since the length of an address or a password tells the person nothing. The
+ * other types have a fixed shape.
+ */
 export type FormFieldTypeProps =
   | {
       calendar?: never;
       clock?: never;
       /**
-       * Free text (`text`, `email`, `multiline`, `password`), required there: the accessible text
-       * of the counter, such as "15 of 40 characters", from the product.
+       * Free text: the accessible text of the counter, such as "15 of 40 characters", from the
+       * product. Required for `text` and `multiline`; optional for `email` and `password`, which
+       * show the counter only when both `counterLabel` and `maxLength` are passed.
        */
       counterLabel: (length: number, maxLength: number) => string;
       max?: never;
       /**
-       * Free text (`text`, `email`, `multiline`, `password`), required there: the most characters
-       * it takes; the counter shows the length against it.
+       * Free text: the most characters it takes; the counter shows the length against it. Required
+       * for `text` and `multiline`; optional for `email` and `password`, where it limits the input
+       * alone and shows no counter without `counterLabel`.
        */
       maxLength: number;
       min?: never;
@@ -122,22 +128,50 @@ export type FormFieldTypeProps =
        * The kind of value; it picks the control (Input, or Textarea for `multiline`), the keyboard
        * and what the browser validates.
        */
-      type?: 'email' | 'multiline' | 'text';
+      type?: 'multiline' | 'text';
     }
   | {
       calendar?: never;
       clock?: never;
       /**
-       * Free text (`text`, `email`, `multiline`, `password`), required there: the accessible text
-       * of the counter, such as "15 of 40 characters", from the product.
+       * Free text: the accessible text of the counter, such as "15 of 40 characters", from the
+       * product. Required for `text` and `multiline`; optional for `email` and `password`, which
+       * show the counter only when both `counterLabel` and `maxLength` are passed.
        */
-      counterLabel: (length: number, maxLength: number) => string;
+      counterLabel?: (length: number, maxLength: number) => string;
       max?: never;
       /**
-       * Free text (`text`, `email`, `multiline`, `password`), required there: the most characters
-       * it takes; the counter shows the length against it.
+       * Free text: the most characters it takes; the counter shows the length against it. Required
+       * for `text` and `multiline`; optional for `email` and `password`, where it limits the input
+       * alone and shows no counter without `counterLabel`.
        */
-      maxLength: number;
+      maxLength?: number;
+      min?: never;
+      revealLabel?: never;
+      rows?: never;
+      step?: never;
+      /**
+       * The kind of value; it picks the control (Input, or Textarea for `multiline`), the keyboard
+       * and what the browser validates.
+       */
+      type: 'email';
+    }
+  | {
+      calendar?: never;
+      clock?: never;
+      /**
+       * Free text: the accessible text of the counter, such as "15 of 40 characters", from the
+       * product. Required for `text` and `multiline`; optional for `email` and `password`, which
+       * show the counter only when both `counterLabel` and `maxLength` are passed.
+       */
+      counterLabel?: (length: number, maxLength: number) => string;
+      max?: never;
+      /**
+       * Free text: the most characters it takes; the counter shows the length against it. Required
+       * for `text` and `multiline`; optional for `email` and `password`, where it limits the input
+       * alone and shows no counter without `counterLabel`.
+       */
+      maxLength?: number;
       min?: never;
       /**
        * `password` only, required there: names the toggle that shows the password, such as

@@ -308,6 +308,46 @@ describe('FormField', () => {
     expect(screen.getByRole('textbox', { name: 'Note' }).tagName).toBe('TEXTAREA');
   });
 
+  it.each(['email', 'password'] as const)(
+    'leaves the counter out of the %s type unless it is asked for',
+    (type) => {
+      type CounterLabel = (length: number, max: number) => string;
+      const field = (label?: CounterLabel) =>
+        type === 'email' ? (
+          <FormField
+            type="email"
+            label="Field"
+            helper="Helper"
+            placeholder="Value"
+            errorMessages={errorMessages}
+            maxLength={254}
+            {...(label ? { counterLabel: label } : {})}
+            defaultValue="ab"
+          />
+        ) : (
+          <FormField
+            type="password"
+            label="Field"
+            helper="Helper"
+            placeholder="Value"
+            errorMessages={errorMessages}
+            revealLabel="Show password"
+            maxLength={254}
+            {...(label ? { counterLabel: label } : {})}
+            defaultValue="ab"
+          />
+        );
+      const { rerender } = render(field());
+      const control = document.getElementById(screen.getByText('Field').getAttribute('for')!)!;
+      expect(control).toHaveAttribute('maxlength', '254');
+      expect(screen.queryByText('2/254')).toBeNull();
+      expect(control).not.toHaveAccessibleDescription(/characters/);
+      rerender(field((length, max) => `${length} of ${max} characters`));
+      expect(screen.getByText('2/254')).toHaveAttribute('aria-hidden', 'true');
+      expect(control).toHaveAccessibleDescription(/2 of 254 characters/);
+    },
+  );
+
   it('follows a value the product owns', () => {
     render(<FormField {...text} value="Walk" onChange={() => undefined} />);
     expect(screen.getByText('4/40')).toBeInTheDocument();

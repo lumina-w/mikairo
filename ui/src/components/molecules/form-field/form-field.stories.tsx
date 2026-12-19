@@ -70,6 +70,7 @@ export const Email: Story = {
     placeholder: 'name@example.com',
     autoComplete: 'email',
     maxLength: 254,
+    counterLabel: undefined,
     required: true,
   },
 };
@@ -82,6 +83,7 @@ export const Password: Story = {
     placeholder: 'Your password',
     autoComplete: 'current-password',
     maxLength: 128,
+    counterLabel: undefined,
     revealLabel: 'Show password',
     defaultValue: 'river-lamp-42',
     required: true,

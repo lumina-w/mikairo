@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A form field is the one way the product asks for a typed value. It joins a label, one control, a message and, for free text, a counter. `type` picks the control, the keyboard and what the browser validates; the field shows the product's message for each failure when the person leaves it or submits the form.
+A form field is the one way the product asks for a typed value. It joins a label, one control, a message and, for text and multiline, a counter. `type` picks the control, the keyboard and what the browser validates; the field shows the product's message for each failure when the person leaves it or submits the form.
 
 It is built from these library components:
 
@@ -36,7 +36,7 @@ It is built from these library components:
 2. **Control:** an Input of the `type`, or a Textarea for `multiline`, always with a `placeholder`.
 3. **End button (`password`, `date`, `time`):** inside the control, an IconButton: the show-password toggle, or the button that opens the Calendar or the TimeList in a Popover.
 4. **Message:** a FieldMessage with the helper, or the error in its place.
-5. **Counter (free text):** a Text with the length against `maxLength`, such as 15/40, at the end of the message row, and its VisuallyHidden sentence; `number`, `date` and `time` have none, since their shape already limits them.
+5. **Counter (text and multiline; email and password only when asked):** a Text with the length against `maxLength`, such as 15/40, at the end of the message row, and its VisuallyHidden sentence. `email` and `password` show it only when both `counterLabel` and `maxLength` are passed: the length of an address or a password tells the person nothing, so sign in, sign up and the password screens leave it out, and `maxLength` alone still limits the input. `number`, `date` and `time` have none, since their shape already limits them.
 
 <ThemePreview of={FormFieldStories.Playground} />
 
@@ -67,13 +67,13 @@ One line of free text, with a counter.
 
 ### Email
 
-An email address, with the email keyboard and autofill.
+An email address, with the email keyboard and autofill, and no counter unless `counterLabel` and `maxLength` are both passed.
 
 **When to use:** sign in, sign up and any address the product keeps.
 
 **When not to use:** a username that is not an address; use `text`.
 
-**Checks:** the browser's email shape (`typeMismatch`) and a dot in the domain (`patternMismatch`), `maxLength` and `required`.
+**Checks:** the browser's email shape (`typeMismatch`) and a dot in the domain (`patternMismatch`), `maxLength` when set and `required`.
 
 <ThemePreview of={FormFieldStories.Email} />
 
@@ -82,19 +82,19 @@ An email address, with the email keyboard and autofill.
     { part: 'Control', token: '--mk-color-surface' },
     { part: 'Border', token: '--mk-color-border-control' },
     { part: 'Value', token: '--mk-text-style-body' },
-    { part: 'Counter', token: '--mk-text-style-caption' },
+    { part: 'Counter, when asked', token: '--mk-text-style-caption' },
   ]}
 />
 
 ### Password
 
-A masked value with the `field` IconButton that shows it, named by `revealLabel`; pressed, it shows the text and switches to the eye-off icon.
+A masked value with the `field` IconButton that shows it, named by `revealLabel`; pressed, it shows the text and switches to the eye-off icon. Like `email`, it has no counter unless `counterLabel` and `maxLength` are both passed.
 
 **When to use:** every password: sign in, sign up, reset and change.
 
 **When not to use:** a code sent by email; use `text` with `autoComplete="one-time-code"`.
 
-**Checks:** `maxLength` and `required`; the rules of a new password are shown by [PasswordRequirements](?path=/docs/molecules-passwordrequirements--docs) under the field.
+**Checks:** `maxLength` when set and `required`; the rules of a new password are shown by [PasswordRequirements](?path=/docs/molecules-passwordrequirements--docs) under the field.
 
 <ThemePreview of={FormFieldStories.Password} />
 
@@ -355,9 +355,9 @@ A [Textarea](?path=/docs/atoms-textarea--docs) for text over several lines, with
   requiredWhen={{
     calendar: 'When type is date',
     clock: 'When type is time',
-    counterLabel: 'When type is text, email, multiline or password',
+    counterLabel: 'When type is text or multiline',
     disabledReason: 'When disabled is true',
-    maxLength: 'When type is text, email, multiline or password',
+    maxLength: 'When type is text or multiline',
     readOnlyReason: 'When readOnly is true',
     revealLabel: 'When type is password',
   }}
@@ -376,12 +376,21 @@ A [Textarea](?path=/docs/atoms-textarea--docs) for text over several lines, with
   <tbody>
     <tr>
       <td>
-        <code>text</code> (default), <code>email</code>
+        <code>text</code> (default)
       </td>
       <td>
         <code>maxLength</code>, <code>counterLabel</code>
       </td>
       <td>None</td>
+    </tr>
+    <tr>
+      <td>
+        <code>email</code>
+      </td>
+      <td>None</td>
+      <td>
+        <code>maxLength</code>, <code>counterLabel</code> (the counter shows with both)
+      </td>
     </tr>
     <tr>
       <td>
@@ -399,9 +408,11 @@ A [Textarea](?path=/docs/atoms-textarea--docs) for text over several lines, with
         <code>password</code>
       </td>
       <td>
-        <code>maxLength</code>, <code>counterLabel</code>, <code>revealLabel</code>
+        <code>revealLabel</code>
       </td>
-      <td>None</td>
+      <td>
+        <code>maxLength</code>, <code>counterLabel</code> (the counter shows with both)
+      </td>
     </tr>
     <tr>
       <td>
