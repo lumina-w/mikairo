@@ -1,6 +1,6 @@
 # User flows
 
-Last updated: 18-12-2026
+Last updated: 19-12-2026
 
 One file per user flow, each with the functional definition of its API and
 web parts: what the user does, in which order, which data is required or
@@ -30,7 +30,7 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 13 | Create a goal | [13-create-a-goal.md](13-create-a-goal.md) | Approved; API done |
 | 14 | Follow and close a goal | [14-follow-and-close-a-goal.md](14-follow-and-close-a-goal.md) | Approved; API done |
 | 15 | Calendar habit backlog | [15-calendar-habit-backlog.md](15-calendar-habit-backlog.md) | Approved; API done |
-| 16 | Focus session | | Not written |
+| 16 | Focus session | [16-focus-session.md](16-focus-session.md) | Proposal |
 | 17 | Reports | | Not written |
 | 18 | Milestones and notifications | | Not written |
 | 19 | Shop | | Not written |
