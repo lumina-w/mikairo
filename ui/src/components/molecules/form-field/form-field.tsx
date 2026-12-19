@@ -5,6 +5,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
   useId,
   useRef,
   useState,
@@ -185,7 +186,10 @@ export type FormFieldProps = FormFieldTypeProps &
     id?: string;
     /** The visible label, passed by the product in its language. */
     label: string;
-    /** The field's name in the form data. */
+    /**
+     * The field's name in the form data. Optional: react-hook-form's `register` passes it, and a
+     * controlled field (`value` and `onChange`) does not need one.
+     */
     name?: string;
     /** Runs when the field loses focus, after it checks its value. */
     onBlur?: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
@@ -193,6 +197,8 @@ export type FormFieldProps = FormFieldTypeProps &
     onChange?: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
     /** An example of the expected value, never a replacement for the label. */
     placeholder: string;
+    /** The control element, such as the one react-hook-form's `register` reads and focuses. */
+    ref?: Ref<HTMLInputElement | HTMLTextAreaElement>;
     /** Marks the field with a red asterisk and makes an empty value fail. */
     required?: boolean;
     /** The control height of single-line types: `control-md` (44 px) or `control-lg` (48 px). */
@@ -232,6 +238,7 @@ export function FormField({
   onChange,
   readOnly = false,
   readOnlyReason,
+  ref,
   required = false,
   revealLabel,
   rows,
@@ -251,6 +258,12 @@ export function FormField({
   const length = value === undefined ? ownLength : value.length;
   const inputRef = useRef<HTMLInputElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
+  // The picker writes through its own handle on the input and still gives the caller theirs.
+  const setInputRef = (element: HTMLInputElement | null) => {
+    inputRef.current = element;
+    if (typeof ref === 'function') ref(element);
+    else if (ref) (ref as { current: HTMLInputElement | null }).current = element;
+  };
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerValue, setPickerValue] = useState('');
   const pickerLabel = type === 'date' ? calendar?.labels.open : clock?.labels.open;
@@ -316,7 +329,16 @@ export function FormField({
 
   let field: ReactNode;
   if (type === 'multiline') {
-    field = <Textarea {...props} {...shared} {...disabledProps} {...readOnlyProps} rows={rows} />;
+    field = (
+      <Textarea
+        {...props}
+        {...shared}
+        {...disabledProps}
+        {...readOnlyProps}
+        ref={ref as Ref<HTMLTextAreaElement>}
+        rows={rows}
+      />
+    );
   } else if (type === 'password') {
     field = (
       <Input
@@ -324,6 +346,7 @@ export function FormField({
         {...shared}
         {...disabledProps}
         {...readOnlyProps}
+        ref={ref as Ref<HTMLInputElement>}
         revealLabel={revealLabel}
         size={size}
         type="password"
@@ -341,7 +364,7 @@ export function FormField({
           {...shared}
           {...disabledProps}
           {...readOnlyProps}
-          ref={inputRef}
+          ref={setInputRef}
           min={min}
           max={max}
           size={size}
@@ -407,6 +430,7 @@ export function FormField({
         {...shared}
         {...disabledProps}
         {...readOnlyProps}
+        ref={ref as Ref<HTMLInputElement>}
         min={min}
         max={max}
         size={size}

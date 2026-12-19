@@ -217,6 +217,30 @@ describe('FormField', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('gives the caller its ref on a date field that opens the calendar', () => {
+    const ref = { current: null as HTMLInputElement | HTMLTextAreaElement | null };
+    render(
+      <FormField
+        ref={ref}
+        type="date"
+        calendar={calendar}
+        name="start"
+        label="Start date"
+        helper="The first day"
+        placeholder="dd/mm/yyyy"
+        errorMessages={errorMessages}
+      />,
+    );
+    expect(ref.current).toBeInstanceOf(HTMLInputElement);
+    expect(ref.current).toHaveAttribute('name', 'start');
+  });
+
+  it('gives the caller its ref on a text field', () => {
+    const ref = vi.fn();
+    render(<FormField {...text} ref={ref} />);
+    expect(ref).toHaveBeenCalledWith(screen.getByRole('textbox'));
+  });
+
   it('shows its messages when the form is submitted, not the browser bubble', () => {
     const { container } = render(
       <form>
