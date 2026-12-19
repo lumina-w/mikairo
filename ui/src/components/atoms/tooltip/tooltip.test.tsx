@@ -82,6 +82,20 @@ describe('Tooltip', () => {
     },
   );
 
+  it('stays open when controlled, even after another tooltip opens', () => {
+    render(
+      <>
+        <Tooltip content="First" open>
+          <button type="button">One</button>
+        </Tooltip>
+        <Tooltip content="Second" open>
+          <button type="button">Two</button>
+        </Tooltip>
+      </>,
+    );
+    expect(document.querySelectorAll('[data-side]')).toHaveLength(2);
+  });
+
   it('leaves the description to the caller when describeChild is off', () => {
     render(
       <Tooltip content="Why" id="reason" describeChild={false}>

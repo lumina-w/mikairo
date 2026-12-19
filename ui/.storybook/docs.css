@@ -143,6 +143,27 @@
   width: auto;
 }
 
+/* Every preview centers its example both ways: the card fills its cell (or its grid row), and the
+   story wrappers inside it stretch to the card, so the decorator in preview.tsx can center. */
+.sbdocs-content td:has(> [data-theme-preview]) {
+  height: 1px;
+}
+.sbdocs-content td > [data-theme-preview] {
+  height: 100%;
+}
+/* A preview is the containing block of what floats in it (Tooltip, Popover): the bubble or panel
+   is placed and clipped inside its own card and never covers the next column. */
+.sbdocs-content [data-theme-preview] {
+  contain: layout paint;
+}
+.sbdocs-content [data-theme-preview],
+.sbdocs-content [data-theme-preview] > .sb-story,
+.sbdocs-content [data-theme-preview] > .sb-story > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
 /* Storybook styles the cells of every table inside a docs table, previews included (its
    :where(table:not(.sb-unstyled)) tr td reaches a Calendar day through the docs table around it).
    Reverting to the layered styles gives those cells back the component's own padding and border. */

@@ -1,7 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Info } from 'lucide-react';
 import { Icon } from '@/components/atoms/icon';
-import { Tooltip } from '@/components/atoms/tooltip';
+import { Tooltip, type TooltipSide } from '@/components/atoms/tooltip';
+import { cn } from '@/lib/cn';
+
+const bubbleRoom: Record<TooltipSide, string> = {
+  top: 'pt-8',
+  bottom: 'pb-8',
+  left: 'pl-56',
+  right: 'pr-56',
+};
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
@@ -10,7 +18,8 @@ const meta = {
   tags: ['beta'],
   args: {
     content: 'Days in a row you met the habit',
-    defaultOpen: true,
+    // Controlled, so every preview stays open: Radix closes a tooltip when another one opens.
+    open: true,
     // A neutral trigger, so the page shows the tooltip and not another atom.
     children: (
       <span
@@ -25,9 +34,11 @@ const meta = {
     ),
   },
   argTypes: { children: { control: false } },
+  // The bubble floats, so an open preview keeps its room on the side it opens to: the trigger and the
+  // bubble are centered together in the preview.
   decorators: [
-    (Story) => (
-      <div className="flex justify-center px-4 py-12">
+    (Story, { args }) => (
+      <div className={cn('flex', args.open && bubbleRoom[args.side ?? 'top'])}>
         <Story />
       </div>
     ),
@@ -42,4 +53,4 @@ export const Playground: Story = {};
 export const Right: Story = { tags: ['!dev'], args: { side: 'right' } };
 export const Bottom: Story = { tags: ['!dev'], args: { side: 'bottom' } };
 export const Left: Story = { tags: ['!dev'], args: { side: 'left' } };
-export const Closed: Story = { tags: ['!dev'], args: { defaultOpen: false } };
+export const Closed: Story = { tags: ['!dev'], args: { open: false } };

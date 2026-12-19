@@ -3,6 +3,7 @@ import { CalendarDays } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { Popover } from '@/components/atoms/popover';
 import { Text } from '@/components/atoms/text';
+import { cn } from '@/lib/cn';
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
@@ -11,7 +12,10 @@ const meta = {
   tags: ['beta'],
   args: {
     label: 'Week plan',
-    defaultOpen: true,
+    // Controlled, so every preview stays open: Radix closes a popover when the focus leaves it.
+    open: true,
+    // The page does not jump to the panel of a preview.
+    onOpenAutoFocus: (event: Event) => event.preventDefault(),
     trigger: (
       <Button variant="secondary" icon={CalendarDays}>
         This week
@@ -24,9 +28,17 @@ const meta = {
     ),
   },
   argTypes: { trigger: { control: false }, children: { control: false } },
+  // The panel floats, so an open preview reserves its room (272 x 160 px): the trigger and the open
+  // panel are centered together in the preview, the trigger on the side the panel aligns to.
   decorators: [
-    (Story) => (
-      <div className="flex min-h-48 justify-center px-4 pt-4">
+    (Story, { args }) => (
+      <div
+        className={cn(
+          'flex',
+          args.open && 'min-h-40 w-[17rem]',
+          args.align === 'end' ? 'justify-end' : args.align === 'center' ? 'justify-center' : '',
+        )}
+      >
         <Story />
       </div>
     ),
@@ -39,4 +51,4 @@ type Story = StoryObj<typeof meta>;
 export const Playground: Story = {};
 
 export const AlignEnd: Story = { tags: ['!dev'], args: { align: 'end' } };
-export const Closed: Story = { tags: ['!dev'], args: { defaultOpen: false } };
+export const Closed: Story = { tags: ['!dev'], args: { open: false } };

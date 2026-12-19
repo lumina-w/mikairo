@@ -21,6 +21,10 @@ export interface TooltipProps {
   describeChild?: boolean;
   /** The id of the description, when the focusable element links it itself. */
   id?: string;
+  /** Called when the tooltip opens or closes, for a controlled `open`. */
+  onOpenChange?: (open: boolean) => void;
+  /** Keeps the tooltip open or closed, whatever the pointer and the focus do. */
+  open?: boolean;
   /** Where the bubble sits; it flips to the opposite side when there is no room. */
   side?: TooltipSide;
 }
@@ -39,6 +43,8 @@ export function Tooltip({
   defaultOpen = false,
   describeChild = true,
   id,
+  onOpenChange,
+  open,
   side = 'top',
 }: TooltipProps) {
   const generatedId = useId();
@@ -47,7 +53,7 @@ export function Tooltip({
 
   return (
     <RadixTooltip.Provider delayDuration={0}>
-      <RadixTooltip.Root defaultOpen={defaultOpen}>
+      <RadixTooltip.Root defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
         <RadixTooltip.Trigger asChild>
           <span className={cn('relative inline-flex', className)}>
             {describeChild ? cloneElement(children, { 'aria-describedby': describedBy }) : children}
