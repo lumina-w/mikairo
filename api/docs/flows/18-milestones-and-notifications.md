@@ -1,6 +1,8 @@
 # Flow 18. Milestones and notifications
 
-Status: proposal, waiting for the owner (19-12-2026).
+Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
+recommended); API built on 19-12-2026. The bell, the Notifications page and
+the unit-aware cards wait for their `@mikairo/ui` components.
 
 How the app celebrates streaks and tells the user what happened while they
 were away: milestones by frequency, the in-app notices and the device alerts.
@@ -20,7 +22,8 @@ flow 10; goal and report notices from flows 14 and 17.
 - [Device alerts](#device-alerts)
 - [API](#api)
 - [Web](#web)
-- [Decisions for the owner](#decisions-for-the-owner)
+- [How it is built](#how-it-is-built-19-12-2026)
+- [Owner decisions](#owner-decisions-approved-on-19-12-2026)
 
 ## Journey
 
@@ -85,7 +88,7 @@ coin or streak.
 | `goal_closed` | The job closes a goal (flow 14) | `goal_id`, `status` | The goal |
 | `goal_progress` | Decision 6 | `goal_id`, `progress_pct`, `expected_pct` | The goal |
 | `habit_horizon_closed` | A habit's implementation horizon closes approved or failed | `habit_id`, `horizon_id`, `result` | The habit, with the archive offer when approved (R8) |
-| `limit_proposal` | Decision 5 | `habit_id`, `current_limit`, `proposed_limit` | The habit's limit, prefilled |
+| `limit_proposal` | Decision 5 | `habit_id`, `period_start` (the approved week), `current_limit`, `proposed_limit` | The habit's limit, prefilled |
 | `calendar_sync_error` | The calendar connection fails | `error_code` | Calendar settings |
 | `calendar_link_broken` | A linked series disappears | `habit_id` | Calendar settings |
 
@@ -178,9 +181,41 @@ No new error code. Reading another user's notice or milestone answers
   notices list with its empty state, milestone celebration dialog by unit,
   limit proposal card.
 
-## Decisions for the owner
+## How it is built (19-12-2026)
 
-Each one has a recommendation; the owner approves or changes it.
+- `Milestone.threshold_days` became `threshold` plus `threshold_unit`
+  (default `days`). The migration drops the milestones of habits that are not
+  daily, and their notices; the remaining `milestone` notices carry
+  `threshold` and `threshold_unit` instead of `threshold_days`.
+- `tracking/services/evaluation.py` takes the unit from the current
+  frequency's primary horizon and counts the runs of the primary results of
+  that unit only (`MILESTONE_UNIT`, `MILESTONE_STEP`: a biweekly period
+  counts 2, a quarter 3). Milestones of another unit are never revoked or
+  restored. A restored milestone gets its notice back.
+- `GET /meta/enums` serves `milestone_thresholds` as `{days, weeks, months}`.
+- Notices go through signals: `milestone_revoked` deletes the milestone's
+  notice; `horizon_closed` is sent once, when the evaluation first sets a
+  horizon's `closed_at`; `limit_proposed` is sent for the latest closed week
+  of a quit habit (only the week that just closed, so an edit of an older
+  week proposes nothing). Every receiver checks the payload before writing,
+  so a re-run never repeats a notice.
+- The limit proposal reads the `week` results, so it covers daily and weekly
+  quit habits; biweekly, monthly and quarterly ones have no week result and
+  get no proposal. The limit compared is the latest configuration version's
+  minimum, so an accepted lower limit pending for the next period stops
+  further proposals at that level.
+- `goal_progress` is written by `close_due_goals` after refreshing an open
+  parent goal, when `expected_pct` is at least 50 and `progress_pct` is below
+  it; `progress_pct` and `expected_pct` travel as decimal strings.
+- A deleted notification records a `notification` sync tombstone
+  (`post_delete`); `purge_read_notifications` is one of the daily cleaners.
+- The web reads `threshold` and `threshold_unit` in the milestone queue and
+  dialog, shows titles and links for the new notice types in Settings ›
+  Notifications (the limit proposal opens the habit's edit form, the horizon
+  notice the habit; goal notices have no link until the goal screens land),
+  and keeps the bell and page for the `@mikairo/ui` proposal.
+
+## Owner decisions (approved on 19-12-2026)
 
 1. **Milestones by frequency** (ADR 0020 section 11): days for daily habits,
    weeks for weekly and biweekly ones, months for monthly and quarterly ones,

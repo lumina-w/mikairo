@@ -4,13 +4,18 @@ import { useEffect } from 'react';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
-import type { MilestoneVariant } from '@/shared/ui/organisms/milestone-dialog';
+import type { MilestoneUnit, MilestoneVariant } from '@/shared/ui/organisms/milestone-dialog';
 import { db } from '@/shared/offline/db';
 
 type Milestone = components['schemas']['Milestone'];
 type Habit = components['schemas']['Habit'];
 
-export const MILESTONE_THRESHOLDS = [7, 14, 30, 90, 180, 365] as const;
+/** R9 by frequency (flow 18), as `GET /meta/enums` serves them. */
+export const MILESTONE_THRESHOLDS: Record<MilestoneUnit, readonly number[]> = {
+  days: [7, 14, 30, 90, 180, 365],
+  weeks: [4, 12, 26, 52],
+  months: [3, 6, 12],
+};
 
 export interface QueuedMilestone {
   milestone: Milestone;
@@ -18,9 +23,9 @@ export interface QueuedMilestone {
   nextDays: number | null;
 }
 
-/** Next threshold after the one reached (R9), or null after 365. */
-export function nextThreshold(days: number): number | null {
-  return MILESTONE_THRESHOLDS.find((threshold) => threshold > days) ?? null;
+/** Next threshold of `unit` after the one reached (R9), or null after the last. */
+export function nextThreshold(unit: MilestoneUnit, reached: number): number | null {
+  return MILESTONE_THRESHOLDS[unit].find((threshold) => threshold > reached) ?? null;
 }
 
 /** Build or quit, after the habit's kind. */
@@ -62,7 +67,7 @@ export function useMilestoneQueue(online: boolean) {
     return unseen.map<QueuedMilestone>((milestone, index) => ({
       milestone,
       variant: milestoneVariant(milestone, habits[index]),
-      nextDays: nextThreshold(milestone.threshold_days),
+      nextDays: nextThreshold(milestone.threshold_unit, milestone.threshold),
     }));
   }, []);
 

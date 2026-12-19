@@ -95,9 +95,24 @@ class NotificationType(models.TextChoices):
     CALENDAR_SYNC_ERROR = "calendar_sync_error", "calendar_sync_error"
     CALENDAR_LINK_BROKEN = "calendar_link_broken", "calendar_link_broken"
     GOAL_CLOSED = "goal_closed", "goal_closed"
+    GOAL_PROGRESS = "goal_progress", "goal_progress"
+    HABIT_HORIZON_CLOSED = "habit_horizon_closed", "habit_horizon_closed"
+    LIMIT_PROPOSAL = "limit_proposal", "limit_proposal"
 
 
-MILESTONE_THRESHOLDS = (7, 14, 30, 90, 180, 365)
+class MilestoneUnit(models.TextChoices):
+    """R9: a habit's milestones are counted in the unit of its frequency (flow 18)."""
+
+    DAYS = "days", "days"
+    WEEKS = "weeks", "weeks"
+    MONTHS = "months", "months"
+
+
+MILESTONE_THRESHOLDS: dict[str, tuple[int, ...]] = {
+    MilestoneUnit.DAYS: (7, 14, 30, 90, 180, 365),
+    MilestoneUnit.WEEKS: (4, 12, 26, 52),
+    MilestoneUnit.MONTHS: (3, 6, 12),
+}
 
 LIMITS = {
     "habit_title_max": 60,

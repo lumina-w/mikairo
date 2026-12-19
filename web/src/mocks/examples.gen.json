@@ -29,7 +29,11 @@
         "frequencies": ["daily", "weekly", "biweekly", "monthly", "quarterly"],
         "habit_kinds": ["positive", "negative"],
         "link_types": ["free", "calendar"],
-        "milestone_thresholds": [7, 14, 30, 90, 180, 365],
+        "milestone_thresholds": {
+          "days": [7, 14, 30, 90, 180, 365],
+          "weeks": [4, 12, 26, 52],
+          "months": [3, 6, 12]
+        },
         "locales": ["es", "en"],
         "themes": ["light", "dark", "system"],
         "notification_types": [
@@ -3012,7 +3016,8 @@
             "payload": {
               "habit_id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
               "milestone_id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
-              "threshold_days": 7
+              "threshold": 7,
+              "threshold_unit": "days"
             },
             "read_at": null,
             "created_at": "2026-11-09T05:05:11Z"
@@ -3031,7 +3036,8 @@
         "payload": {
           "habit_id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
           "milestone_id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
-          "threshold_days": 7
+          "threshold": 7,
+          "threshold_unit": "days"
         },
         "read_at": "2026-11-09T14:30:00Z",
         "created_at": "2026-11-09T05:05:11Z"
@@ -3463,11 +3469,12 @@
             "id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
             "habit_title": "Drink water",
-            "threshold_days": 7,
+            "threshold": 7,
+            "threshold_unit": "days",
             "streak_started_on": "2026-11-03",
             "achieved_at": "2026-11-09T05:05:11Z",
             "seen_at": null,
-            "message": "¡Una semana seguida! Sigue así."
+            "message": "7 days in a row. Keep going!"
           }
         ]
       }
@@ -3481,11 +3488,12 @@
         "id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
         "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
         "habit_title": "Drink water",
-        "threshold_days": 7,
+        "threshold": 7,
+        "threshold_unit": "days",
         "streak_started_on": "2026-11-03",
         "achieved_at": "2026-11-09T05:05:11Z",
         "seen_at": "2026-11-09T14:30:00Z",
-        "message": "¡Una semana seguida! Sigue así."
+        "message": "7 days in a row. Keep going!"
       }
     }
   }

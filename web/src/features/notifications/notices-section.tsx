@@ -2,7 +2,7 @@ import { UnreadIndicator } from '@/shared/ui/atoms/unread-indicator';
 import { VisuallyHidden } from '@/shared/ui/atoms/visually-hidden';
 import { Stack } from '@/shared/ui/atoms/stack';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Bell, CalendarX, Medal, FileText, Target } from 'lucide-react';
+import { Bell, CalendarX, Flag, Medal, FileText, Target, TrendingDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import { useOnline } from '@/shared/hooks/use-online';
@@ -30,6 +30,9 @@ const icons: Record<AppNotification['type'], { icon: typeof Bell; tone: ListRowI
   calendar_sync_error: { icon: CalendarX, tone: 'danger' },
   calendar_link_broken: { icon: CalendarX, tone: 'danger' },
   goal_closed: { icon: Target, tone: 'primary' },
+  goal_progress: { icon: Target, tone: 'primary' },
+  habit_horizon_closed: { icon: Flag, tone: 'primary' },
+  limit_proposal: { icon: TrendingDown, tone: 'primary' },
 };
 
 /** In-app notices (online only): each row leads to its habit, report or calendar settings and is marked read. */
@@ -83,9 +86,15 @@ export function NoticesSection() {
     if (notice.type === 'goal_closed') {
       return t(payload.status === 'approved' ? 'notices.goalApproved' : 'notices.goalFailed');
     }
-    return t(`notices.types.${notice.type}`, {
-      days: typeof payload.threshold_days === 'number' ? payload.threshold_days : 0,
-    });
+    if (notice.type === 'habit_horizon_closed') {
+      return t(payload.result === 'approved' ? 'notices.horizonApproved' : 'notices.horizonFailed');
+    }
+    const threshold = typeof payload.threshold === 'number' ? payload.threshold : 0;
+    if (notice.type === 'milestone' && payload.threshold_unit !== 'days') {
+      const unit = payload.threshold_unit === 'months' ? 'months' : 'weeks';
+      return t(`notices.milestoneBy.${unit}`, { count: threshold });
+    }
+    return t(`notices.types.${notice.type}`, { days: threshold });
   };
 
   return (

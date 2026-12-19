@@ -154,6 +154,34 @@ class TestProgress:
         assert total["progress_pct"] == pytest.approx(8.33)
 
 
+class TestPaceNotice:
+    """Flow 18 decision 6."""
+
+    def test_one_notice_once_half_the_days_are_gone_behind_the_pace(
+        self, auth_client, user, monkeypatch
+    ):
+        data = create(auth_client)
+        at(monkeypatch, date(2026, 11, 24))  # 6 of 13 days gone
+        evaluate_user(user)
+        assert not Notification.objects.filter(type=NotificationType.GOAL_PROGRESS).exists()
+        at(monkeypatch, date(2026, 11, 25))  # 7 of 13
+        evaluate_user(user)
+        evaluate_user(user)
+        notice = Notification.objects.get(type=NotificationType.GOAL_PROGRESS)
+        assert notice.payload == {
+            "goal_id": data["id"],
+            "progress_pct": "0.00",
+            "expected_pct": "53.85",
+        }
+
+    def test_no_notice_on_pace(self, auth_client, user, monkeypatch):
+        data = create(auth_client)
+        record(auth_client, data["metrics"][0]["id"], TODAY, 2000)
+        at(monkeypatch, date(2026, 11, 25))
+        evaluate_user(user)
+        assert not Notification.objects.filter(type=NotificationType.GOAL_PROGRESS).exists()
+
+
 class TestReadings:
     def test_one_value_per_day_replaces_the_earlier_one(self, auth_client):
         data = create(auth_client)
@@ -277,7 +305,7 @@ class TestClosing:
         user.refresh_from_db()
         assert user.coin_balance == 300
         assert CoinTransaction.objects.count() == 1
-        notification = Notification.objects.get()
+        notification = Notification.objects.get(type=NotificationType.GOAL_CLOSED)
         assert notification.type == NotificationType.GOAL_CLOSED
         assert notification.payload == {"goal_id": data["id"], "status": "failed"}
         assert not GoalLock.objects.exists()

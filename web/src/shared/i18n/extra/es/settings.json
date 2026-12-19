@@ -104,7 +104,9 @@
       "habit_consolidated": "Hábito consolidado",
       "report_ready": "Tu reporte está listo",
       "calendar_sync_error": "No pudimos sincronizar tu calendario",
-      "calendar_link_broken": "Un bloque vinculado ya no existe"
+      "calendar_link_broken": "Un bloque vinculado ya no existe",
+      "limit_proposal": "Podrías bajar tu límite",
+      "goal_progress": "Tu meta va por detrás de su ritmo"
     },
     "unread": "Sin leer",
     "weekOf": "Semana del {{date}}",
@@ -113,6 +115,12 @@
       "week": "Tu reporte semanal está listo",
       "month": "Tu reporte mensual está listo",
       "quarter": "Tu reporte trimestral está listo"
-    }
+    },
+    "milestoneBy": {
+      "weeks": "Nuevo hito: {{count}} semanas",
+      "months": "Nuevo hito: {{count}} meses"
+    },
+    "horizonApproved": "El horizonte de tu hábito se cerró aprobado",
+    "horizonFailed": "El horizonte de tu hábito se cerró sin cumplirse"
   }
 }

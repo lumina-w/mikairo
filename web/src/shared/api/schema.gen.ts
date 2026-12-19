@@ -2558,7 +2558,14 @@ export interface components {
     FreezeStatus: 'available' | 'used';
     /** @enum {string} */
     NotificationType:
-      'milestone' | 'report_ready' | 'calendar_sync_error' | 'calendar_link_broken' | 'goal_closed';
+      | 'milestone'
+      | 'report_ready'
+      | 'calendar_sync_error'
+      | 'calendar_link_broken'
+      | 'goal_closed'
+      | 'goal_progress'
+      | 'habit_horizon_closed'
+      | 'limit_proposal';
     /** @enum {string} */
     ExportStatus: 'pending' | 'ready' | 'failed' | 'expired';
     /** @enum {string} */
@@ -2611,8 +2618,17 @@ export interface components {
     WeekStartDay: number;
     /** @description ISO weekday: 1 = Monday ... 7 = Sunday. */
     IsoWeekday: number;
-    /** @enum {integer} */
-    MilestoneThreshold: 7 | 14 | 30 | 90 | 180 | 365;
+    /**
+     * @description R9 by frequency (flow 18): `days` for daily habits, `weeks` for weekly and biweekly ones, `months` for monthly and quarterly ones.
+     * @enum {string}
+     */
+    MilestoneUnit: 'days' | 'weeks' | 'months';
+    /** @description The milestone thresholds of each unit (R9). */
+    MilestoneThresholds: {
+      days: number[];
+      weeks: number[];
+      months: number[];
+    };
     /**
      * @description Stable machine code. New codes are added, existing ones never change meaning.
      * @enum {string}
@@ -2729,7 +2745,7 @@ export interface components {
       frequencies: components['schemas']['Frequency'][];
       habit_kinds: components['schemas']['HabitKind'][];
       link_types: components['schemas']['LinkType'][];
-      milestone_thresholds: components['schemas']['MilestoneThreshold'][];
+      milestone_thresholds: components['schemas']['MilestoneThresholds'];
       locales: components['schemas']['Locale'][];
       themes: components['schemas']['Theme'][];
       notification_types: components['schemas']['NotificationType'][];
@@ -4545,7 +4561,7 @@ export interface components {
       /** Format: uuid */
       id: string;
       type: components['schemas']['NotificationType'];
-      /** @description Ids and codes only: `habit_id`, `milestone_id`, `threshold_days`, `horizon` and `period_start` (`report_ready`), `goal_id` and `status` (`goal_closed`), `error_code`. The client renders the text. */
+      /** @description Ids and codes only, by type: `milestone` (`habit_id`, `milestone_id`, `threshold`, `threshold_unit`), `report_ready` (`horizon`, `period_start`), `goal_closed` (`goal_id`, `status`), `goal_progress` (`goal_id`, `progress_pct`, `expected_pct`, decimal strings), `habit_horizon_closed` (`habit_id`, `horizon_id`, `result`: `approved` or `failed`), `limit_proposal` (`habit_id`, `period_start` of the approved week, `current_limit`, `proposed_limit`, integers in the habit's base unit), `calendar_sync_error` (`error_code`) and `calendar_link_broken` (`habit_id`). The client renders the text. */
       payload: Record<string, never>;
       /** Format: date-time */
       read_at: string | null;
@@ -4561,14 +4577,16 @@ export interface components {
       /** Format: uuid */
       habit: string;
       habit_title: string;
-      threshold_days: components['schemas']['MilestoneThreshold'];
+      /** @description The streak length reached, in `threshold_unit` (R9). */
+      threshold: number;
+      threshold_unit: components['schemas']['MilestoneUnit'];
       /** Format: date */
       streak_started_on: string;
       /** Format: date-time */
       achieved_at: string;
       /** Format: date-time */
       seen_at: string | null;
-      /** @description Congratulation text translated to the user's locale. */
+      /** @description Congratulation text by the habit's kind and the unit, translated to the user's locale (flow 18 decision 2). */
       message: string;
     };
     /** @description django-allauth headless response envelope (`status`, `data`, `meta`) or error envelope (`status`, `errors[]` with `message`, `code`, `param`). Exact shapes: the allauth headless OpenAPI specification of the version pinned in `api`. */
@@ -4862,14 +4880,27 @@ export interface operations {
            *         "free",
            *         "calendar"
            *       ],
-           *       "milestone_thresholds": [
-           *         7,
-           *         14,
-           *         30,
-           *         90,
-           *         180,
-           *         365
-           *       ],
+           *       "milestone_thresholds": {
+           *         "days": [
+           *           7,
+           *           14,
+           *           30,
+           *           90,
+           *           180,
+           *           365
+           *         ],
+           *         "weeks": [
+           *           4,
+           *           12,
+           *           26,
+           *           52
+           *         ],
+           *         "months": [
+           *           3,
+           *           6,
+           *           12
+           *         ]
+           *       },
            *       "locales": [
            *         "es",
            *         "en"
@@ -10817,7 +10848,8 @@ export interface operations {
            *           "payload": {
            *             "habit_id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *             "milestone_id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
-           *             "threshold_days": 7
+           *             "threshold": 7,
+           *             "threshold_unit": "days"
            *           },
            *           "read_at": null,
            *           "created_at": "2026-11-09T05:05:11Z"
@@ -10863,7 +10895,8 @@ export interface operations {
            *       "payload": {
            *         "habit_id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *         "milestone_id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
-           *         "threshold_days": 7
+           *         "threshold": 7,
+           *         "threshold_unit": "days"
            *       },
            *       "read_at": "2026-11-09T14:30:00Z",
            *       "created_at": "2026-11-09T05:05:11Z"
@@ -11436,11 +11469,12 @@ export interface operations {
            *           "id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
            *           "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *           "habit_title": "Drink water",
-           *           "threshold_days": 7,
+           *           "threshold": 7,
+           *           "threshold_unit": "days",
            *           "streak_started_on": "2026-11-03",
            *           "achieved_at": "2026-11-09T05:05:11Z",
            *           "seen_at": null,
-           *           "message": "¡Una semana seguida! Sigue así."
+           *           "message": "7 days in a row. Keep going!"
            *         }
            *       ]
            *     }
@@ -11481,11 +11515,12 @@ export interface operations {
            *       "id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
            *       "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *       "habit_title": "Drink water",
-           *       "threshold_days": 7,
+           *       "threshold": 7,
+           *       "threshold_unit": "days",
            *       "streak_started_on": "2026-11-03",
            *       "achieved_at": "2026-11-09T05:05:11Z",
            *       "seen_at": "2026-11-09T14:30:00Z",
-           *       "message": "¡Una semana seguida! Sigue así."
+           *       "message": "7 days in a row. Keep going!"
            *     }
            */
           'application/json': components['schemas']['Milestone'];

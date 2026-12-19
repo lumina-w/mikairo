@@ -1,7 +1,7 @@
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 
-from core.enums import NotificationType
+from core.enums import HabitKind, MilestoneUnit, NotificationType
 from notifications.models import Notification
 from tracking.models import Milestone
 
@@ -24,9 +24,8 @@ class ReadAllSerializer(serializers.Serializer):
 class MilestoneSerializer(serializers.ModelSerializer):
     habit = serializers.UUIDField(source="habit_id")
     habit_title = serializers.CharField(source="habit.title")
-    threshold_days = serializers.ChoiceField(
-        choices=[(t, str(t)) for t in (7, 14, 30, 90, 180, 365)]
-    )
+    threshold = serializers.IntegerField(min_value=1)
+    threshold_unit = serializers.ChoiceField(choices=MilestoneUnit.choices)
     seen_at = serializers.DateTimeField(allow_null=True)
     message = serializers.SerializerMethodField()
 
@@ -36,7 +35,8 @@ class MilestoneSerializer(serializers.ModelSerializer):
             "id",
             "habit",
             "habit_title",
-            "threshold_days",
+            "threshold",
+            "threshold_unit",
             "streak_started_on",
             "achieved_at",
             "seen_at",
@@ -45,4 +45,19 @@ class MilestoneSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_message(self, obj: Milestone) -> str:
-        return _("%(days)s days in a row. Keep going!") % {"days": obj.threshold_days}
+        """Flow 18 decision 2: by the habit's kind and the milestone's unit."""
+        return _message(obj.habit.kind, obj.threshold_unit) % {"count": obj.threshold}
+
+
+def _message(kind: str, unit: str) -> str:
+    if kind == HabitKind.NEGATIVE:
+        if unit == MilestoneUnit.WEEKS:
+            return _("%(count)s weeks clean. Keep it up!")
+        if unit == MilestoneUnit.MONTHS:
+            return _("%(count)s months clean. Keep it up!")
+        return _("%(count)s days clean. Keep it up!")
+    if unit == MilestoneUnit.WEEKS:
+        return _("%(count)s weeks in a row. Keep going!")
+    if unit == MilestoneUnit.MONTHS:
+        return _("%(count)s months in a row. Keep going!")
+    return _("%(count)s days in a row. Keep going!")

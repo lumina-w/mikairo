@@ -25,7 +25,8 @@ def streak(user, django_capture_on_commit_callbacks):
 def test_milestone_creates_one_notification(user, streak):
     evaluate_habit(streak)
     notes = Notification.objects.filter(user=user, type="milestone")
-    assert notes.count() == 1 and notes.get().payload["threshold_days"] == 7
+    assert notes.count() == 1 and notes.get().payload["threshold"] == 7
+    assert notes.get().payload["threshold_unit"] == "days"
 
 
 def test_list_read_and_read_all(auth_client, user, other_user, streak):
@@ -48,7 +49,8 @@ def test_milestones_list_and_seen(auth_client, user, streak):
     body = auth_client.get("/api/v1/milestones", {"unseen": "true"}).json()
     assert body["count"] == 1
     milestone = body["results"][0]
-    assert milestone["threshold_days"] == 7 and "7" in milestone["message"]
+    assert (milestone["threshold"], milestone["threshold_unit"]) == (7, "days")
+    assert milestone["message"] == "7 days in a row. Keep going!"
     seen = auth_client.post(f"/api/v1/milestones/{milestone['id']}/seen").json()
     assert seen["seen_at"] is not None
     assert auth_client.get("/api/v1/milestones", {"unseen": "true"}).json()["count"] == 0

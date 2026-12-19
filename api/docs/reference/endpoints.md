@@ -19,7 +19,7 @@ errors and permissions per operation live there). All paths are under
 | Method | Path | Auth | Pagination | Purpose | Main error codes |
 |---|---|---|---|---|---|
 | GET | `/health` | none | none | Liveness, no sensitive data | |
-| GET | `/meta/enums` | none | none | Units, frequencies, habit kinds, link types, moments, currencies, milestone thresholds, limits (title, description, note, reminders, import and sync sizes), gamification settings (freeze price, window and maximum), privacy policy version for signup | |
+| GET | `/meta/enums` | none | none | Units, frequencies, habit kinds, link types, moments, currencies, milestone thresholds by unit, notification types, limits (title, description, note, reminders, import and sync sizes), gamification settings (freeze price, window and maximum), privacy policy version for signup | |
 
 ## Auth
 
@@ -214,10 +214,10 @@ user, instants from the device.
 
 | Method | Path | Pagination | Purpose | Rules |
 |---|---|---|---|---|
-| GET | `/notifications?unread=` | cursor | In-app notifications | |
+| GET | `/notifications?unread=` | cursor | In-app notifications: `milestone`, `report_ready`, `goal_closed`, `goal_progress`, `habit_horizon_closed`, `limit_proposal`, `calendar_sync_error`, `calendar_link_broken` (flow 18) | R9, R11 |
 | POST | `/notifications/{id}/read` | | Mark read | |
 | POST | `/notifications/read-all` | | Mark all read | |
-| GET | `/milestones?unseen=&habit=` | page | Milestones (revoked excluded) | R9 |
+| GET | `/milestones?unseen=&habit=` | page | Milestones (revoked excluded): `threshold` and `threshold_unit`, `message` by kind and unit | R9 |
 | POST | `/milestones/{id}/seen` | | Mark seen | R9 |
 
 ## Reports

@@ -23,6 +23,14 @@ class GamificationSettingsSerializer(serializers.Serializer):
     streak_freeze_max_available = serializers.IntegerField()
 
 
+class MilestoneThresholdsSerializer(serializers.Serializer):
+    """R9: the thresholds of each milestone unit (flow 18)."""
+
+    days = serializers.ListField(child=serializers.IntegerField(min_value=1))
+    weeks = serializers.ListField(child=serializers.IntegerField(min_value=1))
+    months = serializers.ListField(child=serializers.IntegerField(min_value=1))
+
+
 class EnumsSerializer(serializers.Serializer):
     units = serializers.ListField(child=serializers.ChoiceField(choices=enums.MeasureUnit.choices))
     frequencies = serializers.ListField(
@@ -34,9 +42,7 @@ class EnumsSerializer(serializers.Serializer):
     link_types = serializers.ListField(
         child=serializers.ChoiceField(choices=enums.LinkType.choices)
     )
-    milestone_thresholds = serializers.ListField(
-        child=serializers.ChoiceField(choices=[(t, str(t)) for t in enums.MILESTONE_THRESHOLDS])
-    )
+    milestone_thresholds = MilestoneThresholdsSerializer()
     locales = serializers.ListField(
         child=serializers.ChoiceField(choices=[("es", "es"), ("en", "en")])
     )

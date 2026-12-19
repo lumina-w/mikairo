@@ -393,15 +393,16 @@ archived day has no row. Base of streaks, metrics and the reports.
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id`, `habit_id` | | |
-| `threshold_days` | integer in {7, 14, 30, 90, 180, 365} | |
+| `threshold` | integer | 7 to 365 days, 4 to 52 weeks or 3 to 12 months (R9) |
+| `threshold_unit` | enum `days`, `weeks`, `months` | By the habit's frequency when earned (flow 18) |
 | `streak_started_on` | date | First day of the streak that earned it |
 | `achieved_at` | datetime | |
 | `seen_at` | datetime, nullable | |
 | `revoked_at` | datetime, nullable | A retroactive edit broke the streak (R9) |
 | `change_seq` | bigint | |
 
-Unique on `(habit_id, threshold_days, streak_started_on)`: once per threshold
-and per streak.
+Unique on `(habit_id, threshold_unit, threshold, streak_started_on)`: once per
+threshold and per streak.
 
 ## Goals
 
@@ -665,11 +666,14 @@ user; a purchase at the limit is refused (`freeze_limit_reached`, R19).
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id` | | |
-| `type` | enum `milestone`, `report_ready`, `calendar_sync_error`, `calendar_link_broken`, `goal_closed` | The `weekly_report` notices were deleted with their reports (flow 17) |
-| `payload` | json | Ids and codes only (`habit_id`, `milestone_id`, `horizon`, `period_start`, `error_code`, `goal_id`, `status`); the client renders the text |
-| `read_at` | datetime, nullable | |
+| `type` | enum `milestone`, `report_ready`, `calendar_sync_error`, `calendar_link_broken`, `goal_closed`, `goal_progress`, `habit_horizon_closed`, `limit_proposal` | The `weekly_report` notices were deleted with their reports (flow 17) |
+| `payload` | json | Ids and codes only, by type (`Notification.payload` in `api/openapi.yaml`); the client renders the text |
+| `read_at` | datetime, nullable | Read notices older than 90 days are purged (flow 18) |
 | `created_at` | datetime | |
 | `change_seq` | bigint | |
+
+A deleted notice (revoked milestone, replaced limit proposal, purge) reaches
+the devices as a sync tombstone.
 
 ### Report
 

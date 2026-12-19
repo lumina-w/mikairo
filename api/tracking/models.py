@@ -4,7 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 
-from core.enums import EvaluationHorizon, Moment, ResultState
+from core.enums import EvaluationHorizon, MilestoneUnit, Moment, ResultState
 from core.models import BaseModel, ChangeSeqModel
 
 
@@ -80,11 +80,14 @@ class PeriodResult(BaseModel, ChangeSeqModel):
 
 
 class Milestone(BaseModel, ChangeSeqModel):
-    """R9: once per habit, threshold and streak."""
+    """R9: once per habit, unit, threshold and streak (flow 18: the unit follows the frequency)."""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     habit = models.ForeignKey("habits.Habit", on_delete=models.CASCADE, related_name="milestones")
-    threshold_days = models.PositiveSmallIntegerField()
+    threshold = models.PositiveSmallIntegerField()
+    threshold_unit = models.CharField(
+        max_length=6, choices=MilestoneUnit.choices, default=MilestoneUnit.DAYS
+    )
     streak_started_on = models.DateField()
     achieved_at = models.DateTimeField()
     seen_at = models.DateTimeField(null=True, blank=True)
@@ -94,7 +97,7 @@ class Milestone(BaseModel, ChangeSeqModel):
         ordering = ["-achieved_at"]
         constraints = [
             models.UniqueConstraint(
-                fields=["habit", "threshold_days", "streak_started_on"],
+                fields=["habit", "threshold_unit", "threshold", "streak_started_on"],
                 name="uniq_milestone_per_streak",
             ),
         ]

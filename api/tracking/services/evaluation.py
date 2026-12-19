@@ -27,7 +27,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from core import registry
-from core.enums import MILESTONE_THRESHOLDS, HabitKind, HorizonResult
+from core.enums import MILESTONE_THRESHOLDS, HabitKind, HorizonResult, MilestoneUnit
 from core.models import lock_change_seq
 from core.time import local_today
 from habits.models import (
@@ -47,6 +47,7 @@ from habits.schedule import (
     QUARTER,
     STREAK_OF,
     STREAK_STEP,
+    WEEK,
     Schedule,
     Slot,
     horizon_bounds,
@@ -57,6 +58,8 @@ from tracking import scoring
 from tracking.models import HabitLog, Milestone, PeriodResult
 from tracking.signals import (
     habit_evaluated,
+    horizon_closed,
+    limit_proposed,
     milestone_achieved,
     milestone_revoked,
     period_evaluated,
@@ -397,25 +400,51 @@ def evaluate_habit(habit: Habit, now: datetime | None = None) -> Habit:
         (r for rows in by_horizon.values() for r in rows if r.is_primary),
         key=lambda r: r.period_start,
     )
-    _apply_milestones(habit, _runs(primary), now, plan.archived)
+    _apply_milestones(habit, primary, now, plan.archived)
+    _propose_limit(habit, plan, by_horizon.get(WEEK, []), today)
     habit_evaluated.send(Habit, habit=habit)
     return habit
 
 
-def _runs(results: list[PeriodResult]) -> list[tuple[date, date]]:
-    """Streak runs as (first period start, last period end); frozen periods count."""
-    runs: list[tuple[date, date]] = []
-    run_start: date | None = None
+# R9 by frequency (flow 18 decision 1): the unit of each primary horizon and
+# how many units one of its periods counts.
+MILESTONE_UNIT = {
+    DAY: MilestoneUnit.DAYS,
+    WEEK: MilestoneUnit.WEEKS,
+    BIWEEKLY_HORIZON: MilestoneUnit.WEEKS,
+    MONTH: MilestoneUnit.MONTHS,
+    QUARTER: MilestoneUnit.MONTHS,
+}
+MILESTONE_STEP = {BIWEEKLY_HORIZON: 2, QUARTER: 3}
+
+
+def _runs(
+    results: list[PeriodResult], unit: str, archived: Callable[[date], bool] = _never
+) -> list[tuple[date, int]]:
+    """Streak runs of `unit` as (first period start, length in `unit`); frozen periods
+    count, a period of another unit ends the run, archived days are not counted."""
+    runs: list[list[Any]] = []
+    open_run = False
     for result in results:
-        if result.met_minimum or result.protected_by_freeze:
-            if run_start is None:
-                run_start = result.period_start
-                runs.append((run_start, result.period_end))
-            else:
-                runs[-1] = (run_start, result.period_end)
+        if MILESTONE_UNIT[result.horizon] == unit and (
+            result.met_minimum or result.protected_by_freeze
+        ):
+            if not open_run:
+                runs.append([result.period_start, result.period_end, 0])
+                open_run = True
+            runs[-1][1] = result.period_end
+            runs[-1][2] += MILESTONE_STEP.get(result.horizon, 1)
         else:
-            run_start = None
-    return runs
+            open_run = False
+    if unit != MilestoneUnit.DAYS:
+        return [(start, length) for start, _end, length in runs]
+    out: list[tuple[date, int]] = []
+    for start, end, _length in runs:
+        span = (end - start).days + 1
+        out.append(
+            (start, span - sum(1 for i in range(span) if archived(start + timedelta(days=i))))
+        )
+    return out
 
 
 def _apply_streaks(
@@ -503,6 +532,7 @@ def _close_horizons(habit: Habit, plan: Plan, today: date, now: datetime) -> Non
         if horizon.closed_at is None:
             horizon.closed_at = now
             changed = True
+            transaction.on_commit(partial(horizon_closed.send, HabitHorizon, horizon=horizon))
         if state == HorizonResult.APPROVED and horizon.archive_offered_at is None:
             horizon.archive_offered_at = now
             changed = True
@@ -520,24 +550,29 @@ def _close_horizons(habit: Habit, plan: Plan, today: date, now: datetime) -> Non
 
 def _apply_milestones(
     habit: Habit,
-    runs: list[tuple[date, date]],
+    primary: list[PeriodResult],
     now: datetime,
     archived: Callable[[date], bool] = _never,
 ) -> None:
-    """R9: one milestone per threshold and streak; broken streaks revoke them."""
+    """R9: one milestone per unit, threshold and streak; broken streaks revoke them.
+
+    The unit follows the current frequency; milestones of another unit (runs of
+    an earlier frequency) are left as they are.
+    """
+    unit = MILESTONE_UNIT[primary_horizon(habit.frequency)]
     valid: set[tuple[int, date]] = set()
-    for start, end in runs:
-        span = (end - start).days + 1
-        covered = span - sum(1 for i in range(span) if archived(start + timedelta(days=i)))
-        valid.update((t, start) for t in MILESTONE_THRESHOLDS if covered >= t)
+    for start, length in _runs(primary, unit, archived):
+        valid.update((t, start) for t in MILESTONE_THRESHOLDS[unit] if length >= t)
     existing = {
-        (m.threshold_days, m.streak_started_on): m for m in Milestone.objects.filter(habit=habit)
+        (m.threshold, m.streak_started_on): m
+        for m in Milestone.objects.filter(habit=habit, threshold_unit=unit)
     }
     for key in sorted(valid - set(existing)):
         milestone = Milestone.objects.create(
             user=habit.user,
             habit=habit,
-            threshold_days=key[0],
+            threshold=key[0],
+            threshold_unit=unit,
             streak_started_on=key[1],
             achieved_at=now,
         )
@@ -546,10 +581,46 @@ def _apply_milestones(
         if key in valid and milestone.revoked_at is not None:
             milestone.revoked_at = None
             milestone.save(update_fields=["revoked_at", "updated_at"])
+            transaction.on_commit(partial(milestone_achieved.send, Milestone, milestone=milestone))
         elif key not in valid and milestone.revoked_at is None:
             milestone.revoked_at = now
             milestone.save(update_fields=["revoked_at", "updated_at"])
             transaction.on_commit(partial(milestone_revoked.send, Milestone, milestone=milestone))
+
+
+def _propose_limit(habit: Habit, plan: Plan, weeks: list[PeriodResult], today: date) -> None:
+    """Flow 18 decision 5 (ADR 0019 section 5): after an approved week of a quit
+    habit, propose its highest due day as the new limit when that day is below
+    the limit and not below the target. Only the week that just closed counts,
+    so a retroactive edit of an old week proposes nothing."""
+    if habit.kind != HabitKind.NEGATIVE or habit.status != HabitStatus.ACTIVE or not weeks:
+        return
+    week = weeks[-1]
+    if week.period_end < today - timedelta(days=7) or week.state == scoring.FAILED:
+        return
+    due_days: set[date] = set()
+    for item in plan.items_in(WEEK, week.period_start, week.period_end):
+        span = (item.slot.end - item.slot.start).days + 1
+        due_days.update(
+            day
+            for day in (item.slot.start + timedelta(days=i) for i in range(span))
+            if item.is_day or _allowed(item.schedule, day)
+        )
+    if not due_days:
+        return
+    current = plan.versions[-1]
+    highest = max(plan.values.get(day, 0) for day in due_days)
+    if current.target <= highest < current.minimum:
+        transaction.on_commit(
+            partial(
+                limit_proposed.send,
+                Habit,
+                habit=habit,
+                period_start=week.period_start,
+                current_limit=current.minimum,
+                proposed_limit=highest,
+            )
+        )
 
 
 def evaluate_user(user: Any, now: datetime | None = None) -> int:

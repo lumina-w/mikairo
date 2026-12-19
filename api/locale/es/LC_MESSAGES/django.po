@@ -470,11 +470,6 @@ msgstr "Elige una serie del calendario."
 msgid "A calendar is already connected."
 msgstr "Ya hay un calendario conectado."
 
-#: notifications/serializers.py:49
-#, python-format
-msgid "%(days)s days in a row. Keep going!"
-msgstr "%(days)s días seguidos. ¡Sigue así!"
-
 #: tracking/services/logs.py:29
 msgid "That check-in is already logged."
 msgstr "Ese registro ya existe."
@@ -952,3 +947,21 @@ msgstr "Elige semana, mes o trimestre."
 
 msgid "That day does not start a period of this horizon."
 msgstr "Ese día no inicia un periodo de este horizonte."
+
+msgid "%(count)s days clean. Keep it up!"
+msgstr "%(count)s días limpios. ¡Sigue así!"
+
+msgid "%(count)s days in a row. Keep going!"
+msgstr "%(count)s días seguidos. ¡Sigue así!"
+
+msgid "%(count)s months clean. Keep it up!"
+msgstr "%(count)s meses limpios. ¡Sigue así!"
+
+msgid "%(count)s months in a row. Keep going!"
+msgstr "%(count)s meses seguidos. ¡Sigue así!"
+
+msgid "%(count)s weeks clean. Keep it up!"
+msgstr "%(count)s semanas limpias. ¡Sigue así!"
+
+msgid "%(count)s weeks in a row. Keep going!"
+msgstr "%(count)s semanas seguidas. ¡Sigue así!"

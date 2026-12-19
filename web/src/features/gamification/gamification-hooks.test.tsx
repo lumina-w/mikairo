@@ -123,8 +123,10 @@ describe('milestones (R8, R9)', () => {
   const base = gamificationDb.milestones[0] as S['Milestone'];
 
   it('computes the next threshold and the variant', () => {
-    expect(nextThreshold(7)).toBe(14);
-    expect(nextThreshold(365)).toBeNull();
+    expect(nextThreshold('days', 7)).toBe(14);
+    expect(nextThreshold('days', 365)).toBeNull();
+    expect(nextThreshold('weeks', 4)).toBe(12);
+    expect(nextThreshold('months', 12)).toBeNull();
     expect(milestoneVariant(base, undefined)).toBe('build');
     expect(milestoneVariant(base, { kind: 'negative' } as S['Habit'])).toBe('quit');
   });

@@ -48,7 +48,9 @@ class EnumsView(APIView):
             "frequencies": enums.Frequency.values,
             "habit_kinds": enums.HabitKind.values,
             "link_types": enums.LinkType.values,
-            "milestone_thresholds": list(enums.MILESTONE_THRESHOLDS),
+            "milestone_thresholds": {
+                str(unit): list(values) for unit, values in enums.MILESTONE_THRESHOLDS.items()
+            },
             "locales": [code for code, _name in settings.LANGUAGES],
             "themes": ["light", "dark", "system"],
             "notification_types": enums.NotificationType.values,

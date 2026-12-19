@@ -21,7 +21,8 @@ export function MilestoneQueue() {
       key={milestone.id}
       open
       variant={variant}
-      days={milestone.threshold_days}
+      days={milestone.threshold}
+      unit={milestone.threshold_unit}
       habit={milestone.habit_title}
       nextDays={nextDays}
       onContinue={() => markSeen(milestone.id)}

@@ -8,6 +8,7 @@ penalty was not covered.
 """
 
 from datetime import datetime
+from decimal import Decimal
 from functools import partial
 from typing import Any
 
@@ -36,6 +37,7 @@ GOAL_COINS: dict[str, int] = {
     GoalHorizon.QUARTERLY: 300,
 }
 SUBGOAL_SHARE_PCT = 30
+HALF = Decimal("50.00")
 PENALTY_FACTOR = 2
 
 
@@ -137,7 +139,19 @@ def close_due_goals(user: Any, now: datetime | None = None) -> int:
             closed += 1
         else:
             refresh_family(goal)
+            _check_pace(goal, today)
     return closed
+
+
+def _check_pace(goal: Goal, today: Any) -> None:
+    """Flow 18 decision 6: one notice when half the goal's days are gone and its
+    progress is below the expected pace."""
+    from goals.services.progress import expected_pct
+    from notifications.services.receivers import notify_goal_progress
+
+    expected = expected_pct(goal, today)
+    if expected >= HALF and goal.progress_pct < expected:
+        notify_goal_progress(goal, goal.progress_pct, expected)
 
 
 def _linked_ids(goals: list[Goal]) -> set[Any]:

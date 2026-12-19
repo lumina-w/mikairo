@@ -86,9 +86,9 @@ archived stays open (R8).
 
 ## Milestones
 
-A run of met or protected primary periods reaching 7, 14, 30, 90, 180 or 365
-days grants one milestone per threshold and run (R9); a later edit that
-breaks the run revokes it.
+A run of met or protected primary periods reaching a threshold grants one
+milestone per threshold and run (R9); a later edit that breaks the run
+revokes it. The unit follows the frequency (days, weeks or months, flow 18).
 
 ## When it runs
 

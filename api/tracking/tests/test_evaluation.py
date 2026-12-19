@@ -310,7 +310,7 @@ class TestMilestones:
             log(habit, days_before(n), 1500)
         evaluate_habit(habit, NOW)
         evaluate_habit(habit, NOW)  # idempotent
-        assert list(Milestone.objects.values_list("threshold_days", "streak_started_on")) == [
+        assert list(Milestone.objects.values_list("threshold", "streak_started_on")) == [
             (7, days_before(7))
         ]
 
@@ -321,9 +321,7 @@ class TestMilestones:
         log(habit, days_before(10), 1)
         evaluate_habit(habit, NOW)
         live = Milestone.objects.filter(revoked_at__isnull=True)
-        assert list(live.values_list("threshold_days", "streak_started_on")) == [
-            (7, days_before(9))
-        ]
+        assert list(live.values_list("threshold", "streak_started_on")) == [(7, days_before(9))]
         assert Milestone.objects.filter(revoked_at__isnull=False).count() == 2
 
     def test_achievement_signal(self, user):
@@ -331,7 +329,7 @@ class TestMilestones:
         seen = []
 
         def handler(sender, milestone, **kw):
-            seen.append(milestone.threshold_days)
+            seen.append((milestone.threshold, milestone.threshold_unit))
 
         milestone_achieved.connect(handler)
         try:
@@ -340,7 +338,72 @@ class TestMilestones:
                 evaluate_habit(habit, NOW)
         finally:
             milestone_achieved.disconnect(handler)
-        assert seen == [7]
+        assert seen == [(7, "days")]
+
+
+class TestMilestoneUnits:
+    """Flow 18 decision 1: the unit follows the frequency."""
+
+    def units(self, habit):
+        return sorted(
+            Milestone.objects.filter(habit=habit, revoked_at__isnull=True).values_list(
+                "threshold_unit", "threshold"
+            )
+        )
+
+    def test_a_weekly_habit_counts_weeks(self, user):
+        habit = make_habit(
+            user,
+            date(2026, 10, 12),
+            kind="negative",
+            unit="times",
+            frequency="weekly",
+            schedule_days=[1, 2, 3, 4, 5, 6, 7],
+            times_per_period=1,
+        )
+        evaluate_habit(habit, NOW)
+        assert self.units(habit) == [("weeks", 4)]
+
+    def test_a_biweekly_period_counts_two_weeks(self, user):
+        habit = make_habit(
+            user,
+            date(2026, 10, 12),
+            kind="negative",
+            unit="times",
+            frequency="biweekly",
+            schedule_days=[1],
+        )
+        evaluate_habit(habit, NOW)
+        assert len(results(habit, "biweekly")) == 2
+        assert self.units(habit) == [("weeks", 4)]
+
+    def test_a_quarter_counts_three_months(self, user):
+        habit = make_habit(
+            user, date(2026, 7, 1), kind="negative", unit="times", frequency="quarterly"
+        )
+        evaluate_habit(habit, NOW)
+        assert self.units(habit) == [("months", 3)]
+
+    def test_a_frequency_change_keeps_the_earlier_unit(self, user):
+        habit = make_habit(user, date(2026, 10, 12), kind="negative", unit="times")
+        evaluate_habit(habit, NOW)
+        assert self.units(habit) == [("days", 7), ("days", 14)]
+        weekly = {
+            "frequency": "weekly",
+            "schedule_days": [1, 2, 3, 4, 5, 6, 7],
+            "times_per_period": 1,
+        }
+        version = HabitConfigVersion.objects.get(habit=habit)
+        version.pk = None
+        version.effective_from = date(2026, 10, 26)
+        for key, value in weekly.items():
+            setattr(version, key, value)
+            setattr(habit, key, value)
+        version.save()
+        habit.save()
+        evaluate_habit(habit, NOW)
+        # The daily run (12-10 to 25-10) keeps its milestones; two weeks earn none yet.
+        assert self.units(habit) == [("days", 7), ("days", 14)]
 
 
 def test_period_evaluated_reports_primary_rows_and_the_previous_state(user):

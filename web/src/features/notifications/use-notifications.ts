@@ -34,7 +34,7 @@ export function useReadAllNotifications() {
   });
 }
 
-/** The notice payload: ids and codes only (`habit_id`, `milestone_id`, `threshold_days`, `week_start`, `error_code`, `goal_id`, `status`). */
+/** The notice payload: ids and codes only, by type (see `Notification.payload` in the contract). */
 export function noticePayload(notice: AppNotification): Record<string, unknown> {
   return notice.payload;
 }
@@ -45,7 +45,10 @@ export function noticeTarget(notice: AppNotification): string | null {
   const habit = typeof payload.habit_id === 'string' ? payload.habit_id : null;
   switch (notice.type) {
     case 'milestone':
+    case 'habit_horizon_closed':
       return habit ? `/habits/${habit}` : null;
+    case 'limit_proposal':
+      return habit ? `/habits/${habit}/edit` : null;
     case 'report_ready':
       return typeof payload.horizon === 'string' && typeof payload.period_start === 'string'
         ? `/reports/${payload.horizon}/${payload.period_start}`
@@ -54,6 +57,7 @@ export function noticeTarget(notice: AppNotification): string | null {
     case 'calendar_link_broken':
       return '/settings/calendar';
     case 'goal_closed':
+    case 'goal_progress':
       return null; // the goal screens wait for their @mikairo/ui components (flow 14)
   }
 }

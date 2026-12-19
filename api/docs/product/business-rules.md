@@ -180,19 +180,23 @@ and the "keep logging" switch are gone.
   never evaluated, its streaks resume where they stopped, and a new horizon
   opens when the last one has closed.
 
-### R9. Milestones at 7, 14, 30, 90, 180 and 365 days
+### R9. Milestones by frequency
 
-- When a streak, measured **in days**, reaches a threshold, one `Milestone`
-  is created per habit, threshold and streak (`streak_started_on`), plus a
-  `milestone` notification.
-- Days of a weekly or monthly streak are the days covered by its consecutive
-  periods.
-- A retroactive change that breaks the streak sets `revoked_at` on its
-  milestones; they are hidden, never deleted. A new streak can earn the same
-  threshold again.
-- ADR 0020 section 11 sets the thresholds by frequency: daily habits 7, 14,
-  30, 90, 180 and 365 days; weekly and biweekly habits 4, 12, 26 and 52
-  weeks; monthly and quarterly habits 3, 6 and 12 months.
+- Thresholds by the habit's frequency (ADR 0020 section 11, flow 18): daily
+  habits 7, 14, 30, 90, 180 and 365 days; weekly and biweekly habits 4, 12,
+  26 and 52 weeks; monthly and quarterly habits 3, 6 and 12 months.
+- The run is the habit's own streak: consecutive met or protected periods of
+  its primary horizon. A biweekly period counts two weeks, a quarter three
+  months; archived days are not counted.
+- When the run reaches a threshold, one `Milestone` is created per habit,
+  unit, threshold and run (`streak_started_on`), plus one `milestone`
+  notification. Its message depends on the kind and the unit ("N days in a
+  row" for build habits, "N weeks clean" for quit habits).
+- After a change of frequency the unit follows the current frequency; runs of
+  the previous frequency keep their milestones.
+- A retroactive change that breaks the run sets `revoked_at` on its
+  milestones (hidden, never deleted) and deletes their notifications. A new
+  run can earn the same threshold again.
 
 ## Reports and week
 

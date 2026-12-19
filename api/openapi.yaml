@@ -130,12 +130,22 @@ paths:
                 - free
                 - calendar
                 milestone_thresholds:
-                - 7
-                - 14
-                - 30
-                - 90
-                - 180
-                - 365
+                  days:
+                  - 7
+                  - 14
+                  - 30
+                  - 90
+                  - 180
+                  - 365
+                  weeks:
+                  - 4
+                  - 12
+                  - 26
+                  - 52
+                  months:
+                  - 3
+                  - 6
+                  - 12
                 locales:
                 - es
                 - en
@@ -6063,7 +6073,8 @@ paths:
                   payload:
                     habit_id: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                     milestone_id: 15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a
-                    threshold_days: 7
+                    threshold: 7
+                    threshold_unit: days
                   read_at: null
                   created_at: '2026-11-09T05:05:11Z'
         '400':
@@ -6100,7 +6111,8 @@ paths:
                 payload:
                   habit_id: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                   milestone_id: 15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a
-                  threshold_days: 7
+                  threshold: 7
+                  threshold_unit: days
                 read_at: '2026-11-09T14:30:00Z'
                 created_at: '2026-11-09T05:05:11Z'
         '401':
@@ -6718,11 +6730,12 @@ paths:
                 - id: 15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a
                   habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                   habit_title: Drink water
-                  threshold_days: 7
+                  threshold: 7
+                  threshold_unit: days
                   streak_started_on: '2026-11-03'
                   achieved_at: '2026-11-09T05:05:11Z'
                   seen_at: null
-                  message: ¡Una semana seguida! Sigue así.
+                  message: 7 days in a row. Keep going!
         '401':
           $ref: '#/components/responses/Unauthorized'
         '429':
@@ -6753,11 +6766,12 @@ paths:
                 id: 15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a
                 habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                 habit_title: Drink water
-                threshold_days: 7
+                threshold: 7
+                threshold_unit: days
                 streak_started_on: '2026-11-03'
                 achieved_at: '2026-11-09T05:05:11Z'
                 seen_at: '2026-11-09T14:30:00Z'
-                message: ¡Una semana seguida! Sigue así.
+                message: 7 days in a row. Keep going!
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -7159,6 +7173,9 @@ components:
       - calendar_sync_error
       - calendar_link_broken
       - goal_closed
+      - goal_progress
+      - habit_horizon_closed
+      - limit_proposal
     ExportStatus:
       type: string
       enum:
@@ -7248,15 +7265,38 @@ components:
       minimum: 1
       maximum: 7
       description: 'ISO weekday: 1 = Monday ... 7 = Sunday.'
-    MilestoneThreshold:
-      type: integer
+    MilestoneUnit:
+      type: string
+      description: 'R9 by frequency (flow 18): `days` for daily habits, `weeks` for weekly and biweekly ones,
+        `months` for monthly and quarterly ones.'
       enum:
-      - 7
-      - 14
-      - 30
-      - 90
-      - 180
-      - 365
+      - days
+      - weeks
+      - months
+    MilestoneThresholds:
+      type: object
+      description: The milestone thresholds of each unit (R9).
+      required:
+      - days
+      - weeks
+      - months
+      properties:
+        days:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+        weeks:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+        months:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+      additionalProperties: false
     ErrorCode:
       type: string
       enum:
@@ -7428,9 +7468,7 @@ components:
           items:
             $ref: '#/components/schemas/LinkType'
         milestone_thresholds:
-          type: array
-          items:
-            $ref: '#/components/schemas/MilestoneThreshold'
+          $ref: '#/components/schemas/MilestoneThresholds'
         locales:
           type: array
           items:
@@ -12259,8 +12297,12 @@ components:
           $ref: '#/components/schemas/NotificationType'
         payload:
           type: object
-          description: 'Ids and codes only: `habit_id`, `milestone_id`, `threshold_days`, `horizon` and `period_start`
-            (`report_ready`), `goal_id` and `status` (`goal_closed`), `error_code`. The client renders the text.'
+          description: 'Ids and codes only, by type: `milestone` (`habit_id`, `milestone_id`, `threshold`, `threshold_unit`),
+            `report_ready` (`horizon`, `period_start`), `goal_closed` (`goal_id`, `status`), `goal_progress` (`goal_id`,
+            `progress_pct`, `expected_pct`, decimal strings), `habit_horizon_closed` (`habit_id`, `horizon_id`, `result`:
+            `approved` or `failed`), `limit_proposal` (`habit_id`, `period_start` of the approved week, `current_limit`,
+            `proposed_limit`, integers in the habit''s base unit), `calendar_sync_error` (`error_code`) and `calendar_link_broken`
+            (`habit_id`). The client renders the text.'
         read_at:
           type:
           - string
@@ -12285,7 +12327,8 @@ components:
       - id
       - habit
       - habit_title
-      - threshold_days
+      - threshold
+      - threshold_unit
       - streak_started_on
       - achieved_at
       - seen_at
@@ -12299,8 +12342,12 @@ components:
           format: uuid
         habit_title:
           type: string
-        threshold_days:
-          $ref: '#/components/schemas/MilestoneThreshold'
+        threshold:
+          type: integer
+          minimum: 1
+          description: The streak length reached, in `threshold_unit` (R9).
+        threshold_unit:
+          $ref: '#/components/schemas/MilestoneUnit'
         streak_started_on:
           type: string
           format: date
@@ -12314,7 +12361,8 @@ components:
           format: date-time
         message:
           type: string
-          description: Congratulation text translated to the user's locale.
+          description: Congratulation text by the habit's kind and the unit, translated to the user's locale (flow
+            18 decision 2).
       additionalProperties: false
     AllauthEnvelope:
       type: object

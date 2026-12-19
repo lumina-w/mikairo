@@ -104,7 +104,9 @@
       "habit_consolidated": "Habit consolidated",
       "report_ready": "Your report is ready",
       "calendar_sync_error": "We could not sync your calendar",
-      "calendar_link_broken": "A linked block no longer exists"
+      "calendar_link_broken": "A linked block no longer exists",
+      "limit_proposal": "You could lower your limit",
+      "goal_progress": "Your goal is behind its pace"
     },
     "unread": "Unread",
     "weekOf": "Week of {{date}}",
@@ -113,6 +115,12 @@
       "week": "Your weekly report is ready",
       "month": "Your monthly report is ready",
       "quarter": "Your quarterly report is ready"
-    }
+    },
+    "milestoneBy": {
+      "weeks": "New milestone: {{count}} weeks",
+      "months": "New milestone: {{count}} months"
+    },
+    "horizonApproved": "Your habit's horizon closed approved",
+    "horizonFailed": "Your habit's horizon closed unmet"
   }
 }

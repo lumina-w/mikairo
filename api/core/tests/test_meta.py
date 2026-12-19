@@ -30,7 +30,11 @@ def test_enums_are_public_and_cacheable(api_client):
     assert body["frequencies"] == ["daily", "weekly", "biweekly", "monthly", "quarterly"]
     assert body["currencies"] == ["cop", "usd"]
     assert body["moments"] == ["morning", "afternoon", "evening"]
-    assert body["milestone_thresholds"] == [7, 14, 30, 90, 180, 365]
+    assert body["milestone_thresholds"] == {
+        "days": [7, 14, 30, 90, 180, 365],
+        "weeks": [4, 12, 26, 52],
+        "months": [3, 6, 12],
+    }
     assert body["gamification"] == {
         "coins_per_minimum": 5,
         "coins_per_target": 5,
