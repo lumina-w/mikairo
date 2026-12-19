@@ -11,28 +11,30 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A label names a form field. It is a native `label` linked to its field with `htmlFor`, so clicking it focuses the field and screen readers read it as the field name.
+A label names a form field. It is a native `label` linked to its field with `htmlFor`, so clicking it focuses the field and screen readers read it as the field name. The asterisk of a required field is an [Icon](?path=/docs/atoms-icon--docs) (Lucide Asterisk, `xs`, `danger` tone), hidden from assistive technology.
+
+[FormField](?path=/docs/molecules-formfield--docs) and [CheckboxField](?path=/docs/molecules-checkboxfield--docs) render it for their fields, passing `htmlFor`, `disabled` and, in FormField, `required`.
 
 ## When to use
 
-- **Every form field:** Input, Checkbox and the fields still to come each get a visible label.
+- **Every form field:** an [Input](?path=/docs/atoms-input--docs), a [Textarea](?path=/docs/atoms-textarea--docs) or a [Checkbox](?path=/docs/atoms-checkbox--docs) each get a visible label. Inside FormField or CheckboxField the label is already there.
 - **A required field:** pass `required`, which adds a red asterisk; the control carries its own `required` so a screen reader announces it.
 - **A heading over a group of fields:** Use [Text](?path=/docs/atoms-text--docs) inside a `fieldset` legend instead.
 
 ## Anatomy
 
 1. **Text:** the field name in the `label` text style.
-2. **Required mark (required fields):** a [Lucide](?path=/docs/foundations-iconography--docs) asterisk at `icon-xs` in `danger-text`, hidden from assistive technology.
+2. **Required mark (required fields):** an [Icon](?path=/docs/atoms-icon--docs) of the [Lucide](?path=/docs/foundations-iconography--docs) Asterisk at `icon-xs` in the `danger` tone (`danger-text`), centred on the text and hidden from assistive technology.
 
 <ThemePreview of={LabelStories.Playground} />
 
 ## Variants
 
-Label has no variants.
+Label has no variants: every label has the same look, and only its state changes.
 
 ## Sizes
 
-Label has one size, the `label` text style.
+Label has one size, the `label` text style; the asterisk is `icon-xs`.
 
 ## States
 
@@ -59,11 +61,22 @@ Label has one size, the `label` text style.
       <ThemePreview of={LabelStories.Required} layout="cells" />
     </tr>
     <tr>
-      <td>Disabled</td>
       <td>
-        Its field is disabled: the text turns <code>fg-subtle</code>, which keeps 4.5:1.
+        Disabled (<code>disabled</code>)
+      </td>
+      <td>
+        Its field is disabled: the text turns <code>fg-subtle</code>, which keeps 4.5:1, and the
+        pointer shows not-allowed.
       </td>
       <ThemePreview of={LabelStories.Disabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Disabled and required</td>
+      <td>
+        A required field that is disabled: the text softens and the asterisk keeps{' '}
+        <code>danger-text</code>.
+      </td>
+      <ThemePreview of={LabelStories.DisabledRequired} layout="cells" />
     </tr>
   </tbody>
 </table>
@@ -83,6 +96,8 @@ Label has one size, the `label` text style.
 ## Props
 
 <PropsTable of={LabelStories} />
+
+`htmlFor` and every other attribute of a native `label` reach the `label`; `htmlFor` is the `id` of the field it names. `disabled` only changes the look: pass it together with the field's own `disabled`. `required` only adds the asterisk: the field itself still needs `required` so a screen reader announces it.
 
 ## Accessibility
 

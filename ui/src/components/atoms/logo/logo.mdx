@@ -13,16 +13,21 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 The logo is the brand mark, alone (isotype) or with the product name beside it (full). The name comes from the `name` prop, never from the component, and the mark colours are theme variables, so it follows light and dark on its own.
 
+Logo uses no other component of the library: the mark is an inline SVG of two circles, and the name a plain text span. [AuthTemplate](?path=/docs/templates-authtemplate--docs) and [AuthSkeleton](?path=/docs/templates-authskeleton--docs) show it through the frame they share: the `full` variant at `sm` in the `onAction` tone on the brand panel of wide screens, and the `full` variant at `sm`, labelled with the product name, above the form on narrow screens.
+
 ## When to use
 
 - **App header and splash:** the `full` variant with the product name.
 - **Tight space:** the `isotype` variant, such as a collapsed sidebar.
 - **Favicons and store icons:** Use the files of [Brand files](?path=/docs/guides-brand-files--docs) instead.
+- **A drawing for an empty or waiting screen:** Use [Illustration](?path=/docs/atoms-illustration--docs) instead.
+- **An icon inside text or a control:** Use [Icon](?path=/docs/atoms-icon--docs) instead.
 
 ## Anatomy
 
-1. **Mark:** the arc in `action` and the dot in `streak`.
-2. **Name (optional):** the product name in the display family, bold, passed in `name`.
+1. **Mark:** an inline SVG, square at the `size`: the arc in `action` and the dot in `streak` in the default tone. It is always `aria-hidden`.
+2. **Name (`full` only):** the product name passed in `name`, on one line, in the display family, bold, in the text style of the `size`. It is `aria-hidden`: `label` names the logo.
+3. **Gap:** `gap-inline` between the mark and the name.
 
 <ThemePreview of={LogoStories.Playground} />
 
@@ -119,6 +124,7 @@ The mark followed by the product name.
     <tr>
       <th>Size</th>
       <th>Height token</th>
+      <th>Name style</th>
       <th>Use</th>
       <th>Light</th>
       <th>Dark</th>
@@ -132,7 +138,10 @@ The mark followed by the product name.
       <td>
         <code>icon-lg</code>
       </td>
-      <td>Headers and compact bars.</td>
+      <td>
+        <code>title</code>
+      </td>
+      <td>Headers and compact bars, and both logos of the sign-in frame.</td>
       <ThemePreview of={LogoStories.Small} layout="cells" />
     </tr>
     <tr>
@@ -142,7 +151,10 @@ The mark followed by the product name.
       <td>
         <code>icon-xl</code>
       </td>
-      <td>Sign-in and empty screens.</td>
+      <td>
+        <code>heading-2</code>
+      </td>
+      <td>The default, for empty and standalone screens.</td>
       <ThemePreview of={LogoStories.Playground} layout="cells" />
     </tr>
     <tr>
@@ -151,6 +163,9 @@ The mark followed by the product name.
       </td>
       <td>
         <code>icon-hero</code>
+      </td>
+      <td>
+        <code>display</code>
       </td>
       <td>Splash and welcome screens.</td>
       <ThemePreview of={LogoStories.Large} layout="cells" />
@@ -174,14 +189,20 @@ The mark followed by the product name.
       <td>
         Labelled (<code>label</code>, <code>role="img"</code>)
       </td>
-      <td>The logo is the only thing that names the product on the screen.</td>
+      <td>
+        The logo is the only thing that names the product on the screen: it is one image named by{' '}
+        <code>label</code>, and its name text is not read twice.
+      </td>
       <ThemePreview of={LogoStories.Playground} layout="cells" />
     </tr>
     <tr>
       <td>
         Decorative (<code>aria-hidden</code>)
       </td>
-      <td>The product name is already in text nearby.</td>
+      <td>
+        The default without <code>label</code>, when the product name is already in text nearby: the
+        whole logo is hidden from assistive technology.
+      </td>
       <ThemePreview of={LogoStories.Decorative} layout="cells" />
     </tr>
   </tbody>
@@ -199,6 +220,11 @@ The mark followed by the product name.
     { part: 'Mark (lg)', token: '--mk-size-icon-hero' },
     { part: 'Name', token: '--mk-font-family-display' },
     { part: 'Name', token: '--mk-font-weight-bold' },
+    { part: 'Name', token: '--mk-color-fg' },
+    { part: 'Name (on action)', token: '--mk-color-on-action' },
+    { part: 'Name (sm)', token: '--mk-text-style-title' },
+    { part: 'Name (md)', token: '--mk-text-style-heading-2' },
+    { part: 'Name (lg)', token: '--mk-text-style-display' },
     { part: 'Gap', token: '--mk-gap-inline' },
   ]}
 />
@@ -206,6 +232,8 @@ The mark followed by the product name.
 ## Props
 
 <PropsTable of={LogoStories} />
+
+`variant="full"` shows the name only when `name` is passed; without it the full logo shows the mark alone. `label` and `name` are separate on purpose: `name` is what the eye reads, `label` what assistive technology reads, and a logo with a name but no label is decorative. The `mono` tone draws the mark and the name in the current text colour, so its parent sets the colour; `onAction` expects an `action` fill behind it. `className` places the logo; the size comes only from `size`.
 
 ## Accessibility
 

@@ -14,15 +14,18 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 A divider is a thin line that separates groups of content. It is decorative: hidden from assistive technology, so structure comes from headings and lists, never from the line.
 
+Divider uses no other component of the library. [LabeledDivider](?path=/docs/molecules-labeleddivider--docs) is built from it: two horizontal dividers that stretch on each side of a short word, such as or between two ways to sign in. The examples on this page put [Text](?path=/docs/atoms-text--docs) on each side of the line.
+
 ## When to use
 
 - **Between groups in a list or a sheet:** the `horizontal` orientation.
 - **Between items on a row:** the `vertical` orientation, which stretches with the row.
+- **A break with a word in it, such as or:** Use [LabeledDivider](?path=/docs/molecules-labeleddivider--docs) instead.
 - **A break that carries meaning:** Use a heading instead.
 
 ## Anatomy
 
-1. **Line:** one pixel of `border`.
+1. **Line:** an empty `div` with `aria-hidden="true"`, filled with `border`, one `border-width-default` (1 px) thick. A horizontal line is as wide as its container; a vertical one stretches to the height of its row. It never shrinks in a flex row.
 
 <ThemePreview of={DividerStories.Playground} />
 
@@ -30,9 +33,9 @@ A divider is a thin line that separates groups of content. It is decorative: hid
 
 ### Horizontal
 
-A full-width line.
+The default (`orientation="horizontal"`): a line as wide as its container.
 
-**When to use:** between stacked groups.
+**When to use:** between stacked groups, such as two sections of a sheet.
 
 **When not to use:** between items on a row; use `vertical`.
 
@@ -42,7 +45,7 @@ A full-width line.
 
 ### Vertical
 
-A line as tall as its row.
+`orientation="vertical"`: a line as tall as its row, which needs a flex row with a height or with items that give it one.
 
 **When to use:** between items on a row, such as two links.
 
@@ -54,7 +57,7 @@ A line as tall as its row.
 
 ## Sizes
 
-Divider has one thickness, one pixel.
+Divider has one thickness, the 1 px `border-width-default`. Its length follows its container: the full width for `horizontal`, the full height of the row for `vertical`.
 
 ## States
 
@@ -70,7 +73,7 @@ Divider has one thickness, one pixel.
   <tbody>
     <tr>
       <td>Rest</td>
-      <td>Divider has no other state.</td>
+      <td>The only state: a divider is not interactive and does not change.</td>
       <ThemePreview of={DividerStories.Playground} layout="cells" />
     </tr>
   </tbody>
@@ -91,15 +94,18 @@ The line is one pixel thick, the value of the default border width.
 
 <PropsTable of={DividerStories} />
 
+Divider takes no children and no colour: `orientation` sets its direction, and `className` only places it, such as a margin, or `w-auto flex-1` to share a row with a word as LabeledDivider does.
+
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The divider is `aria-hidden`, so headings and lists carry the structure. Verified by `src/components/atoms/divider/divider.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphics needed to understand the content have 3:1 against their surroundings. It does not apply: the line is decorative and the content it separates is understood without it.
 
 Divider has no keyboard interaction.
 
 ## Content
 
-- **Text:** Divider has no text. A labelled break, such as or between two sign-in options, is a molecule still to come.
+- **Text:** Divider has no text. A labelled break, such as or between two sign-in options, is a [LabeledDivider](?path=/docs/molecules-labeleddivider--docs).
 
 ## Do and don't
 

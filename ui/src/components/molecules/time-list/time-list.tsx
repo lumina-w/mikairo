@@ -15,23 +15,31 @@ export interface TimeListLabels {
 export type TimeListColumn = 'hour' | 'minute' | 'period';
 
 export interface TimeListProps {
+  /** Extra classes for layout, such as width or margin; never to restyle the component. */
   className?: string;
   /** A 12-hour clock with a.m. and p.m., or a 24-hour one; the `locale`'s by default. */
   hourCycle?: 12 | 24;
   /** Focuses the chosen hour, or the first one, when the TimeList mounts, such as in a Popover. */
   initialFocus?: boolean;
+  /** The names of the hour, minute and period columns, passed by the product in its language. */
   labels: TimeListLabels;
   /** The language of the a.m. and p.m. names and of the default clock, such as `es` or `en`. */
   locale?: string;
-  /** The latest time that can be chosen, as `HH:MM`. */
+  /**
+   * The latest time that can be chosen, as `HH:MM`; options after it are faded, and an hour or a
+   * period whose kept minute would pass it gives the last listed minute inside instead.
+   */
   max?: string;
-  /** The earliest time that can be chosen, as `HH:MM`. */
+  /**
+   * The earliest time that can be chosen, as `HH:MM`; options before it are faded, and an hour or
+   * a period whose kept minute would fall before it gives the first listed minute inside instead.
+   */
   min?: string;
-  /** The minutes between options: 5 by default, so the column stays short. */
+  /** The minutes between options: 5 by default, so the column stays short; rounded, 1 to 30. */
   minuteStep?: number;
-  /** Runs with the new time as `HH:MM` and the column that changed it. */
+  /** Runs with the new time as 24-hour `HH:MM` and the column that changed it. */
   onSelect: (value: string, column: TimeListColumn) => void;
-  /** The chosen time as `HH:MM`; empty or left out when there is none. */
+  /** The chosen time as 24-hour `HH:MM`; empty, left out or not a real time when there is none. */
   value?: string;
 }
 
@@ -114,6 +122,21 @@ export function TimeList({
   }, []);
 
   const inRange = (from: number, to: number) => to >= minTime && from <= maxTime;
+  // An hour or a period keeps the chosen minute, which can fall outside `min` or `max` (21:45
+  // against 21:30): the time then moves to the nearest minute of the list inside the range.
+  const clamp = (time: number) => {
+    if (time < minTime) {
+      const start = Math.floor(minTime / 60) * 60;
+      const next = start + Math.ceil((minTime - start) / step) * step;
+      return next < start + 60 && next <= maxTime ? next : minTime;
+    }
+    if (time > maxTime) {
+      const start = Math.floor(maxTime / 60) * 60;
+      const previous = start + Math.floor((maxTime - start) / step) * step;
+      return previous >= minTime ? previous : maxTime;
+    }
+    return time;
+  };
   const pm = hour !== undefined && hour >= 12;
 
   const hourOptions: Option[] = Array.from({ length: cycle === 12 ? 12 : 24 }, (_, index) => {
@@ -199,7 +222,7 @@ export function TimeList({
                 disabled={option.disabled}
                 onKeyDown={onKey}
                 onClick={() => {
-                  if (!option.disabled) onSelect(toTime(option.time), column);
+                  if (!option.disabled) onSelect(toTime(clamp(option.time)), column);
                 }}
               >
                 {option.label}

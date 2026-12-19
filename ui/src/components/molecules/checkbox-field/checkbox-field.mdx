@@ -13,7 +13,14 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A checkbox field joins a [Checkbox](?path=/docs/atoms-checkbox--docs), its [Label](?path=/docs/atoms-label--docs) beside it and a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) under it. The label can hold a [Link](?path=/docs/atoms-link--docs), such as the terms: clicking the text toggles the box, clicking the link opens it without toggling.
+A checkbox field joins a checkbox, its label beside it and an optional message under it, such as accepting the terms. Clicking the label text toggles the box; clicking a link inside the label opens it without toggling.
+
+It is built from these library components:
+
+- [Checkbox](?path=/docs/atoms-checkbox--docs): the box and its 44 px hit area. Every native checkbox prop the field does not use (`name`, `checked`, `defaultChecked`, `onChange`) goes to it, and it draws the [Tooltip](?path=/docs/atoms-tooltip--docs) with `disabledReason` when the field is disabled.
+- [Label](?path=/docs/atoms-label--docs): the text beside the box, pointing at it with `htmlFor`, softened to `fg-subtle` when disabled.
+- [FieldMessage](?path=/docs/molecules-fieldmessage--docs): the helper, or the error in its place, aligned with the label.
+- [Link](?path=/docs/atoms-link--docs): not built in, but the one component the label may hold, passed in `children`, such as the terms and the privacy policy.
 
 ## When to use
 
@@ -24,9 +31,9 @@ A checkbox field joins a [Checkbox](?path=/docs/atoms-checkbox--docs), its [Labe
 
 ## Anatomy
 
-1. **Checkbox:** the 22 px box inside its 44 px hit area.
-2. **Label:** beside the box, centred on its hit area; it may hold links.
-3. **Message (optional):** the helper, or the error in its place, aligned with the label.
+1. **Checkbox:** a Checkbox, the 22 px box inside its 44 px hit area.
+2. **Label:** a Label beside the box, centred on its hit area; it may hold Links and wraps under itself, never under the box.
+3. **Message (optional):** a FieldMessage with the helper, or the error in its place, indented by the hit area so it lines up with the label. With neither `helper` nor `error`, nothing renders under the label.
 
 <ThemePreview of={CheckboxFieldStories.Playground} />
 
@@ -48,6 +55,18 @@ The label holds links to documents the person accepts.
     { part: 'Link', token: '--mk-color-action' },
   ]}
 />
+
+### Plain
+
+A short label and nothing else.
+
+**When to use:** a choice the label explains alone, such as Remember this device.
+
+**When not to use:** a consent to a document; link the document in the label.
+
+<ThemePreview of={CheckboxFieldStories.Plain} />
+
+<ComponentTokens rows={[{ part: 'Label', token: '--mk-text-style-label' }]} />
 
 ### With helper
 
@@ -83,8 +102,36 @@ CheckboxField has one size: the 44 px hit area of the Checkbox, with the label c
       <ThemePreview of={CheckboxFieldStories.Playground} layout="cells" />
     </tr>
     <tr>
-      <td>Checked</td>
-      <td>The person chose the option; the box fills with the check.</td>
+      <td>
+        Required (<code>required</code>, <code>requiredMessage</code>)
+      </td>
+      <td>
+        The box must be checked before the form is sent: the Label shows the danger asterisk. A
+        submit with the box empty shows <code>requiredMessage</code> as the error, in place of the
+        browser's bubble, until the person checks the box.
+      </td>
+      <ThemePreview of={CheckboxFieldStories.Required} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over the box: its border turns <code>fg-subtle</code>. A disabled box does not
+        change.
+      </td>
+      <ThemePreview of={CheckboxFieldStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>The checkbox has keyboard focus: the focus outline goes around the box.</td>
+      <ThemePreview of={CheckboxFieldStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Checked (<code>checked</code>, <code>defaultChecked</code>)
+      </td>
+      <td>
+        The person chose the option; the box fills with <code>action</code> and the check grows in.
+      </td>
       <ThemePreview of={CheckboxFieldStories.Checked} layout="cells" />
     </tr>
     <tr>
@@ -92,8 +139,8 @@ CheckboxField has one size: the 44 px hit area of the Checkbox, with the label c
         Error (<code>error</code>)
       </td>
       <td>
-        A required box was left empty: the box turns danger, the error is announced and describes
-        the checkbox.
+        The product sets an error, such as one from the server: the box turns danger, the error is
+        announced and describes the checkbox.
       </td>
       <ThemePreview of={CheckboxFieldStories.Invalid} layout="cells" />
     </tr>
@@ -106,6 +153,14 @@ CheckboxField has one size: the 44 px hit area of the Checkbox, with the label c
         <code>disabledReason</code>.
       </td>
       <ThemePreview of={CheckboxFieldStories.Disabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Disabled and checked</td>
+      <td>
+        A choice that is on and cannot be turned off here, such as one set by the organization; the
+        box keeps its fill, faded, and the tooltip says why.
+      </td>
+      <ThemePreview of={CheckboxFieldStories.DisabledChecked} layout="cells" />
     </tr>
   </tbody>
 </table>
@@ -123,16 +178,24 @@ CheckboxField has one size: the 44 px hit area of the Checkbox, with the label c
 
 ## Props
 
-<PropsTable of={CheckboxFieldStories} />
+<PropsTable
+  of={CheckboxFieldStories}
+  requiredWhen={{
+    disabledReason: 'When disabled is true',
+    requiredMessage: 'When required is true',
+  }}
+/>
 
-Every prop of a native checkbox that the table does not list, such as `name`, `checked`, `defaultChecked`, `required` or `onChange`, goes to the checkbox.
+Every prop of a native checkbox that the table does not list, such as `checked`, `defaultChecked` or `onChange`, goes to the checkbox; `aria-describedby`, `aria-invalid` and `type` are set by the field. Pass `checked` with `onChange` to own the state, or `defaultChecked` to leave it to the box.
+
+`error` wins over `helper`: while it shows, the helper is hidden. `required` marks the native checkbox and shows the Label's asterisk, and requires `requiredMessage`: when the form is submitted with the box empty, the field stops the browser's bubble, shows `requiredMessage` as its error and still calls your `onInvalid`; checking the box clears it. Any other check is the product's: it sets `error`, which wins over `requiredMessage` too. `disabled` keeps the box focusable and inert (`aria-disabled`, never the native attribute) and requires `disabledReason`.
 
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label names the checkbox and the message describes it. Verified by `src/components/molecules/checkbox-field/checkbox-field.test.tsx`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The box takes clicks over 44 px and the label toggles it too. Verified by `e2e/components.a11y.spec.ts`.
 - [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. The error marks the checkbox invalid, describes it and is announced. Verified by `src/components/molecules/checkbox-field/checkbox-field.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The checkbox is named by the whole label, links included, and exposes checked, invalid and disabled. Verified by `src/components/molecules/checkbox-field/checkbox-field.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The checkbox is named by the whole label, links included, and exposes checked and `aria-invalid`; a disabled one is described by its reason. Verified by `src/components/molecules/checkbox-field/checkbox-field.test.tsx`. The `aria-disabled` of a disabled box is set by the Checkbox, verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
 
 <table>
   <thead>
@@ -152,13 +215,19 @@ Every prop of a native checkbox that the table does not list, such as `name`, `c
       <td>
         <kbd>Space</kbd>
       </td>
-      <td>On the checkbox, checks or unchecks it.</td>
+      <td>On the checkbox, checks or unchecks it; on a disabled one, does nothing.</td>
     </tr>
     <tr>
       <td>
         <kbd>Enter</kbd>
       </td>
       <td>On a link, opens it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>On a disabled checkbox, closes the tooltip with its reason.</td>
     </tr>
   </tbody>
 </table>

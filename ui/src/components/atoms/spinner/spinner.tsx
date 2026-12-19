@@ -6,10 +6,17 @@ import { cn } from '@/lib/cn';
 export type SpinnerSize = 'sm' | 'md';
 
 export interface SpinnerProps {
+  /** Extra classes for layout on the wrapping `span`, such as a margin; never to set the colour. */
   className?: string;
-  /** Announced as a status when the spinner stands alone; inside a busy control leave it out. */
+  /**
+   * What is loading, kept visually hidden in a `role="status"` region when the spinner stands
+   * alone. Leave it out inside a busy control: the spinner is then decorative.
+   */
   label?: string;
-  /** Small inside a control such as a loading button, medium for a loading area. */
+  /**
+   * The ring size: `sm` (`icon-sm`, 16 px) inside a control such as a loading Button, `md`
+   * (`icon-md`, 20 px) for a loading area.
+   */
   size?: SpinnerSize;
 }
 

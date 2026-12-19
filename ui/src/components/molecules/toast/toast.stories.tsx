@@ -60,3 +60,13 @@ export const Wrapping: Story = {
     children: 'Your weekly report is ready. Open Reports to see planned against done.',
   },
 };
+export const UndoHover: Story = {
+  ...WithUndo,
+  tags: ['!dev'],
+  parameters: { pseudo: { hover: ['button:not([aria-label])'] } },
+};
+export const UndoFocus: Story = {
+  ...WithUndo,
+  tags: ['!dev'],
+  parameters: { pseudo: { focusVisible: ['button:not([aria-label])'] } },
+};

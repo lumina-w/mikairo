@@ -40,6 +40,10 @@ export const FieldPressed: Story = {
   tags: ['!dev'],
   args: { ...Field.args, pressed: true },
 };
+export const SecondaryPressed: Story = {
+  tags: ['!dev'],
+  args: { variant: 'secondary', icon: Bell, 'aria-label': 'Reminders', pressed: true },
+};
 export const Circle: Story = { tags: ['!dev'], args: { shape: 'circle', variant: 'secondary' } };
 
 export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: ['button'] } } };

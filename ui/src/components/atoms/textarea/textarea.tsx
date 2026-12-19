@@ -9,7 +9,7 @@ import { cn } from '@/lib/cn';
 
 export type TextareaProps = Omit<
   ComponentProps<'textarea'>,
-  'aria-label' | 'aria-labelledby' | 'disabled' | 'id' | 'placeholder' | 'readOnly'
+  'aria-label' | 'aria-labelledby' | 'disabled' | 'id' | 'placeholder' | 'readOnly' | 'rows'
 > &
   InputDisabledProps &
   InputReadOnlyProps &

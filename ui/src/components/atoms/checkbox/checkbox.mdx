@@ -11,25 +11,29 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A checkbox turns one option on or off, such as accepting the terms. It is a native checkbox, invisible over a 44 px hit area, that drives a 22 px box drawn beside it.
+A checkbox turns one option on or off, such as accepting the terms. It is a native checkbox, invisible over a 44 px hit area, that drives a 22 px box drawn under it.
+
+A disabled checkbox is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus. It renders no text of its own: a [Label](?path=/docs/atoms-label--docs) points at its `id`, or it takes an `aria-label`. [CheckboxField](?path=/docs/molecules-checkboxfield--docs) renders it with its Label and a [FieldMessage](?path=/docs/molecules-fieldmessage--docs), and is the way to use it in a form.
 
 ## When to use
 
 - **A yes or no that takes effect on submit:** accept the terms, remember this device.
 - **Several independent options:** one checkbox each.
+- **A checkbox with a visible label in a form:** Use [CheckboxField](?path=/docs/molecules-checkboxfield--docs) instead, which adds the Label, the helper and the error.
 - **A setting that applies at once:** Use a switch, still to come, instead.
 
 ## Anatomy
 
-1. **Hit area:** the invisible native input, `tap` square.
-2. **Box:** a 22 px square with an emphasis border, filled with `action` when checked.
-3. **Check:** a Lucide check in `on-action`, shown only when checked.
+1. **Hit area:** the invisible native input, `tap` square; `className` lands on the span around it.
+2. **Box:** a 22 px square with an emphasis border, filled with `action` when checked, hidden from assistive technology.
+3. **Check:** the [Lucide](?path=/docs/foundations-iconography--docs) Check glyph at `icon-sm` in `on-action`, drawn inside the box (not through Icon) and shown only when checked.
+4. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the hit area with the `disabledReason`, linked to the input through `aria-describedby`.
 
 <ThemePreview of={CheckboxStories.Playground} />
 
 ## Variants
 
-Checkbox has no variants.
+Checkbox has no variants: its look changes only with its state.
 
 ## Sizes
 
@@ -62,26 +66,49 @@ Checkbox has one size: a 22 px box (`size-5.5`, the size the request set; there 
     </tr>
     <tr>
       <td>Hover</td>
-      <td>A pointer is over it.</td>
+      <td>
+        A pointer is over it: the border turns <code>fg-subtle</code>. A disabled checkbox keeps its
+        border.
+      </td>
       <ThemePreview of={CheckboxStories.Hover} layout="cells" />
     </tr>
     <tr>
       <td>Focus</td>
-      <td>It has keyboard focus.</td>
+      <td>It has keyboard focus: the box shows the focus outline.</td>
       <ThemePreview of={CheckboxStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>Active</td>
+      <td>
+        The pointer is pressing it: the box shrinks to 90% and grows back on release. A disabled
+        checkbox does not shrink.
+      </td>
+      <ThemePreview of={CheckboxStories.Active} layout="cells" />
     </tr>
     <tr>
       <td>
         Invalid (<code>aria-invalid</code>)
       </td>
-      <td>It must be checked to go on; pair it with an error message.</td>
+      <td>
+        It must be checked to go on: the border turns <code>danger</code>; pair it with an error
+        message.
+      </td>
       <ThemePreview of={CheckboxStories.Invalid} layout="cells" />
+    </tr>
+    <tr>
+      <td>Invalid and checked</td>
+      <td>
+        It is checked while still marked invalid, such as after a server error: the box takes the
+        <code>action</code> fill and the check mark but keeps its danger border, so the error stays
+        visible, and <code>aria-invalid</code> stays until the product clears it.
+      </td>
+      <ThemePreview of={CheckboxStories.InvalidChecked} layout="cells" />
     </tr>
     <tr>
       <td>Disabled</td>
       <td>
-        The option is unavailable: it stays focusable, ignores clicks and Space, and a tooltip on
-        hover and focus gives the reason.
+        The option is unavailable (<code>aria-disabled</code>): it stays focusable, ignores clicks
+        and Space, fades to the disabled opacity, and a tooltip on hover and focus gives the reason.
       </td>
       <ThemePreview of={CheckboxStories.Disabled} layout="cells" />
     </tr>
@@ -117,17 +144,19 @@ Checkbox has one size: a 22 px box (`size-5.5`, the size the request set; there 
 
 <PropsTable of={CheckboxStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
 
-`disabled` does not set the native attribute: the checkbox sets `aria-disabled`, keeps its focus and ignores the toggle. A disabled checkbox requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows.
+`disabled` does not set the native attribute: the checkbox sets `aria-disabled`, keeps its focus and ignores the toggle. A disabled checkbox requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows, added to any `aria-describedby` you pass.
+
+Every other attribute of a native checkbox (`id`, `name`, `value`, `checked`, `defaultChecked`, `onChange`, `required`, `aria-label`) reaches the `input`. `onClick` is not called while it is disabled. `className` goes on the hit area around it.
 
 ## Accessibility
 
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Checked shows a check mark, not only a fill. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. Not yet verified by a test: the `border-control` pair is not in the contrast pairs.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Checked shows a check mark, not only a fill, and an invalid box keeps its danger border when checked. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The border is `border-control`, a non-text pair on `bg` and `surface`, and the checked fill is `action`, a non-text pair on `bg` and `surface`. Verified by `tests/foundations.test.ts`.
 - [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled checkbox closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native checkbox, toggled with Space. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The box shows the 2 px `action` outline, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The box shows the 2 px `action` outline, offset 2 px. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs to the control and reads the computed outline.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The hit area is 44 by 44. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The native input exposes checked and `aria-invalid`, `aria-disabled` exposes disabled, and the tooltip describes a disabled checkbox. Verified by `e2e/components.a11y.spec.ts`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The native input exposes checked and `aria-invalid`, `aria-disabled` exposes disabled, and the tooltip describes a disabled checkbox. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
 
 <table>
   <thead>
@@ -164,6 +193,7 @@ It follows the WAI-ARIA Authoring Practices [checkbox pattern](https://www.w3.or
 
 - **Label:** the option as a statement, I accept the terms, linked with a Label and `htmlFor`.
 - **Default:** leave consent unchecked; the person checks it.
+- **Reason:** `disabledReason` says why in one short sentence, such as Accept the terms first.
 
 ## Do and don't
 

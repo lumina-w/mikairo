@@ -34,6 +34,7 @@ export const Focus: Story = {
   tags: ['!dev'],
   parameters: { pseudo: { focusVisible: ['button'] } },
 };
+export const Active: Story = { tags: ['!dev'], parameters: { pseudo: { active: ['button'] } } };
 export const Small: Story = { tags: ['!dev'], args: { size: 'sm' } };
 export const Large: Story = { tags: ['!dev'], args: { size: 'lg' } };
 export const Loading: Story = {

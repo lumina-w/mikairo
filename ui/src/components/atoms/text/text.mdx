@@ -13,6 +13,8 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 Text renders every piece of copy in an interface with one of the library's text styles and one tone. The style sets the size, weight and family; the element (`as`) sets the meaning, so a heading level never follows from how big the text looks.
 
+It uses no other component. Other components build their copy with it: [Banner](?path=/docs/molecules-banner--docs) (title and message), [FieldMessage](?path=/docs/molecules-fieldmessage--docs) (helper and error), [FormField](?path=/docs/molecules-formfield--docs) (counter), [LabeledDivider](?path=/docs/molecules-labeleddivider--docs) (label), [PasswordRequirements](?path=/docs/molecules-passwordrequirements--docs) (each rule) and [Toast](?path=/docs/molecules-toast--docs) (message). [Icon](?path=/docs/atoms-icon--docs) takes its tones, so an icon and its text share one colour role.
+
 ## When to use
 
 - **Any copy:** headings, paragraphs, labels and captions, so every text reads a text style token.
@@ -21,7 +23,7 @@ Text renders every piece of copy in an interface with one of the library's text 
 
 ## Anatomy
 
-1. **Element:** `h1`, `h2`, `h3`, `p` or `span`, chosen by the outline of the page.
+1. **Element:** `h1`, `h2`, `h3`, `p` (the default) or `span`, chosen by the outline of the page, with no margin of its own.
 2. **Text:** the copy, passed as children, in the style and tone of the props.
 
 <ThemePreview of={TextStories.Playground} />
@@ -41,6 +43,7 @@ The largest style, in the display family.
 <ThemePreview of={TextStories.Display} />
 
 <ComponentTokens rows={[{ part: 'Text', token: '--mk-text-style-display' }]} />
+
 ### Heading 1
 
 The page title style, in the display family.
@@ -52,6 +55,7 @@ The page title style, in the display family.
 <ThemePreview of={TextStories.Heading1} />
 
 <ComponentTokens rows={[{ part: 'Text', token: '--mk-text-style-heading-1' }]} />
+
 ### Heading 2
 
 The section title style, in the display family.
@@ -63,6 +67,7 @@ The section title style, in the display family.
 <ThemePreview of={TextStories.Heading2} />
 
 <ComponentTokens rows={[{ part: 'Text', token: '--mk-text-style-heading-2' }]} />
+
 ### Heading 3
 
 The subsection title style, in the text family.
@@ -74,6 +79,7 @@ The subsection title style, in the text family.
 <ThemePreview of={TextStories.Heading3} />
 
 <ComponentTokens rows={[{ part: 'Text', token: '--mk-text-style-heading-3' }]} />
+
 ### Title
 
 A short emphasized title, in the text family.
@@ -85,6 +91,7 @@ A short emphasized title, in the text family.
 <ThemePreview of={TextStories.Title} />
 
 <ComponentTokens rows={[{ part: 'Text', token: '--mk-text-style-title' }]} />
+
 ### Body
 
 The running text style.
@@ -96,6 +103,7 @@ The running text style.
 <ThemePreview of={TextStories.Playground} />
 
 <ComponentTokens rows={[{ part: 'Text', token: '--mk-text-style-body' }]} />
+
 ### Body small
 
 A smaller running text style.
@@ -107,6 +115,7 @@ A smaller running text style.
 <ThemePreview of={TextStories.BodySm} />
 
 <ComponentTokens rows={[{ part: 'Text', token: '--mk-text-style-body-sm' }]} />
+
 ### Label
 
 A medium-weight short text.
@@ -118,6 +127,7 @@ A medium-weight short text.
 <ThemePreview of={TextStories.Label} />
 
 <ComponentTokens rows={[{ part: 'Text', token: '--mk-text-style-label' }]} />
+
 ### Caption
 
 The smallest running text style.
@@ -129,6 +139,7 @@ The smallest running text style.
 <ThemePreview of={TextStories.Caption} />
 
 <ComponentTokens rows={[{ part: 'Text', token: '--mk-text-style-caption' }]} />
+
 ### Eyebrow
 
 Uppercase spaced text above a title.
@@ -143,7 +154,7 @@ Uppercase spaced text above a title.
 
 ### Tones
 
-The tone is a second prop, combined with any variant. Every tone is a `-text` or `fg` role, which meets 4.5:1 on every surface at every size, and an error, success or warning always says so in words too.
+The tone is a second prop, combined with any variant. Every tone is a `-text` or `fg` role that meets 4.5:1 at every size: the status roles on `surface`, the `fg` roles on `bg`, `surface`, `surface-sunken` and `surface-elevated`. An error, success or warning always says so in words too.
 
 <table>
   <thead>
@@ -231,11 +242,11 @@ The tone is a second prop, combined with any variant. Every tone is a `-text` or
 
 ## Sizes
 
-This component has no size prop: the variant sets the size.
+Text has no size prop: the variant sets the size, from `display` down to `caption`.
 
 ## States
 
-Text has one state: it is static and never interactive.
+Text has one state: it is static and never interactive, so it has no hover, focus or disabled look. A quieter look comes from the `muted` or `subtle` tone, never from opacity.
 
 ## Shared tokens
 
@@ -243,6 +254,7 @@ Text has one state: it is static and never interactive.
   rows={[
     { part: 'Text', token: '--mk-color-fg' },
     { part: 'Text', token: '--mk-font-family-sans' },
+    { part: 'Text (display, heading1, heading2)', token: '--mk-font-family-display' },
   ]}
 />
 
@@ -250,10 +262,12 @@ Text has one state: it is static and never interactive.
 
 <PropsTable of={TextStories} />
 
+`as` takes `h1`, `h2`, `h3`, `p` or `span`: use a heading element only for a heading in the outline of the page, `p` for a paragraph and `span` for text inside another element, such as a label in a row. Every other attribute of the element passes through, and `className` can replace the style or the tone, since the library classes merge before it.
+
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available in the markup. The heading level comes from `as`, never from the variant. Verified by `src/components/atoms/text/text.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. Every tone is a text role with a contrast pair on every surface. Verified by `tests/foundations.test.ts`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. Every tone is a text role with a 4.5:1 pair on `surface`, and the `fg` roles also on `bg`, `surface-sunken` and `surface-elevated`. Verified by `tests/foundations.test.ts`.
 - [1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text). Text must remain usable at 200 percent enlargement. Text never sets a fixed height or clips its content, and the text styles scale with browser zoom. Not yet verified by a test: the templates check 200 percent zoom when they are built.
 
 Text has no keyboard interaction.

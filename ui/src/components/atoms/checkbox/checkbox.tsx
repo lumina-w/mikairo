@@ -73,6 +73,8 @@ export function Checkbox({
           invalid ? 'border-danger' : 'border-border-control',
           !disabled && 'peer-hover:border-fg-subtle',
           'peer-checked:border-action peer-checked:bg-action peer-checked:[&>svg]:scale-100 peer-checked:[&>svg]:opacity-100',
+          // Checked keeps the action fill, but an invalid box keeps its danger border on top of it.
+          invalid && 'peer-checked:border-danger',
           !disabled && 'peer-active:scale-90',
           'peer-focus-visible:outline-(length:--mk-border-width-focus) peer-focus-visible:outline-offset-(--mk-offset-focus) peer-focus-visible:outline-action peer-focus-visible:outline-solid',
           disabled && 'opacity-(--mk-opacity-disabled)',

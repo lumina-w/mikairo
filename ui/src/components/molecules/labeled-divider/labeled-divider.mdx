@@ -15,22 +15,29 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A labeled divider splits two ways of doing the same thing, such as signing in with Google or with an email, with a short word between two lines. It joins two [Divider](?path=/docs/atoms-divider--docs) lines and a [Text](?path=/docs/atoms-text--docs); the lines are decorative, so a screen reader reads only the word.
+A labeled divider splits two ways of doing the same thing, such as signing in with Google or with an email, with a short word between two lines. The lines are decorative, so a screen reader reads only the word. It is built from these library components:
+
+- [Divider](?path=/docs/atoms-divider--docs): the two horizontal lines, one on each side of the word; each grows to share the width the word leaves.
+- [Text](?path=/docs/atoms-text--docs): the word, a `span` in the `caption` variant with the `muted` tone, kept on one line.
+
+It usually sits between a [ProviderButton](?path=/docs/molecules-providerbutton--docs) and the email path of the sign-in and sign-up screens.
 
 ## When to use
 
-- **Two alternatives for one task:** a provider button above and a form below, split by "or".
+- **Two alternatives for one task:** a [ProviderButton](?path=/docs/molecules-providerbutton--docs) above and a form below, split by "or".
 - **Sections of a page:** Use a heading instead; the word does not name what follows.
 - **A line with no word:** Use a [Divider](?path=/docs/atoms-divider--docs).
 
 ## Anatomy
 
-1. **Lines:** two Divider lines that share the width left by the word, hidden from assistive technology.
-2. **Label:** the word, in the `caption` text style and `fg-muted`, centred between the lines.
+1. **Lines:** two [Divider](?path=/docs/atoms-divider--docs) lines, `border-width-default` thick in `border`, that share the width left by the word, hidden from assistive technology.
+2. **Label:** the word, in a [Text](?path=/docs/atoms-text--docs) of the `caption` text style and `fg-muted`, centred between the lines, 12 px (`space-3`) from each.
 
 <ThemePreview of={LabeledDividerStories.Playground} />
 
 ## Variants
+
+LabeledDivider has one look and no variant prop; only the word changes.
 
 ### Default
 
@@ -53,7 +60,7 @@ One word or a short phrase between the lines, passed in the product's language.
 
 ## Sizes
 
-LabeledDivider has one size: it takes the width of its container, and the label keeps its text on one line while the lines share the rest.
+LabeledDivider has one size: it takes the width of its container, and the label keeps its text on one line while the lines share the rest, so a longer phrase leaves shorter lines.
 
 <ThemePreview of={LabeledDividerStories.LongerLabel} />
 
@@ -71,7 +78,10 @@ LabeledDivider has one size: it takes the width of its container, and the label 
   <tbody>
     <tr>
       <td>Rest</td>
-      <td>Always; the divider is not interactive and has no other state.</td>
+      <td>
+        Always; the divider is not interactive and has no hover, focus or disabled state. The
+        preview shows the Spanish label.
+      </td>
       <ThemePreview of={LabeledDividerStories.Spanish} layout="cells" />
     </tr>
   </tbody>
@@ -84,6 +94,8 @@ LabeledDivider has one size: it takes the width of its container, and the label 
 ## Props
 
 <PropsTable of={LabeledDividerStories} />
+
+LabeledDivider takes only `label` and `className`; it passes no other attribute to its root, so it carries no `role` or `id`.
 
 ## Accessibility
 

@@ -17,9 +17,12 @@ export type ProviderButtonProps = Omit<ComponentProps<'button'>, 'children' | 'd
     children: string;
     /** Stretches the button to the width of its container, as in a sign-in form. */
     fullWidth?: boolean;
-    /** The sign-in provider, which sets the mark drawn before the text. */
+    /** The sign-in provider, which sets the mark drawn before the text; `google` is the only one. */
     provider?: ProviderButtonProvider;
-    /** The button height: `control-sm`, `control-md` or `control-lg`. */
+    /**
+     * The button height: `sm` (`control-sm`, 36 px, with a 44 px hit area), `md` (`control-md`,
+     * 44 px, the default) or `lg` (`control-lg`, 48 px).
+     */
     size?: ButtonSize;
   };
 

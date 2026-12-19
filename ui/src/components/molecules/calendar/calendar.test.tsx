@@ -86,7 +86,7 @@ describe('Calendar', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Previous years' }));
     await userEvent.click(screen.getByRole('button', { name: 'Previous years' }));
     await userEvent.click(screen.getByRole('button', { name: '1998' }));
-    await userEvent.click(screen.getByRole('button', { name: 'March 1998' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Mar 1998' }));
     expect(screen.getByRole('grid', { name: 'March 1998' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Monday, March 2, 1998' }));
     expect(onSelect).toHaveBeenCalledWith('1998-03-02');

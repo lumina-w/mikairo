@@ -5,10 +5,17 @@ export type LogoTone = 'default' | 'mono' | 'onAction';
 export type LogoVariant = 'full' | 'isotype';
 
 export interface LogoProps {
+  /** Extra classes for layout, such as a margin or hiding it at a breakpoint; never to resize it. */
   className?: string;
-  /** The accessible name, usually the product name; without it the logo is decorative. */
+  /**
+   * The accessible name, usually the product name: the logo becomes one image (`role="img"`).
+   * Without it the whole logo is `aria-hidden`, for when the name is already in text nearby.
+   */
   label?: string;
-  /** The wordmark shown by the full variant, passed by the product (never hardcoded). */
+  /**
+   * The wordmark shown by the `full` variant, passed by the product (never hardcoded); the full
+   * variant shows only the mark without it. The `isotype` variant ignores it.
+   */
   name?: string;
   /** The mark size (`icon-lg`, `icon-xl` or `icon-hero`) and the matching name text style. */
   size?: LogoSize;
@@ -37,6 +44,10 @@ const sizeClasses: Record<LogoSize, { mark: string; name: string }> = {
   lg: { mark: 'size-(--mk-size-icon-hero)', name: 'text-style-display' },
 };
 
+/**
+ * The brand mark, an arc and a dot drawn inline in SVG, alone (`isotype`) or followed by the product
+ * name (`full`). Its colours are theme variables, so it follows the light and dark theme it sits in.
+ */
 export function Logo({
   className,
   label,

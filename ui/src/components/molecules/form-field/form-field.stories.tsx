@@ -162,3 +162,52 @@ export const ReadOnly: Story = {
     readOnlyReason: 'Your email comes from your Google account',
   },
 };
+
+export const Large: Story = { tags: ['!dev'], args: { size: 'lg' } };
+export const Hover: Story = {
+  tags: ['!dev'],
+  parameters: { pseudo: { hover: ['div:has(> input)'] } },
+};
+export const Focus: Story = { tags: ['!dev'], parameters: { pseudo: { focusVisible: ['input'] } } };
+// A disabled date field leaves out the button that opens the Calendar.
+export const DisabledDate: Story = {
+  tags: ['!dev'],
+  args: {
+    ...DateType.args,
+    defaultValue: '2026-12-22',
+    disabled: true,
+    disabledReason: 'The start date cannot change once the habit has logs',
+  },
+};
+
+// The open panel floats below the field, so these previews reserve its room.
+export const DatePickerOpen: Story = {
+  name: 'Date picker open',
+  tags: ['!dev'],
+  args: {
+    type: 'date',
+    calendar: { ...calendar, defaultOpen: true },
+    label: 'Start date',
+    helper: 'The first day the habit counts',
+    placeholder: 'dd/mm/yyyy',
+    defaultValue: '2026-12-09',
+    maxLength: undefined,
+    counterLabel: undefined,
+  },
+  decorators: [(Story) => <div className="w-[20rem] pb-[23rem]">{Story()}</div>],
+};
+export const TimePickerOpen: Story = {
+  name: 'Time picker open',
+  tags: ['!dev'],
+  args: {
+    type: 'time',
+    clock: { ...clock, defaultOpen: true },
+    label: 'Reminder',
+    helper: 'When to remind you on the days it is due',
+    placeholder: '08:00',
+    defaultValue: '08:30',
+    maxLength: undefined,
+    counterLabel: undefined,
+  },
+  decorators: [(Story) => <div className="pb-[15rem]">{Story()}</div>],
+};

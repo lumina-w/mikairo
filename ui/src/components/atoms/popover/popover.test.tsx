@@ -56,4 +56,27 @@ describe('Popover', () => {
     );
     expect(screen.getByRole('dialog')).toHaveAttribute('data-side', 'bottom');
   });
+
+  it('keeps Tab inside the panel, wrapping from its last control to its first', async () => {
+    render(
+      <Popover label="Week plan" trigger={<button type="button">This week</button>}>
+        <button type="button">Edit plan</button>
+        <button type="button">Share plan</button>
+      </Popover>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'This week' }));
+    expect(screen.getByRole('button', { name: 'Edit plan' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Share plan' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Edit plan' })).toHaveFocus();
+  });
+
+  it('tells the trigger it opens a dialog and which one', async () => {
+    renderPopover();
+    const trigger = screen.getByRole('button', { name: 'This week' });
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+    await userEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-controls', screen.getByRole('dialog').id);
+  });
 });

@@ -3,8 +3,15 @@ import { cn } from '@/lib/cn';
 export type DividerOrientation = 'horizontal' | 'vertical';
 
 export interface DividerProps {
+  /**
+   * Extra classes for layout, such as a margin or `flex-1` in a row; never a colour, a thickness
+   * or a fixed height.
+   */
   className?: string;
-  /** A horizontal line between stacked content, or a vertical one between items in a row. */
+  /**
+   * A `horizontal` line as wide as its container between stacked content, or a `vertical` one as
+   * tall as its row between items in a row.
+   */
   orientation?: DividerOrientation;
 }
 

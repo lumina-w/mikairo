@@ -61,3 +61,17 @@ export const Disabled: Story = {
     disabledReason: 'Your organization signs you out every day',
   },
 };
+export const Plain: Story = {
+  tags: ['!dev'],
+  args: { children: 'Remember this device', name: 'remember' },
+};
+export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: ['input'] } } };
+export const Focus: Story = { tags: ['!dev'], parameters: { pseudo: { focusVisible: ['input'] } } };
+export const DisabledChecked: Story = {
+  tags: ['!dev'],
+  args: { ...Disabled.args, defaultChecked: true },
+};
+export const Required: Story = {
+  tags: ['!dev'],
+  args: { required: true, requiredMessage: 'Accept the terms to create your account' },
+};

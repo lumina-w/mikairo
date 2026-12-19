@@ -3,6 +3,7 @@ import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
 
 export interface LabeledDividerProps {
+  /** Extra classes for the row, for layout such as a margin or a width; never to restyle it. */
   className?: string;
   /** The word between the lines, such as "or", passed by the product in its language. */
   label: string;

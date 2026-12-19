@@ -14,20 +14,25 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A banner is a message about a page or a form that stays in the content until the situation changes or the person dismisses it. It joins an [Icon](?path=/docs/atoms-icon--docs), a title and a body in [Text](?path=/docs/atoms-text--docs), an optional follow-up with visible text and an optional close button. The follow-up is a [Button](?path=/docs/atoms-button--docs) when it does something on the page (retry, reconnect) and a [Link](?path=/docs/atoms-link--docs) when it goes somewhere (see the report). The close button is an [IconButton](?path=/docs/atoms-iconbutton--docs): it only shows an X, and `dismissLabel` gives it its name.
+A banner is a message about a page or a form that stays in the content until the situation changes or the person dismisses it. Every banner has a title, a body, one follow-up with visible text and a close button; `action` and `dismissLabel` are required. It is built from these library components:
+
+- [Icon](?path=/docs/atoms-icon--docs): the glyph of the tone, coloured by the Icon `tone` of the same name (`danger` for `error`).
+- [Text](?path=/docs/atoms-text--docs): the title in the `label` variant and the body in the `bodySm` variant, both as `p`.
+- [IconButton](?path=/docs/atoms-iconbutton--docs): the close button, in its `ghost` variant; it only shows an X, and `dismissLabel` gives it its name.
+- [Button](?path=/docs/atoms-button--docs) or [Link](?path=/docs/atoms-link--docs), passed by the product in `action`: a small secondary or ghost Button when the follow-up does something on the page (retry, reconnect), a standalone Link when it goes somewhere (see the report). The banner tells them apart: a Link sits 4 px under the body, a Button 12 px.
 
 ## When to use
 
-- **A message about a field:** Use a FieldMessage under that field instead.
+- **A message about a field:** Use a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) under that field instead.
 - **A message about a whole page or form:** a sync that failed, access that expires, a form that could not be sent.
-- **A passing confirmation of an action:** Use a Toast instead.
+- **A passing confirmation of an action:** Use a [Toast](?path=/docs/molecules-toast--docs) instead.
 - **A state that lasts:** a banner stays until the cause is gone or the person dismisses it.
 
 ## Anatomy
 
-1. **Icon:** a [Lucide](?path=/docs/foundations-iconography--docs) glyph of the tone at `icon-md`, hidden from assistive technology, on the first line.
-2. **Title:** a short heading in the `label` text style, semibold.
-3. **Body:** what happened or what to do, in the `body-sm` text style.
+1. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) with the [Lucide](?path=/docs/foundations-iconography--docs) glyph of the tone at `icon-md`, hidden from assistive technology, centred on the first line of the title.
+2. **Title:** a short heading in a [Text](?path=/docs/atoms-text--docs) of the `label` text style, semibold.
+3. **Body:** what happened or what to do, in a [Text](?path=/docs/atoms-text--docs) of the `body-sm` text style.
 4. **Action:** one follow-up with visible text, passed in `action`: a small secondary or ghost [Button](?path=/docs/atoms-button--docs), or a standalone [Link](?path=/docs/atoms-link--docs).
 5. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X and no visible text, named by `dismissLabel`.
 
@@ -58,7 +63,7 @@ A check icon on `success-subtle`, read politely.
 
 **When to use:** a result that changes the page and stays true, such as a calendar that is now connected.
 
-**When not to use:** a quick confirmation of one action; use a Toast.
+**When not to use:** a quick confirmation of one action; use a [Toast](?path=/docs/molecules-toast--docs).
 
 <ThemePreview of={BannerStories.SuccessTone} />
 
@@ -122,10 +127,19 @@ Banner has one size and takes the full width of its container, never less than 2
   </thead>
   <tbody>
     <tr>
+      <td>Rest</td>
+      <td>
+        The banner is on the page and nothing has focus or a pointer: the default <code>info</code>{' '}
+        tone with a standalone Link as its follow-up.
+      </td>
+      <ThemePreview of={BannerStories.Playground} layout="cells" />
+    </tr>
+    <tr>
       <td>Appearing</td>
       <td>
-        The banner enters with a short fade, allowed under reduced motion. Here the follow-up goes
-        somewhere, such as a report, so it is a standalone Link.
+        When it mounts, the banner fades in over <code>motion-duration-micro</code>; under reduced
+        motion every duration is 0 ms, so it appears at once. Here the follow-up goes somewhere,
+        such as a report, so it is a standalone Link, 4 px under the body.
       </td>
       <ThemePreview of={BannerStories.Appearing} layout="cells" />
     </tr>
@@ -135,9 +149,26 @@ Banner has one size and takes the full width of its container, never less than 2
       </td>
       <td>
         The follow-up does something on the page, such as trying again, so it is a small secondary
-        or ghost Button.
+        or ghost Button, 12 px under the body. The Button keeps its own states (hover, focus,
+        disabled, loading).
       </td>
       <ThemePreview of={BannerStories.WithButton} layout="cells" />
+    </tr>
+    <tr>
+      <td>Close hover</td>
+      <td>
+        A pointer is over the close button: its ghost IconButton fills with{' '}
+        <code>surface-sunken</code> and the X turns from <code>fg-muted</code> to <code>fg</code>.
+      </td>
+      <ThemePreview of={BannerStories.CloseHover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Close focus</td>
+      <td>
+        The close button has keyboard focus, after Tab passes the action: the focus outline appears
+        around it.
+      </td>
+      <ThemePreview of={BannerStories.CloseFocus} layout="cells" />
     </tr>
     <tr>
       <td>
@@ -145,7 +176,9 @@ Banner has one size and takes the full width of its container, never less than 2
       </td>
       <td>
         The close button fades the banner out over <code>motion-duration-base</code>, then calls{' '}
-        <code>onDismiss</code> and renders nothing.
+        <code>onDismiss</code> and renders nothing; under reduced motion it goes at once. Without{' '}
+        <code>onDismiss</code> the banner still closes. The preview shows the banner before the
+        close button is pressed.
       </td>
       <ThemePreview of={BannerStories.Dismissing} layout="cells" />
     </tr>
@@ -164,7 +197,11 @@ Banner has one size and takes the full width of its container, never less than 2
     { part: 'Body', token: '--mk-text-style-body-sm' },
     { part: 'Icon', token: '--mk-size-icon-md' },
     { part: 'Close', token: '--mk-size-tap' },
+    { part: 'Close', token: '--mk-color-fg-muted' },
+    { part: 'Close on hover', token: '--mk-color-surface-sunken' },
+    { part: 'Entrance', token: '--mk-motion-duration-micro' },
     { part: 'Exit', token: '--mk-motion-duration-base' },
+    { part: 'Exit', token: '--mk-motion-easing-standard' },
   ]}
 />
 
@@ -172,13 +209,16 @@ Banner has one size and takes the full width of its container, never less than 2
 
 <PropsTable of={BannerStories} />
 
-Every banner has a `title`, a body (`children`), an `action` and a `dismissLabel`. `action` takes one element with visible text: `<Button variant="secondary" size="sm" icon={…}>` or `<Button variant="ghost" size="sm">` when it acts on the page, `<Link variant="standalone">` when it goes somewhere. The close button is an IconButton with an X; `dismissLabel` is its accessible name. A dismissed banner removes itself; move the focus to the next useful place in `onDismiss`, since the close button is gone.
+Every banner has a `title`, a body (`children`), an `action` and a `dismissLabel`. `action` takes one element with visible text: `<Button variant="secondary" size="sm" icon={…}>` or `<Button variant="ghost" size="sm">` when it acts on the page, `<Link variant="standalone">` when it goes somewhere. The banner checks whether `action` is a Link element to pick its spacing, so pass the Link itself, not a wrapper around it. The close button is an IconButton with an X; `dismissLabel` is its accessible name. `tone` sets the icon, the surface and the role (`alert` for `error`, `status` for the rest). A dismissed banner removes itself and keeps that state while it stays mounted; when the close button had the focus, the banner hands it to the next control of the page (the previous one at the end of the page) before it goes, so `onDismiss` only removes it from the product's state. `onDismiss` is read when the fade ends, so a new callback passed during the fade does not restart it. Banner spreads the remaining attributes of a `div` on its root, except `role`, which the tone sets.
 
 ## Accessibility
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each tone has its own icon, and the title or body says the status in words. Verified by `src/components/molecules/banner/banner.test.tsx`.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The text is `fg` on each `-subtle` surface. Verified by `e2e/components.a11y.spec.ts`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. The action and the close button are reached with Tab and work with Enter. Verified by `src/components/molecules/banner/banner.test.tsx`.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. The banner only fades: under reduced motion it fades in over `motion-reduced-fade` (150 ms) and leaves at once. Verified by `tests/foundations.test.ts`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. When the close button that has the focus leaves with the banner, the focus goes to the next control of the page, or the previous one at the end, never back to the top of the document. Verified by `src/components/molecules/banner/banner.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The close button is 44 px (`tap`). Verified by `e2e/components.a11y.spec.ts`.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. The close button is named by `dismissLabel`. Verified by `src/components/molecules/banner/banner.test.tsx`.
 - [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. Error has `role="alert"`; the other tones have `role="status"`. Verified by `src/components/molecules/banner/banner.test.tsx`.
 
@@ -200,7 +240,10 @@ Every banner has a `title`, a body (`children`), an `action` and a `dismissLabel
       <td>
         <kbd>Enter</kbd> or <kbd>Space</kbd>
       </td>
-      <td>Runs the action or closes the banner.</td>
+      <td>
+        Runs the action or closes the banner; after closing, the focus is on the next control of the
+        page.
+      </td>
     </tr>
   </tbody>
 </table>
@@ -311,9 +354,9 @@ Every banner has a `title`, a body (`children`), an `action` and a `dismissLabel
     </tr>
     <tr>
       <td>
-        Use a Toast for a quick confirmation.
+        Use a Toast, raised through the Toaster, for a quick confirmation.
         <PracticeExample>
-          <code>{'<Toast tone="success">Habit saved</Toast>'}</code>
+          <code>{"toast('Habit saved', { tone: 'success' })"}</code>
         </PracticeExample>
       </td>
       <td>

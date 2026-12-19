@@ -125,6 +125,9 @@ for (const [key, value] of Object.entries(tokens.motion.duration)) {
   if (['micro', 'base', 'sheet'].includes(key))
     legacyAliases.push([`k-dur-${key}`, `var(--mk-motion-duration-${kebab(key)})`]);
 }
+// The opacity fade that replaces an entrance under reduced motion: a fade is not movement, so the
+// reduced-motion block below keeps it while every duration becomes 0ms.
+add('motion-reduced-fade', tokens.motion.reducedFade);
 for (const [key, value] of Object.entries(tokens.motion.easing)) {
   add(`motion-easing-${kebab(key)}`, value);
   if (key === 'standard') legacyAliases.push(['k-ease', `var(--mk-motion-easing-${kebab(key)})`]);

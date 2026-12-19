@@ -3,16 +3,31 @@ import { cn } from '@/lib/cn';
 
 export type CalendarCellKind = 'day' | 'month' | 'year';
 
-export type CalendarCellProps = Omit<ComponentProps<'button'>, 'aria-selected' | 'type'> & {
-  /** Out of `min` and `max`: shown faded and never chosen. */
+export type CalendarCellProps = Omit<
+  ComponentProps<'button'>,
+  'aria-selected' | 'disabled' | 'type'
+> & {
+  /**
+   * Out of the Calendar's `min` and `max`: faded, with no hover fill, and `aria-disabled`. It stays
+   * focusable and keeps its name, but ignores clicks: `onClick` does not run.
+   */
   disabled?: boolean;
-  /** A day, or a month or year of the faster views: days are square, months and years wide. */
+  /**
+   * What the cell holds: a `day` of the days grid (a 36 px square), or a `month` or a `year` of the
+   * faster views (36 px high, as wide as its column).
+   */
   kind?: CalendarCellKind;
-  /** A day of the previous or next month, shown faded to fill the week. */
+  /** A day of the previous or next month that fills the first or last week, in `fg-subtle`. */
   outside?: boolean;
-  /** The chosen value, filled with the action color. */
+  /**
+   * The chosen value: filled with `action`, its value in `on-action`. The Calendar exposes it with
+   * `aria-selected` on the day's grid cell, or `aria-pressed` on a month or a year.
+   */
   selected?: boolean;
-  /** Today, or the current month or year, ringed so the person sees where they are. */
+  /**
+   * Today, or the current month or year: an inset `action` ring and `aria-current="date"`. The fill
+   * of `selected` hides the ring.
+   */
   today?: boolean;
 };
 
@@ -35,6 +50,7 @@ export function CalendarCell({
   outside = false,
   selected = false,
   today = false,
+  onClick,
   ...props
 }: CalendarCellProps) {
   return (
@@ -55,6 +71,8 @@ export function CalendarCell({
         className,
       )}
       {...props}
+      // Out of range it keeps its focus and name but ignores clicks, like the native attribute.
+      onClick={disabled ? undefined : onClick}
     >
       {children}
     </button>

@@ -14,21 +14,108 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 An illustration shows one of the drawings of `src/assets/illustrations` by its file name, such as `verify-email`. It is decorative by default: the text next to it says what the screen means.
 
+Illustration uses no other component of the library and no library component renders it yet: a product places it above the [Text](?path=/docs/atoms-text--docs) of an empty or waiting screen, as the examples on this page do.
+
 ## When to use
 
 - **Empty and waiting screens:** check your email, nothing here yet.
-- **Milestones:** the milestone drawings.
+- **Milestones:** the clean days, consolidated and streak drawings, when the person reaches one.
 - **An icon inside text or a control:** Use [Icon](?path=/docs/atoms-icon--docs) instead.
+- **The brand mark:** Use [Logo](?path=/docs/atoms-logo--docs) instead.
+- **Content that is loading:** Use [Skeleton](?path=/docs/atoms-skeleton--docs) or [Spinner](?path=/docs/atoms-spinner--docs) instead.
 
 ## Anatomy
 
-1. **Image:** the SVG file, as an `img`, at a fixed square size.
+1. **Image:** the SVG file, as an `img` with `alt` from `label` (empty by default), at a fixed square size. It cannot be dragged or selected, and it never shrinks in a flex row.
 
 <ThemePreview of={IllustrationStories.Playground} />
 
 ## Variants
 
-Illustration has no variants: `name` picks the drawing. The drawings keep their own fixed colours, so they look the same in light and dark.
+Illustration has one look; `name` picks the drawing, one per file of `src/assets/illustrations`. The drawings keep their own fixed colours, so they look the same in light and dark. The empty and waiting drawings are drawn on a 120 px square and the milestone drawings on a 200 px one; every size scales them to its square.
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Shows</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>empty-archive</code>
+      </td>
+      <td>The archive has nothing in it yet.</td>
+      <ThemePreview of={IllustrationStories.EmptyArchive} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>empty-dashboard</code>
+      </td>
+      <td>A dashboard or report with no data yet.</td>
+      <ThemePreview of={IllustrationStories.EmptyDashboard} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>empty-sessions</code>
+      </td>
+      <td>No focus sessions yet.</td>
+      <ThemePreview of={IllustrationStories.EmptySessions} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>empty-today</code>
+      </td>
+      <td>No habits yet for today.</td>
+      <ThemePreview of={IllustrationStories.EmptyToday} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>milestone-clean-days</code>
+      </td>
+      <td>A milestone of clean days, the days without a relapse of a habit the person quits.</td>
+      <ThemePreview of={IllustrationStories.MilestoneCleanDays} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>milestone-consolidated</code>
+      </td>
+      <td>A habit the person has consolidated.</td>
+      <ThemePreview of={IllustrationStories.MilestoneConsolidated} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>milestone-streak</code>
+      </td>
+      <td>A streak milestone.</td>
+      <ThemePreview of={IllustrationStories.MilestoneStreak} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>notifications-blocked</code>
+      </td>
+      <td>The browser blocks notifications, so reminders cannot arrive.</td>
+      <ThemePreview of={IllustrationStories.NotificationsBlocked} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>sessions-locked-calendar</code>
+      </td>
+      <td>Sessions need a connected calendar first.</td>
+      <ThemePreview of={IllustrationStories.SessionsLockedCalendar} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>verify-email</code>
+      </td>
+      <td>Check your email, such as after sign-up.</td>
+      <ThemePreview of={IllustrationStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## Sizes
 
@@ -36,7 +123,7 @@ Illustration has no variants: `name` picks the drawing. The drawings keep their 
   <thead>
     <tr>
       <th>Size</th>
-      <th>Height token</th>
+      <th>Width and height</th>
       <th>Use</th>
       <th>Light</th>
       <th>Dark</th>
@@ -92,14 +179,20 @@ Illustration has no variants: `name` picks the drawing. The drawings keep their 
       <td>
         Decorative (<code>alt=""</code>)
       </td>
-      <td>The text nearby says the same thing.</td>
+      <td>
+        The default, when the text nearby says the same thing: <code>alt</code> is empty and screen
+        readers skip it.
+      </td>
       <ThemePreview of={IllustrationStories.Playground} layout="cells" />
     </tr>
     <tr>
       <td>
         Labelled (<code>label</code>)
       </td>
-      <td>The drawing carries meaning the text does not.</td>
+      <td>
+        The drawing carries meaning the text does not: <code>label</code> becomes its{' '}
+        <code>alt</code> and it is announced as an image.
+      </td>
       <ThemePreview of={IllustrationStories.Labelled} layout="cells" />
     </tr>
   </tbody>
@@ -112,6 +205,8 @@ The sizes are fixed by the request (72, 96 and 120 px) and have no size token ye
 ## Props
 
 <PropsTable of={IllustrationStories} />
+
+`name` takes only the names of the table above; a test checks the list against the files of the folder, so a new drawing needs its name added. `size` is the only way to size it: `className` places it, never stretches it.
 
 ## Accessibility
 

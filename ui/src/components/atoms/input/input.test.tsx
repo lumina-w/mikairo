@@ -94,6 +94,31 @@ describe('Input', () => {
     expect(readOnly).toHaveAccessibleDescription('It comes from your Google account');
   });
 
+  it('leaves the password toggle out while disabled and keeps it while read-only', () => {
+    const { rerender } = render(
+      <Input
+        aria-label="Password"
+        placeholder="8 characters or more"
+        type="password"
+        revealLabel="Show password"
+        disabled
+        disabledReason="Finish the email first"
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Show password' })).not.toBeInTheDocument();
+    rerender(
+      <Input
+        aria-label="Password"
+        placeholder="8 characters or more"
+        type="password"
+        revealLabel="Show password"
+        readOnly
+        readOnlyReason="Set by your administrator"
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Show password' })).toBeInTheDocument();
+  });
+
   it('shows and hides the password with its toggle, cross-fading the icons', async () => {
     const user = userEvent.setup();
     const animate = vi.fn();

@@ -69,4 +69,28 @@ describe('CheckboxField', () => {
     expect(checkbox).toHaveAccessibleDescription('Set by your organization');
     expect(screen.getByText('Remember this device')).toHaveClass('text-fg-subtle');
   });
+
+  it('shows the asterisk and its own message when a required box is left empty', async () => {
+    const user = userEvent.setup();
+    const onInvalid = vi.fn();
+    const { container } = render(
+      <form>
+        <CheckboxField required requiredMessage="Accept to go on" onInvalid={onInvalid}>
+          I accept the terms
+        </CheckboxField>
+        <button type="submit">Create account</button>
+      </form>,
+    );
+    expect(container.querySelector('[data-required]')).not.toBeNull();
+    const checkbox = screen.getByRole('checkbox', { name: /I accept the terms/ });
+    expect(checkbox).toBeRequired();
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(onInvalid).toHaveBeenCalledTimes(1);
+    expect(onInvalid.mock.calls[0]?.[0].defaultPrevented).toBe(true);
+    expect(checkbox).toHaveAccessibleDescription('Accept to go on');
+    expect(checkbox).toHaveAttribute('aria-invalid', 'true');
+    await user.click(checkbox);
+    expect(checkbox).not.toHaveAttribute('aria-invalid');
+    expect(screen.queryByText('Accept to go on')).toBeNull();
+  });
 });

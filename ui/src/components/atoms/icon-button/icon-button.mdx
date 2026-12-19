@@ -15,6 +15,8 @@ import { Bell, Eye, Trash2, X } from 'lucide-react';
 
 An icon button runs an action shown only by an icon, such as closing a sheet or showing a password. It is 44 px square or round, and its name comes from `aria-label`, which its type requires.
 
+It is built from three other atoms: an [Icon](?path=/docs/atoms-icon--docs) is its only visible content, a [Spinner](?path=/docs/atoms-spinner--docs) takes the icon's place while it is loading, and a [Tooltip](?path=/docs/atoms-tooltip--docs) says why it is disabled or what is running. [Input](?path=/docs/atoms-input--docs) uses the `field` variant for its password toggle and [FormField](?path=/docs/molecules-formfield--docs) for the button that opens its date or time picker, [Toast](?path=/docs/molecules-toast--docs) the `toast` variant for its close button, and [Banner](?path=/docs/molecules-banner--docs), [Calendar](?path=/docs/molecules-calendar--docs) and [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) use it for their close and navigation buttons.
+
 ## When to use
 
 - **A toggle on a field:** show or hide a password, with `pressed`.
@@ -24,7 +26,9 @@ An icon button runs an action shown only by an icon, such as closing a sheet or 
 ## Anatomy
 
 1. **Container:** a 44 px `tap` square or circle, transparent or outlined.
-2. **Icon:** a Lucide glyph at `icon-md`, hidden from assistive technology. A toggle can pass `pressedIcon`, and the two glyphs cross-fade when it changes.
+2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at `md` (`icon-md`), hidden from assistive technology, in the colour of the variant. A toggle can pass `pressedIcon`: both glyphs are drawn on top of each other, and they cross-fade and scale when `pressed` changes.
+3. **Spinner (loading):** a [Spinner](?path=/docs/atoms-spinner--docs) at `md`, with no label of its own, in the place of the icon while `loading`.
+4. **Tooltip (disabled or loading):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the button with `disabledReason` or `loadingReason`, shown on hover and focus. With no reason the button is rendered alone.
 
 <ThemePreview of={IconButtonStories.Playground} />
 
@@ -114,14 +118,47 @@ An accent icon with no fill, made for the dark surface of a toast.
 
 <ComponentTokens
   rows={[
-    { part: 'Container on hover and active', token: '--mk-color-toast-action-subtle' },
+    { part: 'Container on hover, active and pressed', token: '--mk-color-toast-action-subtle' },
     { part: 'Icon and focus ring', token: '--mk-color-toast-action-text' },
   ]}
 />
 
 ## Sizes
 
-IconButton has one size, `tap` (44 px), so it always meets the target size. The `shape` prop makes it `square` (radius `control`) or `circle` (radius `full`).
+IconButton has one size, `tap` (44 px), so it always meets the target size; the icon inside is `icon-md`. The `shape` prop sets the corners and works with every variant.
+
+<table>
+  <thead>
+    <tr>
+      <th>Shape</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>square</code>
+      </td>
+      <td>
+        The default, radius <code>control</code>: it matches the corners of buttons and fields in
+        the same row.
+      </td>
+      <ThemePreview of={IconButtonStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>circle</code>
+      </td>
+      <td>
+        Radius <code>full</code>: a standalone round action over content, such as a floating button
+        on a card; shown here with <code>secondary</code>.
+      </td>
+      <ThemePreview of={IconButtonStories.Circle} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 
@@ -137,17 +174,24 @@ IconButton has one size, `tap` (44 px), so it always meets the target size. The 
   <tbody>
     <tr>
       <td>Rest</td>
-      <td>No interaction.</td>
+      <td>No interaction: the `ghost` default shows only its muted icon.</td>
       <ThemePreview of={IconButtonStories.Playground} layout="cells" />
     </tr>
     <tr>
       <td>Hover</td>
-      <td>A pointer is over it.</td>
+      <td>
+        A pointer is over it: `ghost` and `secondary` take the `surface-sunken` fill, `field` only
+        darkens its icon, `toast` takes `toast-action-subtle`. A disabled or loading button does not
+        react.
+      </td>
       <ThemePreview of={IconButtonStories.Hover} layout="cells" />
     </tr>
     <tr>
       <td>Focus</td>
-      <td>It has keyboard focus.</td>
+      <td>
+        It has keyboard focus: the 2 px focus outline appears, in `action`, or in
+        `toast-action-text` on the `toast` variant.
+      </td>
       <ThemePreview of={IconButtonStories.Focus} layout="cells" />
     </tr>
     <tr>
@@ -162,16 +206,30 @@ IconButton has one size, `tap` (44 px), so it always meets the target size. The 
       <td>
         Pressed (<code>aria-pressed</code>)
       </td>
-      <td>A toggle that is on.</td>
+      <td>
+        A toggle that is on: `ghost` and `secondary` take the `action-subtle` fill and an
+        `action-text` icon, `field` darkens its icon (see Field above), `toast` keeps the
+        `toast-action-subtle` fill. With `pressedIcon` the glyph swaps.
+      </td>
       <ThemePreview of={IconButtonStories.Pressed} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Pressed, <code>secondary</code>
+      </td>
+      <td>
+        The same toggle on the outlined variant: the fill replaces the surface, the border stays.
+      </td>
+      <ThemePreview of={IconButtonStories.SecondaryPressed} layout="cells" />
     </tr>
     <tr>
       <td>
         Disabled (<code>aria-disabled</code>)
       </td>
       <td>
-        The action is unavailable; it stays focusable, and a tooltip on hover and focus gives the
-        reason.
+        The action is unavailable: it is faded to `opacity-disabled`, shows the not-allowed cursor
+        and ignores clicks, Enter and Space. It stays focusable, and a tooltip on hover and focus
+        gives the reason.
       </td>
       <ThemePreview of={IconButtonStories.Disabled} layout="cells" />
     </tr>
@@ -180,8 +238,10 @@ IconButton has one size, `tap` (44 px), so it always meets the target size. The 
         Loading (<code>loading</code>, <code>aria-busy</code>, <code>aria-disabled</code>)
       </td>
       <td>
-        The action is running: it looks disabled and ignores clicks, a spinner takes the icon's
-        place, and a tooltip on hover and focus says what is running.
+        The action is running: it looks disabled, shows the progress cursor and ignores clicks, a
+        spinner takes the icon's place, and a tooltip on hover and focus says what is running. When
+        both <code>disabled</code> and <code>loading</code> are set, the tooltip shows
+        <code>disabledReason</code>.
       </td>
       <ThemePreview of={IconButtonStories.Loading} layout="cells" />
     </tr>
@@ -199,6 +259,9 @@ IconButton has one size, `tap` (44 px), so it always meets the target size. The 
     { part: 'Pressed container', token: '--mk-color-action-subtle' },
     { part: 'Pressed icon', token: '--mk-color-action-text' },
     { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Focus outline', token: '--mk-offset-focus' },
+    { part: 'Focus outline', token: '--mk-color-action' },
     { part: 'Transition', token: '--mk-motion-duration-micro' },
     { part: 'Transition', token: '--mk-motion-easing-standard' },
   ]}
@@ -211,16 +274,20 @@ IconButton has one size, `tap` (44 px), so it always meets the target size. The 
   requiredWhen={{ disabledReason: 'When disabled is true', loadingReason: 'When loading is true' }}
 />
 
-A disabled icon button requires `disabledReason` and a loading one requires `loadingReason`: the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows.
+A disabled icon button requires `disabledReason` and a loading one requires `loadingReason`: the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows and adds to the button's `aria-describedby`. `disabled` does not set the native attribute, so the button keeps its focus and its name.
+
+`pressed` turns it into a toggle: `true` and `false` both set `aria-pressed`, while leaving it out makes a plain action. `pressedIcon` only matters on a toggle; without it the same glyph stays and only the colours change.
+
+IconButton also takes every attribute of the native `button` except `children`, such as `onClick` or `aria-controls`, and passes them to it. `type` defaults to `button`, so it never submits a form by accident. `className` adds layout classes to the button itself.
 
 ## Accessibility
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. `aria-label` is required by the type and names the button; the icon is hidden. Verified by `src/components/atoms/icon-button/icon-button.test.tsx`.
-- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled icon button closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or loading icon button closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native `button`, activated with Enter and Space. Verified by `src/components/atoms/icon-button/icon-button.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px; the `toast` variant draws it in `toast-action-text`. The base outline is verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs to the icon button and reads its computed outline; the `toast` outline class by `src/components/atoms/icon-button/icon-button.test.tsx`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every icon button is 44 by 44. Verified by `src/components/atoms/icon-button/icon-button.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. `aria-pressed` and `aria-disabled` expose the state, and the tooltip of a disabled icon button describes it. Verified by `e2e/components.a11y.spec.ts`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. `aria-label` names it, `aria-pressed`, `aria-disabled` and `aria-busy` expose the state, and the tooltip of a disabled or loading icon button describes it through `aria-describedby`. Verified by `src/components/atoms/icon-button/icon-button.test.tsx`.
 
 <table>
   <thead>
@@ -246,13 +313,13 @@ A disabled icon button requires `disabledReason` and a loading one requires `loa
       <td>
         <kbd>Tab</kbd>
       </td>
-      <td>Moves focus to the button, also when it is disabled.</td>
+      <td>Moves focus to the button, also when it is disabled or loading.</td>
     </tr>
     <tr>
       <td>
         <kbd>Escape</kbd>
       </td>
-      <td>Closes the tooltip of a disabled icon button.</td>
+      <td>Closes the tooltip of a disabled or loading icon button.</td>
     </tr>
   </tbody>
 </table>
@@ -263,6 +330,7 @@ It follows the WAI-ARIA Authoring Practices [button pattern](https://www.w3.org/
 
 - **Name:** the action as a verb, Close or Show password, passed by the product in its language.
 - **Toggle:** keep the same name in both states; `aria-pressed` says whether it is on.
+- **Reasons:** `disabledReason` says what enables the button and `loadingReason` what is running, in one short sentence, as [Tooltip](?path=/docs/atoms-tooltip--docs) describes.
 
 ## Do and don't
 

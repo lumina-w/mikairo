@@ -6,14 +6,24 @@ export type IconSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type IconTone = TextTone;
 
 export interface IconProps {
+  /**
+   * Extra classes for layout, such as a margin or a transition; never to set the size or the
+   * colour.
+   */
   className?: string;
   /** A Lucide icon component, imported from `lucide-react` by the library. */
   icon: LucideIcon;
-  /** The accessible name when the icon carries meaning; without it the icon is decorative. */
+  /**
+   * The accessible name when the icon carries meaning: the glyph becomes `role="img"` with this
+   * name. Without it the icon is decorative and `aria-hidden`.
+   */
   label?: string;
-  /** The glyph size, from the `icon-xs` to `icon-xl` size tokens. */
+  /** The square glyph size, from the `icon-xs` (12 px) to the `icon-xl` (32 px) size token. */
   size?: IconSize;
-  /** Without a tone the icon takes the colour of the text around it. */
+  /**
+   * A text colour role shared with Text. Without a tone the icon takes the colour of the text
+   * around it (`currentColor`).
+   */
   tone?: IconTone;
 }
 

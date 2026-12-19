@@ -96,3 +96,11 @@ export const Wrapping: Story = {
   },
 };
 export const Dismissing: Story = { ...SuccessTone, tags: ['!dev'] };
+export const CloseHover: Story = {
+  tags: ['!dev'],
+  parameters: { pseudo: { hover: ['button[aria-label="Dismiss"]'] } },
+};
+export const CloseFocus: Story = {
+  tags: ['!dev'],
+  parameters: { pseudo: { focusVisible: ['button[aria-label="Dismiss"]'] } },
+};

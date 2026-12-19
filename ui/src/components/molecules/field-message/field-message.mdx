@@ -11,19 +11,25 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A field message is the short text under a field: a hint before the person types, an error that says how to fix the value, or a confirmation. It joins an [Icon](?path=/docs/atoms-icon--docs) and a [Text](?path=/docs/atoms-text--docs), and FormField links it to its control with `aria-describedby`.
+A field message is the short text under a field: a hint before the person types, an error that says how to fix the value, or a confirmation. It is built from these library components:
+
+- [Text](?path=/docs/atoms-text--docs): the root, a `p` in the `caption` variant, with the Text `tone` of the message (`muted` for `helper`, `danger` for `error`, `success` for `success`).
+- [Icon](?path=/docs/atoms-icon--docs): the status glyph at `sm`, only on `error` and `success`; it takes the colour of the text.
+
+[FormField](?path=/docs/molecules-formfield--docs) renders it under its control, shows the helper or the error in its place, and links it to the control with `aria-describedby`.
 
 ## When to use
 
 - **A hint the label cannot hold:** the `helper` tone, such as the format a value needs.
 - **A value that cannot be accepted:** the `error` tone, which says how to fix it.
 - **A value checked as it is typed:** the `success` tone, such as an email that is free to use.
-- **A message about the whole form:** Use a Banner instead.
+- **A message about the whole form:** Use a [Banner](?path=/docs/molecules-banner--docs) instead.
+- **The rules of a new password:** Use [PasswordRequirements](?path=/docs/molecules-passwordrequirements--docs), which tracks each rule.
 
 ## Anatomy
 
-1. **Icon (error and success):** a [Lucide](?path=/docs/foundations-iconography--docs) glyph at `icon-sm`, hidden from assistive technology, on the first line of the text.
-2. **Text:** the message, in the `caption` text style of the [Typography](?path=/docs/foundations-typography--docs) foundation.
+1. **Icon (error and success):** an [Icon](?path=/docs/atoms-icon--docs) with a [Lucide](?path=/docs/foundations-iconography--docs) glyph at `icon-sm` (an alert circle for error, a check circle for success), hidden from assistive technology, on the first line of the text.
+2. **Text:** the message, in a [Text](?path=/docs/atoms-text--docs) of the `caption` text style of the [Typography](?path=/docs/foundations-typography--docs) foundation.
 
 <ThemePreview of={FieldMessageStories.Playground} />
 
@@ -84,8 +90,30 @@ FieldMessage has one size, the `caption` text style. A long message wraps, and t
   </thead>
   <tbody>
     <tr>
+      <td>Rest</td>
+      <td>
+        The message is on the page; a <code>helper</code> shows before the person types and stays
+        until an error takes its place.
+      </td>
+      <ThemePreview of={FieldMessageStories.Playground} layout="cells" />
+    </tr>
+    <tr>
       <td>Appearing</td>
-      <td>The message enters with a short fade; under reduced motion it appears at once.</td>
+      <td>
+        Every time it mounts, the message fades in over <code>motion-duration-micro</code>; under
+        reduced motion it keeps the fade, over <code>motion-reduced-fade</code> (150 ms).
+      </td>
+      <ThemePreview of={FieldMessageStories.ErrorTone} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Announced (<code>tone="error"</code>)
+      </td>
+      <td>
+        An error carries <code>role="alert"</code>, so a screen reader reads it as soon as it
+        appears; <code>helper</code> and <code>success</code> carry no role and are read with the
+        field.
+      </td>
       <ThemePreview of={FieldMessageStories.ErrorTone} layout="cells" />
     </tr>
   </tbody>
@@ -106,7 +134,7 @@ FieldMessage has one size, the `caption` text style. A long message wraps, and t
 
 <PropsTable of={FieldMessageStories} />
 
-FieldMessage spreads the remaining attributes on its `p`, so the field that owns it passes the `id` it links with `aria-describedby`.
+FieldMessage spreads the remaining attributes on its `p`, so the field that owns it passes the `id` it links with `aria-describedby`. `children` is plain text: the icon is chosen by `tone`, never passed in. FieldMessage is not interactive and has no hover, focus or disabled state.
 
 ## Accessibility
 

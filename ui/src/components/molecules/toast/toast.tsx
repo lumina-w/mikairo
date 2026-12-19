@@ -1,10 +1,11 @@
 import { CircleCheck, Info, type LucideIcon, X } from 'lucide-react';
-import { type ComponentProps, useEffect, useRef, useState } from 'react';
+import { type ComponentProps, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Button } from '@/components/atoms/button/button';
 import { Icon } from '@/components/atoms/icon/icon';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { focusNeighbour } from '@/lib/focus';
 
 /** A toast confirms or informs; a warning or an error needs the person, so it is a Banner. */
 export type ToastTone = 'success' | 'info';
@@ -75,17 +76,23 @@ export function Toast({
     };
   }, [paused, state]);
 
+  // Read at the end of the fade, so a new callback passed meanwhile does not restart it.
+  const dismissed = useEffectEvent(() => onDismiss?.());
+
   useEffect(() => {
     if (state !== 'leaving') return;
     const timer = setTimeout(
       () => {
+        // A button of the toast had the focus and is about to go: hand it to the next control.
+        if (ref.current?.contains(ref.current.ownerDocument.activeElement))
+          focusNeighbour(ref.current);
         setState('gone');
-        onDismiss?.();
+        dismissed();
       },
       readDuration(ref.current, '--mk-motion-duration-base', 200),
     );
     return () => clearTimeout(timer);
-  }, [onDismiss, state]);
+  }, [state]);
 
   if (state === 'gone') return null;
   return (

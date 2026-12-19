@@ -16,3 +16,4 @@ export const Playground: Story = {};
 
 export const Required: Story = { tags: ['!dev'], args: { required: true } };
 export const Disabled: Story = { tags: ['!dev'], args: { disabled: true } };
+export const DisabledRequired: Story = { tags: ['!dev'], args: { disabled: true, required: true } };

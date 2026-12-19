@@ -13,6 +13,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 A segmented control picks one of two to four options that change what the screen shows or how it speaks, such as the period of a report or the language. It is a radio group built on Radix: one tab stop, the arrow keys move the selection, and the selected option is raised with a border and a semibold label, so the choice never rests on colour alone.
 
+Every option is a [Segment](?path=/docs/atoms-segment--docs), the one library component it uses: SegmentedControl draws the track, sizes it and passes each option's `value`, `label`, `ariaLabel` and `lang` to its Segment, which draws the option and its selected look. A Segment works only inside a SegmentedControl.
+
 ## When to use
 
 - **Two to four short, exclusive options that apply at once:** the language switch (es and en) and the period of a chart.
@@ -152,6 +154,8 @@ With `fullWidth` the control takes the width of its container and the options sh
   </tbody>
 </table>
 
+SegmentedControl has no disabled, error or loading state: every option can always be chosen, and a choice applies at once, so there is nothing to wait for or to reject. When an option cannot apply now, leave it out of `options`.
+
 ## Shared tokens
 
 <ComponentTokens
@@ -175,7 +179,7 @@ With `fullWidth` the control takes the width of its container and the options sh
 
 <PropsTable of={SegmentedControlStories} />
 
-Each option is `{ value, label, ariaLabel?, lang? }`. The type allows two, three or four options. Pass `value` and `onValueChange` to control the selection, or `defaultValue` to leave it to the control.
+Each option is `{ value, label, ariaLabel?, lang? }`: `value` is what `onValueChange` and the form get, `label` the visible text, `ariaLabel` a fuller name that starts with the label (Español for ES), and `lang` the language of a label that names a language. The type allows two, three or four options; a fifth is a type error. Pass `value` and `onValueChange` to control the selection, or `defaultValue` to leave it to the control; with neither, or with a value no option has, no option is selected until the person picks one. The group needs a name: `aria-label`, or `aria-labelledby` with the id of a visible label, never both. With `name`, a control inside a form sends the selected value with it.
 
 ## Accessibility
 
@@ -198,7 +202,10 @@ Each option is `{ value, label, ariaLabel?, lang? }`. The type allows two, three
       <td>
         <kbd>Tab</kbd>
       </td>
-      <td>Moves focus to the selected option, and out of the group on the next press.</td>
+      <td>
+        Moves focus to the selected option (the first one when none is selected), and out of the
+        group on the next press.
+      </td>
     </tr>
     <tr>
       <td>

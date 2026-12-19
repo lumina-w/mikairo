@@ -17,7 +17,12 @@ export const Playground: Story = {};
 export const Checked: Story = { tags: ['!dev'], args: { defaultChecked: true } };
 export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: ['input'] } } };
 export const Focus: Story = { tags: ['!dev'], parameters: { pseudo: { focusVisible: ['input'] } } };
+export const Active: Story = { tags: ['!dev'], parameters: { pseudo: { active: ['input'] } } };
 export const Invalid: Story = { tags: ['!dev'], args: { invalid: true } };
+export const InvalidChecked: Story = {
+  tags: ['!dev'],
+  args: { invalid: true, defaultChecked: true },
+};
 export const Disabled: Story = {
   tags: ['!dev'],
   args: { disabled: true, disabledReason: 'Accept the terms first' },

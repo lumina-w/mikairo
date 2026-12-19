@@ -12,22 +12,33 @@ export interface CalendarLabels {
   chooseMonth: string;
   /** Hint read after the year title, which opens the years, such as "Choose a year". */
   chooseYear: string;
-  /** Clears the value, such as "Clear"; the button is left out without it. */
+  /** Clears the value (`onSelect` gets an empty string), such as "Clear"; left out without it. */
   clear?: string;
+  /** Names the next arrow of the days view, such as "Next month". */
   nextMonth: string;
+  /** Names the next arrow of the months view, such as "Next year". */
   nextYear: string;
+  /** Names the next arrow of the years view (twelve years ahead), such as "Next years". */
   nextYears: string;
+  /** Names the previous arrow of the days view, such as "Previous month". */
   previousMonth: string;
+  /** Names the previous arrow of the months view, such as "Previous year". */
   previousYear: string;
+  /** Names the previous arrow of the years view (twelve years back), such as "Previous years". */
   previousYears: string;
-  /** Picks today, such as "Today"; the button is left out without it. */
+  /** Picks today, such as "Today"; left out without it, or when today is out of range. */
   today?: string;
 }
 
 export interface CalendarProps {
+  /** Extra classes for layout, such as width or margin; never to restyle the component. */
   className?: string;
-  /** Focuses the chosen day, or today, when the Calendar mounts, such as inside a Popover. */
+  /**
+   * Focuses the chosen day, or today, when the Calendar mounts, such as inside a Popover; out of
+   * `min` and `max`, the nearest day in range.
+   */
   initialFocus?: boolean;
+  /** Every text of the Calendar, passed by the product in its language. */
   labels: CalendarLabels;
   /** The language of the month and weekday names, such as `es` or `en`; the browser's by default. */
   locale?: string;
@@ -39,7 +50,7 @@ export interface CalendarProps {
   onSelect: (value: string) => void;
   /** Today as `YYYY-MM-DD`, in the person's time zone; the device's date by default. */
   today?: string;
-  /** The chosen day as `YYYY-MM-DD`; empty or left out when there is none. */
+  /** The chosen day as `YYYY-MM-DD`; empty, left out or not a real date when there is none. */
   value?: string;
   /** The first day of the week, as the product's `week_start_day`: 0 is Monday, 6 is Sunday. */
   weekStartDay?: number;
@@ -326,12 +337,15 @@ export function Calendar({
               const month = { year: focused.year, month: index + 1, day: 1 };
               const last = { ...month, day: fromUtc(Date.UTC(month.year, month.month, 0)).day };
               const isFocused = focused.month === month.month;
+              const shortName = capitalize(format({ month: 'short' }, month)).replace('.', '');
               return (
                 <CalendarCell
                   key={month.month}
                   kind="month"
                   onKeyDown={(event) => onListKey(event, (amount) => addMonths(focused, amount))}
-                  aria-label={format({ month: 'long', year: 'numeric' }, month)}
+                  // The name starts with the visible short name, so a speech user can say it
+                  // (WCAG 2.5.3); the year tells the months of different years apart.
+                  aria-label={`${shortName} ${month.year}`}
                   aria-pressed={selected?.year === month.year && selected.month === month.month}
                   tabIndex={isFocused ? 0 : -1}
                   data-focus-target={isFocused || undefined}
@@ -344,7 +358,7 @@ export function Calendar({
                     go(clamp(day, minDay, maxDay), 'days');
                   }}
                 >
-                  {capitalize(format({ month: 'short' }, month)).replace('.', '')}
+                  {shortName}
                 </CalendarCell>
               );
             })}

@@ -10,7 +10,19 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A form field is the one way the product asks for a typed value. It joins a [Label](?path=/docs/atoms-label--docs), an [Input](?path=/docs/atoms-input--docs) or a [Textarea](?path=/docs/atoms-textarea--docs), a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) and, for free text, a counter. `type` picks the control, the keyboard and what the browser validates; the field shows the product's message for each failure when the person leaves it or submits the form.
+A form field is the one way the product asks for a typed value. It joins a label, one control, a message and, for free text, a counter. `type` picks the control, the keyboard and what the browser validates; the field shows the product's message for each failure when the person leaves it or submits the form.
+
+It is built from these library components:
+
+- [Label](?path=/docs/atoms-label--docs): the visible name above the control, with its red asterisk when `required`, softened when `disabled`.
+- [Input](?path=/docs/atoms-input--docs): the control of every single-line type. For `password` it draws the show-password [IconButton](?path=/docs/atoms-iconbutton--docs) (`field`, named by `revealLabel`); for a disabled or read-only field it draws the [Tooltip](?path=/docs/atoms-tooltip--docs) with the reason.
+- [Textarea](?path=/docs/atoms-textarea--docs): the control of `multiline`, with the same Tooltip when disabled or read-only.
+- [FieldMessage](?path=/docs/molecules-fieldmessage--docs): the helper, or the error in its place.
+- [Text](?path=/docs/atoms-text--docs): the counter, in `caption` and `muted`, with a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) sentence from `counterLabel` that a screen reader reads in place of the visible 15/40.
+- [IconButton](?path=/docs/atoms-iconbutton--docs): the `field` button at the end of a `date` or `time` field, with a calendar or clock icon, named by `labels.open`.
+- [Popover](?path=/docs/atoms-popover--docs): the panel that button opens, as wide as the field and named by `labels.open`.
+- [Calendar](?path=/docs/molecules-calendar--docs): the content of the Popover of a `date` field, configured by `calendar`.
+- [TimeList](?path=/docs/molecules-timelist--docs): the content of the Popover of a `time` field, configured by `clock`.
 
 ## When to use
 
@@ -20,10 +32,11 @@ A form field is the one way the product asks for a typed value. It joins a [Labe
 
 ## Anatomy
 
-1. **Label:** the visible name, pointing at the control with `htmlFor`, with a red asterisk when the field is `required`.
-2. **Control:** an [Input](?path=/docs/atoms-input--docs) of the `type`, or a [Textarea](?path=/docs/atoms-textarea--docs) for `multiline`, always with a `placeholder`.
-3. **Message:** a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) with the helper, or the error in its place.
-4. **Counter (free text):** the length against `maxLength`, such as 15/40, at the end of the message row; `number`, `date` and `time` have none, since their shape already limits them.
+1. **Label:** a Label pointing at the control with `htmlFor`, with a red asterisk when the field is `required`.
+2. **Control:** an Input of the `type`, or a Textarea for `multiline`, always with a `placeholder`.
+3. **End button (`password`, `date`, `time`):** inside the control, an IconButton: the show-password toggle, or the button that opens the Calendar or the TimeList in a Popover.
+4. **Message:** a FieldMessage with the helper, or the error in its place.
+5. **Counter (free text):** a Text with the length against `maxLength`, such as 15/40, at the end of the message row, and its VisuallyHidden sentence; `number`, `date` and `time` have none, since their shape already limits them.
 
 <ThemePreview of={FormFieldStories.Playground} />
 
@@ -75,7 +88,7 @@ An email address, with the email keyboard and autofill.
 
 ### Password
 
-A masked value with the `field` toggle that shows it, named by `revealLabel`.
+A masked value with the `field` IconButton that shows it, named by `revealLabel`; pressed, it shows the text and switches to the eye-off icon.
 
 **When to use:** every password: sign in, sign up, reset and change.
 
@@ -116,7 +129,7 @@ A whole number, with the numeric keyboard and no counter.
 
 ### Date
 
-A calendar date and no counter. The person types it in the field, or picks it in the product's [Calendar](?path=/docs/molecules-calendar--docs), which the button at the end opens in a [Popover](?path=/docs/atoms-popover--docs) as wide as the field (also with <kbd>Alt</kbd> + <kbd>↓</kbd>). `calendar` passes its labels, the language, today and the person's `week_start_day`. The browser's own picker is hidden, since no CSS can style its panel; Firefox still shows its own button, and phones keep their system picker when the field is tapped.
+A calendar date and no counter. The person types it in the field, or picks it in the product's [Calendar](?path=/docs/molecules-calendar--docs), which the IconButton at the end opens in a [Popover](?path=/docs/atoms-popover--docs) as wide as the field (also <kbd>Alt</kbd> + <kbd>↓</kbd> from the field). The Calendar opens on the field's value, takes the focus, and closes the panel once a day, Today or Clear is chosen; the day is written into the field the way typing writes it, so the form, `onChange` and the checks see it. `calendar` passes its `labels` (with `open`, which names the button and the panel), the `locale`, `today` and the person's `weekStartDay`; `min` and `max` reach the Calendar too. The browser's own picker is hidden, since no CSS can style its panel; Firefox still shows its own button, and phones keep their system picker when the field is tapped.
 
 **When to use:** a start or an end date, a birth date.
 
@@ -136,7 +149,7 @@ A calendar date and no counter. The person types it in the field, or picks it in
 
 ### Time
 
-A time of day and no counter. The person types it in the field, or picks it in the product's [TimeList](?path=/docs/molecules-timelist--docs), which the button at the end opens in a [Popover](?path=/docs/atoms-popover--docs) as wide as the field (also with <kbd>Alt</kbd> + <kbd>↓</kbd>); the panel closes once the minute is chosen. `clock` passes its labels, the language, the hour cycle and the minutes between options. The browser's own picker is hidden, since no CSS can style its panel.
+A time of day and no counter. The person types it in the field, or picks it in the product's [TimeList](?path=/docs/molecules-timelist--docs), which the IconButton at the end opens in a [Popover](?path=/docs/atoms-popover--docs) as wide as the field (also <kbd>Alt</kbd> + <kbd>↓</kbd> from the field). Each choice is written into the field at once; the panel stays open while the hour and the period change and closes once the minute is chosen. `clock` passes its `labels` (with `open`), the `locale`, the `hourCycle` (12 or 24; the `locale`'s clock when left out) and the `minuteStep` of the options (5 by default; typing takes any minute); `min` and `max` reach the TimeList too. The 12 or 24-hour clock shows only in the panel: the field itself writes the time in the browser's own format. The browser's own picker is hidden, since no CSS can style its panel.
 
 **When to use:** a reminder or the start of a block.
 
@@ -177,7 +190,41 @@ A [Textarea](?path=/docs/atoms-textarea--docs) for text over several lines, with
 
 ## Sizes
 
-Single-line types take the Input sizes, `md` (`control-md`, 44 px) and `lg` (`control-lg`, 48 px); `multiline` grows with `rows`. The label and the messages keep their text styles.
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>control-md</code>
+      </td>
+      <td>The default (44 px), for every form.</td>
+      <ThemePreview of={FormFieldStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>
+        <code>control-lg</code>
+      </td>
+      <td>48 px, for the fields of a sign-in or onboarding screen next to a large Button.</td>
+      <ThemePreview of={FormFieldStories.Large} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+`size` applies to the single-line types. `multiline` ignores it: its height comes from `rows` (3 by default), and the person can drag it taller. The label and the messages keep their text styles at every size.
 
 ## States
 
@@ -195,6 +242,22 @@ Single-line types take the Input sizes, `md` (`control-md`, 44 px) and `lg` (`co
       <td>Rest</td>
       <td>The field is ready for a value: the placeholder and the helper show.</td>
       <ThemePreview of={FormFieldStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over the control: its border turns <code>fg-subtle</code>. A disabled,
+        read-only or invalid control keeps its border.
+      </td>
+      <ThemePreview of={FormFieldStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>
+        The control has keyboard focus: the focus outline goes around the whole box, end button
+        included.
+      </td>
+      <ThemePreview of={FormFieldStories.Focus} layout="cells" />
     </tr>
     <tr>
       <td>
@@ -222,16 +285,53 @@ Single-line types take the Input sizes, `md` (`control-md`, 44 px) and `lg` (`co
         Disabled (<code>disabled</code>)
       </td>
       <td>
-        The label turns <code>fg-subtle</code>; the control stays focusable and says why.
+        The value cannot change now: the label turns <code>fg-subtle</code> and the control fades on
+        a sunken surface. It stays focusable, and a Tooltip on hover and focus gives{' '}
+        <code>disabledReason</code>.
       </td>
       <ThemePreview of={FormFieldStories.Disabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Disabled date or time</td>
+      <td>
+        A disabled or read-only <code>date</code> or <code>time</code> field leaves out the button
+        that opens the Calendar or the TimeList; the browser's own icon shows, inert.
+      </td>
+      <ThemePreview of={FormFieldStories.DisabledDate} layout="cells" />
     </tr>
     <tr>
       <td>
         Read-only (<code>readOnly</code>)
       </td>
-      <td>The value shows on a sunken surface and cannot change; the control says why.</td>
+      <td>
+        The value is shown but set elsewhere: it sits on a sunken surface, at full contrast, and
+        cannot change; a Tooltip on hover and focus gives <code>readOnlyReason</code>.
+      </td>
       <ThemePreview of={FormFieldStories.ReadOnly} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Date picker open (<code>calendar.defaultOpen</code>)
+      </td>
+      <td>
+        After the end button or <kbd>Alt</kbd> + <kbd>↓</kbd>, the Popover shows below the field
+        (above it when there is no room), as wide as the field, with the Calendar on the current
+        value. It closes when a day is chosen, with <kbd>Escape</kbd> or a click outside, and the
+        focus returns to the button. <code>calendar.defaultOpen</code> shows it on mount without
+        moving the focus.
+      </td>
+      <ThemePreview of={FormFieldStories.DatePickerOpen} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Time picker open (<code>clock.defaultOpen</code>)
+      </td>
+      <td>
+        The same panel with the TimeList: choosing the hour or the period keeps it open, choosing
+        the minute completes the time and closes it. <code>clock.defaultOpen</code> shows it on
+        mount without moving the focus.
+      </td>
+      <ThemePreview of={FormFieldStories.TimePickerOpen} layout="cells" />
     </tr>
   </tbody>
 </table>
@@ -250,14 +350,102 @@ Single-line types take the Input sizes, `md` (`control-md`, 44 px) and `lg` (`co
 
 ## Props
 
-<PropsTable of={FormFieldStories} />
+<PropsTable
+  of={FormFieldStories}
+  requiredWhen={{
+    calendar: 'When type is date',
+    clock: 'When type is time',
+    counterLabel: 'When type is text, email, multiline or password',
+    disabledReason: 'When disabled is true',
+    maxLength: 'When type is text, email, multiline or password',
+    readOnlyReason: 'When readOnly is true',
+    revealLabel: 'When type is password',
+  }}
+/>
 
-`errorMessages` maps each failure the browser reports (`valueMissing`, `typeMismatch`, `patternMismatch`, `badInput`, `tooShort`, `tooLong`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`) to the product's translated message; a reason left out falls back to the browser's own message. Free-text types require `maxLength` and `counterLabel`; `number`, `date` and `time` take `min`, `max` and `step` instead.
+`type` decides which props the field takes, and TypeScript rejects the others:
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Requires</th>
+      <th>Also takes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>text</code> (default), <code>email</code>
+      </td>
+      <td>
+        <code>maxLength</code>, <code>counterLabel</code>
+      </td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>
+        <code>multiline</code>
+      </td>
+      <td>
+        <code>maxLength</code>, <code>counterLabel</code>
+      </td>
+      <td>
+        <code>rows</code>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>password</code>
+      </td>
+      <td>
+        <code>maxLength</code>, <code>counterLabel</code>, <code>revealLabel</code>
+      </td>
+      <td>None</td>
+    </tr>
+    <tr>
+      <td>
+        <code>number</code>
+      </td>
+      <td>None</td>
+      <td>
+        <code>min</code>, <code>max</code>, <code>step</code> (numbers)
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>date</code>
+      </td>
+      <td>
+        <code>calendar</code>
+      </td>
+      <td>
+        <code>min</code>, <code>max</code> (<code>YYYY-MM-DD</code>)
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>time</code>
+      </td>
+      <td>
+        <code>clock</code>
+      </td>
+      <td>
+        <code>min</code>, <code>max</code> (<code>HH:MM</code>), <code>step</code> (seconds)
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+`errorMessages` maps each failure the browser reports (`valueMissing`, `badInput`, `typeMismatch`, `patternMismatch`, `tooShort`, `tooLong`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`) to the product's translated message; when several fail, the first of that list shows. A reason left out falls back to the browser's own message. `error` wins over every check and shows at once, before the person leaves the field.
+
+`calendar` is `{ labels, locale?, today?, weekStartDay? }` and `clock` is `{ labels, hourCycle?, locale?, minuteStep? }`; each `labels` is the Calendar's or the TimeList's own labels plus `open`, which names the end button and the panel. The value is uncontrolled with `defaultValue`, or controlled with `value` and `onChange`; `onChange` and `onBlur` run after the field updates its counter and its check. `ref` reaches the control element, so react-hook-form's `register` works as is. `name`, `autoComplete` and `placeholder` go to the control unchanged; the field takes no other native input attribute, since `type` already sets the keyboard (`inputMode`) and the email `pattern`.
 
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label points at the control, and the message and counter describe it. Verified by `src/components/molecules/form-field/form-field.test.tsx`.
-- [1.3.5 Identify Input Purpose](https://www.w3.org/TR/WCAG22/#identify-input-purpose). Fields about the user expose their purpose. `autoComplete` is passed through to the control. Verified by `src/components/atoms/input/input.test.tsx`.
+- [1.3.5 Identify Input Purpose](https://www.w3.org/TR/WCAG22/#identify-input-purpose). Fields about the user expose their purpose. `autoComplete` is passed through to the control. Verified for the Input by `src/components/atoms/input/input.test.tsx`; that FormField forwards it is not yet verified, and a FormField test asserting the `autocomplete` attribute would verify it.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. The control, the password toggle and the picker button are reached with Tab, and <kbd>Alt</kbd> + <kbd>↓</kbd> opens the picker from the field. Verified by `src/components/molecules/form-field/form-field.test.tsx` (Alt and Down); Escape closing the panel is verified by `src/components/atoms/popover/popover.test.tsx`.
 - [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A failed check marks the control invalid, describes it and is announced. Verified by `src/components/molecules/form-field/form-field.test.tsx`.
 - [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided when content requires user input. Every field has a visible label, a helper and a placeholder, and a required field is marked and exposes `required`. Verified by `src/components/molecules/form-field/form-field.test.tsx`.
 - [3.3.3 Error Suggestion](https://www.w3.org/TR/WCAG22/#error-suggestion). A detected error comes with a suggestion. Each failure shows the product's message for that reason, such as Enter an email like name@example.com. Verified by `src/components/molecules/form-field/form-field.test.tsx`.
@@ -276,15 +464,41 @@ Single-line types take the Input sizes, `md` (`control-md`, 44 px) and `lg` (`co
         <kbd>Tab</kbd>
       </td>
       <td>
-        Moves focus to the control, also when it is disabled, and then to the password toggle;
-        leaving the control checks its value.
+        Moves focus to the control, also when it is disabled or read-only, then to the password
+        toggle or the picker button; leaving the control checks its value.
       </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Alt</kbd> + <kbd>↓</kbd>
+      </td>
+      <td>
+        On a <code>date</code> or <code>time</code> field, opens the Calendar or the TimeList in
+        place of the browser's picker, with the focus on the current value.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>, <kbd>Enter</kbd>
+      </td>
+      <td>
+        On the password toggle, shows or hides the password; on the picker button, opens the panel.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>With the panel open, closes it and returns the focus to the picker button.</td>
     </tr>
     <tr>
       <td>
         <kbd>Enter</kbd>
       </td>
-      <td>Submits the form from a single-line control, which checks every field.</td>
+      <td>
+        Submits the form from a single-line control, which checks every field; in a{' '}
+        <code>multiline</code> field, starts a new line.
+      </td>
     </tr>
   </tbody>
 </table>
@@ -294,6 +508,7 @@ Single-line types take the Input sizes, `md` (`control-md`, 44 px) and `lg` (`co
 - **Counter:** `counterLabel` gives the accessible text, such as 15 of 40 characters; the visible 15/40 is formatted by the field.
 - **Error:** what to do, not what went wrong (Enter an email like name@example.com).
 - **Helper:** required on every field, also an optional one: what the person needs before typing, in one sentence.
+- **Picker and toggle names:** `labels.open` says what the button does (Choose a date, Choose a time), and `revealLabel` too (Show password); never an icon name.
 - **Label:** a noun, sentence case, no colon (Email, not Email:).
 - **Language:** every text comes in through props, translated by the product.
 - **Placeholder:** required on every field: an example of the value, never the label.
@@ -344,9 +559,9 @@ Single-line types take the Input sizes, `md` (`control-md`, 44 px) and `lg` (`co
         </PracticeExample>
       </td>
       <td>
-        Show the helper and the error together.
+        Leave the checks without messages, so the browser's own text shows, in its language.
         <PracticeExample>
-          <code>{'<p>Use your work email</p><p>Enter an email</p>'}</code>
+          <code>{'<FormField type="email" errorMessages={{}} … />'}</code>
         </PracticeExample>
       </td>
     </tr>

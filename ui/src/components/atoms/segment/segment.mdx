@@ -12,16 +12,20 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A segment is one option of a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs). It is a radio of the Radix radio group around it: at rest its label is flat and muted, and once selected it rises with a border, a shadow and a semibold label, so the choice never rests on colour alone.
 
+Segment uses no other component of the library; it is a Radix radio group item, so it only works inside a radio group. Only the [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) renders it: the SegmentedControl draws the sunken track, holds the radio group with its name, its value and its keyboard, sets the track height with its `size`, and turns each of its `options` into one Segment (`label` as the children, `value`, `ariaLabel` as `aria-label`, and `lang`). The previews on this page draw that track around a single segment.
+
 ## When to use
 
 - **An option inside a SegmentedControl:** the SegmentedControl renders one segment per option; a product does not place segments on its own.
-- **A choice outside a SegmentedControl:** Use radio buttons in a form or a [Checkbox](?path=/docs/atoms-checkbox--docs).
+- **A choice outside a SegmentedControl:** Use a [CheckboxField](?path=/docs/molecules-checkboxfield--docs) for a yes or no, or a [FormField](?path=/docs/molecules-formfield--docs) for a typed value.
+- **A day or a time:** Use [CalendarCell](?path=/docs/atoms-calendarcell--docs) or [TimeOption](?path=/docs/atoms-timeoption--docs), rendered by the [Calendar](?path=/docs/molecules-calendar--docs) and the [TimeList](?path=/docs/molecules-timelist--docs).
 
 ## Anatomy
 
-1. **Segment:** a radio as wide as its share of the track, with the `sm` radius and a transparent border at rest.
-2. **Label:** the option's text in the `control` style, `fg-muted` at rest.
-3. **Hit area:** a 44 px high area around the segment, whatever the track height.
+1. **Segment:** a `button` with the `radio` role, as wide as its share of the track and at least 44 px wide, with the `sm` radius, 12 px of padding on each side and a transparent border at rest.
+2. **Label:** the `children`, on one line, in the `control` style, `fg-muted` at rest and `fg` once hovered or selected.
+3. **Hit area:** a 44 px high area centred on the segment, whatever the track height.
+4. **Focus outline:** the base focus outline of the library, 2 px of `action`, 2 px outside the edge.
 
 <ThemePreview of={SegmentStories.Playground} />
 
@@ -29,7 +33,7 @@ A segment is one option of a [SegmentedControl](?path=/docs/molecules-segmentedc
 
 ### Default
 
-Segment has one look; the SegmentedControl gives it its place and its size.
+Segment has one look; the SegmentedControl gives it its place in the track and its height.
 
 **When to use:** every option of a SegmentedControl.
 
@@ -39,7 +43,41 @@ Segment has one look; the SegmentedControl gives it its place and its size.
 
 ## Sizes
 
-A segment fills the height of its track: `control-sm` (36 px) or `control-md` (44 px), set on the SegmentedControl. Its hit area stays 44 px high in both.
+Segment has no `size` prop: it fills the height of its track, which the SegmentedControl sets with its own `size`. Its hit area stays 44 px high in both.
+
+<table>
+  <thead>
+    <tr>
+      <th>SegmentedControl size</th>
+      <th>Height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>
+        <code>control-sm</code>
+      </td>
+      <td>Headers and dense rows, such as the language switch.</td>
+      <ThemePreview of={SegmentStories.SmallTrack} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>control-md</code>
+      </td>
+      <td>The default, above charts and lists.</td>
+      <ThemePreview of={SegmentStories.Selected} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 
@@ -54,36 +92,44 @@ A segment fills the height of its track: `control-sm` (36 px) or `control-md` (4
   </thead>
   <tbody>
     <tr>
-      <td>Rest</td>
       <td>
-        Not selected: flat, the label in <code>fg-muted</code>.
+        Rest (<code>aria-checked="false"</code>)
+      </td>
+      <td>
+        Not selected: flat on the track, the label in <code>fg-muted</code>.
       </td>
       <ThemePreview of={SegmentStories.Playground} layout="cells" />
     </tr>
     <tr>
       <td>Hover</td>
       <td>
-        A pointer is over the segment: its label turns <code>fg</code>.
+        A pointer is over the segment: its label turns <code>fg</code> and the cursor turns into a
+        pointer.
       </td>
       <ThemePreview of={SegmentStories.Hover} layout="cells" />
     </tr>
     <tr>
       <td>Focus</td>
-      <td>The segment has keyboard focus: the focus outline appears.</td>
+      <td>
+        The segment has keyboard focus, reached with Tab or moved by the arrow keys: the focus
+        outline appears.
+      </td>
       <ThemePreview of={SegmentStories.Focus} layout="cells" />
     </tr>
     <tr>
       <td>
-        Selected (<code>aria-checked</code>)
+        Selected (<code>aria-checked="true"</code>)
       </td>
       <td>
-        Chosen by click or arrow key: <code>surface</code>, a <code>border-control</code> border,
-        the <code>sm</code> shadow and a semibold label.
+        Chosen by click, Space or an arrow key: <code>surface</code>, a <code>border-control</code>{' '}
+        border, the <code>sm</code> shadow and a semibold label in <code>fg</code>.
       </td>
       <ThemePreview of={SegmentStories.Selected} layout="cells" />
     </tr>
   </tbody>
 </table>
+
+Segment has no disabled state: every option of a SegmentedControl can be chosen. The change between states is a `micro` transition with the `standard` easing.
 
 ## Shared tokens
 
@@ -92,13 +138,17 @@ A segment fills the height of its track: `control-sm` (36 px) or `control-md` (4
     { part: 'Segment', token: '--mk-radius-sm' },
     { part: 'Label', token: '--mk-text-style-control' },
     { part: 'Label', token: '--mk-color-fg-muted' },
-    { part: 'Label on hover', token: '--mk-color-fg' },
+    { part: 'Label on hover and selected', token: '--mk-color-fg' },
     { part: 'Padding', token: '--mk-space-3' },
-    { part: 'Hit area', token: '--mk-size-tap' },
+    { part: 'Hit area and minimum width', token: '--mk-size-tap' },
     { part: 'Selected segment', token: '--mk-color-surface' },
     { part: 'Selected segment', token: '--mk-color-border-control' },
     { part: 'Selected segment', token: '--mk-shadow-sm' },
     { part: 'Selected label', token: '--mk-font-weight-semibold' },
+    { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Focus outline', token: '--mk-offset-focus' },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Transition', token: '--mk-motion-easing-standard' },
   ]}
 />
 
@@ -106,19 +156,52 @@ A segment fills the height of its track: `control-sm` (36 px) or `control-md` (4
 
 <PropsTable of={SegmentStories} />
 
+Every prop comes from one option of the SegmentedControl. `value` must be unique in the group: it is what the group reports to `onValueChange` and to a form, and what a controlled `value` selects. `aria-label` gives a short label, such as ES, a fuller name that starts with that label (Español), and `lang` marks the label and that name as written in another language. Segment takes no `className` and no `disabled`: its look and its place come from the SegmentedControl.
+
 ## Accessibility
 
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Color is not the only visual means of conveying information. The selected segment is raised with a border and a semibold label. Verified by `src/components/atoms/segment/segment.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every segment has a hit area of at least 44 by 44 px.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The selected segment is raised with a border, a shadow and a semibold label. Verified by `src/components/atoms/segment/segment.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base `:focus-visible` outline of `src/styles/base.css` draws 2 px of `action` around the segment. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs into the SegmentedControl and reads the computed outline.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. An `aria-label` starts with the visible label (ES, Español). Not yet verified by a test: the segment cannot check the text the product passes; a test of the language switch in the product would verify it.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every segment is at least 44 px wide and has a 44 px high hit area. Verified by `src/components/atoms/segment/segment.test.tsx`.
 - [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. A segment that names a language carries its own `lang`. Verified by `src/components/atoms/segment/segment.test.tsx`.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A segment is a radio named by its label or `aria-label`, and exposes `aria-checked`. Verified by `src/components/atoms/segment/segment.test.tsx`.
 
-The keys belong to the [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs): one tab stop, and the arrow keys move the selection.
+The keys belong to the radio group of the [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs): one tab stop for the whole control, and the arrow keys move the selection.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the selected segment, or to the first one when none is selected.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>
+      </td>
+      <td>Move the focus to the previous or next segment and select it, wrapping at the ends.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Selects the focused segment.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Content
 
-- **Label:** one word, sentence case, passed by the product in its language.
-- **Language codes:** ES and EN on screen, with the name of the language in that language as `aria-label`.
+- **Label:** one or two words, sentence case, no final period, passed by the product in its language.
+- **Language codes:** ES and EN on screen, with the name of the language in that language as `aria-label` and its code as `lang`.
 
 ## Do and don't
 
@@ -141,6 +224,48 @@ The keys belong to the [SegmentedControl](?path=/docs/molecules-segmentedcontrol
         Place segments by hand outside a SegmentedControl.
         <PracticeExample>
           <code>{'<Segment value="week">Week</Segment>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give a fuller name that starts with the visible text.
+        <PracticeExample>
+          <code>{"{ label: 'ES', ariaLabel: 'Español', lang: 'es', value: 'es' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a name that drops the visible text.
+        <PracticeExample>
+          <code>{"{ label: 'ES', ariaLabel: 'Spanish', value: 'es' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark a segment that names a language with `lang`.
+        <PracticeExample>
+          <code>{"{ label: 'EN', lang: 'en', value: 'en' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave it to be read in the page's language.
+        <PracticeExample>
+          <code>{"{ label: 'EN', value: 'en' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep each label to a word or two.
+        <PracticeExample>
+          <code>{"{ label: 'Week', value: 'week' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write a sentence in a segment.
+        <PracticeExample>
+          <code>{"{ label: 'Show the whole week', value: 'week' }"}</code>
         </PracticeExample>
       </td>
     </tr>

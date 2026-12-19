@@ -1,6 +1,7 @@
 import * as RadioGroup from '@radix-ui/react-radio-group';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Segment } from '@/components/atoms/segment';
+import { cn } from '@/lib/cn';
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
@@ -8,14 +9,20 @@ const meta = {
   component: Segment,
   tags: ['beta'],
   args: { children: 'Week', value: 'week' },
-  // A segment only works inside a radio group, here the track a SegmentedControl draws.
+  // A segment only works inside a radio group, here the track a SegmentedControl draws, at the
+  // track height of its `size` (`md` unless the story sets `track: 'sm'`).
   decorators: [
     (Story, { parameters }) => (
       <div className="flex justify-center">
         <RadioGroup.Root
           aria-label="Period"
           value={(parameters as { checked?: boolean }).checked ? 'week' : ''}
-          className="inline-flex h-control-md rounded-control bg-surface-sunken p-1"
+          className={cn(
+            'inline-flex rounded-control bg-surface-sunken p-1',
+            (parameters as { track?: 'sm' | 'md' }).track === 'sm'
+              ? 'h-control-sm'
+              : 'h-control-md',
+          )}
         >
           <Story />
         </RadioGroup.Root>
@@ -35,3 +42,4 @@ export const Focus: Story = {
   parameters: { checked: true, pseudo: { focusVisible: ['button'] } },
 };
 export const Selected: Story = { tags: ['!dev'], parameters: { checked: true } };
+export const SmallTrack: Story = { tags: ['!dev'], parameters: { checked: true, track: 'sm' } };

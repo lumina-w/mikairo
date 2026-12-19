@@ -12,9 +12,15 @@ export type IconButtonVariant = 'field' | 'ghost' | 'secondary' | 'toast';
 export type IconButtonDisabledProps =
   | { disabled?: false; disabledReason?: never }
   | {
-      /** Keeps the button focusable but inactive; pair it with `disabledReason`. */
+      /**
+       * Keeps the button focusable and named but inactive: it sets `aria-disabled`, not the native
+       * attribute, and ignores clicks. Pair it with `disabledReason`.
+       */
       disabled: true;
-      /** Why the button is disabled, shown in a tooltip on hover and focus. */
+      /**
+       * Why the button is disabled, shown by a Tooltip on hover and focus and read as its
+       * description.
+       */
       disabledReason: string;
     };
 
@@ -25,9 +31,12 @@ export type IconButtonDisabledProps =
 export type IconButtonLoadingProps =
   | { loading?: false; loadingReason?: never }
   | {
-      /** Shows a spinner in place of the icon and blocks the button until the action ends. */
+      /**
+       * Shows a Spinner in place of the icon, sets `aria-busy` and `aria-disabled` and ignores
+       * clicks until the action ends. Pair it with `loadingReason`.
+       */
       loading: true;
-      /** What is running, shown in a tooltip on hover and focus. */
+      /** What is running, shown by a Tooltip on hover and focus and read as its description. */
       loadingReason: string;
     };
 
@@ -42,15 +51,22 @@ export type IconButtonProps = Omit<
 interface IconButtonOwnProps {
   /** The accessible name: an icon button has no visible text. */
   'aria-label': string;
-  /** The Lucide icon, the only visible content. */
+  /**
+   * The Lucide icon, the only visible content, drawn by Icon at `md` and hidden from assistive
+   * technology.
+   */
   icon: LucideIcon;
-  /** Makes it a toggle: sets `aria-pressed`. Leave it out for a plain action. */
+  /**
+   * Makes it a toggle: sets `aria-pressed` and the pressed colours of the variant. Leave it out
+   * for a plain action; `false` is a toggle that is off.
+   */
   pressed?: boolean;
   /** The icon while `pressed`, such as EyeOff for Eye; the two cross-fade. */
   pressedIcon?: LucideIcon;
-  /** `square` with the control radius, or `circle`. */
+  /** `square` with the `control` radius, or `circle` with the `full` radius; both are 44 px. */
   shape?: IconButtonShape;
   /**
+   * `ghost` (the default) has no fill until hover; `secondary` is outlined on a surface.
    * `field` is only for a control inside a field, such as an Input's password toggle: it has
    * no fill in any state, so it never covers the field. `toast` is only the close button of a
    * Toast, on its inverse surface.

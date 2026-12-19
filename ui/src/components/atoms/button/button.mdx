@@ -14,6 +14,8 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A button starts an action in the current view: it saves, sends, confirms or deletes. Its variant tells how important the action is, and it never moves the person to another page.
 
+It is built from three other atoms: an [Icon](?path=/docs/atoms-icon--docs) before the label, a [Spinner](?path=/docs/atoms-spinner--docs) in the icon's place while it is loading, and a [Tooltip](?path=/docs/atoms-tooltip--docs) that says why it is disabled or what is running. [ProviderButton](?path=/docs/molecules-providerbutton--docs) is a `secondary` Button with a provider mark, and [Toast](?path=/docs/molecules-toast--docs), [Calendar](?path=/docs/molecules-calendar--docs) and [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) use it for their actions.
+
 ## When to use
 
 - **Confirming a form or a dialog:** one `primary` button for the main action, `secondary` or `ghost` for the others.
@@ -25,8 +27,10 @@ A button starts an action in the current view: it saves, sends, confirms or dele
 ## Anatomy
 
 1. **Container:** the clickable area, with the fill, border and radius of the variant.
-2. **Icon:** before the label, required on `primary`, `secondary` and `danger`; `ghost` and `dangerGhost` carry none. The spinner takes its place while loading.
-3. **Label:** the visible text, passed as children.
+2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at `sm` before the label, decorative (`aria-hidden`), in the label colour. It is required on `primary`, `secondary` and `danger`; `ghost`, `dangerGhost` and `toast` carry none.
+3. **Spinner (loading):** a [Spinner](?path=/docs/atoms-spinner--docs) at `sm`, with no label of its own, in the place of the icon while `loading`. It shows on every variant, also on the ones without an icon.
+4. **Label:** the visible text, passed as children; it names the button.
+5. **Tooltip (disabled or loading):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the button with `disabledReason` or `loadingReason`, shown on hover and focus. With no reason the button is rendered alone, with no wrapper.
 
 <ThemePreview of={ButtonStories.Playground} />
 
@@ -184,6 +188,10 @@ Accent text with no fill, made for the dark surface of a toast.
   </tbody>
 </table>
 
+Any size can also take `fullWidth` and fill the width of its container, for the stacked actions of a dialog or of a sign-in screen on a phone. The preview puts it in a 288 px container; a disabled or loading full-width button stretches its tooltip wrapper too.
+
+<ThemePreview of={ButtonStories.FullWidth} />
+
 ## States
 
 <table>
@@ -198,17 +206,23 @@ Accent text with no fill, made for the dark surface of a toast.
   <tbody>
     <tr>
       <td>Default</td>
-      <td>The action is available.</td>
+      <td>The action is available and nothing is over it or focusing it.</td>
       <ThemePreview of={ButtonStories.Playground} layout="cells" />
     </tr>
     <tr>
       <td>Hover</td>
-      <td>A pointer is over the button; the cursor turns into a pointer.</td>
+      <td>
+        A pointer is over the button: the fill or the background takes the hover colour of the
+        variant and the cursor turns into a pointer. A disabled or loading button does not react.
+      </td>
       <ThemePreview of={ButtonStories.Hover} layout="cells" />
     </tr>
     <tr>
       <td>Focus</td>
-      <td>The button has keyboard focus: the focus outline appears.</td>
+      <td>
+        The button has keyboard focus: the 2 px focus outline appears, in `action`, or in
+        `toast-action-text` on the `toast` variant.
+      </td>
       <ThemePreview of={ButtonStories.Focus} layout="cells" />
     </tr>
     <tr>
@@ -225,8 +239,9 @@ Accent text with no fill, made for the dark surface of a toast.
         Disabled (<code>disabled</code>, <code>aria-disabled</code>)
       </td>
       <td>
-        The action is not available yet; the button stays focusable, and a tooltip on hover and
-        focus gives the reason.
+        The action is not available yet: the button is faded to `opacity-disabled`, shows the
+        not-allowed cursor and ignores clicks, Enter and Space. It stays focusable, and a tooltip on
+        hover and focus gives the reason.
       </td>
       <ThemePreview of={ButtonStories.Disabled} layout="cells" />
     </tr>
@@ -235,8 +250,10 @@ Accent text with no fill, made for the dark surface of a toast.
         Loading (<code>loading</code>, <code>aria-busy</code>, <code>aria-disabled</code>)
       </td>
       <td>
-        The action is running: the button looks disabled and ignores clicks, a spinner takes the
-        icon's place, the label stays, and a tooltip on hover and focus says what is running.
+        The action is running: the button looks disabled, shows the progress cursor and ignores
+        clicks, a spinner takes the icon's place, the label stays, and a tooltip on hover and focus
+        says what is running. When both <code>disabled</code> and <code>loading</code> are set, the
+        tooltip shows <code>disabledReason</code>.
       </td>
       <ThemePreview of={ButtonStories.Loading} layout="cells" />
     </tr>
@@ -254,6 +271,8 @@ Accent text with no fill, made for the dark surface of a toast.
     { part: 'Container (lg)', token: '--mk-size-control-lg' },
     { part: 'Hit area', token: '--mk-size-tap' },
     { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Focus outline', token: '--mk-offset-focus' },
+    { part: 'Focus outline', token: '--mk-color-action' },
     { part: 'Disabled', token: '--mk-opacity-disabled' },
     { part: 'Label', token: '--mk-text-style-control' },
     { part: 'Icons', token: '--mk-size-icon-sm' },
@@ -268,21 +287,24 @@ Accent text with no fill, made for the dark surface of a toast.
   of={ButtonStories}
   requiredWhen={{
     disabledReason: 'When disabled is true',
-    icon: 'Unless variant is ghost or dangerGhost',
+    icon: 'Unless variant is ghost, dangerGhost or toast',
     loadingReason: 'When loading is true',
   }}
 />
 
-`icon` is required on `primary`, `secondary` and `danger`, and not accepted on `ghost` and `dangerGhost`. `disabled` does not set the native attribute: the button keeps its focus and its name, and the click is ignored. A disabled button requires `disabledReason` and a loading button requires `loadingReason`: the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows.
+`icon` is required on `primary`, `secondary` and `danger`, and not accepted on `ghost`, `dangerGhost` and `toast`; the types enforce both. `disabled` does not set the native attribute: the button keeps its focus and its name, and the click is ignored. A disabled button requires `disabledReason` and a loading button requires `loadingReason`: the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows and adds to the button's `aria-describedby`.
+
+Button also takes every attribute of the native `button`, such as `onClick`, `form`, `name` or `aria-describedby`, and passes them to it. `type` defaults to `button`, so a button inside a form submits it only with `type="submit"`. `className` adds layout classes to the button itself, not to the tooltip wrapper.
 
 ## Accessibility
 
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. Every label and fill pair is a contrast pair of the [Colors](?path=/docs/foundations-colors--docs) foundation. Verified by `tests/foundations.test.ts`.
 - [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or loading button closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. The button is a native `button`, activated with Enter and Space. Verified by `src/components/atoms/button/button.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px; the `toast` variant draws it in `toast-action-text`, which keeps 3:1 on the toast surface. The base outline is verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs to the button and reads its computed outline; the `toast` outline class by `src/components/atoms/button/button.test.tsx`.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). A control's name contains its visible text. The icon and the spinner are hidden, so the name is the label alone. Verified by `src/components/atoms/button/button.test.tsx`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every size is at least 44 px high; `sm` extends its hit area to `tap`. Verified by `src/components/atoms/button/button.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The label names the button, `aria-disabled` and `aria-busy` expose its state, and the tooltip of a disabled or loading button describes it through `aria-describedby`. Verified by `e2e/components.a11y.spec.ts`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The label names the button, `aria-disabled` and `aria-busy` expose its state, and the tooltip of a disabled or loading button describes it through `aria-describedby`. Verified by `src/components/atoms/button/button.test.tsx`.
 
 <table>
   <thead>

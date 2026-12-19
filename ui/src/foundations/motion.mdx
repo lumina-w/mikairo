@@ -84,13 +84,13 @@ How long content stays before it leaves on its own. A timing is not motion: it k
 
 ## Modes and preferences
 
-Dark mode and forced colors retain the motion scale. The generated duration variables become `0ms` in reduced-motion mode; the timing variables keep their value. The theme additionally replaces the entrance animations with a short opacity fade and stops the skeleton and sync loops (the Reduced motion column above). Consumers must respect reduced motion and use static feedback for nonessential movement. See [Installation](?path=/docs/guides-installation--docs) for theme configuration.
+Dark mode and forced colors retain the motion scale. The generated duration variables become `0ms` in reduced-motion mode; the timing variables keep their value. The theme additionally replaces every entrance animation with an opacity fade of `motion-reduced-fade` (150 ms), the one value reduced motion keeps because a fade is not movement, and stops the skeleton and sync loops (the Reduced motion column above). Transitions (hover, press, exits) read the zeroed durations, so they become instant. Consumers must respect reduced motion and use static feedback for nonessential movement. See [Installation](?path=/docs/guides-installation--docs) for theme configuration.
 
 ## Accessibility
 
 - [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). When nonessential automatically moving content lasts more than five seconds alongside other content, give the user a way to pause, stop or hide it. In the product the only loops are `skeleton` and `sync`, which run while their operation is active and stop under reduced motion; on this page each table of looping previews has one pause button. The page control is verified by `e2e/foundations.a11y.spec.ts`; not yet verified by a test in the product: the loading and sync components check that the loop ends with the operation.
 - [2.3.1 Three Flashes or Below Threshold](https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold). Keep flashing effects within the criterion's limit. No animation flashes: each one moves, scales or fades once, or pulses slower than once a second. Verified by review of the Animations table; no automated test.
-- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). AAA, required by the corporate design-system standard. Nonessential interaction animation must be disableable: every duration becomes `0ms` under reduced motion. Verified by `tests/foundations.test.ts`.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). AAA, required by the corporate design-system standard. Nonessential interaction animation must be disableable: every duration becomes `0ms` under reduced motion, and entrances keep only the `motion-reduced-fade` opacity fade. Verified by `tests/foundations.test.ts`.
 
 ## In code
 

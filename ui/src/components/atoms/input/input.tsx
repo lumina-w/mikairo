@@ -82,7 +82,10 @@ export type InputTypeProps =
       type?: Exclude<InputType, 'password'>;
     }
   | {
-      /** Adds a toggle that shows the password, named by this text, such as "Show password". */
+      /**
+       * Adds a toggle that shows the password, named by this text, such as "Show password". A
+       * disabled input leaves the toggle out; a read-only one keeps it.
+       */
       revealLabel?: string;
       /**
        * The kind of value, which sets the keyboard, the autofill and the browser's validation:
@@ -133,12 +136,16 @@ const sizeClasses: Record<InputSize, string> = {
   lg: 'h-control-lg',
 };
 
-/** Fades the text in when the password shows or hides; a fade is allowed under reduced motion. */
+/**
+ * Fades the text in when the password shows or hides. A fade is not movement, so under reduced
+ * motion, where the durations are 0ms, it keeps the `motion-reduced-fade` duration.
+ */
 function fadeIn(element: HTMLInputElement | null) {
   if (!element || typeof element.animate !== 'function') return;
-  const duration = Number.parseFloat(
-    getComputedStyle(element).getPropertyValue('--mk-motion-duration-base'),
-  );
+  const style = getComputedStyle(element);
+  const base = Number.parseFloat(style.getPropertyValue('--mk-motion-duration-base'));
+  const duration =
+    base > 0 ? base : Number.parseFloat(style.getPropertyValue('--mk-motion-reduced-fade'));
   element.animate([{ opacity: 0 }, { opacity: 1 }], {
     duration: Number.isFinite(duration) ? duration : 200,
     easing: 'ease-out',
@@ -168,7 +175,9 @@ export function Input({
   const [ownEmpty, setOwnEmpty] = useState(!props.defaultValue);
   const empty = props.value === undefined ? ownEmpty : props.value === '';
   const reason = disabled ? disabledReason : readOnly ? readOnlyReason : undefined;
-  const reveal = type === 'password' && revealLabel !== undefined;
+  // A disabled field takes no action, so it has no toggle; a read-only one keeps it, since
+  // showing the value only reads it.
+  const reveal = type === 'password' && revealLabel !== undefined && !disabled;
   const setRef = (element: HTMLInputElement | null) => {
     inputRef.current = element;
     if (typeof ref === 'function') ref(element);

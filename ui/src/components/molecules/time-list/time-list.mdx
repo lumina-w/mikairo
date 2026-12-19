@@ -10,7 +10,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A time list chooses a time of day from columns: hours, minutes and, on a 12-hour clock, a.m. or p.m. It is what a [FormField](?path=/docs/molecules-formfield--docs) of `type="time"` opens in a [Popover](?path=/docs/atoms-popover--docs), in place of the browser's own picker, which no CSS can reach. Options are [TimeOption](?path=/docs/atoms-timeoption--docs) atoms; the clock follows `locale` unless `hourCycle` sets it.
+A time list chooses a time of day from columns: hours, minutes and, on a 12-hour clock, a.m. or p.m. It is what a [FormField](?path=/docs/molecules-formfield--docs) of `type="time"` opens in a [Popover](?path=/docs/atoms-popover--docs), in place of the browser's own picker, which no CSS can reach. Every hour, minute and period is a [TimeOption](?path=/docs/atoms-timeoption--docs), the one library component it uses: TimeOption draws the chosen, hover, focus and out-of-range looks, and TimeList lays the options out in columns and moves the focus between them. The clock follows `locale` unless `hourCycle` sets it.
 
 ## When to use
 
@@ -20,8 +20,8 @@ A time list chooses a time of day from columns: hours, minutes and, on a 12-hour
 
 ## Anatomy
 
-1. **Columns:** one per part of the time, each a named group that scrolls on its own, up to 224 px high.
-2. **Options:** TimeOption atoms; the chosen one is filled.
+1. **Columns:** hours, minutes and, on a 12-hour clock, the period, side by side and sharing the width. Each is a group named by `labels` that scrolls on its own, up to 224 px high, with the brand scrollbar, and opens scrolled to its chosen option.
+2. **Options:** TimeOption atoms, 36 px high; the chosen one of each column is filled with `action`.
 
 <ThemePreview of={TimeListStories.Playground} />
 
@@ -29,7 +29,7 @@ A time list chooses a time of day from columns: hours, minutes and, on a 12-hour
 
 ### 12-hour clock
 
-Hours 12 and 1 to 11 with an a.m. and p.m. column, named in the product's language.
+Hours 12 and 1 to 11 with an a.m. and p.m. column, whose names come from `locale` (AM and PM in `en`, a. m. and p. m. in `es-CO`). The hours show the half of the day the chosen period sets; with no value, the a.m. half. The first preview is `en`, the second `es-CO` with Spanish `labels`.
 
 **When to use:** a locale that writes times on a 12-hour clock, such as `en` or `es-CO`.
 
@@ -41,7 +41,7 @@ Hours 12 and 1 to 11 with an a.m. and p.m. column, named in the product's langua
 
 ### 24-hour clock
 
-Hours 00 to 23 and no period column.
+Hours 00 to 23, two digits, and no period column. The preview sets `hourCycle={24}` on an `en` locale.
 
 **When to use:** a locale that writes times on a 24-hour clock, or `hourCycle={24}` by the person's choice.
 
@@ -51,7 +51,7 @@ Hours 00 to 23 and no period column.
 
 ### Range
 
-Options out of `min` and `max` are faded and cannot be chosen; `minuteStep` sets the minutes listed.
+Options out of `min` and `max` are faded, `aria-disabled` and cannot be chosen: an hour when none of its minutes is in range, a period when none of its hours is, and a minute out of range in the chosen hour (with none chosen, in the hour of `min`). `minuteStep` sets the minutes listed; the preview limits a 24-hour clock to 06:00 to 21:30 every 15 minutes.
 
 **When to use:** a time with limits, such as a focus block inside the day.
 
@@ -61,7 +61,7 @@ Options out of `min` and `max` are faded and cannot be chosen; `minuteStep` sets
 
 ## Sizes
 
-TimeList has one size: columns at least 64 px wide that share the width of their container.
+TimeList has one size: columns at least 64 px wide that share the width of their container, up to 224 px high, with options 36 px high (`control-sm`). Inside a FormField's Popover it is as wide as the field.
 
 ## States
 
@@ -77,13 +77,46 @@ TimeList has one size: columns at least 64 px wide that share the width of their
   <tbody>
     <tr>
       <td>Chosen</td>
-      <td>`value` holds a time: its hour, minute and period are filled and scrolled into view.</td>
+      <td>
+        <code>value</code> holds a time: its hour, minute and period are filled, exposed as{' '}
+        <code>aria-pressed</code>, and scrolled to the middle of their columns when the TimeList
+        opens. A minute off the step (08:32 with a step of 5) fills no minute.
+      </td>
       <ThemePreview of={TimeListStories.Playground} layout="cells" />
     </tr>
     <tr>
       <td>Empty</td>
-      <td>No `value`: nothing is filled and the first hour takes the focus.</td>
+      <td>
+        No <code>value</code>: nothing is filled, and the first option of each column takes Tab;
+        with <code>initialFocus</code>, the first hour takes the focus.
+      </td>
       <ThemePreview of={TimeListStories.Empty} layout="cells" />
+    </tr>
+    <tr>
+      <td>Option hover</td>
+      <td>
+        A pointer is over an option that can be chosen: it fills with <code>action-subtle</code>; a
+        chosen one turns <code>action-hover</code>.
+      </td>
+      <ThemePreview of={TimeListStories.OptionHover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Option focus</td>
+      <td>
+        An option has keyboard focus: the focus outline appears inside its edge, so the column does
+        not clip it.
+      </td>
+      <ThemePreview of={TimeListStories.OptionFocus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Out of range (<code>min</code>, <code>max</code>)
+      </td>
+      <td>
+        The option falls outside <code>min</code> and <code>max</code>: it is faded,{' '}
+        <code>aria-disabled</code>, keeps its focus and ignores clicks, Enter and Space.
+      </td>
+      <ThemePreview of={TimeListStories.Range} layout="cells" />
     </tr>
   </tbody>
 </table>
@@ -92,8 +125,10 @@ TimeList has one size: columns at least 64 px wide that share the width of their
 
 <ComponentTokens
   rows={[
-    { part: 'Columns', token: '--mk-size-control-sm' },
-    { part: 'Options', token: '--mk-color-action' },
+    { part: 'Gap between columns', token: '--mk-space-1' },
+    { part: 'Scrollbar thumb', token: '--mk-color-action' },
+    { part: 'Options (TimeOption)', token: '--mk-size-control-sm' },
+    { part: 'Chosen option (TimeOption)', token: '--mk-color-action' },
   ]}
 />
 
@@ -101,13 +136,18 @@ TimeList has one size: columns at least 64 px wide that share the width of their
 
 <PropsTable of={TimeListStories} />
 
-Values in and out are `HH:MM` strings on a 24-hour clock, whatever the clock shown. `onSelect` also says which column changed the time, so a FormField closes its panel once the minute is chosen.
+Values in and out are `HH:MM` strings on a 24-hour clock, whatever the clock shown; a `value`, `min` or `max` that is not a real time is ignored. The TimeList does not keep the time itself: `onSelect` reports it and the product passes it back as `value`.
+
+`onSelect` gets the whole new time and the column that changed it (`hour`, `minute` or `period`), so a FormField keeps its panel open while the hour and the period change and closes it once the minute is chosen. Choosing an hour keeps the minute; choosing a period moves the hour to the other half of the day; choosing a minute before any hour takes the hour of `min`, or 00. When the kept minute would leave the range (21:45 against a `max` of 21:30), the time moves to the nearest listed minute inside it (21:30), so `onSelect` never reports a time out of `min` and `max`.
+
+`minuteStep` is rounded and kept between 1 and 30; the minutes run from 00 by that step, so 7 lists 00, 07 … 56. `hourCycle` left out reads the clock of `locale` (or of the browser when `locale` is left out too). `labels.period` is required even on a 24-hour clock, which does not show it.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Each column is a group named by `labels` (Hours, Minutes), so an option is heard with its meaning. Verified by `src/components/molecules/time-list/time-list.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard: Tab moves between columns, the keys below inside one, and Enter or Space choose. Verified by `src/components/molecules/time-list/time-list.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). The chosen option of each column is `aria-pressed` and one out of range `aria-disabled`. Verified by `src/components/molecules/time-list/time-list.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. Each column is a group named by `labels` (Hours, Minutes, AM or PM), so an option is heard with its meaning. Verified by `src/components/molecules/time-list/time-list.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard: Tab moves between columns, the arrows, Home and End inside one, and Enter or Space choose. Verified by `src/components/molecules/time-list/time-list.test.tsx` (arrows and End; Tab between columns is not yet verified, and a test tabbing from the hours to the minutes would verify it).
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every option is 36 px high and at least 64 px wide. Verified by `e2e/components.a11y.spec.ts` (axe's `target-size` rule on the docs page and on every story).
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each option is a button named by its visible text; the chosen option of each column is `aria-pressed` and one out of range `aria-disabled`. Verified by `src/components/molecules/time-list/time-list.test.tsx`.
 
 <table>
   <thead>
@@ -121,13 +161,16 @@ Values in and out are `HH:MM` strings on a 24-hour clock, whatever the clock sho
       <td>
         <kbd>Tab</kbd>
       </td>
-      <td>Moves to the next column, on its chosen option.</td>
+      <td>
+        Moves to the next column (<kbd>Shift</kbd> + <kbd>Tab</kbd> to the previous), on its chosen
+        option, or on its first option when none is chosen.
+      </td>
     </tr>
     <tr>
       <td>
         <kbd>↑</kbd> <kbd>↓</kbd>
       </td>
-      <td>The previous or next option of the column.</td>
+      <td>The previous or next option of the column, scrolled into view; it stops at the ends.</td>
     </tr>
     <tr>
       <td>
@@ -139,14 +182,24 @@ Values in and out are `HH:MM` strings on a 24-hour clock, whatever the clock sho
       <td>
         <kbd>Enter</kbd> or <kbd>Space</kbd>
       </td>
-      <td>Chooses the focused option.</td>
+      <td>Chooses the focused option; an option out of range does nothing.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>
+        Inside a FormField, closes its Popover and returns the focus to the field's button; the
+        TimeList itself does not handle it.
+      </td>
     </tr>
   </tbody>
 </table>
 
 ## Content
 
-- **Labels:** the column names come in `labels`, translated by the product.
+- **Labels:** the column names come in `labels`, translated by the product: a plural noun for the hours and minutes (Hours, Minutes), and a short phrase for the period (AM or PM, Morning or afternoon).
+- **Numbers:** hours are 1 to 12 on a 12-hour clock and 00 to 23 on a 24-hour one; minutes always have two digits.
 - **Periods:** a.m. and p.m. come from `locale`; never pass them by hand.
 
 ## Do and don't
@@ -161,15 +214,61 @@ Values in and out are `HH:MM` strings on a 24-hour clock, whatever the clock sho
   <tbody>
     <tr>
       <td>
-        Open it from a time field.
+        Keep the minutes short with a step; typing in the field still takes any minute.
         <PracticeExample>
-          <code>{'<FormField type="time" clock={clock} … />'}</code>
+          <code>{'<FormField type="time" clock={{ minuteStep: 15, … }} … />'}</code>
         </PracticeExample>
       </td>
       <td>
-        List every minute when a step is enough.
+        List every minute, sixty options to scroll.
         <PracticeExample>
           <code>{'<TimeList minuteStep={1} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let `locale` choose the 12 or 24-hour clock.
+        <PracticeExample>
+          <code>{'<TimeList locale={user.language} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Force one clock on every language.
+        <PracticeExample>
+          <code>{'<TimeList hourCycle={12} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Limit the times with `min` and `max`.
+        <PracticeExample>
+          <code>{'<TimeList min="06:00" max="22:00" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Reject the time only after the person picks it.
+        <PracticeExample>
+          <code>{"onSelect={(time) => time < '06:00' && showError()}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the columns in the product's language.
+        <PracticeExample>
+          <code>
+            {
+              "labels={{ hours: t('Hours'), minutes: t('Minutes'), period: t('Morning or afternoon') }}"
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave them in English for every language.
+        <PracticeExample>
+          <code>{"labels={{ hours: 'Hours', minutes: 'Minutes', period: 'AM/PM' }}"}</code>
         </PracticeExample>
       </td>
     </tr>

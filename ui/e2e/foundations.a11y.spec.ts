@@ -106,7 +106,7 @@ test('renders color swatches with space before their hex values', async ({ page 
       'Value',
     ]);
   }
-  const swatches = page.locator('.sbdocs-content td > div > span[aria-hidden="true"]:has(+ code)');
+  const swatches = page.locator('.sbdocs-content td div > span[aria-hidden="true"]:has(+ code)');
   await expect(swatches).toHaveCount(139);
   const measurements = await swatches.evaluateAll((elements) =>
     elements.map((element) => {
@@ -127,39 +127,54 @@ test('shows responsive spacing resolved at representative container widths', asy
   await page.goto('/iframe.html?id=foundations-spacing--docs&viewMode=docs');
   const table = page
     .locator('.sbdocs-content table')
-    .filter({ has: page.getByRole('columnheader', { name: /^Mobile/ }) });
-  const gutters = table
-    .getByRole('row')
-    .filter({ has: page.getByText('--mk-layout-page-gutter', { exact: true }) });
-  const section = table
-    .getByRole('row')
-    .filter({ has: page.getByText('--mk-layout-section-spacing', { exact: true }) });
-  await expect(gutters.getByRole('cell')).toHaveText([
-    '--mk-layout-page-gutter',
-    '20 px',
-    '30.7 px',
-    '120 px',
-  ]);
-  await expect(section.getByRole('cell')).toHaveText([
-    '--mk-layout-section-spacing',
-    '64 px',
-    '64 px',
-    '100.8 px',
-  ]);
-  await expect(table.getByRole('row').filter({ hasText: 'Navigation size' })).toContainText(
-    '--mk-size-bottom-nav',
-  );
-  await expect(table.getByRole('row').filter({ hasText: 'Navigation size' })).toContainText(
-    '--mk-size-rail',
-  );
-  await expect(table.getByRole('row').filter({ hasText: 'Navigation size' })).toContainText(
-    '--mk-size-sidebar',
-  );
+    .filter({ has: page.getByRole('columnheader', { name: 'Role', exact: true }) });
+  const row = (name: string) =>
+    table.getByRole('row').filter({ has: page.getByText(name, { exact: true }) });
+  // The table shows the device chosen in the Preview control, and its values follow it.
+  const devices = [
+    {
+      device: 'Mobile',
+      header: 'Mobile (360px)',
+      gutter: '20 px',
+      section: '64 px',
+      nav: 'bottom-nav',
+    },
+    {
+      device: 'Tablet',
+      header: 'Tablet (768px)',
+      gutter: '30.7 px',
+      section: '64 px',
+      nav: 'rail',
+    },
+    {
+      device: 'Desktop',
+      header: 'Desktop (1440px)',
+      gutter: '120 px',
+      section: '100.8 px',
+      nav: 'sidebar',
+    },
+  ];
+  for (const { device, header, gutter, section, nav } of devices) {
+    await page.getByRole('radio', { name: device, exact: true }).click();
+    await expect(table.getByRole('columnheader')).toHaveText(['Role', header]);
+    await expect(row('--mk-layout-page-gutter').getByRole('cell')).toHaveText([
+      '--mk-layout-page-gutter',
+      gutter,
+    ]);
+    await expect(row('--mk-layout-section-spacing').getByRole('cell')).toHaveText([
+      '--mk-layout-section-spacing',
+      section,
+    ]);
+    await expect(table.getByRole('row').filter({ hasText: 'Navigation size' })).toContainText(
+      `--mk-size-${nav}`,
+    );
+  }
+  await page.getByRole('radio', { name: 'Mobile', exact: true }).click();
   const ruler = page.locator('[data-responsive-spacing-preview] [data-spacing-ruler]');
   await expect
     .poll(() => ruler.evaluate((element) => element.getBoundingClientRect().width))
     .toBe(20);
-  await page.getByRole('button', { name: 'Desktop', exact: true }).click();
+  await page.getByRole('radio', { name: 'Desktop', exact: true }).click();
   await expect
     .poll(() => ruler.evaluate((element) => element.getBoundingClientRect().width))
     .toBe(120);

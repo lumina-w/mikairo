@@ -11,7 +11,10 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'dang
 /** Filled and outlined buttons always lead with an icon; the ghost variants never carry one. */
 export type ButtonIconProps =
   | {
-      /** The Lucide icon before the label; required on filled and outlined buttons. */
+      /**
+       * The Lucide icon before the label, drawn by Icon at `sm`; required on `primary`,
+       * `secondary` and `danger`, not accepted on `ghost`, `dangerGhost` and `toast`.
+       */
       icon: LucideIcon;
       /** `primary` for the main action, `secondary` for the others, `danger` to destroy. */
       variant?: 'primary' | 'secondary' | 'danger';
@@ -29,9 +32,15 @@ export type ButtonIconProps =
 export type ButtonDisabledProps =
   | { disabled?: false; disabledReason?: never }
   | {
-      /** Keeps the button focusable but inactive; pair it with `disabledReason`. */
+      /**
+       * Keeps the button focusable and named but inactive: it sets `aria-disabled`, not the native
+       * attribute, and ignores clicks. Pair it with `disabledReason`.
+       */
       disabled: true;
-      /** Why the button is disabled, shown in a tooltip on hover and focus. */
+      /**
+       * Why the button is disabled, shown by a Tooltip on hover and focus and read as its
+       * description.
+       */
       disabledReason: string;
     };
 
@@ -42,9 +51,12 @@ export type ButtonDisabledProps =
 export type ButtonLoadingProps =
   | { loading?: false; loadingReason?: never }
   | {
-      /** Shows a spinner in place of the icon and blocks the button until the action ends. */
+      /**
+       * Shows a Spinner in place of the icon (also on the variants without one), sets `aria-busy`
+       * and `aria-disabled` and ignores clicks until the action ends. Pair it with `loadingReason`.
+       */
       loading: true;
-      /** What is running, shown in a tooltip on hover and focus. */
+      /** What is running, shown by a Tooltip on hover and focus and read as its description. */
       loadingReason: string;
     };
 
@@ -54,7 +66,10 @@ export type ButtonProps = Omit<ComponentProps<'button'>, 'disabled'> &
   ButtonLoadingProps & {
     /** The label, passed by the product in its language. */
     children?: ReactNode;
-    /** Stretches the button to the width of its container. */
+    /**
+     * Stretches the button, and the Tooltip wrapper of a disabled or loading one, to the width of
+     * its container.
+     */
     fullWidth?: boolean;
     /** The height: `sm` 36, `md` 44 or `lg` 48 px; `sm` keeps a 44 px hit area. */
     size?: ButtonSize;

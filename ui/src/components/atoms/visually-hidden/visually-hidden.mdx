@@ -15,6 +15,8 @@ import { PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks'
 
 VisuallyHidden holds text that a screen reader reads and the screen does not show. It completes what the eye gets from the layout, such as the meaning of a count next to an icon.
 
+Other components use it for the text only a screen reader needs: [Tooltip](?path=/docs/atoms-tooltip--docs) keeps its description in one, [Spinner](?path=/docs/atoms-spinner--docs) its status `label`, [Link](?path=/docs/atoms-link--docs) the note that a link opens in a new tab, [FormField](?path=/docs/molecules-formfield--docs) the spoken form of its character counter, [PasswordRequirements](?path=/docs/molecules-passwordrequirements--docs) the status of each rule and [Calendar](?path=/docs/molecules-calendar--docs) the hint of the heading button that opens the month or year view.
+
 ## When to use
 
 - **Completing a visual cue:** the meaning of a number, a status dot or an icon.
@@ -24,6 +26,8 @@ VisuallyHidden holds text that a screen reader reads and the screen does not sho
 ## Anatomy
 
 1. **Text:** a `span` clipped to one pixel and taken out of the layout with the `sr-only` utility.
+
+The preview puts it after a mail [Icon](?path=/docs/atoms-icon--docs) and a count hidden from assistive technology, so the screen shows the icon and 3 while a screen reader reads 3 unread messages. The icon and the count belong to the preview, not to the component.
 
 <ThemePreview of={VisuallyHiddenStories.Playground} />
 
@@ -37,7 +41,7 @@ VisuallyHidden has no size: it takes no space.
 
 ## States
 
-VisuallyHidden has one state: hidden from sight and present in the accessibility tree.
+VisuallyHidden has one state: hidden from sight and present in the accessibility tree. It has nothing to show in a preview, so the Anatomy preview stands for it.
 
 ## Shared tokens
 
@@ -46,6 +50,8 @@ VisuallyHidden reads no token: `sr-only` is a Tailwind utility with fixed values
 ## Props
 
 <PropsTable of={VisuallyHiddenStories} />
+
+VisuallyHidden also takes every attribute of a `span` and passes it on. `id` is the one used most: [Tooltip](?path=/docs/atoms-tooltip--docs) gives its hidden description an id that the trigger's `aria-describedby` points at. `className` is merged after `sr-only`; never pass a class that makes the text visible again.
 
 ## Accessibility
 

@@ -3,13 +3,16 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 export interface SegmentProps {
-  /** A fuller name for assistive technology, such as "Español" for "ES"; it starts with the label. */
+  /**
+   * A fuller name for assistive technology, such as "Español" for "ES". It must start with the
+   * visible label, so a speech user can say what they see; without it the label names the radio.
+   */
   'aria-label'?: string;
   /** The visible text, passed by the product in its language. */
   children: ReactNode;
-  /** The language of the label, for a segment that names a language. */
+  /** The language of the label and its `aria-label`, such as `es`, for a segment that names a language. */
   lang?: string;
-  /** The value the group reports when this segment is selected. */
+  /** The value the radio group reports, and selects this segment by, unique within its group. */
   value: string;
 }
 

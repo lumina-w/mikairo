@@ -105,4 +105,30 @@ describe('Banner', () => {
     await user.keyboard('{Enter}');
     await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
   });
+
+  it('hands the focus to the next control when the close button leaves, and keeps one fade', async () => {
+    const user = userEvent.setup();
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerender } = render(
+      <>
+        <Banner {...required} onDismiss={first}>
+          Early access ends soon.
+        </Banner>
+        <button type="button">Next</button>
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+    rerender(
+      <>
+        <Banner {...required} onDismiss={second}>
+          Early access ends soon.
+        </Banner>
+        <button type="button">Next</button>
+      </>,
+    );
+    await waitFor(() => expect(second).toHaveBeenCalledTimes(1));
+    expect(first).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+  });
 });

@@ -8,12 +8,12 @@ import { BrandContrast, BrandMarks, PracticeExample } from '@/foundations/blocks
 
 ## Overview
 
-The Mi Kairo isotype has one vector geometry master in `src/brands/source/mark.svg`. The full lockup pairs it with the product name. Light, dark, monochrome and on-action treatments preserve the same symbol proportions.
+The Mi Kairo isotype has one vector geometry master in `src/brands/source/mark.svg`. The full lockup pairs it with the product name. Light, dark, monochrome and on-action treatments preserve the same symbol proportions. In an interface, the [Logo](?path=/docs/atoms-logo--docs) atom renders every treatment; the static files below are for surfaces without React.
 
 ## When to use which
 
-- **Clear space and minimum size:** the handoff specifies the 24-unit grid and a 26 px isotype in desktop navigation. The proposed baseline, pending owner approval, is clear space equal to one quarter of the symbol width, an isotype at least 24 CSS px wide and a full lockup at least 144 CSS px wide. Browser and installation artwork is optically scaled apart, in [Brand files](?path=/docs/guides-brand-files--docs).
-- **Dark:** use the dark treatment on the dark canvas and dark surface.
+- **Clear space and minimum size:** the handoff specifies the 24-unit grid and a 26 px isotype in desktop navigation. The proposed baseline, pending owner approval, is clear space equal to one quarter of the symbol width, an isotype at least 24 CSS px wide and a full lockup at least 144 CSS px wide. The Logo sizes are 24 px (`sm`), 32 px (`md`) and 56 px (`lg`); the Logo does not add clear space around itself, so the layout that places it reserves it. Browser and installation artwork is optically scaled apart, in [Brand files](?path=/docs/guides-brand-files--docs).
+- **Dark:** use the dark treatment on the dark canvas and dark surface. The Logo's default tone switches to it with the theme; only the static files have a separate dark version.
 - **Default:** use the isotype or full lockup on the light canvas and light surface.
 - **Monochrome:** use the single-color symbol when a monochrome treatment is required; select a color with sufficient contrast against the surface.
 - **On-action:** use the white-ring treatment and its lockup on an `action` fill.
@@ -35,27 +35,31 @@ The ratios describe the actual ring and streak dot on the preview backgrounds. T
 
 ## Modes and preferences
 
-Light and dark modes require the matching artwork. The on-action variant follows its `action` fill. Reduced motion leaves the mark static. When forced colors change the surrounding surface, use a readable monochrome treatment or the written name if the original colors lose contrast. A standalone SVG accessed as an external image has its own color context.
+Light and dark modes require the matching artwork. The on-action variant follows its `action` fill. Reduced motion leaves the mark static. When forced colors change the surrounding surface, use a readable monochrome treatment or the written name if the original colors lose contrast; the Logo does not adapt to forced colors by itself. A static SVG loaded as an image keeps its own colors and cannot use the page's web fonts, so the static lockups draw the product name in a fallback font; prefer the Logo's `full` variant wherever React renders.
 
 ## Accessibility
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). A mark that supplies the accessible name uses "Mi Kairo" as its alternative; a mark beside a visible product name is decorative (`alt=""`). Verified by `tests/foundations.test.ts`, which checks the product name in the vector marks; the Logo atom applies it through its `label` (`role="img"` with that name) and stays decorative without one.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A mark used to identify a control needs 3:1 against its adjacent colors; the Mark contrast table shows the ratio of each treatment on its background. Not yet verified by a test.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A mark used to identify a control needs 3:1 against its adjacent colors; the Mark contrast table shows the ratio of each treatment on its background. `src/foundations/contrast-pairs.ts` verifies `action` on `bg` and `surface`, `streak` on `surface` and `on-action` on `action` in both themes; the `streak` dot on an `action` fill is not verified yet.
 
 ## In code
 
-```css
-.mark-ring {
-  stroke: var(--mk-color-action);
-}
-.mark-dot {
-  fill: var(--mk-color-streak);
-}
+Render the mark through the Logo atom. Each treatment maps to its props:
+
+- **Default and dark:** `tone="default"`, which follows the light or dark theme it sits in.
+- **Monochrome:** `tone="mono"`, which takes the current text color.
+- **On-action:** `tone="onAction"`, on an `action` fill.
+- **Full lockup:** `variant="full"` with the product name in `name`; the isotype is the default variant.
+
+```tsx
+import { Logo } from '@mikairo/ui';
+
+<Logo variant="full" name={appName} label={appName} size="sm" />;
 ```
 
-```html
-<img src="/brands/mark.svg" width="24" height="24" alt="Mi Kairo" />
-```
+Pass `label` when the logo is the only name on screen, so it is announced once as an image; leave it out when the product name is already in nearby text. The product name comes from the consumer's configuration, never a literal.
+
+Where React does not render, such as an email or a static document, use the static treatments:
 
 ```ts
 import {
@@ -69,7 +73,7 @@ import {
 } from '@mikairo/ui/assets';
 ```
 
-The generated scalable symbol is `@mikairo/ui/brands/mark.svg`, the source of the isotype treatments above. In an interface, render the mark through the [Logo](?path=/docs/atoms-logo--docs) atom, which draws the same geometry inline, so the accessible name, theme and clear space are applied once. Load the package first ([Installation](?path=/docs/guides-installation--docs)); the browser and installation icons are in [Brand files](?path=/docs/guides-brand-files--docs).
+The isotype treatments are built from the generated `@mikairo/ui/brands/mark.svg`, the same geometry the Logo draws inline. Load the package first ([Installation](?path=/docs/guides-installation--docs)); the browser and installation icons are in [Brand files](?path=/docs/guides-brand-files--docs).
 
 ## Do and don't
 

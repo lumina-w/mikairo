@@ -10,55 +10,69 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A calendar cell is one choosable day, month or year of a [Calendar](?path=/docs/molecules-calendar--docs). It is a button that shows where today is, which value is chosen and which values are out of range, never by colour alone: today has a ring, the chosen value a fill, and a value out of range is faded and announced as unavailable.
+A calendar cell is one choosable day, month or year of a [Calendar](?path=/docs/molecules-calendar--docs). It is a native button that shows where today is, which value is chosen and which values are out of range, never by colour alone: today has a ring and `aria-current`, the chosen value a fill and a selected or pressed state, and a value out of range is faded and announced as unavailable.
+
+CalendarCell uses no other component of the library. Only the [Calendar](?path=/docs/molecules-calendar--docs) renders it: the Calendar wraps each day in a cell of its `grid` table, gives each cell its accessible name, its `tabIndex` and its arrow keys, and decides which cell is `today`, `selected`, `outside` or `disabled`. The Calendar in turn opens from the date type of [FormField](?path=/docs/molecules-formfield--docs), inside a [Popover](?path=/docs/atoms-popover--docs).
 
 ## When to use
 
 - **A day, month or year inside a Calendar:** the Calendar renders them; a product does not place cells on its own.
-- **Any other choice in a grid:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) or radio buttons.
+- **Choosing a date anywhere in a product:** Use a [FormField](?path=/docs/molecules-formfield--docs) of type `date`, which opens the Calendar.
+- **A choice between a few options:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) instead.
+- **An hour or a minute:** Use [TimeOption](?path=/docs/atoms-timeoption--docs), rendered by the [TimeList](?path=/docs/molecules-timelist--docs).
 
 ## Anatomy
 
-1. **Cell:** a button at the `control-sm` height (36 px), with the `control` radius; days are square.
-2. **Value:** the day number, or the short month or the year, in the `body` style with tabular figures.
+1. **Cell:** a native `button` of `type="button"`, `control-sm` high (36 px), with the `control` radius. A day is a 36 px square; a month or a year fills the width of its column, with 8 px of padding on each side.
+2. **Value:** the `children`: the day number, the short month name or the year, in the `body` style with tabular figures, so the columns line up. It turns medium weight when the cell is selected.
+3. **Today ring:** a 1 px `action` ring inside the edge, on today, the current month or the current year, unless the cell is selected.
+4. **Focus outline:** 2 px of `action`, 2 px outside the edge, when the cell has keyboard focus.
 
 <ThemePreview of={CalendarCellStories.Playground} />
 
 ## Variants
 
+`kind` sets the shape of the cell; every state below applies to the three kinds alike.
+
 ### Day
 
-The default: a square cell with the day of the month.
+The default (`kind="day"`): a 36 px square with the day of the month, seven to a week.
 
-**When to use:** the days grid of a Calendar.
+**When to use:** the days grid of a Calendar, six weeks of seven days.
 
 **When not to use:** a month or a year; use `month` or `year`.
 
 <ThemePreview of={CalendarCellStories.Playground} />
 
+<ComponentTokens rows={[{ part: 'Cell (width and height)', token: '--mk-size-control-sm' }]} />
+
 ### Month
 
-A wide cell with the short month name, three to a row.
+A wide cell (`kind="month"`) with the short month name, three to a row in the months view.
 
-**When to use:** the months view of a Calendar.
+**When to use:** the months view of a Calendar, opened from the month title.
 
 **When not to use:** a day; use `day`.
 
 <ThemePreview of={CalendarCellStories.Month} />
 
+<ComponentTokens rows={[{ part: 'Cell (height)', token: '--mk-size-control-sm' }]} />
+
 ### Year
 
-A wide cell with the year, three to a row.
+A wide cell (`kind="year"`) with the year, three to a row in the years view of twelve years.
 
-**When to use:** the years view of a Calendar.
+**When to use:** the years view of a Calendar, opened from the year title.
 
 **When not to use:** a day; use `day`.
 
 <ThemePreview of={CalendarCellStories.Year} />
 
+<ComponentTokens rows={[{ part: 'Cell (height)', token: '--mk-size-control-sm' }]} />
+
 ## Sizes
 
-CalendarCell has one size: 36 px high, above the 24 px target of WCAG 2.5.8, so a week of seven days fits a phone.
+CalendarCell has one size: 36 px high (`control-sm`), above the 24 px target of WCAG 2.5.8, so a week of seven days fits a 360 px phone. A day is as wide as it is high; a month or a year takes the width its Calendar column gives it.
 
 ## States
 
@@ -73,39 +87,91 @@ CalendarCell has one size: 36 px high, above the 24 px target of WCAG 2.5.8, so 
   </thead>
   <tbody>
     <tr>
-      <td>Default</td>
-      <td>A day of the shown month that can be chosen. Hover fills it with `action-subtle`.</td>
+      <td>Rest</td>
+      <td>
+        A value of the shown month, or of the shown months and years, that can be chosen: the value
+        in <code>fg</code> on no fill.
+      </td>
       <ThemePreview of={CalendarCellStories.Playground} layout="cells" />
     </tr>
     <tr>
-      <td>Today</td>
-      <td>Today, the current month or the current year: an `action` ring and `aria-current`.</td>
+      <td>Hover</td>
+      <td>
+        A pointer is over a cell that is not selected and not disabled: it fills with{' '}
+        <code>action-subtle</code> and the cursor turns into a pointer.
+      </td>
+      <ThemePreview of={CalendarCellStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>
+        The cell has keyboard focus, moved there by Tab or by the Calendar's arrow keys: the{' '}
+        <code>action</code> focus outline appears.
+      </td>
+      <ThemePreview of={CalendarCellStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Today (<code>today</code>, <code>aria-current="date"</code>)
+      </td>
+      <td>
+        Today, the current month or the current year: an inset <code>action</code> ring.
+      </td>
       <ThemePreview of={CalendarCellStories.Today} layout="cells" />
     </tr>
     <tr>
-      <td>Selected</td>
-      <td>The chosen value: filled with `action`, the value in `on-action`.</td>
+      <td>
+        Selected (<code>selected</code>)
+      </td>
+      <td>
+        The chosen value: filled with <code>action</code>, the value in <code>on-action</code> and
+        medium weight. The Calendar exposes it with <code>aria-selected</code> on the day's grid
+        cell, or <code>aria-pressed</code> on a month or a year.
+      </td>
       <ThemePreview of={CalendarCellStories.Selected} layout="cells" />
     </tr>
     <tr>
+      <td>Selected hover</td>
+      <td>
+        A pointer is over the chosen value: the fill darkens to <code>action-hover</code>.
+      </td>
+      <ThemePreview of={CalendarCellStories.SelectedHover} layout="cells" />
+    </tr>
+    <tr>
       <td>Selected today</td>
-      <td>The chosen value is today: the fill wins over the ring.</td>
+      <td>
+        The chosen value is today: the fill wins and hides the ring; <code>aria-current</code>{' '}
+        stays.
+      </td>
       <ThemePreview of={CalendarCellStories.SelectedToday} layout="cells" />
     </tr>
     <tr>
-      <td>Outside</td>
-      <td>A day of the previous or next month that fills the week, in `fg-subtle`.</td>
+      <td>
+        Outside (<code>outside</code>)
+      </td>
+      <td>
+        A day of the previous or next month that fills the first or last week, in{' '}
+        <code>fg-subtle</code>. It can still be hovered and chosen; choosing it picks that day of
+        the other month.
+      </td>
       <ThemePreview of={CalendarCellStories.Outside} layout="cells" />
     </tr>
     <tr>
       <td>
-        Disabled (<code>aria-disabled</code>)
+        Disabled (<code>disabled</code>, <code>aria-disabled</code>)
       </td>
-      <td>Out of `min` and `max`: faded, still focusable, never chosen.</td>
+      <td>
+        Out of the Calendar's <code>min</code> and <code>max</code>: <code>fg-subtle</code> at the
+        disabled opacity, no hover fill and a not-allowed cursor. It stays focusable, so the arrow
+        keys move through it, and the Calendar ignores its click and Enter. A disabled today keeps
+        its ring.
+      </td>
       <ThemePreview of={CalendarCellStories.Disabled} layout="cells" />
     </tr>
   </tbody>
 </table>
+
+The change of fill and colour between states is a `micro` transition with the `standard` easing.
 
 ## Shared tokens
 
@@ -114,12 +180,18 @@ CalendarCell has one size: 36 px high, above the 24 px target of WCAG 2.5.8, so 
     { part: 'Cell', token: '--mk-radius-control' },
     { part: 'Cell', token: '--mk-size-control-sm' },
     { part: 'Cell on hover', token: '--mk-color-action-subtle' },
+    { part: 'Value', token: '--mk-text-style-body' },
+    { part: 'Value', token: '--mk-color-fg' },
     { part: 'Today ring', token: '--mk-color-action' },
     { part: 'Selected fill', token: '--mk-color-action' },
+    { part: 'Selected fill on hover', token: '--mk-color-action-hover' },
     { part: 'Selected value', token: '--mk-color-on-action' },
-    { part: 'Value', token: '--mk-text-style-body' },
-    { part: 'Outside value', token: '--mk-color-fg-subtle' },
+    { part: 'Outside and disabled value', token: '--mk-color-fg-subtle' },
     { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Focus outline', token: '--mk-offset-focus' },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Transition', token: '--mk-motion-easing-standard' },
   ]}
 />
 
@@ -127,18 +199,55 @@ CalendarCell has one size: 36 px high, above the 24 px target of WCAG 2.5.8, so 
 
 <PropsTable of={CalendarCellStories} />
 
+CalendarCell takes every attribute of a native `button` except `type` (always `button`) and `aria-selected` (the Calendar sets it on the grid cell around a day). The Calendar passes the ones it needs: `aria-label` with the full date of a day or the short name and year of a month, `tabIndex` (0 on the one cell that takes Tab, -1 on the others), `onKeyDown` for the arrow keys, `onClick`, and `aria-pressed` on a month or a year.
+
+`disabled` marks a value out of `min` and `max`: the cell fades, sets `aria-disabled="true"` instead of the native `disabled`, so it keeps its focus and its name, but ignores clicks: `onClick` does not run, as with the native attribute. `className` adds layout classes, such as a width in a preview; it never restyles a state.
+
 ## Accessibility
 
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only way a state is shown. Today has a ring and `aria-current="date"`, the chosen value a fill and `aria-selected` on its grid cell, and an unavailable value is faded and `aria-disabled`. Verified by `src/components/atoms/calendar-cell/calendar-cell.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. A cell is 36 px.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). A day is named by its full date, such as Saturday, December 19, 2026, through `aria-label`. Verified by `src/components/atoms/calendar-cell/calendar-cell.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Today has a ring and `aria-current="date"`, the chosen value a fill and, from the Calendar, `aria-selected` on its grid cell or `aria-pressed`, and an unavailable value is faded and `aria-disabled`. Verified by `src/components/atoms/calendar-cell/calendar-cell.test.tsx` and `src/components/molecules/calendar/calendar.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. A focused cell shows a 2 px `action` outline. Verified by `src/components/atoms/calendar-cell/calendar-cell.test.tsx`.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. A day is named by its full date, which holds its number; a month's name starts with its visible short name (Dec 2026); a year is named by its text. Verified by `src/components/molecules/calendar/calendar.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every cell is 36 px high, and a day 36 px wide. Verified by `src/components/atoms/calendar-cell/calendar-cell.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A cell is a button named by `aria-label` or its text, and exposes `aria-current` and `aria-disabled`. Verified by `src/components/atoms/calendar-cell/calendar-cell.test.tsx`.
 
-The keys belong to the [Calendar](?path=/docs/molecules-calendar--docs), which moves the focus between cells.
+The keys belong to the [Calendar](?path=/docs/molecules-calendar--docs), which moves the focus between cells; the cell itself answers only the native button keys.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>
+        Activates the cell: the Calendar chooses the day, shows the days of the month, or shows the
+        months of the year.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Reaches the one cell with <code>tabIndex</code> 0, also when it is disabled; the Calendar's
+        arrow keys move to the others.
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 ## Content
 
-- **Day:** the number only; the full date is its accessible name.
-- **Month:** the short name in the product's language, such as Dec or dic.
+- **Day:** the number only, without a leading zero; the full date, such as Saturday, December 19, 2026, is its accessible name.
+- **Month:** the short name in the product's language, such as Dec or dic, without a trailing period. Its accessible name starts with that same text and adds the year (Dec 2026), so a speech user can say what they see.
+- **Year:** the four digits; the text is its name.
+- **Language:** the Calendar formats every value and name in its `locale`; a cell never translates.
 
 ## Do and don't
 
@@ -161,6 +270,48 @@ The keys belong to the [Calendar](?path=/docs/molecules-calendar--docs), which m
         Leave a day named only by its number.
         <PracticeExample>
           <code>{'<CalendarCell>19</CalendarCell>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark today with `today` and the chosen day with `selected`.
+        <PracticeExample>
+          <code>{'<CalendarCell today selected={chosen} …>19</CalendarCell>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show them with a colour of your own.
+        <PracticeExample>
+          <code>{'<CalendarCell className="bg-action" …>19</CalendarCell>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep a day out of range in its place, `disabled`.
+        <PracticeExample>
+          <code>{'<CalendarCell disabled …>3</CalendarCell>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Drop it, which shifts the rest of the week.
+        <PracticeExample>
+          <code>{'{inRange && <CalendarCell …>3</CalendarCell>}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Fill the first and last weeks with `outside` days.
+        <PracticeExample>
+          <code>{'<CalendarCell outside …>30</CalendarCell>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave empty cells around the month.
+        <PracticeExample>
+          <code>{'<td />'}</code>
         </PracticeExample>
       </td>
     </tr>

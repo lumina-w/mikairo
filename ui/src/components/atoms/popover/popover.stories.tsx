@@ -30,14 +30,15 @@ const meta = {
     ),
   },
   argTypes: { trigger: { control: false }, children: { control: false } },
-  // The panel floats, so an open preview reserves its room (272 px wide, 104 px below the trigger): the trigger and the open
-  // panel are centered together in the preview, the trigger on the side the panel aligns to.
+  // The panel floats, so an open preview reserves its room (272 px wide, 104 px below the trigger,
+  // or above it for the top side): the trigger and the open panel are centered together in the
+  // preview, the trigger on the side the panel aligns to.
   decorators: [
     (Story, { args }) => (
       <div
         className={cn(
           'flex',
-          args.open && 'w-[17rem] pb-[6.5rem]',
+          args.open && (args.side === 'top' ? 'w-[17rem] pt-[6.5rem]' : 'w-[17rem] pb-[6.5rem]'),
           args.align === 'end' ? 'justify-end' : args.align === 'center' ? 'justify-center' : '',
         )}
       >
@@ -52,5 +53,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const AlignCenter: Story = { tags: ['!dev'], args: { align: 'center' } };
 export const AlignEnd: Story = { tags: ['!dev'], args: { align: 'end' } };
+export const SideTop: Story = { tags: ['!dev'], args: { side: 'top' } };
 export const Closed: Story = { tags: ['!dev'], args: { open: false } };

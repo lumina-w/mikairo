@@ -14,14 +14,19 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 A skeleton holds the place of content that is loading, in its shape, so the layout does not jump when it arrives. It pulses and stays still when the person asks for reduced motion.
 
+Skeleton uses no other component of the library. [AuthSkeleton](?path=/docs/templates-authskeleton--docs) is built from it: lines for the title, the subtitle and the field labels, and blocks for the fields and the button, while a sign-in or sign-up screen loads.
+
 ## When to use
 
 - **Content whose shape is known:** a list, a card or a profile header.
 - **A short wait of unknown shape:** Use [Spinner](?path=/docs/atoms-spinner--docs) instead.
+- **An action that runs after a click:** Use the `loading` state of [Button](?path=/docs/atoms-button--docs) instead.
+- **A whole sign-in or sign-up screen that loads:** Use [AuthSkeleton](?path=/docs/templates-authskeleton--docs), which already lays the skeletons out.
+- **Nothing to show once loaded:** Use an empty state with an [Illustration](?path=/docs/atoms-illustration--docs) and text instead.
 
 ## Anatomy
 
-1. **Shape:** a line, a circle or a block in `skeleton`, sized by `width` and `height`.
+1. **Shape:** an empty `span` with `aria-hidden="true"`, shown as a block: a line, a circle or a block in `skeleton`, sized by `width` and `height`, with the pulse animation.
 
 <ThemePreview of={SkeletonStories.Playground} />
 
@@ -29,9 +34,9 @@ A skeleton holds the place of content that is loading, in its shape, so the layo
 
 ### Line
 
-One line of text, 1em high.
+The default (`shape="line"`): one line of text, 1em high, so it takes the size of the text style around it, with the `sm` radius.
 
-**When to use:** a title or a line of body text.
+**When to use:** a title or a line of body text; give it a `width` shorter than the full line, such as 60%, so it reads as text.
 
 **When not to use:** an avatar or a card; use `circle` or `block`.
 
@@ -46,7 +51,7 @@ One line of text, 1em high.
 
 ### Circle
 
-A circle, `tap` wide by default.
+`shape="circle"`: a circle, `tap` (44 px) wide by default. A `height` alone sets both sides.
 
 **When to use:** an avatar or a round icon.
 
@@ -64,7 +69,7 @@ A circle, `tap` wide by default.
 
 ### Block
 
-A rounded rectangle, `control-lg` high by default.
+`shape="block"`: a rectangle with the `card` radius, as wide as its container and `control-lg` (48 px) high by default.
 
 **When to use:** a card, an image or a chart.
 
@@ -82,7 +87,7 @@ A rounded rectangle, `control-lg` high by default.
 
 ## Sizes
 
-Skeleton has no size scale: `width` and `height` take any CSS length, so it matches the content it stands for.
+Skeleton has no size scale: `width` and `height` take any CSS length, or a number of pixels, so it matches the content it stands for. Without them a line is 1em high and a block `control-lg` high, both as wide as their container, and a circle is `tap` wide and high.
 
 ## States
 
@@ -99,7 +104,10 @@ Skeleton has no size scale: `width` and `height` take any CSS length, so it matc
     <tr>
       <td>Loading</td>
       <td>
-        It shows while its container sets <code>aria-busy</code>.
+        The only state: it shows while its content loads and its container sets{' '}
+        <code>aria-busy</code>, pulsing between full and lower opacity every <code>skeleton</code>{' '}
+        duration. With reduced motion it stays still. The product removes it when the content
+        arrives.
       </td>
       <ThemePreview of={SkeletonStories.Playground} layout="cells" />
     </tr>
@@ -118,6 +126,8 @@ Skeleton has no size scale: `width` and `height` take any CSS length, so it matc
 ## Props
 
 <PropsTable of={SkeletonStories} />
+
+`shape` picks the outline and its defaults; `width` and `height` override them, and a number is read as pixels (`height={80}` is 80 px). A circle takes its `height` as its width when `width` is left out. Skeleton takes no text and no `aria-label`: it is always hidden, and the container that loads speaks for it.
 
 ## Accessibility
 

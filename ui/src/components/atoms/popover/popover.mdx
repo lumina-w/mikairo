@@ -10,47 +10,77 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A popover is a panel that floats next to the button that opens it and holds controls the person uses there, such as the [Calendar](?path=/docs/molecules-calendar--docs) of a date field. It is a non-modal dialog built on the Radix popover primitive: the focus moves into it, Escape or a click outside closes it, and the focus returns to the button.
+A popover is a panel that floats next to the button that opens it and holds controls the person uses there, such as the [Calendar](?path=/docs/molecules-calendar--docs) of a date field. It is a non-modal dialog built on the Radix popover primitive: the focus moves into it, Tab cycles inside it, Escape or a click outside closes it, and the focus returns to the button.
+
+Popover draws only the panel; it imports no other component of the library. What it holds comes from the product through two props:
+
+- **`trigger`:** the one button that opens it, usually an [IconButton](?path=/docs/atoms-iconbutton--docs) or a [Button](?path=/docs/atoms-button--docs). The previews on this page use a secondary Button with a calendar icon.
+- **`children`:** the content of the panel, such as a [Calendar](?path=/docs/molecules-calendar--docs) or a [TimeList](?path=/docs/molecules-timelist--docs). The previews use a paragraph of [Text](?path=/docs/atoms-text--docs).
+
+[FormField](?path=/docs/molecules-formfield--docs) uses it for its date and time types: an IconButton of the `field` variant at the end of the field opens a Popover anchored to the whole field (`anchorRef`) and as wide as it (`matchAnchorWidth`), with the Calendar or the TimeList inside.
 
 ## When to use
 
-- **A small set of controls tied to one button:** the calendar of a date field, a short plan for the week.
+- **A small set of controls tied to one button:** the calendar of a date field, the time columns of a time field, a short plan for the week.
 - **A short hint about a control:** Use a [Tooltip](?path=/docs/atoms-tooltip--docs) instead.
-- **A task that needs the person's full attention or a confirmation:** Use a dialog.
+- **A task that needs the person's full attention or a confirmation:** Use a [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) or another modal dialog.
 - **Content the person must see without acting:** Put it on the page.
 
 ## Anatomy
 
-1. **Trigger:** the one button that opens the panel, passed as `trigger`; it gets `aria-expanded`.
-2. **Panel:** `surface-elevated`, a `border` line, the `card` radius and the `float` shadow, on the side set by `side`. It fades in on open.
+1. **Trigger:** the one button passed as `trigger`. The popover adds its click handler, `aria-haspopup="dialog"`, `aria-expanded` and, while open, `aria-controls`.
+2. **Panel:** a `dialog` named by `label`, 4 px from its trigger on the side set by `side`, lined up by `align`. It has a `surface-elevated` fill, a `border` line, the `card` radius, the `float` shadow and 12 px of padding, and fades in on open.
+3. **Content:** the `children`. When it is taller than the room on screen, the panel scrolls inside, with the brand scrollbar.
 
 <ThemePreview of={PopoverStories.Playground} />
 
 ## Variants
 
-### Start
+`align` lines the panel up with its trigger, and `side` puts it below or above. Every combination works; the previews show each value once, below the trigger unless the variant is the top side.
 
-The default: the panel lines up with the start edge of its trigger.
+### Align start
 
-**When to use:** a trigger at the start of a row or of a field.
+The default (`align="start"`): the panel lines up with the start edge of its trigger, so it grows toward the end.
 
-**When not to use:** a trigger at the end edge of the screen; use `end` instead.
+**When to use:** a trigger at the start of a row or of a field, or a panel anchored to a whole field.
+
+**When not to use:** a trigger near the end edge of the screen; use `end` instead.
 
 <ThemePreview of={PopoverStories.Playground} />
 
-### End
+### Align center
 
-The panel lines up with the end edge of its trigger.
+`align="center"`: the panel is centred on its trigger.
 
-**When to use:** a trigger at the end of a field, such as the calendar button of a date field.
+**When to use:** a trigger in the middle of a toolbar or under a heading, where the panel reads as part of it.
 
-**When not to use:** a trigger at the start edge of the screen; use `start` instead.
+**When not to use:** a trigger near either edge of the screen; use `start` or `end`.
+
+<ThemePreview of={PopoverStories.AlignCenter} />
+
+### Align end
+
+`align="end"`: the panel lines up with the end edge of its trigger, so it grows toward the start.
+
+**When to use:** a trigger at the end of a row or a header, such as an options button at the end of a card.
+
+**When not to use:** a trigger near the start edge of the screen; use `start` instead.
 
 <ThemePreview of={PopoverStories.AlignEnd} />
 
+### Side top
+
+`side="top"`: the panel sits above its trigger instead of below it (`side="bottom"`, the default of every other preview).
+
+**When to use:** a trigger near the bottom of the screen, such as in a bottom bar, where the panel would have no room below.
+
+**When not to use:** most triggers; below is the default, and with `avoidCollisions` on the panel already flips up when there is no room.
+
+<ThemePreview of={PopoverStories.SideTop} />
+
 ## Sizes
 
-Popover has one size: the panel takes the size of its content, with 12 px of padding.
+Popover has one size: the panel takes the size of its content plus 12 px of padding. `matchAnchorWidth` stretches it to the width of its anchor (or trigger), never narrower than its content, and its height never passes the room left on screen; beyond that it scrolls.
 
 ## States
 
@@ -65,14 +95,34 @@ Popover has one size: the panel takes the size of its content, with 12 px of pad
   </thead>
   <tbody>
     <tr>
-      <td>Closed</td>
-      <td>Before the trigger is used, and after Escape, a click outside or a choice inside.</td>
+      <td>
+        Closed (<code>aria-expanded="false"</code>)
+      </td>
+      <td>
+        Before the trigger is used, after Escape or a click outside, and after the product sets{' '}
+        <code>open</code> to false, such as once a value is chosen inside. Only the trigger shows.
+      </td>
       <ThemePreview of={PopoverStories.Closed} layout="cells" />
     </tr>
     <tr>
-      <td>Open</td>
-      <td>The trigger was clicked or pressed; the focus is inside the panel.</td>
+      <td>
+        Open (<code>aria-expanded="true"</code>)
+      </td>
+      <td>
+        The trigger was clicked or pressed, or <code>open</code> or <code>defaultOpen</code> is
+        true: the panel fades in and the focus moves to its first control, unless{' '}
+        <code>onOpenAutoFocus</code> prevents it.
+      </td>
       <ThemePreview of={PopoverStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Flipped</td>
+      <td>
+        Open with no room on the chosen side: the panel moves to the other side, keeping 8 px from
+        the edge of the screen. The <code>side="top"</code> preview shows where it lands. Off when{' '}
+        <code>avoidCollisions</code> is false.
+      </td>
+      <ThemePreview of={PopoverStories.SideTop} layout="cells" />
     </tr>
   </tbody>
 </table>
@@ -86,6 +136,8 @@ Popover has one size: the panel takes the size of its content, with 12 px of pad
     { part: 'Panel', token: '--mk-radius-card' },
     { part: 'Panel', token: '--mk-shadow-float' },
     { part: 'Panel', token: '--mk-z-index-popover' },
+    { part: 'Content', token: '--mk-color-fg' },
+    { part: 'Scrollbar', token: '--mk-color-action' },
     { part: 'Panel on open', token: '--mk-motion-duration-micro' },
   ]}
 />
@@ -94,13 +146,19 @@ Popover has one size: the panel takes the size of its content, with 12 px of pad
 
 <PropsTable of={PopoverStories} />
 
-The panel is rendered next to its trigger, not in a portal, and positioned `fixed`: no container with hidden overflow clips it, and it keeps the theme of the place it opens from. It flips to the other side when there is no room.
+- **Open state:** leave it to the popover, or own it with `open` and `onOpenChange` together; `onOpenChange` runs with `false` on Escape and on a click outside, and the product closes the panel after a choice by setting `open` to false. `defaultOpen` opens an uncontrolled panel on the first render.
+- **Anchor:** `anchorRef` lines the panel up with another element than the trigger, such as the whole field whose end button opens it; `matchAnchorWidth` then gives the panel that element's width.
+- **Focus on open:** by default the focus moves to the first control of the panel. Content that focuses its own control, such as a Calendar with `initialFocus` on the chosen day, calls `event.preventDefault()` in `onOpenAutoFocus`.
+- **Collisions:** `avoidCollisions` (on by default) flips the panel and keeps it 8 px inside the screen. Turn it off only in documentation previews, where the card would clip a panel that flips.
+
+The panel is rendered next to its trigger, not in a portal, and positioned `fixed`: no container with hidden overflow clips it, and it keeps the theme of the place it opens from.
 
 ## Accessibility
 
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Enter or Space on the trigger opens the panel and moves the focus into it; Escape closes it. Verified by `src/components/atoms/popover/popover.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus moves into the panel on open and back to the trigger on close. Verified by `src/components/atoms/popover/popover.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). The panel is a dialog named by `label`, and the trigger tells whether it is open with `aria-expanded`. Verified by `src/components/atoms/popover/popover.test.tsx`.
+- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). The focus can always leave a component with the keyboard. Tab cycles inside the open panel, and Escape always closes it and returns the focus to the trigger. Verified by `src/components/atoms/popover/popover.test.tsx`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus moves in an order that keeps meaning. It moves into the panel on open and back to the trigger on close. Verified by `src/components/atoms/popover/popover.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The panel is a dialog named by `label`; the trigger exposes `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`. Verified by `src/components/atoms/popover/popover.test.tsx`.
 
 <table>
   <thead>
@@ -118,9 +176,9 @@ The panel is rendered next to its trigger, not in a portal, and positioned `fixe
     </tr>
     <tr>
       <td>
-        <kbd>Tab</kbd>
+        <kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd>
       </td>
-      <td>Moves between the controls of the panel, and stays inside it.</td>
+      <td>Move between the controls of the panel, wrapping from the last to the first and back.</td>
     </tr>
     <tr>
       <td>
@@ -131,10 +189,13 @@ The panel is rendered next to its trigger, not in a portal, and positioned `fixe
   </tbody>
 </table>
 
+It follows the WAI-ARIA Authoring Practices [dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) for focus, as a non-modal panel: the rest of the page stays readable and clickable, and a click outside closes it.
+
 ## Content
 
-- **Label:** what the panel is for, such as Choose a date, in the product's language.
+- **Label:** what the panel is for, such as Choose a date, in the product's language. When the trigger is an IconButton, its `aria-label` and the panel's `label` can be the same text.
 - **Length:** a few controls; a form with several steps belongs in a dialog or a page.
+- **Language:** every text inside comes from the product, translated; the popover adds none.
 
 ## Do and don't
 
@@ -171,6 +232,34 @@ The panel is rendered next to its trigger, not in a portal, and positioned `fixe
         Open it on hover.
         <PracticeExample>
           <code>{'<div onMouseEnter={open}>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let the panel flip to the side with room, the default.
+        <PracticeExample>
+          <code>{'<Popover side="bottom" …>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Turn collisions off in a product.
+        <PracticeExample>
+          <code>{'<Popover avoidCollisions={false} …>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Match a field's width with `matchAnchorWidth`.
+        <PracticeExample>
+          <code>{'<Popover anchorRef={fieldRef} matchAnchorWidth …>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Set the panel's width by hand.
+        <PracticeExample>
+          <code>{'<Popover className="w-[312px]" …>'}</code>
         </PracticeExample>
       </td>
     </tr>

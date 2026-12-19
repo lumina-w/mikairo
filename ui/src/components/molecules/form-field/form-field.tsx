@@ -57,7 +57,14 @@ const validityOrder: FormFieldValidity[] = [
 
 /** The product's calendar that a `date` field opens in place of the browser's. */
 export interface FormFieldCalendar {
-  /** The Calendar's texts and `open`, which names the button and the panel, such as "Choose a date". */
+  /**
+   * Shows the panel when the field mounts, such as on a step whose only task is picking it. The
+   * focus stays where it is; it moves into the panel only when the person opens it.
+   */
+  defaultOpen?: boolean;
+  /**
+   * The Calendar's texts and `open`, which names the button and the panel, such as "Choose a date".
+   */
   labels: CalendarLabels & { open: string };
   /** The language of the month and weekday names, such as `es` or `en`. */
   locale?: string;
@@ -69,9 +76,16 @@ export interface FormFieldCalendar {
 
 /** The product's time columns that a `time` field opens in place of the browser's picker. */
 export interface FormFieldClock {
+  /**
+   * Shows the panel when the field mounts, such as on a step whose only task is picking it. The
+   * focus stays where it is; it moves into the panel only when the person opens it.
+   */
+  defaultOpen?: boolean;
   /** A 12-hour clock with a.m. and p.m., or a 24-hour one; the `locale`'s by default. */
   hourCycle?: 12 | 24;
-  /** The TimeList's texts and `open`, which names the button and the panel, such as "Choose a time". */
+  /**
+   * The TimeList's texts and `open`, which names the button and the panel, such as "Choose a time".
+   */
   labels: TimeListLabels & { open: string };
   /** The language of the a.m. and p.m. names and of the default clock, such as `es` or `en`. */
   locale?: string;
@@ -84,83 +98,146 @@ export type FormFieldTypeProps =
   | {
       calendar?: never;
       clock?: never;
-      /** Accessible text for the counter, such as "15 of 40 characters", from the product. */
+      /**
+       * Free text (`text`, `email`, `multiline`, `password`), required there: the accessible text
+       * of the counter, such as "15 of 40 characters", from the product.
+       */
       counterLabel: (length: number, maxLength: number) => string;
       max?: never;
-      /** The most characters it takes; the counter shows the length against it. */
+      /**
+       * Free text (`text`, `email`, `multiline`, `password`), required there: the most characters
+       * it takes; the counter shows the length against it.
+       */
       maxLength: number;
       min?: never;
-      /** Names the toggle that shows the password, such as "Show password". */
+      /**
+       * `password` only, required there: names the toggle that shows the password, such as
+       * "Show password".
+       */
       revealLabel?: never;
-      /** The visible lines of a `multiline` field before it scrolls. */
+      /** `multiline` only: the visible lines before the text scrolls; 3 by default. */
       rows?: number;
       step?: never;
-      /** The kind of value; it picks the control, the keyboard and what the browser validates. */
+      /**
+       * The kind of value; it picks the control (Input, or Textarea for `multiline`), the keyboard
+       * and what the browser validates.
+       */
       type?: 'email' | 'multiline' | 'text';
     }
   | {
       calendar?: never;
       clock?: never;
-      /** Accessible text for the counter, such as "15 of 40 characters", from the product. */
+      /**
+       * Free text (`text`, `email`, `multiline`, `password`), required there: the accessible text
+       * of the counter, such as "15 of 40 characters", from the product.
+       */
       counterLabel: (length: number, maxLength: number) => string;
       max?: never;
-      /** The most characters it takes; the counter shows the length against it. */
+      /**
+       * Free text (`text`, `email`, `multiline`, `password`), required there: the most characters
+       * it takes; the counter shows the length against it.
+       */
       maxLength: number;
       min?: never;
-      /** Names the toggle that shows the password, such as "Show password". */
+      /**
+       * `password` only, required there: names the toggle that shows the password, such as
+       * "Show password".
+       */
       revealLabel: string;
       rows?: never;
       step?: never;
-      /** The kind of value; it picks the control, the keyboard and what the browser validates. */
+      /**
+       * The kind of value; it picks the control (Input, or Textarea for `multiline`), the keyboard
+       * and what the browser validates.
+       */
       type: 'password';
     }
   | {
-      /** The product's calendar, opened by the button at the end of the field. */
+      /**
+       * `date` only, required there: the Calendar's labels, language, today and week start; the
+       * button at the end of the field opens it.
+       */
       calendar: FormFieldCalendar;
       clock?: never;
       counterLabel?: never;
-      /** The latest date, as `YYYY-MM-DD`. */
+      /**
+       * `date`: the latest date, as `YYYY-MM-DD`. `number`: the highest value. `time`: the latest
+       * time, as `HH:MM`.
+       */
       max?: string;
       maxLength?: never;
-      /** The earliest date, as `YYYY-MM-DD`. */
+      /**
+       * `date`: the earliest date, as `YYYY-MM-DD`. `number`: the lowest value. `time`: the
+       * earliest time, as `HH:MM`.
+       */
       min?: string;
       revealLabel?: never;
       rows?: never;
       step?: never;
-      /** The kind of value; it picks the control, the keyboard and what the browser validates. */
+      /**
+       * The kind of value; it picks the control (Input, or Textarea for `multiline`), the keyboard
+       * and what the browser validates.
+       */
       type: 'date';
     }
   | {
       calendar?: never;
       clock?: never;
       counterLabel?: never;
-      /** The highest value. */
+      /**
+       * `date`: the latest date, as `YYYY-MM-DD`. `number`: the highest value. `time`: the latest
+       * time, as `HH:MM`.
+       */
       max?: number;
       maxLength?: never;
-      /** The lowest value. */
+      /**
+       * `date`: the earliest date, as `YYYY-MM-DD`. `number`: the lowest value. `time`: the
+       * earliest time, as `HH:MM`.
+       */
       min?: number;
       revealLabel?: never;
       rows?: never;
-      /** The step between values; whole numbers by default. */
+      /**
+       * `number`: the step between values, 1 (whole numbers) by default. `time`: the seconds
+       * between valid values, as the browser's `step`; any minute by default.
+       */
       step?: number;
-      /** The kind of value; it picks the control, the keyboard and what the browser validates. */
+      /**
+       * The kind of value; it picks the control (Input, or Textarea for `multiline`), the keyboard
+       * and what the browser validates.
+       */
       type: 'number';
     }
   | {
       calendar?: never;
-      /** The product's time columns, opened by the button at the end of the field. */
+      /**
+       * `time` only, required there: the TimeList's labels, language, clock and minute step; the
+       * button at the end of the field opens it.
+       */
       clock: FormFieldClock;
       counterLabel?: never;
-      /** The latest time, as `HH:MM`. */
+      /**
+       * `date`: the latest date, as `YYYY-MM-DD`. `number`: the highest value. `time`: the latest
+       * time, as `HH:MM`.
+       */
       max?: string;
       maxLength?: never;
-      /** The earliest time, as `HH:MM`. */
+      /**
+       * `date`: the earliest date, as `YYYY-MM-DD`. `number`: the lowest value. `time`: the
+       * earliest time, as `HH:MM`.
+       */
       min?: string;
       revealLabel?: never;
       rows?: never;
-      /** The seconds between valid values, as the browser's `step`; any minute by default. */
+      /**
+       * `number`: the step between values, 1 (whole numbers) by default. `time`: the seconds
+       * between valid values, as the browser's `step`; any minute by default.
+       */
       step?: number;
-      /** The kind of value; it picks the control, the keyboard and what the browser validates. */
+      /**
+       * The kind of value; it picks the control (Input, or Textarea for `multiline`), the keyboard
+       * and what the browser validates.
+       */
       type: 'time';
     };
 
@@ -195,7 +272,10 @@ export type FormFieldProps = FormFieldTypeProps &
     onBlur?: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
     /** Runs on every change of the value, after the counter and the check update. */
     onChange?: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-    /** An example of the expected value, never a replacement for the label. */
+    /**
+     * An example of the expected value, never a replacement for the label. Date and time fields
+     * show the browser's own format instead while they are empty.
+     */
     placeholder: string;
     /** The control element, such as the one react-hook-form's `register` reads and focuses. */
     ref?: Ref<HTMLInputElement | HTMLTextAreaElement>;
@@ -264,10 +344,14 @@ export function FormField({
     if (typeof ref === 'function') ref(element);
     else if (ref) (ref as { current: HTMLInputElement | null }).current = element;
   };
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [pickerValue, setPickerValue] = useState('');
   const pickerLabel = type === 'date' ? calendar?.labels.open : clock?.labels.open;
   const picker = pickerLabel !== undefined && !disabled && !readOnly;
+  const openOnMount =
+    picker && Boolean(type === 'date' ? calendar?.defaultOpen : clock?.defaultOpen);
+  const [pickerOpen, setPickerOpen] = useState(openOnMount);
+  // Opened by the person, the panel takes the focus; opened on mount, it leaves the focus alone.
+  const [pickerFocus, setPickerFocus] = useState(!openOnMount);
+  const [pickerValue, setPickerValue] = useState(openOnMount ? (value ?? defaultValue ?? '') : '');
 
   const check = (element: Control) => {
     setReason(failure(element));
@@ -312,7 +396,10 @@ export function FormField({
   };
 
   const openPicker = (open: boolean) => {
-    if (open) setPickerValue(inputRef.current?.value ?? '');
+    if (open) {
+      setPickerValue(inputRef.current?.value ?? '');
+      setPickerFocus(true);
+    }
     setPickerOpen(open);
   };
   // A picked value is written the way typing writes it, so the form, `onChange` and the check see it.
@@ -396,7 +483,7 @@ export function FormField({
               {calendar && (
                 <Calendar
                   {...range}
-                  initialFocus
+                  initialFocus={pickerFocus}
                   labels={calendar.labels}
                   locale={calendar.locale}
                   today={calendar.today}
@@ -409,7 +496,7 @@ export function FormField({
                 // The hour and the period keep the panel open; the minute completes the time.
                 <TimeList
                   {...range}
-                  initialFocus
+                  initialFocus={pickerFocus}
                   hourCycle={clock.hourCycle}
                   labels={clock.labels}
                   locale={clock.locale}

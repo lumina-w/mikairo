@@ -14,19 +14,26 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A provider button starts sign-in with an outside account. It is a secondary [Button](?path=/docs/atoms-button--docs) that leads with the provider's mark in place of a Lucide icon, so it keeps every Button rule: the hit area, the press feedback, the tooltip that says why it is disabled and the spinner while it loads.
+A provider button starts sign-in with an outside account. It is a secondary [Button](?path=/docs/atoms-button--docs) that leads with the provider's mark in place of a Lucide icon, so it keeps every Button rule: the hit area, the press feedback, the tooltip that says why it is disabled and the spinner while it loads. It renders one library component, and reaches three more through it:
+
+- [Button](?path=/docs/atoms-button--docs): the whole control, always in the `secondary` variant; ProviderButton sets `variant` and `icon` and passes every other prop through.
+- [Icon](?path=/docs/atoms-icon--docs): the Button draws the provider's mark through it at `sm`, hidden from assistive technology; the mark keeps its own colours, so no Icon tone applies.
+- [Spinner](?path=/docs/atoms-spinner--docs): takes the mark's place while `loading`.
+- [Tooltip](?path=/docs/atoms-tooltip--docs): shows `disabledReason` or `loadingReason` on hover and focus.
 
 ## When to use
 
 - **Sign-in and sign-up with a provider:** the Google button of the welcome and sign-in screens.
 - **Connecting a calendar of the same provider:** the same button, with the action in its label.
+- **Next to the email path:** put the provider button first and split it from the email form with a [LabeledDivider](?path=/docs/molecules-labeleddivider--docs).
 - **The main action of a form:** Use a primary [Button](?path=/docs/atoms-button--docs).
 
 ## Anatomy
 
-1. **Container:** the secondary Button: `surface`, a `border-control` border and the control radius.
-2. **Mark:** the provider's file, `googleMark` of the [Iconography](?path=/docs/foundations-iconography--docs) foundation, at `icon-sm`, with its own geometry and colours, hidden from assistive technology.
-3. **Label:** the action, in the `control` text style, which names the button.
+1. **Container:** the secondary [Button](?path=/docs/atoms-button--docs): `surface`, a `border-control` border and the control radius.
+2. **Mark:** the provider's file, `googleMark` of the [Iconography](?path=/docs/foundations-iconography--docs) foundation, drawn in the Button's [Icon](?path=/docs/atoms-icon--docs) slot at `icon-sm`, with its own geometry and colours, hidden from assistive technology; a [Spinner](?path=/docs/atoms-spinner--docs) replaces it while loading.
+3. **Label:** the action, passed as `children`, in the `control` text style, semibold, which names the button.
+4. **Tooltip (disabled or loading):** a [Tooltip](?path=/docs/atoms-tooltip--docs) with the reason, shown on hover and focus.
 
 <ThemePreview of={ProviderButtonStories.Playground} />
 
@@ -34,7 +41,7 @@ A provider button starts sign-in with an outside account. It is a secondary [But
 
 ### Google
 
-The Google mark, the only provider of the MVP.
+The Google mark, the only provider of the MVP and the default of `provider`.
 
 **When to use:** to sign in, sign up or connect Google Calendar.
 
@@ -100,6 +107,8 @@ The Google mark, the only provider of the MVP.
   </tbody>
 </table>
 
+With `fullWidth` the button takes the width of its container, as in a sign-in form; the mark and the label stay centred.
+
 <ThemePreview of={ProviderButtonStories.FullWidth} />
 
 ## States
@@ -130,6 +139,15 @@ The Google mark, the only provider of the MVP.
       <td>Focus</td>
       <td>The button has keyboard focus: the focus outline appears.</td>
       <ThemePreview of={ProviderButtonStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>Active</td>
+      <td>
+        The pointer or a key is pressing the button: the container turns <code>surface-sunken</code>{' '}
+        and it shrinks to 97%, growing back on release; under reduced motion only the colour
+        changes.
+      </td>
+      <ThemePreview of={ProviderButtonStories.Active} layout="cells" />
     </tr>
     <tr>
       <td>
@@ -164,19 +182,30 @@ The Google mark, the only provider of the MVP.
     { part: 'Focus outline', token: '--mk-border-width-focus' },
     { part: 'Disabled and loading', token: '--mk-opacity-disabled' },
     { part: 'Label', token: '--mk-text-style-control' },
+    { part: 'Container (sm)', token: '--mk-size-control-sm' },
+    { part: 'Container (md)', token: '--mk-size-control-md' },
+    { part: 'Container (lg)', token: '--mk-size-control-lg' },
     { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Transition', token: '--mk-motion-easing-standard' },
   ]}
 />
 
 ## Props
 
-<PropsTable of={ProviderButtonStories} />
+<PropsTable
+  of={ProviderButtonStories}
+  requiredWhen={{
+    disabledReason: 'When disabled is true',
+    loadingReason: 'When loading is true',
+  }}
+/>
 
-The other props of a `<button>`, such as `onClick` and `type`, pass through to the Button.
+`disabled` does not set the native attribute: the button keeps its focus and its name, the click is ignored and `disabledReason` is required, the text of its Tooltip. `loading` swaps the mark for a Spinner, ignores clicks and requires `loadingReason`. `variant` and `icon` are not accepted: the variant is always `secondary` and the mark comes from `provider`. The other props of a `<button>`, such as `onClick` and `type` (`button` by default), pass through to the Button.
 
 ## Accessibility
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is decorative. The mark is hidden, and the label names the button. Verified by `src/components/molecules/provider-button/provider-button.test.tsx`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The Tooltip of a disabled or loading button closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. The button is a native button, focusable also while disabled or loading. Verified by `src/components/molecules/provider-button/provider-button.test.tsx`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every size keeps a 44 px high hit area. Verified by `e2e/components.a11y.spec.ts`.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button exposes `aria-disabled` and `aria-busy`, and the reason as its description. Verified by `src/components/molecules/provider-button/provider-button.test.tsx`.
@@ -201,14 +230,21 @@ The other props of a `<button>`, such as `onClick` and `type`, pass through to t
       </td>
       <td>Starts sign-in; does nothing while disabled or loading.</td>
     </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip of a disabled or loading button.</td>
+    </tr>
   </tbody>
 </table>
 
 ## Content
 
+- **Disabled reason:** what the person must do first, such as Accept the terms to continue.
 - **Label:** a verb and the provider, such as Continue with Google; the same text signs in and signs up.
-- **Loading reason:** what is happening, such as Opening Google sign-in.
 - **Language:** every text comes in through props, translated by the product; the provider's name is not translated.
+- **Loading reason:** what is happening, such as Opening Google sign-in.
 
 ## Do and don't
 

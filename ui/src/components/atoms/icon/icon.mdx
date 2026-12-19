@@ -12,7 +12,9 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-Icon draws a Lucide glyph at a size of the [Iconography](?path=/docs/foundations-iconography--docs) foundation, with the library's 1.75 stroke. The library owns the `lucide-react` dependency, so a product imports Icon and never Lucide's components directly.
+Icon draws a Lucide glyph at a size of the [Iconography](?path=/docs/foundations-iconography--docs) foundation, with the library's 1.75 stroke. The library owns the `lucide-react` dependency, so a product imports Icon and never Lucide's components directly. Its tones are the colour roles of [Text](?path=/docs/atoms-text--docs), so an icon and the words next to it share one palette.
+
+These components draw their glyphs through Icon: [Button](?path=/docs/atoms-button--docs) and [IconButton](?path=/docs/atoms-iconbutton--docs) for their icon, [Spinner](?path=/docs/atoms-spinner--docs) for its ring, [Label](?path=/docs/atoms-label--docs) for the required asterisk, [Link](?path=/docs/atoms-link--docs) for the external mark, and [Banner](?path=/docs/molecules-banner--docs), [FieldMessage](?path=/docs/molecules-fieldmessage--docs), [PasswordRequirements](?path=/docs/molecules-passwordrequirements--docs), [Toast](?path=/docs/molecules-toast--docs) and [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) for their status glyphs.
 
 ## When to use
 
@@ -22,8 +24,8 @@ Icon draws a Lucide glyph at a size of the [Iconography](?path=/docs/foundations
 
 ## Anatomy
 
-1. **Box:** a square of the size token.
-2. **Glyph:** the Lucide paths, stroked in the current colour or the tone.
+1. **Box:** an `svg` square of the size token, which never shrinks in a flex row and is never focusable (`focusable="false"`).
+2. **Glyph:** the Lucide paths, with a 1.75 stroke, in the current text colour or the colour of the [Text](?path=/docs/atoms-text--docs) tone.
 
 <ThemePreview of={IconStories.Playground} />
 
@@ -33,7 +35,7 @@ Icon has no variant prop: the glyph comes from `icon`.
 
 ### Tones
 
-Without `tone`, the icon takes the text colour around it, which is what a button or a link needs. A tone fixes the colour to a text role.
+Without `tone`, the icon takes the text colour around it (`currentColor`), which is what a button or a link needs. A tone fixes the colour to a text role, the same seven roles as the `tone` of [Text](?path=/docs/atoms-text--docs).
 
 <table>
   <thead>
@@ -125,7 +127,7 @@ Without `tone`, the icon takes the text colour around it, which is what a button
   <thead>
     <tr>
       <th>Size</th>
-      <th>Height token</th>
+      <th>Size token</th>
       <th>Use</th>
       <th>Light</th>
       <th>Dark</th>
@@ -216,16 +218,23 @@ Without `tone`, the icon takes the text colour around it, which is what a button
 
 ## Shared tokens
 
+The glyph colour is `currentColor` unless a tone sets one of the roles listed under Tones; the stroke width is a fixed 1.75.
+
 <ComponentTokens
   rows={[
-    { part: 'Box', token: '--mk-size-icon-md' },
-    { part: 'Glyph', token: '--mk-color-fg' },
+    { part: 'Box (xs)', token: '--mk-size-icon-xs' },
+    { part: 'Box (sm)', token: '--mk-size-icon-sm' },
+    { part: 'Box (md)', token: '--mk-size-icon-md' },
+    { part: 'Box (lg)', token: '--mk-size-icon-lg' },
+    { part: 'Box (xl)', token: '--mk-size-icon-xl' },
   ]}
 />
 
 ## Props
 
 <PropsTable of={IconStories} />
+
+`icon` takes the component of a Lucide glyph, such as `Mail`, not an element: Icon renders it with the library's stroke, size and accessibility attributes. Icon renders the bare `svg` and takes no other attribute; wrap it to add a click or a tooltip, or use [IconButton](?path=/docs/atoms-iconbutton--docs).
 
 ## Accessibility
 

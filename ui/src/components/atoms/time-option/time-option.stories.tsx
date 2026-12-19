@@ -23,5 +23,15 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: ['button'] } } };
+export const Focus: Story = {
+  tags: ['!dev'],
+  parameters: { pseudo: { focusVisible: ['button'] } },
+};
 export const Selected: Story = { tags: ['!dev'], args: { selected: true } };
+export const SelectedHover: Story = {
+  tags: ['!dev'],
+  args: { selected: true },
+  parameters: { pseudo: { hover: ['button'] } },
+};
 export const Disabled: Story = { tags: ['!dev'], args: { disabled: true } };

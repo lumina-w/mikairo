@@ -14,6 +14,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 A link takes the person to another page or place. It renders an `a` by default; with `asChild` it renders its only child instead, such as the router's link, so in-app navigation keeps client-side routing.
 
+An external link (`externalLabel`) adds an [Icon](?path=/docs/atoms-icon--docs) (Lucide ExternalLink, `xs`, in the link colour) and a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text that tells a screen reader it opens a new tab. [Banner](?path=/docs/molecules-banner--docs) takes a standalone Link as its action when the action goes somewhere, such as See report.
+
 ## When to use
 
 - **Inside a sentence:** the `inline` variant, semibold so it is not told apart by colour alone.
@@ -24,7 +26,8 @@ A link takes the person to another page or place. It renders an `a` by default; 
 
 1. **Text:** the link text, in the action colour or muted.
 2. **Underline:** hidden at rest; on hover and focus it draws from left to right, and on the way out it leaves towards the right.
-3. **External icon (external links only):** the only icon a link carries, centred on the text, with its visually hidden text.
+3. **External icon (external links only):** an [Icon](?path=/docs/atoms-icon--docs) of the Lucide ExternalLink at `icon-xs`, the only icon a link carries, centred on the text and hidden from assistive technology.
+4. **External text (external links only):** `externalLabel` inside [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): read as part of the link name, never shown.
 
 <ThemePreview of={LinkStories.Playground} />
 
@@ -100,7 +103,7 @@ Label text with a 44 px hit area; the underline appears on hover and focus.
 
 ## Sizes
 
-Link has no sizes: an inline link takes the size of its sentence, and a standalone link uses the `label` text style.
+Link has no size prop: an inline link takes the size of its sentence, and a standalone link uses the `label` text style with a `tap` (44 px) minimum height.
 
 ## States
 
@@ -134,13 +137,28 @@ Link has no sizes: an inline link takes the size of its sentence, and a standalo
     </tr>
     <tr>
       <td>
+        Hover (<code>muted</code>)
+      </td>
+      <td>
+        A pointer is over a muted link: the text turns from <code>fg-muted</code> to <code>fg</code>{' '}
+        and the underline draws.
+      </td>
+      <ThemePreview of={LinkStories.MutedHover} layout="cells" />
+    </tr>
+    <tr>
+      <td>
         External (<code>externalLabel</code>)
       </td>
-      <td>It opens another site in a new tab.</td>
+      <td>
+        It opens another site in a new tab: the external icon follows the text, and{' '}
+        <code>target="_blank"</code> and <code>rel="noopener noreferrer"</code> are set.
+      </td>
       <ThemePreview of={LinkStories.External} layout="cells" />
     </tr>
   </tbody>
 </table>
+
+A link has no disabled state: a destination that is not available is not linked.
 
 ## Shared tokens
 
@@ -161,12 +179,15 @@ Link has no sizes: an inline link takes the size of its sentence, and a standalo
 
 <PropsTable of={LinkStories} />
 
+`href` and every other attribute of a native `a` pass through. `externalLabel` sets `target="_blank"` and `rel="noopener noreferrer"`; an explicit `target` or `rel` replaces them. With `asChild` the only child keeps its element and its props (such as the router's `to`) and takes the link's classes; only its text is wrapped with the underline and the external icon.
+
 ## Accessibility
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The link colour reaches only 2.77:1 against body text, so an inline link is also semibold, and underlined on hover and focus. Verified by `src/components/atoms/link/link.test.tsx`.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `action-text` and `fg-muted` are contrast pairs of the [Colors](?path=/docs/foundations-colors--docs) foundation. Verified by `tests/foundations.test.ts`.
 - [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of a link is clear from its text. The external text is part of the name. Verified by `src/components/atoms/link/link.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs to the control and reads the computed outline.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels, except a target in a sentence. A standalone link is at least `tap` (44 px) high; an inline link sits in its sentence, which the criterion exempts. Verified by `src/components/atoms/link/link.test.tsx`.
 - [3.2.5 Change on Request](https://www.w3.org/TR/WCAG22/#change-on-request). Opening a new window happens only on request. An external link says it opens a new tab in its name. Verified by `src/components/atoms/link/link.test.tsx`.
 
 <table>

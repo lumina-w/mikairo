@@ -6,7 +6,10 @@ export type PopoverAlign = 'start' | 'center' | 'end';
 export type PopoverSide = 'top' | 'bottom';
 
 export interface PopoverProps {
-  /** Where the panel lines up with its trigger: the start edge by default. */
+  /**
+   * Where the panel lines up with its trigger (or `anchorRef`) along that side: its `start` edge,
+   * its `center`, or its `end` edge.
+   */
   align?: PopoverAlign;
   /**
    * The element the panel lines up with, when it is not the trigger, such as the whole field whose
@@ -18,11 +21,11 @@ export interface PopoverProps {
    * fixed, as in documentation previews, where the card clips what flips out of it.
    */
   avoidCollisions?: boolean;
-  /** The content of the panel, such as a Calendar. */
+  /** The content of the panel, such as a Calendar or a TimeList. */
   children: ReactNode;
-  /** Extra classes for the panel, such as its padding. */
+  /** Extra classes for the panel, such as its padding or a maximum width; never to restyle it. */
   className?: string;
-  /** Opens the panel from the first render, for documentation previews. */
+  /** Opens the panel from the first render when the state is not owned with `open`. */
   defaultOpen?: boolean;
   /** Names the panel for assistive technology, such as "Choose a date". */
   label: string;
@@ -37,9 +40,15 @@ export interface PopoverProps {
   onOpenChange?: (open: boolean) => void;
   /** Whether the panel is open, when the product owns the state. */
   open?: boolean;
-  /** Where the panel sits; it flips to the other side when there is no room. */
+  /**
+   * Where the panel sits, 4 px from its trigger: below it (`bottom`) or above it (`top`). It flips
+   * to the other side when there is no room, unless `avoidCollisions` is off.
+   */
   side?: PopoverSide;
-  /** The element that opens the panel: one button, such as an IconButton. */
+  /**
+   * The element that opens the panel: one button, such as an IconButton or a Button. It receives
+   * the click handler, `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`.
+   */
   trigger: ReactElement;
 }
 

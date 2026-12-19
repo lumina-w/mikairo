@@ -13,7 +13,9 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A tooltip is a short text that appears next to a control on hover and on focus. Its main use is to say why a control is disabled: Button, IconButton, Input and Checkbox show one on their own when they get `disabledReason`; Button and IconButton also while loading, with `loadingReason`, and Input while read-only, with `readOnlyReason`.
+A tooltip is a short text that appears next to a control on hover and on focus. Its main use is to say why a control is disabled: [Button](?path=/docs/atoms-button--docs), [IconButton](?path=/docs/atoms-iconbutton--docs), [Input](?path=/docs/atoms-input--docs), [Textarea](?path=/docs/atoms-textarea--docs) and [Checkbox](?path=/docs/atoms-checkbox--docs) show one on their own when they get `disabledReason`; Button and IconButton also while loading, with `loadingReason`, and Input and Textarea while read-only, with `readOnlyReason`.
+
+It is built on the [Radix UI tooltip primitive](https://www.radix-ui.com/primitives/docs/components/tooltip), and it keeps a copy of its text in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span that describes the trigger for screen readers.
 
 ## When to use
 
@@ -24,8 +26,9 @@ A tooltip is a short text that appears next to a control on hover and on focus. 
 
 ## Anatomy
 
-1. **Trigger:** the element the tooltip describes, passed as children; it stays focusable. The previews use an info icon; in a product it is often a disabled control.
-2. **Bubble:** the text, on the inverted toast surface, on the side set by `side`. It fades in on open.
+1. **Trigger:** the element the tooltip describes, passed as children, inside an inline `span` that listens to hover and focus; it stays focusable. The previews use an info [Icon](?path=/docs/atoms-icon--docs) in a focusable `span`; in a product it is often a disabled control.
+2. **Description:** the same text in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span, always in the page, whose id is added to the trigger's `aria-describedby`.
+3. **Bubble:** the visible text, on the inverted toast surface, 4 px from the trigger on the side set by `side`, centred on it. It fades in on open, is hidden from assistive technology so the text is not read twice, and floats above the page with `position: fixed`.
 
 <ThemePreview of={TooltipStories.Playground} />
 
@@ -73,7 +76,7 @@ The bubble sits to the left of the trigger, centred on it.
 
 ## Sizes
 
-Tooltip has one size: the bubble grows with its text up to 240 px wide, then wraps.
+Tooltip has one size: the bubble grows with its text up to 240 px wide, then wraps, in the `caption` text style.
 
 ## States
 
@@ -89,20 +92,27 @@ Tooltip has one size: the bubble grows with its text up to 240 px wide, then wra
   <tbody>
     <tr>
       <td>
-        Closed (<code>hidden</code>)
+        Closed (<code>data-state="closed"</code>)
       </td>
-      <td>Neither the pointer nor the focus is on the trigger.</td>
+      <td>
+        Neither the pointer nor the focus is on the trigger, or Escape closed it: no bubble is
+        rendered, and the hidden description still describes the trigger.
+      </td>
       <ThemePreview of={TooltipStories.Closed} layout="cells" />
     </tr>
     <tr>
       <td>Open</td>
       <td>
-        The pointer is over the trigger or the bubble, or the trigger has focus. Escape closes it.
+        The pointer is over the trigger or the bubble, or the trigger has focus. It opens at once,
+        with no delay, and Escape closes it. With <code>open</code> set, it stays open or closed
+        whatever the pointer and the focus do, as in these previews.
       </td>
       <ThemePreview of={TooltipStories.Playground} layout="cells" />
     </tr>
   </tbody>
 </table>
+
+When the bubble would leave the viewport on its `side`, it flips to the opposite side and keeps 8 px from the edge; `avoidCollisions={false}` keeps the side fixed.
 
 ## Shared tokens
 
@@ -122,7 +132,9 @@ Tooltip has one size: the bubble grows with its text up to 240 px wide, then wra
 
 <PropsTable of={TooltipStories} />
 
-Tooltip is built on the Radix UI tooltip primitive, which handles hover, focus, Escape and placement: the bubble flips to the opposite side when there is no room and is positioned `fixed`, so no container with hidden overflow clips it. The text is also kept in the page, visually hidden, and its id is added to the `aria-describedby` of the trigger, so a screen reader reads the reason on focus. A control that manages its own description, such as Input, turns that off with `describeChild={false}` and adds the id itself.
+Tooltip is built on the Radix UI tooltip primitive, which handles hover, focus, Escape and placement: the bubble flips to the opposite side when there is no room and is positioned `fixed`, so no container with hidden overflow clips it. The text is also kept in the page, visually hidden, and its id is added to the `aria-describedby` of the trigger, so a screen reader reads the reason on focus. A control that manages its own description, such as [Input](?path=/docs/atoms-input--docs), [Textarea](?path=/docs/atoms-textarea--docs) or [Checkbox](?path=/docs/atoms-checkbox--docs), turns that off with `describeChild={false}`, passes its own `id` and adds that id itself. An `aria-describedby` the trigger already has is kept, and the tooltip's id is added after it.
+
+`open` and `onOpenChange` control the tooltip from outside; `defaultOpen` only sets the first state. `content` is plain text, never markup, since the same string is the bubble and the description.
 
 ## Accessibility
 
@@ -160,7 +172,8 @@ It follows the WAI-ARIA Authoring Practices [tooltip pattern](https://www.w3.org
 
 - **Case:** sentence case, no final period.
 - **Disabled reason:** what the person can do to enable the control (Fill in every field first), not only that it is disabled.
-- **Language:** every text comes in through `content` or `disabledReason`, translated by the product.
+- **Language:** every text comes in through `content`, or through the `disabledReason`, `loadingReason` or `readOnlyReason` of a control, translated by the product.
+- **Loading reason:** what is running, as a gerund phrase (Saving your changes).
 - **Length:** one sentence, at most about 60 characters.
 
 ## Do and don't

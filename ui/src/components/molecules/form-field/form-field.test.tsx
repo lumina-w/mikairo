@@ -169,6 +169,28 @@ describe('FormField', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('shows the panel on mount with defaultOpen, without moving the focus', async () => {
+    render(
+      <FormField
+        type="date"
+        calendar={{ ...calendar, defaultOpen: true }}
+        label="Start date"
+        helper="The first day"
+        placeholder="dd/mm/yyyy"
+        defaultValue="2026-12-09"
+        errorMessages={errorMessages}
+      />,
+    );
+    expect(screen.getByRole('dialog', { name: 'Choose a date' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Wednesday, December 9, 2026' })).toHaveAttribute(
+      'data-selected',
+    );
+    expect(document.body).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Choose a date' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Choose a date' }));
+    expect(screen.getByRole('button', { name: 'Wednesday, December 9, 2026' })).toHaveFocus();
+  });
+
   it('opens the calendar with Alt and Down from the field', async () => {
     const { container } = render(
       <FormField

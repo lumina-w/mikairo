@@ -47,4 +47,13 @@ describe('Checkbox', () => {
     await user.click(disabled);
     expect(disabled).not.toBeChecked();
   });
+
+  it('draws a check mark when checked and keeps the danger border of an invalid box', () => {
+    const { container } = render(<Checkbox aria-label="Accept" invalid defaultChecked />);
+    const box = container.querySelector('input + span') as HTMLElement;
+    expect(box.querySelector('svg')).not.toBeNull();
+    expect(box.className).toContain('peer-checked:[&>svg]:opacity-100');
+    expect(box.className).toContain('peer-checked:border-danger');
+    expect(box.className).not.toContain('peer-checked:border-action');
+  });
 });

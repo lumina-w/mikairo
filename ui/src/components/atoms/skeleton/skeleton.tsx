@@ -4,12 +4,19 @@ import { cn } from '@/lib/cn';
 export type SkeletonShape = 'block' | 'circle' | 'line';
 
 export interface SkeletonProps {
+  /** Extra classes for layout, such as a margin; never a colour or another animation. */
   className?: string;
-  /** Any CSS length. Defaults: one line of text, the tap size for a circle, the large control height for a block. */
+  /**
+   * Any CSS length; a number is read as pixels. Defaults: 1em for a line, the `tap` size for a
+   * circle, the `control-lg` height for a block.
+   */
   height?: number | string;
   /** The placeholder outline: a line of text, a block such as a card, or a circle such as an avatar. */
   shape?: SkeletonShape;
-  /** Any CSS length. Defaults to the full width; a circle takes its height. */
+  /**
+   * Any CSS length; a number is read as pixels. Defaults to the full width of the container; a
+   * circle without it takes its `height`, so it stays round.
+   */
   width?: number | string;
 }
 

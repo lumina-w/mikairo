@@ -1,10 +1,19 @@
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/cn';
 
-export type TimeOptionProps = Omit<ComponentProps<'button'>, 'aria-pressed' | 'type'> & {
-  /** Out of `min` and `max`: shown faded and never chosen. */
+export type TimeOptionProps = Omit<
+  ComponentProps<'button'>,
+  'aria-pressed' | 'disabled' | 'type'
+> & {
+  /**
+   * Out of the TimeList's `min` and `max`: faded, with no hover fill, and `aria-disabled`. It stays
+   * focusable and keeps its name, but ignores clicks: `onClick` does not run.
+   */
   disabled?: boolean;
-  /** The chosen hour, minute or period, filled with the action color. */
+  /**
+   * The chosen hour, minute or period: filled with `action`, its value in `on-action`, and
+   * exposed as `aria-pressed="true"`; `false` otherwise.
+   */
   selected?: boolean;
 };
 
@@ -17,6 +26,7 @@ export function TimeOption({
   className,
   disabled = false,
   selected = false,
+  onClick,
   ...props
 }: TimeOptionProps) {
   return (
@@ -33,6 +43,8 @@ export function TimeOption({
         className,
       )}
       {...props}
+      // Out of range it keeps its focus and name but ignores clicks, like the native attribute.
+      onClick={disabled ? undefined : onClick}
     >
       {children}
     </button>

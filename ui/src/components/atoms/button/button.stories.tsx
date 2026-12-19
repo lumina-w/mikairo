@@ -48,7 +48,18 @@ export const Toast: Story = {
 
 export const Small: Story = { tags: ['!dev'], args: { size: 'sm' } };
 export const Large: Story = { tags: ['!dev'], args: { size: 'lg' } };
-export const FullWidth: Story = { tags: ['!dev'], args: { fullWidth: true } };
+// A full-width button fills its container, so its preview gives it one to fill.
+export const FullWidth: Story = {
+  tags: ['!dev'],
+  args: { fullWidth: true },
+  decorators: [
+    (Story) => (
+      <div className="w-72">
+        <Story />
+      </div>
+    ),
+  ],
+};
 
 export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: ['button'] } } };
 export const Focus: Story = {

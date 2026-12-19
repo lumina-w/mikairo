@@ -18,6 +18,9 @@ const sections = [
   "Do and don't",
 ];
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+// Transitions and enter animations would let axe measure half-faded colours.
+const stillStyles =
+  '*, *::before, *::after { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; }';
 
 const layers = ['atoms', 'molecules', 'organisms', 'templates'];
 const components = layers.flatMap((layer) =>
@@ -141,6 +144,7 @@ for (const { id } of components) {
     for (const cell of await practice.locator('tbody td').all())
       await expect(cell.locator('[data-practice-example]')).toHaveCount(1);
 
+    await page.addStyleTag({ content: stillStyles });
     const results = await new AxeBuilder({ page })
       .include('.sbdocs-content')
       .withTags(tags)
@@ -161,31 +165,56 @@ async function analyzeStory(page: Page) {
   }
 }
 
-test('every component story passes axe in light and dark', async ({ page, request }) => {
-  test.setTimeout(300_000);
-  const index = (await (await request.get('/index.json')).json()) as {
-    entries: Record<string, IndexEntry>;
-  };
-  const stories = Object.values(index.entries).filter(
-    (entry) =>
-      entry.type === 'story' && components.some(({ id }) => entry.id.startsWith(`${id}--`)),
-  );
-  expect(stories.length).toBeGreaterThan(0);
-  for (const story of stories) {
-    for (const theme of ['light', 'dark'] as const) {
-      await page.goto(`/iframe.html?id=${story.id}&viewMode=story`);
-      await page.locator('#storybook-root').waitFor();
-      // Transitions and enter animations would let axe measure half-faded colours.
-      await page.addStyleTag({
-        content:
-          '*, *::before, *::after { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; }',
-      });
-      await page.evaluate(
-        (mode) => document.documentElement.setAttribute('data-theme', mode),
-        theme,
-      );
-      const results = await analyzeStory(page);
-      expect(results.violations, `${story.id} (${theme})`).toEqual([]);
+// One test per component, so the stories run in parallel and each has its own timeout.
+for (const { id } of components) {
+  test(`${id} stories pass axe in light and dark`, async ({ page, request }) => {
+    test.setTimeout(120_000);
+    const index = (await (await request.get('/index.json')).json()) as {
+      entries: Record<string, IndexEntry>;
+    };
+    const stories = Object.values(index.entries).filter(
+      (entry) => entry.type === 'story' && entry.id.startsWith(`${id}--`),
+    );
+    expect(stories.length).toBeGreaterThan(0);
+    for (const story of stories) {
+      for (const theme of ['light', 'dark'] as const) {
+        await page.goto(`/iframe.html?id=${story.id}&viewMode=story`);
+        await page.locator('#storybook-root').waitFor();
+        await page.addStyleTag({ content: stillStyles });
+        await page.evaluate(
+          (mode) => document.documentElement.setAttribute('data-theme', mode),
+          theme,
+        );
+        const results = await analyzeStory(page);
+        expect(results.violations, `${story.id} (${theme})`).toEqual([]);
+      }
     }
-  }
-});
+  });
+}
+
+// WCAG 2.4.7: the first control a keyboard user reaches shows the focus outline. A control
+// draws it on itself, on the visible box after it (Checkbox) or on its container (Input).
+for (const { id } of components) {
+  test(`${id} shows a focus outline on keyboard focus`, async ({ page }) => {
+    await page.goto(`/iframe.html?id=${id}--playground&viewMode=story`);
+    await page.locator('#storybook-root').waitFor();
+    await page.addStyleTag({ content: stillStyles });
+    await page.keyboard.press('Tab');
+    const outline = await page.evaluate(() => {
+      const root = document.querySelector('#storybook-root');
+      const active = document.activeElement;
+      if (!root || !active || !root.contains(active)) return null;
+      const candidates: Element[] = [active];
+      if (active.nextElementSibling) candidates.push(active.nextElementSibling);
+      for (let node = active.parentElement; node && node !== root; node = node.parentElement) {
+        candidates.push(node);
+      }
+      return candidates.some((node) => {
+        const style = getComputedStyle(node);
+        return style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) >= 2;
+      });
+    });
+    test.skip(outline === null, 'The playground has no focusable control.');
+    expect(outline).toBe(true);
+  });
+}

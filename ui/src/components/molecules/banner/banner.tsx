@@ -4,6 +4,7 @@ import {
   isValidElement,
   type ReactNode,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from 'react';
@@ -12,6 +13,7 @@ import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Link } from '@/components/atoms/link/link';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
+import { focusNeighbour } from '@/lib/focus';
 
 export type BannerTone = 'info' | 'success' | 'warning' | 'error';
 
@@ -28,7 +30,10 @@ export interface BannerProps extends Omit<
   children: string;
   /** The accessible name of the close button, an X with no visible text, such as "Dismiss". */
   dismissLabel: string;
-  /** Called once the dismissed banner has faded out; the banner then renders nothing. */
+  /**
+   * Called once the dismissed banner has faded out; the banner then renders nothing. The focus has
+   * already moved to the next control of the page, or the previous one at the end of the page.
+   */
   onDismiss?: () => void;
   /** A short heading in bold, passed by the product in its language. */
   title: string;
@@ -70,17 +75,23 @@ export function Banner({
   const { background, icon, iconTone } = tones[tone];
   const isLink = isValidElement(action) && action.type === Link;
 
+  // Read at the end of the fade, so a new callback passed meanwhile does not restart it.
+  const dismissed = useEffectEvent(() => onDismiss?.());
+
   useEffect(() => {
     if (state !== 'leaving') return;
     const timer = setTimeout(
       () => {
+        // The close button had the focus and is about to go: hand it to the next control.
+        if (ref.current?.contains(ref.current.ownerDocument.activeElement))
+          focusNeighbour(ref.current);
         setState('gone');
-        onDismiss?.();
+        dismissed();
       },
       readDuration(ref.current, '--mk-motion-duration-base', 200),
     );
     return () => clearTimeout(timer);
-  }, [onDismiss, state]);
+  }, [state]);
 
   if (state === 'gone') return null;
   return (

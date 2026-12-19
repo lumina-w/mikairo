@@ -36,4 +36,15 @@ describe('Segment', () => {
     );
     expect(screen.getByRole('radio', { name: 'Español' })).toHaveAttribute('lang', 'es');
   });
+
+  it('keeps a hit area of at least 44 by 44 px whatever the track height', () => {
+    render(
+      <RadioGroup.Root aria-label="Period">
+        <Segment value="week">Week</Segment>
+      </RadioGroup.Root>,
+    );
+    const segment = screen.getByRole('radio', { name: 'Week' });
+    expect(segment.className).toContain('min-w-tap');
+    expect(segment.className).toContain('before:h-tap');
+  });
 });

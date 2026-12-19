@@ -59,3 +59,12 @@ export const Spanish: Story = {
     labels: { hours: 'Horas', minutes: 'Minutos', period: 'a. m. o p. m.' },
   },
 };
+// The first hour (12) is not the chosen one, so its hover shows; the focus sits on the chosen 8.
+export const OptionHover: Story = {
+  tags: ['!dev'],
+  parameters: { pseudo: { hover: ['[data-column="hour"] button:first-child'] } },
+};
+export const OptionFocus: Story = {
+  tags: ['!dev'],
+  parameters: { pseudo: { focusVisible: ['[data-column="hour"] button[aria-pressed="true"]'] } },
+};

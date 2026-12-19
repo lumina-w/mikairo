@@ -1,5 +1,23 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Input } from '@/components/atoms/input';
+import { useEffect, useRef } from 'react';
+import { Input, type InputProps } from '@/components/atoms/input';
+import { Text } from '@/components/atoms/text';
+
+/** Presses the password toggle once on mount, so the preview shows the value revealed. */
+function ShownPassword(props: InputProps) {
+  const wrapper = useRef<HTMLDivElement>(null);
+  const pressed = useRef(false);
+  useEffect(() => {
+    if (pressed.current) return;
+    pressed.current = true;
+    wrapper.current?.querySelector<HTMLButtonElement>('button[aria-pressed]')?.click();
+  }, []);
+  return (
+    <div ref={wrapper} className="contents">
+      <Input {...props} />
+    </div>
+  );
+}
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
@@ -35,6 +53,11 @@ export const Email: Story = {
     autoComplete: 'email',
   },
 };
+export const PasswordShown: Story = {
+  tags: ['!dev'],
+  args: { ...Password.args },
+  render: (args) => <ShownPassword {...args} />,
+};
 export const NumberType: Story = {
   name: 'Number',
   tags: ['!dev'],
@@ -48,6 +71,21 @@ export const DateType: Story = {
 export const Time: Story = {
   tags: ['!dev'],
   args: { 'aria-label': 'Reminder time', placeholder: '08:00', type: 'time' },
+};
+export const WithTrailing: Story = {
+  tags: ['!dev'],
+  args: {
+    'aria-label': 'Focus length',
+    placeholder: '25',
+    type: 'number',
+    min: 1,
+    max: 180,
+    trailing: (
+      <Text as="span" tone="muted" className="pe-3">
+        min
+      </Text>
+    ),
+  },
 };
 export const Large: Story = { tags: ['!dev'], args: { size: 'lg' } };
 

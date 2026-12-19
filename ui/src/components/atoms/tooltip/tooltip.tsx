@@ -11,26 +11,41 @@ export interface TooltipProps {
    * fixed, as in documentation previews, where the card clips what flips out of it.
    */
   avoidCollisions?: boolean;
-  /** The trigger: one focusable element, such as a disabled Button or an info icon. */
+  /**
+   * The trigger: one focusable element, such as a disabled Button or an info icon. It is wrapped
+   * in an inline `span` that receives the hover and focus events.
+   */
   children: ReactElement<{ 'aria-describedby'?: string }>;
   /** Classes for the wrapper, such as `w-full` around a full-width trigger. */
   className?: string;
-  /** The text, passed by the product in its language. Keep it to one short sentence. */
+  /**
+   * The text, passed by the product in its language. Keep it to one short sentence. It is shown in
+   * the bubble and kept in the page in a VisuallyHidden span as the trigger's description.
+   */
   content: string;
-  /** Shows the tooltip from the first render, for documentation previews. */
+  /**
+   * Opens the tooltip on the first render while it stays uncontrolled; hover, focus and Escape
+   * still change it.
+   */
   defaultOpen?: boolean;
   /**
    * Links the description to `children` with `aria-describedby`. Turn it off when the
    * focusable element sits deeper inside `children` and links `id` itself.
    */
   describeChild?: boolean;
-  /** The id of the description, when the focusable element links it itself. */
+  /**
+   * The id of the hidden description, for a focusable element that links it itself; a generated id
+   * otherwise.
+   */
   id?: string;
   /** Called when the tooltip opens or closes, for a controlled `open`. */
   onOpenChange?: (open: boolean) => void;
   /** Keeps the tooltip open or closed, whatever the pointer and the focus do. */
   open?: boolean;
-  /** Where the bubble sits; it flips to the opposite side when there is no room. */
+  /**
+   * Where the bubble sits, 4 px from the trigger and centred on it; it flips to the opposite side
+   * when there is no room.
+   */
   side?: TooltipSide;
 }
 

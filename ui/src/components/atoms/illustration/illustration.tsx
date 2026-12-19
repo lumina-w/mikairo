@@ -31,12 +31,16 @@ export type IllustrationSize = 'sm' | 'md' | 'lg';
 export const illustrationNames = Object.keys(sources) as IllustrationName[];
 
 export interface IllustrationProps {
+  /** Extra classes for layout, such as a margin or its alignment; never a width or a height. */
   className?: string;
-  /** The text alternative when the illustration carries meaning; without it the image is decorative. */
+  /**
+   * The text alternative (`alt`) when the drawing carries meaning the text nearby does not; without
+   * it `alt` is empty and the image is decorative.
+   */
   label?: string;
-  /** A file of `src/assets/illustrations`, without its extension. */
+  /** The drawing: a file of `src/assets/illustrations`, without its extension. */
   name: IllustrationName;
-  /** The rendered size: small for inline states, large for empty pages. */
+  /** The square it renders in: `sm` 72 px inside a card, `md` 96 px, `lg` 120 px for a full screen. */
   size?: IllustrationSize;
 }
 
@@ -46,6 +50,10 @@ const sizeClasses: Record<IllustrationSize, string> = {
   lg: 'size-30',
 };
 
+/**
+ * One drawing of `src/assets/illustrations`, as an `img` at a fixed square size. It is decorative
+ * unless it gets a `label`, and it cannot be dragged or selected.
+ */
 export function Illustration({ className, label, name, size = 'md' }: IllustrationProps) {
   return (
     <img

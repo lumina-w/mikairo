@@ -30,3 +30,8 @@ export const External: Story = {
 
 export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: ['a'] } } };
 export const Focus: Story = { tags: ['!dev'], parameters: { pseudo: { focusVisible: ['a'] } } };
+export const MutedHover: Story = {
+  tags: ['!dev'],
+  args: { ...Muted.args },
+  parameters: { pseudo: { hover: ['a'] } },
+};

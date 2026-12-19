@@ -24,8 +24,18 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: ['button'] } } };
+export const Focus: Story = {
+  tags: ['!dev'],
+  parameters: { pseudo: { focusVisible: ['button'] } },
+};
 export const Today: Story = { tags: ['!dev'], args: { today: true } };
 export const Selected: Story = { tags: ['!dev'], args: { selected: true } };
+export const SelectedHover: Story = {
+  tags: ['!dev'],
+  args: { selected: true },
+  parameters: { pseudo: { hover: ['button'] } },
+};
 export const SelectedToday: Story = { tags: ['!dev'], args: { selected: true, today: true } };
 export const Outside: Story = {
   tags: ['!dev'],
@@ -34,7 +44,7 @@ export const Outside: Story = {
 export const Disabled: Story = { tags: ['!dev'], args: { disabled: true } };
 export const Month: Story = {
   tags: ['!dev'],
-  args: { kind: 'month', children: 'Dec', 'aria-label': 'December 2026', className: 'w-20' },
+  args: { kind: 'month', children: 'Dec', 'aria-label': 'Dec 2026', className: 'w-20' },
 };
 export const Year: Story = {
   tags: ['!dev'],

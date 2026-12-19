@@ -253,6 +253,7 @@
   --mk-motion-duration-brand-intro: 450ms;
   --mk-motion-duration-skeleton: 1200ms;
   --mk-motion-duration-sync: 1400ms;
+  --mk-motion-reduced-fade: 150ms;
   --mk-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --mk-motion-easing-linear: linear;
   --mk-breakpoint-sm: 360px;

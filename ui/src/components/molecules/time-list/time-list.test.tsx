@@ -61,6 +61,21 @@ describe('TimeList', () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
+  it('moves an hour or a period that would leave min or max to the nearest time inside', async () => {
+    const user = userEvent.setup();
+    const late = renderList({ hourCycle: 24, value: '20:45', max: '21:30' });
+    await user.click(
+      within(screen.getByRole('group', { name: 'Hours' })).getByRole('button', { name: '21' }),
+    );
+    expect(late).toHaveBeenLastCalledWith('21:30', 'hour');
+    document.body.innerHTML = '';
+    const early = renderList({ hourCycle: 12, min: '13:07' });
+    await user.click(
+      within(screen.getByRole('group', { name: 'AM or PM' })).getByRole('button', { name: 'PM' }),
+    );
+    expect(early).toHaveBeenLastCalledWith('13:10', 'period');
+  });
+
   it('moves inside a column with the arrows and focuses the chosen hour first', async () => {
     renderList({ hourCycle: 24, value: '08:00', initialFocus: true });
     const hours = screen.getByRole('group', { name: 'Hours' });

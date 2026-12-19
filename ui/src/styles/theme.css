@@ -420,8 +420,9 @@
   .animate-dialog-in,
   .animate-toast-in,
   .animate-milestone-disc,
-  .animate-coin-rise {
-    animation: fade-in var(--mk-motion-duration-micro) linear;
+  .animate-coin-rise,
+  .animate-fade-in {
+    animation: fade-in var(--mk-motion-reduced-fade) linear;
   }
   .animate-sync,
   .animate-skeleton {

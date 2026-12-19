@@ -11,7 +11,9 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A textarea takes free text over several lines, such as a note on a session or the reason for a goal. It grows from three lines by default, the person can drag it taller, and it never gets shorter than a one-line control.
+A textarea takes free text over several lines, such as a note on a session or the reason for a goal. It shows three lines by default, the person can drag it taller, and it never gets shorter than a one-line control.
+
+It builds on [Input](?path=/docs/atoms-input--docs): it shares the Input's box, border, focus outline and states, and takes the same name, disabled and read-only props (`InputNameProps`, `InputDisabledProps`, `InputReadOnlyProps`). A disabled or read-only textarea is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that says why. It renders no label of its own: a visible [Label](?path=/docs/atoms-label--docs) points at its `id`. [FormField](?path=/docs/molecules-formfield--docs) renders it for `type="multiline"`.
 
 ## When to use
 
@@ -21,20 +23,48 @@ A textarea takes free text over several lines, such as a note on a session or th
 
 ## Anatomy
 
-1. **Container:** the bordered box, at least `control-md` high, that the person can resize vertically.
+1. **Container:** the native `textarea` itself, a bordered box at least `control-md` high that the person can resize vertically (not when disabled).
 2. **Text:** the value in the `body` text style, or the placeholder in `fg-subtle`.
+3. **Tooltip (disabled or read-only only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the box with the reason, linked to the `textarea` through `aria-describedby`.
 
 <ThemePreview of={TextareaStories.Playground} />
 
 ## Variants
 
-Textarea has no visual variants. `rows` sets how many lines it shows before it scrolls:
-
-<ThemePreview of={TextareaStories.Tall} />
+Textarea has no variants: it has one look, the Input's box.
 
 ## Sizes
 
-Textarea has one width, the width of its container, and its height comes from `rows` (3 by default). Its minimum height is `control-md`, so it lines up with an Input of the `md` size.
+Textarea takes the width of its container. Its height comes from `rows`, the lines it shows before it scrolls (3 by default), and never goes under `control-md`, so it lines up with an Input of the `md` size. The person can drag it taller.
+
+<table>
+  <thead>
+    <tr>
+      <th>
+        <code>rows</code>
+      </th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>3</code> (default)
+      </td>
+      <td>A short note or a reason.</td>
+      <ThemePreview of={TextareaStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>6</code>
+      </td>
+      <td>A longer text the person is expected to write, such as a reflection.</td>
+      <ThemePreview of={TextareaStories.Tall} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 
@@ -60,32 +90,46 @@ Textarea has one width, the width of its container, and its height comes from `r
     </tr>
     <tr>
       <td>Hover</td>
-      <td>The pointer is over it.</td>
+      <td>
+        The pointer is over it: the border turns <code>fg-subtle</code>. An invalid, disabled or
+        read-only textarea keeps its border.
+      </td>
       <ThemePreview of={TextareaStories.Hover} layout="cells" />
     </tr>
     <tr>
       <td>Focus</td>
-      <td>It has keyboard focus.</td>
+      <td>It has keyboard focus: the focus outline appears.</td>
       <ThemePreview of={TextareaStories.Focus} layout="cells" />
     </tr>
     <tr>
-      <td>Invalid</td>
       <td>
-        The value fails a check; <code>invalid</code> sets <code>aria-invalid</code>.
+        Invalid (<code>aria-invalid</code>)
+      </td>
+      <td>
+        The value fails a check: the border turns <code>danger</code>; pair it with an error
+        message.
       </td>
       <ThemePreview of={TextareaStories.Invalid} layout="cells" />
     </tr>
     <tr>
-      <td>Disabled</td>
       <td>
-        It cannot change now; it keeps its focus and its <code>disabledReason</code> tooltip.
+        Disabled (<code>aria-disabled</code>)
+      </td>
+      <td>
+        It cannot change now: it stays focusable and read-only, fades to the disabled opacity on{' '}
+        <code>surface-sunken</code>, can no longer be resized, and a tooltip on hover and focus
+        gives the <code>disabledReason</code>.
       </td>
       <ThemePreview of={TextareaStories.Disabled} layout="cells" />
     </tr>
     <tr>
-      <td>Read-only</td>
       <td>
-        Its value can be read but not edited; <code>readOnlyReason</code> says why.
+        Read-only (<code>readonly</code>)
+      </td>
+      <td>
+        Its value can be read, copied and is sent with the form, but not edited; it sits on{' '}
+        <code>surface-sunken</code> with full-contrast text, and a tooltip on hover and focus gives
+        the <code>readOnlyReason</code>.
       </td>
       <ThemePreview of={TextareaStories.ReadOnly} layout="cells" />
     </tr>
@@ -109,6 +153,8 @@ Textarea has one width, the width of its container, and its height comes from `r
     { part: 'Focus outline', token: '--mk-border-width-focus' },
     { part: 'Focus outline', token: '--mk-offset-focus' },
     { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Transition', token: '--mk-motion-easing-standard' },
   ]}
 />
 
@@ -123,15 +169,20 @@ Textarea has one width, the width of its container, and its height comes from `r
   }}
 />
 
-`disabled` does not set the native attribute: the textarea becomes read-only with `aria-disabled`, so it keeps its focus and its value is still read. A disabled textarea requires `disabledReason` and a read-only one `readOnlyReason`: the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows.
+`disabled` does not set the native attribute: the textarea becomes read-only with `aria-disabled`, so it keeps its focus and its value is still read. A disabled textarea requires `disabledReason` and a read-only one `readOnlyReason`: the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows, added to any `aria-describedby` you pass. The type also requires a name: `aria-label`, `aria-labelledby`, or an `id` that a [Label](?path=/docs/atoms-label--docs) points at.
+
+Every other attribute of a native `textarea` (`name`, `value`, `defaultValue`, `onChange`, `maxLength`) and `ref` reach the `textarea`, and `className` too, since the `textarea` is the box.
 
 ## Accessibility
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid textarea sets `aria-invalid` and its form shows an error message. Verified by `src/components/atoms/textarea/textarea.test.tsx`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. Not yet verified by a test: the `border-control` pair is not in the contrast pairs.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The border is `border-control`, a non-text pair on `bg`, `surface` and `surface-sunken`. Verified by `tests/foundations.test.ts`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or read-only textarea closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native `textarea`. Verified by `src/components/atoms/textarea/textarea.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs to the control and reads the computed outline.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Its minimum height is `control-md`, 44 px. Verified by `src/components/atoms/textarea/textarea.test.tsx` and `tests/foundations.test.ts`.
 - [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. `invalid` sets `aria-invalid`; the message comes from the form. Verified by `src/components/atoms/textarea/textarea.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The type requires a name, `aria-disabled` and `aria-invalid` expose the state, and the tooltip describes a disabled or read-only textarea. Verified by `src/components/atoms/textarea/textarea.test.tsx`.
 
 <table>
   <thead>
@@ -145,7 +196,7 @@ Textarea has one width, the width of its container, and its height comes from `r
       <td>
         <kbd>Tab</kbd>
       </td>
-      <td>Moves focus to the textarea, also when it is disabled.</td>
+      <td>Moves focus to the textarea, also when it is disabled or read-only.</td>
     </tr>
     <tr>
       <td>
@@ -155,9 +206,15 @@ Textarea has one width, the width of its container, and its height comes from `r
     </tr>
     <tr>
       <td>
+        <kbd>Any character</kbd>
+      </td>
+      <td>Types into the textarea, unless it is read-only or disabled.</td>
+    </tr>
+    <tr>
+      <td>
         <kbd>Escape</kbd>
       </td>
-      <td>Closes the tooltip of a disabled textarea.</td>
+      <td>Closes the tooltip of a disabled or read-only textarea.</td>
     </tr>
   </tbody>
 </table>
@@ -166,6 +223,7 @@ Textarea has one width, the width of its container, and its height comes from `r
 
 - **Placeholder:** required: an example of what to write, never the label.
 - **Length:** in a form, FormField sets `maxLength` and shows the counter.
+- **Reasons:** `disabledReason` and `readOnlyReason` say why in one short sentence, such as This log came from your calendar.
 
 ## Do and don't
 

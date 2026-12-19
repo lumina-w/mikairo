@@ -11,7 +11,15 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-An input takes one line: text, an email, a password, a whole number, a date or a time. `type` sets the keyboard, the autofill and what the browser validates. It passes `autoComplete` and `inputMode` through, so browsers and password managers can fill it, and a password input can show its value with its own toggle.
+An input takes one line: text, an email, a password, a whole number, a date or a time. `type` sets the keyboard, the autofill and what the browser validates. It passes `autoComplete`, `inputMode` and every other native attribute through to the `input`, so browsers and password managers can fill it.
+
+It is built from other parts of the library:
+
+- [IconButton](?path=/docs/atoms-iconbutton--docs) of the `field` variant: the toggle that shows and hides a password, added by `type="password"` with `revealLabel`.
+- [Tooltip](?path=/docs/atoms-tooltip--docs): wraps a disabled or read-only input and says why on hover and on focus, with `disabledReason` or `readOnlyReason`.
+- [Label](?path=/docs/atoms-label--docs): not rendered by the input; a visible label points at its `id` with `htmlFor`.
+
+[Textarea](?path=/docs/atoms-textarea--docs) shares its box, its states and its name, disabled and read-only props. [FormField](?path=/docs/molecules-formfield--docs) renders it for every one-line type, and puts a field IconButton that opens a [Popover](?path=/docs/atoms-popover--docs) with the [Calendar](?path=/docs/molecules-calendar--docs) or the [TimeList](?path=/docs/molecules-timelist--docs) in its trailing slot for a date or a time.
 
 ## When to use
 
@@ -25,18 +33,100 @@ An input takes one line: text, an email, a password, a whole number, a date or a
 
 ## Anatomy
 
-1. **Container:** the bordered box at `control-md` or `control-lg`.
-2. **Text:** the value in the `body` text style, or the placeholder in `fg-subtle`.
-3. **Password toggle (password only):** an [IconButton](?path=/docs/atoms-iconbutton--docs) of the `field` variant, with no fill, named by `revealLabel`; its two glyphs cross-fade and the text fades in when the password shows or hides.
-4. **Trailing slot (optional):** content after the text, such as a unit.
+1. **Container:** the bordered box at `control-md` or `control-lg`; `className` lands on it, not on the native `input`, and it draws the focus outline while the `input` has keyboard focus.
+2. **Text:** the native `input`, with the value in the `body` text style, or the placeholder in `fg-subtle`. Numbers, dates and times use tabular figures.
+3. **Password toggle (password with `revealLabel` only, left out while disabled):** an [IconButton](?path=/docs/atoms-iconbutton--docs) of the `field` variant, with no fill, named by `revealLabel`; its Eye and EyeOff glyphs cross-fade, `aria-pressed` says whether the password shows, and the text fades in when it shows or hides.
+4. **Trailing slot (optional):** `trailing`, after the text and the toggle, such as a unit in [Text](?path=/docs/atoms-text--docs) or the picker button FormField adds to a date or a time.
+5. **Tooltip (disabled or read-only only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the whole box with the reason, linked to the `input` through `aria-describedby`.
 
 <ThemePreview of={InputStories.Playground} />
 
 ## Variants
 
-Input has no visual variants: `type` changes the keyboard and the browser behaviour, not the look. Date and time keep the browser's own picker, styled with the product's tokens: the segments in `fg`, the separators and an empty value in `fg-subtle`, the focused segment on `action-subtle`, and the calendar or clock icon in `fg-muted` (`fg` on hover). The picker panel follows the theme through `color-scheme` and `accent-color`, the only hooks browsers give it. The one addition is the toggle that `type="password"` with `revealLabel` brings:
+Input has no visual variants: `type` changes the keyboard and the browser behaviour, not the look. Date and time keep the browser's own picker, styled with the product's tokens: the segments in `fg`, the separators and an empty value in `fg-subtle`, the focused segment on `action-subtle`, and the calendar or clock icon in `fg-muted` (`fg` on hover). The picker panel follows the theme through `color-scheme` and `accent-color`, the only hooks browsers give it.
 
-<ThemePreview of={InputStories.Password} />
+### Types
+
+<table>
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>What it adds</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>text</code>
+      </td>
+      <td>The default: one line of free text, such as a name or a title.</td>
+      <ThemePreview of={InputStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>email</code>
+      </td>
+      <td>
+        The email keyboard (<code>inputMode="email"</code>) and a <code>pattern</code> that needs a
+        dot in the domain, since the browser's own check accepts <code>name@host</code>.
+      </td>
+      <ThemePreview of={InputStories.Email} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>password</code>
+      </td>
+      <td>
+        A masked value; with <code>revealLabel</code> it adds the toggle that shows it.
+      </td>
+      <ThemePreview of={InputStories.Password} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>number</code>
+      </td>
+      <td>
+        The numeric keyboard (<code>inputMode="numeric"</code>) and <code>step=1</code>, so it takes
+        whole numbers only, in tabular figures.
+      </td>
+      <ThemePreview of={InputStories.NumberType} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>date</code>
+      </td>
+      <td>
+        The browser's date segments and picker; the format shows in <code>fg-subtle</code> while it
+        is empty.
+      </td>
+      <ThemePreview of={InputStories.DateType} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>time</code>
+      </td>
+      <td>
+        The browser's time segments and picker; the format shows in <code>fg-subtle</code> while it
+        is empty.
+      </td>
+      <ThemePreview of={InputStories.Time} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The type defaults come before the props, so an explicit `inputMode`, `pattern` or `step` replaces them.
+
+### Trailing content
+
+`trailing` puts content after the text, inside the border, such as a unit. The slot has no padding of its own, so its content sets its own end space.
+
+**When to use:** a unit the value is counted in, or a button that acts on the value, such as the picker button of a date or a time.
+
+**When not to use:** a label or a hint; use [Label](?path=/docs/atoms-label--docs) and [FieldMessage](?path=/docs/molecules-fieldmessage--docs) outside the box.
+
+<ThemePreview of={InputStories.WithTrailing} />
 
 ## Sizes
 
@@ -93,39 +183,72 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
     </tr>
     <tr>
       <td>Filled</td>
-      <td>It holds a value.</td>
+      <td>
+        It holds a value, in <code>fg</code>.
+      </td>
       <ThemePreview of={InputStories.Filled} layout="cells" />
     </tr>
     <tr>
+      <td>
+        Empty date or time (<code>data-empty</code>)
+      </td>
+      <td>
+        A date or time input with no value: the browser's format shows in <code>fg-subtle</code>,
+        and the segments turn <code>fg</code> once it has a value.
+      </td>
+      <ThemePreview of={InputStories.DateType} layout="cells" />
+    </tr>
+    <tr>
       <td>Hover</td>
-      <td>A pointer is over it.</td>
+      <td>
+        A pointer is over it: the border turns <code>fg-subtle</code>. An invalid, disabled or
+        read-only input keeps its border.
+      </td>
       <ThemePreview of={InputStories.Hover} layout="cells" />
     </tr>
     <tr>
       <td>Focus</td>
-      <td>It has keyboard focus.</td>
+      <td>It has keyboard focus: the box shows the focus outline.</td>
       <ThemePreview of={InputStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Password shown (<code>aria-pressed</code>)
+      </td>
+      <td>
+        The person pressed the toggle: the value shows as text, the glyph turns into EyeOff and the
+        text fades in. Pressing it again masks the value.
+      </td>
+      <ThemePreview of={InputStories.PasswordShown} layout="cells" />
     </tr>
     <tr>
       <td>
         Invalid (<code>aria-invalid</code>)
       </td>
-      <td>The value failed validation; pair it with an error message.</td>
+      <td>
+        The value failed validation: the border turns <code>danger</code>; pair it with an error
+        message.
+      </td>
       <ThemePreview of={InputStories.Invalid} layout="cells" />
     </tr>
     <tr>
-      <td>Disabled</td>
       <td>
-        The field is unavailable: it stays focusable and read-only, and a tooltip on hover and focus
-        gives the reason.
+        Disabled (<code>aria-disabled</code>)
+      </td>
+      <td>
+        The field is unavailable: it stays focusable and read-only, fades to the disabled opacity on
+        <code>surface-sunken</code>, and a tooltip on hover and focus gives the reason.
       </td>
       <ThemePreview of={InputStories.Disabled} layout="cells" />
     </tr>
     <tr>
-      <td>Read-only</td>
       <td>
-        The value can be read, copied and is sent with the form, but not changed; a tooltip on hover
-        and focus says why. Unlike disabled, the text keeps full contrast.
+        Read-only (<code>readonly</code>)
+      </td>
+      <td>
+        The value can be read, copied and is sent with the form, but not changed; it sits on{' '}
+        <code>surface-sunken</code> and a tooltip on hover and focus says why. Unlike disabled, the
+        text keeps full contrast.
       </td>
       <ThemePreview of={InputStories.ReadOnly} layout="cells" />
     </tr>
@@ -151,6 +274,13 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
     { part: 'Transition', token: '--mk-motion-duration-micro' },
     { part: 'Transition', token: '--mk-motion-easing-standard' },
     { part: 'Password text fade', token: '--mk-motion-duration-base' },
+    { part: 'Date and time: separators, empty value', token: '--mk-color-fg-subtle' },
+    { part: 'Date and time: focused segment', token: '--mk-color-action-subtle' },
+    { part: 'Date and time: focused segment', token: '--mk-radius-sm' },
+    { part: 'Date and time: picker icon', token: '--mk-color-fg-muted' },
+    { part: 'Date and time: picker icon on hover', token: '--mk-color-fg' },
+    { part: 'Date and time: picker icon', token: '--mk-size-icon-md' },
+    { part: 'Date and time: picker panel accent', token: '--mk-color-action' },
   ]}
 />
 
@@ -165,17 +295,20 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
   }}
 />
 
-`disabled` does not set the native attribute: the input becomes read-only with `aria-disabled`, so it keeps its focus and its value is still read. A disabled input requires `disabledReason` and a read-only one `readOnlyReason`: the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows. The type also requires a name: `aria-label`, `aria-labelledby`, or an `id` that a [Label](?path=/docs/atoms-label--docs) points at.
+`disabled` does not set the native attribute: the input becomes read-only with `aria-disabled`, so it keeps its focus and its value is still read. A disabled input requires `disabledReason` and a read-only one `readOnlyReason`: the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows, added to any `aria-describedby` you pass. The type also requires a name: `aria-label`, `aria-labelledby`, or an `id` that a [Label](?path=/docs/atoms-label--docs) points at. `revealLabel` is accepted only with `type="password"`. A disabled password input leaves its toggle out, since a disabled field takes no action; a read-only one keeps it, because showing the value only reads it.
+
+Every other attribute of a native `input` (`name`, `value`, `defaultValue`, `onChange`, `autoComplete`, `inputMode`, `min`, `max`, `maxLength`, `pattern`) and `ref` reach the native `input`; `className` goes on the container.
 
 ## Accessibility
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid input sets `aria-invalid` and its form shows an error message. Verified by `src/components/atoms/input/input.test.tsx`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. Not yet verified by a test: the `border-control` pair is not in the contrast pairs.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The border is `border-control`, a non-text pair on `bg`, `surface` and `surface-sunken`. Verified by `tests/foundations.test.ts`.
 - [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or read-only input closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native `input`. Verified by `src/components/atoms/input/input.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by `e2e/components.a11y.spec.ts`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Both sizes are at least 44 px high. Verified by `src/components/atoms/input/input.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs to the control and reads the computed outline.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Both sizes are at least 44 px high (`control-md` and `control-lg`). Verified by `src/components/atoms/input/input.test.tsx` and `tests/foundations.test.ts`.
 - [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. `invalid` sets `aria-invalid`; the message comes from the form. Verified by `src/components/atoms/input/input.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The type requires a name, `aria-disabled` and `aria-invalid` expose the state, the tooltip describes a disabled or read-only input, and the password toggle is named by `revealLabel` with `aria-pressed`. Verified by `src/components/atoms/input/input.test.tsx`.
 
 <table>
   <thead>
@@ -189,7 +322,10 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
       <td>
         <kbd>Tab</kbd>
       </td>
-      <td>Moves focus to the input, also when it is disabled, then to the trailing control.</td>
+      <td>
+        Moves focus to the input, also when it is disabled or read-only, then to the password toggle
+        (absent while disabled) and any control in the trailing slot.
+      </td>
     </tr>
     <tr>
       <td>
@@ -199,9 +335,15 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
     </tr>
     <tr>
       <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>On the password toggle: shows or hides the password.</td>
+    </tr>
+    <tr>
+      <td>
         <kbd>Escape</kbd>
       </td>
-      <td>Closes the tooltip of a disabled input.</td>
+      <td>Closes the tooltip of a disabled or read-only input.</td>
     </tr>
   </tbody>
 </table>
@@ -210,6 +352,8 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
 
 - **Placeholder:** required on every input: an example of the value, such as name@example.com, never the label. Date and time inputs show the browser's format instead, in `fg-subtle` while empty.
 - **Autocomplete:** always set `autoComplete` on personal data, such as email, current-password or new-password.
+- **Reveal label:** the action the toggle performs, such as Show password, passed by the product in its language.
+- **Reasons:** `disabledReason` and `readOnlyReason` say why in one short sentence, such as Your email comes from your Google account.
 
 ## Do and don't
 

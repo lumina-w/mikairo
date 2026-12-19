@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { fn } from 'storybook/test';
+import { fn, userEvent, within } from 'storybook/test';
 import { Calendar, type CalendarProps } from '@/components/molecules/calendar';
 
 /** Keeps the picked day, so the preview answers clicks like a product would. */
@@ -16,6 +16,36 @@ function PickedCalendar({ onSelect, value, ...props }: CalendarProps) {
       }}
     />
   );
+}
+
+// The views below open by clicks, and every Calendar moves the focus to its cell, which scrolls
+// the docs page. The previews run at once, so the scroll of the first is kept for the last.
+let opening = 0;
+let kept = { x: 0, y: 0 };
+
+/**
+ * Opens the months view, and the years view with a second click, the way a person does. The page
+ * keeps its scroll and no cell keeps the focus, so a docs page does not jump to the preview.
+ */
+async function openView(canvasElement: HTMLElement, clicks: number) {
+  const document = canvasElement.ownerDocument;
+  const view = document.defaultView ?? window;
+  if (opening === 0) kept = { x: view.scrollX, y: view.scrollY };
+  opening += 1;
+  try {
+    for (let click = 0; click < clicks; click += 1)
+      await userEvent.click(
+        await within(canvasElement).findByRole('button', { name: /Choose a (month|year)/ }),
+      );
+    await new Promise((resolve) =>
+      view.requestAnimationFrame(() => view.requestAnimationFrame(resolve)),
+    );
+  } finally {
+    opening -= 1;
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && focused.hasAttribute('data-focus-target')) focused.blur();
+    if (opening === 0) view.scrollTo(kept.x, kept.y);
+  }
 }
 
 const labels = {
@@ -87,4 +117,25 @@ export const Spanish: Story = {
 export const WithoutActions: Story = {
   tags: ['!dev'],
   args: { labels: { ...labels, today: undefined, clear: undefined } },
+};
+
+// December 2026 starts on a Tuesday, so the third cell of the second week is Wednesday the 9th.
+export const DayHover: Story = {
+  tags: ['!dev'],
+  parameters: { pseudo: { hover: ['tbody tr:nth-child(2) td:nth-child(3) button'] } },
+};
+export const DayFocus: Story = {
+  tags: ['!dev'],
+  parameters: { pseudo: { focusVisible: ['button[data-selected]'] } },
+};
+export const TodayOutOfRange: Story = { tags: ['!dev'], args: { value: '', max: '2026-12-10' } };
+export const MonthsView: Story = {
+  tags: ['!dev'],
+  parameters: { docs: { story: { autoplay: true } } },
+  play: ({ canvasElement }) => openView(canvasElement, 1),
+};
+export const YearsView: Story = {
+  tags: ['!dev'],
+  parameters: { docs: { story: { autoplay: true } } },
+  play: ({ canvasElement }) => openView(canvasElement, 2),
 };
