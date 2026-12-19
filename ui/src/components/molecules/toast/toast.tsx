@@ -103,7 +103,7 @@ export function Toast({
       data-tone={tone}
       data-paused={paused || undefined}
       className={cn(
-        'flex min-h-12 w-fit min-w-72 max-w-90 animate-toast-in items-start gap-inline rounded-card bg-toast-bg px-4 py-3 text-toast-fg shadow-float transition-[opacity,translate] duration-base ease-standard',
+        'flex min-h-12 w-fit min-w-72 max-w-90 animate-toast-in items-start gap-inline rounded-card bg-toast-bg px-4 py-3 text-toast-fg shadow-float forced-colors:border forced-colors:border-[CanvasText] transition-[opacity,translate] duration-base ease-standard',
         state === 'leaving' && 'translate-y-2 opacity-0 motion-reduce:translate-y-0',
         className,
       )}

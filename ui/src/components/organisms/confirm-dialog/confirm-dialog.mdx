@@ -22,7 +22,7 @@ A confirm dialog stops the person before something that changes their data and a
 ## Anatomy
 
 1. **Scrim:** `scrim` over the whole screen; a click on it does nothing.
-2. **Card:** `surface-elevated`, the sheet corner, the `lg` shadow and 24 px padding, at most 360 px wide.
+2. **Card:** `surface-elevated`, the sheet corner, the `lg` shadow and 24 px padding, at most 360 px wide. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
 3. **Icon disc:** a 44 px disc in `action-subtle`, or `danger-subtle` when destructive, with an [Icon](?path=/docs/atoms-icon--docs) above the title; every dialog has one.
 4. **Title:** a [Text](?path=/docs/atoms-text--docs) `h2` in the `heading-3` style, the dialog's name.
 5. **Body:** a [Text](?path=/docs/atoms-text--docs) paragraph in the `body-sm` style in `fg-muted`, the dialog's description; every dialog has one.
@@ -168,6 +168,7 @@ The product owns `open`: it sets it to `false` in `onCancel`, and after `onConfi
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is an `alertdialog` named by its title and described by its body. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
 - [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order. Stacked actions read from the top, confirm first, in source order. Two actions on a row read from the left, cancel then confirm, in source order. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The card stays apart from the page under forced colors, where the shadow disappears and the card takes the `Canvas` color of the page: it gains a `CanvasText` border. Verified by `e2e/components.a11y.spec.ts`.
 - [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it, which counts as cancelling. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the action that keeps things as they are and returns to the control that opened the dialog. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
 - [3.3.4 Error Prevention (Legal, Financial, Data)](https://www.w3.org/TR/WCAG22/#error-prevention-legal-financial-data). Submissions that change data can be checked or reversed. The dialog asks before the change and the body says what is lost. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.

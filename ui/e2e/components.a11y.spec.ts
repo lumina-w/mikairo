@@ -218,3 +218,33 @@ for (const { id } of components) {
     expect(outline).toBe(true);
   });
 }
+
+// WCAG 1.4.11: forced colors drop shadows and repaint backgrounds with Canvas, so every floating
+// surface keeps a system-color border to stay apart from the page under it.
+const floatingSurfaces = [
+  'atoms-popover--playground',
+  'atoms-tooltip--playground',
+  'molecules-toast--playground',
+  'organisms-confirmdialog--playground',
+];
+
+for (const story of floatingSurfaces) {
+  test(`${story} keeps a border in forced colors`, async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto(`/iframe.html?id=${story}&viewMode=story`);
+    await page.locator('#storybook-root').waitFor();
+    // Polled: the Toast preview remounts its toast in a loop.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const node = document.querySelector(
+            '#storybook-root .shadow-float, #storybook-root .shadow-lg',
+          );
+          if (!node) return null;
+          const style = getComputedStyle(node);
+          return style.borderTopStyle === 'solid' && Number.parseFloat(style.borderTopWidth) >= 1;
+        }),
+      )
+      .toBe(true);
+  });
+}

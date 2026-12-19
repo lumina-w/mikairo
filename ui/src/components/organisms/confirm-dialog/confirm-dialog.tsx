@@ -56,7 +56,7 @@ export interface ConfirmDialogProps {
 }
 
 const cardClasses =
-  'flex max-w-90 flex-col gap-5 rounded-sheet bg-surface-elevated p-6 text-fg shadow-lg';
+  'flex max-w-90 flex-col gap-5 rounded-sheet bg-surface-elevated p-6 text-fg shadow-lg forced-colors:border forced-colors:border-[CanvasText]';
 
 /**
  * Asks the person to confirm before something that changes their data, built on the Radix alert

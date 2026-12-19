@@ -28,7 +28,7 @@ It is built on the [Radix UI tooltip primitive](https://www.radix-ui.com/primiti
 
 1. **Trigger:** the element the tooltip describes, passed as children, inside an inline `span` that listens to hover and focus; it stays focusable. The previews use an info [Icon](?path=/docs/atoms-icon--docs) in a focusable `span`; in a product it is often a disabled control.
 2. **Description:** the same text in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span, always in the page, whose id is added to the trigger's `aria-describedby`.
-3. **Bubble:** the visible text, on the inverted toast surface, 4 px from the trigger on the side set by `side`, centred on it. It fades in on open, is hidden from assistive technology so the text is not read twice, and floats above the page with `position: fixed`.
+3. **Bubble:** the visible text, on the inverted toast surface, 4 px from the trigger on the side set by `side`, centred on it. It fades in on open, is hidden from assistive technology so the text is not read twice, and floats above the page with `position: fixed`. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
 
 <ThemePreview of={TooltipStories.Playground} />
 
@@ -139,6 +139,7 @@ Tooltip is built on the Radix UI tooltip primitive, which handles hover, focus, 
 ## Accessibility
 
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `toast-fg` on `toast-bg` is a contrast pair of the [Colors](?path=/docs/foundations-colors--docs) foundation. Verified by `tests/foundations.test.ts`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The bubble stays apart from the page under forced colors, where the shadow disappears and the background becomes `Canvas`: it gains a `CanvasText` border. Verified by `e2e/components.a11y.spec.ts`.
 - [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. Escape closes the bubble, the pointer can move onto it without closing it, and it stays until the pointer or the focus leaves. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Focus on the trigger opens the bubble, the same as hover. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The trigger is described by the tooltip text through `aria-describedby`, always present in the page; the visible bubble is hidden from assistive technology so the text is not read twice. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.

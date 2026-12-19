@@ -155,6 +155,7 @@ The panel is rendered next to its trigger, not in a portal, and positioned `fixe
 
 ## Accessibility
 
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The panel stays apart from the page under forced colors, where the shadow disappears: its `border` line becomes a system color. Verified by `e2e/components.a11y.spec.ts`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Enter or Space on the trigger opens the panel and moves the focus into it; Escape closes it. Verified by `src/components/atoms/popover/popover.test.tsx`.
 - [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). The focus can always leave a component with the keyboard. Tab cycles inside the open panel, and Escape always closes it and returns the focus to the trigger. Verified by `src/components/atoms/popover/popover.test.tsx`.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus moves in an order that keeps meaning. It moves into the panel on open and back to the trigger on close. Verified by `src/components/atoms/popover/popover.test.tsx`.

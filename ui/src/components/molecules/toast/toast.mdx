@@ -33,7 +33,7 @@ A toast has no role of its own. In the product it is never placed by hand: the [
 2. **Text:** the message in a [Text](?path=/docs/atoms-text--docs) of the `body-sm` text style, in `toast-fg`.
 3. **Undo (optional):** a [Button](?path=/docs/atoms-button--docs) in the `toast` variant, labelled by `undoLabel`; it calls `onUndo` and the toast leaves.
 4. **Close (optional):** an [IconButton](?path=/docs/atoms-iconbutton--docs) in the `toast` variant, an X named by `dismissLabel`.
-5. **Surface:** `toast-bg` with the `float` shadow and the card corner.
+5. **Surface:** `toast-bg` with the `float` shadow and the card corner. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
 
 <ThemePreview of={ToastStories.Playground} />
 
@@ -316,6 +316,7 @@ The Toaster takes these props; `toast()` takes the message and the `tone`, `undo
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each tone has its own icon, and the text says what happened. Verified by `src/components/molecules/toast/toast.test.tsx`.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `toast-fg` on `toast-bg` is a contrast pair of the [Colors](?path=/docs/foundations-colors--docs) foundation. Verified by `tests/foundations.test.ts`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The toast stays apart from the page under forced colors, where the shadow disappears and the background becomes `Canvas`: it gains a `CanvasText` border. Verified by `e2e/components.a11y.spec.ts`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Undo and close are reached with Tab and work with Enter; the focus inside pauses the dwell. Verified by `src/components/molecules/toast/toast.test.tsx`.
 - [2.2.1 Timing Adjustable](https://www.w3.org/TR/WCAG22/#timing-adjustable). Users can extend a time limit. The dwell pauses while the pointer or the focus is on the toast, and the result it reports also shows on the page. Verified by `src/components/molecules/toast/toast.test.tsx`.
 - [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. Under reduced motion the toast neither rises nor drops: it fades in over `motion-reduced-fade` (150 ms) and leaves at once. The exit without movement is verified by `src/components/molecules/toast/toast.test.tsx`, the 0 ms durations by `tests/foundations.test.ts`.

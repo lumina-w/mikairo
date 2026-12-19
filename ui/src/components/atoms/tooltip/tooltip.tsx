@@ -88,7 +88,7 @@ export function Tooltip({
           collisionPadding={8}
           // The description above is the accessible one; this copy only shows it.
           aria-hidden
-          className="z-(--mk-z-index-tooltip) w-max max-w-60 animate-fade-in rounded-sm bg-toast-bg px-2 py-1 text-style-caption text-toast-fg shadow-float"
+          className="z-(--mk-z-index-tooltip) w-max max-w-60 animate-fade-in rounded-sm bg-toast-bg px-2 py-1 text-style-caption text-toast-fg shadow-float forced-colors:border forced-colors:border-[CanvasText]"
         >
           {content}
         </RadixTooltip.Content>
