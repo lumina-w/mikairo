@@ -1,7 +1,10 @@
 # Flow 06. Create a habit
 
-Status: approved by the owner on 18-12-2026. Built in the habit core block
-with flows 07, 08 and 10, which share the habit model.
+Status: approved by the owner on 18-12-2026 and built in the habit core
+block with flows 07, 08 and 10, which share the habit model. Revision
+proposed on 19-12-2026, waiting for the owner: the
+[revision](#revision-of-19-12-2026) brings in what flows 05, 09 and 13
+changed and asks seven decisions.
 
 The user places a habit in the life area tree, names it, sets how it is
 measured, how often it is due and its horizon. Rules: R21 to R26 of
@@ -9,8 +12,8 @@ measured, how often it is due and its horizon. Rules: R21 to R26 of
 sections 2 to 6, the model in `/docs/data-model/redesign.md` and the content
 in `/docs/product/life-area-tree.md`.
 
-Calendar habits keep today's behavior (a calendar series, unit minutes)
-until goals exist (flow 13), which makes a goal mandatory for them.
+Calendar habits count minutes, hold a calendar series and need an open goal
+of their branch (flow 13).
 
 ## Contents
 
@@ -18,6 +21,7 @@ until goals exist (flow 13), which makes a goal mandatory for them.
 - [API](#api)
 - [Web](#web)
 - [Changes from today](#changes-from-today)
+- [Revision of 19-12-2026](#revision-of-19-12-2026)
 
 ## Journey
 
@@ -31,7 +35,11 @@ until goals exist (flow 13), which makes a goal mandatory for them.
    key inside the subcategory (archived habits count). An infinitive verb is
    suggested, never enforced. Optional description, up to 280 characters.
 3. **Free or calendar.** Calendar needs a connected calendar, a series no
-   other active habit holds and a subcategory that allows Time.
+   other active habit holds, a subcategory that allows Time and an open goal
+   of its branch: the form lists the goals that fit and offers to create one
+   when none does (flow 13). A free habit can join a goal too, optionally.
+   A free habit counted in minutes (unit or extra unit) gets the stopwatch
+   (flow 09).
 4. **Measure it.**
    - The unit, from the subcategory's list, its default first. Money asks
      for the currency, prefilled with the account default.
@@ -51,7 +59,9 @@ until goals exist (flow 13), which makes a goal mandatory for them.
    - Quarterly, once per calendar quarter.
    - Ends never, on a date, after N occurrences or after one.
 6. **Horizon.** 7, 30 (default) or 90 days, starting today (default) or on
-   the first day of next month.
+   the first day of next month. A habit linked to a goal takes the goal's
+   period as its horizon instead, from the goal's first day at the
+   earliest.
 7. **Reminders.** Optional, as today.
 
 ## API
@@ -82,6 +92,7 @@ for COP); `yes_no` is 0 or 1.
 | `title` | Yes | 3 to 60 characters after trimming, no digits (`title_has_digits`), unique by name key among the user's habits of the subcategory, deleted ones aside (`habit_title_taken`) |
 | `description` | No | Up to 280 characters |
 | `link_type` | Yes | `free` or `calendar` |
+| `goal` | Calendar | An open goal of the habit's branch (`goal_branch_mismatch`, `goal_not_open`); required for calendar habits, optional for free ones |
 | `calendar_series` | Calendar | As today; refused for free habits |
 | `unit` | Yes | In the subcategory's `allowed_units` (`unit_not_allowed`); `minutes` for calendar habits |
 | `currency` | Money | `cop` or `usd`; refused for other units; defaults to the account's |
@@ -103,7 +114,8 @@ for COP); `yes_no` is 0 or 1.
 | `end_count` | `after_count` | 2 to 365 |
 | `start` | No | `today` (default) or `next_month`; the server turns it into `start_date` in the user's timezone |
 | `horizon_days` | No | 7, 30 (default) or 90 |
-| `reminders` | No | Up to 10, as today |
+| `sort_order` | No | Integer, default 0; the order of the habit in its lists |
+| `reminders` | No | Up to 10: `local_time` (required), `days` (ISO weekdays, all by default) and `enabled` |
 
 The habit's `kind` comes from the subcategory: build is `positive`, quit is
 `negative`.
@@ -135,7 +147,10 @@ The habit's `kind` comes from the subcategory: build is `positive`, quit is
 | Subcategory or label name taken | `409` `subcategory_name_taken` or `label_name_taken` |
 | Deleting a subcategory in use | `409` `subcategory_in_use` |
 | Month day above 28 not confirmed | `422` `month_day_confirmation_required` |
-| Calendar without connection or with a held or foreign series | `422` as today |
+| Calendar without connection or with a held or foreign series | `422` `calendar_connection_required`, `calendar_series_invalid` or `409` `calendar_series_taken` |
+| Calendar habit without a goal | `400` `validation_error`, field code `required` on `goal` |
+| Goal of another branch, closed or over | `422` `goal_branch_mismatch` or `goal_not_open` |
+| Sensitive data consent withdrawn | `422` `sensitive_consent_required` (flow 05) |
 | Another user's subcategory, label or habit | `404` |
 
 ### Tests
@@ -163,6 +178,8 @@ step 11 reuses it filtered by the chosen areas and intent (flow 03).
 - Saving disables the form; field errors go to their field and `409` to the
   title or name field.
 - Offline: creating is disabled with a notice (R30).
+- Consent withdrawn: creating is disabled with a notice that links to
+  Settings › Privacy (flow 05).
 - The month day confirmation is a dialog before saving.
 
 ### Components from `@mikairo/ui`
@@ -191,3 +208,59 @@ banner, buttons. Requested level by level once the owner approves.
   the categories.
 - The current web habit screens are disabled until the new ones are built
   with `@mikairo/ui`.
+
+## Revision of 19-12-2026
+
+### What later flows already changed
+
+Built and in the contract; this file now says it:
+
+- Flow 13: `goal` on `POST /habits`, required for calendar habits; a linked
+  habit's horizon is its goal's period.
+- Flow 09: a free habit counted in minutes gets the stopwatch (`timed`).
+- Flow 05: `sensitive_consent_required` while the consent is withdrawn.
+- The CSV import left the MVP: step 11 of the onboarding (flow 03) is only
+  this form, without an import entry.
+
+### Gaps found
+
+- `POST /habits` has no `Idempotency-Key`: a save repeated after a timeout
+  answers `409 habit_title_taken` for a habit that was in fact created.
+- The first week of a weekly habit created mid-week requires `times`
+  capped only by the chosen weekdays left: "3 times, every day" created on
+  a Saturday asks for 2 of 2 days, while the transition week of flow 04
+  prorates (`ceil(X × days / 7)`). R2 says the creation week is evaluated
+  "whole", which is not what the code does.
+- A weekly habit can only start today or next month, so a habit created on
+  a Sunday starts with a one-day week.
+- There is no cap on habits, own subcategories or labels, unlike goals,
+  backlogs and plans.
+- The form is long (seven steps) and online only; leaving it loses
+  everything.
+
+### Decisions for the owner
+
+1. **Retry-safe creation:** `POST /habits` takes an `Idempotency-Key`
+   (`core.idempotency`); a repeated key answers the same `201`, so a retry
+   never shows "title taken".
+2. **Prorated first week:** the first week of a weekly habit created
+   mid-week requires `ceil(X × days left / 7)`, at least 1 and at most the
+   chosen weekdays left, the same rule as the transition week. R2 is
+   rewritten to say so.
+3. **Start next week:** `start` gains `next_week` (the first day of the
+   user's next week) next to `today` and `next_month`; the form offers it
+   for weekly and biweekly habits created after the first day of the week.
+4. **Limits:** at most 100 live habits (active and archived), 30 own
+   subcategories and 50 labels per user (`habit_limit_reached`,
+   `subcategory_limit_reached`, `label_limit_reached`), served in
+   `GET /meta/enums` limits.
+5. **Draft on the device:** the form keeps a draft in IndexedDB while it is
+   open, offers to resume it on the next visit and clears it on save or
+   discard; never synced, wiped on sign-out.
+6. **After saving:** the app opens Today with the new habit highlighted
+   when it is due today, else the habit detail; in the onboarding it goes
+   to step 12.
+7. **Calendar habit without a goal:** the goal step opens inside the form
+   (flow 13 in a sheet, the branch and the series already set) and comes
+   back to the habit with the new goal chosen; the habit is never saved
+   without it.

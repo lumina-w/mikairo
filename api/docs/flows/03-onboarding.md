@@ -135,7 +135,7 @@ incomplete step; a later step opened by URL sends it back there.
 | 6 | Experience | A 1 to 10 scale, 5 by 2, each option at least 44 px, anchors at 1 and 10 | One |
 | 7, 8, 9 | Obstacle, time, tracking | Option cards | One |
 | 10 | Starting point | Summary cards | |
-| 11 | First habit | The habit form of flow 06 and the import entry, highlighted when step 9 is "another app" | One habit |
+| 11 | First habit | The habit form of flow 06 (the CSV import left the MVP) | One habit |
 | 12 | Calendar | Connect or skip | |
 
 "Continue" is disabled until the step is valid.
