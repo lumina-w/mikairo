@@ -20,7 +20,6 @@ const legacyColorNames = {
   'action-subtle': 'primary-soft',
   'action-text': 'primary-text',
   'danger-subtle': 'danger-soft',
-  'device-frame': 'bezel',
   fg: 'text',
   'fg-muted': 'text-2',
   'fg-subtle': 'text-3',
@@ -31,7 +30,6 @@ const legacyColorNames = {
   'heatmap-3': 'heat-3',
   'heatmap-4': 'heat-4',
   'info-subtle': 'info-soft',
-  'manual-entry': 'manual',
   'on-achievement': 'on-achieve',
   'on-action': 'on-primary',
   'on-streak': 'on-ember',
@@ -45,12 +43,6 @@ const legacyColorNames = {
   'success-subtle': 'success-soft',
   'surface-elevated': 'elevated',
   'surface-sunken': 'sunken',
-  'terminal-accent': 'term-accent',
-  'terminal-bg': 'term-bg',
-  'terminal-border': 'term-border',
-  'terminal-fg': 'term-text',
-  'terminal-fg-muted': 'term-dim',
-  'terminal-line': 'term-line',
   'warning-subtle': 'warning-soft',
 };
 
@@ -67,10 +59,6 @@ const addColors = (colors) => {
 };
 
 addColors(tokens.color.light);
-for (const [key, value] of Object.entries(tokens.color.category)) {
-  add(`color-category-${kebab(key)}`, value);
-  legacyAliases.push([`k-cat-${key}`, `var(--mk-color-category-${kebab(key)})`]);
-}
 for (const [key, value] of Object.entries(tokens.color.palette)) add(`color-${kebab(key)}`, value);
 
 for (const [key, value] of Object.entries(tokens.font.family)) {

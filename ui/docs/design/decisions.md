@@ -1,6 +1,6 @@
 # Design decisions
 
-Last updated: 10-11-2026
+Last updated: 19-12-2026
 
 Where the visual design handoff of this folder (first delivery, 09-11-2026)
 differs from the product rules, the owner decided which one wins. Each entry
@@ -49,6 +49,9 @@ contract in `/docs/api/openapi.yaml`.
   and `pink` to `fuchsia`.
 - **Date:** 10-11-2026.
 - **Source:** `/docs/api/openapi.yaml` (`CategoryColor`).
+- **Superseded 19-12-2026:** user categories left the product with the
+  life-area tree (ADR 0020), `CategoryColor` is no longer in the contract and
+  the twelve category tokens were removed from `tokens.json`.
 
 ## 4. Check-in segments and quick adds
 

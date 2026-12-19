@@ -54,7 +54,6 @@ describe('foundation tokens', () => {
     const colors = [
       ...Object.values(tokens.color.light),
       ...Object.values(tokens.color.dark),
-      ...Object.values(tokens.color.category),
       ...Object.values(tokens.color.palette),
     ];
     for (const value of colors) expect(value).toMatch(hex);

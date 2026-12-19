@@ -35,15 +35,9 @@ Each row shows the generated CSS custom property, its Tailwind utilities and bot
 
 ### Product roles
 
-Roles that only one product view uses, documented here so a component never hard-codes them: `heatmap-0` to `heatmap-4` are the five activity levels of the heatmap and calendar (levels 0 to 2 are below 3:1 against the surface, so every cell exposes its value as text, in its accessible name or a tooltip), `manual-entry` is the manually logged share of a planned-versus-logged bar, and `device-frame` and the `terminal-*` roles draw the phone and terminal mockups of the landing page.
+Roles that only one product view uses, documented here so a component never hard-codes them: `heatmap-0` to `heatmap-4` are the five levels of the report heatmap, the share of due habit days met each day (levels 0 to 2 are below 3:1 against the surface, so every cell exposes its value as text, in its accessible name or a tooltip). No library component uses them yet.
 
 <ColorRoles product />
-
-### Category swatches
-
-The twelve hues a person can give a habit category. Their names are the `CategoryColor` codes of the API contract (`api/openapi.yaml`), which stores the hue the person chose; here the color itself is the meaning, so the names describe the hue on purpose. They keep the contract's order, two rows of six in the picker, and the same value in both modes. Each swatch is meant for the category dot, ring and icon, not for text. `green` and `cyan` are below 3:1 on a light surface and the others barely reach it, so a swatch never identifies a category alone: the category name sits next to the dot, and each swatch of the color picker has the color name as its accessible name.
-
-<ColorTable group="color-category" values={tokens.color.category} />
 
 ### Contrast pairs
 
@@ -55,7 +49,7 @@ The table evaluates actual foreground and background values. A translucent foreg
 
 <ColorTable group="color" values={tokens.color.palette} />
 
-The primitive palette holds `white` only, the fixed white of a switch thumb and of icons on a colored fill. The semantic roles still hold their own values; aliasing them to primitives arrives with the move of the source to the Design Tokens Community Group format. Components reference the semantic roles.
+The primitive palette holds `white` only, the fixed white of a switch thumb and of icons on a colored fill. The semantic roles hold their own values, and components reference only the semantic roles.
 
 ## Modes and preferences
 
@@ -80,11 +74,10 @@ The two modes set `color-scheme` and select the corresponding semantic colors us
 ```
 
 ```html
-<button class="bg-action text-on-action hover:bg-action-hover">Continue</button>
-<p class="bg-success-subtle text-success-text">Saved</p>
+<span class="bg-success-subtle text-success-text">Saved</span>
 ```
 
-Load the package styles first ([Installation](?path=/docs/guides-installation--docs)). See [Shape](?path=/docs/foundations-shape--docs) for focus styling and [Elevation](?path=/docs/foundations-elevation--docs) for layered surfaces.
+These properties and utilities are for building the library's components. A consumer uses those components, which already apply the right roles, and reaches for a role directly only for layout of its own, never to rebuild a control. Load the package styles first ([Installation](?path=/docs/guides-installation--docs)). See [Shape](?path=/docs/foundations-shape--docs) for focus styling and [Elevation](?path=/docs/foundations-elevation--docs) for layered surfaces.
 
 ## Do and don't
 
@@ -158,7 +151,7 @@ Load the package styles first ([Installation](?path=/docs/guides-installation--d
         </PracticeExample>
       </td>
       <td>
-        Hard-code hex values, or use a category swatch or <code>streak</code> as decoration.
+        Hard-code hex values, or use <code>streak</code> as decoration.
         <PracticeExample>
           <code>bg-[#0E7C7B]</code>
         </PracticeExample>

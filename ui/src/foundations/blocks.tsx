@@ -943,11 +943,7 @@ export function ResponsiveSpacing() {
   );
 }
 
-const productColor = (name: string) =>
-  name.startsWith('heatmap-') ||
-  name.startsWith('terminal-') ||
-  name === 'device-frame' ||
-  name === 'manual-entry';
+const productColor = (name: string) => name.startsWith('heatmap-');
 
 export function ColorRoles({ product = false }: { product?: boolean }) {
   const values = Object.fromEntries(
@@ -980,7 +976,7 @@ export function ColorTable({
   values,
   darkValues,
 }: {
-  group: 'color' | 'color-category';
+  group: 'color';
   values: Record<string, string>;
   darkValues?: Record<string, string>;
 }) {

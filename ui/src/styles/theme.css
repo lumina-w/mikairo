@@ -88,7 +88,6 @@
   --color-danger-hover: var(--mk-color-danger-hover);
   --color-danger-subtle: var(--mk-color-danger-subtle);
   --color-danger-text: var(--mk-color-danger-text);
-  --color-device-frame: var(--mk-color-device-frame);
   --color-fg: var(--mk-color-fg);
   --color-fg-muted: var(--mk-color-fg-muted);
   --color-fg-subtle: var(--mk-color-fg-subtle);
@@ -102,7 +101,6 @@
   --color-info: var(--mk-color-info);
   --color-info-subtle: var(--mk-color-info-subtle);
   --color-info-text: var(--mk-color-info-text);
-  --color-manual-entry: var(--mk-color-manual-entry);
   --color-on-achievement: var(--mk-color-on-achievement);
   --color-on-danger: var(--mk-color-on-danger);
   --color-on-action: var(--mk-color-on-action);
@@ -124,12 +122,6 @@
   --color-surface: var(--mk-color-surface);
   --color-surface-elevated: var(--mk-color-surface-elevated);
   --color-surface-sunken: var(--mk-color-surface-sunken);
-  --color-terminal-accent: var(--mk-color-terminal-accent);
-  --color-terminal-bg: var(--mk-color-terminal-bg);
-  --color-terminal-border: var(--mk-color-terminal-border);
-  --color-terminal-fg: var(--mk-color-terminal-fg);
-  --color-terminal-fg-muted: var(--mk-color-terminal-fg-muted);
-  --color-terminal-line: var(--mk-color-terminal-line);
   --color-toast-action-subtle: var(--mk-color-toast-action-subtle);
   --color-toast-action-text: var(--mk-color-toast-action-text);
   --color-toast-bg: var(--mk-color-toast-bg);
@@ -138,18 +130,6 @@
   --color-warning: var(--mk-color-warning);
   --color-warning-subtle: var(--mk-color-warning-subtle);
   --color-warning-text: var(--mk-color-warning-text);
-  --color-category-blue: var(--mk-color-category-blue);
-  --color-category-indigo: var(--mk-color-category-indigo);
-  --color-category-violet: var(--mk-color-category-violet);
-  --color-category-fuchsia: var(--mk-color-category-fuchsia);
-  --color-category-rose: var(--mk-color-category-rose);
-  --color-category-orange: var(--mk-color-category-orange);
-  --color-category-amber: var(--mk-color-category-amber);
-  --color-category-lime: var(--mk-color-category-lime);
-  --color-category-green: var(--mk-color-category-green);
-  --color-category-teal: var(--mk-color-category-teal);
-  --color-category-cyan: var(--mk-color-category-cyan);
-  --color-category-slate: var(--mk-color-category-slate);
 
   --font-display: var(--mk-font-family-display);
   --font-sans: var(--mk-font-family-sans);

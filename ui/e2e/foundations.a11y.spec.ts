@@ -99,15 +99,13 @@ test('renders color swatches with space before their hex values', async ({ page 
       'Dark',
     ]);
   }
-  for (const index of [2, 4]) {
-    await expect(tables.nth(index).getByRole('columnheader')).toHaveText([
-      'CSS custom property',
-      'Tailwind',
-      'Value',
-    ]);
-  }
+  await expect(tables.nth(3).getByRole('columnheader')).toHaveText([
+    'CSS custom property',
+    'Tailwind',
+    'Value',
+  ]);
   const swatches = page.locator('.sbdocs-content td div > span[aria-hidden="true"]:has(+ code)');
-  await expect(swatches).toHaveCount(139);
+  await expect(swatches).toHaveCount(111);
   const measurements = await swatches.evaluateAll((elements) =>
     elements.map((element) => {
       const bounds = element.getBoundingClientRect();
