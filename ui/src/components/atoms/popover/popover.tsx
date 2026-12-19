@@ -70,7 +70,7 @@ export function Popover({
         collisionPadding={8}
         onOpenAutoFocus={onOpenAutoFocus}
         className={cn(
-          'z-(--mk-z-index-popover) animate-fade-in rounded-card border border-border bg-surface-elevated p-3 text-fg shadow-float',
+          'z-(--mk-z-index-popover) max-h-(--radix-popover-content-available-height) animate-fade-in overflow-y-auto overscroll-contain rounded-card border border-border bg-surface-elevated p-3 text-fg shadow-float scrollbar-brand',
           'focus-visible:outline-none',
           matchAnchorWidth && 'w-(--radix-popover-trigger-width) min-w-max',
           className,

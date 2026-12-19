@@ -16,7 +16,9 @@
   color: var(--mk-color-action-text);
 }
 
-.sbdocs-content.sbdocs-content table :is(th, td) {
+/* Table rules style the page's own tables, never one a component renders inside a preview
+   (Calendar). */
+.sbdocs-content.sbdocs-content table :is(th, td):not([data-theme-preview] *) {
   color: var(--mk-color-fg);
   border-color: var(--mk-color-border);
   vertical-align: top;
@@ -27,12 +29,12 @@
   list-style: decimal;
 }
 
-.sbdocs-content table :is(thead, tbody) > tr {
+.sbdocs-content table :is(thead, tbody) > tr:not([data-theme-preview] *) {
   background-color: var(--mk-color-surface);
   border-color: var(--mk-color-border);
 }
 
-.sbdocs-content table tbody > tr:nth-child(even) {
+.sbdocs-content table tbody > tr:nth-child(even):not([data-theme-preview] *) {
   background-color: var(--mk-color-surface-sunken);
 }
 
@@ -64,19 +66,25 @@
 
 /* A component page (it carries a Props table) fits its column: tables take the column width
    with fixed layouts, and the examples inside shrink to their cell. */
-.sbdocs-content:has([data-props-table]) table {
+.sbdocs-content:has([data-props-table]) table:not([data-theme-preview] *) {
   width: 100%;
   table-layout: fixed;
 }
 
 /* States tables: State, When, Light, Dark. The explanation gets the room; previews fill the rest. */
-.sbdocs-content:has([data-props-table]) table:has(td > [data-theme-preview]) th:nth-child(1) {
+.sbdocs-content:has([data-props-table])
+  table:has(td > [data-theme-preview])
+  th:nth-child(1):not([data-theme-preview] *) {
   width: 14%;
 }
-.sbdocs-content:has([data-props-table]) table:has(td > [data-theme-preview]) th:nth-child(2) {
+.sbdocs-content:has([data-props-table])
+  table:has(td > [data-theme-preview])
+  th:nth-child(2):not([data-theme-preview] *) {
   width: 24%;
 }
-.sbdocs-content:has([data-props-table]) table:has(td > [data-theme-preview]) th:nth-child(n + 3) {
+.sbdocs-content:has([data-props-table])
+  table:has(td > [data-theme-preview])
+  th:nth-child(n + 3):not([data-theme-preview] *) {
   width: 31%;
 }
 
@@ -85,42 +93,44 @@
    with 4 px for rounding. */
 .sbdocs-content:has([data-props-table])
   table[data-wide-previews]:has(td > [data-theme-preview])
-  th:nth-child(1) {
+  th:nth-child(1):not([data-theme-preview] *) {
   width: 11%;
 }
 .sbdocs-content:has([data-props-table])
   table[data-wide-previews]:has(td > [data-theme-preview])
-  th:nth-child(2) {
+  th:nth-child(2):not([data-theme-preview] *) {
   width: auto;
 }
 .sbdocs-content:has([data-props-table])
   table[data-wide-previews]:has(td > [data-theme-preview])
-  th:nth-child(n + 3) {
+  th:nth-child(n + 3):not([data-theme-preview] *) {
   width: calc(18rem + 64px);
 }
 @media (width < 60rem) {
   .sbdocs-content:has([data-props-table])
     table[data-wide-previews]:has(td > [data-theme-preview])
-    th:nth-child(n + 3) {
+    th:nth-child(n + 3):not([data-theme-preview] *) {
     width: 34%;
   }
 }
 
 /* Keyboard tables: a narrow Key column. */
-.sbdocs-content:has([data-props-table]) table:has(td > kbd) th:first-child {
+.sbdocs-content:has([data-props-table])
+  table:has(td > kbd)
+  th:first-child:not([data-theme-preview] *) {
   width: 30%;
 }
 
 /* Props: Name, Required, Type, Default, Description. */
-.sbdocs-content [data-props-table] th:nth-child(1) {
+.sbdocs-content [data-props-table] th:nth-child(1):not([data-theme-preview] *) {
   width: 17%;
 }
-.sbdocs-content [data-props-table] th:nth-child(2) {
+.sbdocs-content [data-props-table] th:nth-child(2):not([data-theme-preview] *) {
   width: 13%;
 }
-.sbdocs-content [data-props-table] th:nth-child(3) {
+.sbdocs-content [data-props-table] th:nth-child(3):not([data-theme-preview] *) {
   width: 22%;
 }
-.sbdocs-content [data-props-table] th:nth-child(4) {
+.sbdocs-content [data-props-table] th:nth-child(4):not([data-theme-preview] *) {
   width: 13%;
 }

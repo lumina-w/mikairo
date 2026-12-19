@@ -367,6 +367,35 @@
 }
 
 /* Every state change of a control (hover, press, focus, check, disable) eases in and out. */
+/*
+ * A thin scrollbar in the brand color with no arrow buttons, for panels that scroll inside a
+ * control, such as the TimeList columns. Chromium and Safari take the WebKit parts (the standard
+ * properties would bring back the arrows there); Firefox takes the standard ones.
+ */
+@utility scrollbar-brand {
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  &::-webkit-scrollbar-track,
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: var(--mk-color-action);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mk-color-action) transparent;
+  }
+}
+
 @utility transition-control {
   transition-property: color, background-color, border-color, outline-color, opacity, scale;
   transition-duration: var(--mk-motion-duration-micro);

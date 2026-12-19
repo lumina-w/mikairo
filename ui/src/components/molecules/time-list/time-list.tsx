@@ -189,7 +189,7 @@ export function TimeList({
             role="group"
             aria-label={label}
             data-column={column}
-            className="flex max-h-56 min-w-16 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain"
+            className="flex max-h-56 min-w-16 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain scrollbar-brand pe-1"
           >
             {options.map((option, index) => (
               <TimeOption
