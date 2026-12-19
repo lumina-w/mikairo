@@ -114,6 +114,18 @@ async function favicon() {
   return Buffer.concat([header, ...entries, ...images]);
 }
 
+// Share cards are composed outside the generator and published as they are, once they meet the
+// Open Graph card size and the weight budget of a social preview.
+async function shareCard(locale) {
+  const name = `social-card-${locale}.png`;
+  const bytes = readFileSync(join(source, name));
+  const { format, width, height } = await sharp(bytes).metadata();
+  if (format !== 'png' || width !== 1200 || height !== 630 || bytes.length > 300 * 1024) {
+    throw new Error(`${name} must be a PNG of 1200 × 630 px and at most 300 KB.`);
+  }
+  return bytes;
+}
+
 const files = {
   'apple-touch-icon.png': await appleTouchIcon(),
   'favicon.ico': await favicon(),
@@ -121,6 +133,8 @@ const files = {
   'icon-512.png': await regularIcon(512),
   'icon-maskable-512.png': await maskableIcon(),
   'mark.svg': Buffer.from(markSvg + '\n'),
+  'social-card-en.png': await shareCard('en'),
+  'social-card-es.png': await shareCard('es'),
 };
 
 if (!check) mkdirSync(output, { recursive: true });

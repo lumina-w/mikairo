@@ -5,7 +5,7 @@ import { PracticeExample, PreviewCell } from '@/foundations/blocks';
 
 # Brand files
 
-Mi Kairo publishes five browser and installation icons and one scalable interface mark. Web, page and docs share the files from `@mikairo/ui/brands/*`. See [Brand](?path=/docs/foundations-brand--docs) for how to use the marks.
+Mi Kairo publishes five browser and installation icons, one scalable interface mark and one share card per product language. Web, page and docs share the files from `@mikairo/ui/brands/*`. See [Brand](?path=/docs/foundations-brand--docs) for how to use the marks.
 
 ## Files
 
@@ -84,19 +84,51 @@ Mi Kairo publishes five browser and installation icons and one scalable interfac
         <code className="block break-all">@mikairo/ui/brands/mark.svg</code>
       </td>
       <td>SVG, scalable</td>
-      <td>Interface mark, rendered through Logo in navbars and footers</td>
+      <td>
+        Scalable source of the isotype treatments in{' '}
+        <a href="?path=/docs/foundations-brand--docs">Brand</a>; the{' '}
+        <a href="?path=/docs/atoms-logo--docs">Logo</a> atom draws the same geometry inline
+      </td>
       <PreviewCell>
         <div data-theme="light" className="inline-flex bg-surface rounded-control p-2">
           <img src="/brands/mark.svg" width={48} height={48} alt="" />
         </div>
       </PreviewCell>
     </tr>
+    <tr>
+      <td>
+        <a href="/brands/social-card-en.png">social-card-en.png</a>
+        <code className="block break-all">@mikairo/ui/brands/social-card-en.png</code>
+      </td>
+      <td>PNG, 1200 × 630, at most 300 KB</td>
+      <td>Open Graph and X share card, English</td>
+      <PreviewCell>
+        <img src="/brands/social-card-en.png" width={96} height={50} alt="" />
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <a href="/brands/social-card-es.png">social-card-es.png</a>
+        <code className="block break-all">@mikairo/ui/brands/social-card-es.png</code>
+      </td>
+      <td>PNG, 1200 × 630, at most 300 KB</td>
+      <td>Open Graph and X share card, Spanish</td>
+      <PreviewCell>
+        <img src="/brands/social-card-es.png" width={96} height={50} alt="" />
+      </PreviewCell>
+    </tr>
   </tbody>
 </table>
 
-The ICO holds three separately rendered sizes in one file. The 16 px frame fits standard browser tabs, the 32 px frame fits higher-density tabs, and the 48 px frame supports larger browser and shortcut surfaces. The browser selects the frame it needs. Every variant is generated from the same 24 × 24 vector mark. Its stroke width and geometry stay proportional at every size. The regular icons and ICO use the same circular background (a full circle, transparent outside it) with the mark at most 72 percent of the icon, rounded down to an even margin so the ring sits on the exact centre of every frame. The PNG frames are lossless, rendered from a high-density vector rasterization. The maskable mark is scaled to a diagonal of 72 percent of the icon, inside the central safe circle with a diameter of 80 percent. The Apple touch icon has an opaque square brand background, and the maskable icon fills its square: iOS and the launcher apply their own rounded or circular mask, so a circle drawn inside would leave black corners on iOS or be cut by the mask. Preview images never upscale small raster files. The linked files can be inspected at their native sizes.
+The ICO holds three separately rendered frames: 16 px for standard browser tabs, 32 px for higher-density tabs and 48 px for larger browser and shortcut surfaces. The browser selects the frame it needs.
 
-The single geometry master for browser, installation and interface icons is `src/brands/source/mark.svg`. The on-action color treatment comes from the color tokens. Run `pnpm --filter @mikairo/ui run brand:build` from the repository root to generate the six files and `pnpm --filter @mikairo/ui run brand:check` to verify them. The source vectors are used to produce the raster variants. Use the SVG mark through the Logo molecule in a navbar, footer or another interface element. WebP is used for raster content assets when needed. The browser and installation files use the formats in the table.
+Every file comes from the same 24 × 24 vector mark, drawn in the on-action color on the action color, so its stroke width and geometry stay proportional at every size:
+
+- **Regular icons and ICO:** a full circle, transparent outside it, with the mark at most 72 percent of the icon.
+- **Apple touch icon:** an opaque square, with the mark at most 75 percent of the icon.
+- **Maskable icon:** an opaque square, with the mark's diagonal at 72 percent of the icon, inside the central safe circle with a diameter of 80 percent.
+
+Each mark is rounded down to an even margin, so the ring sits on the exact centre of every frame. The Apple touch and maskable icons stay square because iOS and the launcher apply their own rounded or circular mask: a circle drawn inside would leave black corners on iOS or be cut by the mask.
 
 ## In a page
 
@@ -115,7 +147,7 @@ The document head references the multi-resolution favicon and the Apple touch ic
 <link rel="manifest" href="/manifest.webmanifest" />
 ```
 
-The installed app uses the three manifest icons below. The docs consumer receives the same files and will reference them when it adds its offline PWA manifest. The two regular PNG sizes meet Chromium's installation requirements; the 512 px maskable file provides the adaptive Android treatment. [Chrome web app manifest guidance](https://web.dev/learn/pwa/web-app-manifest).
+A manifest uses the three icons below, with `theme_color` equal to the `action` color token and `background_color` equal to the `bg` token. Web and page have a manifest; docs links only the favicon and the Apple touch icon. The two regular PNG sizes meet Chromium's installation requirements; the 512 px maskable file provides the adaptive Android treatment. [Chrome web app manifest guidance](https://web.dev/learn/pwa/web-app-manifest).
 
 ```json
 {
@@ -132,17 +164,30 @@ The installed app uses the three manifest icons below. The docs consumer receive
 }
 ```
 
-## Access from code
+A page in a given language points its share tags at the card of that language, with an absolute URL and a text alternative that describes the card:
 
-The library exposes the generated vector mark through its public package subpath. In a Vite-based library implementation it can be resolved as an asset URL.
-
-```ts
-import markUrl from '@mikairo/ui/brands/mark.svg?url';
+```html
+<meta property="og:image" content="https://example.com/brands/social-card-es.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="…" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://example.com/brands/social-card-es.png" />
 ```
 
-The future Logo molecule uses the mark and the appropriate theme treatment, with the accessible name and clearance applied once. The generated installation icons are for the browser and operating system. See [Brand](?path=/docs/foundations-brand--docs) for the use of each treatment.
+## Regenerating
 
-The existing consumer configurations invoke `ui/scripts/sync-brand-files.mjs` with `web`, `page` or `docs` as the consumer name during development and build. The script copies the canonical generated files, removes stale generated files and leaves each consumer's other public files intact. The generated copy is excluded from Git.
+The six icon files have two masters: the geometry in `src/brands/source/mark.svg` and the `action` and `on-action` color tokens in `src/tokens/tokens.json`. The master mark's stroke must be the light `action` color; the generator stops otherwise. After changing either master:
+
+1. Run `pnpm --filter @mikairo/ui run brand:build` from the repository root.
+2. Commit the regenerated files in `src/brands/generated/`.
+
+The share cards are composed outside the generator. Replace `src/brands/source/social-card-en.png` or `social-card-es.png` and run the same command: it publishes them unchanged and stops when a card is not a PNG of 1200 × 630 px or weighs more than 300 KB.
+
+The library build runs `brand:check` first, so a master changed without regenerating fails the build until the files match. The three lockups in `src/brands/source/` (`mikairo-logo.svg`, `mikairo-logo-dark.svg` and `mikairo-logo-on-action.svg`) are not brand files: they ship through `@mikairo/ui/assets` and are documented in [Brand](?path=/docs/foundations-brand--docs).
+
+The consumer configurations invoke `ui/scripts/sync-brand-files.mjs` with `web`, `page` or `docs` as the consumer name during development and build. The script copies the canonical generated files, removes stale generated files and leaves each consumer's other public files intact. The generated copy is excluded from Git.
 
 For package setup and framework-specific styles, see [Installation](?path=/docs/guides-installation--docs).
 
@@ -197,7 +242,7 @@ For package setup and framework-specific styles, see [Installation](?path=/docs/
     </tr>
     <tr>
       <td>
-        Use the scalable mark through the library's Logo molecule for interface branding.
+        Use the library's Logo atom for interface branding.
         <PracticeExample mode="light">
           <div className="flex items-center gap-inline">
             <img src="/brands/mark.svg" width={24} height={24} alt="" />

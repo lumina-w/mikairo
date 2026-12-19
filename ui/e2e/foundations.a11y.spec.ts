@@ -284,7 +284,7 @@ test('renders the brand files guide', async ({ page }) => {
   await expect(page.locator('h2').filter({ hasText: 'In a page' })).toBeVisible();
   await expect(page.locator('.sbdocs-content table:visible').first()).toBeVisible();
   const previews = page.locator('.sbdocs-content table').first().locator('img[src^="/brands/"]');
-  await expect(previews).toHaveCount(8);
+  await expect(previews).toHaveCount(10);
   await expect
     .poll(() =>
       previews.evaluateAll((images) =>
@@ -305,7 +305,7 @@ test('renders the installation guide with entry point previews', async ({ page }
 });
 
 for (const [name, sections] of [
-  ['brand-files', ['Files', 'In a page', 'Access from code', "Do and don't"]],
+  ['brand-files', ['Files', 'In a page', 'Regenerating', "Do and don't"]],
   [
     'installation',
     [

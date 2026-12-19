@@ -39,8 +39,8 @@ Light and dark modes require the matching artwork. The on-action variant follows
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). A mark that supplies the accessible name uses "Mi Kairo" as its alternative; a mark beside a visible product name is decorative (`alt=""`). Verified by `tests/foundations.test.ts`, which checks the product name in the vector marks; the Logo molecule applies the alternative when it is built.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A mark used to identify a control needs 3:1 against its adjacent colors; the Mark contrast table shows the ratio of each treatment on its background. Not yet verified by a test: the Logo molecule checks it when it is built.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). A mark that supplies the accessible name uses "Mi Kairo" as its alternative; a mark beside a visible product name is decorative (`alt=""`). Verified by `tests/foundations.test.ts`, which checks the product name in the vector marks; the Logo atom applies it through its `label` (`role="img"` with that name) and stays decorative without one.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A mark used to identify a control needs 3:1 against its adjacent colors; the Mark contrast table shows the ratio of each treatment on its background. Not yet verified by a test.
 
 ## In code
 
@@ -69,7 +69,7 @@ import {
 } from '@mikairo/ui/assets';
 ```
 
-The generated scalable symbol is `@mikairo/ui/brands/mark.svg`. In an interface, render the mark through the Logo molecule, so the accessible name, theme and clear space are applied once. Load the package first ([Installation](?path=/docs/guides-installation--docs)); the browser and installation icons are in [Brand files](?path=/docs/guides-brand-files--docs).
+The generated scalable symbol is `@mikairo/ui/brands/mark.svg`, the source of the isotype treatments above. In an interface, render the mark through the [Logo](?path=/docs/atoms-logo--docs) atom, which draws the same geometry inline, so the accessible name, theme and clear space are applied once. Load the package first ([Installation](?path=/docs/guides-installation--docs)); the browser and installation icons are in [Brand files](?path=/docs/guides-brand-files--docs).
 
 ## Do and don't
 

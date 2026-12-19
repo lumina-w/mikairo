@@ -19,6 +19,18 @@ describe('foundation tokens', () => {
     }
   });
 
+  it('keeps a 150 ms opacity fade for entrances under reduced motion', () => {
+    const css = readFileSync('src/styles/tokens.css', 'utf8');
+    const [base, reduced] = css.split('@media (prefers-reduced-motion: reduce)');
+    expect(tokens.motion.reducedFade).toBe('150ms');
+    expect(base).toContain('--mk-motion-reduced-fade: 150ms;');
+    expect(reduced).not.toContain('--mk-motion-reduced-fade');
+    const theme = readFileSync('src/styles/theme.css', 'utf8');
+    const themeReduced = theme.split('@media (prefers-reduced-motion: reduce)')[1];
+    expect(themeReduced).toContain('.animate-fade-in');
+    expect(themeReduced).toContain('animation: fade-in var(--mk-motion-reduced-fade) linear;');
+  });
+
   it('keeps timings under reduced motion, since they are not motion', () => {
     const css = readFileSync('src/styles/tokens.css', 'utf8');
     const [base, reduced] = css.split('@media (prefers-reduced-motion: reduce)');
@@ -155,7 +167,18 @@ describe('brand files', () => {
       'icon-512.png',
       'icon-maskable-512.png',
       'mark.svg',
+      'social-card-en.png',
+      'social-card-es.png',
     ]);
+  });
+
+  it('publishes one Open Graph share card per product language', () => {
+    for (const locale of ['en', 'es']) {
+      const card = readFileSync(`src/brands/generated/social-card-${locale}.png`);
+      expect(card.subarray(1, 4).toString('ascii')).toBe('PNG');
+      expect([card.readUInt32BE(16), card.readUInt32BE(20)]).toEqual([1200, 630]);
+      expect(card.length).toBeLessThanOrEqual(300 * 1024);
+    }
   });
 
   it('embeds the three native favicon resolutions in one ICO', () => {
