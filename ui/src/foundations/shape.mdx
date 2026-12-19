@@ -11,12 +11,12 @@ Shape defines the consistent rounded geometry of controls and surfaces. Select a
 
 ## When to use which
 
-- **Border width:** `default` (1 px) for every border; `emphasis` (1.5 px) for a control that is focused or invalid, so the state does not rely on color alone; `focus` (2 px) for the keyboard focus outline, placed at the `offset-focus` distance from [Spacing](?path=/docs/foundations-spacing--docs). The colors are `border`, `border-control` and `action` in [Colors](?path=/docs/foundations-colors--docs); the translucent halo of [Elevation](?path=/docs/foundations-elevation--docs) only supplements the outline.
-- **Card:** use for contained content and ordinary panels.
-- **Control:** use for interactive controls and input fields.
-- **Full:** use for deliberately pill-shaped or circular elements.
-- **Sheet:** use for sheets and larger overlay surfaces.
-- **Small:** use for small supporting surfaces, such as compact badges or inset artwork.
+- **Border width:** `default` (1 px) for every border, including the frame of a field in any state; `emphasis` (1.5 px) for a small control whose border is the whole control, such as the Checkbox box, so it stays visible at its size; `focus` (2 px) for the keyboard focus outline, placed at the `offset-focus` distance from [Spacing](?path=/docs/foundations-spacing--docs). The colors are `border`, `border-control` and `action` in [Colors](?path=/docs/foundations-colors--docs); the translucent halo of [Elevation](?path=/docs/foundations-elevation--docs) only supplements the outline. Focus is shown by the outline and an invalid field by the `danger` border with its error message, never by a thicker border.
+- **Card:** use for contained content, panels and floating messages: Banner, Toast, Popover and the Skeleton card.
+- **Control:** use for interactive controls and input fields: Button, IconButton, Input, Textarea, Tab, SegmentedControl and the Calendar cells.
+- **Full:** use for deliberately pill-shaped or circular elements: StatusPill, ProgressBar, the circular IconButton and the circular Skeleton.
+- **Sheet:** use for dialogs and the largest overlay surfaces: ConfirmDialog.
+- **Small:** use for small parts inside or beside a control: the Checkbox box, Tooltip, Segment, the Skeleton line and the Link focus outline.
 
 ## Tokens
 
@@ -28,7 +28,7 @@ Shape defines the consistent rounded geometry of controls and surfaces. Select a
 
 <TokenTable group="border-width" values={tokens.borderWidth} preview="border" scale />
 
-The base styles (`base.css`, part of `styles.css`) draw every `:focus-visible` outline with `--mk-border-width-focus` in `--mk-color-action`, offset by `--mk-offset-focus`.
+The base styles (`base.css`, part of `styles.css`) draw every `:focus-visible` outline with `--mk-border-width-focus` in `--mk-color-action`, offset by `--mk-offset-focus`. A field draws it on its frame instead: Input and Checkbox remove the outline from the native `<input>` and draw the same outline on the element around it when the input inside has keyboard focus, so the outline follows the visible shape of the field.
 
 ## Modes and preferences
 
@@ -37,7 +37,7 @@ Radii stay constant across light and dark modes and reduced motion. Under forced
 ## Accessibility
 
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Required control boundaries and focus states need 3:1 with adjacent colors. `border-control` and the `action` outline pass in both modes. Verified by `tests/foundations.test.ts` through the pairs of [Colors](?path=/docs/foundations-colors--docs).
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Provide a visible indicator when the user navigates by keyboard. The base styles draw a 2 px `action` outline on every `:focus-visible` element. Not yet verified by a test: each control story checks focus in both modes and under forced colors.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Provide a visible indicator when the user navigates by keyboard. The base styles draw a 2 px `action` outline on every `:focus-visible` element. Verified by `e2e/components.a11y.spec.ts`, which checks that the first control a keyboard user reaches in each story shows the outline; the outline under forced colors is not verified.
 
 ## In code
 
@@ -46,16 +46,17 @@ Radii stay constant across light and dark modes and reduced motion. Under forced
   border-radius: var(--mk-radius-control);
   border: var(--mk-border-width-default) solid var(--mk-color-border-control);
 }
-
-.control:focus-visible {
-  border-width: var(--mk-border-width-emphasis);
-  outline: var(--mk-border-width-focus) solid var(--mk-color-action);
-  outline-offset: var(--mk-offset-focus);
-}
 ```
+
+The focus outline needs no rule of its own: the base styles already draw it. A field frame takes it from the input inside:
 
 ```html
 <div class="rounded-card border border-border bg-surface">...</div>
+<div
+  class="rounded-control border border-border-control has-[input:focus-visible]:outline-(length:--mk-border-width-focus) has-[input:focus-visible]:outline-offset-(--mk-offset-focus) has-[input:focus-visible]:outline-action has-[input:focus-visible]:outline-solid"
+>
+  <input class="focus-visible:outline-none" />
+</div>
 ```
 
 The radius utilities map to the shared tokens. Tailwind has no theme scale for border widths: use `border-(length:--mk-border-width-emphasis)` when a utility is needed.
