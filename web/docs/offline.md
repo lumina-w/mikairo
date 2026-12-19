@@ -10,7 +10,7 @@ Code: `src/shared/offline/`.
 
 | Table | Key | Content |
 |---|---|---|
-| `subcategories` (the user's own), `labels`, `habits`, `habit_horizons`, `goals`, `goal_metrics`, `metric_readings`, `reminders`, `focus_presets` | `id` | Pulled; edited online through REST |
+| `subcategories` (the user's own), `labels`, `habits`, `habit_horizons`, `goals`, `goal_metrics`, `metric_readings`, `reminders`, `focus_presets`, `backlog_stages`, `backlog_items` | `id` | Pulled; edited online through REST |
 | `habit_logs`, `focus_sessions` | `id` (client UUID) | Written on the device and pushed; also pulled |
 | `stopwatch_runs` | `id` (client UUID) | Pulled; written on the device once the stopwatch screen exists (flow 09) |
 | `period_results`, `milestones`, `notifications` | `id` | Pulled, server generated |
@@ -60,8 +60,9 @@ Dexie schema came with the habit rules redesign (ADR 0020): it drops
 `categories`, adds `subcategories`, `labels` and `habit_horizons`, indexes
 habits by subcategory, and its upgrade clears every table except `ui_state`,
 so the device starts over with a full pull. Version 3 adds `stopwatch_runs`,
-version 4 adds `goals` (goals and sub-goals, flat) and `goal_metrics`, and
-version 5 adds `metric_readings` (flow 14).
+version 4 adds `goals` (goals and sub-goals, flat) and `goal_metrics`,
+version 5 adds `metric_readings` (flow 14), and version 6 adds
+`backlog_stages` and `backlog_items` (flow 15).
 
 ## Account switch, logout and expiry
 

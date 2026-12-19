@@ -1,6 +1,13 @@
 from rest_framework import serializers
 
-from focus.models import FocusPreset, FocusSession, FocusSource, FocusStatus
+from focus.models import (
+    BacklogItem,
+    BacklogStage,
+    FocusPreset,
+    FocusSession,
+    FocusSource,
+    FocusStatus,
+)
 from integrations.serializers import CalendarEventInstanceSerializer
 
 
@@ -138,3 +145,63 @@ class FocusSessionSyncSerializer(serializers.Serializer):
     source = serializers.ChoiceField(choices=FocusSource.choices)  # type: ignore[assignment]
     note = serializers.CharField(allow_null=True, required=False, max_length=280, allow_blank=True)
     updated_at = serializers.DateTimeField()
+
+
+class BacklogStageSerializer(serializers.ModelSerializer):
+    habit = serializers.UUIDField(source="habit_id")
+
+    class Meta:
+        model = BacklogStage
+        fields = ["id", "habit", "title", "position", "created_at", "updated_at"]
+        read_only_fields = fields
+
+
+class BacklogItemSerializer(serializers.ModelSerializer):
+    habit = serializers.UUIDField(source="habit_id")
+    stage = serializers.UUIDField(source="stage_id", allow_null=True)
+    done_at = serializers.DateTimeField(allow_null=True)
+
+    class Meta:
+        model = BacklogItem
+        fields = [
+            "id",
+            "habit",
+            "stage",
+            "title",
+            "position",
+            "done_at",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = fields
+
+
+class BacklogSerializer(serializers.Serializer):
+    habit = serializers.UUIDField()
+    stages = BacklogStageSerializer(many=True)
+    items = BacklogItemSerializer(many=True)
+
+
+class BacklogStageInputSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=80)
+
+
+class BacklogItemInputSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=120)
+    stage = serializers.UUIDField(allow_null=True, required=False)
+
+
+class BacklogItemUpdateSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=120, required=False)
+    stage = serializers.UUIDField(allow_null=True, required=False)
+    done = serializers.BooleanField(required=False)
+
+
+class BacklogOrderItemSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    stage = serializers.UUIDField(allow_null=True)
+
+
+class BacklogOrderSerializer(serializers.Serializer):
+    stages = serializers.ListField(child=serializers.UUIDField(), max_length=30)
+    items = serializers.ListField(child=BacklogOrderItemSerializer(), max_length=300)

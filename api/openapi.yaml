@@ -4216,7 +4216,7 @@ paths:
       operationId: createGoal
       summary: Create a goal or a sub-goal
       description: |-
-        Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); one per horizon and period (`goal_period_taken` with `existing_id`), refused while the horizon is locked (`goal_creation_locked` with `price`). A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); plan progress metrics wait for backlogs (`process_source` `not_available`).
+        Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); one per horizon and period (`goal_period_taken` with `existing_id`), refused while the horizon is locked (`goal_creation_locked` with `price`). A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
 
         Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes the current or the next free period as above, never while the horizon is locked. Saving marks the failed goal `rescheduled` with `rescheduled_to` and moves to the new goal the habits still linked to it and its sub-goals (its calendar habits).
 
@@ -5600,6 +5600,473 @@ paths:
       x-error-codes:
       - not_found
       - focus_habit_not_linked
+  /habits/{id}/backlog:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - focus
+      operationId: getHabitBacklog
+      summary: The backlog of a calendar habit
+      description: |-
+        Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Stages and live items in order, done items included (`done_at`). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is still read.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: The backlog
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Backlog'
+              example:
+                habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                stages:
+                - id: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  title: Draft
+                  position: 0
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+                items:
+                - id: 6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  stage: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  title: Write chapter one
+                  position: 0
+                  done_at: null
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - backlog_needs_calendar_habit
+  /habits/{id}/backlog/stages:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      tags:
+      - focus
+      operationId: createBacklogStage
+      summary: Add a stage
+      description: |-
+        Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Added at the end, at most 30 per habit (`backlog_limit_reached` with `limit`). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BacklogStageInput'
+            example:
+              title: Draft
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Backlog'
+              example:
+                habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                stages:
+                - id: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  title: Draft
+                  position: 0
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+                items:
+                - id: 6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  stage: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  title: Write chapter one
+                  position: 0
+                  done_at: null
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - backlog_needs_calendar_habit
+      - habit_archived
+      - backlog_limit_reached
+  /habits/{id}/backlog/items:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    post:
+      tags:
+      - focus
+      operationId: createBacklogItem
+      summary: Add an item
+      description: |-
+        Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Added at the end of its `stage` (a live stage of the habit, or none), at most 300 live items per habit, done ones included (`backlog_limit_reached` with `limit`). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BacklogItemInput'
+            example:
+              title: Write chapter one
+              stage: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Backlog'
+              example:
+                habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                stages:
+                - id: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  title: Draft
+                  position: 0
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+                items:
+                - id: 6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  stage: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  title: Write chapter one
+                  position: 0
+                  done_at: null
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - backlog_needs_calendar_habit
+      - habit_archived
+      - backlog_limit_reached
+  /habits/{id}/backlog/order:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    put:
+      tags:
+      - focus
+      operationId: reorderHabitBacklog
+      summary: Set the whole order
+      description: |-
+        Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Every live stage and every live item exactly once, in the new order, each item with its stage (decision 6); a partial or foreign list answers `validation_error` on `stages` or `items`. Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BacklogOrder'
+            example:
+              stages:
+              - 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+              items:
+              - id: 6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d
+                stage: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+      responses:
+        '200':
+          description: Reordered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Backlog'
+              example:
+                habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                stages:
+                - id: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  title: Draft
+                  position: 0
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+                items:
+                - id: 6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  stage: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  title: Write chapter one
+                  position: 0
+                  done_at: null
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - backlog_needs_calendar_habit
+      - habit_archived
+  /backlog-stages/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    patch:
+      tags:
+      - focus
+      operationId: updateBacklogStage
+      summary: Rename a stage
+      description: |-
+        Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BacklogStageInput'
+            example:
+              title: Review
+      responses:
+        '200':
+          description: Renamed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Backlog'
+              example:
+                habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                stages:
+                - id: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  title: Draft
+                  position: 0
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+                items:
+                - id: 6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  stage: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  title: Write chapter one
+                  position: 0
+                  done_at: null
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - habit_archived
+    delete:
+      tags:
+      - focus
+      operationId: deleteBacklogStage
+      summary: Delete a stage
+      description: |-
+        Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Its items move to the end of the items without a stage (decision 3). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Backlog'
+              example:
+                habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                stages:
+                - id: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  title: Draft
+                  position: 0
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+                items:
+                - id: 6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  stage: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  title: Write chapter one
+                  position: 0
+                  done_at: null
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - habit_archived
+  /backlog-items/{id}:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    patch:
+      tags:
+      - focus
+      operationId: updateBacklogItem
+      summary: Edit an item
+      description: |-
+        Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). `title`; `stage` moves it to the end of that stage (null: no stage); `done` sets or clears `done_at`. Refreshes the plan progress metrics that read the habit. Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BacklogItemUpdate'
+            example:
+              done: true
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Backlog'
+              example:
+                habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                stages:
+                - id: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  title: Draft
+                  position: 0
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+                items:
+                - id: 6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  stage: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  title: Write chapter one
+                  position: 0
+                  done_at: null
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
+      - not_found
+      - habit_archived
+    delete:
+      tags:
+      - focus
+      operationId: deleteBacklogItem
+      summary: Delete an item
+      description: |-
+        Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). A soft delete: past session plans keep it, and it leaves the backlog and the plan progress counts (decision 4). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Backlog'
+              example:
+                habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                stages:
+                - id: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  title: Draft
+                  position: 0
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+                items:
+                - id: 6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d
+                  habit: 4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b
+                  stage: 5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c
+                  title: Write chapter one
+                  position: 0
+                  done_at: null
+                  created_at: '2026-11-18T12:00:00Z'
+                  updated_at: '2026-11-18T12:00:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
+      - habit_archived
   /wallet:
     get:
       tags:
@@ -6541,7 +7008,8 @@ components:
         `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`,
         `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`,
         `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`,
-        `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`.'
+        `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`,
+        `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`).'
       content:
         application/problem+json:
           schema:
@@ -6772,6 +7240,8 @@ components:
       - habit_log
       - focus_session
       - focus_preset
+      - backlog_stage
+      - backlog_item
       - stopwatch_run
       - period_result
       - milestone
@@ -6809,6 +7279,8 @@ components:
       - account_restore_unavailable
       - age_below_minimum
       - authentication_required
+      - backlog_limit_reached
+      - backlog_needs_calendar_habit
       - calendar_already_connected
       - calendar_connection_required
       - calendar_series_invalid
@@ -7699,7 +8171,8 @@ components:
       description: 'A measure of a goal (ADR 0019 section 8). Outcome metrics are entered by the user and start at
         `start_value`, saved as their first reading: up, `start < minimum <= target`; down, `start > minimum >= target`.
         Process metrics are computed: a linked habit''s compliance percentage, its accumulated total in its unit, or
-        the plan progress of the goal''s calendar habits.'
+        the plan progress of the goal''s calendar habits (and its sub-goals''): items done from `first_day` to the
+        deadline over the items pending on `first_day` plus those added until the deadline (flow 15).'
       required:
       - id
       - goal
@@ -10330,6 +10803,173 @@ components:
           format: date-time
           readOnly: true
       additionalProperties: false
+    Backlog:
+      type: object
+      description: The backlog of a calendar habit (flow 15), in order. Items of no stage have `stage` null.
+      required:
+      - habit
+      - stages
+      - items
+      properties:
+        habit:
+          type: string
+          format: uuid
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/BacklogStage'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BacklogItem'
+    BacklogStage:
+      type: object
+      description: A heading of a backlog. Pulled by sync as `backlog_stage`; a deleted stage is a tombstone.
+      required:
+      - id
+      - habit
+      - title
+      - position
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        habit:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 80
+        position:
+          type: integer
+          minimum: 0
+          description: Order among the habit's stages.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    BacklogItem:
+      type: object
+      description: A thing the habit's calendar blocks work on. Pulled by sync as `backlog_item`; a deleted item is
+        a tombstone.
+      required:
+      - id
+      - habit
+      - stage
+      - title
+      - position
+      - done_at
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        habit:
+          type: string
+          format: uuid
+        stage:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        title:
+          type: string
+          maxLength: 120
+        position:
+          type: integer
+          minimum: 0
+          description: Order inside its stage (or among the items without a stage).
+        done_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When it was marked done; null while pending.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    BacklogStageInput:
+      type: object
+      required:
+      - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+    BacklogItemInput:
+      type: object
+      required:
+      - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        stage:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    BacklogItemUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        stage:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        done:
+          type: boolean
+    BacklogOrder:
+      type: object
+      required:
+      - stages
+      - items
+      properties:
+        stages:
+          type: array
+          maxItems: 30
+          items:
+            type: string
+            format: uuid
+        items:
+          type: array
+          maxItems: 300
+          items:
+            $ref: '#/components/schemas/BacklogOrderItem'
+    BacklogOrderItem:
+      type: object
+      required:
+      - id
+      - stage
+      properties:
+        id:
+          type: string
+          format: uuid
+        stage:
+          type:
+          - string
+          - 'null'
+          format: uuid
     FocusPresetInput:
       type: object
       required:

@@ -859,8 +859,6 @@ msgstr "Only a failed goal is rescheduled, once, in its own horizon."
 msgid "Only an approved goal can be archived."
 msgstr "Only an approved goal can be archived."
 
-msgid "Plan progress is not available yet."
-msgstr "Plan progress is not available yet."
 
 msgid "Process metrics are computed"
 msgstr "Process metrics are computed"
@@ -894,3 +892,27 @@ msgstr "The starting value cannot be deleted."
 
 msgid "This habit feeds a metric of its goal: it stays until the goal closes."
 msgstr "This habit feeds a metric of its goal: it stays until the goal closes."
+
+msgid "Backlog limit reached"
+msgstr "Backlog limit reached"
+
+msgid "Choose a stage of this habit."
+msgstr "Choose a stage of this habit."
+
+msgid "Enter a title."
+msgstr "Enter a title."
+
+msgid "Link a calendar habit to this goal first."
+msgstr "Link a calendar habit to this goal first."
+
+msgid "Only calendar habits have a backlog"
+msgstr "Only calendar habits have a backlog"
+
+msgid "Only calendar habits have a backlog."
+msgstr "Only calendar habits have a backlog."
+
+msgid "Send every id of the backlog once."
+msgstr "Send every id of the backlog once."
+
+msgid "This backlog is full."
+msgstr "This backlog is full."

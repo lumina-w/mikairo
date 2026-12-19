@@ -49,6 +49,8 @@ PULL_ENTITIES = [
     "habit_log",
     "focus_session",
     "focus_preset",
+    "backlog_stage",
+    "backlog_item",
     "stopwatch_run",
     "period_result",
     "milestone",

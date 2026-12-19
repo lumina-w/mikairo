@@ -1595,7 +1595,7 @@ export interface paths {
     put?: never;
     /**
      * Create a goal or a sub-goal
-     * @description Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); one per horizon and period (`goal_period_taken` with `existing_id`), refused while the horizon is locked (`goal_creation_locked` with `price`). A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); plan progress metrics wait for backlogs (`process_source` `not_available`).
+     * @description Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); one per horizon and period (`goal_period_taken` with `existing_id`), refused while the horizon is locked (`goal_creation_locked` with `price`). A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
      *
      *     Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes the current or the next free period as above, never while the horizon is locked. Saving marks the failed goal `rescheduled` with `rescheduled_to` and moves to the new goal the habits still linked to it and its sub-goals (its calendar habits).
      *
@@ -2132,6 +2132,178 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/habits/{id}/backlog': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    /**
+     * The backlog of a calendar habit
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Stages and live items in order, done items included (`done_at`). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is still read.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getHabitBacklog'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/habits/{id}/backlog/stages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add a stage
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Added at the end, at most 30 per habit (`backlog_limit_reached` with `limit`). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createBacklogStage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/habits/{id}/backlog/items': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add an item
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Added at the end of its `stage` (a live stage of the habit, or none), at most 300 live items per habit, done ones included (`backlog_limit_reached` with `limit`). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createBacklogItem'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/habits/{id}/backlog/order': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set the whole order
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Every live stage and every live item exactly once, in the new order, each item with its stage (decision 6); a partial or foreign list answers `validation_error` on `stages` or `items`. Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    put: operations['reorderHabitBacklog'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/backlog-stages/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a stage
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Its items move to the end of the items without a stage (decision 3). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteBacklogStage'];
+    options?: never;
+    head?: never;
+    /**
+     * Rename a stage
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateBacklogStage'];
+    trace?: never;
+  };
+  '/backlog-items/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete an item
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). A soft delete: past session plans keep it, and it leaves the backlog and the plan progress counts (decision 4). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteBacklogItem'];
+    options?: never;
+    head?: never;
+    /**
+     * Edit an item
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). `title`; `stage` moves it to the end of that stage (null: no stage); `done` sets or clears `done_at`. Refreshes the plan progress metrics that read the habit. Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateBacklogItem'];
+    trace?: never;
+  };
   '/wallet': {
     parameters: {
       query?: never;
@@ -2530,6 +2702,8 @@ export interface components {
       | 'habit_log'
       | 'focus_session'
       | 'focus_preset'
+      | 'backlog_stage'
+      | 'backlog_item'
       | 'stopwatch_run'
       | 'period_result'
       | 'milestone'
@@ -2551,6 +2725,8 @@ export interface components {
       | 'account_restore_unavailable'
       | 'age_below_minimum'
       | 'authentication_required'
+      | 'backlog_limit_reached'
+      | 'backlog_needs_calendar_habit'
       | 'calendar_already_connected'
       | 'calendar_connection_required'
       | 'calendar_series_invalid'
@@ -2939,7 +3115,7 @@ export interface components {
       | 'money'
       | 'centimeters'
       | 'percent';
-    /** @description A measure of a goal (ADR 0019 section 8). Outcome metrics are entered by the user and start at `start_value`, saved as their first reading: up, `start < minimum <= target`; down, `start > minimum >= target`. Process metrics are computed: a linked habit's compliance percentage, its accumulated total in its unit, or the plan progress of the goal's calendar habits. */
+    /** @description A measure of a goal (ADR 0019 section 8). Outcome metrics are entered by the user and start at `start_value`, saved as their first reading: up, `start < minimum <= target`; down, `start > minimum >= target`. Process metrics are computed: a linked habit's compliance percentage, its accumulated total in its unit, or the plan progress of the goal's calendar habits (and its sub-goals'): items done from `first_day` to the deadline over the items pending on `first_day` plus those added until the deadline (flow 15). */
     GoalMetric: {
       /** Format: uuid */
       readonly id: string;
@@ -3947,6 +4123,72 @@ export interface components {
       /** Format: date-time */
       readonly updated_at: string;
     };
+    /** @description The backlog of a calendar habit (flow 15), in order. Items of no stage have `stage` null. */
+    Backlog: {
+      /** Format: uuid */
+      habit: string;
+      stages: components['schemas']['BacklogStage'][];
+      items: components['schemas']['BacklogItem'][];
+    };
+    /** @description A heading of a backlog. Pulled by sync as `backlog_stage`; a deleted stage is a tombstone. */
+    BacklogStage: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      habit: string;
+      title: string;
+      /** @description Order among the habit's stages. */
+      position: number;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    /** @description A thing the habit's calendar blocks work on. Pulled by sync as `backlog_item`; a deleted item is a tombstone. */
+    BacklogItem: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      habit: string;
+      /** Format: uuid */
+      stage: string | null;
+      title: string;
+      /** @description Order inside its stage (or among the items without a stage). */
+      position: number;
+      /**
+       * Format: date-time
+       * @description When it was marked done; null while pending.
+       */
+      done_at: string | null;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    BacklogStageInput: {
+      title: string;
+    };
+    BacklogItemInput: {
+      title: string;
+      /** Format: uuid */
+      stage?: string | null;
+    };
+    BacklogItemUpdate: {
+      title?: string;
+      /** Format: uuid */
+      stage?: string | null;
+      done?: boolean;
+    };
+    BacklogOrder: {
+      stages: string[];
+      items: components['schemas']['BacklogOrderItem'][];
+    };
+    BacklogOrderItem: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      stage: string | null;
+    };
     FocusPresetInput: {
       name: string;
       work_minutes: number;
@@ -4490,7 +4732,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`. */
+    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`, `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`). */
     Unprocessable: {
       headers: {
         [name: string]: unknown;
@@ -10179,6 +10421,489 @@ export interface operations {
           'application/json': components['schemas']['CurrentBlock'];
         };
       };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getHabitBacklog: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The backlog */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createBacklogStage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Draft"
+         *     }
+         */
+        'application/json': components['schemas']['BacklogStageInput'];
+      };
+    };
+    responses: {
+      /** @description Added */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createBacklogItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Write chapter one",
+         *       "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c"
+         *     }
+         */
+        'application/json': components['schemas']['BacklogItemInput'];
+      };
+    };
+    responses: {
+      /** @description Added */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  reorderHabitBacklog: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "stages": [
+         *         "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c"
+         *       ],
+         *       "items": [
+         *         {
+         *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+         *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c"
+         *         }
+         *       ]
+         *     }
+         */
+        'application/json': components['schemas']['BacklogOrder'];
+      };
+    };
+    responses: {
+      /** @description Reordered */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteBacklogStage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateBacklogStage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Review"
+         *     }
+         */
+        'application/json': components['schemas']['BacklogStageInput'];
+      };
+    };
+    responses: {
+      /** @description Renamed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteBacklogItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateBacklogItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "done": true
+         *     }
+         */
+        'application/json': components['schemas']['BacklogItemUpdate'];
+      };
+    };
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
       422: components['responses']['Unprocessable'];

@@ -1,6 +1,8 @@
 # Flow 15. Calendar habit backlog
 
-Status: proposal, waiting for the owner (19-12-2026).
+Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
+recommended). API built on 19-12-2026; the web screens wait for their
+`@mikairo/ui` components.
 
 Each calendar habit keeps a backlog: the list of things its calendar blocks
 will work on, optionally grouped into stages. The user builds and orders it,
@@ -18,7 +20,8 @@ the goal-level plan of ADR 0019 section 9), the backlog entities of
 - [What exists and what changes](#what-exists-and-what-changes)
 - [API](#api)
 - [Web](#web)
-- [Decisions for the owner](#decisions-for-the-owner)
+- [How it is built](#how-it-is-built-19-12-2026)
+- [Owner decisions](#owner-decisions-approved-on-19-12-2026)
 
 ## Journey
 
@@ -133,9 +136,24 @@ reconciles partial orders.
   row with checkbox and drag handle, inline text field, stage heading with a
   menu, empty state, confirm dialog and buttons.
 
-## Decisions for the owner
+## How it is built (19-12-2026)
 
-Each one has a recommendation; the owner approves or changes it.
+- `focus/services/backlog.py` holds every change; each one takes the
+  change_seq lock and then the habit's row, so two edits of one backlog never
+  interleave their positions (ADR 0013).
+- Positions are per stage for items and per habit for stages; the order call
+  rewrites them from the list's order. Moving an item to another stage puts
+  it at the end of that stage.
+- Adding, deleting, marking done or undone an item refreshes the open goals
+  of the habit's family that have a plan progress metric
+  (`goals.services.progress.refresh_for_backlog`); moves and renames do not
+  change the metric.
+- The plan progress value counts items by their instants against the local
+  midnights of `first_day` and the day after the deadline.
+- Stages and deleted items are soft deleted, so sync pulls their deletions
+  from `deleted_at`.
+
+## Owner decisions (approved on 19-12-2026)
 
 1. **Where it lives.** Backlog tables in the `focus` app, next to the
    sessions that consume them (flow 16), rather than a new app.

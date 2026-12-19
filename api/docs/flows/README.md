@@ -29,7 +29,7 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 12 | Connect the calendar | [12-connect-the-calendar.md](12-connect-the-calendar.md) | Approved; API done |
 | 13 | Create a goal | [13-create-a-goal.md](13-create-a-goal.md) | Approved; API done |
 | 14 | Follow and close a goal | [14-follow-and-close-a-goal.md](14-follow-and-close-a-goal.md) | Approved; API done |
-| 15 | Calendar habit backlog | [15-calendar-habit-backlog.md](15-calendar-habit-backlog.md) | Proposal |
+| 15 | Calendar habit backlog | [15-calendar-habit-backlog.md](15-calendar-habit-backlog.md) | Approved; API done |
 | 16 | Focus session | | Not written |
 | 17 | Reports | | Not written |
 | 18 | Milestones and notifications | | Not written |

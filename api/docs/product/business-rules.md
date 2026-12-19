@@ -488,8 +488,12 @@ import is a Phase 2 item of `roadmap.md`.
   is valid.
 - Plan progress never changes a habit's state, percentage, coins or streaks
   (R16 and R17: time is the only condition).
-- A goal's plan progress metric = done items / all items of the backlogs of
-  its calendar habits.
+- A goal's plan progress metric = items done from the goal's first counted
+  day to its deadline / (items pending on the first counted day + items
+  added until the deadline), over the backlogs of the calendar habits linked
+  to the goal and, for a parent goal, to its sub-goals; deleted items leave
+  both counts (flow 15, decision 5). A backlog finished before the goal
+  cannot approve it.
 
 ### R28. Stopwatch
 

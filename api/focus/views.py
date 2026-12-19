@@ -16,6 +16,11 @@ from core.schema import IF_UNMODIFIED_SINCE
 from core.time import local_midnight
 from focus.models import FocusPreset, FocusSession, FocusStatus
 from focus.serializers import (
+    BacklogItemInputSerializer,
+    BacklogItemUpdateSerializer,
+    BacklogOrderSerializer,
+    BacklogSerializer,
+    BacklogStageInputSerializer,
     CurrentBlockSerializer,
     FocusPresetInputSerializer,
     FocusPresetSerializer,
@@ -25,6 +30,7 @@ from focus.serializers import (
     FocusSessionStartedSerializer,
     FocusSessionUpdateSerializer,
 )
+from focus.services import backlog
 from focus.services.presets import create_preset, delete_preset, update_preset
 from focus.services.sessions import (
     check_preconditions,
@@ -197,3 +203,92 @@ class CurrentBlockView(APIView):
             check_preconditions(request.user, habit)
         instance = block_in_progress(request.user, habit.calendar_series_id, timezone.now())
         return Response(CurrentBlockSerializer({"habit": habit.id, "instance": instance}).data)
+
+
+def _backlog_response(body: dict[str, Any], status: int = 200) -> Response:
+    return Response(BacklogSerializer(body).data, status=status)
+
+
+class BacklogView(APIView):
+    @extend_schema(
+        operation_id="getHabitBacklog", tags=["focus"], responses={200: BacklogSerializer}
+    )
+    def get(self, request: Request, id: str) -> Response:
+        return _backlog_response(backlog.backlog(backlog.backlog_habit(request.user, id)))
+
+
+class BacklogStageListView(APIView):
+    @extend_schema(
+        operation_id="createBacklogStage",
+        tags=["focus"],
+        request=BacklogStageInputSerializer,
+        responses={201: BacklogSerializer},
+    )
+    def post(self, request: Request, id: str) -> Response:
+        data = BacklogStageInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        return _backlog_response(backlog.add_stage(request.user, id, data.validated_data), 201)
+
+
+class BacklogStageDetailView(APIView):
+    @extend_schema(
+        operation_id="updateBacklogStage",
+        tags=["focus"],
+        request=BacklogStageInputSerializer,
+        responses={200: BacklogSerializer},
+    )
+    def patch(self, request: Request, id: str) -> Response:
+        data = BacklogStageInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        return _backlog_response(backlog.rename_stage(request.user, id, data.validated_data))
+
+    @extend_schema(
+        operation_id="deleteBacklogStage", tags=["focus"], responses={200: BacklogSerializer}
+    )
+    def delete(self, request: Request, id: str) -> Response:
+        return _backlog_response(backlog.delete_stage(request.user, id))
+
+
+class BacklogItemListView(APIView):
+    @extend_schema(
+        operation_id="createBacklogItem",
+        tags=["focus"],
+        request=BacklogItemInputSerializer,
+        responses={201: BacklogSerializer},
+    )
+    def post(self, request: Request, id: str) -> Response:
+        data = BacklogItemInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        return _backlog_response(backlog.add_item(request.user, id, data.validated_data), 201)
+
+
+class BacklogItemDetailView(APIView):
+    @extend_schema(
+        operation_id="updateBacklogItem",
+        tags=["focus"],
+        request=BacklogItemUpdateSerializer,
+        responses={200: BacklogSerializer},
+    )
+    def patch(self, request: Request, id: str) -> Response:
+        data = BacklogItemUpdateSerializer(data=request.data, partial=True)
+        data.is_valid(raise_exception=True)
+        return _backlog_response(backlog.update_item(request.user, id, data.validated_data))
+
+    @extend_schema(
+        operation_id="deleteBacklogItem", tags=["focus"], responses={200: BacklogSerializer}
+    )
+    def delete(self, request: Request, id: str) -> Response:
+        return _backlog_response(backlog.delete_item(request.user, id))
+
+
+class BacklogOrderView(APIView):
+    @extend_schema(
+        operation_id="reorderHabitBacklog",
+        tags=["focus"],
+        request=BacklogOrderSerializer,
+        responses={200: BacklogSerializer},
+    )
+    def put(self, request: Request, id: str) -> Response:
+        data = BacklogOrderSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        return _backlog_response(backlog.reorder(request.user, id, data.validated_data))

@@ -33,7 +33,7 @@ the Django models of `api` implement and the shape the Dexie tables of
 - Rows the client pulls through sync carry `change_seq` (bigint from one
   PostgreSQL sequence, set on every insert, update and soft delete) so
   `GET /sync/pull` can return changes in order (`/docs/architecture/offline-sync.md`).
-- Soft deletes: `deleted_at` on `User`, own `Subcategory`, `Label` and `Habit`; `is_deleted`
+- Soft deletes: `deleted_at` on `User`, own `Subcategory`, `Label`, `Habit`, `BacklogStage` and `BacklogItem`; `is_deleted`
   (tombstone) on `HabitLog` and `FocusSession`. Pulled rows that are deleted
   for real (`Reminder`, a user's `FocusPreset`, a `PeriodResult` whose period
   is no longer due) leave a `SyncTombstone` row instead. Tombstones are
@@ -74,6 +74,9 @@ erDiagram
     Habit ||--o{ HabitLog : records
     Habit ||--o{ PeriodResult : evaluates
     Habit ||--o{ FocusSession : focuses
+    Habit ||--o{ BacklogStage : "plans in"
+    Habit ||--o{ BacklogItem : plans
+    BacklogStage |o--o{ BacklogItem : groups
     Habit ||--o{ StopwatchRun : times
     StopwatchRun |o--o| HabitLog : produces
     Habit ||--o{ Milestone : earns
@@ -558,6 +561,18 @@ and "50/10" (50, 10, 2 cycles, no long break).
 | `change_seq` | bigint | |
 
 At most one `in_progress` session per user (partial unique index).
+
+### BacklogStage and BacklogItem
+
+The backlog of a calendar habit (flow 15, R27), pulled by sync as
+`backlog_stage` and `backlog_item`. `BacklogStage`: `user_id`, `habit_id`,
+`title` (max 80), `position`, `deleted_at` and `change_seq`, at most 30 live
+per habit. `BacklogItem`: `user_id`, `habit_id`, `stage_id` (FK BacklogStage,
+nullable), `title` (max 120), `position` (inside its stage), `done_at`
+(nullable), `deleted_at` and `change_seq`, at most 300 live per habit, done
+ones included. Both are soft deleted: a deleted stage moves its items to no
+stage, and a deleted item stays for past session plans but leaves the
+backlog and the plan progress counts.
 
 ### StopwatchRun
 

@@ -65,6 +65,8 @@ export class KairoDb extends Dexie {
   focus_sessions!: EntityTable<Local<S['FocusSession']>, 'id'>;
   stopwatch_runs!: EntityTable<Local<S['StopwatchRun']>, 'id'>;
   focus_presets!: EntityTable<Local<S['FocusPreset']>, 'id'>;
+  backlog_stages!: EntityTable<Local<S['BacklogStage']>, 'id'>;
+  backlog_items!: EntityTable<Local<S['BacklogItem']>, 'id'>;
   period_results!: EntityTable<Local<S['PeriodResult']>, 'id'>;
   milestones!: EntityTable<Local<S['Milestone']>, 'id'>;
   notifications!: EntityTable<Local<S['Notification']>, 'id'>;
@@ -117,6 +119,7 @@ export class KairoDb extends Dexie {
     });
     // Goal readings (flow 14): a new pulled table; the next pull fills it.
     this.version(5).stores({ metric_readings: 'id, metric, local_date' });
+    this.version(6).stores({ backlog_stages: 'id, habit', backlog_items: 'id, habit, stage' });
   }
 }
 

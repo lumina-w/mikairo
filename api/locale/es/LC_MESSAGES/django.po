@@ -865,8 +865,6 @@ msgstr "Solo una meta fallida se reprograma, una vez, en su mismo horizonte."
 msgid "Only an approved goal can be archived."
 msgstr "Solo se puede archivar una meta aprobada."
 
-msgid "Plan progress is not available yet."
-msgstr "El avance del plan aún no está disponible."
 
 msgid "Process metrics are computed"
 msgstr "Las métricas de proceso se calculan"
@@ -900,3 +898,27 @@ msgstr "El valor inicial no se puede eliminar."
 
 msgid "This habit feeds a metric of its goal: it stays until the goal closes."
 msgstr "Este hábito alimenta una métrica de su meta: se queda hasta que la meta cierre."
+
+msgid "Backlog limit reached"
+msgstr "Límite del plan alcanzado"
+
+msgid "Choose a stage of this habit."
+msgstr "Elige una etapa de este hábito."
+
+msgid "Enter a title."
+msgstr "Escribe un título."
+
+msgid "Link a calendar habit to this goal first."
+msgstr "Primero vincula un hábito de calendario a esta meta."
+
+msgid "Only calendar habits have a backlog"
+msgstr "Solo los hábitos de calendario tienen plan"
+
+msgid "Only calendar habits have a backlog."
+msgstr "Solo los hábitos de calendario tienen plan."
+
+msgid "Send every id of the backlog once."
+msgstr "Envía cada elemento del plan una sola vez."
+
+msgid "This backlog is full."
+msgstr "Este plan está lleno."

@@ -183,9 +183,10 @@ def _metric_values(
     if source is None:
         add("process_source", "required", _("Choose what the metric measures."))
         return out
-    if source == ProcessSource.PLAN_PROGRESS:
-        # Backlogs are flow 15: until then the metric would always read 0 (flow 14, decision 3).
-        add("process_source", "not_available", _("Plan progress is not available yet."))
+    if source == ProcessSource.PLAN_PROGRESS and not any(
+        h.link_type == LinkType.CALENDAR for h in habits.values()
+    ):
+        add("process_source", "no_calendar_habit", _("Link a calendar habit to this goal first."))
         return out
     if source in (ProcessSource.HABIT_COMPLIANCE, ProcessSource.HABIT_TOTAL):
         habit = habits.get(data.get("habit"))

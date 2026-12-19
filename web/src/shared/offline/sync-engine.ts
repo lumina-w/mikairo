@@ -34,6 +34,8 @@ type LocalTable =
   | 'focus_sessions'
   | 'stopwatch_runs'
   | 'focus_presets'
+  | 'backlog_stages'
+  | 'backlog_items'
   | 'period_results'
   | 'milestones'
   | 'notifications';
@@ -51,6 +53,8 @@ const pullTables: Record<PullEntity, LocalTable> = {
   focus_session: 'focus_sessions',
   stopwatch_run: 'stopwatch_runs',
   focus_preset: 'focus_presets',
+  backlog_stage: 'backlog_stages',
+  backlog_item: 'backlog_items',
   period_result: 'period_results',
   milestone: 'milestones',
   notification: 'notifications',

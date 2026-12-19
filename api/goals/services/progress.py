@@ -4,8 +4,10 @@ Outcome metrics take the value of their latest reading. Process metrics are
 computed from the linked habit over the goal's counted days, `first_day` to
 the deadline: compliance is the share of the habit's due occurrences in those
 days that reached its minimum (every occurrence of the range is due, so it
-grows as the days go by); total is the sum of its logged values. Progress is
-capped at 100%, and a goal's progress is the average of its own metrics.
+grows as the days go by); total is the sum of its logged values; plan
+progress reads the backlogs of the goal's calendar habits (flow 15, decision
+5). Progress is capped at 100%, and a goal's progress is the average of its
+own metrics.
 """
 
 from datetime import date, timedelta
@@ -14,7 +16,7 @@ from functools import partial
 from typing import Any
 
 from core.enums import GoalStatus, MetricDirection, MetricKind, ProcessSource
-from core.time import local_today
+from core.time import local_midnight, local_today
 from goals.models import Goal, GoalMetric, MetricReading
 
 HUNDRED = Decimal(100)
@@ -122,11 +124,41 @@ def _total(habit: Any, first_day: date, deadline: date) -> int:
     return sum(day_values(habit, first_day, deadline).values())
 
 
+def _plan_progress(goal: Goal) -> int:
+    """Items done in the counted days over the items pending on the first day
+    plus those added until the deadline; deleted items leave both counts.
+
+    The habits are the live calendar habits of the goal and, for a parent
+    goal, of its sub-goals.
+    """
+    from django.db.models import Count, Q
+
+    from core.enums import LinkType
+    from focus.models import BacklogItem
+
+    start = local_midnight(goal.user, goal.first_day)
+    end = local_midnight(goal.user, goal.deadline + timedelta(days=1))
+    goal_ids = [goal.id, *goal.subgoals.live().values_list("id", flat=True)]
+    counts = BacklogItem.objects.filter(
+        habit__goal_id__in=goal_ids,
+        habit__deleted_at__isnull=True,
+        habit__link_type=LinkType.CALENDAR,
+        deleted_at__isnull=True,
+        created_at__lt=end,
+    ).aggregate(
+        counted=Count("id", filter=Q(done_at__isnull=True) | Q(done_at__gte=start)),
+        done=Count("id", filter=Q(done_at__gte=start, done_at__lt=end)),
+    )
+    if not counts["counted"]:
+        return 0
+    return int(counts["done"] * 100 // counts["counted"])
+
+
 def metric_value(metric: GoalMetric) -> int | None:
     if metric.kind == MetricKind.OUTCOME:
         return _latest_reading(metric)
     if metric.process_source == ProcessSource.PLAN_PROGRESS:
-        return 0  # backlogs are flow 15
+        return _plan_progress(metric.goal)
     if metric.habit_id is None:
         return 0
     from habits.models import Habit
@@ -183,6 +215,25 @@ def refresh_for_habit(habit: Any) -> None:
     )
     for goal in Goal.objects.filter(id__in=goal_ids):
         refresh_goal(goal)
+
+
+def refresh_for_backlog(habit: Any) -> None:
+    """Plan progress metrics of the open goals that read `habit`'s backlog."""
+    if habit.goal_id is None:
+        return
+    goal = Goal.objects.filter(id=habit.goal_id).select_related("subgoal_of").first()
+    if goal is None:
+        return
+    owner = goal.subgoal_of or goal
+    goals = Goal.objects.filter(
+        id__in=[owner.id, goal.id],
+        deleted_at__isnull=True,
+        status=GoalStatus.ACTIVE,
+        metrics__process_source=ProcessSource.PLAN_PROGRESS,
+        metrics__deleted_at__isnull=True,
+    ).distinct()
+    for item in goals:
+        refresh_goal(item)
 
 
 def is_due(goal: Goal, today: date | None = None) -> bool:

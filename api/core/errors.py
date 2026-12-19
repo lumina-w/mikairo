@@ -53,6 +53,8 @@ class ErrorCode:
     METRIC_NOT_OUTCOME = "metric_not_outcome"
     READING_IS_START = "reading_is_start"
     HABIT_FEEDS_METRIC = "habit_feeds_metric"
+    BACKLOG_NEEDS_CALENDAR_HABIT = "backlog_needs_calendar_habit"
+    BACKLOG_LIMIT_REACHED = "backlog_limit_reached"
     STOPWATCH_ALREADY_RUNNING = "stopwatch_already_running"
     STOPWATCH_NOT_ALLOWED = "stopwatch_not_allowed"
     STOPWATCH_CLOSED = "stopwatch_closed"
@@ -129,6 +131,8 @@ TITLES: dict[str, Any] = {
     ErrorCode.METRIC_NOT_OUTCOME: _("Process metrics are computed"),
     ErrorCode.READING_IS_START: _("That is the starting value"),
     ErrorCode.HABIT_FEEDS_METRIC: _("The habit feeds a goal metric"),
+    ErrorCode.BACKLOG_NEEDS_CALENDAR_HABIT: _("Only calendar habits have a backlog"),
+    ErrorCode.BACKLOG_LIMIT_REACHED: _("Backlog limit reached"),
     ErrorCode.EXPORT_EXPIRED: _("Export expired"),
     ErrorCode.PAYLOAD_TOO_LARGE: _("Payload too large"),
     ErrorCode.UNSUPPORTED_MEDIA_TYPE: _("Unsupported media type"),

@@ -238,8 +238,13 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
 
     from categories.models import Label, Subcategory
     from categories.serializers import LabelSerializer, SubcategorySerializer
-    from focus.models import FocusPreset, FocusSession
-    from focus.serializers import FocusPresetSerializer, FocusSessionSerializer
+    from focus.models import BacklogItem, BacklogStage, FocusPreset, FocusSession
+    from focus.serializers import (
+        BacklogItemSerializer,
+        BacklogStageSerializer,
+        FocusPresetSerializer,
+        FocusSessionSerializer,
+    )
     from goals.models import Goal, GoalMetric, MetricReading
     from goals.serializers import (
         GoalMetricSerializer,
@@ -308,6 +313,13 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
             None,
             FocusPresetSerializer,
         ),
+        (
+            "backlog_stage",
+            BacklogStage.objects.filter(user=user),
+            deleted_at,
+            BacklogStageSerializer,
+        ),
+        ("backlog_item", BacklogItem.objects.filter(user=user), deleted_at, BacklogItemSerializer),
         ("stopwatch_run", StopwatchRun.objects.filter(user=user), None, StopwatchRunSerializer),
         (
             "period_result",

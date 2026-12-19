@@ -99,3 +99,46 @@ class FocusSession(ChangeSeqModel):
                 name="uniq_running_session_per_user",
             ),
         ]
+
+
+class BacklogStage(BaseModel, ChangeSeqModel):
+    """A heading of a calendar habit's backlog (flow 15). Soft deleted."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    habit = models.ForeignKey(
+        "habits.Habit", on_delete=models.CASCADE, related_name="backlog_stages"
+    )
+    title = models.CharField(max_length=80)
+    position = models.PositiveIntegerField(default=0)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["position", "created_at"]
+        indexes = [models.Index(fields=["habit", "position"])]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class BacklogItem(BaseModel, ChangeSeqModel):
+    """A thing the habit's calendar blocks will work on (flow 15). Soft deleted,
+    so past session plans keep it (decision 4)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    habit = models.ForeignKey(
+        "habits.Habit", on_delete=models.CASCADE, related_name="backlog_items"
+    )
+    stage = models.ForeignKey(
+        BacklogStage, null=True, blank=True, on_delete=models.SET_NULL, related_name="items"
+    )
+    title = models.CharField(max_length=120)
+    position = models.PositiveIntegerField(default=0)
+    done_at = models.DateTimeField(null=True, blank=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["position", "created_at"]
+        indexes = [models.Index(fields=["habit", "position"])]
+
+    def __str__(self) -> str:
+        return self.title

@@ -2807,6 +2807,254 @@
       }
     }
   },
+  "getHabitBacklog": {
+    "method": "GET",
+    "path": "/habits/{id}/backlog",
+    "responses": {
+      "200": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "createBacklogStage": {
+    "method": "POST",
+    "path": "/habits/{id}/backlog/stages",
+    "responses": {
+      "201": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "createBacklogItem": {
+    "method": "POST",
+    "path": "/habits/{id}/backlog/items",
+    "responses": {
+      "201": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "reorderHabitBacklog": {
+    "method": "PUT",
+    "path": "/habits/{id}/backlog/order",
+    "responses": {
+      "200": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "updateBacklogStage": {
+    "method": "PATCH",
+    "path": "/backlog-stages/{id}",
+    "responses": {
+      "200": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "deleteBacklogStage": {
+    "method": "DELETE",
+    "path": "/backlog-stages/{id}",
+    "responses": {
+      "200": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "updateBacklogItem": {
+    "method": "PATCH",
+    "path": "/backlog-items/{id}",
+    "responses": {
+      "200": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "deleteBacklogItem": {
+    "method": "DELETE",
+    "path": "/backlog-items/{id}",
+    "responses": {
+      "200": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
   "getWallet": {
     "method": "GET",
     "path": "/wallet",

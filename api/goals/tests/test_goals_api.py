@@ -213,7 +213,7 @@ class TestCreate:
         assert data["habits"] == [str(habit.id)]
         assert MetricReading.objects.count() == 0
 
-    def test_plan_progress_waits_for_backlogs(self, auth_client):
+    def test_plan_progress_needs_a_calendar_habit(self, auth_client):
         metric = {
             "title": "Plan",
             "kind": "process",
@@ -223,7 +223,8 @@ class TestCreate:
         }
         response = create(auth_client, metrics=[metric])
         assert response.status_code == 400
-        assert "metrics.0.process_source" in response.json()["errors"]
+        error = response.json()["errors"]["metrics.0.process_source"][0]
+        assert error["code"] == "no_calendar_habit"
 
     def test_a_process_metric_needs_a_linked_habit(self, auth_client, user):
         habit = area_habit(user)
