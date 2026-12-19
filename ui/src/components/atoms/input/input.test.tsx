@@ -29,6 +29,29 @@ describe('Input', () => {
     expect(input).toHaveValue('ana@example.com');
   });
 
+  it('marks an empty date or time with data-empty until it has a value', () => {
+    const { rerender } = render(
+      <Input placeholder="Example" aria-label="Start" type="date" value="" onChange={() => {}} />,
+    );
+    const input = screen.getByLabelText('Start');
+    expect(input).toHaveAttribute('data-empty');
+    rerender(
+      <Input
+        placeholder="Example"
+        aria-label="Start"
+        type="date"
+        value="2026-12-19"
+        onChange={() => {}}
+      />,
+    );
+    expect(input).not.toHaveAttribute('data-empty');
+  });
+
+  it('never marks a text input as empty', () => {
+    render(<Input placeholder="Example" aria-label="Name" />);
+    expect(screen.getByRole('textbox', { name: 'Name' })).not.toHaveAttribute('data-empty');
+  });
+
   it('marks itself invalid with aria-invalid and the danger border', () => {
     render(<Input placeholder="Example" aria-label="Email" invalid />);
     const input = screen.getByRole('textbox', { name: 'Email' });

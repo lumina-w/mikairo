@@ -34,7 +34,7 @@ An input takes one line: text, an email, a password, a whole number, a date or a
 
 ## Variants
 
-Input has no visual variants: `type` changes the keyboard and the browser behaviour, not the look. The one addition is the toggle that `type="password"` with `revealLabel` brings:
+Input has no visual variants: `type` changes the keyboard and the browser behaviour, not the look. Date and time keep the browser's own picker, styled with the product's tokens: the segments in `fg`, the separators and an empty value in `fg-subtle`, the focused segment on `action-subtle`, and the calendar or clock icon in `fg-muted` (`fg` on hover). The picker panel follows the theme through `color-scheme` and `accent-color`, the only hooks browsers give it. The one addition is the toggle that `type="password"` with `revealLabel` brings:
 
 <ThemePreview of={InputStories.Password} />
 
@@ -208,7 +208,7 @@ Input has no visual variants: `type` changes the keyboard and the browser behavi
 
 ## Content
 
-- **Placeholder:** required on every input: an example of the value, such as name@example.com, never the label. Date and time inputs show the browser's format instead.
+- **Placeholder:** required on every input: an example of the value, such as name@example.com, never the label. Date and time inputs show the browser's format instead, in `fg-subtle` while empty.
 - **Autocomplete:** always set `autoComplete` on personal data, such as email, current-password or new-password.
 
 ## Do and don't

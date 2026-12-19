@@ -110,7 +110,7 @@ export type InputProps = Omit<
     invalid?: boolean;
     /**
      * An example of the expected value in `fg-subtle`, never a replacement for the label. Date and
-     * time inputs show the browser's own format instead.
+     * time inputs show the browser's own format instead, in `fg-subtle` while they are empty.
      */
     placeholder: string;
     /** The control height: `control-md` (44 px) or `control-lg` (48 px). */
@@ -151,6 +151,7 @@ export function Input({
   disabled = false,
   disabledReason,
   invalid = false,
+  onChange,
   readOnly = false,
   readOnlyReason,
   ref,
@@ -163,6 +164,9 @@ export function Input({
   const tooltipId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const temporal = type === 'date' || type === 'time';
+  const [ownEmpty, setOwnEmpty] = useState(!props.defaultValue);
+  const empty = props.value === undefined ? ownEmpty : props.value === '';
   const reason = disabled ? disabledReason : readOnly ? readOnlyReason : undefined;
   const reveal = type === 'password' && revealLabel !== undefined;
   const setRef = (element: HTMLInputElement | null) => {
@@ -193,6 +197,11 @@ export function Input({
           [describedBy, reason ? tooltipId : undefined].filter(Boolean).join(' ') || undefined
         }
         aria-invalid={invalid || undefined}
+        data-empty={(temporal && empty) || undefined}
+        onChange={(event) => {
+          setOwnEmpty(event.currentTarget.value === '');
+          onChange?.(event);
+        }}
         className={cn(
           'h-full min-w-0 flex-1 bg-transparent px-3 text-style-body text-fg placeholder:text-fg-subtle focus-visible:outline-none',
           (type === 'date' || type === 'number' || type === 'time') && 'tabular-nums',
