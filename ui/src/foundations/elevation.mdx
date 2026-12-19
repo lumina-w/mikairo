@@ -11,12 +11,13 @@ Elevation describes surface separation and the relative order of content, floati
 
 ## When to use which
 
-- **Float:** reserve the floating shadow for controls or notifications that sit above a page.
-- **Focus and marker:** these shadows carry the focus halo and a surface-colored marker halo, rather than depth.
-- **Opacity:** `disabled` dims a control that cannot be used, always together with the native `disabled` or `aria-disabled` state. Disabled controls are exempt from the contrast minimums of WCAG 1.4.3 and 1.4.11, so this is the only opacity role. The library has no blur: translucent surfaces (`header-bg`, `scrim`) use a color with transparency.
-- **Small, medium and large:** select small for subtle separation, medium for raised surfaces and large for dialogs or large overlays.
-- **Stacking:** the header is the lowest shared layer, then the compact floating controls, sheets and modals. Popovers (menus, selects, comboboxes) open above a modal because a modal can contain them; toasts sit above both so a notification raised while a modal is open stays visible, and tooltips are the top layer. A z-index only orders elements in the relevant stacking context.
-- Supplement a required visual boundary with an accessible border in forced colors. See [Colors](?path=/docs/foundations-colors--docs) and [Shape](?path=/docs/foundations-shape--docs).
+- **Small:** subtle separation of a selected item inside a track: the selected [Segment](?path=/docs/atoms-segment--docs) and [Tab](?path=/docs/atoms-tab--docs).
+- **Float:** surfaces that float above the page: [Tooltip](?path=/docs/atoms-tooltip--docs), [Popover](?path=/docs/atoms-popover--docs) and [Toast](?path=/docs/molecules-toast--docs).
+- **Large:** dialogs: the card of [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs).
+- **Medium, focus and marker:** no component uses them yet. Medium is for a raised surface such as a card that lifts; focus and marker are halos (the focus ring color, and a surface-colored ring that separates a marker from what is under it), not depth. Focus in the library is drawn with an outline ([Shape](?path=/docs/foundations-shape--docs)).
+- **Opacity:** `disabled` dims a control that cannot be used, always together with the native `disabled` or `aria-disabled` state: Button, IconButton, Checkbox, Input, Textarea, Tab, ProgressBar, CalendarCell and TimeOption. Disabled controls are exempt from the contrast minimums of WCAG 1.4.3 and 1.4.11, so this is the only opacity role. The library has no blur: translucent surfaces (`header-bg`, `scrim`) use a color with transparency.
+- **Stacking:** the header is the lowest shared layer, then the compact floating controls, sheets and modals. Popovers (menus, selects, comboboxes) open above a modal because a modal can contain them; toasts sit above both so a notification raised while a modal is open stays visible, and tooltips are the top layer. A z-index only orders elements in the relevant stacking context. `modal` (ConfirmDialog), `popover` (Popover), `toast` (Toaster) and `tooltip` (Tooltip) are in use; `header`, `miniTimer` and `sheet` wait for the header, the focus mini timer and a sheet component.
+- **Forced colors:** shadows disappear and backgrounds take the system colors, so every floating surface draws a border there: Popover keeps its `border` line, and Tooltip, Toast and ConfirmDialog add a `CanvasText` border only under forced colors. See [Colors](?path=/docs/foundations-colors--docs) and [Shape](?path=/docs/foundations-shape--docs).
 
 ## Tokens
 
@@ -28,13 +29,13 @@ Elevation describes surface separation and the relative order of content, floati
   preview="layer"
   scale
   uses={{
-    header: 'Persistent header',
-    miniTimer: 'Compact floating session control',
-    sheet: 'Sheet overlay',
-    modal: 'Blocking modal',
-    popover: 'Menu, select or popover, also inside a modal',
-    toast: 'Transient notification',
-    tooltip: 'Contextual hint',
+    header: 'Persistent header (no component yet)',
+    miniTimer: 'Compact floating focus session control (no component yet)',
+    sheet: 'Sheet overlay (no component yet)',
+    modal: 'ConfirmDialog',
+    popover: 'Popover, also inside a modal',
+    toast: 'Toaster',
+    tooltip: 'Tooltip',
   }}
 />
 
@@ -45,6 +46,14 @@ Elevation describes surface separation and the relative order of content, floati
   values={tokens.shadow.light}
   darkValues={tokens.shadow.dark}
   preview="shadow"
+  uses={{
+    sm: 'Selected Segment and Tab',
+    md: 'Raised surface (no component yet)',
+    lg: 'ConfirmDialog card',
+    float: 'Tooltip, Popover and Toast',
+    focus: 'Focus halo (no component yet)',
+    marker: 'Surface ring around a marker (no component yet)',
+  }}
 />
 
 ### Opacity
@@ -55,34 +64,26 @@ The shadows carry their transparency in their hexadecimal colors (`#RRGGBBAA`), 
 
 ## Modes and preferences
 
-Dark mode selects the dark shadow values (the Dark column above); the layer order is stable. Reduced motion leaves elevation and layer values unchanged. Forced colors can suppress shadows, so a surface that needs a visual boundary must provide a system-color border or outline.
+Dark mode selects the dark shadow values (the Dark column above); the layer order is stable. Reduced motion leaves elevation and layer values unchanged. Forced colors drop the shadows, so the floating surfaces draw the border described above.
 
 ## Accessibility
 
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A boundary that identifies an interactive surface or its state must meet 3:1; a shadow is decorative and may disappear without loss of information, so a floating surface keeps a `border-control` or system-color border. Not yet verified by a test: the surface components check it under forced colors when they are built.
-- [2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum). Keep the focused item at least partly visible when a header, sheet or modal is present. The layer order above keeps popovers, toasts and tooltips over a modal. Verified by `tests/foundations.test.ts` for the order; occlusion by keyboard is checked by each overlay component.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A boundary that identifies an interactive surface or its state must meet 3:1. A shadow is decorative and disappears under forced colors, so every floating surface keeps a system-color border there. Verified by `e2e/components.a11y.spec.ts` for Popover, Tooltip, Toast and ConfirmDialog.
+- [2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum). Keep the focused item at least partly visible when a header, sheet or modal is present. The layer order above keeps popovers, toasts and tooltips over a modal. Verified by `tests/foundations.test.ts` for the order of `modal`, `popover`, `toast` and `tooltip`; that no layer covers the focused item is not verified by a test.
 
 ## In code
 
-```css
-.floating-surface {
-  background: var(--mk-color-surface-elevated);
-  box-shadow: var(--mk-shadow-float);
-  z-index: var(--mk-z-index-tooltip);
-}
-
-@media (forced-colors: active) {
-  .floating-surface {
-    border: 1px solid CanvasText;
-  }
-}
-```
+Library components already carry their shadow and layer. A new floating surface in the library takes the same three pieces:
 
 ```html
-<div class="bg-surface-elevated shadow-float z-[var(--mk-z-index-tooltip)]">...</div>
+<div
+  class="z-(--mk-z-index-popover) rounded-card bg-surface-elevated shadow-float forced-colors:border forced-colors:border-[CanvasText]"
+>
+  ...
+</div>
 ```
 
-Load the package styles first ([Installation](?path=/docs/guides-installation--docs)).
+Pick the layer by role (`popover` for a menu or panel, `tooltip` only for a hint). Load the package styles first ([Installation](?path=/docs/guides-installation--docs)).
 
 ## Do and don't
 
