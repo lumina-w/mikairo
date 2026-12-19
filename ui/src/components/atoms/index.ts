@@ -44,6 +44,8 @@ export { Logo } from '@/components/atoms/logo';
 export type { LogoProps, LogoSize, LogoTone, LogoVariant } from '@/components/atoms/logo';
 export { Popover } from '@/components/atoms/popover';
 export type { PopoverAlign, PopoverProps, PopoverSide } from '@/components/atoms/popover';
+export { Segment } from '@/components/atoms/segment';
+export type { SegmentProps } from '@/components/atoms/segment';
 export { Skeleton } from '@/components/atoms/skeleton';
 export type { SkeletonProps, SkeletonShape } from '@/components/atoms/skeleton';
 export { Spinner } from '@/components/atoms/spinner';

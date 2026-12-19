@@ -1,0 +1,148 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as SegmentStories from './segment.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={SegmentStories} />
+
+# Segment
+
+## Overview
+
+**Status:** `beta`
+
+A segment is one option of a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs). It is a radio of the Radix radio group around it: at rest its label is flat and muted, and once selected it rises with a border, a shadow and a semibold label, so the choice never rests on colour alone.
+
+## When to use
+
+- **An option inside a SegmentedControl:** the SegmentedControl renders one segment per option; a product does not place segments on its own.
+- **A choice outside a SegmentedControl:** Use radio buttons in a form or a [Checkbox](?path=/docs/atoms-checkbox--docs).
+
+## Anatomy
+
+1. **Segment:** a radio as wide as its share of the track, with the `sm` radius and a transparent border at rest.
+2. **Label:** the option's text in the `control` style, `fg-muted` at rest.
+3. **Hit area:** a 44 px high area around the segment, whatever the track height.
+
+<ThemePreview of={SegmentStories.Playground} />
+
+## Variants
+
+### Default
+
+Segment has one look; the SegmentedControl gives it its place and its size.
+
+**When to use:** every option of a SegmentedControl.
+
+**When not to use:** a day or a time; use [CalendarCell](?path=/docs/atoms-calendarcell--docs) or [TimeOption](?path=/docs/atoms-timeoption--docs).
+
+<ThemePreview of={SegmentStories.Playground} />
+
+## Sizes
+
+A segment fills the height of its track: `control-sm` (36 px) or `control-md` (44 px), set on the SegmentedControl. Its hit area stays 44 px high in both.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>
+        Not selected: flat, the label in <code>fg-muted</code>.
+      </td>
+      <ThemePreview of={SegmentStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over the segment: its label turns <code>fg</code>.
+      </td>
+      <ThemePreview of={SegmentStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>The segment has keyboard focus: the focus outline appears.</td>
+      <ThemePreview of={SegmentStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Selected (<code>aria-checked</code>)
+      </td>
+      <td>
+        Chosen by click or arrow key: <code>surface</code>, a <code>border-control</code> border,
+        the <code>sm</code> shadow and a semibold label.
+      </td>
+      <ThemePreview of={SegmentStories.Selected} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Segment', token: '--mk-radius-sm' },
+    { part: 'Label', token: '--mk-text-style-control' },
+    { part: 'Label', token: '--mk-color-fg-muted' },
+    { part: 'Label on hover', token: '--mk-color-fg' },
+    { part: 'Padding', token: '--mk-space-3' },
+    { part: 'Hit area', token: '--mk-size-tap' },
+    { part: 'Selected segment', token: '--mk-color-surface' },
+    { part: 'Selected segment', token: '--mk-color-border-control' },
+    { part: 'Selected segment', token: '--mk-shadow-sm' },
+    { part: 'Selected label', token: '--mk-font-weight-semibold' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SegmentStories} />
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Color is not the only visual means of conveying information. The selected segment is raised with a border and a semibold label. Verified by `src/components/atoms/segment/segment.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every segment has a hit area of at least 44 by 44 px.
+- [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. A segment that names a language carries its own `lang`. Verified by `src/components/atoms/segment/segment.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A segment is a radio named by its label or `aria-label`, and exposes `aria-checked`. Verified by `src/components/atoms/segment/segment.test.tsx`.
+
+The keys belong to the [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs): one tab stop, and the arrow keys move the selection.
+
+## Content
+
+- **Label:** one word, sentence case, passed by the product in its language.
+- **Language codes:** ES and EN on screen, with the name of the language in that language as `aria-label`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Let the SegmentedControl render the segments.
+        <PracticeExample>
+          <code>{'<SegmentedControl aria-label="Period" options={periods} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Place segments by hand outside a SegmentedControl.
+        <PracticeExample>
+          <code>{'<Segment value="week">Week</Segment>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

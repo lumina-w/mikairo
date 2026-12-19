@@ -1,4 +1,5 @@
 import * as RadioGroup from '@radix-ui/react-radio-group';
+import { Segment } from '@/components/atoms/segment';
 import { cn } from '@/lib/cn';
 
 export type SegmentedControlSize = 'sm' | 'md';
@@ -65,7 +66,7 @@ const sizeClasses: Record<SegmentedControlSize, string> = {
 };
 
 /**
- * A row of two to four options of which exactly one is selected, built on the Radix radio group:
+ * A row of two to four Segments of which exactly one is selected, built on the Radix radio group:
  * one tab stop, and the arrow keys move the selection. The selected option is raised with a
  * border and a semibold label, so the choice never rests on colour alone.
  */
@@ -87,19 +88,14 @@ export function SegmentedControl({
       {...props}
     >
       {options.map((option) => (
-        <RadioGroup.Item
+        <Segment
           key={option.value}
           value={option.value}
           aria-label={option.ariaLabel}
           lang={option.lang}
-          className={cn(
-            // The hit area stays 44 px high around the shorter segment.
-            "relative inline-flex min-w-tap flex-1 cursor-pointer items-center justify-center rounded-sm border border-transparent px-3 text-style-control whitespace-nowrap text-fg-muted transition-control before:absolute before:inset-x-0 before:top-1/2 before:h-tap before:-translate-y-1/2 before:content-['']",
-            'hover:text-fg data-[state=checked]:border-border-control data-[state=checked]:bg-surface data-[state=checked]:font-(weight:--mk-font-weight-semibold) data-[state=checked]:text-fg data-[state=checked]:shadow-sm',
-          )}
         >
           {option.label}
-        </RadioGroup.Item>
+        </Segment>
       ))}
     </RadioGroup.Root>
   );
