@@ -1,5 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { Search } from 'lucide-react';
+import { Icon, IconButton } from '@/components/atoms';
 import { PracticeExample, ResponsiveSpacing, TokenTable, tokens } from '@/foundations/blocks';
 
 <Meta title="Foundations/Spacing" />
@@ -8,32 +9,56 @@ import { PracticeExample, ResponsiveSpacing, TokenTable, tokens } from '@/founda
 
 ## Overview
 
-Spacing governs the distance between elements, available content width and shared control sizes. The primitive scale uses four-pixel steps with a documented 10 px intermediate value.
+Spacing governs the distance between elements, available content width and shared control sizes. The primitive scale uses four-pixel steps with a 10 px intermediate value.
 
 ## When to use which
 
-- **Container roles:** page sets the outer content width; content is the reading width; modal and onboarding constrain focused layouts. Prefer the semantic container over a fixed ad hoc width.
-- **Control sizes:** `control-sm` (36 px) for compact controls such as filter chips, with its hit area extended to `tap`; `control-md` (44 px) for buttons and dense fields; `control-lg` (48 px) for text fields and main actions. `tap` is the shared minimum interactive target. A component that needs another height declares its own component token. The icon drawing may be smaller than its interactive target.
-- **Gap roles:** the space between siblings. `inline` separates items on one line (an icon and its label, chips), `stack` separates items stacked in a list or form, `section` separates groups inside a page or card.
-- **Gutter and sections:** use the page gutter roles for horizontal layout and section-spacing for vertical section rhythm. These fluid expressions use container query units; establish an inline-size query container.
-- **Inset roles:** the padding inside an element. `control` is the horizontal padding of an input or select, `card` the padding of a card or list row, `sheet` the padding of a dialog or bottom sheet.
-- **Offset roles:** the distance outside an element. `focus` separates the focus outline from the control.
-- **Responsive layout:** design the base layout to reflow below the first breakpoint. Use the ordered breakpoints for layout changes and avoid tying a content width to a specific device.
-- **Space scale:** use a step of the scale only where no gap, inset or offset role fits.
+- **Control sizes:** `control-sm` (36 px) for compact controls, with the hit area extended to `tap`: the small Button and ProviderButton, SegmentedControl, CalendarCell and TimeOption. `control-md` (44 px), the default of Button, ProviderButton, Input, FormField and SegmentedControl, and the minimum height of Textarea. `control-lg` (48 px) for the large Button, ProviderButton, Input and FormField, and the block Skeleton. `tap` (44 px) is the shared minimum interactive target: IconButton, Checkbox, Link, Segment, Tab and the close of ConfirmDialog extend their hit area to it. A component that needs another height declares its own token (StatusPill, ProgressBar). The icon drawing may be smaller than its interactive target.
+- **Gap roles:** the space between siblings. `inline` separates items on one line (an icon and its label): Button, Banner, Toast and Logo use it. `stack` (items stacked in a list or form) and `section` (groups inside a page or card) have no component yet.
+- **Inset roles:** the padding inside an element. `card` is the padding of a card or list row: Banner uses it. `control` (14 px, a control's horizontal padding) and `sheet` (24 px, a dialog or bottom sheet) have no component yet: Input and Textarea use 12 px (`px-3`) and ConfirmDialog 24 px from the scale (`p-6`).
+- **Offset roles:** the distance outside an element. `focus` separates the focus outline from the control: Checkbox, Input, Textarea, CalendarCell and Calendar use it.
+- **Container roles:** page sets the outer content width; content is the reading width; modal and onboarding constrain focused layouts. They have no Tailwind utility and no component uses them yet: take them with `var()` (see In code). Prefer the semantic container over a fixed ad hoc width.
+- **Gutter and sections:** use the page gutter roles for horizontal layout and section spacing for vertical section rhythm. These fluid expressions use container query units, so they need an inline-size query container. No component uses them yet.
+- **Shell sizes:** `bottomNav` and `miniTimer` place the Toaster above the bottom navigation and the focus mini timer. `header`, `headerDesktop`, `sidebar` and `rail` wait for the shell components.
+- **Responsive layout:** design the base layout to reflow below the first breakpoint. Use the ordered breakpoints for layout changes and avoid tying a content width to a specific device. Toaster is the only component that changes at a breakpoint (`md`).
+- **Space scale:** most components take their padding and gaps from the scale (`gap-1`, `px-3`, `p-6`). Use a role when one fits. Tailwind multiplies the 4 px base, so half steps exist: 2 px (`gap-0.5`, `p-0.5`) and 6 px (`gap-1.5`) are used only for fine alignment inside a component (TimeList, Calendar, AuthTemplate), never as layout spacing.
 
 ## Tokens
 
 ### Gap roles
 
-<TokenTable group="gap" values={tokens.gap} preview="space" />
+<TokenTable
+  group="gap"
+  values={tokens.gap}
+  preview="space"
+  uses={{
+    inline: 'Button, Banner, Toast, Logo',
+    stack: 'List or form items (no component yet)',
+    section: 'Groups inside a page or card (no component yet)',
+  }}
+/>
 
 ### Inset roles
 
-<TokenTable group="inset" values={tokens.inset} preview="space" />
+<TokenTable
+  group="inset"
+  values={tokens.inset}
+  preview="space"
+  uses={{
+    control: "A control's horizontal padding (no component yet)",
+    card: 'Banner',
+    sheet: 'Dialog or bottom sheet padding (no component yet)',
+  }}
+/>
 
 ### Offset roles
 
-<TokenTable group="offset" values={tokens.offset} preview="space" />
+<TokenTable
+  group="offset"
+  values={tokens.offset}
+  preview="space"
+  uses={{ focus: 'Checkbox, Input, Textarea, CalendarCell, Calendar' }}
+/>
 
 ### Layout roles
 
@@ -43,7 +68,7 @@ Container widths are shown at their actual size. The fluid gutter and section-sp
 
 ### Responsive values
 
-Mobile uses the base layout below `md` (768 px), tablet starts at `md`, and desktop starts at `lg` (1024 px). The examples use 360, 768 and 1440 px containers. Layout widths show the effective width before any additional page padding. Fluid gutters and section spacing show the resolved CSS values at that width. Select a device to show every role's value at that width, and a role in the table to see its real dimension above the table. The distance between the ruler marks matches the actual CSS pixel value. Use the page's horizontal scrollbar to inspect long measurements.
+Mobile uses the base layout below `md` (768 px), tablet starts at `md` and desktop at `lg` (1024 px); the examples use 360, 768 and 1440 px containers. Select a device to resolve every role at that width, and a role to draw its real dimension above the table.
 
 <ResponsiveSpacing />
 
@@ -63,15 +88,29 @@ The gap, inset, offset, primitive spacing scale and shared control heights are f
         'header',
         'headerDesktop',
         'bottomNav',
+        'miniTimer',
         'sidebar',
         'rail',
       ].includes(name),
     ),
   )}
   preview="size"
+  uses={{
+    tap: 'Minimum hit area of every control',
+    controlSm: 'Small Button and ProviderButton, SegmentedControl, CalendarCell, TimeOption',
+    controlMd:
+      'Default Button, ProviderButton, Input, FormField, SegmentedControl; Textarea minimum',
+    controlLg: 'Large Button, ProviderButton, Input, FormField; block Skeleton',
+    header: 'Mobile header (no component yet)',
+    headerDesktop: 'Desktop header (no component yet)',
+    bottomNav: 'Toaster offset above the bottom navigation',
+    miniTimer: 'Toaster offset above the focus mini timer',
+    sidebar: 'Desktop sidebar (no component yet)',
+    rail: 'Tablet navigation rail (no component yet)',
+  }}
 />
 
-The icon-size scale is in [Iconography](?path=/docs/foundations-iconography--docs). Indicator, switch and other component-specific sizes remain in the token source for the owning component's documentation.
+The icon-size scale is in [Iconography](?path=/docs/foundations-iconography--docs). Component sizes (StatusPill, ProgressBar) are documented on their component pages. The switch, day status, indicator dot and status icon sizes in the token source have no component yet.
 
 ### Scale
 
@@ -91,8 +130,8 @@ Spacing and breakpoint values remain unchanged across light and dark modes, redu
 
 ## Accessibility
 
-- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content must reflow at 320 CSS px without horizontal scrolling, except content that inherently requires two-dimensional layout, such as a data table. The base layout works below the first 360 px breakpoint and the gutters are fluid. Not yet verified by a test: templates check reflow at 320 px when they are built. This page scrolls horizontally on purpose, to show rulers at their real size.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The AA criterion specifies 24 CSS px targets with defined exceptions. The shared touch target `tap` is 44 CSS px and `control-md` reaches it. Verified by `tests/foundations.test.ts`; each component checks its own hit area.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content must reflow at 320 CSS px without horizontal scrolling, except content that inherently requires two-dimensional layout, such as a data table. The base layout works below the first 360 px breakpoint and the gutters are fluid. Not verified by a test: no test renders AuthTemplate or another layout at 320 px. This page scrolls horizontally on purpose, to show rulers at their real size.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The AA criterion specifies 24 CSS px targets with defined exceptions. The shared touch target `tap` is 44 CSS px and `control-md` reaches it. The token values are verified by `tests/foundations.test.ts`; the 44 px hit areas of Segment and Tab by their own tests. The other controls are not verified by a test.
 
 ## In code
 
@@ -112,7 +151,7 @@ Spacing and breakpoint values remain unchanged across light and dark modes, redu
 </div>
 ```
 
-The Tailwind spacing base maps to `--mk-space-1`. For example, `gap-4` uses the 16 px step and `min-h-tap` uses `--mk-size-tap`. See [Installation](?path=/docs/guides-installation--docs) for the CSS and Tailwind entry points.
+The Tailwind spacing base maps to `--mk-space-1`, so `gap-4` is the 16 px step. The roles and shared sizes have their own utilities: `gap-inline`, `p-inset-card`, `min-h-tap`, `h-control-md`. Container, gutter and section roles have none; use their custom properties. See [Installation](?path=/docs/guides-installation--docs) for the CSS and Tailwind entry points.
 
 ## Do and don't
 
@@ -184,16 +223,14 @@ The Tailwind spacing base maps to `--mk-space-1`. For example, `gap-4` uses the 
         <td>
           Keep targets large enough for touch.
           <PracticeExample>
-            <span className="inline-grid size-tap place-items-center rounded-control border border-border-control">
-              <Search size={20} strokeWidth={1.75} />
-            </span>
+            <IconButton icon={Search} aria-label="Search" variant="secondary" />
           </PracticeExample>
         </td>
         <td>
           Use the icon drawing size as the target size.
           <PracticeExample>
             <span className="inline-grid size-5 place-items-center border border-border-control">
-              <Search size={20} strokeWidth={1.75} />
+              <Icon icon={Search} />
             </span>
           </PracticeExample>
         </td>
