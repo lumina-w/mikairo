@@ -44,6 +44,12 @@ export { Logo } from '@/components/atoms/logo';
 export type { LogoProps, LogoSize, LogoTone, LogoVariant } from '@/components/atoms/logo';
 export { Popover } from '@/components/atoms/popover';
 export type { PopoverAlign, PopoverProps, PopoverSide } from '@/components/atoms/popover';
+export { ProgressBar } from '@/components/atoms/progress-bar';
+export type {
+  ProgressBarProps,
+  ProgressBarSize,
+  ProgressBarTone,
+} from '@/components/atoms/progress-bar';
 export { Segment } from '@/components/atoms/segment';
 export type { SegmentProps } from '@/components/atoms/segment';
 export { Skeleton } from '@/components/atoms/skeleton';
@@ -59,6 +65,10 @@ export type {
   StackJustify,
   StackProps,
 } from '@/components/atoms/stack';
+export { StatusPill } from '@/components/atoms/status-pill';
+export type { StatusPillProps, StatusPillTone } from '@/components/atoms/status-pill';
+export { Tab } from '@/components/atoms/tab';
+export type { TabProps } from '@/components/atoms/tab';
 export { Text } from '@/components/atoms/text';
 export type { TextElement, TextProps, TextTone, TextVariant } from '@/components/atoms/text';
 export { Textarea } from '@/components/atoms/textarea';

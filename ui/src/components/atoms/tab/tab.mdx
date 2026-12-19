@@ -1,0 +1,255 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as TabStories from './tab.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={TabStories} />
+
+# Tab
+
+## Overview
+
+**Status:** `beta`
+
+A tab is one tab of a tab list: it shows one panel of content among several, such as the week, month and quarter goals, or the parts of a goal's detail. It is a Radix tabs trigger: at rest its label is flat and muted, and once selected it rises with a border, a shadow and a semibold label, so the choice never rests on colour alone.
+
+Tab uses no other component of the library; it is a Radix tabs trigger, so it only works inside a Radix tabs root and its list. The tab list, its sunken track, its name and its panels belong to a Tabs molecule that is not built yet; until it is, the product wraps its tabs in `@radix-ui/react-tabs` itself, as the previews on this page do around a single tab. Its look follows the [Segment](?path=/docs/atoms-segment--docs) of a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), with the `control` radius.
+
+## When to use
+
+- **Panels of content in one place:** each tab shows its own panel, and the rest of the screen stays.
+- **A setting or a filter that changes one value:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), which is a radio group.
+- **Moving to another screen:** Use a [Link](?path=/docs/atoms-link--docs) or the navigation; a tab never changes the address.
+- **A state with a name:** Use a [StatusPill](?path=/docs/atoms-statuspill--docs).
+
+## Anatomy
+
+1. **Tab:** a `button` with the `tab` role, as wide as its share of the list and at least 44 px wide, with the `control` radius, 12 px of padding on each side and a transparent border at rest.
+2. **Label:** the `children`, on one line, in the `control` style, `fg-muted` at rest and `fg` once hovered or selected.
+3. **Hit area:** a 44 px high area centred on the tab, whatever the list height.
+4. **Focus outline:** the base focus outline of the library, 2 px of `action`, 2 px outside the edge.
+
+<ThemePreview of={TabStories.Playground} />
+
+## Variants
+
+### Default
+
+Tab has one look; the tab list gives it its place in the track and its height.
+
+**When to use:** every tab of a tab list.
+
+**When not to use:** an option of a setting; use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
+
+<ThemePreview of={TabStories.Playground} />
+
+## Sizes
+
+Tab has no `size` prop: it fills the height of its list. The previews draw a `control-md` list (44 px); its hit area stays 44 px high in a shorter list.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Rest (<code>aria-selected="false"</code>)
+      </td>
+      <td>
+        Not selected: flat on the track, the label in <code>fg-muted</code>.
+      </td>
+      <ThemePreview of={TabStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over the tab: its label turns <code>fg</code> and the cursor turns into a
+        pointer.
+      </td>
+      <ThemePreview of={TabStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>
+        The tab has keyboard focus, reached with Tab or moved by the arrow keys: the focus outline
+        appears.
+      </td>
+      <ThemePreview of={TabStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Selected (<code>aria-selected="true"</code>)
+      </td>
+      <td>
+        Chosen by click, an arrow key, <kbd>Home</kbd> or <kbd>End</kbd>: <code>surface</code>, a{' '}
+        <code>border-control</code> border, the <code>sm</code> shadow and a semibold label in{' '}
+        <code>fg</code>; its panel shows.
+      </td>
+      <ThemePreview of={TabStories.Selected} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled (<code>disabled</code>)
+      </td>
+      <td>
+        A tab with nothing to show yet: dimmed with the <code>disabled</code> opacity, the cursor
+        says it is not allowed, and the arrow keys skip it.
+      </td>
+      <ThemePreview of={TabStories.Disabled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The change between states is a `micro` transition with the `standard` easing.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Tab', token: '--mk-radius-control' },
+    { part: 'Label', token: '--mk-text-style-control' },
+    { part: 'Label', token: '--mk-color-fg-muted' },
+    { part: 'Label on hover and selected', token: '--mk-color-fg' },
+    { part: 'Padding', token: '--mk-space-3' },
+    { part: 'Hit area and minimum width', token: '--mk-size-tap' },
+    { part: 'Selected tab', token: '--mk-color-surface' },
+    { part: 'Selected tab', token: '--mk-color-border-control' },
+    { part: 'Selected tab', token: '--mk-shadow-sm' },
+    { part: 'Selected label', token: '--mk-font-weight-semibold' },
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Focus outline', token: '--mk-offset-focus' },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Transition', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={TabStories} />
+
+`value` must be unique in the list: it is what the tabs root reports to `onValueChange`, what a controlled `value` selects, and what ties the tab to the panel of the same `value`. `disabled` keeps a tab out of reach. Tab takes no `className`: its look and its place come from the tab list.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. Each tab controls its panel (`aria-controls`) and the panel is labelled by its tab. Verified by `src/components/atoms/tab/tab.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The selected tab is raised with a border, a shadow and a semibold label. Verified by `src/components/atoms/tab/tab.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys move between tabs and select them, skipping a disabled one. Verified by `src/components/atoms/tab/tab.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base `:focus-visible` outline of `src/styles/base.css` draws 2 px of `action` around the tab. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs into the list and reads the computed outline.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every tab is at least 44 px wide and has a 44 px high hit area. Verified by `src/components/atoms/tab/tab.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A tab is named by its label and exposes `aria-selected`, inside a `tablist` named by the product. Verified by `src/components/atoms/tab/tab.test.tsx`.
+
+The keys belong to the Radix tab list: one tab stop for the whole list, and the arrow keys move the selection, which shows the panel at once.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the selected tab, then out of the list to the panel.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>←</kbd> <kbd>→</kbd>
+      </td>
+      <td>
+        Move the focus to the previous or next tab and select it, wrapping at the ends and skipping
+        a disabled tab.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Home</kbd> <kbd>End</kbd>
+      </td>
+      <td>Move the focus to the first or last tab and select it.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** one or two words, sentence case, no final period, passed by the product in its language: Week, Month, Quarter.
+- **List name:** the tab list gets an `aria-label` that says what the tabs switch, such as Period.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Place tabs inside a named tab list.
+        <PracticeExample>
+          <code>{'<Tabs.List aria-label="Period"><Tab value="week">Week</Tab>…</Tabs.List>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Place a tab on its own, outside a tab list.
+        <PracticeExample>
+          <code>{'<Tab value="week">Week</Tab>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show a panel for each tab.
+        <PracticeExample>
+          <code>{'<Tabs.Content value="week">…</Tabs.Content>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use tabs to set a value with no panel; use a SegmentedControl.
+        <PracticeExample>
+          <code>{'<Tab value="es">ES</Tab>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Disable a tab with nothing to show yet.
+        <PracticeExample>
+          <code>{'<Tab value="quarter" disabled>Quarter</Tab>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide a tab, so the list changes shape.
+        <PracticeExample>
+          <code>{'{hasQuarter && <Tab value="quarter">Quarter</Tab>}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep each label to a word or two.
+        <PracticeExample>
+          <code>{'<Tab value="month">Month</Tab>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write a sentence in a tab.
+        <PracticeExample>
+          <code>{'<Tab value="month">Goals of this month</Tab>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

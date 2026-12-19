@@ -1,0 +1,328 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as ProgressBarStories from './progress-bar.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={ProgressBarStories} />
+
+# ProgressBar
+
+## Overview
+
+**Status:** `beta`
+
+A progress bar shows how far a value has come towards a goal: a track, a fill that stops at the end of the track, and optional markers for the minimum that still counts, the end of the track and the pace. The product passes the numbers, the colour and the words; the bar only draws them, so the same bar serves a habit's day, a goal's period and a metric.
+
+ProgressBar uses no other component of the library: the track, the fill and the markers are its own elements. The goal screens place it in goal cards (`sm`) and the goal detail (`md`); no other component of the library renders it yet.
+
+## When to use
+
+- **An amount towards a known end:** pages read of a goal, liters of water of a daily target, items done of a plan.
+- **Work whose length is unknown:** Use a [Spinner](?path=/docs/atoms-spinner--docs) or a [Skeleton](?path=/docs/atoms-skeleton--docs).
+- **A state with a name, such as Approved:** Use a [StatusPill](?path=/docs/atoms-statuspill--docs).
+- **A value the person sets:** Use a [FormField](?path=/docs/molecules-formfield--docs) with `type="number"`; a progress bar is never dragged.
+
+## Anatomy
+
+1. **Track:** a full-width bar, `track` colour, `full` radius, 8 px high (`md`) or 4 px (`sm`).
+2. **Fill:** from the start of the track to `value / max`, capped at the end, in the colour of `tone`, with the `full` radius; its width moves with the `base` duration and the `standard` easing.
+3. **Minimum marker (optional):** a 2 by 14 px bar in `fg` at `minimum / max`, centred on the track, with a 2 px `surface` halo; hidden when `minimum` is not below `max`.
+4. **Goal marker (optional):** the same shape in `fg-subtle` at the end of the track, with `goalMarker`.
+5. **Pace marker (optional):** the same shape in `action` at `pace / max`.
+
+<ThemePreview of={ProgressBarStories.Playground} />
+
+## Variants
+
+### Tones
+
+`tone` paints the fill with the colour role of the same name; `action` by default. The product picks it, since only it knows the rule: the minimum reached, the goal reached or behind the pace.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tone</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>action</code>
+      </td>
+      <td>In progress, the default.</td>
+      <ThemePreview of={ProgressBarStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>success</code>
+      </td>
+      <td>The minimum is reached.</td>
+      <ThemePreview of={ProgressBarStories.Success} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>achievement</code>
+      </td>
+      <td>The goal is reached.</td>
+      <ThemePreview of={ProgressBarStories.Achievement} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>warning</code>
+      </td>
+      <td>Behind the pace.</td>
+      <ThemePreview of={ProgressBarStories.Warning} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+### Markers
+
+Markers are combined from three props: `minimum`, `goalMarker` and `pace`. Each is a 2 by 14 px bar with a `surface` halo, so it stays visible on the fill and on the track.
+
+<table>
+  <thead>
+    <tr>
+      <th>Markers</th>
+      <th>Props</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>None</td>
+      <td>None</td>
+      <td>A plain amount towards a goal.</td>
+      <ThemePreview of={ProgressBarStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Minimum</td>
+      <td>
+        <code>minimum</code>
+      </td>
+      <td>A habit with a minimum below its goal.</td>
+      <ThemePreview of={ProgressBarStories.Minimum} layout="cells" />
+    </tr>
+    <tr>
+      <td>Minimum and goal</td>
+      <td>
+        <code>minimum</code>, <code>goalMarker</code>
+      </td>
+      <td>The same, with the end of the track marked.</td>
+      <ThemePreview of={ProgressBarStories.MinimumAndGoal} layout="cells" />
+    </tr>
+    <tr>
+      <td>Pace</td>
+      <td>
+        <code>pace</code>
+      </td>
+      <td>A goal of a period: where the value should be by now.</td>
+      <ThemePreview of={ProgressBarStories.Pace} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Track height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>progress-track</code> (8 px)
+      </td>
+      <td>The default, in a detail view.</td>
+      <ThemePreview of={ProgressBarStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>
+        <code>progress-track-sm</code> (4 px)
+      </td>
+      <td>In a card or a list row.</td>
+      <ThemePreview of={ProgressBarStories.Small} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The markers keep their 14 px height at both sizes, centred on the track.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Empty</td>
+      <td>
+        <code>value</code> is 0 or less: the track shows alone.
+      </td>
+      <ThemePreview of={ProgressBarStories.Empty} layout="cells" />
+    </tr>
+    <tr>
+      <td>Partial</td>
+      <td>
+        <code>value</code> is between 0 and <code>max</code>: the fill covers its share.
+      </td>
+      <ThemePreview of={ProgressBarStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Complete</td>
+      <td>
+        <code>value</code> is <code>max</code> or more: the fill covers the whole track and stops
+        there.
+      </td>
+      <ThemePreview of={ProgressBarStories.Complete} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled (<code>disabled</code>)
+      </td>
+      <td>
+        Progress that can no longer change, such as a closed goal: dimmed with the{' '}
+        <code>disabled</code> opacity, while <code>valueText</code> says it in words.
+      </td>
+      <ThemePreview of={ProgressBarStories.Disabled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+ProgressBar is not interactive: it has no hover, focus or pressed look. A change of `value` moves the fill with the `base` duration and the `standard` easing; under reduced motion the duration is 0, so the fill jumps to its new width.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Track', token: '--mk-color-track' },
+    { part: 'Track and fill', token: '--mk-radius-full' },
+    { part: 'Track (md)', token: '--mk-size-progress-track' },
+    { part: 'Track (sm)', token: '--mk-size-progress-track-sm' },
+    { part: 'Fill (action)', token: '--mk-color-action' },
+    { part: 'Fill (success)', token: '--mk-color-success' },
+    { part: 'Fill (achievement)', token: '--mk-color-achievement' },
+    { part: 'Fill (warning)', token: '--mk-color-warning' },
+    { part: 'Marker', token: '--mk-size-progress-marker-width' },
+    { part: 'Marker', token: '--mk-size-progress-marker-height' },
+    { part: 'Marker halo', token: '--mk-color-surface' },
+    { part: 'Minimum marker', token: '--mk-color-fg' },
+    { part: 'Goal marker', token: '--mk-color-fg-subtle' },
+    { part: 'Pace marker', token: '--mk-color-action' },
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Fill motion', token: '--mk-motion-duration-base' },
+    { part: 'Fill motion', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={ProgressBarStories} />
+
+`max` is the value that fills the track and must be greater than 0; `value`, `minimum` and `pace` are in the same unit. `value` is reported to assistive technology as it is, even past `max`, while the fill stops at the end of the track. `label` names the bar and `valueText` says the value in words, both in the product's language. ProgressBar takes no `className`: it fills the width of its container.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. `valueText` says the value, the minimum and the pace in words, since the markers are only drawn. Verified by `src/components/atoms/progress-bar/progress-bar.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The tone repeats what the length of the fill and the words already say; the markers differ by place as well as colour. Verified by `src/components/atoms/progress-bar/progress-bar.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphics needed to understand the content have a contrast ratio of at least 3:1. The markers are separated from the fill and the track by their `surface` halo. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`; axe does not measure graphics, so the ratio of each marker is not yet verified by a test.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. The fill moves with the `base` duration, which reduced motion sets to 0. Verified by `src/components/atoms/progress-bar/progress-bar.test.tsx`, which checks the `base` duration on the fill, and `tests/foundations.test.ts`, which checks that reduced motion sets it to 0.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Elements expose their name, role and value. A `progressbar` named by `label`, with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext`; a disabled bar keeps them, and its `valueText` says that the progress is closed, since a progress bar has no disabled state in ARIA. Verified by `src/components/atoms/progress-bar/progress-bar.test.tsx`.
+
+ProgressBar takes no keyboard input: it is not focusable, and a screen reader reads its name and `valueText` where it sits.
+
+## Content
+
+- **Label:** what is counted, in a few words, such as Pages read; the name of the goal when the bar stands alone.
+- **Value text:** the value and the goal with their unit, then the minimum or the pace when a marker shows them: "1.2 L of 2 L, minimum 1.5 L".
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say the value in words with its unit.
+        <PracticeExample>
+          <code>{'<ProgressBar valueText="1.2 L of 2 L" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave assistive technology with a bare percentage.
+        <PracticeExample>
+          <code>{'<ProgressBar valueText="60%" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the real value, even past the goal.
+        <PracticeExample>
+          <code>{'<ProgressBar value={23} max={20} tone="achievement" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Cap the value yourself, so the overshoot is lost.
+        <PracticeExample>
+          <code>{'<ProgressBar value={Math.min(23, 20)} max={20} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pick the tone from the rule the product applies.
+        <PracticeExample>
+          <code>{'<ProgressBar tone={behind ? "warning" : "action"} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a tone as decoration.
+        <PracticeExample>
+          <code>{'<ProgressBar tone="achievement" value={2} max={20} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the small size in cards and lists.
+        <PracticeExample>
+          <code>{'<ProgressBar size="sm" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Stretch the track with a class.
+        <PracticeExample>
+          <code>{'<div className="h-3"><ProgressBar … /></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
