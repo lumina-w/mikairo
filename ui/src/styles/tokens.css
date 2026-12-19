@@ -229,7 +229,6 @@
   --mk-motion-duration-micro: 150ms;
   --mk-motion-duration-base: 200ms;
   --mk-motion-duration-sheet: 250ms;
-  --mk-motion-duration-brand-intro: 450ms;
   --mk-motion-duration-skeleton: 1200ms;
   --mk-motion-duration-sync: 1400ms;
   --mk-motion-reduced-fade: 150ms;
@@ -467,7 +466,6 @@
     --mk-motion-duration-micro: 0ms;
     --mk-motion-duration-base: 0ms;
     --mk-motion-duration-sheet: 0ms;
-    --mk-motion-duration-brand-intro: 0ms;
     --mk-motion-duration-skeleton: 0ms;
     --mk-motion-duration-sync: 0ms;
   }
