@@ -4,9 +4,11 @@ import { Icon } from '@/components/atoms/icon';
 import { Tooltip, type TooltipSide } from '@/components/atoms/tooltip';
 import { cn } from '@/lib/cn';
 
+// The room is the bubble plus the invisible part of the trigger's 44 px hit area on the other side
+// of the icon, so what shows (bubble and icon) is what sits centered.
 const bubbleRoom: Record<TooltipSide, string> = {
-  top: 'pt-8',
-  bottom: 'pb-8',
+  top: 'pt-[2.625rem]',
+  bottom: 'pb-[2.625rem]',
   left: 'pl-56',
   right: 'pr-56',
 };
@@ -20,6 +22,8 @@ const meta = {
     content: 'Days in a row you met the habit',
     // Controlled, so every preview stays open: Radix closes a tooltip when another one opens.
     open: true,
+    // The card clips the bubble, so it keeps its side even near the edge of the window.
+    avoidCollisions: false,
     // A neutral trigger, so the page shows the tooltip and not another atom.
     children: (
       <span

@@ -6,6 +6,11 @@ import { cn } from '@/lib/cn';
 export type TooltipSide = 'top' | 'right' | 'bottom' | 'left';
 
 export interface TooltipProps {
+  /**
+   * Flips the bubble to the other side when the viewport has no room. Turn it off to keep the side
+   * fixed, as in documentation previews, where the card clips what flips out of it.
+   */
+  avoidCollisions?: boolean;
   /** The trigger: one focusable element, such as a disabled Button or an info icon. */
   children: ReactElement<{ 'aria-describedby'?: string }>;
   /** Classes for the wrapper, such as `w-full` around a full-width trigger. */
@@ -37,6 +42,7 @@ export interface TooltipProps {
  * reader hears it on focus without waiting for the bubble.
  */
 export function Tooltip({
+  avoidCollisions = true,
   children,
   className,
   content,
@@ -63,6 +69,7 @@ export function Tooltip({
         <RadixTooltip.Content
           side={side}
           sideOffset={4}
+          avoidCollisions={avoidCollisions}
           collisionPadding={8}
           // The description above is the accessible one; this copy only shows it.
           aria-hidden

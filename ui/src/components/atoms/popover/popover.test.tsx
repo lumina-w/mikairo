@@ -41,4 +41,19 @@ describe('Popover', () => {
     );
     expect(container.querySelector('[data-theme="dark"] [role="dialog"]')).not.toBeNull();
   });
+
+  it('keeps its side when collisions are off', () => {
+    render(
+      <Popover
+        label="Week plan"
+        open
+        side="bottom"
+        avoidCollisions={false}
+        trigger={<button type="button">This week</button>}
+      >
+        Plan
+      </Popover>,
+    );
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-side', 'bottom');
+  });
 });

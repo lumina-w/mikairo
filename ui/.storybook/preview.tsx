@@ -21,7 +21,7 @@ const preview: Preview = {
   decorators: [
     (Story) => (
       // The example sits centered both ways; a story that fills its row sets its own width.
-      <div className="flex flex-1 flex-col items-center justify-center bg-bg p-4 text-fg [&>*]:max-w-full">
+      <div className="flex flex-1 flex-col items-center justify-center bg-bg p-4 text-fg">
         <Story />
       </div>
     ),

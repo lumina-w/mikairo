@@ -96,6 +96,15 @@ describe('Tooltip', () => {
     expect(document.querySelectorAll('[data-side]')).toHaveLength(2);
   });
 
+  it('keeps its side when collisions are off', () => {
+    render(
+      <Tooltip content="Why" side="left" open avoidCollisions={false}>
+        <button type="button">Save</button>
+      </Tooltip>,
+    );
+    expect(bubble()).toHaveAttribute('data-side', 'left');
+  });
+
   it('leaves the description to the caller when describeChild is off', () => {
     render(
       <Tooltip content="Why" id="reason" describeChild={false}>

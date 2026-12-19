@@ -7,6 +7,14 @@ const meta = {
   component: FieldMessage,
   tags: ['beta'],
   args: { children: 'Use the email you sign in with' },
+  // As wide as its text up to a field's width, so a short message does not wrap in a narrow preview.
+  decorators: [
+    (Story) => (
+      <div className="w-max max-w-80">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof FieldMessage>;
 
 export default meta;
@@ -30,7 +38,7 @@ export const Wrapping: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="w-full max-w-60">
+      <div className="max-w-60">
         <Story />
       </div>
     ),

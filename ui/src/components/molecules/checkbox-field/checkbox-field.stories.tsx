@@ -1,6 +1,7 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { Link } from '@/components/atoms/link';
 import { CheckboxField } from '@/components/molecules/checkbox-field';
+import { cn } from '@/lib/cn';
 
 const terms = (
   <>
@@ -9,9 +10,16 @@ const terms = (
   </>
 );
 
-// A typed decorator: an inline one would make Storybook infer the union props as never.
-const narrow: Decorator = (Story) => (
-  <div className="w-full max-w-80">
+// A typed decorator: an inline one would make Storybook infer the union props as never. The end
+// padding mirrors the invisible start of the checkbox's 44 px hit area, and the bottom one its
+// invisible top when a message sits under the label, so the field shows centered.
+const narrow: Decorator = (Story, { args }) => (
+  <div
+    className={cn(
+      'w-max max-w-full pe-[0.6875rem]',
+      Boolean(args.helper || args.error) && 'pb-[0.625rem]',
+    )}
+  >
     <Story />
   </div>
 );

@@ -13,6 +13,11 @@ export interface PopoverProps {
    * end button opens it.
    */
   anchorRef?: RefObject<HTMLElement | null>;
+  /**
+   * Flips the panel to the other side when the viewport has no room. Turn it off to keep the side
+   * fixed, as in documentation previews, where the card clips what flips out of it.
+   */
+  avoidCollisions?: boolean;
   /** The content of the panel, such as a Calendar. */
   children: ReactNode;
   /** Extra classes for the panel, such as its padding. */
@@ -47,6 +52,7 @@ export interface PopoverProps {
 export function Popover({
   align = 'start',
   anchorRef,
+  avoidCollisions = true,
   children,
   className,
   defaultOpen,
@@ -67,6 +73,7 @@ export function Popover({
         align={align}
         side={side}
         sideOffset={4}
+        avoidCollisions={avoidCollisions}
         collisionPadding={8}
         onOpenAutoFocus={onOpenAutoFocus}
         className={cn(

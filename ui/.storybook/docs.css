@@ -156,6 +156,11 @@
 .sbdocs-content [data-theme-preview] {
   contain: layout paint;
 }
+/* The panel's height follows the window (Radix measures the room left below it); in a preview it
+   keeps its full height whatever the scroll. */
+.sbdocs-content [data-theme-preview] [data-radix-popper-content-wrapper] > * {
+  max-height: none;
+}
 .sbdocs-content [data-theme-preview],
 .sbdocs-content [data-theme-preview] > .sb-story,
 .sbdocs-content [data-theme-preview] > .sb-story > div {

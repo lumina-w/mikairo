@@ -7,7 +7,7 @@ const loop: Decorator = (Story, context) => {
   const [round, setRound] = useState(0);
   const { onDismiss } = context.args as Partial<ToastProps>;
   return (
-    <div className="flex min-h-16 items-end">
+    <div className="flex min-h-16 items-center">
       <Story
         key={round}
         args={{

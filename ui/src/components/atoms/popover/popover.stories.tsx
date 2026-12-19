@@ -14,6 +14,8 @@ const meta = {
     label: 'Week plan',
     // Controlled, so every preview stays open: Radix closes a popover when the focus leaves it.
     open: true,
+    // The card clips the panel, so it keeps its side even near the edge of the window.
+    avoidCollisions: false,
     // The page does not jump to the panel of a preview.
     onOpenAutoFocus: (event: Event) => event.preventDefault(),
     trigger: (
@@ -28,14 +30,14 @@ const meta = {
     ),
   },
   argTypes: { trigger: { control: false }, children: { control: false } },
-  // The panel floats, so an open preview reserves its room (272 x 160 px): the trigger and the open
+  // The panel floats, so an open preview reserves its room (272 px wide, 104 px below the trigger): the trigger and the open
   // panel are centered together in the preview, the trigger on the side the panel aligns to.
   decorators: [
     (Story, { args }) => (
       <div
         className={cn(
           'flex',
-          args.open && 'min-h-40 w-[17rem]',
+          args.open && 'w-[17rem] pb-[6.5rem]',
           args.align === 'end' ? 'justify-end' : args.align === 'center' ? 'justify-center' : '',
         )}
       >

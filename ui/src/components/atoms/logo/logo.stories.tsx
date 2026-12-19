@@ -24,7 +24,7 @@ export const Mono: Story = {
   args: { tone: 'mono', variant: 'full' },
   decorators: [
     (Story) => (
-      <span className="text-fg-muted">
+      <span className="inline-flex text-fg-muted">
         <Story />
       </span>
     ),

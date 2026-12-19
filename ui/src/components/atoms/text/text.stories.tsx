@@ -7,6 +7,14 @@ const meta = {
   component: Text,
   tags: ['beta'],
   args: { children: 'Your week, as you lived it' },
+  // A line that wraps in a narrow preview stays centered like a short one.
+  decorators: [
+    (Story) => (
+      <div className="text-center">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof Text>;
 
 export default meta;
