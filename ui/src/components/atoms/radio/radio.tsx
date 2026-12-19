@@ -65,7 +65,8 @@ export function Radio({
         // area is a pseudo-element centred on it.
         "relative inline-flex size-5 shrink-0 items-center justify-center rounded-full border-(length:--mk-border-width-emphasis) bg-surface transition-control before:absolute before:top-1/2 before:left-1/2 before:size-tap before:-translate-1/2 before:content-['']",
         invalid ? 'border-danger' : 'border-border-control',
-        !disabled && 'hover:border-fg-subtle',
+        // An invalid radio keeps its danger border under the pointer.
+        !disabled && !invalid && 'hover:border-fg-subtle',
         'data-[state=checked]:border-action',
         // Checked keeps the action dot, but an invalid radio keeps its danger border around it.
         invalid && 'data-[state=checked]:border-danger',

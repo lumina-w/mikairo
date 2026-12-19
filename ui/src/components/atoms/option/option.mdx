@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 An option is one row of a listbox, such as a day of the week start or a timezone in the preferences of onboarding. It has a label, an optional description and leading icon, and a check mark once chosen. The focus stays on the listbox, which moves the active row with the arrow keys and points at it with `aria-activedescendant`, so an option is never tabbable.
 
-Option draws its leading glyph and its check mark with the [Icon](?path=/docs/atoms-icon--docs) atom. The select that opens the listbox, with its keys, is a molecule that is not built yet; until it is, the product renders options inside an element with the `listbox` role, as the previews on this page do. An hour or a minute of a time picker is a [TimeOption](?path=/docs/atoms-timeoption--docs), a pressed button with its own focus.
+Option draws its leading glyph and its check mark with the [Icon](?path=/docs/atoms-icon--docs) atom. The select that opens the listbox, with its keys, is a molecule that is not built yet; until it exists the product does not use Option, and does not build a listbox by hand. The previews on this page draw a plain `listbox` around a single option. An hour or a minute of a time picker is a [TimeOption](?path=/docs/atoms-timeoption--docs), a pressed button with its own focus.
 
 ## When to use
 
@@ -23,8 +23,8 @@ Option draws its leading glyph and its check mark with the [Icon](?path=/docs/at
 
 ## Anatomy
 
-1. **Row:** a `div` with the `option` role, as wide as the list, at least 48 px high, with the `control` radius and 12 px of padding on each side.
-2. **Icon (optional):** a 20 px [Icon](?path=/docs/atoms-icon--docs) in `fg-muted`, decorative, before the label.
+1. **Row:** a `div` with the `option` role, as wide as the list, at least 48 px high, with the `control` radius, 12 px of padding on the sides and 8 px above and below.
+2. **Icon (optional):** a 20 px [Icon](?path=/docs/atoms-icon--docs) in `fg-muted`, decorative, before the label; `fg-subtle` with the `disabled` opacity on a disabled option.
 3. **Label:** the `children`, in the `body` style, on one line, cut with an ellipsis when too long; it starts the option's name.
 4. **Description (optional):** a second line in the `caption` style and `fg-muted`, read after the label as part of the option's name.
 5. **Check mark:** a 20 px check in `action-text` at the end, only on the chosen option; its place is kept on every row so the labels line up.
@@ -133,8 +133,9 @@ Both sizes grow with a description, so it never clips.
         Disabled (<code>disabled</code>)
       </td>
       <td>
-        An option that cannot be chosen now: the label in <code>fg-subtle</code>, the reason under
-        it, <code>aria-disabled</code>, and clicks are ignored.
+        An option that cannot be chosen now: the label in <code>fg-subtle</code>, the icon dimmed
+        with the <code>disabled</code> opacity, the reason under it, <code>aria-disabled</code>, no
+        hover or active fill, and clicks are ignored.
       </td>
       <ThemePreview of={OptionStories.Disabled} layout="cells" />
     </tr>
@@ -150,7 +151,8 @@ The change between states is a `micro` transition with the `standard` easing.
     { part: 'Row', token: '--mk-radius-control' },
     { part: 'Row, md', token: '--mk-size-control-lg' },
     { part: 'Row, sm', token: '--mk-size-control-md' },
-    { part: 'Padding', token: '--mk-space-3' },
+    { part: 'Padding, sides', token: '--mk-space-3' },
+    { part: 'Padding, top and bottom', token: '--mk-space-2' },
     { part: 'Gap', token: '--mk-space-3' },
     { part: 'Row on hover', token: '--mk-color-surface-sunken' },
     { part: 'Active row', token: '--mk-color-action-subtle' },
@@ -161,7 +163,8 @@ The change between states is a `micro` transition with the `standard` easing.
     { part: 'Description and icon', token: '--mk-color-fg-muted' },
     { part: 'Check mark', token: '--mk-color-action-text' },
     { part: 'Icon and check mark', token: '--mk-size-icon-md' },
-    { part: 'Disabled label and reason', token: '--mk-color-fg-subtle' },
+    { part: 'Disabled label, reason and icon', token: '--mk-color-fg-subtle' },
+    { part: 'Disabled icon', token: '--mk-opacity-disabled' },
     { part: 'Transition', token: '--mk-motion-duration-micro' },
     { part: 'Transition', token: '--mk-motion-easing-standard' },
   ]}

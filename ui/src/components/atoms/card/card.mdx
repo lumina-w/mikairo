@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A card is a surface that groups content that belongs together, such as the starting point at the end of onboarding: a box with the `card` radius, a 1 px border and an inner padding. It is static and has no slots: the product passes its content as children, usually [Text](?path=/docs/atoms-text--docs), as the previews on this page do.
 
-Card uses no other component of the library. The option cards of onboarding wrap it with a [Radio](?path=/docs/atoms-radio--docs) and their own hover and focus, using its `selected` tone once chosen; that radio card group is a molecule that is not built yet.
+Card uses no other component of the library. The option cards of onboarding will wrap it with a [Radio](?path=/docs/atoms-radio--docs) and their own hover and focus, using its `selected` tone once chosen; that radio card group is a molecule that is not built yet, and until it exists the product does not build option cards by hand.
 
 ## When to use
 
@@ -205,7 +205,11 @@ Card takes no keyboard input: it is not focusable, and a screen reader reads its
       <td>
         Mark a chosen option card with a radio as well as the tone.
         <PracticeExample>
-          <code>{'<Card tone="selected"><Radio value="build" />…</Card>'}</code>
+          <code>
+            {
+              '<Card tone="selected"><Radio value="build" id="build" /><Label htmlFor="build">Build habits</Label></Card>'
+            }
+          </code>
         </PracticeExample>
       </td>
       <td>
@@ -231,9 +235,9 @@ Card takes no keyboard input: it is not focusable, and a screen reader reads its
     </tr>
     <tr>
       <td>
-        Make the whole option card clickable in its molecule.
+        Leave the choice to the radio inside the card, in the radio card group molecule.
         <PracticeExample>
-          <code>{'<RadioCard value="build">Build habits</RadioCard>'}</code>
+          <code>{'<Card tone="selected"><Radio value="build" id="build" />…</Card>'}</code>
         </PracticeExample>
       </td>
       <td>

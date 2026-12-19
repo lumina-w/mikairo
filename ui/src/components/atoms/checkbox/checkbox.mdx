@@ -67,8 +67,8 @@ Checkbox has one size: a 22 px box (`size-5.5`, the size the request set; there 
     <tr>
       <td>Hover</td>
       <td>
-        A pointer is over it: the border turns <code>fg-subtle</code>. A disabled checkbox keeps its
-        border.
+        A pointer is over it: the border turns <code>fg-subtle</code>. A disabled or invalid
+        checkbox keeps its border.
       </td>
       <ThemePreview of={CheckboxStories.Hover} layout="cells" />
     </tr>
@@ -150,7 +150,7 @@ Every other attribute of a native checkbox (`id`, `name`, `value`, `checked`, `d
 
 ## Accessibility
 
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Checked shows a check mark, not only a fill, and an invalid box keeps its danger border when checked. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Checked shows a check mark, not only a fill, and an invalid box keeps its danger border when checked and under the pointer. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The border is `border-control`, a non-text pair on `bg` and `surface`, and the checked fill is `action`, a non-text pair on `bg` and `surface`. Verified by `tests/foundations.test.ts`.
 - [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled checkbox closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native checkbox, toggled with Space. Verified by `src/components/atoms/checkbox/checkbox.test.tsx`.

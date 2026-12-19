@@ -56,4 +56,16 @@ describe('Checkbox', () => {
     expect(box.className).toContain('peer-checked:border-danger');
     expect(box.className).not.toContain('peer-checked:border-action');
   });
+
+  it('keeps the danger border of an invalid box under the pointer', () => {
+    const { container } = render(
+      <>
+        <Checkbox aria-label="Invalid" invalid />
+        <Checkbox aria-label="Valid" />
+      </>,
+    );
+    const [invalid, valid] = container.querySelectorAll<HTMLElement>('input + span');
+    expect(invalid!.className).not.toContain('peer-hover:border-fg-subtle');
+    expect(valid!.className).toContain('peer-hover:border-fg-subtle');
+  });
 });

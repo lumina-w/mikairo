@@ -52,11 +52,12 @@ describe('Radio', () => {
     expect(screen.getByRole('radio', { name: 'Both' })).toBeChecked();
   });
 
-  it('marks itself invalid with the danger border', () => {
+  it('marks itself invalid with the danger border, kept under the pointer', () => {
     render(<Intent invalid />);
     const build = screen.getByRole('radio', { name: 'Build habits' });
     expect(build).toHaveAttribute('aria-invalid', 'true');
     expect(build.className).toContain('border-danger');
+    expect(build.className).not.toContain('hover:border-fg-subtle');
   });
 
   it('stays focusable but unselectable when disabled, and says why', async () => {

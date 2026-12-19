@@ -12,14 +12,14 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A radio is one answer of a question that takes exactly one, such as what the person wants to do with their habits in onboarding. It is a 20 px circle that shows an 8 px dot once checked, so the choice never rests on colour alone. It is a Radix radio group item, so it only works inside a Radix radio group, which gives the arrow keys, the single tab stop and the name of the question.
 
-A disabled radio is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus. A radio renders no text of its own: a [Label](?path=/docs/atoms-label--docs) points at its `id`, or it takes an `aria-label`. The option cards of onboarding place it inside a [Card](?path=/docs/atoms-card--docs) with its label; that radio card group is a molecule that is not built yet.
+A disabled radio is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus. A radio renders no text of its own: a [Label](?path=/docs/atoms-label--docs) points at its `id`, or it takes an `aria-label`. The option cards of onboarding will place it inside a [Card](?path=/docs/atoms-card--docs) with its label. The product does not use Radio on its own: the group that names the question and holds the radios is a molecule that is not built yet, and until it exists the product does not build that group by hand.
 
 ## When to use
 
 - **One answer among a few, all visible:** a radio for each answer, inside one named group.
 - **Two to four short options in a bar:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
 - **Several answers at once:** Use a [Checkbox](?path=/docs/atoms-checkbox--docs) for each.
-- **A long list of answers:** Use a select with [Option](?path=/docs/atoms-option--docs) rows.
+- **A long list of answers:** a listbox of [Option](?path=/docs/atoms-option--docs) rows, in a select molecule that is not built yet.
 
 ## Anatomy
 
@@ -63,7 +63,8 @@ Radio has one size: a 20 px circle (`size-5`; there is no size token for it yet)
     <tr>
       <td>Hover</td>
       <td>
-        A pointer is over the radio: the border turns <code>fg-subtle</code>.
+        A pointer is over the radio: the border turns <code>fg-subtle</code>. A disabled or invalid
+        radio keeps its border.
       </td>
       <ThemePreview of={RadioStories.Hover} layout="cells" />
     </tr>
@@ -151,7 +152,7 @@ The change between states is a `micro` transition with the `standard` easing.
 ## Accessibility
 
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The radios sit in a `radiogroup` named by the question. Verified by `src/components/atoms/radio/radio.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A checked radio shows a dot, not only a coloured border. Verified by `src/components/atoms/radio/radio.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A checked radio shows a dot, not only a coloured border, and an invalid radio keeps its danger border under the pointer. Verified by `src/components/atoms/radio/radio.test.tsx`.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The border is `border-control` and the dot `action`, both non-text pairs on `bg` and `surface`. Verified by `tests/foundations.test.ts`.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys move between radios and check them; a disabled radio takes the focus but not the choice. Verified by `src/components/atoms/radio/radio.test.tsx`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base `:focus-visible` outline draws 2 px of `action` around the circle. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs into the group and reads the outline width, colour and offset.

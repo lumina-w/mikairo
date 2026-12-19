@@ -71,7 +71,8 @@ export function Checkbox({
         className={cn(
           'pointer-events-none flex size-5.5 items-center justify-center rounded-sm border-(length:--mk-border-width-emphasis) bg-surface text-on-action transition-control',
           invalid ? 'border-danger' : 'border-border-control',
-          !disabled && 'peer-hover:border-fg-subtle',
+          // An invalid box keeps its danger border under the pointer.
+          !disabled && !invalid && 'peer-hover:border-fg-subtle',
           'peer-checked:border-action peer-checked:bg-action peer-checked:[&>svg]:scale-100 peer-checked:[&>svg]:opacity-100',
           // Checked keeps the action fill, but an invalid box keeps its danger border on top of it.
           invalid && 'peer-checked:border-danger',

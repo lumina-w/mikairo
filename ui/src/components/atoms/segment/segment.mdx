@@ -12,13 +12,13 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A segment is one option of a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), or, in its `tile` variant, one square of a scale, such as the 1 to 10 of onboarding. It is a radio of the Radix radio group around it: a segment rises with a border, a shadow and a semibold label once selected, and a tile fills with `action` and a semibold number, so the choice never rests on colour alone.
 
-Segment uses no other component of the library; it is a Radix radio group item, so it only works inside a radio group. Only the [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) renders it: the SegmentedControl draws the sunken track, holds the radio group with its name, its value and its keyboard, sets the track height with its `size`, and turns each of its `options` into one Segment (`label` as the children, `value`, `ariaLabel` as `aria-label`, and `lang`). The scale that lays tiles out in a grid, with its question and its anchors, is a molecule that is not built yet; until it is, the product wraps tiles in `@radix-ui/react-radio-group` itself. The previews on this page draw the track around a single segment, and a five-column grid around a single tile.
+Segment uses no other component of the library; it is a Radix radio group item, so it only works inside a radio group. The [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) renders the default segments: the SegmentedControl draws the sunken track, holds the radio group with its name, its value and its keyboard, sets the track height with its `size`, and turns each of its `options` into one Segment (`label` as the children, `value`, `ariaLabel` as `aria-label`, and `lang`). The scale that lays tiles out in a grid, with its question and its anchors, is a molecule that is not built yet; until it exists the product does not use tiles, and does not build that grid by hand. The previews on this page draw the track around a single segment, and a five-column grid around a single tile.
 
 ## When to use
 
 - **An option inside a SegmentedControl:** the SegmentedControl renders one segment per option; a product does not place segments on its own.
-- **A number on a scale:** the `tile` variant, one per number, in a grid.
-- **A choice outside a SegmentedControl:** Use a [CheckboxField](?path=/docs/molecules-checkboxfield--docs) for a yes or no, or a [FormField](?path=/docs/molecules-formfield--docs) for a typed value.
+- **A number on a scale:** the `tile` variant, one per number, rendered by the scale molecule once it exists.
+- **A choice outside a SegmentedControl or a scale:** Use a [Radio](?path=/docs/atoms-radio--docs) for one answer among a few, a [CheckboxField](?path=/docs/molecules-checkboxfield--docs) for a yes or no, or a [FormField](?path=/docs/molecules-formfield--docs) for a typed value.
 - **A day or a time:** Use [CalendarCell](?path=/docs/atoms-calendarcell--docs) or [TimeOption](?path=/docs/atoms-timeoption--docs), rendered by the [Calendar](?path=/docs/molecules-calendar--docs) and the [TimeList](?path=/docs/molecules-timelist--docs).
 
 ## Anatomy
@@ -34,7 +34,7 @@ Segment uses no other component of the library; it is a Radix radio group item, 
 
 ### Default
 
-Segment has one look; the SegmentedControl gives it its place in the track and its height.
+The `segment` variant: an option of a SegmentedControl's track, which gives it its place and its height.
 
 **When to use:** every option of a SegmentedControl.
 
@@ -227,6 +227,7 @@ Every prop comes from one option of the SegmentedControl. `value` must be unique
 ## Accessibility
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The selected segment is raised with a border, a shadow and a semibold label, and the selected tile is filled with a semibold number. Verified by `src/components/atoms/segment/segment.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The tile border is `border-control` and the selected tile `action`, both non-text pairs on `bg` and `surface`. Verified by `tests/foundations.test.ts`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base `:focus-visible` outline of `src/styles/base.css` draws 2 px of `action` around the segment. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs into the playground's radio group of segments and reads the outline width, colour and offset.
 - [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. An `aria-label` starts with the visible label (ES, Español; 1, I have never kept one). Not yet verified by a test: the segment cannot check the text the product passes; a test of the language switch in the product would verify it.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every segment is at least 44 px wide and has a 44 px high hit area, and every tile is at least 44 by 44 px. Verified by `src/components/atoms/segment/segment.test.tsx`.
@@ -285,13 +286,13 @@ The keys belong to the radio group of the [SegmentedControl](?path=/docs/molecul
   <tbody>
     <tr>
       <td>
-        Let the SegmentedControl render the default segments; tiles go in a scale's grid.
+        Let the SegmentedControl render the segments, and the scale molecule the tiles.
         <PracticeExample>
           <code>{'<SegmentedControl aria-label="Period" options={periods} />'}</code>
         </PracticeExample>
       </td>
       <td>
-        Place segments by hand outside a SegmentedControl.
+        Place segments or tiles by hand.
         <PracticeExample>
           <code>{'<Segment value="week">Week</Segment>'}</code>
         </PracticeExample>
