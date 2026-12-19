@@ -46,7 +46,7 @@ const meta = {
   render: (args) => <PickedCalendar {...args} />,
   decorators: [
     (Story) => (
-      <div className="flex justify-center p-4">
+      <div className="flex justify-center">
         <div className="rounded-card border border-border bg-surface-elevated p-3 shadow-float">
           <Story />
         </div>
