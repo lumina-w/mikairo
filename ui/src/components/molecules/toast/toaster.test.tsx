@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Toaster, dismissToast, toast } from '@/components/organisms/toaster';
+import { Toaster, dismissToast, toast } from '@/components/molecules/toast';
 
 afterEach(() => {
   act(() => dismissToast());

@@ -4,10 +4,3 @@ export type {
   ConfirmDialogProps,
   ConfirmDialogTone,
 } from '@/components/organisms/confirm-dialog';
-export { Toaster, dismissToast, toast } from '@/components/organisms/toaster';
-export type {
-  ToastInput,
-  ToastOptions,
-  ToasterPlacement,
-  ToasterProps,
-} from '@/components/organisms/toaster';
