@@ -210,7 +210,32 @@ def _push_run(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool]
     return sync_run(user, values, existing, updated_at), APPLIED, skew
 
 
-PUSHERS = {"habit_log": _push_log, "focus_session": _push_session, "stopwatch_run": _push_run}
+def _push_plan_item(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool]:
+    from focus.models import SessionPlanItem
+    from focus.serializers import SessionPlanItemSyncSerializer
+    from focus.services.plans import push_row
+    from tracking.view_serializers import SyncDeleteSerializer
+
+    serializer: Any = SyncDeleteSerializer if op == "delete" else SessionPlanItemSyncSerializer
+    payload = serializer(data=data)
+    payload.is_valid(raise_exception=True)
+    values = dict(payload.validated_data)
+    updated_at, skew = clamp_updated_at(values["updated_at"])
+    existing = _owned(SessionPlanItem, user, values["id"])
+    if existing is not None:
+        if updated_at == existing.updated_at:
+            return existing, DUPLICATE, skew
+        if updated_at < existing.updated_at:
+            return existing, CONFLICT, skew
+    return push_row(user, op, values, existing, updated_at), APPLIED, skew
+
+
+PUSHERS = {
+    "habit_log": _push_log,
+    "focus_session": _push_session,
+    "stopwatch_run": _push_run,
+    "session_plan_item": _push_plan_item,
+}
 
 
 def push(user: Any, operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -238,12 +263,19 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
 
     from categories.models import Label, Subcategory
     from categories.serializers import LabelSerializer, SubcategorySerializer
-    from focus.models import BacklogItem, BacklogStage, FocusPreset, FocusSession
+    from focus.models import (
+        BacklogItem,
+        BacklogStage,
+        FocusPreset,
+        FocusSession,
+        SessionPlanItem,
+    )
     from focus.serializers import (
         BacklogItemSerializer,
         BacklogStageSerializer,
         FocusPresetSerializer,
         FocusSessionSerializer,
+        SessionPlanItemSerializer,
     )
     from goals.models import Goal, GoalMetric, MetricReading
     from goals.serializers import (
@@ -320,6 +352,12 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
             BacklogStageSerializer,
         ),
         ("backlog_item", BacklogItem.objects.filter(user=user), deleted_at, BacklogItemSerializer),
+        (
+            "session_plan_item",
+            SessionPlanItem.objects.filter(user=user).select_related("item"),
+            tombstone,
+            SessionPlanItemSerializer,
+        ),
         ("stopwatch_run", StopwatchRun.objects.filter(user=user), None, StopwatchRunSerializer),
         (
             "period_result",

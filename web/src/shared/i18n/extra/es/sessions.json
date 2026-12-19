@@ -14,7 +14,5 @@
   "phaseFocus": "Empieza el enfoque del ciclo {{cycle}}.",
   "phaseBreak": "Toca descanso.",
   "iosNote": "En iPhone y iPad el aviso al cambiar de fase solo llega con la app instalada y abierta.",
-  "manualSaved": "Registro manual guardado.",
-  "durationMinutes": "Duración (minutos)",
   "noSessions": "No hay sesiones esta semana."
 }

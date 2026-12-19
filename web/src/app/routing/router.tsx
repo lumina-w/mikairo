@@ -147,13 +147,6 @@ export const routes: RouteObject[] = [
                     ),
                   },
                   {
-                    path: '/sessions/manual',
-                    ...page(() => import('@/features/sessions/sessions-page'), 'SessionsPage', [
-                      'sessions',
-                      'settings',
-                    ]),
-                  },
-                  {
                     path: '/sessions/:id/summary',
                     ...page(
                       () => import('@/features/sessions/session-summary-page'),

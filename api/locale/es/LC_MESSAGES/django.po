@@ -340,9 +340,6 @@ msgstr "Preajuste desconocido."
 msgid "Send a preset or a configuration."
 msgstr "Envía un preajuste o una configuración."
 
-#: focus/services/sessions.py:104
-msgid "Manual sessions need an end and focused time."
-msgstr "Las sesiones manuales necesitan un fin y un tiempo de foco."
 
 #: focus/services/sessions.py:129 focus/services/sessions.py:205
 msgid "Finish your running session first."
@@ -922,3 +919,30 @@ msgstr "Envía cada elemento del plan una sola vez."
 
 msgid "This backlog is full."
 msgstr "Este plan está lleno."
+
+msgid "Choose a pending item of this habit."
+msgstr "Elige un elemento pendiente de este hábito."
+
+msgid "Choose a running session of this habit."
+msgstr "Elige una sesión en curso de este hábito."
+
+msgid "No calendar block to start"
+msgstr "No hay un bloque del calendario para iniciar"
+
+msgid "Session plan limit reached"
+msgstr "Límite del plan de la sesión alcanzado"
+
+msgid "Sessions are timed; manual sessions no longer exist."
+msgstr "Las sesiones se cronometran; las sesiones manuales ya no existen."
+
+msgid "Sessions start from 5 minutes before a block of this habit until it ends."
+msgstr "Las sesiones inician desde 5 minutos antes de un bloque de este hábito hasta que termina."
+
+msgid "That item is already in the plan."
+msgstr "Ese elemento ya está en el plan."
+
+msgid "The session has ended."
+msgstr "La sesión ya terminó."
+
+msgid "This session plan is full."
+msgstr "El plan de esta sesión está lleno."

@@ -9,13 +9,11 @@ import { SupportingText } from '@/shared/ui/atoms/supporting-text';
 import { SideColumn } from '@/shared/ui/templates/side-column';
 import { SessionCalendarBlock } from '@/shared/ui/organisms/session-calendar-block';
 import { FieldGroup } from '@/shared/ui/molecules/field-group';
-import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { useQuery } from '@tanstack/react-query';
-import { fromZonedTime } from 'date-fns-tz';
-import { Clock, Play, Timer } from 'lucide-react';
+import { Play, Timer } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useHabits } from '@/features/habits/use-habits';
 import {
@@ -25,15 +23,8 @@ import {
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import { useOnline } from '@/shared/hooks/use-online';
-import {
-  addDaysLocal,
-  formatInstant,
-  todayIn,
-  weekStartFor,
-  type WeekStartDay,
-} from '@/shared/lib/dates';
+import { formatInstant, todayIn, weekStartFor, type WeekStartDay } from '@/shared/lib/dates';
 import { splitMinutes } from '@/shared/lib/format';
-import { writeLocal } from '@/shared/offline/outbox';
 import { Button } from '@/shared/ui/atoms/button';
 import { Chip } from '@/shared/ui/atoms/chip';
 import {
@@ -44,11 +35,7 @@ import { Banner } from '@/shared/ui/molecules/banner';
 import { EmptyState } from '@/shared/ui/molecules/empty-state';
 import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
 import { RadioCard } from '@/shared/ui/molecules/radio-card';
-import { SelectField } from '@/shared/ui/molecules/select-field';
 import { Stepper } from '@/shared/ui/molecules/stepper';
-import { TextAreaField, TextField } from '@/shared/ui/molecules/text-field';
-import { Dialog } from '@/shared/ui/organisms/dialog';
-import { toast } from '@/shared/ui/organisms/toast-store';
 import { Page } from '@/shared/ui/templates/page';
 import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 import { useSessionStore } from '@/features/sessions/session-store';
@@ -68,11 +55,10 @@ function duration(minutes: number): string {
   return hours ? `${hours} h ${m ? `${m} min` : ''}`.trim() : `${m} min`;
 }
 
-/** Sessions start (1f, 1k, 8a), history of today and this week, and the manual log sheet. */
+/** Sessions start (1f, 1k, 8a) and the history of today and this week (manual sessions left in flow 16). */
 export function SessionsPage() {
   const { t, i18n } = useTranslation(['sessions', 'common', 'settings']);
   const navigate = useNavigate();
-  const location = useLocation();
   const [params] = useSearchParams();
   const online = useOnline();
   const me = useMe();
@@ -114,7 +100,6 @@ export function SessionsPage() {
     long_break_minutes: null,
     cycles: 4,
   });
-  const manualOpen = location.pathname === '/sessions/manual';
 
   const presetList = presets.data ?? [];
   const selectedPreset =
@@ -312,13 +297,6 @@ export function SessionsPage() {
           >
             {t('start.submit')}
           </Button>
-          <Button
-            variant="ghost"
-            icon={<Clock size={18} strokeWidth={1.75} aria-hidden="true" />}
-            onClick={() => void navigate('/sessions/manual')}
-          >
-            {t('start.manual')}
-          </Button>
         </Stack>
         <SideColumn>
           <ListSection title={t('history.today')}>
@@ -352,110 +330,6 @@ export function SessionsPage() {
           </ListSection>
         </SideColumn>
       </SplitLayout>
-      <ManualLogDialog
-        open={manualOpen}
-        habits={habits.data ?? []}
-        today={today}
-        timezone={timezone}
-        onClose={() => void navigate('/sessions')}
-      />
     </Page>
-  );
-}
-
-/** Manual time log (BottomSheet): marked `manual` in the history and the dashboard (R16). */
-function ManualLogDialog({
-  open,
-  habits,
-  today,
-  timezone,
-  onClose,
-}: {
-  open: boolean;
-  habits: Habit[];
-  today: string;
-  timezone: string;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation('sessions');
-  const [habit, setHabit] = useState('');
-  const [date, setDate] = useState(today);
-  const [minutes, setMinutes] = useState(30);
-  const [note, setNote] = useState('');
-  const usable = habits.filter((h) => unavailableReason(h) === null);
-
-  async function save() {
-    const chosen = habit || usable[0]?.id;
-    if (!chosen) return;
-    const end = fromZonedTime(`${date}T12:00:00`, timezone).getTime();
-    const now = new Date().toISOString();
-    await writeLocal('focus_session', 'upsert', {
-      id: crypto.randomUUID(),
-      habit: chosen,
-      event_instance: null,
-      preset: null,
-      config: { work_minutes: minutes, break_minutes: 0, long_break_minutes: null, cycles: 1 },
-      started_at: new Date(end - minutes * 60_000).toISOString(),
-      ended_at: new Date(end).toISOString(),
-      focused_seconds: minutes * 60,
-      cycles_completed: 1,
-      status: 'completed',
-      source: 'manual',
-      note: note.trim() || null,
-      is_deleted: false,
-      created_at: now,
-      updated_at: now,
-    });
-    toast.success(t('manualSaved'));
-    onClose();
-  }
-
-  return (
-    <Dialog open={open} onClose={onClose} title={t('manual.title')}>
-      <StackedForm
-        onSubmit={(event) => {
-          event.preventDefault();
-          void save();
-        }}
-      >
-        <SelectField
-          label={t('manual.habit')}
-          value={habit || usable[0]?.id || ''}
-          options={usable.map((h) => ({ value: h.id, label: h.title }))}
-          onChange={(event) => setHabit(event.target.value)}
-        />
-        <TextField
-          label={t('manual.date')}
-          type="date"
-          max={today}
-          min={addDaysLocal(today, -30)}
-          value={date}
-          onChange={(event) => setDate(event.target.value)}
-        />
-        <Inline variant="between">
-          <FieldLabel>{t('durationMinutes')}</FieldLabel>
-          <Stepper
-            value={minutes}
-            step={5}
-            min={5}
-            max={600}
-            unitLabel="min"
-            decreaseLabel="−5 min"
-            increaseLabel="+5 min"
-            onChange={setMinutes}
-          />
-        </Inline>
-        <TextAreaField
-          label={`${t('manual.note')} ${t('common:actions.optional')}`}
-          maxLength={280}
-          value={note}
-          onChange={(event) => setNote(event.target.value)}
-        />
-        <SupportingText size="xs">{t('manual.notice')}</SupportingText>
-        <Button type="submit" disabled={usable.length === 0}>
-          {t('manual.save')}
-        </Button>
-      </StackedForm>
-    </Dialog>
   );
 }

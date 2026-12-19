@@ -3203,7 +3203,7 @@ paths:
       operationId: pushSync
       summary: Push a batch of offline operations
       description: |-
-        Logs and focus sessions only (other entities are edited online). Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`.
+        Logs, focus sessions, stopwatch runs and session plan rows (`session_plan_item`, flow 16) only; other entities are edited online. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`.
 
         **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
 
@@ -5319,6 +5319,9 @@ paths:
                   status: completed
                   source: timer
                   note: null
+                  planned_items: 0
+                  done_items: 0
+                  plan_progress_pct: null
                   is_deleted: false
                   created_at: '2026-11-09T14:02:01Z'
                   updated_at: '2026-11-09T16:00:00Z'
@@ -5336,9 +5339,9 @@ paths:
       tags:
       - focus
       operationId: createFocusSession
-      summary: Start a session or record a manual one
+      summary: Start a session
       description: |-
-        Idempotent by the client `id` (replay answers `200`). The response suggests the calendar instance of the habit's series in progress at `started_at` (R16). A new session for an archived habit answers `422 habit_archived`.
+        Flow 16 (`api/docs/flows/16-focus-session.md`). Idempotent by the client `id` (replay answers `200`). Only from 5 minutes before a block of the habit's series until it ends; the session is attached to that block (`event_instance`). Without such a block: `422 focus_no_block` with `next_block_start` (the next block's start, or null). Manual sessions no longer exist (`source` `manual` answers `validation_error`). `suggested_event_instance` is always null since flow 16. A new session for an archived habit answers `422 habit_archived`.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -5360,7 +5363,6 @@ paths:
                 break_minutes: 5
                 long_break_minutes: null
                 cycles: 4
-              source: timer
               started_at: '2026-11-09T14:02:00Z'
               updated_at: '2026-11-09T14:02:00Z'
       responses:
@@ -5388,6 +5390,9 @@ paths:
                   status: in_progress
                   source: timer
                   note: null
+                  planned_items: 0
+                  done_items: 0
+                  plan_progress_pct: null
                   is_deleted: false
                   created_at: '2026-11-09T14:02:01Z'
                   updated_at: '2026-11-09T14:02:00Z'
@@ -5425,6 +5430,9 @@ paths:
                   status: in_progress
                   source: timer
                   note: null
+                  planned_items: 0
+                  done_items: 0
+                  plan_progress_pct: null
                   is_deleted: false
                   created_at: '2026-11-09T14:02:01Z'
                   updated_at: '2026-11-09T14:02:00Z'
@@ -5449,7 +5457,7 @@ paths:
       - focus_habit_not_linked
       - focus_calendar_link_broken
       - focus_unit_not_time
-      - focus_seconds_exceed_duration
+      - focus_no_block
       - focus_session_running
       - habit_archived
   /focus/sessions/{id}:
@@ -5505,6 +5513,9 @@ paths:
                 status: completed
                 source: timer
                 note: null
+                planned_items: 0
+                done_items: 0
+                plan_progress_pct: null
                 is_deleted: false
                 created_at: '2026-11-09T14:02:01Z'
                 updated_at: '2026-11-09T16:00:00Z'
@@ -5552,13 +5563,57 @@ paths:
       x-throttle-scope: user
       x-error-codes:
       - not_found
+  /focus/sessions/{id}/plan:
+    parameters:
+    - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+      - focus
+      operationId: getFocusSessionPlan
+      summary: The plan of a session
+      description: |-
+        Flow 16. The session's live plan rows in order, with each item's title. Rows are written through `/sync/push` (`session_plan_item`).
+
+        **Permission:** Authenticated user; the resource must belong to them.
+
+        **Rate limit scope:** `user`.
+      responses:
+        '200':
+          description: The plan
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SessionPlanItem'
+              example:
+              - id: 7e4c3f5b-9d6a-4b2c-8e8d-4f5a6b7c8d9e
+                session: 04b0cd23-4f5b-4203-9e8f-9a0b1c2d3e4f
+                item: 6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d
+                title: Write chapter one
+                sort_order: 0
+                moved: true
+                done: false
+                is_deleted: false
+                updated_at: '2026-11-09T14:03:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - not_found
   /focus/current-block:
     get:
       tags:
       - focus
       operationId: getCurrentBlock
-      summary: Calendar instance in progress for a habit
+      summary: The startable block of a habit
       description: |-
+        The block of the habit's series in progress now or starting within 5 minutes (flow 16, decision 2), else null.
+
         **Permission:** Authenticated user; the resource must belong to them.
 
         **Rate limit scope:** `user`.
@@ -5780,6 +5835,7 @@ paths:
       - backlog_needs_calendar_habit
       - habit_archived
       - backlog_limit_reached
+      - plan_limit_reached
   /habits/{id}/backlog/order:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -7009,7 +7065,8 @@ components:
         `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`,
         `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`,
         `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`,
-        `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`).'
+        `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`), `focus_no_block` (with `next_block_start`),
+        `plan_limit_reached` (with `limit`).'
       content:
         application/problem+json:
           schema:
@@ -7226,6 +7283,7 @@ components:
       - habit_log
       - focus_session
       - stopwatch_run
+      - session_plan_item
     PullEntity:
       type: string
       enum:
@@ -7242,6 +7300,7 @@ components:
       - focus_preset
       - backlog_stage
       - backlog_item
+      - session_plan_item
       - stopwatch_run
       - period_result
       - milestone
@@ -7293,6 +7352,7 @@ components:
       - focus_calendar_link_broken
       - focus_calendar_not_connected
       - focus_habit_not_linked
+      - focus_no_block
       - focus_seconds_exceed_duration
       - focus_session_running
       - focus_unit_not_time
@@ -7332,6 +7392,7 @@ components:
       - period_not_closed
       - period_not_failed
       - permission_denied
+      - plan_limit_reached
       - preset_not_editable
       - rate_limited
       - reading_is_start
@@ -10357,6 +10418,7 @@ components:
           - $ref: '#/components/schemas/HabitLogCreate'
           - $ref: '#/components/schemas/FocusSessionSync'
           - $ref: '#/components/schemas/StopwatchRunSync'
+          - $ref: '#/components/schemas/SessionPlanItemSync'
           - $ref: '#/components/schemas/SyncDelete'
       additionalProperties: false
     SyncDelete:
@@ -10430,6 +10492,7 @@ components:
           - $ref: '#/components/schemas/HabitLog'
           - $ref: '#/components/schemas/FocusSession'
           - $ref: '#/components/schemas/StopwatchRun'
+          - $ref: '#/components/schemas/SessionPlanItem'
           - type: 'null'
       additionalProperties: false
     SyncPushResponse:
@@ -10925,6 +10988,13 @@ components:
           - string
           - 'null'
           format: uuid
+        session:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: A running session of the habit; the new item also joins its plan (flow 16). Otherwise
+            `validation_error` on `session`; a full plan answers `plan_limit_reached`.
     BacklogItemUpdate:
       type: object
       properties:
@@ -11045,6 +11115,9 @@ components:
       - status
       - source
       - note
+      - planned_items
+      - done_items
+      - plan_progress_pct
       - is_deleted
       - created_at
       - updated_at
@@ -11090,6 +11163,24 @@ components:
           - string
           - 'null'
           maxLength: 280
+        planned_items:
+          type: integer
+          minimum: 0
+          readOnly: true
+          description: Live rows of the session's plan (flow 16).
+        done_items:
+          type: integer
+          minimum: 0
+          readOnly: true
+          description: Rows ticked done.
+        plan_progress_pct:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 100
+          readOnly: true
+          description: '`done_items / planned_items` in percent, two decimals; null with no plan (R27).'
         is_deleted:
           type: boolean
           readOnly: true
@@ -11103,13 +11194,12 @@ components:
       additionalProperties: false
     FocusSessionCreate:
       type: object
-      description: '`source = timer`: starts a session (`status = in_progress`); `config` or `preset` required.
-        `source = manual`: records a closed session; `ended_at` and `focused_seconds` required, status is `completed`.
-        Refused on archived habits (`habit_archived`).'
+      description: 'Starts a timed session (`status = in_progress`); `config` or `preset` required. Attached to the
+        block of the habit''s series in progress at `started_at` or starting within 5 minutes (`event_instance`, when
+        sent, must be that block; `focus_no_block` otherwise). Refused on archived habits (`habit_archived`).'
       required:
       - id
       - habit
-      - source
       - started_at
       - updated_at
       properties:
@@ -11134,6 +11224,7 @@ components:
           $ref: '#/components/schemas/FocusConfig'
         source:
           $ref: '#/components/schemas/FocusSource'
+          description: Deprecated (flow 16, decision 1). Optional and ignored; `manual` answers `validation_error`.
         started_at:
           type: string
           format: date-time
@@ -11159,7 +11250,8 @@ components:
       additionalProperties: false
     FocusSessionSync:
       type: object
-      description: Full session state pushed through `/sync/push`.
+      description: Full session state pushed through `/sync/push`. A new session follows the block rule of
+        `FocusSessionCreate`; `focused_seconds` stops at the block's end.
       required:
       - id
       - habit
@@ -11168,7 +11260,6 @@ components:
       - focused_seconds
       - cycles_completed
       - status
-      - source
       - updated_at
       properties:
         id:
@@ -11207,6 +11298,7 @@ components:
           $ref: '#/components/schemas/FocusStatus'
         source:
           $ref: '#/components/schemas/FocusSource'
+          description: Deprecated (flow 16, decision 1). Optional and ignored; `manual` answers `validation_error`.
         note:
           type:
           - string
@@ -11216,10 +11308,85 @@ components:
           type: string
           format: date-time
       additionalProperties: false
+    SessionPlanItem:
+      type: object
+      description: A backlog item planned for one focus session (flow 16, R27). Pulled by sync as `session_plan_item`;
+        a removed row, or a row of a deleted session, is a tombstone.
+      required:
+      - id
+      - session
+      - item
+      - title
+      - sort_order
+      - moved
+      - done
+      - is_deleted
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        session:
+          type: string
+          format: uuid
+        item:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 120
+          readOnly: true
+          description: The backlog item's title, kept for past plans of deleted items.
+        sort_order:
+          type: integer
+          minimum: 0
+        moved:
+          type: boolean
+          description: Came first from the previous session of the habit, not done there.
+        done:
+          type: boolean
+        is_deleted:
+          type: boolean
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+    SessionPlanItemSync:
+      type: object
+      description: A plan row pushed through `/sync/push`; `id` and `updated_at` from the device.
+      required:
+      - id
+      - session
+      - item
+      - sort_order
+      - moved
+      - done
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        session:
+          type: string
+          format: uuid
+        item:
+          type: string
+          format: uuid
+        sort_order:
+          type: integer
+          minimum: 0
+          maximum: 1000
+        moved:
+          type: boolean
+        done:
+          type: boolean
+        updated_at:
+          type: string
+          format: date-time
     FocusSessionUpdate:
       type: object
       description: Closes (`completed`), interrupts (`interrupted`) or edits a session. `focused_seconds <= ended_at
-        - started_at` (R16).
+        - started_at` (R16), and no further than the end of the session's block (flow 16, decision 3).
       properties:
         status:
           type: string

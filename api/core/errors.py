@@ -96,6 +96,8 @@ TITLES: dict[str, Any] = {
     "focus_calendar_link_broken": _("Calendar link broken"),
     "focus_session_running": _("A session is already running"),
     "focus_seconds_exceed_duration": _("Focused time exceeds the duration"),
+    "focus_no_block": _("No calendar block to start"),
+    "plan_limit_reached": _("Session plan limit reached"),
     "preset_not_editable": _("Default presets are read-only"),
     "insufficient_coins": _("Not enough coins"),
     "freeze_limit_reached": _("Streak freeze limit reached"),

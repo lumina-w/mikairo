@@ -2682,6 +2682,9 @@
             "status": "completed",
             "source": "timer",
             "note": null,
+            "planned_items": 0,
+            "done_items": 0,
+            "plan_progress_pct": null,
             "is_deleted": false,
             "created_at": "2026-11-09T14:02:01Z",
             "updated_at": "2026-11-09T16:00:00Z"
@@ -2713,6 +2716,9 @@
           "status": "in_progress",
           "source": "timer",
           "note": null,
+          "planned_items": 0,
+          "done_items": 0,
+          "plan_progress_pct": null,
           "is_deleted": false,
           "created_at": "2026-11-09T14:02:01Z",
           "updated_at": "2026-11-09T14:02:00Z"
@@ -2738,6 +2744,9 @@
           "status": "in_progress",
           "source": "timer",
           "note": null,
+          "planned_items": 0,
+          "done_items": 0,
+          "plan_progress_pct": null,
           "is_deleted": false,
           "created_at": "2026-11-09T14:02:01Z",
           "updated_at": "2026-11-09T14:02:00Z"
@@ -2777,6 +2786,9 @@
         "status": "completed",
         "source": "timer",
         "note": null,
+        "planned_items": 0,
+        "done_items": 0,
+        "plan_progress_pct": null,
         "is_deleted": false,
         "created_at": "2026-11-09T14:02:01Z",
         "updated_at": "2026-11-09T16:00:00Z"
@@ -2787,6 +2799,25 @@
     "method": "DELETE",
     "path": "/focus/sessions/{id}",
     "responses": {}
+  },
+  "getFocusSessionPlan": {
+    "method": "GET",
+    "path": "/focus/sessions/{id}/plan",
+    "responses": {
+      "200": [
+        {
+          "id": "7e4c3f5b-9d6a-4b2c-8e8d-4f5a6b7c8d9e",
+          "session": "04b0cd23-4f5b-4203-9e8f-9a0b1c2d3e4f",
+          "item": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+          "title": "Write chapter one",
+          "sort_order": 0,
+          "moved": true,
+          "done": false,
+          "is_deleted": false,
+          "updated_at": "2026-11-09T14:03:00Z"
+        }
+      ]
+    }
   },
   "getCurrentBlock": {
     "method": "GET",

@@ -336,9 +336,6 @@ msgstr "Unknown preset."
 msgid "Send a preset or a configuration."
 msgstr "Send a preset or a configuration."
 
-#: focus/services/sessions.py:104
-msgid "Manual sessions need an end and focused time."
-msgstr "Manual sessions need an end and focused time."
 
 #: focus/services/sessions.py:129 focus/services/sessions.py:205
 msgid "Finish your running session first."
@@ -916,3 +913,30 @@ msgstr "Send every id of the backlog once."
 
 msgid "This backlog is full."
 msgstr "This backlog is full."
+
+msgid "Choose a pending item of this habit."
+msgstr "Choose a pending item of this habit."
+
+msgid "Choose a running session of this habit."
+msgstr "Choose a running session of this habit."
+
+msgid "No calendar block to start"
+msgstr "No calendar block to start"
+
+msgid "Session plan limit reached"
+msgstr "Session plan limit reached"
+
+msgid "Sessions are timed; manual sessions no longer exist."
+msgstr "Sessions are timed; manual sessions no longer exist."
+
+msgid "Sessions start from 5 minutes before a block of this habit until it ends."
+msgstr "Sessions start from 5 minutes before a block of this habit until it ends."
+
+msgid "That item is already in the plan."
+msgstr "That item is already in the plan."
+
+msgid "The session has ended."
+msgstr "The session has ended."
+
+msgid "This session plan is full."
+msgstr "This session plan is full."

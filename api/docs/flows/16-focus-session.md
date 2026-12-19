@@ -1,6 +1,8 @@
 # Flow 16. Focus session
 
-Status: proposal, waiting for the owner (19-12-2026).
+Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
+recommended). API built on 19-12-2026; the web screens wait for their
+`@mikairo/ui` components (the manual log sheet is already gone).
 
 A focus session is the only way a calendar habit gets time. The user starts
 it during a block of the habit's calendar series, picks the backlog items
@@ -18,7 +20,8 @@ reference. Rules: R15, R16, R17, R27 and R30 of
 - [What exists and what changes](#what-exists-and-what-changes)
 - [API](#api)
 - [Web](#web)
-- [Decisions for the owner](#decisions-for-the-owner)
+- [How it is built](#how-it-is-built-19-12-2026)
+- [Owner decisions](#owner-decisions-approved-on-19-12-2026)
 
 ## Journey
 
@@ -158,9 +161,27 @@ rows. Pulled with the session and read by reports (flow 17).
   badge and drag handle, backlog picker sheet, progress line, block banner,
   summary card.
 
-## Decisions for the owner
+## How it is built (19-12-2026)
 
-Each one has a recommendation; the owner approves or changes it.
+- `focus/services/sessions.py` attaches the startable block
+  (`integrations.selectors.calendar.startable_block`) to a new session, from
+  `POST /focus/sessions` or a pushed one, and caps `focused_seconds` at that
+  block's end on every close. `source` is optional and ignored; `manual` is
+  refused, and the column stays for past manual sessions.
+- `focus/services/plans.py` applies pushed `session_plan_item` rows. "After
+  the session ended" means a row whose `updated_at` is later than the
+  session's `ended_at`, so rows written while the session ran are accepted
+  even when the client pushes the closed session first.
+- `BacklogItem.done_session` records which session ticked an item: only that
+  session unticks it, and marking it from the backlog clears it. Removing a
+  done row unticks it too.
+- Session caches are saved without touching the session's `updated_at`, so
+  they never win a sync conflict against the device.
+- A deleted session tombstones its rows (`is_deleted`), pulled as deletes.
+- The web keeps a pending outbox entry's position when it collapses edits,
+  so a session always reaches the server before its plan rows.
+
+## Owner decisions (approved on 19-12-2026)
 
 1. **Manual sessions go away**, as ADR 0019 section 7 and the redesign
    already say: no new manual sessions and `source` leaves the contract

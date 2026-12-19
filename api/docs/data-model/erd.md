@@ -34,7 +34,7 @@ the Django models of `api` implement and the shape the Dexie tables of
   PostgreSQL sequence, set on every insert, update and soft delete) so
   `GET /sync/pull` can return changes in order (`/docs/architecture/offline-sync.md`).
 - Soft deletes: `deleted_at` on `User`, own `Subcategory`, `Label`, `Habit`, `BacklogStage` and `BacklogItem`; `is_deleted`
-  (tombstone) on `HabitLog` and `FocusSession`. Pulled rows that are deleted
+  (tombstone) on `HabitLog`, `FocusSession` and `SessionPlanItem`. Pulled rows that are deleted
   for real (`Reminder`, a user's `FocusPreset`, a `PeriodResult` whose period
   is no longer due) leave a `SyncTombstone` row instead. Tombstones are
   purged after `TOMBSTONE_RETENTION_DAYS` (90).
@@ -77,6 +77,8 @@ erDiagram
     Habit ||--o{ BacklogStage : "plans in"
     Habit ||--o{ BacklogItem : plans
     BacklogStage |o--o{ BacklogItem : groups
+    FocusSession ||--o{ SessionPlanItem : plans
+    BacklogItem ||--o{ SessionPlanItem : "planned as"
     Habit ||--o{ StopwatchRun : times
     StopwatchRun |o--o| HabitLog : produces
     Habit ||--o{ Milestone : earns
@@ -555,8 +557,10 @@ and "50/10" (50, 10, 2 cycles, no long break).
 | `focused_seconds` | integer >= 0 | <= `ended_at - started_at` (R16) |
 | `cycles_completed` | integer >= 0 | |
 | `status` | enum `in_progress`, `completed`, `interrupted` | |
-| `source` | enum `timer`, `manual` | |
+| `source` | enum `timer`, `manual` | Always `timer` since flow 16; `manual` marks the sessions recorded by hand before |
 | `note` | string, max 280, nullable | |
+| `planned_items`, `done_items` | integer >= 0 | Caches of its plan (flow 16) |
+| `plan_progress_pct` | numeric(5,2), nullable | `done_items / planned_items`; null with no plan (R27) |
 | `is_deleted` | boolean | Tombstone |
 | `change_seq` | bigint | |
 
@@ -569,10 +573,20 @@ The backlog of a calendar habit (flow 15, R27), pulled by sync as
 `title` (max 80), `position`, `deleted_at` and `change_seq`, at most 30 live
 per habit. `BacklogItem`: `user_id`, `habit_id`, `stage_id` (FK BacklogStage,
 nullable), `title` (max 120), `position` (inside its stage), `done_at`
-(nullable), `deleted_at` and `change_seq`, at most 300 live per habit, done
-ones included. Both are soft deleted: a deleted stage moves its items to no
+(nullable), `done_session_id` (FK FocusSession, nullable: the session that
+ticked it, the only one that unticks it), `deleted_at` and `change_seq`, at
+most 300 live per habit, done ones included. Both are soft deleted: a deleted stage moves its items to no
 stage, and a deleted item stays for past session plans but leaves the
 backlog and the plan progress counts.
+
+### SessionPlanItem
+
+A backlog item planned for one focus session (flow 16, R27), pushed and
+pulled by sync as `session_plan_item`: `id` (from the device), `user_id`,
+`session_id`, `item_id`, `sort_order`, `moved` (came from the previous
+session), `done`, `is_deleted` (tombstone), `updated_at` (from the device)
+and `change_seq`. One live row per session and item
+(`uniq_live_plan_item_per_session`), at most 20 per session.
 
 ### StopwatchRun
 

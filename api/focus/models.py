@@ -84,6 +84,9 @@ class FocusSession(ChangeSeqModel):
     status = models.CharField(max_length=12, choices=FocusStatus.choices)
     source = models.CharField(max_length=6, choices=FocusSource.choices)
     note = models.CharField(max_length=280, null=True, blank=True)
+    planned_items = models.PositiveSmallIntegerField(default=0)
+    done_items = models.PositiveSmallIntegerField(default=0)
+    plan_progress_pct = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     is_deleted = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField()
@@ -134,6 +137,10 @@ class BacklogItem(BaseModel, ChangeSeqModel):
     title = models.CharField(max_length=120)
     position = models.PositiveIntegerField(default=0)
     done_at = models.DateTimeField(null=True, blank=True)
+    # The session whose plan ticked it: only that session unticks it (flow 16, decision 7).
+    done_session = models.ForeignKey(
+        FocusSession, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     deleted_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -142,3 +149,32 @@ class BacklogItem(BaseModel, ChangeSeqModel):
 
     def __str__(self) -> str:
         return self.title
+
+
+class SessionPlanItem(ChangeSeqModel):
+    """A backlog item planned for one focus session (flow 16, R27).
+
+    `id` and `updated_at` come from the device, so the plan is edited offline
+    through `/sync/push`; a removed row is a tombstone (`is_deleted`).
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    session = models.ForeignKey(FocusSession, on_delete=models.CASCADE, related_name="plan_items")
+    item = models.ForeignKey(BacklogItem, on_delete=models.CASCADE, related_name="plan_rows")
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    moved = models.BooleanField(default=False)
+    done = models.BooleanField(default=False)
+    is_deleted = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["sort_order", "created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["session", "item"],
+                condition=Q(is_deleted=False),
+                name="uniq_live_plan_item_per_session",
+            ),
+        ]

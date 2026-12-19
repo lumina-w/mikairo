@@ -29,8 +29,10 @@ from focus.serializers import (
     FocusSessionSerializer,
     FocusSessionStartedSerializer,
     FocusSessionUpdateSerializer,
+    SessionPlanItemSerializer,
 )
 from focus.services import backlog
+from focus.services.plans import plan_of
 from focus.services.presets import create_preset, delete_preset, update_preset
 from focus.services.sessions import (
     check_preconditions,
@@ -38,7 +40,7 @@ from focus.services.sessions import (
     delete_session,
     update_session,
 )
-from integrations.selectors.calendar import block_in_progress
+from integrations.selectors.calendar import startable_block
 from tracking.serializers import DateRangeSerializer
 from tracking.services.logs import habit_of
 
@@ -189,6 +191,20 @@ class FocusSessionDetailView(APIView):
         return Response(status=204)
 
 
+class FocusSessionPlanView(APIView):
+    @extend_schema(
+        operation_id="getFocusSessionPlan",
+        tags=["focus"],
+        responses={200: SessionPlanItemSerializer(many=True)},
+    )
+    def get(self, request: Request, id: str) -> Response:
+        user: Any = request.user
+        session = get_object_or_404(
+            FocusSession.objects.live(), id=id, user=user, habit__deleted_at__isnull=True
+        )
+        return Response(SessionPlanItemSerializer(plan_of(session), many=True).data)
+
+
 class CurrentBlockView(APIView):
     @extend_schema(
         operation_id="getCurrentBlock",
@@ -201,7 +217,7 @@ class CurrentBlockView(APIView):
         habit = habit_of(request.user, habit_id)
         if habit.link_type != "calendar":
             check_preconditions(request.user, habit)
-        instance = block_in_progress(request.user, habit.calendar_series_id, timezone.now())
+        instance = startable_block(request.user, habit.calendar_series_id, timezone.now())
         return Response(CurrentBlockSerializer({"habit": habit.id, "instance": instance}).data)
 
 

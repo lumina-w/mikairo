@@ -1159,7 +1159,7 @@ export interface paths {
     put?: never;
     /**
      * Push a batch of offline operations
-     * @description Logs and focus sessions only (other entities are edited online). Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`.
+     * @description Logs, focus sessions, stopwatch runs and session plan rows (`session_plan_item`, flow 16) only; other entities are edited online. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`.
      *
      *     **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
      *
@@ -2062,8 +2062,8 @@ export interface paths {
     get: operations['listFocusSessions'];
     put?: never;
     /**
-     * Start a session or record a manual one
-     * @description Idempotent by the client `id` (replay answers `200`). The response suggests the calendar instance of the habit's series in progress at `started_at` (R16). A new session for an archived habit answers `422 habit_archived`.
+     * Start a session
+     * @description Flow 16 (`api/docs/flows/16-focus-session.md`). Idempotent by the client `id` (replay answers `200`). Only from 5 minutes before a block of the habit's series until it ends; the session is attached to that block (`event_instance`). Without such a block: `422 focus_no_block` with `next_block_start` (the next block's start, or null). Manual sessions no longer exist (`source` `manual` answers `validation_error`). `suggested_event_instance` is always null since flow 16. A new session for an archived habit answers `422 habit_archived`.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -2110,6 +2110,32 @@ export interface paths {
     patch: operations['updateFocusSession'];
     trace?: never;
   };
+  '/focus/sessions/{id}/plan': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    /**
+     * The plan of a session
+     * @description Flow 16. The session's live plan rows in order, with each item's title. Rows are written through `/sync/push` (`session_plan_item`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getFocusSessionPlan'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/focus/current-block': {
     parameters: {
       query?: never;
@@ -2118,8 +2144,10 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Calendar instance in progress for a habit
-     * @description **Permission:** Authenticated user; the resource must belong to them.
+     * The startable block of a habit
+     * @description The block of the habit's series in progress now or starting within 5 minutes (flow 16, decision 2), else null.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
      *
      *     **Rate limit scope:** `user`.
      */
@@ -2688,7 +2716,7 @@ export interface components {
     /** @enum {string} */
     DashboardPeriod: 'week' | 'month' | 'quarter';
     /** @enum {string} */
-    SyncEntity: 'habit_log' | 'focus_session' | 'stopwatch_run';
+    SyncEntity: 'habit_log' | 'focus_session' | 'stopwatch_run' | 'session_plan_item';
     /** @enum {string} */
     PullEntity:
       | 'subcategory'
@@ -2704,6 +2732,7 @@ export interface components {
       | 'focus_preset'
       | 'backlog_stage'
       | 'backlog_item'
+      | 'session_plan_item'
       | 'stopwatch_run'
       | 'period_result'
       | 'milestone'
@@ -2739,6 +2768,7 @@ export interface components {
       | 'focus_calendar_link_broken'
       | 'focus_calendar_not_connected'
       | 'focus_habit_not_linked'
+      | 'focus_no_block'
       | 'focus_seconds_exceed_duration'
       | 'focus_session_running'
       | 'focus_unit_not_time'
@@ -2778,6 +2808,7 @@ export interface components {
       | 'period_not_closed'
       | 'period_not_failed'
       | 'permission_denied'
+      | 'plan_limit_reached'
       | 'preset_not_editable'
       | 'rate_limited'
       | 'reading_is_start'
@@ -3964,6 +3995,7 @@ export interface components {
         | components['schemas']['HabitLogCreate']
         | components['schemas']['FocusSessionSync']
         | components['schemas']['StopwatchRunSync']
+        | components['schemas']['SessionPlanItemSync']
         | components['schemas']['SyncDelete'];
     };
     SyncDelete: {
@@ -3992,6 +4024,7 @@ export interface components {
         | components['schemas']['HabitLog']
         | components['schemas']['FocusSession']
         | components['schemas']['StopwatchRun']
+        | components['schemas']['SessionPlanItem']
         | null;
     };
     SyncPushResponse: {
@@ -4172,6 +4205,11 @@ export interface components {
       title: string;
       /** Format: uuid */
       stage?: string | null;
+      /**
+       * Format: uuid
+       * @description A running session of the habit; the new item also joins its plan (flow 16). Otherwise `validation_error` on `session`; a full plan answers `plan_limit_reached`.
+       */
+      session?: string | null;
     };
     BacklogItemUpdate: {
       title?: string;
@@ -4224,13 +4262,19 @@ export interface components {
       status: components['schemas']['FocusStatus'];
       source: components['schemas']['FocusSource'];
       note: string | null;
+      /** @description Live rows of the session's plan (flow 16). */
+      readonly planned_items: number;
+      /** @description Rows ticked done. */
+      readonly done_items: number;
+      /** @description `done_items / planned_items` in percent, two decimals; null with no plan (R27). */
+      readonly plan_progress_pct: number | null;
       readonly is_deleted: boolean;
       /** Format: date-time */
       readonly created_at: string;
       /** Format: date-time */
       updated_at: string;
     };
-    /** @description `source = timer`: starts a session (`status = in_progress`); `config` or `preset` required. `source = manual`: records a closed session; `ended_at` and `focused_seconds` required, status is `completed`. Refused on archived habits (`habit_archived`). */
+    /** @description Starts a timed session (`status = in_progress`); `config` or `preset` required. Attached to the block of the habit's series in progress at `started_at` or starting within 5 minutes (`event_instance`, when sent, must be that block; `focus_no_block` otherwise). Refused on archived habits (`habit_archived`). */
     FocusSessionCreate: {
       /**
        * Format: uuid
@@ -4244,7 +4288,8 @@ export interface components {
       /** Format: uuid */
       preset?: string | null;
       config?: components['schemas']['FocusConfig'];
-      source: components['schemas']['FocusSource'];
+      /** @description Deprecated (flow 16, decision 1). Optional and ignored; `manual` answers `validation_error`. */
+      source?: components['schemas']['FocusSource'];
       /** Format: date-time */
       started_at: string;
       /** Format: date-time */
@@ -4255,7 +4300,7 @@ export interface components {
       /** Format: date-time */
       updated_at: string;
     };
-    /** @description Full session state pushed through `/sync/push`. */
+    /** @description Full session state pushed through `/sync/push`. A new session follows the block rule of `FocusSessionCreate`; `focused_seconds` stops at the block's end. */
     FocusSessionSync: {
       /** Format: uuid */
       id: string;
@@ -4273,12 +4318,45 @@ export interface components {
       focused_seconds: number;
       cycles_completed: number;
       status: components['schemas']['FocusStatus'];
-      source: components['schemas']['FocusSource'];
+      /** @description Deprecated (flow 16, decision 1). Optional and ignored; `manual` answers `validation_error`. */
+      source?: components['schemas']['FocusSource'];
       note?: string | null;
       /** Format: date-time */
       updated_at: string;
     };
-    /** @description Closes (`completed`), interrupts (`interrupted`) or edits a session. `focused_seconds <= ended_at - started_at` (R16). */
+    /** @description A backlog item planned for one focus session (flow 16, R27). Pulled by sync as `session_plan_item`; a removed row, or a row of a deleted session, is a tombstone. */
+    SessionPlanItem: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      session: string;
+      /** Format: uuid */
+      item: string;
+      /** @description The backlog item's title, kept for past plans of deleted items. */
+      readonly title: string;
+      sort_order: number;
+      /** @description Came first from the previous session of the habit, not done there. */
+      moved: boolean;
+      done: boolean;
+      readonly is_deleted: boolean;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    /** @description A plan row pushed through `/sync/push`; `id` and `updated_at` from the device. */
+    SessionPlanItemSync: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      session: string;
+      /** Format: uuid */
+      item: string;
+      sort_order: number;
+      moved: boolean;
+      done: boolean;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    /** @description Closes (`completed`), interrupts (`interrupted`) or edits a session. `focused_seconds <= ended_at - started_at` (R16), and no further than the end of the session's block (flow 16, decision 3). */
     FocusSessionUpdate: {
       /** @enum {string} */
       status?: 'completed' | 'interrupted';
@@ -4732,7 +4810,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`, `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`). */
+    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`, `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`), `focus_no_block` (with `next_block_start`), `plan_limit_reached` (with `limit`). */
     Unprocessable: {
       headers: {
         [name: string]: unknown;
@@ -10151,6 +10229,9 @@ export interface operations {
            *           "status": "completed",
            *           "source": "timer",
            *           "note": null,
+           *           "planned_items": 0,
+           *           "done_items": 0,
+           *           "plan_progress_pct": null,
            *           "is_deleted": false,
            *           "created_at": "2026-11-09T14:02:01Z",
            *           "updated_at": "2026-11-09T16:00:00Z"
@@ -10192,7 +10273,6 @@ export interface operations {
          *         "long_break_minutes": null,
          *         "cycles": 4
          *       },
-         *       "source": "timer",
          *       "started_at": "2026-11-09T14:02:00Z",
          *       "updated_at": "2026-11-09T14:02:00Z"
          *     }
@@ -10227,6 +10307,9 @@ export interface operations {
            *         "status": "in_progress",
            *         "source": "timer",
            *         "note": null,
+           *         "planned_items": 0,
+           *         "done_items": 0,
+           *         "plan_progress_pct": null,
            *         "is_deleted": false,
            *         "created_at": "2026-11-09T14:02:01Z",
            *         "updated_at": "2026-11-09T14:02:00Z"
@@ -10263,6 +10346,9 @@ export interface operations {
            *         "status": "in_progress",
            *         "source": "timer",
            *         "note": null,
+           *         "planned_items": 0,
+           *         "done_items": 0,
+           *         "plan_progress_pct": null,
            *         "is_deleted": false,
            *         "created_at": "2026-11-09T14:02:01Z",
            *         "updated_at": "2026-11-09T14:02:00Z"
@@ -10368,6 +10454,9 @@ export interface operations {
            *       "status": "completed",
            *       "source": "timer",
            *       "note": null,
+           *       "planned_items": 0,
+           *       "done_items": 0,
+           *       "plan_progress_pct": null,
            *       "is_deleted": false,
            *       "created_at": "2026-11-09T14:02:01Z",
            *       "updated_at": "2026-11-09T16:00:00Z"
@@ -10381,6 +10470,46 @@ export interface operations {
       404: components['responses']['NotFound'];
       409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getFocusSessionPlan: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The plan */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "id": "7e4c3f5b-9d6a-4b2c-8e8d-4f5a6b7c8d9e",
+           *         "session": "04b0cd23-4f5b-4203-9e8f-9a0b1c2d3e4f",
+           *         "item": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *         "title": "Write chapter one",
+           *         "sort_order": 0,
+           *         "moved": true,
+           *         "done": false,
+           *         "is_deleted": false,
+           *         "updated_at": "2026-11-09T14:03:00Z"
+           *       }
+           *     ]
+           */
+          'application/json': components['schemas']['SessionPlanItem'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
       429: components['responses']['TooManyRequests'];
     };
   };

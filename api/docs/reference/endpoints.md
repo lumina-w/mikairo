@@ -146,8 +146,8 @@ closes those whose closing window (3 days after the deadline) ended, with a
 
 | Method | Path | Purpose | Main error codes | Rules |
 |---|---|---|---|---|
-| POST | `/sync/push` | Batch of up to 500 log and session operations, `Idempotency-Key`; per item `applied`, `duplicate`, `conflict` or `rejected` | `payload_too_large`, `idempotency_key_required`; per item `habit_archived` among others | R13 |
-| GET | `/sync/pull?cursor=&limit=` | Changes since the cursor (own subcategories, labels, habits, habit horizons, goals, goal metrics, metric readings, reminders, logs, sessions, presets, backlog stages and items, period results, milestones, notifications), tombstones included | `invalid_cursor`, `sync_cursor_expired` | R13 |
+| POST | `/sync/push` | Batch of up to 500 log, session, stopwatch and session plan row operations, `Idempotency-Key`; per item `applied`, `duplicate`, `conflict` or `rejected` | `payload_too_large`, `idempotency_key_required`; per item `habit_archived` among others | R13 |
+| GET | `/sync/pull?cursor=&limit=` | Changes since the cursor (own subcategories, labels, habits, habit horizons, goals, goal metrics, metric readings, reminders, logs, sessions, presets, backlog stages and items, session plan rows, period results, milestones, notifications), tombstones included | `invalid_cursor`, `sync_cursor_expired` | R13 |
 
 Protocol: `/docs/architecture/offline-sync.md`.
 
@@ -189,13 +189,14 @@ Common filters: `period=week|month|quarter`, `anchor=YYYY-MM-DD`,
 | PATCH | `/focus/presets/{id}` | | Update | `preset_not_editable` | |
 | DELETE | `/focus/presets/{id}` | | Delete | `preset_not_editable` | |
 | GET | `/focus/sessions?from=&to=&habit=&status=` | cursor | List | | |
-| POST | `/focus/sessions` | | Start (timer) or record (manual); suggests the block in progress | `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_session_running`, `focus_seconds_exceed_duration`, `habit_archived` | R15, R16 |
-| PATCH | `/focus/sessions/{id}` | | Close, interrupt or edit | `focus_seconds_exceed_duration`, `stale_update` | R16 |
-| DELETE | `/focus/sessions/{id}` | | Tombstone | `not_found` | |
-| GET | `/focus/current-block?habit=` | none | Calendar instance in progress | `focus_habit_not_linked` | |
+| POST | `/focus/sessions` | | Start a timed session, attached to the block in progress or starting within 5 minutes (flow 16) | `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_no_block`, `focus_session_running`, `habit_archived` | R15, R16 |
+| PATCH | `/focus/sessions/{id}` | | Close, interrupt or edit; focused time stops at the block's end | `focus_seconds_exceed_duration`, `stale_update` | R16 |
+| DELETE | `/focus/sessions/{id}` | | Tombstone, with its plan rows | `not_found` | |
+| GET | `/focus/sessions/{id}/plan` | none | The session's plan rows, in order (rows are written through `/sync/push`) | `not_found` | R27 |
+| GET | `/focus/current-block?habit=` | none | The block in progress or starting within 5 minutes | `focus_habit_not_linked` | R15 |
 | GET | `/habits/{id}/backlog` | none | Stages and items of a calendar habit's backlog, in order (flow 15) | `backlog_needs_calendar_habit` | R27 |
 | POST | `/habits/{id}/backlog/stages` | | Add a stage at the end; answers the whole backlog | `validation_error`, `backlog_needs_calendar_habit`, `habit_archived`, `backlog_limit_reached` (30) | R27 |
-| POST | `/habits/{id}/backlog/items` | | Add an item at the end of its stage; answers the whole backlog | `validation_error`, `backlog_needs_calendar_habit`, `habit_archived`, `backlog_limit_reached` (300) | R27 |
+| POST | `/habits/{id}/backlog/items` | | Add an item at the end of its stage, and with `session` to that running session's plan; answers the whole backlog | `validation_error`, `backlog_needs_calendar_habit`, `habit_archived`, `backlog_limit_reached` (300), `plan_limit_reached` (20) | R27 |
 | PUT | `/habits/{id}/backlog/order` | | The whole order: every stage and item once | `validation_error`, `habit_archived` | R27 |
 | PATCH | `/backlog-stages/{id}` | | Rename | `validation_error`, `habit_archived` | R27 |
 | DELETE | `/backlog-stages/{id}` | | Delete; its items move to no stage | `habit_archived` | R27 |

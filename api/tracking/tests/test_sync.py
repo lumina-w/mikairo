@@ -142,6 +142,15 @@ def test_session_push(auth_client, user):
 
     Habit.objects.filter(id=habit.id).update(link_type="calendar", calendar_series_id=series.id)
     started = datetime.now(UTC) - timedelta(hours=2)
+    from integrations.models import CalendarEventInstance
+
+    CalendarEventInstance.objects.create(
+        user=user,
+        series=series,
+        external_id="i",
+        start_at=started,
+        end_at=started + timedelta(hours=1),
+    )
     session_id = str(uuid.uuid4())
     state = {
         "id": session_id,

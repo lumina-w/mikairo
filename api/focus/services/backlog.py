@@ -174,13 +174,17 @@ def add_item(user: Any, habit_id: Any, data: dict[str, Any]) -> dict[str, Any]:
     stage = _stage_of(habit, data.get("stage"), errors)
     errors.raise_if_any()
     _limit(items_of(habit).count(), MAX_ITEMS)
-    BacklogItem.objects.create(
+    item = BacklogItem.objects.create(
         user=user,
         habit=habit,
         stage=stage,
         title=title,
         position=_next_position(habit, stage),
     )
+    if data.get("session") is not None:
+        from focus.services.plans import add_new_item
+
+        add_new_item(user, item, data["session"])
     return _changed(habit)
 
 
@@ -204,7 +208,8 @@ def update_item(user: Any, item_id: Any, data: dict[str, Any]) -> dict[str, Any]
     errors.raise_if_any()
     if "done" in data and data["done"] != (item.done_at is not None):
         item.done_at = timezone.now() if data["done"] else None
-        fields.append("done_at")
+        item.done_session = None
+        fields += ["done_at", "done_session"]
     if fields:
         item.save(update_fields=[*fields, "updated_at"])
     return _changed(habit) if "done_at" in fields else backlog(habit)

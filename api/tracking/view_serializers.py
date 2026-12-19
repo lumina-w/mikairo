@@ -15,7 +15,12 @@ from core.enums import (
     ResultState,
 )
 from core.errors import ERROR_CODES
-from focus.serializers import FocusSessionSerializer, FocusSessionSyncSerializer
+from focus.serializers import (
+    FocusSessionSerializer,
+    FocusSessionSyncSerializer,
+    SessionPlanItemSerializer,
+    SessionPlanItemSyncSerializer,
+)
 from habits.models import HabitStatus
 from habits.serializers import quantity_field
 from integrations.serializers import CalendarEventInstanceSerializer
@@ -51,12 +56,13 @@ PULL_ENTITIES = [
     "focus_preset",
     "backlog_stage",
     "backlog_item",
+    "session_plan_item",
     "stopwatch_run",
     "period_result",
     "milestone",
     "notification",
 ]
-SYNC_ENTITIES = ["habit_log", "focus_session", "stopwatch_run"]
+SYNC_ENTITIES = ["habit_log", "focus_session", "stopwatch_run", "session_plan_item"]
 
 
 def amount(**kwargs: Any) -> serializers.IntegerField:
@@ -251,6 +257,7 @@ SYNC_DATA = PolymorphicProxySerializer(
         HabitLogCreateSerializer,
         FocusSessionSyncSerializer,
         StopwatchRunSyncSerializer,
+        SessionPlanItemSyncSerializer,
         SyncDeleteSerializer,
     ],
     resource_type_field_name=None,
@@ -261,6 +268,7 @@ SERVER_VERSION = {
         {"$ref": "#/components/schemas/HabitLog"},
         {"$ref": "#/components/schemas/FocusSession"},
         {"$ref": "#/components/schemas/StopwatchRun"},
+        {"$ref": "#/components/schemas/SessionPlanItem"},
         {"type": "null"},
     ]
 }
@@ -305,6 +313,8 @@ class SyncResultSerializer(serializers.Serializer):
             return HabitLogSerializer(row).data
         if obj["entity"] == "stopwatch_run":
             return StopwatchRunSerializer(row).data
+        if obj["entity"] == "session_plan_item":
+            return SessionPlanItemSerializer(row).data
         return FocusSessionSerializer(row).data
 
 

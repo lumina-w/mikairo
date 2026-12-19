@@ -7,6 +7,7 @@ from focus.models import (
     FocusSession,
     FocusSource,
     FocusStatus,
+    SessionPlanItem,
 )
 from integrations.serializers import CalendarEventInstanceSerializer
 
@@ -84,6 +85,9 @@ class FocusSessionSerializer(serializers.ModelSerializer):
             "status",
             "source",
             "note",
+            "planned_items",
+            "done_items",
+            "plan_progress_pct",
             "is_deleted",
             "created_at",
             "updated_at",
@@ -97,7 +101,11 @@ class FocusSessionCreateSerializer(serializers.Serializer):
     event_instance = serializers.UUIDField(allow_null=True, required=False)
     preset = serializers.UUIDField(allow_null=True, required=False)
     config = FocusConfigSerializer(required=False)
-    source = serializers.ChoiceField(choices=FocusSource.choices)  # type: ignore[assignment]
+    source = serializers.ChoiceField(  # type: ignore[assignment]
+        choices=FocusSource.choices,
+        required=False,
+        help_text="Deprecated (flow 16): only `timer`, and ignored; `manual` is refused.",
+    )
     started_at = serializers.DateTimeField()
     ended_at = serializers.DateTimeField(allow_null=True, required=False)
     focused_seconds = serializers.IntegerField(min_value=0, required=False)
@@ -142,7 +150,11 @@ class FocusSessionSyncSerializer(serializers.Serializer):
     focused_seconds = serializers.IntegerField(min_value=0)
     cycles_completed = serializers.IntegerField(min_value=0)
     status = serializers.ChoiceField(choices=FocusStatus.choices)
-    source = serializers.ChoiceField(choices=FocusSource.choices)  # type: ignore[assignment]
+    source = serializers.ChoiceField(  # type: ignore[assignment]
+        choices=FocusSource.choices,
+        required=False,
+        help_text="Deprecated (flow 16): only `timer`, and ignored; `manual` is refused.",
+    )
     note = serializers.CharField(allow_null=True, required=False, max_length=280, allow_blank=True)
     updated_at = serializers.DateTimeField()
 
@@ -189,6 +201,11 @@ class BacklogStageInputSerializer(serializers.Serializer):
 class BacklogItemInputSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=120)
     stage = serializers.UUIDField(allow_null=True, required=False)
+    session = serializers.UUIDField(
+        allow_null=True,
+        required=False,
+        help_text="A running session of the habit: the new item also joins its plan (flow 16).",
+    )
 
 
 class BacklogItemUpdateSerializer(serializers.Serializer):
@@ -205,3 +222,36 @@ class BacklogOrderItemSerializer(serializers.Serializer):
 class BacklogOrderSerializer(serializers.Serializer):
     stages = serializers.ListField(child=serializers.UUIDField(), max_length=30)
     items = serializers.ListField(child=BacklogOrderItemSerializer(), max_length=300)
+
+
+class SessionPlanItemSerializer(serializers.ModelSerializer):
+    session = serializers.UUIDField(source="session_id")
+    item = serializers.UUIDField(source="item_id")
+    title = serializers.CharField(source="item.title")
+
+    class Meta:
+        model = SessionPlanItem
+        fields = [
+            "id",
+            "session",
+            "item",
+            "title",
+            "sort_order",
+            "moved",
+            "done",
+            "is_deleted",
+            "updated_at",
+        ]
+        read_only_fields = fields
+
+
+class SessionPlanItemSyncSerializer(serializers.Serializer):
+    """A plan row pushed through `/sync/push` (flow 16)."""
+
+    id = serializers.UUIDField()
+    session = serializers.UUIDField()
+    item = serializers.UUIDField()
+    sort_order = serializers.IntegerField(min_value=0, max_value=1000)
+    moved = serializers.BooleanField()
+    done = serializers.BooleanField()
+    updated_at = serializers.DateTimeField()

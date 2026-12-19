@@ -300,6 +300,9 @@ Edge cases:
   Each failure answers `422` with a stable code:
   `focus_calendar_not_connected`, `focus_habit_not_linked`,
   `focus_calendar_link_broken`, `focus_unit_not_time`, `habit_archived`.
+- A block of the habit's series in progress at the start, or starting
+  within 5 minutes; the session is attached to it. Otherwise `422
+  focus_no_block` with the next block's start (flow 16, decision 2).
 - At most one `in_progress` session per user (`409 focus_session_running`).
 - Validated on the client too (start disabled with the reason).
 
@@ -308,22 +311,24 @@ Edge cases:
 - The client keeps the timer from `started_at` and its own pause history
   (timestamps, never an interval counter) and reports `focused_seconds` when
   it closes the session. The server stores what it receives after checking
-  `0 <= focused_seconds <= ended_at - started_at`
-  (`focus_seconds_exceed_duration` otherwise). A session longer than 24
-  hours is rejected (`validation_error`).
+  `0 <= focused_seconds <= ended_at - started_at`, and no further than the
+  end of the session's block: the minutes before the block count, the time
+  after its end does not (`focus_seconds_exceed_duration` otherwise; flow 16,
+  decision 3). A session longer than 24 hours is rejected
+  (`validation_error`).
 - `status = completed` when the planned cycles finished, `interrupted` when
   the user stopped early: both keep their focused seconds.
-- Manual sessions (`source = manual`) are created closed, with `started_at`,
-  `ended_at` and `focused_seconds`, under the same check.
+- Sessions are timed only: manual sessions no longer exist (flow 16,
+  decision 1). Those recorded before keep `source = manual` and keep
+  counting.
 - The time of a calendar-linked habit measured in minutes or hours is the sum
   of its sessions; `HabitLog`s are refused on it
   (`422 habit_tracked_by_sessions`).
 - **Session across midnight**: its focused seconds are attributed to each
   local date in proportion to the wall-clock overlap of
   `[started_at, ended_at]` with that date (remainder to the last date).
-- **Block in progress**: when an included instance of the habit's series is
-  in progress at `started_at`, the start response returns it as
-  `suggested_event_instance`; the client attaches it with `event_instance`.
+- **Block**: the server attaches the startable block of R15 as
+  `event_instance`; `suggested_event_instance` is always null.
 
 Example: habit "Deep work", minimum 2 h, target 4 h. Two sessions of 75
 focused minutes give 2.5 h: `met_minimum`, not `met_target`.
@@ -333,7 +338,8 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
 - Planned hours of a linked habit in a range are the durations of the
   non-cancelled, non-all-day instances of its series in that range.
 - Dashboards and the weekly report show planned hours against focused hours,
-  split `timer` and `manual`.
+  split `timer` and `manual` (the past manual sessions) until flow 17
+  redesigns the reports.
 
 ## Gamification
 
