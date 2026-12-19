@@ -1,33 +1,35 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import * as assets from '@/assets';
-import { cn } from '@/lib/cn';
+import { Button } from '@/components/atoms';
 import { PracticeExample, PreviewCell } from '@/foundations/blocks';
 
 <Meta title="Guides/Installation" />
 
 # Installation
 
-Mi Kairo UI is the private React design-system package in the monorepo. It exposes framework-neutral CSS tokens, a Tailwind theme, self-hosted fonts and shared brand assets. React applications and Astro sites consume the same library.
+Mi Kairo UI is the private React design-system package in the monorepo. It exposes the components, framework-neutral CSS tokens, a Tailwind theme, self-hosted fonts and shared brand assets. React applications and Astro sites consume the same library.
 
 ## Workspace access
 
-Build the UI package from the repository root to populate its published entry points.
-
-```sh
-pnpm --filter @mikairo/ui run build
-```
-
-When a consumer adopts the library, declare the workspace dependency in its package manifest.
+The package is private to this workspace. A consumer declares it as a workspace dependency, together with the peer dependencies the library expects and the icon set its components take:
 
 ```json
 {
   "dependencies": {
-    "@mikairo/ui": "workspace:^1.1.0"
+    "@mikairo/ui": "workspace:*",
+    "lucide-react": "1.92.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }
 ```
 
-The package is private to this workspace. The current web, page and docs consumers already share the brand files during their builds; the component catalog and the remaining CSS adoption are still pending. Component integration uses the workspace dependency and a build that includes the library.
+- **React:** `react` and `react-dom` 19 are peer dependencies; the consumer provides one copy.
+- **Lucide:** components such as Icon and Button take a Lucide icon component, which the consumer imports from `lucide-react`. Use the version the library pins, so there is one copy of the icon set.
+
+Every entry point resolves to the package's `dist/` folder. Turborepo builds the library before the `dev` and `build` tasks of a consumer that depends on it, so no manual step is needed. To build it on its own, run `pnpm --filter @mikairo/ui run build` from the repository root.
+
+Web, page and docs already take the brand files from the library during their builds; they do not depend on the package for components or styles yet.
 
 ## Entry points
 
@@ -46,16 +48,14 @@ The package is private to this workspace. The current web, page and docs consume
         <code>@mikairo/ui</code>
       </td>
       <td>
-        React component entry and shared utilities; the current package exports the class name
-        utility <code>cn</code>.
+        Every component (atoms, molecules, organisms and templates), their prop types and the class
+        name utility <code>cn</code>.
       </td>
       <td>
-        <code>import &#123; cn &#125; from '@mikairo/ui'</code>
+        <code>import &#123; Button &#125; from '@mikairo/ui'</code>
       </td>
       <PreviewCell>
-        <span className={cn('rounded-control', 'bg-action', 'text-on-action', 'px-3', 'py-2')}>
-          {'Example'}
-        </span>
+        <Button>{'Example'}</Button>
       </PreviewCell>
     </tr>
     <tr>
@@ -253,7 +253,7 @@ For a consumer compiling utilities against the library's theme:
 @source '../node_modules/@mikairo/ui/dist';
 ```
 
-The theme maps the semantic custom properties to utility names such as `bg-surface`, `text-fg`, `rounded-control` and `shadow-md`. Tailwind generates the utilities used by the consuming sources; it skips `node_modules`, so the `@source` line, relative to the stylesheet, adds the library's compiled components. Each Foundation lists the actual public variable and available mapping.
+The theme maps the semantic custom properties to utility names such as `bg-surface`, `text-fg`, `rounded-control` and `shadow-md`. Tailwind generates the utilities used by the consuming sources and skips `node_modules`, so the `@source` line adds the library's compiled components. Its path is relative to the stylesheet: the example assumes a stylesheet one folder below the consumer's root. [Colors](?path=/docs/foundations-colors--docs), [Spacing](?path=/docs/foundations-spacing--docs) and [Typography](?path=/docs/foundations-typography--docs) list each public variable and its utility.
 
 ### Compiled stylesheet
 
@@ -267,9 +267,26 @@ This stylesheet already includes fonts, tokens, base styles and compiled styles.
 
 ## React and Astro
 
-The library uses React and its components will be safe for server rendering. React applications will import the approved components from `@mikairo/ui`. Astro sites will render those same React components using the React integration and hydrate a component only when it needs client interaction.
+React applications import the components from `@mikairo/ui`. Astro sites render the same components through the React integration:
 
-Static CSS, brand files and font files do not require React hydration. See [Brand files](?path=/docs/guides-brand-files--docs) for the current shared static-asset integration.
+```js
+// astro.config.mjs
+import react from '@astrojs/react';
+
+export default { integrations: [react()] };
+```
+
+```astro
+---
+import { Divider } from '@mikairo/ui';
+import { WaitlistForm } from '../components/waitlist-form';
+---
+
+<Divider />
+<WaitlistForm client:visible />
+```
+
+A library component without client interaction renders as static HTML, with no directive. Astro cannot pass functions to a hydrated component, so interactive parts live in a React component of the site that composes library components and owns their handlers; only that island takes a `client:*` directive, so the page ships only the JavaScript it needs. Static CSS, brand files and font files never need hydration; see [Brand files](?path=/docs/guides-brand-files--docs).
 
 ## Themes and user preferences
 
@@ -281,13 +298,13 @@ Apply an explicit theme to the document root when the consumer has a user-select
 </html>
 ```
 
-Use `data-theme="dark"` for an explicit dark theme. Remove the root attribute for system-based preference. The token stylesheet handles the system dark media query and native `color-scheme`. The Tailwind `dark:` variant follows an explicit `data-theme="dark"` scope, so use the semantic color roles for automatic token-based mode switching.
+Use `data-theme="dark"` for an explicit dark theme. Set the attribute before the first paint, from an inline script in the document head that reads the stored preference, so the page does not flash in the other theme; the library does not ship that script yet. Remove the root attribute for system-based preference. The token stylesheet handles the system dark media query and native `color-scheme`. The Tailwind `dark:` variant follows an explicit `data-theme="dark"` scope, so use the semantic color roles for automatic token-based mode switching.
 
 Reduced-motion duration overrides are built into the token stylesheet. Interactive components must also respect keyboard access, forced colors and text scaling. See [Motion](?path=/docs/foundations-motion--docs), [Colors](?path=/docs/foundations-colors--docs) and [Spacing](?path=/docs/foundations-spacing--docs).
 
 ## Token source and verification
 
-The current source is `src/tokens/tokens.json`; its generated CSS is `src/styles/tokens.css`. The theme maps these properties to Tailwind utilities. `build` fails when the generated CSS is stale, and `test` fails when a color pair defined in `src/foundations/contrast-pairs.ts` is below its WCAG minimum, when a color role has no Tailwind utility or when a component uses a primitive. The source format still requires the DTCG adoption described in the corporate [React Design System Standard](https://github.com/lumina-w/engineering-standards/blob/main/docs/engineering-standard/react-design-system-standard.md).
+The current source is `src/tokens/tokens.json`; its generated CSS is `src/styles/tokens.css`. The theme maps these properties to Tailwind utilities. `build` fails when the generated CSS is stale, and `test` fails when a color pair defined in `src/foundations/contrast-pairs.ts` is below its WCAG minimum, when a color role has no Tailwind utility or when a component uses a primitive.
 
 Regenerate and verify the existing sources from the repository root.
 
