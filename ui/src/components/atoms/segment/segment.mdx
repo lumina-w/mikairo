@@ -10,13 +10,14 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A segment is one option of a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs). It is a radio of the Radix radio group around it: at rest its label is flat and muted, and once selected it rises with a border, a shadow and a semibold label, so the choice never rests on colour alone.
+A segment is one option of a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), or, in its `tile` variant, one square of a scale, such as the 1 to 10 of onboarding. It is a radio of the Radix radio group around it: a segment rises with a border, a shadow and a semibold label once selected, and a tile fills with `action` and a semibold number, so the choice never rests on colour alone.
 
-Segment uses no other component of the library; it is a Radix radio group item, so it only works inside a radio group. Only the [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) renders it: the SegmentedControl draws the sunken track, holds the radio group with its name, its value and its keyboard, sets the track height with its `size`, and turns each of its `options` into one Segment (`label` as the children, `value`, `ariaLabel` as `aria-label`, and `lang`). The previews on this page draw that track around a single segment.
+Segment uses no other component of the library; it is a Radix radio group item, so it only works inside a radio group. Only the [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) renders it: the SegmentedControl draws the sunken track, holds the radio group with its name, its value and its keyboard, sets the track height with its `size`, and turns each of its `options` into one Segment (`label` as the children, `value`, `ariaLabel` as `aria-label`, and `lang`). The scale that lays tiles out in a grid, with its question and its anchors, is a molecule that is not built yet; until it is, the product wraps tiles in `@radix-ui/react-radio-group` itself. The previews on this page draw the track around a single segment, and a five-column grid around a single tile.
 
 ## When to use
 
 - **An option inside a SegmentedControl:** the SegmentedControl renders one segment per option; a product does not place segments on its own.
+- **A number on a scale:** the `tile` variant, one per number, in a grid.
 - **A choice outside a SegmentedControl:** Use a [CheckboxField](?path=/docs/molecules-checkboxfield--docs) for a yes or no, or a [FormField](?path=/docs/molecules-formfield--docs) for a typed value.
 - **A day or a time:** Use [CalendarCell](?path=/docs/atoms-calendarcell--docs) or [TimeOption](?path=/docs/atoms-timeoption--docs), rendered by the [Calendar](?path=/docs/molecules-calendar--docs) and the [TimeList](?path=/docs/molecules-timelist--docs).
 
@@ -41,9 +42,25 @@ Segment has one look; the SegmentedControl gives it its place in the track and i
 
 <ThemePreview of={SegmentStories.Playground} />
 
+### Tile
+
+`variant="tile"`: a square of at least 44 by 44 px with the `control` radius, a `border-control` border on `surface` and the number centred in tabular figures. Selected, it fills with `action`, with the number in `on-action` and semibold.
+
+**When to use:** each number of a scale, such as how much experience the person has with habits, from 1 to 10, in a grid of five columns.
+
+**When not to use:** words; use the default segment of a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), or a [Radio](?path=/docs/atoms-radio--docs) for longer answers.
+
+<ThemePreview of={SegmentStories.Tile} />
+
+<ThemePreview of={SegmentStories.TileSelected} />
+
+The first and last tiles name their anchor after the number, so a speech user can still say the number they see.
+
+<ThemePreview of={SegmentStories.TileAnchor} />
+
 ## Sizes
 
-Segment has no `size` prop: it fills the height of its track, which the SegmentedControl sets with its own `size`. Its hit area stays 44 px high in both.
+Segment has no `size` prop: it fills the height of its track, which the SegmentedControl sets with its own `size`. Its hit area stays 44 px high in both. A tile is a square of at least 44 px that grows with the width of its grid column.
 
 <table>
   <thead>
@@ -126,10 +143,52 @@ Segment has no `size` prop: it fills the height of its track, which the Segmente
       </td>
       <ThemePreview of={SegmentStories.Selected} layout="cells" />
     </tr>
+    <tr>
+      <td>
+        Disabled (<code>disabled</code>)
+      </td>
+      <td>
+        An option that cannot be chosen now: dimmed with the <code>disabled</code> opacity, the
+        cursor says it is not allowed, and the arrow keys skip it.
+      </td>
+      <ThemePreview of={SegmentStories.Disabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Tile, rest</td>
+      <td>
+        A number not chosen: <code>surface</code> with a <code>border-control</code> border.
+      </td>
+      <ThemePreview of={SegmentStories.Tile} layout="cells" />
+    </tr>
+    <tr>
+      <td>Tile, hover</td>
+      <td>
+        A pointer is over the tile: the border turns <code>fg-subtle</code>.
+      </td>
+      <ThemePreview of={SegmentStories.TileHover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Tile, focus</td>
+      <td>The tile has keyboard focus: the focus outline rings it.</td>
+      <ThemePreview of={SegmentStories.TileFocus} layout="cells" />
+    </tr>
+    <tr>
+      <td>Tile, selected</td>
+      <td>
+        The chosen number: an <code>action</code> fill and border, the number in{' '}
+        <code>on-action</code>, semibold.
+      </td>
+      <ThemePreview of={SegmentStories.TileSelected} layout="cells" />
+    </tr>
+    <tr>
+      <td>Tile, disabled</td>
+      <td>A number that cannot be chosen now: dimmed, and the arrow keys skip it.</td>
+      <ThemePreview of={SegmentStories.TileDisabled} layout="cells" />
+    </tr>
   </tbody>
 </table>
 
-Segment has no disabled state: every option of a SegmentedControl can be chosen. The change between states is a `micro` transition with the `standard` easing.
+The change between states is a `micro` transition with the `standard` easing.
 
 ## Shared tokens
 
@@ -145,6 +204,13 @@ Segment has no disabled state: every option of a SegmentedControl can be chosen.
     { part: 'Selected segment', token: '--mk-color-border-control' },
     { part: 'Selected segment', token: '--mk-shadow-sm' },
     { part: 'Selected label', token: '--mk-font-weight-semibold' },
+    { part: 'Tile', token: '--mk-radius-control' },
+    { part: 'Tile', token: '--mk-color-border-control' },
+    { part: 'Tile', token: '--mk-color-surface' },
+    { part: 'Tile on hover', token: '--mk-color-fg-subtle' },
+    { part: 'Selected tile', token: '--mk-color-action' },
+    { part: 'Selected tile', token: '--mk-color-on-action' },
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
     { part: 'Focus outline', token: '--mk-border-width-focus' },
     { part: 'Focus outline', token: '--mk-offset-focus' },
     { part: 'Transition', token: '--mk-motion-duration-micro' },
@@ -156,14 +222,14 @@ Segment has no disabled state: every option of a SegmentedControl can be chosen.
 
 <PropsTable of={SegmentStories} />
 
-Every prop comes from one option of the SegmentedControl. `value` must be unique in the group: it is what the group reports to `onValueChange` and to a form, and what a controlled `value` selects. `aria-label` gives a short label, such as ES, a fuller name that starts with that label (Español), and `lang` marks the label and that name as written in another language. Segment takes no `className` and no `disabled`: its look and its place come from the SegmentedControl.
+Every prop comes from one option of the SegmentedControl. `value` must be unique in the group: it is what the group reports to `onValueChange` and to a form, and what a controlled `value` selects. `aria-label` gives a short label, such as ES, a fuller name that starts with that label (Español), and `lang` marks the label and that name as written in another language. `variant` picks a segment of a track or a tile of a scale. `disabled` keeps an option out of reach, such as a number that does not apply yet. Segment takes no `className`: its look and its place come from the SegmentedControl or the scale.
 
 ## Accessibility
 
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The selected segment is raised with a border, a shadow and a semibold label. Verified by `src/components/atoms/segment/segment.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base `:focus-visible` outline of `src/styles/base.css` draws 2 px of `action` around the segment. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs into the SegmentedControl and reads the computed outline.
-- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. An `aria-label` starts with the visible label (ES, Español). Not yet verified by a test: the segment cannot check the text the product passes; a test of the language switch in the product would verify it.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every segment is at least 44 px wide and has a 44 px high hit area. Verified by `src/components/atoms/segment/segment.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The selected segment is raised with a border, a shadow and a semibold label, and the selected tile is filled with a semibold number. Verified by `src/components/atoms/segment/segment.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base `:focus-visible` outline of `src/styles/base.css` draws 2 px of `action` around the segment. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs into the playground's radio group of segments and reads the outline width, colour and offset.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. An `aria-label` starts with the visible label (ES, Español; 1, I have never kept one). Not yet verified by a test: the segment cannot check the text the product passes; a test of the language switch in the product would verify it.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every segment is at least 44 px wide and has a 44 px high hit area, and every tile is at least 44 by 44 px. Verified by `src/components/atoms/segment/segment.test.tsx`.
 - [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. A segment that names a language carries its own `lang`. Verified by `src/components/atoms/segment/segment.test.tsx`.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A segment is a radio named by its label or `aria-label`, and exposes `aria-checked`. Verified by `src/components/atoms/segment/segment.test.tsx`.
 
@@ -187,7 +253,10 @@ The keys belong to the radio group of the [SegmentedControl](?path=/docs/molecul
       <td>
         <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>
       </td>
-      <td>Move the focus to the previous or next segment and select it, wrapping at the ends.</td>
+      <td>
+        Move the focus to the previous or next segment and select it, wrapping at the ends and
+        skipping a disabled one.
+      </td>
     </tr>
     <tr>
       <td>
@@ -202,6 +271,7 @@ The keys belong to the radio group of the [SegmentedControl](?path=/docs/molecul
 
 - **Label:** one or two words, sentence case, no final period, passed by the product in its language.
 - **Language codes:** ES and EN on screen, with the name of the language in that language as `aria-label` and its code as `lang`.
+- **Scale anchors:** the first and last tiles carry their anchor in `aria-label`, after the number: 1, I have never kept one; 10, I have several stable habits.
 
 ## Do and don't
 
@@ -215,7 +285,7 @@ The keys belong to the radio group of the [SegmentedControl](?path=/docs/molecul
   <tbody>
     <tr>
       <td>
-        Let the SegmentedControl render the segments.
+        Let the SegmentedControl render the default segments; tiles go in a scale's grid.
         <PracticeExample>
           <code>{'<SegmentedControl aria-label="Period" options={periods} />'}</code>
         </PracticeExample>

@@ -9,6 +9,14 @@ export type {
 } from '@/components/atoms/button';
 export { CalendarCell } from '@/components/atoms/calendar-cell';
 export type { CalendarCellKind, CalendarCellProps } from '@/components/atoms/calendar-cell';
+export { Card } from '@/components/atoms/card';
+export type {
+  CardElement,
+  CardElevation,
+  CardPadding,
+  CardProps,
+  CardTone,
+} from '@/components/atoms/card';
 export { Checkbox } from '@/components/atoms/checkbox';
 export type { CheckboxDisabledProps, CheckboxProps } from '@/components/atoms/checkbox';
 export { Divider } from '@/components/atoms/divider';
@@ -42,6 +50,8 @@ export { Link } from '@/components/atoms/link';
 export type { LinkProps, LinkTone, LinkVariant } from '@/components/atoms/link';
 export { Logo } from '@/components/atoms/logo';
 export type { LogoProps, LogoSize, LogoTone, LogoVariant } from '@/components/atoms/logo';
+export { Option } from '@/components/atoms/option';
+export type { OptionDisabledProps, OptionProps, OptionSize } from '@/components/atoms/option';
 export { Popover } from '@/components/atoms/popover';
 export type { PopoverAlign, PopoverProps, PopoverSide } from '@/components/atoms/popover';
 export { ProgressBar } from '@/components/atoms/progress-bar';
@@ -50,8 +60,10 @@ export type {
   ProgressBarSize,
   ProgressBarTone,
 } from '@/components/atoms/progress-bar';
+export { Radio } from '@/components/atoms/radio';
+export type { RadioDisabledProps, RadioProps } from '@/components/atoms/radio';
 export { Segment } from '@/components/atoms/segment';
-export type { SegmentProps } from '@/components/atoms/segment';
+export type { SegmentProps, SegmentVariant } from '@/components/atoms/segment';
 export { Skeleton } from '@/components/atoms/skeleton';
 export type { SkeletonProps, SkeletonShape } from '@/components/atoms/skeleton';
 export { Spinner } from '@/components/atoms/spinner';

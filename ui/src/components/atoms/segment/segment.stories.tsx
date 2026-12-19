@@ -15,13 +15,21 @@ const meta = {
     (Story, { parameters }) => (
       <div className="flex justify-center">
         <RadioGroup.Root
-          aria-label="Period"
-          value={(parameters as { checked?: boolean }).checked ? 'week' : ''}
+          aria-label={(parameters as { group?: string }).group ?? 'Period'}
+          value={
+            (parameters as { checked?: boolean }).checked
+              ? ((parameters as { checkedValue?: string }).checkedValue ?? 'week')
+              : ''
+          }
           className={cn(
-            'inline-flex rounded-control bg-surface-sunken p-1',
-            (parameters as { track?: 'sm' | 'md' }).track === 'sm'
-              ? 'h-control-sm'
-              : 'h-control-md',
+            (parameters as { scale?: boolean }).scale
+              ? 'grid w-60 grid-cols-5 gap-2'
+              : cn(
+                  'inline-flex rounded-control bg-surface-sunken p-1',
+                  (parameters as { track?: 'sm' | 'md' }).track === 'sm'
+                    ? 'h-control-sm'
+                    : 'h-control-md',
+                ),
           )}
         >
           <Story />
@@ -43,3 +51,43 @@ export const Focus: Story = {
 };
 export const Selected: Story = { tags: ['!dev'], parameters: { checked: true } };
 export const SmallTrack: Story = { tags: ['!dev'], parameters: { checked: true, track: 'sm' } };
+export const Disabled: Story = { tags: ['!dev'], args: { disabled: true } };
+
+const tile = {
+  args: {
+    variant: 'tile',
+    value: '7',
+    children: '7',
+  },
+  parameters: {
+    scale: true,
+    group: 'How much experience do you have with habits?',
+    checkedValue: '7',
+  },
+} as const;
+export const Tile: Story = { tags: ['!dev'], ...tile };
+export const TileSelected: Story = {
+  tags: ['!dev'],
+  ...tile,
+  parameters: { ...tile.parameters, checked: true },
+};
+export const TileHover: Story = {
+  tags: ['!dev'],
+  ...tile,
+  parameters: { ...tile.parameters, pseudo: { hover: ['button'] } },
+};
+export const TileFocus: Story = {
+  tags: ['!dev'],
+  ...tile,
+  parameters: { ...tile.parameters, checked: true, pseudo: { focusVisible: ['button'] } },
+};
+export const TileDisabled: Story = {
+  tags: ['!dev'],
+  ...tile,
+  args: { ...tile.args, disabled: true },
+};
+export const TileAnchor: Story = {
+  tags: ['!dev'],
+  ...tile,
+  args: { variant: 'tile', value: '1', children: '1', 'aria-label': '1, I have never kept one' },
+};
