@@ -71,48 +71,83 @@
   table-layout: fixed;
 }
 
-/* States tables: State, When, Light, Dark. The explanation gets the room; previews fill the rest. */
+/* Tables with previews (sizes, tones, states): each Light and Dark column is as wide as its
+   widest example, so no preview is clipped, and the text columns share what is left. A preview
+   is at least 14rem wide, so examples that fill their cell (Input, FormField) keep room. */
 .sbdocs-content:has([data-props-table])
-  table:has(td > [data-theme-preview])
-  th:nth-child(1):not([data-theme-preview] *) {
-  width: 14%;
+  table:has(> tbody > tr > td > [data-theme-preview]):not([data-theme-preview] *) {
+  table-layout: auto;
 }
-.sbdocs-content:has([data-props-table])
-  table:has(td > [data-theme-preview])
-  th:nth-child(2):not([data-theme-preview] *) {
-  width: 24%;
+.sbdocs-content:has([data-props-table]) td:has(> [data-theme-preview]):not([data-theme-preview] *) {
+  width: 1%;
 }
-.sbdocs-content:has([data-props-table])
-  table:has(td > [data-theme-preview])
-  th:nth-child(n + 3):not([data-theme-preview] *) {
-  width: 31%;
+.sbdocs-content:has([data-props-table]) td > [data-theme-preview] {
+  min-width: 14rem;
 }
 
-/* Tables whose previews have a minimum width (Banner, Toast: 288 px; ProviderButton: its widest
-   label): the two preview columns (Light, Dark, always last) fit --mk-docs-preview-width plus the
-   preview inset (2 x 16), its border and the cell padding (2 x 13), with 4 px for rounding. The
-   first column takes --mk-docs-first-width and the text columns in between share what is left. */
+/* A preview table wider than its column (blocks.tsx marks it data-stacked) would scroll sideways,
+   so each row wraps instead: the text on one line, then the previews at their own width. */
 .sbdocs-content:has([data-props-table])
-  table[data-wide-previews]:has(td > [data-theme-preview])
-  th:nth-child(1):not([data-theme-preview] *) {
-  width: var(--mk-docs-first-width, 11%);
+  table[data-stacked]:has(> tbody > tr > td > [data-theme-preview]):not([data-theme-preview] *) {
+  display: block;
+  border: 0;
 }
 .sbdocs-content:has([data-props-table])
-  table[data-wide-previews]:has(td > [data-theme-preview])
-  th:not(:first-child):not([data-theme-preview] *) {
+  table[data-stacked]:has(> tbody > tr > td > [data-theme-preview])
+  > thead:not([data-theme-preview] *) {
+  display: none;
+}
+.sbdocs-content:has([data-props-table])
+  table[data-stacked]:has(> tbody > tr > td > [data-theme-preview])
+  > tbody:not([data-theme-preview] *) {
+  display: grid;
+  gap: 0.75rem;
+}
+.sbdocs-content:has([data-props-table])
+  table[data-stacked]:has(> tbody > tr > td > [data-theme-preview])
+  > tbody
+  > tr:not([data-theme-preview] *) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  border: 0;
+  border-block-end: 1px solid var(--mk-color-border);
+  padding-block-end: 0.75rem;
+  background: none;
+}
+.sbdocs-content:has([data-props-table])
+  table[data-stacked]:has(> tbody > tr > td > [data-theme-preview])
+  > tbody
+  > tr::after {
+  content: '';
+  order: 1;
+  flex-basis: 100%;
+}
+.sbdocs-content:has([data-props-table])
+  table[data-stacked]:has(> tbody > tr > td > [data-theme-preview])
+  > tbody
+  > tr
+  > td:not([data-theme-preview] *) {
+  flex: 1 1 10rem;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.sbdocs-content:has([data-props-table])
+  table[data-stacked]:has(> tbody > tr > td > [data-theme-preview])
+  > tbody
+  > tr
+  > td:has(> [data-theme-preview]):not([data-theme-preview] *) {
+  flex: 0 0 auto;
+  order: 2;
   width: auto;
 }
-.sbdocs-content:has([data-props-table])
-  table[data-wide-previews]:has(td > [data-theme-preview])
-  th:nth-last-child(-n + 2):not([data-theme-preview] *) {
-  width: calc(var(--mk-docs-preview-width, 18rem) + 64px);
-}
-@media (width < 60rem) {
-  .sbdocs-content:has([data-props-table])
-    table[data-wide-previews]:has(td > [data-theme-preview])
-    th:nth-last-child(-n + 2):not([data-theme-preview] *) {
-    width: 34%;
-  }
+
+/* Storybook styles the cells of every table inside a docs table, previews included (its
+   :where(table:not(.sb-unstyled)) tr td reaches a Calendar day through the docs table around it).
+   Reverting to the layered styles gives those cells back the component's own padding and border. */
+.sbdocs-content.sbdocs-content [data-theme-preview] :is(table, tr, th, td) {
+  all: revert-layer;
 }
 
 /* Keyboard tables: a narrow Key column. */

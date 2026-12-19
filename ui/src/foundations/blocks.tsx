@@ -1860,6 +1860,41 @@ function ThemeCard({ of, mode }: { of: StoryExport; mode: 'light' | 'dark' }) {
   );
 }
 
+/**
+ * Marks the table around a row of previews `data-stacked` while it is wider than its column, so
+ * the docs styles wrap each row (text first, previews below) instead of scrolling sideways.
+ */
+function useStackWhenTooWide() {
+  const ref = useRef<HTMLTableCellElement>(null);
+  useEffect(() => {
+    const table = ref.current?.closest('table');
+    const column = table?.parentElement;
+    if (!table || !column) return;
+    const check = () => {
+      table.removeAttribute('data-stacked');
+      if (table.offsetWidth > column.clientWidth + 1) table.setAttribute('data-stacked', '');
+    };
+    const observer = new ResizeObserver(check);
+    observer.observe(column);
+    return () => observer.disconnect();
+  }, []);
+  return ref;
+}
+
+function PreviewCells({ of }: { of: StoryExport }) {
+  const ref = useStackWhenTooWide();
+  return (
+    <>
+      <td ref={ref}>
+        <ThemeCard of={of} mode="light" />
+      </td>
+      <td>
+        <ThemeCard of={of} mode="dark" />
+      </td>
+    </>
+  );
+}
+
 /** A story rendered in the light and the dark theme, side by side. */
 export function ThemePreview({
   of,
@@ -1868,17 +1903,7 @@ export function ThemePreview({
   of: StoryExport;
   layout?: 'cards' | 'cells';
 }) {
-  if (layout === 'cells')
-    return (
-      <>
-        <td>
-          <ThemeCard of={of} mode="light" />
-        </td>
-        <td>
-          <ThemeCard of={of} mode="dark" />
-        </td>
-      </>
-    );
+  if (layout === 'cells') return <PreviewCells of={of} />;
   return (
     <div className="my-4 grid gap-3 sm:grid-cols-2">
       {(['light', 'dark'] as const).map((mode) => (
