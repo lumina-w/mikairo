@@ -400,8 +400,8 @@ and per streak.
 
 ## Goals
 
-Flow 13 (`goals` app). Online only (R30); `Goal` and `GoalMetric` are pulled
-by sync.
+Flows 13 and 14 (`goals` app). Online only (R30); `Goal`, `GoalMetric` and
+`MetricReading` are pulled by sync.
 
 ### Goal
 
@@ -410,6 +410,7 @@ by sync.
 | `id`, `user_id` | | |
 | `horizon` | enum `weekly`, `monthly`, `quarterly` | Fixed at creation |
 | `period_start`, `period_end` | date | Calendar week (by `week_start_day`), month or quarter; the current or the next one at creation |
+| `first_day` | date | First counted day: the later of `period_start` and the creation day (flow 14) |
 | `deadline` | date | Inside the period, default its last day; only moves later once the period started |
 | `parent_id` | FK Goal, nullable, SET_NULL | A parent goal one horizon above whose period holds this one, same area (a week belongs to the month it starts in) |
 | `subgoal_of_id` | FK Goal, nullable, CASCADE | Set on sub-goals: same horizon, period and area as their parent, one level deep, at most 5 |
@@ -418,10 +419,11 @@ by sync.
 | `title` | string, 3 to 80 | No digits (R24) |
 | `why`, `verification` | string, 1 to 500 | |
 | `notes` | string, max 2000, nullable | |
-| `status` | enum `active`, `approved`, `failed`, `archived`, `rescheduled` | `active` until flow 14 closes it |
-| `progress_pct` | numeric(5,2) | Cache |
+| `status` | enum `active`, `approved`, `failed`, `archived`, `rescheduled` | `active` until it closes (flow 14): `approved` or `failed`, then `archived` (approved) or `rescheduled` (failed) |
+| `progress_pct` | numeric(5,2) | Cache: average of its own metrics' progress |
 | `closed_at` | datetime, nullable | |
-| `rescheduled_to_id` | FK Goal, nullable | |
+| `coins` | integer, nullable | Coins closing paid (positive) or took (negative, the covered part) |
+| `rescheduled_to_id` | FK Goal, nullable | The goal that replaced a failed one |
 | `sort_order` | integer | |
 | `deleted_at` | datetime, nullable | Soft delete, only before the period starts |
 | `change_seq` | bigint | |
@@ -437,14 +439,14 @@ At most one live parent goal (`subgoal_of_id` null) per
 | `title` | string, max 80 | Always editable |
 | `kind` | enum `outcome`, `process` | |
 | `process_source` | enum `habit_compliance`, `habit_total`, `plan_progress`, nullable | Process only |
-| `habit_id` | FK Habit, nullable, SET_NULL | A habit linked to the goal or one of its sub-goals; cleared when the habit leaves the goal |
+| `habit_id` | FK Habit, nullable, SET_NULL | A habit linked to the goal or one of its sub-goals; cleared when the habit leaves an open goal before its period starts (after that it cannot leave, `habit_feeds_metric`); kept once the goal closes |
 | `unit` | habit unit, plus `centimeters` and `percent` | |
 | `currency` | enum, nullable | `money` only |
 | `direction` | enum `up`, `down` | |
 | `start_value` | bigint, nullable | Outcome metrics; saved as the first reading |
 | `minimum`, `target` | bigint | Up: `0 <= start < minimum <= target`; down: `start > minimum >= target >= 0` |
-| `current_value` | bigint, nullable | Cache |
-| `progress_pct` | numeric(5,2) | Cache: (current - start) / (target - start), capped at 100 |
+| `current_value` | bigint, nullable | Cache: the latest reading's value (outcome), or the habit's compliance over the goal's counted days or its total in them (process), recomputed on every reading, log of the habit and job run |
+| `progress_pct` | numeric(5,2) | Cache, capped at 100: (current - start) / (target - start) for outcome, current / target for process |
 | `sort_order` | integer | |
 | `deleted_at` | datetime, nullable | Soft delete, only before the period starts |
 | `change_seq` | bigint | |
@@ -454,7 +456,11 @@ Values, unit and direction are fixed from the period's first day (R26).
 ### MetricReading
 
 Outcome metrics only: `metric_id`, `user_id`, `local_date`, `value` bigint,
-`note` (max 280). The latest reading is the current value.
+`note` (max 280), `is_start` boolean and `change_seq`. The starting value
+(`is_start`, one per metric, dated the metric's creation day) cannot be
+deleted; the others are one per metric and day (`uniq_metric_reading_per_day`)
+from the goal's `first_day` to its deadline. The latest day's value is the
+current value. Deleting one writes a sync tombstone.
 
 ## Calendar
 
@@ -585,11 +591,12 @@ Archiving or deleting the habit discards its open run.
 |---|---|---|
 | `id`, `user_id` | | |
 | `amount` | integer, signed, != 0 | |
-| `reason` | enum `minimum_met`, `target_met`, `streak_freeze_purchase`, `adjustment` | |
+| `reason` | enum `minimum_met`, `target_met`, `streak_freeze_purchase`, `adjustment`, `goal_approved`, `goal_failed` | |
 | `habit_id` | FK Habit, nullable | |
 | `period_start` | date, nullable | With `habit_id` for earnings |
+| `goal_id` | FK Goal, nullable, SET_NULL | For `goal_approved` and `goal_failed` |
 | `streak_freeze_id` | FK StreakFreeze, nullable | For purchases |
-| `idempotency_key` | string | `earn:<habit>:<period_start>:<reason>`, `adjust:...` or the client `Idempotency-Key` |
+| `idempotency_key` | string | `earn:<habit>:<period_start>:<reason>`, `adjust:...`, `goal:<goal>:<reason>` or the client `Idempotency-Key` |
 | `balance_after` | integer | |
 | `created_at` | datetime | |
 
@@ -629,8 +636,8 @@ user; a purchase at the limit is refused (`freeze_limit_reached`, R19).
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id` | | |
-| `type` | enum `milestone`, `weekly_report`, `calendar_sync_error`, `calendar_link_broken` | |
-| `payload` | json | Ids and codes only (`habit_id`, `milestone_id`, `week_start`, `error_code`); the client renders the text |
+| `type` | enum `milestone`, `weekly_report`, `calendar_sync_error`, `calendar_link_broken`, `goal_closed` | |
+| `payload` | json | Ids and codes only (`habit_id`, `milestone_id`, `week_start`, `error_code`, `goal_id`, `status`); the client renders the text |
 | `read_at` | datetime, nullable | |
 | `created_at` | datetime | |
 | `change_seq` | bigint | |

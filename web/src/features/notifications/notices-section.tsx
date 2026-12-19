@@ -2,7 +2,7 @@ import { UnreadIndicator } from '@/shared/ui/atoms/unread-indicator';
 import { VisuallyHidden } from '@/shared/ui/atoms/visually-hidden';
 import { Stack } from '@/shared/ui/atoms/stack';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Bell, CalendarX, Medal, FileText } from 'lucide-react';
+import { Bell, CalendarX, Medal, FileText, Target } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import { useOnline } from '@/shared/hooks/use-online';
@@ -29,6 +29,7 @@ const icons: Record<AppNotification['type'], { icon: typeof Bell; tone: ListRowI
   weekly_report: { icon: FileText, tone: 'primary' },
   calendar_sync_error: { icon: CalendarX, tone: 'danger' },
   calendar_link_broken: { icon: CalendarX, tone: 'danger' },
+  goal_closed: { icon: Target, tone: 'primary' },
 };
 
 /** In-app notices (online only): each row leads to its habit, report or calendar settings and is marked read. */
@@ -64,6 +65,9 @@ export function NoticesSection() {
   };
   const titleOf = (notice: AppNotification) => {
     const payload = noticePayload(notice);
+    if (notice.type === 'goal_closed') {
+      return t(payload.status === 'approved' ? 'notices.goalApproved' : 'notices.goalFailed');
+    }
     return t(`notices.types.${notice.type}`, {
       days: typeof payload.threshold_days === 'number' ? payload.threshold_days : 0,
     });

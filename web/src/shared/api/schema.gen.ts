@@ -1585,7 +1585,7 @@ export interface paths {
     };
     /**
      * List goals
-     * @description Live parent goals with their sub-goals, metrics and linked habit ids (flow 13). Without filters, the goals of the current week, month and quarter.
+     * @description Live parent goals with their sub-goals, metrics and linked habit ids (flow 13), their progress against the expected pace and their closing (flow 14). Without filters, the goals of the current week, month and quarter.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -1595,7 +1595,9 @@ export interface paths {
     put?: never;
     /**
      * Create a goal or a sub-goal
-     * @description Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); one per horizon and period (`goal_period_taken` with `existing_id`), refused while the horizon is locked (`goal_creation_locked` with `price`). A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal.
+     * @description Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); one per horizon and period (`goal_period_taken` with `existing_id`), refused while the horizon is locked (`goal_creation_locked` with `price`). A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); plan progress metrics wait for backlogs (`process_source` `not_available`).
+     *
+     *     Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes the current or the next free period as above, never while the horizon is locked. Saving marks the failed goal `rescheduled` with `rescheduled_to` and moves to the new goal the habits still linked to it and its sub-goals (its calendar habits).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -1665,7 +1667,7 @@ export interface paths {
     head?: never;
     /**
      * Edit a goal or a sub-goal
-     * @description R26: title, why, verification and notes always. The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
+     * @description R26: title, why, verification and notes always, while the goal is open (`goal_not_open` once closed). The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -1700,6 +1702,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/goals/{id}/close': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Close a goal now
+     * @description Flow 14, "Close now": only inside the closing window, from the day after the latest deadline of the goal and its sub-goals (`goal_not_due` before it), and while the goal is open (`goal_not_open`). The goal and its sub-goals close together, each approved when every one of its own metrics reached its minimum, and pay or deduct their coins once, payments first (approved 20, 100 or 300 by horizon, a sub-goal 30% of that; failed twice that, never below a zero balance). The uncovered part of a failed monthly or quarterly parent goal's penalty locks that horizon (`GET /goals/locks`). Free linked habits are unlinked and calendar habits stay linked; both take a 30-day horizon once their current one closes. When the window ends, the hourly evaluation job closes the goal itself and writes a `goal_closed` notification. Online only (R30). The id of a sub-goal closes its parent; answers the parent goal.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['closeGoal'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/goals/{id}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Archive an approved goal and chosen habits
+     * @description Flow 14, step 6: archives an approved goal (`goal_not_approved` otherwise), its approved sub-goals, and the habits listed in `habits`, each linked to one of them during their period (`goal_branch_mismatch`). Nothing is archived by itself. Online only (R30). Answers the parent goal.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['archiveGoal'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/goal-metrics/{id}': {
     parameters: {
       query?: never;
@@ -1725,13 +1779,73 @@ export interface paths {
     head?: never;
     /**
      * Edit a metric
-     * @description The title always; the rest only before the period starts (`goal_started`, R26). A new starting value replaces the first reading.
+     * @description The title always while the goal is open (`goal_not_open` once closed); the rest only before the period starts (`goal_started`, R26). A new starting value replaces the starting reading.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
      *     **Rate limit scope:** `user`.
      */
     patch: operations['updateGoalMetric'];
+    trace?: never;
+  };
+  '/goal-metrics/{id}/readings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    /**
+     * List the readings of a metric
+     * @description Every reading of the metric, newest day first, the starting value included (`is_start`). Also pulled by sync as `metric_reading`.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['listMetricReadings'];
+    put?: never;
+    /**
+     * Record a value of an outcome metric
+     * @description Flow 14, step 2. Outcome metrics only (`metric_not_outcome`), while the goal is open (`goal_not_open`), dated from the goal's first counted day to its deadline and never after today (`local_date` `outside_goal`), so a forgotten value can be entered late and final values during the closing window. One value per metric and day: a second one that day replaces it (`200`, same id); the latest day's value is the metric's current value, and the metric and goal progress are recomputed. Online only (R30).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['recordMetricReading'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/metric-readings/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a reading
+     * @description Never the starting value (`reading_is_start`, R26), and only while the goal is open (`goal_not_open`). The metric's current value falls back to the latest remaining day. Online only (R30).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteMetricReading'];
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/stopwatch-runs': {
@@ -2361,12 +2475,22 @@ export interface components {
     /** @enum {string} */
     FocusSource: 'timer' | 'manual';
     /** @enum {string} */
-    CoinReason: 'minimum_met' | 'target_met' | 'streak_freeze_purchase' | 'adjustment';
+    CoinReason:
+      | 'minimum_met'
+      | 'target_met'
+      | 'streak_freeze_purchase'
+      | 'adjustment'
+      | 'goal_approved'
+      | 'goal_failed';
     /** @enum {string} */
     FreezeStatus: 'available' | 'used';
     /** @enum {string} */
     NotificationType:
-      'milestone' | 'weekly_report' | 'calendar_sync_error' | 'calendar_link_broken';
+      | 'milestone'
+      | 'weekly_report'
+      | 'calendar_sync_error'
+      | 'calendar_link_broken'
+      | 'goal_closed';
     /** @enum {string} */
     ExportStatus: 'pending' | 'ready' | 'failed' | 'expired';
     /** @enum {string} */
@@ -2399,6 +2523,7 @@ export interface components {
       | 'label'
       | 'goal'
       | 'goal_metric'
+      | 'metric_reading'
       | 'habit'
       | 'habit_horizon'
       | 'reminder'
@@ -2449,12 +2574,16 @@ export interface components {
       | 'goal_has_calendar_habits'
       | 'goal_limit_reached'
       | 'goal_metric_required'
+      | 'goal_not_approved'
+      | 'goal_not_due'
       | 'goal_not_open'
+      | 'goal_not_reschedulable'
       | 'goal_parent_invalid'
       | 'goal_period_invalid'
       | 'goal_period_taken'
       | 'goal_started'
       | 'habit_archived'
+      | 'habit_feeds_metric'
       | 'habit_title_taken'
       | 'habit_tracked_by_sessions'
       | 'idempotency_key_required'
@@ -2463,6 +2592,7 @@ export interface components {
       | 'invalid_cursor'
       | 'label_name_taken'
       | 'method_not_allowed'
+      | 'metric_not_outcome'
       | 'month_day_confirmation_required'
       | 'not_acceptable'
       | 'not_found'
@@ -2474,6 +2604,7 @@ export interface components {
       | 'permission_denied'
       | 'preset_not_editable'
       | 'rate_limited'
+      | 'reading_is_start'
       | 'reauthentication_required'
       | 'server_error'
       | 'stale_update'
@@ -2830,9 +2961,14 @@ export interface components {
       /** @description Fixed from the first day of the period (R26). */
       minimum: number;
       target: number;
+      /** @description Outcome: the value of the latest reading's day. Process: computed over the goal's counted days (`first_day` to the deadline): the share of the habit's due occurrences that reached its minimum (every occurrence of those days is due, so it grows as they go by), or the sum of its logged values. */
       current_value: number | null;
-      /** @description Percentage with two decimals. */
+      /** @description Percentage with two decimals, capped at 100. Outcome: (current - start) / (target - start); process: current / target. */
       progress_pct: number;
+      /** @description The current value reached the minimum (at or below it for a `down` metric). */
+      reached_minimum: boolean;
+      /** @description The current value reached the target; shown as a mark, it pays nothing extra. */
+      reached_target: boolean;
       sort_order: number;
       /** Format: date-time */
       readonly created_at: string;
@@ -2850,11 +2986,27 @@ export interface components {
       why: string;
       verification: string;
       notes: string | null;
+      /**
+       * Format: date
+       * @description First counted day, the later of the period's start and the day the goal was created.
+       */
+      first_day: string;
       /** Format: date */
       deadline: string;
+      /**
+       * Format: date
+       * @description Last day of the closing window, three days after the latest deadline of the goal and its sub-goals (flow 14). The window opens the day after that deadline.
+       */
+      closing_ends_on: string;
       status: components['schemas']['GoalStatus'];
       /** @description Average of the metrics' progress, each capped at 100%. */
       progress_pct: number;
+      /** @description The expected pace, the share of the counted days already gone (today not included). */
+      expected_pct: number;
+      /** @description Coins closing paid (positive) or took (negative, only what the balance covered); null while open. */
+      coins: number | null;
+      /** Format: date-time */
+      closed_at: string | null;
       metrics: components['schemas']['GoalMetric'][];
       /** @description Live habits linked to it. */
       habits: string[];
@@ -2884,11 +3036,32 @@ export interface components {
       why: string;
       verification: string;
       notes: string | null;
+      /**
+       * Format: date
+       * @description First counted day, the later of the period's start and the day the goal was created.
+       */
+      first_day: string;
       /** Format: date */
       deadline: string;
+      /**
+       * Format: date
+       * @description Last day of the closing window, three days after the latest deadline of the goal and its sub-goals (flow 14). The window opens the day after that deadline.
+       */
+      closing_ends_on: string;
       status: components['schemas']['GoalStatus'];
       /** @description Average of the metrics' progress, each capped at 100%. */
       progress_pct: number;
+      /** @description The expected pace, the share of the counted days already gone (today not included). */
+      expected_pct: number;
+      /** @description Coins closing paid (positive) or took (negative, only what the balance covered); null while open. */
+      coins: number | null;
+      /** Format: date-time */
+      closed_at: string | null;
+      /**
+       * Format: uuid
+       * @description The goal that replaced this failed one (status `rescheduled`).
+       */
+      rescheduled_to: string | null;
       metrics: components['schemas']['GoalMetric'][];
       /** @description Live habits linked to the goal itself. */
       habits: string[];
@@ -2925,7 +3098,7 @@ export interface components {
       /** Format: date-time */
       updated_at?: string;
     };
-    /** @description A parent goal sends `horizon`, `period_start` and `area` (or `parent`, whose area it takes); a sub-goal sends `subgoal_of` and `category`. The deadline defaults to the period's last day. */
+    /** @description A parent goal sends `horizon`, `period_start` and `area` (or `parent`, whose area it takes); a sub-goal sends `subgoal_of` and `category`. The deadline defaults to the period's last day. `rescheduled_from` names the failed parent goal this one replaces (flow 14). */
     GoalCreate: {
       horizon?: components['schemas']['GoalHorizon'] | null;
       /** Format: date */
@@ -2935,6 +3108,11 @@ export interface components {
       parent?: string | null;
       /** Format: uuid */
       subgoal_of?: string | null;
+      /**
+       * Format: uuid
+       * @description A failed parent goal of the same horizon, not rescheduled yet (`goal_not_reschedulable`).
+       */
+      rescheduled_from?: string | null;
       category?: string | null;
       title: string;
       why: string;
@@ -2957,6 +3135,36 @@ export interface components {
       category?: string;
       /** Format: date-time */
       updated_at?: string;
+    };
+    /** @description A value of an outcome metric (flow 14). `is_start` marks its starting value, dated the day the metric was created; the others are one per day, from the goal's first counted day to its deadline. */
+    MetricReading: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      readonly metric: string;
+      /** Format: date */
+      local_date: string;
+      value: number;
+      note: string | null;
+      is_start: boolean;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    ReadingInput: {
+      /**
+       * Format: date
+       * @description From the goal's first counted day to its deadline, never after today.
+       */
+      local_date: string;
+      /** @description In the metric's unit; up to 100 for a percent metric. */
+      value: number;
+      note?: string | null;
+    };
+    GoalArchive: {
+      /** @description Habits to archive, linked to the goal or its approved sub-goals during their period. */
+      habits?: string[];
     };
     GoalLock: {
       horizon: components['schemas']['GoalHorizon'];
@@ -3869,6 +4077,11 @@ export interface components {
       habit: string | null;
       /** Format: date */
       period_start: string | null;
+      /**
+       * Format: uuid
+       * @description The closed goal of a `goal_approved` or `goal_failed` movement.
+       */
+      goal: string | null;
       /** Format: uuid */
       streak_freeze: string | null;
       balance_after: number;
@@ -8409,9 +8622,15 @@ export interface operations {
            *         "why": "Quiero sentirme fuerte",
            *         "verification": "El registro oficial de la carrera",
            *         "notes": null,
+           *         "first_day": "2026-12-01",
            *         "deadline": "2026-12-31",
+           *         "closing_ends_on": "2027-01-03",
            *         "status": "active",
            *         "progress_pct": 0,
+           *         "expected_pct": 0,
+           *         "coins": null,
+           *         "closed_at": null,
+           *         "rescheduled_to": null,
            *         "metrics": [
            *           {
            *             "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
@@ -8428,6 +8647,8 @@ export interface operations {
            *             "target": 25000,
            *             "current_value": 5000,
            *             "progress_pct": 0,
+           *             "reached_minimum": false,
+           *             "reached_target": false,
            *             "sort_order": 0,
            *             "created_at": "2026-11-28T12:00:00Z",
            *             "updated_at": "2026-11-28T12:00:00Z"
@@ -8505,9 +8726,15 @@ export interface operations {
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
            *       "notes": null,
+           *       "first_day": "2026-12-01",
            *       "deadline": "2026-12-31",
+           *       "closing_ends_on": "2027-01-03",
            *       "status": "active",
            *       "progress_pct": 0,
+           *       "expected_pct": 0,
+           *       "coins": null,
+           *       "closed_at": null,
+           *       "rescheduled_to": null,
            *       "metrics": [
            *         {
            *           "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
@@ -8524,6 +8751,8 @@ export interface operations {
            *           "target": 25000,
            *           "current_value": 5000,
            *           "progress_pct": 0,
+           *           "reached_minimum": false,
+           *           "reached_target": false,
            *           "sort_order": 0,
            *           "created_at": "2026-11-28T12:00:00Z",
            *           "updated_at": "2026-11-28T12:00:00Z"
@@ -8609,9 +8838,15 @@ export interface operations {
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
            *       "notes": null,
+           *       "first_day": "2026-12-01",
            *       "deadline": "2026-12-31",
+           *       "closing_ends_on": "2027-01-03",
            *       "status": "active",
            *       "progress_pct": 0,
+           *       "expected_pct": 0,
+           *       "coins": null,
+           *       "closed_at": null,
+           *       "rescheduled_to": null,
            *       "metrics": [
            *         {
            *           "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
@@ -8628,6 +8863,8 @@ export interface operations {
            *           "target": 25000,
            *           "current_value": 5000,
            *           "progress_pct": 0,
+           *           "reached_minimum": false,
+           *           "reached_target": false,
            *           "sort_order": 0,
            *           "created_at": "2026-11-28T12:00:00Z",
            *           "updated_at": "2026-11-28T12:00:00Z"
@@ -8715,9 +8952,15 @@ export interface operations {
            *       "why": "Quiero sentirme fuerte",
            *       "verification": "El registro oficial de la carrera",
            *       "notes": null,
+           *       "first_day": "2026-12-01",
            *       "deadline": "2026-12-31",
+           *       "closing_ends_on": "2027-01-03",
            *       "status": "active",
            *       "progress_pct": 0,
+           *       "expected_pct": 0,
+           *       "coins": null,
+           *       "closed_at": null,
+           *       "rescheduled_to": null,
            *       "metrics": [
            *         {
            *           "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
@@ -8734,6 +8977,8 @@ export interface operations {
            *           "target": 25000,
            *           "current_value": 5000,
            *           "progress_pct": 0,
+           *           "reached_minimum": false,
+           *           "reached_target": false,
            *           "sort_order": 0,
            *           "created_at": "2026-11-28T12:00:00Z",
            *           "updated_at": "2026-11-28T12:00:00Z"
@@ -8790,6 +9035,175 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['GoalMetric'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  closeGoal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Closed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *       "horizon": "monthly",
+           *       "period_start": "2026-12-01",
+           *       "period_end": "2026-12-31",
+           *       "area": "health",
+           *       "parent": null,
+           *       "title": "Correr una carrera de diez kilómetros",
+           *       "why": "Quiero sentirme fuerte",
+           *       "verification": "El registro oficial de la carrera",
+           *       "notes": null,
+           *       "first_day": "2026-12-01",
+           *       "deadline": "2026-12-31",
+           *       "closing_ends_on": "2027-01-03",
+           *       "status": "active",
+           *       "progress_pct": 0,
+           *       "expected_pct": 0,
+           *       "coins": null,
+           *       "closed_at": null,
+           *       "rescheduled_to": null,
+           *       "metrics": [
+           *         {
+           *           "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *           "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *           "title": "Kilómetros por semana",
+           *           "kind": "outcome",
+           *           "process_source": null,
+           *           "habit": null,
+           *           "unit": "meters",
+           *           "currency": null,
+           *           "direction": "up",
+           *           "start_value": 5000,
+           *           "minimum": 15000,
+           *           "target": 25000,
+           *           "current_value": 5000,
+           *           "progress_pct": 0,
+           *           "reached_minimum": false,
+           *           "reached_target": false,
+           *           "sort_order": 0,
+           *           "created_at": "2026-11-28T12:00:00Z",
+           *           "updated_at": "2026-11-28T12:00:00Z"
+           *         }
+           *       ],
+           *       "habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
+           *       "subgoals": [],
+           *       "created_at": "2026-11-28T12:00:00Z",
+           *       "updated_at": "2026-11-28T12:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['Goal'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  archiveGoal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "habits": [
+         *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+         *       ]
+         *     }
+         */
+        'application/json': components['schemas']['GoalArchive'];
+      };
+    };
+    responses: {
+      /** @description Archived */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *       "horizon": "monthly",
+           *       "period_start": "2026-12-01",
+           *       "period_end": "2026-12-31",
+           *       "area": "health",
+           *       "parent": null,
+           *       "title": "Correr una carrera de diez kilómetros",
+           *       "why": "Quiero sentirme fuerte",
+           *       "verification": "El registro oficial de la carrera",
+           *       "notes": null,
+           *       "first_day": "2026-12-01",
+           *       "deadline": "2026-12-31",
+           *       "closing_ends_on": "2027-01-03",
+           *       "status": "active",
+           *       "progress_pct": 0,
+           *       "expected_pct": 0,
+           *       "coins": null,
+           *       "closed_at": null,
+           *       "rescheduled_to": null,
+           *       "metrics": [
+           *         {
+           *           "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *           "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *           "title": "Kilómetros por semana",
+           *           "kind": "outcome",
+           *           "process_source": null,
+           *           "habit": null,
+           *           "unit": "meters",
+           *           "currency": null,
+           *           "direction": "up",
+           *           "start_value": 5000,
+           *           "minimum": 15000,
+           *           "target": 25000,
+           *           "current_value": 5000,
+           *           "progress_pct": 0,
+           *           "reached_minimum": false,
+           *           "reached_target": false,
+           *           "sort_order": 0,
+           *           "created_at": "2026-11-28T12:00:00Z",
+           *           "updated_at": "2026-11-28T12:00:00Z"
+           *         }
+           *       ],
+           *       "habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
+           *       "subgoals": [],
+           *       "created_at": "2026-11-28T12:00:00Z",
+           *       "updated_at": "2026-11-28T12:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['Goal'];
         };
       };
       400: components['responses']['BadRequest'];
@@ -8859,6 +9273,142 @@ export interface operations {
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
       409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  listMetricReadings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Readings */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "id": "5c4b3a29-1807-4f6e-9d5c-4b3a2918070f",
+           *         "metric": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *         "local_date": "2026-12-10",
+           *         "value": 12000,
+           *         "note": "Semana fuerte",
+           *         "is_start": false,
+           *         "created_at": "2026-12-10T23:00:00Z",
+           *         "updated_at": "2026-12-10T23:00:00Z"
+           *       }
+           *     ]
+           */
+          'application/json': components['schemas']['MetricReading'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  recordMetricReading: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "local_date": "2026-12-10",
+         *       "value": 12000,
+         *       "note": "Semana fuerte"
+         *     }
+         */
+        'application/json': components['schemas']['ReadingInput'];
+      };
+    };
+    responses: {
+      /** @description Replaced the value of that day */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "5c4b3a29-1807-4f6e-9d5c-4b3a2918070f",
+           *       "metric": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *       "local_date": "2026-12-10",
+           *       "value": 12000,
+           *       "note": "Semana fuerte",
+           *       "is_start": false,
+           *       "created_at": "2026-12-10T23:00:00Z",
+           *       "updated_at": "2026-12-10T23:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['MetricReading'];
+        };
+      };
+      /** @description Recorded */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "5c4b3a29-1807-4f6e-9d5c-4b3a2918070f",
+           *       "metric": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *       "local_date": "2026-12-10",
+           *       "value": 12000,
+           *       "note": "Semana fuerte",
+           *       "is_start": false,
+           *       "created_at": "2026-12-10T23:00:00Z",
+           *       "updated_at": "2026-12-10T23:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['MetricReading'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteMetricReading: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
   };

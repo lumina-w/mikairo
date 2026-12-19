@@ -18,9 +18,13 @@ def export_goals(user: Any) -> list[dict[str, Any]]:
             "why": g.why,
             "verification": g.verification,
             "notes": g.notes or "",
+            "first_day": g.first_day,
             "deadline": g.deadline,
             "status": g.status,
             "progress_pct": g.progress_pct,
+            "coins": g.coins,
+            "closed_at": g.closed_at,
+            "rescheduled_to": str(g.rescheduled_to_id or ""),
             "created_at": g.created_at,
         }
         for g in Goal.objects.live().filter(user=user).select_related("area", "category")
@@ -59,6 +63,7 @@ def export_metric_readings(user: Any) -> list[dict[str, Any]]:
             "local_date": r.local_date,
             "value": r.value,
             "note": r.note or "",
+            "is_start": r.is_start,
         }
         for r in MetricReading.objects.filter(
             user=user, metric__deleted_at__isnull=True, metric__goal__deleted_at__isnull=True

@@ -353,6 +353,11 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
 - Frozen periods earn nothing; periods that touch a day the habit was
   archived are not evaluated and earn nothing (R8).
 - `User.coin_balance` is the cached sum of the transactions.
+- Closing a goal (flow 14) pays `goal_approved` (20 weekly, 100 monthly, 300
+  quarterly; a sub-goal 30% of that) or deducts `goal_failed` (twice that),
+  once per goal (`idempotency_key = goal:<goal>:<reason>`), payments before
+  penalties when a goal and its sub-goals close together. The uncovered part
+  of a failed monthly or quarterly parent goal's penalty writes a `GoalLock`.
 
 ### R19. Streak freeze
 

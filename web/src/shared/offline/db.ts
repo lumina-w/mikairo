@@ -59,6 +59,7 @@ export class KairoDb extends Dexie {
   habits!: EntityTable<Local<S['Habit']>, 'id'>;
   goals!: EntityTable<Local<GoalRow>, 'id'>;
   goal_metrics!: EntityTable<Local<S['GoalMetric']>, 'id'>;
+  metric_readings!: EntityTable<Local<S['MetricReading']>, 'id'>;
   reminders!: EntityTable<Local<S['Reminder']>, 'id'>;
   habit_logs!: EntityTable<Local<S['HabitLog']>, 'id'>;
   focus_sessions!: EntityTable<Local<S['FocusSession']>, 'id'>;
@@ -114,6 +115,8 @@ export class KairoDb extends Dexie {
       goals: 'id, horizon, period_start, subgoal_of',
       goal_metrics: 'id, goal',
     });
+    // Goal readings (flow 14): a new pulled table; the next pull fills it.
+    this.version(5).stores({ metric_readings: 'id, metric, local_date' });
   }
 }
 

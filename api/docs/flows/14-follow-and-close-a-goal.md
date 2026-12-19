@@ -1,6 +1,7 @@
 # Flow 14. Follow and close a goal
 
-Status: approved by the owner on 18-12-2026. Not built yet.
+Status: approved by the owner on 18-12-2026. API built on 19-12-2026; the web
+screens wait for their `@mikairo/ui` components.
 
 During its period the user records the values of a goal's outcome
 metrics, the app computes its process metrics from the linked habits, and
@@ -18,6 +19,7 @@ of `/docs/product/navigation.md`.
 - [What exists and what changes](#what-exists-and-what-changes)
 - [API](#api)
 - [Web](#web)
+- [How it is built](#how-it-is-built-19-12-2026)
 - [Owner decisions](#owner-decisions-approved-on-18-12-2026)
 
 ## Journey
@@ -141,6 +143,29 @@ for each user:
   reading list, result banner, checkbox list for the archive offer, dialog
   and buttons. To be requested from the UI Mikairo session once this flow
   is approved.
+
+## How it is built (19-12-2026)
+
+- `goals/services/progress.py` computes values and progress; the
+  `habit_evaluated` signal (every log change and the job) refreshes the open
+  goals whose process metrics read that habit, and `user_evaluated` runs
+  `close_due_goals`. `expected_pct` and `closing_ends_on` are computed on read.
+- Compliance counts every due occurrence of the counted days in its
+  denominator, so it grows as the days go by and equals the final value on
+  the deadline.
+- The closing window follows the latest deadline of the goal and its
+  sub-goals, so a sub-goal never closes before its own deadline.
+- Readings are never dated after today. The starting value is a reading with
+  `is_start`, dated the day the metric was created.
+- When a goal and its sub-goals close together, payments are recorded before
+  penalties; `Goal.coins` keeps what each one paid or took.
+- Archiving a parent goal also archives its approved sub-goals; the habits
+  that may be listed are those linked to them during their period (free
+  habits leave at closing, so their horizons tell).
+- Rescheduling moves the habits still linked to the failed goal and its
+  sub-goals (its calendar habits) to the new parent goal; the client creates
+  the new sub-goals after it. "Choose a new goal" is shown for a calendar
+  habit whose goal is no longer `active`.
 
 ## Owner decisions (approved on 18-12-2026)
 

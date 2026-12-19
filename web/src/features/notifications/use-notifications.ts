@@ -34,7 +34,7 @@ export function useReadAllNotifications() {
   });
 }
 
-/** The notice payload: ids and codes only (`habit_id`, `milestone_id`, `threshold_days`, `week_start`, `error_code`). */
+/** The notice payload: ids and codes only (`habit_id`, `milestone_id`, `threshold_days`, `week_start`, `error_code`, `goal_id`, `status`). */
 export function noticePayload(notice: AppNotification): Record<string, unknown> {
   return notice.payload;
 }
@@ -51,5 +51,7 @@ export function noticeTarget(notice: AppNotification): string | null {
     case 'calendar_sync_error':
     case 'calendar_link_broken':
       return '/settings/calendar';
+    case 'goal_closed':
+      return null; // the goal screens wait for their @mikairo/ui components (flow 14)
   }
 }

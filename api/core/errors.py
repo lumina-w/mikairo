@@ -47,6 +47,12 @@ class ErrorCode:
     GOAL_BRANCH_MISMATCH = "goal_branch_mismatch"
     GOAL_NOT_OPEN = "goal_not_open"
     GOAL_METRIC_REQUIRED = "goal_metric_required"
+    GOAL_NOT_DUE = "goal_not_due"
+    GOAL_NOT_APPROVED = "goal_not_approved"
+    GOAL_NOT_RESCHEDULABLE = "goal_not_reschedulable"
+    METRIC_NOT_OUTCOME = "metric_not_outcome"
+    READING_IS_START = "reading_is_start"
+    HABIT_FEEDS_METRIC = "habit_feeds_metric"
     STOPWATCH_ALREADY_RUNNING = "stopwatch_already_running"
     STOPWATCH_NOT_ALLOWED = "stopwatch_not_allowed"
     STOPWATCH_CLOSED = "stopwatch_closed"
@@ -117,6 +123,12 @@ TITLES: dict[str, Any] = {
     ErrorCode.GOAL_BRANCH_MISMATCH: _("Habit and goal in different branches"),
     ErrorCode.GOAL_NOT_OPEN: _("The goal is not open"),
     ErrorCode.GOAL_METRIC_REQUIRED: _("A goal needs a metric"),
+    ErrorCode.GOAL_NOT_DUE: _("The goal is not due yet"),
+    ErrorCode.GOAL_NOT_APPROVED: _("The goal is not approved"),
+    ErrorCode.GOAL_NOT_RESCHEDULABLE: _("The goal cannot be rescheduled"),
+    ErrorCode.METRIC_NOT_OUTCOME: _("Process metrics are computed"),
+    ErrorCode.READING_IS_START: _("That is the starting value"),
+    ErrorCode.HABIT_FEEDS_METRIC: _("The habit feeds a goal metric"),
     ErrorCode.EXPORT_EXPIRED: _("Export expired"),
     ErrorCode.PAYLOAD_TOO_LARGE: _("Payload too large"),
     ErrorCode.UNSUPPORTED_MEDIA_TYPE: _("Unsupported media type"),

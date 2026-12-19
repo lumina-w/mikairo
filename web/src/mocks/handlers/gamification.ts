@@ -90,6 +90,7 @@ export const gamificationHandlers = [
       reason: 'streak_freeze_purchase',
       habit: null,
       period_start: null,
+      goal: null,
       streak_freeze: freeze.id,
       balance_after: wallet.balance,
       created_at: iso(),

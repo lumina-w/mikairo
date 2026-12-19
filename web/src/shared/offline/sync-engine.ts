@@ -28,6 +28,7 @@ type LocalTable =
   | 'habits'
   | 'goals'
   | 'goal_metrics'
+  | 'metric_readings'
   | 'reminders'
   | 'habit_logs'
   | 'focus_sessions'
@@ -44,6 +45,7 @@ const pullTables: Record<PullEntity, LocalTable> = {
   habit: 'habits',
   goal: 'goals',
   goal_metric: 'goal_metrics',
+  metric_reading: 'metric_readings',
   reminder: 'reminders',
   habit_log: 'habit_logs',
   focus_session: 'focus_sessions',

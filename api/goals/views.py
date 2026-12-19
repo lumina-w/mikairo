@@ -13,14 +13,18 @@ from core.time import local_today
 from goals.models import Goal, GoalMetric
 from goals.selectors.goals import goals_for
 from goals.serializers import (
+    GoalArchiveSerializer,
     GoalCreateSerializer,
     GoalLockSerializer,
     GoalMetricSerializer,
     GoalSerializer,
     GoalUpdateSerializer,
     MetricInputSerializer,
+    MetricReadingSerializer,
     MetricUpdateSerializer,
+    ReadingInputSerializer,
 )
+from goals.services.closing import archive_goal, close_by_user
 from goals.services.goals import (
     add_metric,
     create_goal,
@@ -31,6 +35,7 @@ from goals.services.goals import (
     update_goal,
     update_metric,
 )
+from goals.services.readings import delete_reading, metric_for, reading_for, record_reading
 
 
 class GoalFilterSerializer(serializers.Serializer):
@@ -192,3 +197,68 @@ class GoalLockListView(generics.ListAPIView):
     @extend_schema(operation_id="listGoalLocks", tags=["goals"])
     def get(self, request: Request, *args, **kwargs) -> Response:
         return super().get(request, *args, **kwargs)
+
+
+class GoalCloseView(generics.GenericAPIView):
+    serializer_class = GoalSerializer
+
+    @extend_schema(
+        operation_id="closeGoal", tags=["goals"], request=None, responses={200: GoalSerializer}
+    )
+    def post(self, request: Request, id: str) -> Response:
+        goal = close_by_user(goal_for(request.user, id))
+        return Response(_goal_out(request.user, goal))
+
+
+class GoalArchiveView(generics.GenericAPIView):
+    serializer_class = GoalSerializer
+
+    @extend_schema(
+        operation_id="archiveGoal",
+        tags=["goals"],
+        request=GoalArchiveSerializer,
+        responses={200: GoalSerializer},
+    )
+    def post(self, request: Request, id: str) -> Response:
+        goal = goal_for(request.user, id)
+        serializer = GoalArchiveSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        archive_goal(goal, serializer.validated_data.get("habits") or [])
+        return Response(_goal_out(request.user, goal))
+
+
+class MetricReadingListView(generics.GenericAPIView):
+    serializer_class = MetricReadingSerializer
+    pagination_class = None
+
+    @extend_schema(
+        operation_id="listMetricReadings",
+        tags=["goals"],
+        responses={200: MetricReadingSerializer(many=True)},
+    )
+    def get(self, request: Request, id: str) -> Response:
+        metric = metric_for(request.user, id)
+        rows = metric.readings.order_by("-local_date", "is_start", "-created_at")
+        return Response(MetricReadingSerializer(rows, many=True).data)
+
+    @extend_schema(
+        operation_id="recordMetricReading",
+        tags=["goals"],
+        request=ReadingInputSerializer,
+        responses={200: MetricReadingSerializer, 201: MetricReadingSerializer},
+    )
+    def post(self, request: Request, id: str) -> Response:
+        metric = metric_for(request.user, id)
+        serializer = ReadingInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        reading, created = record_reading(metric, serializer.validated_data)
+        return Response(MetricReadingSerializer(reading).data, status=201 if created else 200)
+
+
+class MetricReadingDetailView(generics.GenericAPIView):
+    serializer_class = MetricReadingSerializer
+
+    @extend_schema(operation_id="deleteMetricReading", tags=["goals"], responses={204: None})
+    def delete(self, request: Request, id: str) -> Response:
+        delete_reading(reading_for(request.user, id))
+        return Response(status=204)

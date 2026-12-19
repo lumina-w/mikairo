@@ -95,6 +95,8 @@
     "title": "Notices",
     "empty": "You have no notices.",
     "readAll": "Mark all as read",
+    "goalApproved": "Your goal closed approved",
+    "goalFailed": "Your goal closed unmet",
     "markRead": "Mark as read",
     "types": {
       "milestone": "New milestone: {{days}} days",

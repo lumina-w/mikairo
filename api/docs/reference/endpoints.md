@@ -87,7 +87,7 @@ login is by email and password only.
 | GET | `/habits?status=&kind=&category=&area=&subcategory=&label=&link_type=&timed=&search=` | page | List; `category` is a tree key such as `health.physical`; `timed=true` lists the stopwatch habits (free, unit or extra unit `minutes`) | | |
 | POST | `/habits` | | Create in a subcategory, with unit, horizons (minimum and target per period), schedule, labels, reminders and an optional `goal` (required for calendar habits; a linked habit's horizon is the goal's period, flow 13) (flow 06) | `validation_error`, `habit_title_taken`, `month_day_confirmation_required`, `calendar_connection_required`, `calendar_series_invalid`, `calendar_series_taken`, `goal_branch_mismatch`, `goal_not_open` | R3, R4, R6 |
 | GET | `/habits/{id}` | | Detail | `not_found` | |
-| PATCH | `/habits/{id}` | | Update; rule fields scheduled from the next period (`scheduled_config`); relink or unlink a calendar series; title, labels and reminders apply at once; changing `goal` replaces the current horizon (the cut one closes `dropped`), unlinking starts a new 30-day one, and a calendar habit cannot unlink | same as create, `stale_update` | R6, R14 |
+| PATCH | `/habits/{id}` | | Update; rule fields scheduled from the next period (`scheduled_config`); relink or unlink a calendar series; title, labels and reminders apply at once; changing `goal` replaces the current horizon (the cut one closes `dropped`), unlinking starts a new 30-day one, a calendar habit cannot unlink, and once its goal's period started a habit feeding a process metric cannot leave it | same as create, `stale_update`, `habit_feeds_metric` | R6, R14 |
 | DELETE | `/habits/{id}` | | Soft delete | `not_found` | |
 | POST | `/habits/{id}/archive` | | Freeze the habit: it leaves Today, refuses logs and sessions (`habit_archived`), is not evaluated and frees its calendar series; streaks are kept | `not_found` | R7 |
 | POST | `/habits/{id}/unarchive` | | Resume from the local day of the call; archived days are never evaluated; a calendar habit whose series another active habit took comes back unlinked and flagged | `not_found` | R7, R14 |
@@ -120,19 +120,27 @@ One call per screen; all computed in the user's timezone.
 
 ## Goals
 
-Flow 13. Online only (R30); pulled by sync as `goal` and `goal_metric`.
+Flows 13 and 14. Online only (R30); pulled by sync as `goal`, `goal_metric`
+and `metric_reading`. The hourly evaluation job recomputes open goals and
+closes those whose closing window (3 days after the deadline) ended, with a
+`goal_closed` notification.
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET | `/goals?horizon=&period_start=` | none | Parent goals with sub-goals, metrics and linked habit ids; without filters, the live goals of the current periods | `validation_error` | R26 |
-| POST | `/goals` | | Create a parent goal (current or next period of its horizon, one per period, optional `parent` one horizon above) or a sub-goal (`subgoal_of`, a category of its area), with 1 to 5 metrics and optional habits | `validation_error`, `goal_period_invalid`, `goal_period_taken`, `goal_creation_locked`, `goal_parent_invalid`, `subgoal_category_invalid`, `goal_limit_reached`, `goal_branch_mismatch`, `goal_not_open` | R24, R26 |
+| GET | `/goals?horizon=&period_start=` | none | Parent goals with sub-goals, metrics and linked habit ids, progress against the expected pace (`expected_pct`) and closing (`closing_ends_on`, `coins`, `rescheduled_to`); without filters, the live goals of the current periods | `validation_error` | R26 |
+| POST | `/goals` | | Create a parent goal (current or next period of its horizon, one per period, optional `parent` one horizon above) or a sub-goal (`subgoal_of`, a category of its area), with 1 to 5 metrics and optional habits; `rescheduled_from` replaces a failed goal and moves its habits | `validation_error`, `goal_period_invalid`, `goal_period_taken`, `goal_creation_locked`, `goal_parent_invalid`, `subgoal_category_invalid`, `goal_limit_reached`, `goal_branch_mismatch`, `goal_not_open`, `goal_not_reschedulable`, `habit_feeds_metric` | R24, R26 |
 | GET | `/goals/locks` | none | Horizons locked by an unpaid penalty and their repurchase price | | |
 | GET | `/goals/{id}` | | One parent goal; a sub-goal id answers its parent | `not_found` | |
-| PATCH | `/goals/{id}` | | Texts always; the deadline only later once started; a sub-goal's category before start | `validation_error`, `goal_started`, `stale_update` | R26 |
+| PATCH | `/goals/{id}` | | Texts while open; the deadline only later once started; a sub-goal's category before start | `validation_error`, `goal_started`, `goal_not_open`, `stale_update` | R26 |
 | DELETE | `/goals/{id}` | | Only before the period starts; unlinks its free habits | `goal_started`, `goal_has_calendar_habits` | R26 |
-| POST | `/goals/{id}/metrics` | | Add an outcome or process metric (max 5) | `validation_error`, `goal_limit_reached`, `goal_not_open` | |
-| PATCH | `/goal-metrics/{id}` | | Title always; values, unit and direction before start | `validation_error`, `goal_started`, `stale_update` | R26 |
+| POST | `/goals/{id}/metrics` | | Add an outcome or process metric (max 5; plan progress waits for backlogs) | `validation_error`, `goal_limit_reached`, `goal_not_open` | |
+| POST | `/goals/{id}/close` | | "Close now" inside the closing window: the goal and its sub-goals close with their own results and coins, a failed monthly or quarterly parent's uncovered penalty locks the horizon, free habits leave and calendar habits stay | `goal_not_due`, `goal_not_open` | R18 |
+| POST | `/goals/{id}/archive` | | Archive an approved goal, its approved sub-goals and the listed habits | `validation_error`, `goal_not_approved`, `goal_branch_mismatch` | |
+| PATCH | `/goal-metrics/{id}` | | Title while open; values, unit and direction before start | `validation_error`, `goal_started`, `goal_not_open`, `stale_update` | R26 |
 | DELETE | `/goal-metrics/{id}` | | Before start, never the last one | `goal_started`, `goal_metric_required` | R26 |
+| GET | `/goal-metrics/{id}/readings` | none | Readings of a metric, newest day first, the starting value included | `not_found` | |
+| POST | `/goal-metrics/{id}/readings` | | Record a value of an outcome metric, one per day (the same day replaces it, `200`), from the goal's first counted day to its deadline, never after today | `validation_error`, `metric_not_outcome`, `goal_not_open` | |
+| DELETE | `/metric-readings/{id}` | | Remove a reading, never the starting value | `reading_is_start`, `goal_not_open` | R26 |
 
 ## Sync
 

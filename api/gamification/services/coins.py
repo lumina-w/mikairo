@@ -190,3 +190,21 @@ def export_freezes(user: Any) -> list[dict[str, Any]]:
         }
         for f in StreakFreeze.objects.filter(user=user).order_by("purchased_at")
     ]
+
+
+@transaction.atomic
+def settle_goal(goal: Any, amount: int) -> tuple[int, int]:
+    """Pay (amount > 0) or deduct (amount < 0) a closed goal's coins once (flow 14,
+    decision 5). Returns the coins moved and the part of a penalty the balance
+    could not cover."""
+    user = _locked_user(goal.user_id)
+    reason = CoinReason.GOAL_APPROVED if amount > 0 else CoinReason.GOAL_FAILED
+    key = f"goal:{goal.id}:{reason}"
+    existing = CoinTransaction.objects.filter(user=user, idempotency_key=key).first()
+    if existing is not None:
+        moved = existing.amount
+    else:
+        row = _record(user, amount, reason, key, goal=goal)
+        moved = row.amount if row is not None else 0
+    uncovered = -amount + moved if amount < 0 else 0
+    return moved, uncovered

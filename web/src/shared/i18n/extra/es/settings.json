@@ -95,6 +95,8 @@
     "title": "Avisos",
     "empty": "No tienes avisos.",
     "readAll": "Marcar todo como leído",
+    "goalApproved": "Tu meta se cerró aprobada",
+    "goalFailed": "Tu meta se cerró sin cumplirse",
     "markRead": "Marcar como leído",
     "types": {
       "milestone": "Nuevo hito: {{days}} días",

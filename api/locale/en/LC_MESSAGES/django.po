@@ -846,3 +846,51 @@ msgstr "Use start < minimum <= target."
 
 msgid "Use start > minimum >= target."
 msgstr "Use start > minimum >= target."
+
+msgid "Choose a day from the goal's first day to its deadline, up to today."
+msgstr "Choose a day from the goal's first day to its deadline, up to today."
+
+msgid "Choose only habits linked to this goal."
+msgstr "Choose only habits linked to this goal."
+
+msgid "Only a failed goal is rescheduled, once, in its own horizon."
+msgstr "Only a failed goal is rescheduled, once, in its own horizon."
+
+msgid "Only an approved goal can be archived."
+msgstr "Only an approved goal can be archived."
+
+msgid "Plan progress is not available yet."
+msgstr "Plan progress is not available yet."
+
+msgid "Process metrics are computed"
+msgstr "Process metrics are computed"
+
+msgid "Process metrics are computed from the habits."
+msgstr "Process metrics are computed from the habits."
+
+msgid "That goal is closed."
+msgstr "That goal is closed."
+
+msgid "That is the starting value"
+msgstr "That is the starting value"
+
+msgid "The goal cannot be rescheduled"
+msgstr "The goal cannot be rescheduled"
+
+msgid "The goal closes after its deadline."
+msgstr "The goal closes after its deadline."
+
+msgid "The goal is not approved"
+msgstr "The goal is not approved"
+
+msgid "The goal is not due yet"
+msgstr "The goal is not due yet"
+
+msgid "The habit feeds a goal metric"
+msgstr "The habit feeds a goal metric"
+
+msgid "The starting value cannot be deleted."
+msgstr "The starting value cannot be deleted."
+
+msgid "This habit feeds a metric of its goal: it stays until the goal closes."
+msgstr "This habit feeds a metric of its goal: it stays until the goal closes."

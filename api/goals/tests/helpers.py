@@ -15,6 +15,7 @@ def make_goal(user: Any, subcategory: Any, horizon: str = "monthly") -> Goal:
         horizon=horizon,
         period_start=start,
         period_end=end,
+        first_day=start,
         deadline=end,
         area_id=subcategory.category.area_id,
         title="Meta de prueba",

@@ -119,6 +119,7 @@ class TestCreate:
             horizon="monthly",
             period_start=date(2026, 10, 1),
             period_end=date(2026, 10, 31),
+            first_day=date(2026, 10, 1),
             deadline=date(2026, 10, 31),
             area_id=LifeCategory.objects.first().area_id,
             title="Vieja",
@@ -205,18 +206,24 @@ class TestCreate:
                 "minimum": 600,
                 "target": 900,
             },
-            {
-                "title": "Plan",
-                "kind": "process",
-                "process_source": "plan_progress",
-                "minimum": 50,
-                "target": 100,
-            },
         ]
         data = create(auth_client, metrics=metrics, habits=[str(habit.id)]).json()
-        assert [m["unit"] for m in data["metrics"]] == ["percent", "minutes", "percent"]
+        assert [m["unit"] for m in data["metrics"]] == ["percent", "minutes"]
+        assert [m["current_value"] for m in data["metrics"]] == [0, 0]
         assert data["habits"] == [str(habit.id)]
         assert MetricReading.objects.count() == 0
+
+    def test_plan_progress_waits_for_backlogs(self, auth_client):
+        metric = {
+            "title": "Plan",
+            "kind": "process",
+            "process_source": "plan_progress",
+            "minimum": 50,
+            "target": 100,
+        }
+        response = create(auth_client, metrics=[metric])
+        assert response.status_code == 400
+        assert "metrics.0.process_source" in response.json()["errors"]
 
     def test_a_process_metric_needs_a_linked_habit(self, auth_client, user):
         habit = area_habit(user)
@@ -435,9 +442,26 @@ class TestHabits:
             "minimum": 90,
             "target": 100,
         }
-        create(auth_client, metrics=[metric], habits=[str(habit.id)])
+        next_month = NEXT_MONTH.isoformat()
+        create(auth_client, period_start=next_month, metrics=[metric], habits=[str(habit.id)])
         auth_client.patch(f"/api/v1/habits/{habit.id}", {"goal": None}, format="json")
         assert GoalMetric.objects.get().habit_id is None
+
+    def test_a_habit_feeding_a_metric_stays_once_the_period_started(self, auth_client, user):
+        habit = area_habit(user)
+        metric = {
+            "title": "Cumplimiento",
+            "kind": "process",
+            "process_source": "habit_compliance",
+            "habit": str(habit.id),
+            "minimum": 90,
+            "target": 100,
+        }
+        create(auth_client, metrics=[metric], habits=[str(habit.id)])
+        response = auth_client.patch(f"/api/v1/habits/{habit.id}", {"goal": None}, format="json")
+        assert response.status_code == 409
+        assert response.json()["code"] == "habit_feeds_metric"
+        assert GoalMetric.objects.get().habit_id == habit.id
 
 
 class TestScoping:

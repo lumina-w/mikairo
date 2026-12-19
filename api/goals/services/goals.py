@@ -183,6 +183,10 @@ def _metric_values(
     if source is None:
         add("process_source", "required", _("Choose what the metric measures."))
         return out
+    if source == ProcessSource.PLAN_PROGRESS:
+        # Backlogs are flow 15: until then the metric would always read 0 (flow 14, decision 3).
+        add("process_source", "not_available", _("Plan progress is not available yet."))
+        return out
     if source in (ProcessSource.HABIT_COMPLIANCE, ProcessSource.HABIT_TOTAL):
         habit = habits.get(data.get("habit"))
         if habit is None:
@@ -223,7 +227,11 @@ def _create_metric(goal: Goal, values: dict[str, Any], order: int, today: date) 
     )
     if metric.kind == MetricKind.OUTCOME:
         MetricReading.objects.create(
-            user=goal.user, metric=metric, local_date=today, value=int(metric.start_value or 0)
+            user=goal.user,
+            metric=metric,
+            local_date=today,
+            value=int(metric.start_value or 0),
+            is_start=True,
         )
     return metric
 
@@ -354,10 +362,26 @@ def _limit(limit: int) -> ApiError:
     )
 
 
+def _not_open() -> ApiError:
+    return ApiError(422, ErrorCode.GOAL_NOT_OPEN, _("That goal is closed or its period is over."))
+
+
 @transaction.atomic
 def create_goal(user: Any, data: dict[str, Any]) -> Goal:
+    """Flow 13; with `rescheduled_from`, the new goal replaces a failed one (flow 14)."""
+    from goals.services.closing import finish_reschedule, reschedulable
+
     today = local_today(user)
     errors = Errors()
+    old = None
+    if data.get("rescheduled_from") is not None:
+        if data.get("subgoal_of") is not None:
+            raise ApiError(
+                422,
+                ErrorCode.GOAL_NOT_RESCHEDULABLE,
+                _("Only a failed goal is rescheduled, once, in its own horizon."),
+            )
+        old = reschedulable(user, data["rescheduled_from"], data.get("horizon"))
     if data.get("subgoal_of") is not None:
         place = _resolve_subgoal(user, data, today)
     else:
@@ -375,7 +399,13 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
 
     try:
         with transaction.atomic():
-            goal = Goal.objects.create(user=user, deadline=deadline, **place, **text)
+            goal = Goal.objects.create(
+                user=user,
+                deadline=deadline,
+                first_day=max(place["period_start"], today),
+                **place,
+                **text,
+            )
     except IntegrityError as exc:  # a concurrent create took the period
         existing = Goal.objects.live().get(
             user=user,
@@ -391,7 +421,11 @@ def create_goal(user: Any, data: dict[str, Any]) -> Goal:
         set_habit_goal(habit, goal)
     for order, item in enumerate(values):
         _create_metric(goal, item, order, today)
-    return goal
+    if old is not None:
+        finish_reschedule(old, goal)
+    from goals.services.progress import refresh_goal
+
+    return refresh_goal(goal)
 
 
 @transaction.atomic
@@ -400,6 +434,8 @@ def update_goal(goal: Goal, data: dict[str, Any]) -> Goal:
     from categories.models import LifeCategory
 
     today = local_today(goal.user)
+    if goal.status != GoalStatus.ACTIVE:
+        raise _not_open()
     errors = Errors()
     text = _clean_text(data, errors, partial=True)
     if "deadline" in data:
@@ -476,9 +512,7 @@ def _live_metrics(goal: Goal) -> Any:
 def add_metric(goal: Goal, data: dict[str, Any]) -> GoalMetric:
     today = local_today(goal.user)
     if goal.status != GoalStatus.ACTIVE or goal.period_end < today:
-        raise ApiError(
-            422, ErrorCode.GOAL_NOT_OPEN, _("That goal is closed or its period is over.")
-        )
+        raise _not_open()
     metrics = _live_metrics(goal)
     if metrics.count() >= MAX_METRICS:
         raise _limit(MAX_METRICS)
@@ -486,7 +520,12 @@ def add_metric(goal: Goal, data: dict[str, Any]) -> GoalMetric:
     values = _metric_values(data, _scope_habits(goal, []), errors, "")
     errors.raise_if_any()
     order = (metrics.order_by("-sort_order").values_list("sort_order", flat=True).first() or 0) + 1
-    return _create_metric(goal, values, order, today)
+    metric = _create_metric(goal, values, order, today)
+    from goals.services.progress import refresh_goal
+
+    refresh_goal(goal)
+    metric.refresh_from_db()
+    return metric
 
 
 @transaction.atomic
@@ -494,6 +533,8 @@ def update_metric(metric: GoalMetric, data: dict[str, Any]) -> GoalMetric:
     """The title always; the rest only before the period starts (R26)."""
     goal = metric.goal
     today = local_today(goal.user)
+    if goal.status != GoalStatus.ACTIVE:
+        raise _not_open()
     changes = {k: v for k, v in data.items() if k != "title"}
     if "title" in data:
         metric.title = " ".join(data["title"].split())
@@ -520,13 +561,14 @@ def update_metric(metric: GoalMetric, data: dict[str, Any]) -> GoalMetric:
             setattr(metric, name, value)
         metric.current_value = metric.start_value
         if metric.kind == MetricKind.OUTCOME:
-            reading = metric.readings.order_by("local_date", "created_at").first()
+            reading = metric.readings.filter(is_start=True).first()
             if reading is None:
                 MetricReading.objects.create(
                     user=goal.user,
                     metric=metric,
                     local_date=today,
                     value=int(metric.start_value or 0),
+                    is_start=True,
                 )
             elif reading.value != metric.start_value:
                 reading.value = int(metric.start_value or 0)
@@ -534,6 +576,10 @@ def update_metric(metric: GoalMetric, data: dict[str, Any]) -> GoalMetric:
         else:
             metric.readings.all().delete()
     metric.save()
+    from goals.services.progress import refresh_goal
+
+    refresh_goal(goal)
+    metric.refresh_from_db()
     return metric
 
 
@@ -546,17 +592,39 @@ def delete_metric(metric: GoalMetric) -> None:
         raise ApiError(409, ErrorCode.GOAL_METRIC_REQUIRED, _("A goal keeps at least one metric."))
     metric.deleted_at = timezone.now()
     metric.save(update_fields=["deleted_at", "updated_at"])
+    from goals.services.progress import refresh_goal
+
+    refresh_goal(goal)
+
+
+def _feeding(habit: Any, goal: Goal) -> Any:
+    owner = goal.subgoal_of or goal
+    return GoalMetric.objects.filter(
+        goal__in=[owner, *owner.subgoals.live()],
+        habit=habit,
+        deleted_at__isnull=True,
+    )
+
+
+def check_habit_can_leave(habit: Any, goal: Goal) -> None:
+    """Once the period started, a habit feeding a process metric stays (flow 14, decision 3)."""
+    if (
+        goal.status == GoalStatus.ACTIVE
+        and _started(goal, local_today(goal.user))
+        and _feeding(habit, goal).exists()
+    ):
+        raise ApiError(
+            409,
+            ErrorCode.HABIT_FEEDS_METRIC,
+            _("This habit feeds a metric of its goal: it stays until the goal closes."),
+        )
 
 
 def habit_left_goal(habit: Any, goal: Goal) -> None:
-    """Process metrics of `goal` that read `habit` stop reading it."""
+    """Process metrics of an open `goal` that read `habit` stop reading it; a
+    closed goal keeps them as they were."""
     from core.models import update_with_change_seq
 
-    update_with_change_seq(
-        GoalMetric.objects.filter(
-            goal__in=[goal, *goal.subgoals.live()],
-            habit=habit,
-            deleted_at__isnull=True,
-        ),
-        habit=None,
-    )
+    if goal.status != GoalStatus.ACTIVE:
+        return
+    update_with_change_seq(_feeding(habit, goal), habit=None)

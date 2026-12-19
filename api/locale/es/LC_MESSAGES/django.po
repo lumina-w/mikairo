@@ -852,3 +852,51 @@ msgstr "Usa inicio < mínimo <= objetivo."
 
 msgid "Use start > minimum >= target."
 msgstr "Usa inicio > mínimo >= objetivo."
+
+msgid "Choose a day from the goal's first day to its deadline, up to today."
+msgstr "Elige un día entre el primer día de la meta y su fecha límite, hasta hoy."
+
+msgid "Choose only habits linked to this goal."
+msgstr "Elige solo hábitos vinculados a esta meta."
+
+msgid "Only a failed goal is rescheduled, once, in its own horizon."
+msgstr "Solo una meta fallida se reprograma, una vez, en su mismo horizonte."
+
+msgid "Only an approved goal can be archived."
+msgstr "Solo se puede archivar una meta aprobada."
+
+msgid "Plan progress is not available yet."
+msgstr "El avance del plan aún no está disponible."
+
+msgid "Process metrics are computed"
+msgstr "Las métricas de proceso se calculan"
+
+msgid "Process metrics are computed from the habits."
+msgstr "Las métricas de proceso se calculan con los hábitos."
+
+msgid "That goal is closed."
+msgstr "Esa meta está cerrada."
+
+msgid "That is the starting value"
+msgstr "Ese es el valor inicial"
+
+msgid "The goal cannot be rescheduled"
+msgstr "La meta no se puede reprogramar"
+
+msgid "The goal closes after its deadline."
+msgstr "La meta se cierra después de su fecha límite."
+
+msgid "The goal is not approved"
+msgstr "La meta no está aprobada"
+
+msgid "The goal is not due yet"
+msgstr "La meta aún no vence"
+
+msgid "The habit feeds a goal metric"
+msgstr "El hábito alimenta una métrica de meta"
+
+msgid "The starting value cannot be deleted."
+msgstr "El valor inicial no se puede eliminar."
+
+msgid "This habit feeds a metric of its goal: it stays until the goal closes."
+msgstr "Este hábito alimenta una métrica de su meta: se queda hasta que la meta cierre."

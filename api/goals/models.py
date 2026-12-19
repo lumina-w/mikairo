@@ -23,7 +23,10 @@ class Goal(BaseModel, ChangeSeqModel):
 
     A parent goal has `subgoal_of` null and may hang from a goal one horizon
     above (`parent`). A sub-goal lives inside a parent goal, shares its period
-    and area and sits in one category of that area.
+    and area and sits in one category of that area. Metrics count from
+    `first_day` (the later of the period's start and the creation day) to the
+    deadline; `coins` is what closing it paid (positive) or took (negative,
+    flow 14).
     """
 
     user = models.ForeignKey(
@@ -32,6 +35,7 @@ class Goal(BaseModel, ChangeSeqModel):
     horizon = models.CharField(max_length=10, choices=GoalHorizon.choices)
     period_start = models.DateField()
     period_end = models.DateField()
+    first_day = models.DateField()
     deadline = models.DateField()
     parent = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="children"
@@ -50,6 +54,7 @@ class Goal(BaseModel, ChangeSeqModel):
     status = models.CharField(max_length=12, choices=GoalStatus.choices, default=GoalStatus.ACTIVE)
     progress_pct = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     closed_at = models.DateTimeField(null=True, blank=True)
+    coins = models.IntegerField(null=True, blank=True)
     rescheduled_to = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
@@ -112,17 +117,30 @@ class GoalMetric(BaseModel, ChangeSeqModel):
         return self.title
 
 
-class MetricReading(BaseModel):
-    """A value the user entered for an outcome metric; the first one is its start."""
+class MetricReading(BaseModel, ChangeSeqModel):
+    """A value of an outcome metric: its starting value (`is_start`) or one the
+    user recorded, one per day (flow 14, decision 4)."""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
     metric = models.ForeignKey(GoalMetric, on_delete=models.CASCADE, related_name="readings")
     local_date = models.DateField()
     value = models.BigIntegerField()
     note = models.CharField(max_length=280, null=True, blank=True)
+    is_start = models.BooleanField(default=False)
 
     class Meta:
-        ordering = ["local_date", "created_at"]
+        ordering = ["local_date", "-is_start", "created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                "metric",
+                "local_date",
+                condition=models.Q(is_start=False),
+                name="uniq_metric_reading_per_day",
+            ),
+            models.UniqueConstraint(
+                "metric", condition=models.Q(is_start=True), name="uniq_metric_start_reading"
+            ),
+        ]
 
     def __str__(self) -> str:
         return f"{self.metric_id} {self.local_date} {self.value}"

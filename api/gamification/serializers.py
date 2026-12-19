@@ -17,6 +17,7 @@ class CoinTransactionSerializer(serializers.ModelSerializer):
     reason = serializers.ChoiceField(choices=CoinReason.choices)
     habit = serializers.UUIDField(source="habit_id", allow_null=True)
     period_start = serializers.DateField(allow_null=True)
+    goal = serializers.UUIDField(source="goal_id", allow_null=True)
     streak_freeze = serializers.UUIDField(source="streak_freeze_id", allow_null=True)
     balance_after = serializers.IntegerField(min_value=0)
 
@@ -28,6 +29,7 @@ class CoinTransactionSerializer(serializers.ModelSerializer):
             "reason",
             "habit",
             "period_start",
+            "goal",
             "streak_freeze",
             "balance_after",
             "created_at",

@@ -42,6 +42,7 @@ PULL_ENTITIES = [
     "label",
     "goal",
     "goal_metric",
+    "metric_reading",
     "habit",
     "habit_horizon",
     "reminder",

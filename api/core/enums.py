@@ -94,6 +94,7 @@ class NotificationType(models.TextChoices):
     WEEKLY_REPORT = "weekly_report", "weekly_report"
     CALENDAR_SYNC_ERROR = "calendar_sync_error", "calendar_sync_error"
     CALENDAR_LINK_BROKEN = "calendar_link_broken", "calendar_link_broken"
+    GOAL_CLOSED = "goal_closed", "goal_closed"
 
 
 MILESTONE_THRESHOLDS = (7, 14, 30, 90, 180, 365)

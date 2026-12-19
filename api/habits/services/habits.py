@@ -202,6 +202,10 @@ def set_habit_goal(habit: Habit, goal: Any) -> None:
     if goal is None and habit.link_type == LinkType.CALENDAR:
         raise field_error("goal", "required", _("Calendar habits need a goal."))
     previous = habit.goal if habit.goal_id else None
+    if previous is not None:
+        from goals.services.goals import check_habit_can_leave
+
+        check_habit_can_leave(habit, previous)
     habit.goal = goal
     fields = ["goal", "updated_at"]
     if goal is None:

@@ -18,12 +18,14 @@ def goals_for(user: Any) -> QuerySet[Goal]:
     )
     subgoals = Prefetch(
         "subgoals",
-        queryset=Goal.objects.live().select_related("category").prefetch_related(metrics, habits),
+        queryset=Goal.objects.live()
+        .select_related("category", "user", "subgoal_of")
+        .prefetch_related(metrics, habits),
         to_attr="live_subgoals",
     )
     return (
         Goal.objects.live()
         .filter(user=user, subgoal_of__isnull=True)
-        .select_related("area")
+        .select_related("area", "user")
         .prefetch_related(metrics, habits, subgoals)
     )

@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Any
 
 from drf_spectacular.utils import extend_schema_field
@@ -12,7 +13,9 @@ from core.enums import (
     MetricUnit,
     ProcessSource,
 )
-from goals.models import Goal, GoalMetric
+from core.time import local_today
+from goals.models import Goal, GoalMetric, MetricReading
+from goals.services.progress import closing_ends_on, expected_pct, reached_minimum, reached_target
 from habits.serializers import MAX_QUANTITY
 
 
@@ -29,6 +32,8 @@ class GoalMetricSerializer(serializers.ModelSerializer):
     target = _value()
     current_value = _value(allow_null=True)
     progress_pct = serializers.DecimalField(max_digits=5, decimal_places=2, coerce_to_string=False)
+    reached_minimum = serializers.SerializerMethodField()
+    reached_target = serializers.SerializerMethodField()
 
     class Meta:
         model = GoalMetric
@@ -47,16 +52,55 @@ class GoalMetricSerializer(serializers.ModelSerializer):
             "target",
             "current_value",
             "progress_pct",
+            "reached_minimum",
+            "reached_target",
             "sort_order",
             "created_at",
             "updated_at",
         ]
         read_only_fields = fields
 
+    def get_reached_minimum(self, obj: GoalMetric) -> bool:
+        return reached_minimum(obj)
+
+    def get_reached_target(self, obj: GoalMetric) -> bool:
+        return reached_target(obj)
+
+
+class MetricReadingSerializer(serializers.ModelSerializer):
+    metric = serializers.UUIDField(source="metric_id", read_only=True)
+    value = _value()
+
+    class Meta:
+        model = MetricReading
+        fields = [
+            "id",
+            "metric",
+            "local_date",
+            "value",
+            "note",
+            "is_start",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = fields
+
+
+class ReadingInputSerializer(serializers.Serializer):
+    local_date = serializers.DateField()
+    value = _value()
+    note = serializers.CharField(max_length=280, required=False, allow_null=True, allow_blank=True)
+
+
+class GoalArchiveSerializer(serializers.Serializer):
+    habits = serializers.ListField(child=serializers.UUIDField(), required=False, max_length=50)
+
 
 class SubgoalSerializer(serializers.ModelSerializer):
     category = serializers.SerializerMethodField()
     progress_pct = serializers.DecimalField(max_digits=5, decimal_places=2, coerce_to_string=False)
+    expected_pct = serializers.SerializerMethodField()
+    closing_ends_on = serializers.SerializerMethodField()
     metrics = serializers.SerializerMethodField()
     habits = serializers.SerializerMethodField()
 
@@ -69,9 +113,14 @@ class SubgoalSerializer(serializers.ModelSerializer):
             "why",
             "verification",
             "notes",
+            "first_day",
             "deadline",
+            "closing_ends_on",
             "status",
             "progress_pct",
+            "expected_pct",
+            "coins",
+            "closed_at",
             "metrics",
             "habits",
             "created_at",
@@ -81,6 +130,15 @@ class SubgoalSerializer(serializers.ModelSerializer):
 
     def get_category(self, obj: Goal) -> str | None:
         return obj.category.key if obj.category_id else None  # type: ignore[union-attr]
+
+    @extend_schema_field(
+        serializers.DecimalField(max_digits=5, decimal_places=2, coerce_to_string=False)
+    )
+    def get_expected_pct(self, obj: Goal) -> Any:
+        return expected_pct(obj, local_today(obj.user))
+
+    def get_closing_ends_on(self, obj: Goal) -> date:
+        return closing_ends_on(obj)
 
     @extend_schema_field(GoalMetricSerializer(many=True))
     def get_metrics(self, obj: Goal) -> list[dict]:
@@ -100,6 +158,7 @@ class SubgoalSerializer(serializers.ModelSerializer):
 class GoalSerializer(SubgoalSerializer):
     area = serializers.SerializerMethodField()
     parent = serializers.UUIDField(source="parent_id", allow_null=True)  # type: ignore[assignment]
+    rescheduled_to = serializers.UUIDField(source="rescheduled_to_id", allow_null=True)
     subgoals = serializers.SerializerMethodField()
 
     class Meta(SubgoalSerializer.Meta):
@@ -114,9 +173,15 @@ class GoalSerializer(SubgoalSerializer):
             "why",
             "verification",
             "notes",
+            "first_day",
             "deadline",
+            "closing_ends_on",
             "status",
             "progress_pct",
+            "expected_pct",
+            "coins",
+            "closed_at",
+            "rescheduled_to",
             "metrics",
             "habits",
             "subgoals",
@@ -143,6 +208,7 @@ class GoalSyncSerializer(serializers.ModelSerializer):
     category = serializers.SerializerMethodField()
     parent = serializers.UUIDField(source="parent_id", allow_null=True)  # type: ignore[assignment]
     subgoal_of = serializers.UUIDField(source="subgoal_of_id", allow_null=True)
+    rescheduled_to = serializers.UUIDField(source="rescheduled_to_id", allow_null=True)
     progress_pct = serializers.DecimalField(max_digits=5, decimal_places=2, coerce_to_string=False)
 
     class Meta:
@@ -160,9 +226,13 @@ class GoalSyncSerializer(serializers.ModelSerializer):
             "why",
             "verification",
             "notes",
+            "first_day",
             "deadline",
             "status",
             "progress_pct",
+            "coins",
+            "closed_at",
+            "rescheduled_to",
             "sort_order",
             "created_at",
             "updated_at",
@@ -209,6 +279,7 @@ class GoalCreateSerializer(serializers.Serializer):
     area = serializers.ChoiceField(choices=LifeAreaKey.choices, required=False, allow_null=True)
     parent = serializers.UUIDField(required=False, allow_null=True)  # type: ignore[assignment]
     subgoal_of = serializers.UUIDField(required=False, allow_null=True)
+    rescheduled_from = serializers.UUIDField(required=False, allow_null=True)
     category = serializers.CharField(max_length=60, required=False, allow_null=True)
     title = serializers.CharField(min_length=3, max_length=80)
     why = serializers.CharField(min_length=1, max_length=500)

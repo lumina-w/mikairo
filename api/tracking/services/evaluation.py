@@ -56,6 +56,7 @@ from habits.schedule import (
 from tracking import scoring
 from tracking.models import HabitLog, Milestone, PeriodResult
 from tracking.signals import (
+    habit_evaluated,
     milestone_achieved,
     milestone_revoked,
     period_evaluated,
@@ -397,6 +398,7 @@ def evaluate_habit(habit: Habit, now: datetime | None = None) -> Habit:
         key=lambda r: r.period_start,
     )
     _apply_milestones(habit, _runs(primary), now, plan.archived)
+    habit_evaluated.send(Habit, habit=habit)
     return habit
 
 

@@ -9,6 +9,8 @@ class CoinReason(models.TextChoices):
     TARGET_MET = "target_met", "target_met"
     STREAK_FREEZE_PURCHASE = "streak_freeze_purchase", "streak_freeze_purchase"
     ADJUSTMENT = "adjustment", "adjustment"
+    GOAL_APPROVED = "goal_approved", "goal_approved"
+    GOAL_FAILED = "goal_failed", "goal_failed"
 
 
 class FreezeStatus(models.TextChoices):
@@ -46,6 +48,9 @@ class CoinTransaction(BaseModel):
         "habits.Habit", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     period_start = models.DateField(null=True, blank=True)
+    goal = models.ForeignKey(
+        "goals.Goal", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     streak_freeze = models.ForeignKey(
         StreakFreeze, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
