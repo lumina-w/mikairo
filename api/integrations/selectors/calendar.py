@@ -4,7 +4,6 @@ from typing import Any
 from django.db.models import QuerySet
 from django.utils import timezone
 
-from core.periods import week_start
 from core.time import local_midnight, local_today
 from integrations.models import (
     CalendarConnection,
@@ -99,9 +98,9 @@ def events_this_week(source: Any, now: datetime | None = None) -> int:
     if not source.included:
         return 0
     user = source.user
-    first = week_start(local_today(user, now or timezone.now()), user.week_start_day)
+    first, last = user.weeks.bounds(local_today(user, now or timezone.now()))
     begin = local_midnight(user, first)
-    end = local_midnight(user, first + timedelta(days=7))
+    end = local_midnight(user, last + timedelta(days=1))
     return (
         CalendarEventInstance.objects.filter(
             user=user,

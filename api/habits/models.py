@@ -158,7 +158,7 @@ class Habit(BaseModel, ChangeSeqModel, RuleFieldsMixin):
         return Schedule(
             frequency=rules.frequency,
             start_date=start or self.start_date,
-            week_start_day=self.user.week_start_day,
+            week_start_day=self.user.weeks,
             schedule_days=tuple(rules.schedule_days or ()),
             times_per_period=rules.times_per_period,
             monthly_mode=rules.monthly_mode,
@@ -195,8 +195,8 @@ class HabitArchivedRange(BaseModel):
     The range starts on `starts_on` (the local day of the archive) and ends
     before `ends_on` (the local day of the unarchive); `ends_on` is null while
     the habit stays archived. Periods touching a range are never evaluated, so
-    streaks resume where they stopped. Internal bookkeeping: not serialized,
-    not pulled by sync, not exported (api/docs/architecture.md, "Archived
+    streaks resume where they stopped. Internal bookkeeping: not serialized
+    and not pulled by sync, but exported (api/docs/architecture.md, "Archived
     habits").
     """
 

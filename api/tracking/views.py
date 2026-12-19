@@ -7,6 +7,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from core.concurrency import ensure_not_stale
+from core.consent import requires_sensitive_consent
 from core.pagination import StandardCursorPagination
 from core.schema import IF_UNMODIFIED_SINCE
 from tracking.models import HabitLog
@@ -61,6 +62,7 @@ class LogListView(generics.ListAPIView):
         request=HabitLogCreateSerializer,
         responses={201: HabitLogSerializer, 200: HabitLogSerializer},
     )
+    @requires_sensitive_consent
     def post(self, request: Request) -> Response:
         serializer = HabitLogCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -83,6 +85,7 @@ class LogDetailView(generics.GenericAPIView):
         request=HabitLogUpdateSerializer,
         responses={200: HabitLogSerializer},
     )
+    @requires_sensitive_consent
     def patch(self, request: Request, id: str) -> Response:
         log = self.get_object()
         serializer = HabitLogUpdateSerializer(data=request.data, partial=True)

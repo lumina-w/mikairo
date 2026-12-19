@@ -2,7 +2,16 @@ import { UnreadIndicator } from '@/shared/ui/atoms/unread-indicator';
 import { VisuallyHidden } from '@/shared/ui/atoms/visually-hidden';
 import { Stack } from '@/shared/ui/atoms/stack';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Bell, CalendarX, Flag, Medal, FileText, Target, TrendingDown } from 'lucide-react';
+import {
+  Bell,
+  CalendarX,
+  Download,
+  Flag,
+  Medal,
+  FileText,
+  Target,
+  TrendingDown,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import { useOnline } from '@/shared/hooks/use-online';
@@ -33,6 +42,7 @@ const icons: Record<AppNotification['type'], { icon: typeof Bell; tone: ListRowI
   goal_progress: { icon: Target, tone: 'primary' },
   habit_horizon_closed: { icon: Flag, tone: 'primary' },
   limit_proposal: { icon: TrendingDown, tone: 'primary' },
+  export_ready: { icon: Download, tone: 'primary' },
 };
 
 /** In-app notices (online only): each row leads to its habit, report or calendar settings and is marked read. */

@@ -38,7 +38,7 @@ from habits.schedule import (
     HORIZONS,
     STREAK_OF,
     Schedule,
-    biweekly_start,
+    biweekly_bounds,
     horizon_bounds,
     primary_horizon,
 )
@@ -316,25 +316,21 @@ def _next_boundary(habit: Habit, frequency: str, day: date, anchor: Schedule) ->
     """First day >= `day` on which a period of `frequency` starts."""
     horizon = primary_horizon(frequency)
     if frequency == Frequency.BIWEEKLY:
-        start = biweekly_start(anchor, day)
+        start, end = biweekly_bounds(anchor, day)
     else:
-        start = horizon_bounds(horizon, day, habit.user.week_start_day)[0]
+        start, end = horizon_bounds(horizon, day, habit.user.weeks)
     if start == day:
         return day
-    if frequency == Frequency.BIWEEKLY:
-        return start + timedelta(days=14)
-    end = horizon_bounds(horizon, day, habit.user.week_start_day)[1]
     return end + timedelta(days=1)
 
 
 def _effective_from(habit: Habit, config: dict[str, Any], today: date, not_before: date) -> date:
     """R6: the next period; a new frequency starts on its first boundary after the current one."""
     current = habit.schedule()
-    wsd = habit.user.week_start_day
     if habit.frequency == Frequency.BIWEEKLY:
-        end = biweekly_start(current, today) + timedelta(days=13)
+        end = biweekly_bounds(current, today)[1]
     else:
-        end = horizon_bounds(primary_horizon(habit.frequency), today, wsd)[1]
+        end = horizon_bounds(primary_horizon(habit.frequency), today, habit.user.weeks)[1]
     day = max(end + timedelta(days=1), not_before)
     if config["frequency"] == habit.frequency and day == end + timedelta(days=1):
         return day

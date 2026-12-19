@@ -116,6 +116,8 @@ Starts only when every MVP checkbox above is checked. Listed, not designed.
   `source = integration`).
 - Microsoft Calendar integration (a new provider in `integrations`).
 - Habit import from a CSV or `.xlsx` file (left the MVP on 18-12-2026).
+- Change the account email, with verification of the new address (flow 04,
+  decision 2, 19-12-2026).
 
 ## Phase 3 and later
 

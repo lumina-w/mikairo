@@ -56,6 +56,8 @@ export function noticeTarget(notice: AppNotification): string | null {
     case 'calendar_sync_error':
     case 'calendar_link_broken':
       return '/settings/calendar';
+    case 'export_ready':
+      return '/settings/privacy';
     case 'goal_closed':
     case 'goal_progress':
       return null; // the goal screens wait for their @mikairo/ui components (flow 14)

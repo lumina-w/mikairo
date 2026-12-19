@@ -132,6 +132,7 @@ class TestContent:
         weeks = weeks_of(bogota, date(2026, 11, 1), date(2026, 11, 30))
         assert [s for s, _e in weeks] == [date(2026, 11, d) for d in (2, 9, 16, 23)]
         bogota.week_start_day = 6  # Sunday: the week of 29 November has its Wednesday in December
+        del bogota.weeks
         assert [s.day for s, _e in weeks_of(bogota, date(2026, 11, 1), date(2026, 11, 30))] == [
             1,
             8,

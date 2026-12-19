@@ -182,7 +182,7 @@ def purchase_freeze(user: Any, key: str) -> StreakFreeze:
 
 def _check_freeze_rules(user: Any, habit: Habit, day: Any) -> None:
     used = StreakFreeze.objects.filter(user=user, status=FreezeStatus.USED)
-    start, end = horizon_bounds(WEEK, day, user.week_start_day)
+    start, end = horizon_bounds(WEEK, day, user.weeks)
     if used.filter(used_on_habit=habit, used_on_date__range=(start, end)).exists():
         raise ApiError(
             422, "freeze_week_used", _("This habit already has a protected day that week.")
@@ -323,6 +323,20 @@ def export_freezes(user: Any) -> list[dict[str, Any]]:
             "used_on_date": f.used_on_date,
         }
         for f in StreakFreeze.objects.filter(user=user).order_by("purchased_at")
+    ]
+
+
+def export_goal_locks(user: Any) -> list[dict[str, Any]]:
+    return [
+        {
+            "id": str(lock.id),
+            "horizon": lock.horizon,
+            "goal": str(lock.goal_id),
+            "uncovered_amount": lock.uncovered_amount,
+            "repurchased_at": lock.repurchased_at,
+            "created_at": lock.created_at,
+        }
+        for lock in GoalLock.objects.filter(user=user)
     ]
 
 

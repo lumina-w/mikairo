@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from core.consent import ensure_sensitive_consent
 from core.errors import ApiError, ErrorCode
 from core.models import SyncTombstone, committed_change_seq, lock_change_seq, next_change_seq
 from tracking.models import HabitLog
@@ -254,12 +255,17 @@ PUSHERS = {
 
 
 def push(user: Any, operations: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Apply each operation in order, each in its own transaction (R13)."""
+    """Apply each operation in order, each in its own transaction (R13). While
+    the sensitive data consent is withdrawn, every write but a deletion is
+    rejected with `sensitive_consent_required` and the device keeps it queued
+    (flow 05, decision 4)."""
     results = []
     for index, operation in enumerate(operations):
         entity, op, data = operation["entity"], operation["op"], operation["data"]
         item_id = data.get("id") if isinstance(data, dict) else None
         try:
+            if op != "delete":
+                ensure_sensitive_consent(user)
             with transaction.atomic():
                 lock_change_seq()  # before the row lock in _owned (ADR 0013)
                 row, status, skew = PUSHERS[entity](user, op, data)

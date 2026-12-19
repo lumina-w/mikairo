@@ -1,6 +1,8 @@
 # Flow 04. Profile and settings
 
-Status: proposal, waiting for the owner (19-12-2026).
+Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
+recommended); API built on 19-12-2026. The Profile, preference and week
+start screens wait for their `@mikairo/ui` components.
 
 How the user reviews and changes their profile and preferences after the
 onboarding: personal details, password, onboarding answers and starting
@@ -24,7 +26,8 @@ app, install and sync (flow 20), and export, consent and account deletion
 - [Signed-in devices](#signed-in-devices)
 - [API](#api)
 - [Web](#web)
-- [Decisions for the owner](#decisions-for-the-owner)
+- [How it is built](#how-it-is-built-19-12-2026)
+- [Owner decisions](#owner-decisions-approved-on-19-12-2026)
 
 ## Journey
 
@@ -128,7 +131,7 @@ Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
 
 | Operation | Change |
 |---|---|
-| `GET /me` | Adds `week_starts`: the week start history, `[{"from": date, "day": 0..6}]`, oldest first, the last one possibly in the future (pending) |
+| `GET /me` | Adds `week_starts`: the week start history, `[{"effective_on": date, "day": 0..6}]`, oldest first, the last one possibly in the future (pending) |
 | `PATCH /me` | `display_name` 1 to 80 characters after trimming; `week_start_day` follows decision 3 and answers the user with its `week_starts` |
 | `GET /today`, `GET /calendar/month`, `GET /reports...` | Unchanged shapes; week boundaries from the history |
 | `PATCH /me/onboarding-answers`, allauth password change and sessions | Unchanged |
@@ -136,14 +139,13 @@ Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
 ### Data
 
 - `WeekStartChange` (new, `accounts`): `user`, `day` (0 to 6), `effective_on`
-  (date), `created_at`. Unique on `(user, effective_on)`. The account's
-  first row is its sign-up day with the initial value, created by a data
-  migration for existing accounts.
+  (date), `created_at`. Unique on `(user, effective_on)`. The first change
+  also writes the row of the day in force before it, dated the sign-up day.
 - `User.week_start_day` keeps the latest value (pending or not), so existing
   readers stay correct from `effective_on` on.
-- A shared selector (`core.periods.week_bounds(user, day)`) gives the week
-  that contains a day from the history; `habits.schedule.horizon_bounds`,
-  the evaluation, the reports builder and the goal periods use it.
+- `User.weeks` (`core.periods.Weeks`) gives the week that contains a day
+  from the history; `habits.schedule.horizon_bounds`, the evaluation, the
+  reports builder and the goal periods use it.
 
 ### Validation and errors
 
@@ -185,9 +187,33 @@ No new error code.
   point card, week start change preview, timezone mismatch notice, session
   row with "This device".
 
-## Decisions for the owner
+## How it is built (19-12-2026)
 
-Each one has a recommendation; the owner approves or changes it.
+- `core.periods.Weeks` holds the history as `(effective_on, day)` pairs and
+  gives `start`, `bounds` (a week before a change ends the day before it)
+  and the regime limits; `week_start`, `period_bounds` and
+  `habits.schedule.horizon_bounds` take a `Weeks` or a plain day.
+  `User.weeks` (cached per instance) reads `WeekStartChange`, and every week
+  boundary uses it: the evaluation and its slots, the biweekly windows
+  (`biweekly_bounds`, re-anchored on the first new week), the reports and
+  their weeks of a month, the Today and week views, the habit stats, the
+  calendar events of the week, goal periods and the freeze rule of flow 19.
+- `accounts.services.profile.change_week_start` writes the history. No data
+  migration: an account has no rows until its first change, which also
+  writes the row of the day in force before it (dated the sign-up day).
+- `GET /me` serves `week_starts` as `{effective_on, day}` (not `from`, a
+  Python keyword), empty until the first change.
+- A transition week's slot needs `ceil(X × days / 7)` for "X times" habits.
+  Weekly minimums and targets are per occurrence (R3), so there is no weekly
+  quantity to prorate.
+- `numbering_day` gives the last day of a transition week, so its number and
+  month follow it; `GET /week` and `GET /today` return fewer than seven days
+  for it.
+- `display_name` was already 1 to 80 characters after trimming on
+  `PATCH /me`, and a password change already ended every other session
+  (`test_change_password_ends_other_sessions`): no change there.
+
+## Owner decisions (approved on 19-12-2026)
 
 1. **Profile contents:** name (1 to 80, required), email (read only), birth
    date with the age (R31), password, the six onboarding answers and the

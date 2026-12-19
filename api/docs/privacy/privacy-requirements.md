@@ -77,13 +77,22 @@ Requests through `SUPPORT_EMAIL` (`contact@luminaw.co` for now) are answered wit
    explaining what is read (titles and times of selected calendars) and that
    nothing is written.
 4. Any change of policy requires renewed acceptance on next login, with the
-   diff summarized.
+   diff summarized. Raising `PRIVACY_POLICY_VERSION` makes
+   `privacy_policy_current` false on `GET /me`; the app shows the renewal
+   screen and `POST /me/privacy-acceptance` stores the new version. The API
+   blocks nothing meanwhile (flow 05).
 5. The sensitive data consent can be withdrawn and given again at any time in
    Settings, privacy section (`/settings/privacy`): a switch bound to
    `User.sensitive_data_consent` (`PATCH /me`). Withdrawing asks for
    confirmation first, clears `sensitive_data_consent_at` and deletes no data
    (the screen says so and points to the account deletion for that); giving
-   it again stores a new consent time. It needs a connection.
+   it again stores a new consent time. It needs a connection. While it is
+   withdrawn, new sensitive data (habits, logs, sessions, stopwatch runs,
+   plans and metric readings) is refused with `sensitive_consent_required`;
+   reading, deleting, the export and the account deletion keep working.
+6. Every consent given, withdrawn or renewed is recorded as a
+   `ConsentEvent` and included in the export, as proof of the authorization
+   (art. 8.b).
 
 ## Account deletion and its cancellation
 

@@ -986,3 +986,12 @@ msgstr "This habit cannot take streak freezes"
 
 msgid "Two protected days of a habit cannot be in a row."
 msgstr "Two protected days of a habit cannot be in a row."
+
+msgid "Sensitive data consent required"
+msgstr "Sensitive data consent required"
+
+msgid "Give the sensitive data consent again to add or change this."
+msgstr "Give the sensitive data consent again to add or change this."
+
+msgid "Accept the privacy policy in force."
+msgstr "Accept the privacy policy in force."

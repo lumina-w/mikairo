@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.concurrency import ensure_not_stale
+from core.consent import requires_sensitive_consent
 from core.models import lock_change_seq
 from core.schema import IF_UNMODIFIED_SINCE
 from tracking.serializers import (
@@ -33,6 +34,7 @@ class StopwatchRunListView(APIView):
         request=StopwatchRunCreateSerializer,
         responses={201: StopwatchRunSerializer, 200: StopwatchRunSerializer},
     )
+    @requires_sensitive_consent
     def post(self, request: Request) -> Response:
         serializer = StopwatchRunCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -62,6 +64,7 @@ class StopwatchRunDetailView(APIView):
         request=StopwatchRunUpdateSerializer,
         responses={200: StopwatchRunSerializer},
     )
+    @requires_sensitive_consent
     def patch(self, request: Request, id: str) -> Response:
         serializer = StopwatchRunUpdateSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
@@ -81,6 +84,7 @@ class StopwatchStopView(APIView):
         request=StopwatchStopSerializer,
         responses={200: StopwatchRunSerializer},
     )
+    @requires_sensitive_consent
     def post(self, request: Request, id: str) -> Response:
         serializer = StopwatchStopSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

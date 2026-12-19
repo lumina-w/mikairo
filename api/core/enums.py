@@ -105,6 +105,7 @@ class NotificationType(models.TextChoices):
     GOAL_PROGRESS = "goal_progress", "goal_progress"
     HABIT_HORIZON_CLOSED = "habit_horizon_closed", "habit_horizon_closed"
     LIMIT_PROPOSAL = "limit_proposal", "limit_proposal"
+    EXPORT_READY = "export_ready", "export_ready"
 
 
 class MilestoneUnit(models.TextChoices):

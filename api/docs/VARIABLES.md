@@ -66,7 +66,7 @@ Backend settings read from the environment (`api/docs/environment.md`).
 
 | Variable | Value | Status | Notes |
 |---|---|---|---|
-| `PRIVACY_POLICY_VERSION` | Backend default `1` | Final (10-11-2026) | Version of the privacy policy the signup and the provider signup must accept (`privacy_policy_version`, Law 1581). Served to the PWA as `privacy_policy_version` in `GET /meta/enums`, so the frontend has no build variable for it. Raised when the policy text changes. |
+| `PRIVACY_POLICY_VERSION` | Backend default `1` | Final (10-11-2026) | Version of the privacy policy the signup and the provider signup must accept (`privacy_policy_version`, Law 1581). Served to the PWA as `privacy_policy_version` in `GET /meta/enums`, so the frontend has no build variable for it. Raised when the policy text changes; existing users then renew it through `POST /me/privacy-acceptance` (flow 05). |
 
 ## Repository
 

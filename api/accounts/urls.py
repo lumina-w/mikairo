@@ -9,6 +9,7 @@ from accounts.views import (
     ExportRequestView,
     MeView,
     OnboardingAnswersView,
+    PrivacyAcceptanceView,
 )
 
 urlpatterns = [
@@ -26,6 +27,11 @@ urlpatterns = [
     path("auth/accounts/", include("allauth.urls")),
     path("me", MeView.as_view(), name="me"),
     path("me/onboarding-answers", OnboardingAnswersView.as_view(), name="me-onboarding-answers"),
+    path(
+        "me/privacy-acceptance",
+        PrivacyAcceptanceView.as_view(),
+        name="me-privacy-acceptance",
+    ),
     path("me/export", ExportRequestView.as_view(), name="me-export"),
     path("me/exports/<uuid:id>", ExportDetailView.as_view(), name="me-export-detail"),
 ]

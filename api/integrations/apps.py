@@ -7,9 +7,19 @@ class IntegrationsConfig(AppConfig):
 
     def ready(self) -> None:
         from core import registry
+        from integrations.services.export import (
+            export_calendars,
+            export_connections,
+            export_event_series,
+            export_events,
+        )
         from integrations.services.links import validate_calendar_link
         from integrations.services.oauth import end_connection_on_deletion, revoke_for_user
 
         registry.register_calendar_link_validator(validate_calendar_link)
         registry.register_deletion_hook(end_connection_on_deletion)
         registry.register_purger(revoke_for_user)
+        registry.register_exporter("calendar_connections", export_connections)
+        registry.register_exporter("calendars", export_calendars)
+        registry.register_exporter("calendar_event_series", export_event_series)
+        registry.register_exporter("calendar_events", export_events)

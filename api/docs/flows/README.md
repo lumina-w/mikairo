@@ -17,9 +17,9 @@ types and mocks, then the screens once their components exist in `ui/`.
 |---|---|---|---|
 | 1 | Sign up and sign in | [01-sign-up-and-sign-in.md](01-sign-up-and-sign-in.md) | Approved |
 | 2 | Password recovery | [02-password-recovery.md](02-password-recovery.md) | Approved |
-| 3 | Onboarding | [03-onboarding.md](03-onboarding.md) | API done |
-| 4 | Profile and settings | [04-profile-and-settings.md](04-profile-and-settings.md) | Proposal |
-| 5 | Account privacy | | Not written |
+| 3 | Onboarding | [03-onboarding.md](03-onboarding.md) | Approved; API done |
+| 4 | Profile and settings | [04-profile-and-settings.md](04-profile-and-settings.md) | Approved; API done |
+| 5 | Account privacy | [05-account-privacy.md](05-account-privacy.md) | Approved; API done |
 | 6 | Create a habit | [06-create-a-habit.md](06-create-a-habit.md) | Approved; API done |
 | 7 | Manage habits | [07-manage-habits.md](07-manage-habits.md) | Approved; API done |
 | 8 | Log the day (Today) | [08-log-the-day.md](08-log-the-day.md) | Approved; API done |

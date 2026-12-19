@@ -209,6 +209,38 @@ describe('sync engine', () => {
     ]);
   });
 
+  it('keeps a change refused while the sensitive data consent is withdrawn (flow 05)', async () => {
+    await writeLocal('habit_log', 'upsert', log('waiting'));
+    let pushes = 0;
+    server.use(
+      http.post(`${base}/sync/push`, () => {
+        pushes += 1;
+        return HttpResponse.json({
+          results: [
+            {
+              index: 0,
+              entity: 'habit_log',
+              id: 'waiting',
+              status: 'rejected',
+              code: 'sensitive_consent_required',
+              errors: null,
+              clock_skew: false,
+              server_version: null,
+            },
+          ],
+          cursor: 'c1',
+        });
+      }),
+      http.get(`${base}/sync/pull`, () =>
+        HttpResponse.json({ changes: [], next_cursor: 'p1', has_more: false }),
+      ),
+    );
+    await runSync();
+    expect(pushes).toBe(1);
+    expect(await pendingCount()).toBe(1);
+    expect((await db.habit_logs.get('waiting'))?.value).toBe(500);
+  });
+
   it('starts over without a cursor when it expired and never overwrites pending rows', async () => {
     await db.sync_state.put({ key: 'cursor', value: 'old' });
     await writeLocal('habit_log', 'upsert', log('local', { value: 9 }));

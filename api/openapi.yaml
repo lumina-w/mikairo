@@ -635,10 +635,13 @@ paths:
                 locale: es
                 timezone: America/Bogota
                 week_start_day: 0
+                week_starts: []
                 theme: system
                 email_verified: true
                 has_password: true
                 sensitive_data_consent: true
+                privacy_policy_version: '1'
+                privacy_policy_current: true
                 birth_date: '1996-04-12'
                 onboarding_completed_at: '2026-11-01T12:05:00Z'
                 notify_focus_phase_end: true
@@ -701,10 +704,13 @@ paths:
                 locale: es
                 timezone: America/Bogota
                 week_start_day: 0
+                week_starts: []
                 theme: system
                 email_verified: true
                 has_password: true
                 sensitive_data_consent: true
+                privacy_policy_version: '1'
+                privacy_policy_current: true
                 birth_date: '1996-04-12'
                 onboarding_completed_at: '2026-11-01T12:05:00Z'
                 notify_focus_phase_end: true
@@ -722,7 +728,7 @@ paths:
       operationId: updateMe
       summary: Update profile and preferences
       description: |-
-        Changing `timezone` or `week_start_day` applies from the current day and week (R1, R12). `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. Completing is refused with `onboarding_incomplete` while the birth date, a password, any onboarding answer or a habit is missing; the problem lists them in `missing` (`birth_date`, `password`, `answers`, `habit`). An account already onboarded is never checked again. `birth_date` must give an age of at least 18 on today's date in the user's timezone (R31); a younger date answers `age_below_minimum` and is not stored. `notify_focus_phase_end` and `notify_reports` are synced preferences of the alerts the PWA fires locally on the device.
+        Changing `timezone` applies from the current day (R1). A new `week_start_day` applies from the first such day on or after today: the week in progress ends the day before (a transition week, its weekly requirements prorated) and earlier weeks keep their boundaries; a change still pending is replaced (R12, flow 04). `week_start_day` answers the latest value and `week_starts` the history. `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. Completing is refused with `onboarding_incomplete` while the birth date, a password, any onboarding answer or a habit is missing; the problem lists them in `missing` (`birth_date`, `password`, `answers`, `habit`). An account already onboarded is never checked again. `birth_date` must give an age of at least 18 on today's date in the user's timezone (R31); a younger date answers `age_below_minimum` and is not stored. `notify_focus_phase_end` and `notify_reports` are synced preferences of the alerts the PWA fires locally on the device.
 
         **Permission:** Authenticated user.
 
@@ -755,10 +761,13 @@ paths:
                 locale: es
                 timezone: Europe/Madrid
                 week_start_day: 6
+                week_starts: []
                 theme: system
                 email_verified: true
                 has_password: true
                 sensitive_data_consent: true
+                privacy_policy_version: '1'
+                privacy_policy_current: true
                 birth_date: '1996-04-12'
                 onboarding_completed_at: '2026-11-01T12:05:00Z'
                 notify_focus_phase_end: true
@@ -901,6 +910,62 @@ paths:
       x-throttle-scope: user
       x-error-codes:
       - validation_error
+  /me/privacy-acceptance:
+    post:
+      tags:
+      - account
+      operationId: acceptPrivacyPolicy
+      summary: Accept the privacy policy in force
+      description: |-
+        Flow 05: the renewal screen accepts the policy in force when `User.privacy_policy_current` is false. `version` must equal `PRIVACY_POLICY_VERSION` (`validation_error` with code `not_current` otherwise). Stores the version and the time and writes a `ConsentEvent`; accepting the version already accepted changes nothing. Answers the user. Online only.
+
+        **Permission:** Authenticated user.
+
+        **Rate limit scope:** `user`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrivacyAcceptance'
+            example:
+              version: '1'
+      responses:
+        '200':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                id: 0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a
+                email: ana@example.com
+                display_name: Ana
+                locale: es
+                timezone: America/Bogota
+                week_start_day: 0
+                week_starts: []
+                theme: system
+                email_verified: true
+                has_password: true
+                sensitive_data_consent: true
+                privacy_policy_version: '1'
+                privacy_policy_current: true
+                birth_date: '1996-04-12'
+                onboarding_completed_at: '2026-11-01T12:05:00Z'
+                notify_focus_phase_end: true
+                notify_reports: true
+                created_at: '2026-11-01T12:00:00Z'
+                updated_at: '2026-11-09T14:30:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: user
+      x-error-codes:
+      - validation_error
   /me/export:
     post:
       tags:
@@ -908,7 +973,7 @@ paths:
       operationId: requestExport
       summary: Request a data export
       description: |-
-        Asynchronous: a Celery job builds a ZIP (JSON plus CSV, formula-neutralized cells) and emails when ready. `AuditLog` `data_export`.
+        Asynchronous: a Celery job builds a ZIP (JSON plus CSV, formula-neutralized cells); when it is ready an email and an `export_ready` notification say so, and the link lasts `EXPORT_LINK_TTL_HOURS`. One export is pending at a time: while one is, a new request answers it with `200` and queues nothing (flow 05). `AuditLog` `data_export`.
 
         **Permission:** Authenticated user.
 
@@ -918,6 +983,19 @@ paths:
       responses:
         '202':
           description: Queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataExport'
+              example:
+                id: 7b27c39a-1a2c-497a-8f5a-6b7c8d9e0f1a
+                status: pending
+                size_bytes: null
+                created_at: '2026-11-09T14:30:00Z'
+                ready_at: null
+                expires_at: null
+        '200':
+          description: An export already pending
           content:
             application/json:
               schema:
@@ -1838,6 +1916,7 @@ paths:
       - month_day_confirmation_required
       - goal_branch_mismatch
       - goal_not_open
+      - sensitive_consent_required
   /habits/{id}:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -2045,6 +2124,7 @@ paths:
       - goal_branch_mismatch
       - goal_not_open
       - habit_feeds_metric
+      - sensitive_consent_required
     delete:
       tags:
       - habits
@@ -2765,6 +2845,7 @@ paths:
       - habit_tracked_by_sessions
       - day_already_logged
       - habit_archived
+      - sensitive_consent_required
   /logs/{id}:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -2832,6 +2913,7 @@ paths:
       - stale_update
       - day_already_logged
       - habit_archived
+      - sensitive_consent_required
     delete:
       tags:
       - logs
@@ -2989,7 +3071,7 @@ paths:
       operationId: getWeek
       summary: Week grid
       description: |-
-        `start` must be a week start under the user's `week_start_day`; default: the current week.
+        `start` must be a week start under the user's week start history (`week_starts`); default: the current week. A transition week (flow 04) is shorter than seven days.
 
         **Permission:** Authenticated user; the resource must belong to them.
 
@@ -3216,7 +3298,7 @@ paths:
       operationId: pushSync
       summary: Push a batch of offline operations
       description: |-
-        Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16) and outcome metric readings (`metric_reading`, flow 20) only; other entities are edited online. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`.
+        Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16) and outcome metric readings (`metric_reading`, flow 20) only; other entities are edited online. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
 
         **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
 
@@ -4387,6 +4469,7 @@ paths:
       - not_found
       - metric_not_outcome
       - goal_not_open
+      - sensitive_consent_required
   /metric-readings/{id}:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -4506,6 +4589,7 @@ paths:
       - stopwatch_not_allowed
       - habit_archived
       - day_already_logged
+      - sensitive_consent_required
   /stopwatch-runs/current:
     get:
       tags:
@@ -4604,6 +4688,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
@@ -4612,6 +4698,7 @@ paths:
       - not_found
       - stopwatch_closed
       - stale_update
+      - sensitive_consent_required
   /stopwatch-runs/{id}/stop:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -4680,6 +4767,7 @@ paths:
       - stopwatch_closed
       - habit_archived
       - day_already_logged
+      - sensitive_consent_required
   /stopwatch-runs/{id}/discard:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -5122,6 +5210,7 @@ paths:
       - focus_no_block
       - focus_session_running
       - habit_archived
+      - sensitive_consent_required
   /focus/sessions/{id}:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -5204,6 +5293,7 @@ paths:
       - focus_seconds_exceed_duration
       - focus_session_running
       - stale_update
+      - sensitive_consent_required
     delete:
       tags:
       - focus
@@ -5432,6 +5522,7 @@ paths:
       - backlog_needs_calendar_habit
       - habit_archived
       - backlog_limit_reached
+      - sensitive_consent_required
   /habits/{id}/backlog/items:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -5498,6 +5589,7 @@ paths:
       - habit_archived
       - backlog_limit_reached
       - plan_limit_reached
+      - sensitive_consent_required
   /habits/{id}/backlog/order:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -5565,6 +5657,7 @@ paths:
       - not_found
       - backlog_needs_calendar_habit
       - habit_archived
+      - sensitive_consent_required
   /backlog-stages/{id}:
     parameters:
     - $ref: '#/components/parameters/Id'
@@ -5627,6 +5720,7 @@ paths:
       - validation_error
       - not_found
       - habit_archived
+      - sensitive_consent_required
     delete:
       tags:
       - focus
@@ -5737,6 +5831,7 @@ paths:
       - validation_error
       - not_found
       - habit_archived
+      - sensitive_consent_required
     delete:
       tags:
       - focus
@@ -7312,6 +7407,7 @@ components:
       - goal_progress
       - habit_horizon_closed
       - limit_proposal
+      - export_ready
     ExportStatus:
       type: string
       enum:
@@ -7515,6 +7611,7 @@ components:
       - sync_cursor_expired
       - unsupported_media_type
       - validation_error
+      - sensitive_consent_required
       description: Stable machine code. New codes are added, existing ones never change meaning.
     Problem:
       type: object
@@ -7697,10 +7794,13 @@ components:
       - locale
       - timezone
       - week_start_day
+      - week_starts
       - theme
       - email_verified
       - has_password
       - sensitive_data_consent
+      - privacy_policy_version
+      - privacy_policy_current
       - birth_date
       - onboarding_completed_at
       - notify_focus_phase_end
@@ -7727,6 +7827,14 @@ components:
           description: IANA timezone name.
         week_start_day:
           $ref: '#/components/schemas/WeekStartDay'
+        week_starts:
+          type: array
+          items:
+            $ref: '#/components/schemas/WeekStart'
+          readOnly: true
+          description: The week start history, oldest first (flow 04). Empty until the first change; then its first
+            entry keeps the day in force before it, and the last may be pending (a future `effective_on`). Every week
+            boundary reads it, so weeks before a change keep theirs.
         theme:
           $ref: '#/components/schemas/Theme'
         email_verified:
@@ -7739,7 +7847,20 @@ components:
         sensitive_data_consent:
           type: boolean
           description: Explicit authorization for health-related habit data (Law 1581). Writable; withdrawing it
-            does not delete data.
+            deletes no data, but while it is withdrawn new sensitive data (habits, logs, focus sessions, stopwatch
+            runs, plan rows and metric readings) is refused with `422 sensitive_consent_required` (flow 05). Each
+            change is kept in the consent history of the export.
+        privacy_policy_version:
+          type: string
+          maxLength: 16
+          readOnly: true
+          description: The privacy policy version the user accepted last.
+        privacy_policy_current:
+          type: boolean
+          readOnly: true
+          description: Whether `privacy_policy_version` is the version in force (`PRIVACY_POLICY_VERSION`). When
+            false the PWA shows the renewal screen before anything else and accepts with `POST
+            /me/privacy-acceptance`; the API does not block other calls (flow 05).
         birth_date:
           type:
           - string
@@ -7773,6 +7894,16 @@ components:
           type: string
           format: date-time
           readOnly: true
+      additionalProperties: false
+    PrivacyAcceptance:
+      type: object
+      required:
+      - version
+      properties:
+        version:
+          type: string
+          maxLength: 16
+          description: The version accepted; it must be `PRIVACY_POLICY_VERSION`.
       additionalProperties: false
     UserUpdate:
       type: object
@@ -10019,10 +10150,11 @@ components:
           $ref: '#/components/schemas/WeekInfo'
         week_days:
           type: array
-          description: The seven days of the current week (R12, the user's week start day), in order. Each day has
+          description: The days of the current week (R12, the user's week start history), in order; seven, or
+            fewer in a transition week (flow 04). Each day has
             the meaning of the `GET /calendar/month` day of the same date; future days count `due` from the schedule
             and have `met = 0`.
-          minItems: 7
+          minItems: 1
           maxItems: 7
           items:
             type: object
@@ -10117,6 +10249,20 @@ components:
           type: integer
           minimum: 0
       additionalProperties: false
+    WeekStart:
+      type: object
+      description: From `effective_on` on, weeks start on `day`.
+      required:
+      - effective_on
+      - day
+      properties:
+        effective_on:
+          type: string
+          format: date
+        day:
+          type: integer
+          minimum: 0
+          maximum: 6
     Week:
       type: object
       required:
@@ -10132,7 +10278,7 @@ components:
           items:
             type: string
             format: date
-          minItems: 7
+          minItems: 1
           maxItems: 7
         habits:
           type: array
@@ -10149,7 +10295,7 @@ components:
                 type: array
                 items:
                   $ref: '#/components/schemas/DayCell'
-                minItems: 7
+                minItems: 1
                 maxItems: 7
               counters:
                 type: object
@@ -12491,8 +12637,8 @@ components:
             `report_ready` (`horizon`, `period_start`), `goal_closed` (`goal_id`, `status`), `goal_progress` (`goal_id`,
             `progress_pct`, `expected_pct`, decimal strings), `habit_horizon_closed` (`habit_id`, `horizon_id`, `result`:
             `approved` or `failed`, `bonus`: `freeze`, `coins` or null, flow 19), `limit_proposal` (`habit_id`, `period_start` of the approved week, `current_limit`,
-            `proposed_limit`, integers in the habit''s base unit), `calendar_sync_error` (`error_code`) and `calendar_link_broken`
-            (`habit_id`). The client renders the text.'
+            `proposed_limit`, integers in the habit''s base unit), `calendar_sync_error` (`error_code`), `calendar_link_broken`
+            (`habit_id`) and `export_ready` (`export_id`, `expires_at`; removed when the export expires, flow 05). The client renders the text.'
         read_at:
           type:
           - string

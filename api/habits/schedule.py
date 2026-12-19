@@ -8,14 +8,18 @@ A habit's due occurrences are grouped in **slots**:
   occurrences on its chosen weekdays, or a calendar quarter requiring one.
 
 Slots start on the habit's start date (a shorter first period) and stop at
-its recurrence end. Weekdays: `week_start_day` is 0..6 with 0 = Monday;
-`schedule_days` are ISO 1..7 with 1 = Monday.
+its recurrence end. Weekdays: `week_start_day` is 0..6 with 0 = Monday, or
+the user's `Weeks` history (flow 04); `schedule_days` are ISO 1..7 with
+1 = Monday.
 """
 
 import calendar
+import math
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
+
+from core.periods import WeekRule, as_weeks, week_start
 
 DAILY, WEEKLY, BIWEEKLY, MONTHLY, QUARTERLY = (
     "daily",
@@ -57,7 +61,7 @@ def primary_horizon(frequency: str) -> str:
 class Schedule:
     frequency: str
     start_date: date
-    week_start_day: int = 0
+    week_start_day: WeekRule = 0
     schedule_days: tuple[int, ...] = ()
     times_per_period: int | None = None
     monthly_mode: str | None = None
@@ -83,10 +87,6 @@ class Slot:
     required: int
 
 
-def week_start(day: date, week_start_day: int) -> date:
-    return day - timedelta(days=(day.weekday() - week_start_day) % 7)
-
-
 def month_bounds(day: date) -> tuple[date, date]:
     last = calendar.monthrange(day.year, day.month)[1]
     return day.replace(day=1), day.replace(day=last)
@@ -107,26 +107,37 @@ def first_occurrence(schedule: Schedule) -> date:
 
 
 def biweekly_start(schedule: Schedule, day: date) -> date:
-    """Start of the two-week window containing `day`, aligned on the first occurrence."""
-    anchor = week_start(first_occurrence(schedule), schedule.week_start_day)
-    offset = (week_start(day, schedule.week_start_day) - anchor).days // 7
+    """Start of the two-week window containing `day`, aligned on the first
+    occurrence; after a week start change, on the first new week (flow 04)."""
+    weeks = as_weeks(schedule.week_start_day)
+    first = first_occurrence(schedule)
+    since = weeks.regime_start(day)
+    anchor = weeks.start(first) if since is None or first >= since else since
+    offset = (weeks.start(day) - anchor).days // 7
     return anchor + timedelta(weeks=offset - offset % 2)
 
 
+def biweekly_bounds(schedule: Schedule, day: date) -> tuple[date, date]:
+    """A biweekly window; the one holding a transition week ends with it."""
+    weeks = as_weeks(schedule.week_start_day)
+    start = biweekly_start(schedule, day)
+    end = start + timedelta(days=13)
+    cut = weeks.regime_end(day)
+    return start, end if cut is None else min(end, cut)
+
+
 def horizon_bounds(
-    horizon: str, day: date, week_start_day: int, anchor: Schedule | None = None
+    horizon: str, day: date, week_start_day: WeekRule, anchor: Schedule | None = None
 ) -> tuple[date, date]:
     """The calendar period of `horizon` containing `day`; biweekly needs its schedule."""
     if horizon == BIWEEKLY_HORIZON:
         if anchor is None:
             raise ValueError("biweekly periods need the schedule they are anchored on")
-        start = biweekly_start(anchor, day)
-        return start, start + timedelta(days=13)
+        return biweekly_bounds(anchor, day)
     if horizon == DAY:
         return day, day
     if horizon == WEEK:
-        start = week_start(day, week_start_day)
-        return start, start + timedelta(days=6)
+        return as_weeks(week_start_day).bounds(day)
     if horizon == MONTH:
         return month_bounds(day)
     if horizon == QUARTER:
@@ -179,20 +190,29 @@ def _count_limit(schedule: Schedule) -> int | None:
     return None
 
 
+def _weekly_required(schedule: Schedule, first: date, last: date) -> int:
+    """`times_per_period`, prorated in a transition week (flow 04, decision 4)."""
+    times = schedule.times_per_period or 1
+    days = (last - first).days + 1
+    if days >= 7:
+        return times
+    return max(1, math.ceil(times * days / 7))
+
+
 def _raw_slots(schedule: Schedule, through: date, cap: date | None) -> Iterator[Slot]:
     """Slots starting up to `through`; a counted period is cut at `cap`."""
     day = schedule.start_date
     if schedule.frequency == WEEKLY:
+        weeks = as_weeks(schedule.week_start_day)
         while day <= through:
-            end = week_start(day, schedule.week_start_day) + timedelta(days=6)
-            if cap is not None:
-                end = min(end, cap)
+            week_first, week_last = weeks.bounds(day)
+            end = week_last if cap is None else min(week_last, cap)
             allowed = sum(
                 1
                 for i in range((end - day).days + 1)
                 if (day + timedelta(days=i)).isoweekday() in schedule.days
             )
-            required = min(schedule.times_per_period or 1, allowed)
+            required = min(_weekly_required(schedule, week_first, week_last), allowed)
             if required:
                 yield Slot(day, end, required)
             day = end + timedelta(days=1)

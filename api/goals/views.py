@@ -6,6 +6,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from core.concurrency import ensure_not_stale
+from core.consent import requires_sensitive_consent
 from core.enums import GoalHorizon
 from core.errors import ApiError, ErrorCode
 from core.schema import IF_UNMODIFIED_SINCE
@@ -247,6 +248,7 @@ class MetricReadingListView(generics.GenericAPIView):
         request=ReadingInputSerializer,
         responses={200: MetricReadingSerializer, 201: MetricReadingSerializer},
     )
+    @requires_sensitive_consent
     def post(self, request: Request, id: str) -> Response:
         metric = metric_for(request.user, id)
         serializer = ReadingInputSerializer(data=request.data)

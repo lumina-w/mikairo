@@ -7,6 +7,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from core.concurrency import ensure_not_stale
+from core.consent import requires_sensitive_consent
 from core.enums import HabitKind, LifeAreaKey, LinkType
 from core.schema import IF_UNMODIFIED_SINCE
 from core.time import local_today
@@ -97,6 +98,7 @@ class HabitListView(HabitMixin, generics.ListAPIView):
         request=HabitCreateSerializer,
         responses={201: HabitSerializer},
     )
+    @requires_sensitive_consent
     def post(self, request: Request) -> Response:
         serializer = HabitCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -121,6 +123,7 @@ class HabitDetailView(HabitMixin, generics.GenericAPIView):
         request=HabitUpdateSerializer,
         responses={200: HabitSerializer},
     )
+    @requires_sensitive_consent
     def patch(self, request: Request, id: str) -> Response:
         habit = self.get_object()
         serializer = HabitUpdateSerializer(data=request.data, partial=True)

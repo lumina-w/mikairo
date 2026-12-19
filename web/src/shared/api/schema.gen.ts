@@ -481,7 +481,7 @@ export interface paths {
     head?: never;
     /**
      * Update profile and preferences
-     * @description Changing `timezone` or `week_start_day` applies from the current day and week (R1, R12). `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. Completing is refused with `onboarding_incomplete` while the birth date, a password, any onboarding answer or a habit is missing; the problem lists them in `missing` (`birth_date`, `password`, `answers`, `habit`). An account already onboarded is never checked again. `birth_date` must give an age of at least 18 on today's date in the user's timezone (R31); a younger date answers `age_below_minimum` and is not stored. `notify_focus_phase_end` and `notify_reports` are synced preferences of the alerts the PWA fires locally on the device.
+     * @description Changing `timezone` applies from the current day (R1). A new `week_start_day` applies from the first such day on or after today: the week in progress ends the day before (a transition week, its weekly requirements prorated) and earlier weeks keep their boundaries; a change still pending is replaced (R12, flow 04). `week_start_day` answers the latest value and `week_starts` the history. `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. Completing is refused with `onboarding_incomplete` while the birth date, a password, any onboarding answer or a habit is missing; the problem lists them in `missing` (`birth_date`, `password`, `answers`, `habit`). An account already onboarded is never checked again. `birth_date` must give an age of at least 18 on today's date in the user's timezone (R31); a younger date answers `age_below_minimum` and is not stored. `notify_focus_phase_end` and `notify_reports` are synced preferences of the alerts the PWA fires locally on the device.
      *
      *     **Permission:** Authenticated user.
      *
@@ -524,6 +524,30 @@ export interface paths {
     patch: operations['updateOnboardingAnswers'];
     trace?: never;
   };
+  '/me/privacy-acceptance': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Accept the privacy policy in force
+     * @description Flow 05: the renewal screen accepts the policy in force when `User.privacy_policy_current` is false. `version` must equal `PRIVACY_POLICY_VERSION` (`validation_error` with code `not_current` otherwise). Stores the version and the time and writes a `ConsentEvent`; accepting the version already accepted changes nothing. Answers the user. Online only.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['acceptPrivacyPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/me/export': {
     parameters: {
       query?: never;
@@ -535,7 +559,7 @@ export interface paths {
     put?: never;
     /**
      * Request a data export
-     * @description Asynchronous: a Celery job builds a ZIP (JSON plus CSV, formula-neutralized cells) and emails when ready. `AuditLog` `data_export`.
+     * @description Asynchronous: a Celery job builds a ZIP (JSON plus CSV, formula-neutralized cells); when it is ready an email and an `export_ready` notification say so, and the link lasts `EXPORT_LINK_TTL_HOURS`. One export is pending at a time: while one is, a new request answers it with `200` and queues nothing (flow 05). `AuditLog` `data_export`.
      *
      *     **Permission:** Authenticated user.
      *
@@ -1087,7 +1111,7 @@ export interface paths {
     };
     /**
      * Week grid
-     * @description `start` must be a week start under the user's `week_start_day`; default: the current week.
+     * @description `start` must be a week start under the user's week start history (`week_starts`); default: the current week. A transition week (flow 04) is shorter than seven days.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -1159,7 +1183,7 @@ export interface paths {
     put?: never;
     /**
      * Push a batch of offline operations
-     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16) and outcome metric readings (`metric_reading`, flow 20) only; other entities are edited online. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`.
+     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16) and outcome metric readings (`metric_reading`, flow 20) only; other entities are edited online. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
      *
      *     **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
      *
@@ -2620,7 +2644,8 @@ export interface components {
       | 'goal_closed'
       | 'goal_progress'
       | 'habit_horizon_closed'
-      | 'limit_proposal';
+      | 'limit_proposal'
+      | 'export_ready';
     /** @enum {string} */
     ExportStatus: 'pending' | 'ready' | 'failed' | 'expired';
     /** @enum {string} */
@@ -2767,7 +2792,8 @@ export interface components {
       | 'subgoal_category_invalid'
       | 'sync_cursor_expired'
       | 'unsupported_media_type'
-      | 'validation_error';
+      | 'validation_error'
+      | 'sensitive_consent_required';
     /** @description RFC 9457 problem detail, `application/problem+json`. `title` and `detail` are translated with `Accept-Language` (or the account locale); `type`, `code` and field names are not. */
     Problem: {
       /**
@@ -2843,12 +2869,18 @@ export interface components {
       /** @description IANA timezone name. */
       timezone: string;
       week_start_day: components['schemas']['WeekStartDay'];
+      /** @description The week start history, oldest first (flow 04). Empty until the first change; then its first entry keeps the day in force before it, and the last may be pending (a future `effective_on`). Every week boundary reads it, so weeks before a change keep theirs. */
+      readonly week_starts: components['schemas']['WeekStart'][];
       theme: components['schemas']['Theme'];
       readonly email_verified: boolean;
       /** @description False for Google-only accounts. */
       readonly has_password: boolean;
-      /** @description Explicit authorization for health-related habit data (Law 1581). Writable; withdrawing it does not delete data. */
+      /** @description Explicit authorization for health-related habit data (Law 1581). Writable; withdrawing it deletes no data, but while it is withdrawn new sensitive data (habits, logs, focus sessions, stopwatch runs, plan rows and metric readings) is refused with `422 sensitive_consent_required` (flow 05). Each change is kept in the consent history of the export. */
       sensitive_data_consent: boolean;
+      /** @description The privacy policy version the user accepted last. */
+      readonly privacy_policy_version: string;
+      /** @description Whether `privacy_policy_version` is the version in force (`PRIVACY_POLICY_VERSION`). When false the PWA shows the renewal screen before anything else and accepts with `POST /me/privacy-acceptance`; the API does not block other calls (flow 05). */
+      readonly privacy_policy_current: boolean;
       /**
        * Format: date
        * @description Set in onboarding step 1; null until then. The age it gives is at least 18 (R31).
@@ -2873,6 +2905,10 @@ export interface components {
       readonly created_at: string;
       /** Format: date-time */
       readonly updated_at: string;
+    };
+    PrivacyAcceptance: {
+      /** @description The version accepted; it must be `PRIVACY_POLICY_VERSION`. */
+      version: string;
     };
     /** @description Partial update. Send `updated_at` (or `If-Unmodified-Since`) to detect conflicts. */
     UserUpdate: {
@@ -3755,7 +3791,7 @@ export interface components {
       /** Format: date */
       date: string;
       week: components['schemas']['WeekInfo'];
-      /** @description The seven days of the current week (R12, the user's week start day), in order. Each day has the meaning of the `GET /calendar/month` day of the same date; future days count `due` from the schedule and have `met = 0`. */
+      /** @description The days of the current week (R12, the user's week start history), in order; seven, or fewer in a transition week (flow 04). Each day has the meaning of the `GET /calendar/month` day of the same date; future days count `due` from the schedule and have `met = 0`. */
       week_days: {
         /** Format: date */
         date: string;
@@ -3786,6 +3822,12 @@ export interface components {
       status: components['schemas']['DayStatus'];
       total_value: number;
       logs_count: number;
+    };
+    /** @description From `effective_on` on, weeks start on `day`. */
+    WeekStart: {
+      /** Format: date */
+      effective_on: string;
+      day: number;
     };
     Week: {
       week: components['schemas']['WeekInfo'];
@@ -4647,7 +4689,7 @@ export interface components {
       /** Format: uuid */
       id: string;
       type: components['schemas']['NotificationType'];
-      /** @description Ids and codes only, by type: `milestone` (`habit_id`, `milestone_id`, `threshold`, `threshold_unit`), `report_ready` (`horizon`, `period_start`), `goal_closed` (`goal_id`, `status`), `goal_progress` (`goal_id`, `progress_pct`, `expected_pct`, decimal strings), `habit_horizon_closed` (`habit_id`, `horizon_id`, `result`: `approved` or `failed`, `bonus`: `freeze`, `coins` or null, flow 19), `limit_proposal` (`habit_id`, `period_start` of the approved week, `current_limit`, `proposed_limit`, integers in the habit's base unit), `calendar_sync_error` (`error_code`) and `calendar_link_broken` (`habit_id`). The client renders the text. */
+      /** @description Ids and codes only, by type: `milestone` (`habit_id`, `milestone_id`, `threshold`, `threshold_unit`), `report_ready` (`horizon`, `period_start`), `goal_closed` (`goal_id`, `status`), `goal_progress` (`goal_id`, `progress_pct`, `expected_pct`, decimal strings), `habit_horizon_closed` (`habit_id`, `horizon_id`, `result`: `approved` or `failed`, `bonus`: `freeze`, `coins` or null, flow 19), `limit_proposal` (`habit_id`, `period_start` of the approved week, `current_limit`, `proposed_limit`, integers in the habit's base unit), `calendar_sync_error` (`error_code`), `calendar_link_broken` (`habit_id`) and `export_ready` (`export_id`, `expires_at`; removed when the export expires, flow 05). The client renders the text. */
       payload: Record<string, never>;
       /** Format: date-time */
       read_at: string | null;
@@ -5520,10 +5562,13 @@ export interface operations {
            *       "locale": "es",
            *       "timezone": "America/Bogota",
            *       "week_start_day": 0,
+           *       "week_starts": [],
            *       "theme": "system",
            *       "email_verified": true,
            *       "has_password": true,
            *       "sensitive_data_consent": true,
+           *       "privacy_policy_version": "1",
+           *       "privacy_policy_current": true,
            *       "birth_date": "1996-04-12",
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
@@ -5583,10 +5628,13 @@ export interface operations {
            *       "locale": "es",
            *       "timezone": "America/Bogota",
            *       "week_start_day": 0,
+           *       "week_starts": [],
            *       "theme": "system",
            *       "email_verified": true,
            *       "has_password": true,
            *       "sensitive_data_consent": true,
+           *       "privacy_policy_version": "1",
+           *       "privacy_policy_current": true,
            *       "birth_date": "1996-04-12",
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
@@ -5677,10 +5725,13 @@ export interface operations {
            *       "locale": "es",
            *       "timezone": "Europe/Madrid",
            *       "week_start_day": 6,
+           *       "week_starts": [],
            *       "theme": "system",
            *       "email_verified": true,
            *       "has_password": true,
            *       "sensitive_data_consent": true,
+           *       "privacy_policy_version": "1",
+           *       "privacy_policy_current": true,
            *       "birth_date": "1996-04-12",
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
@@ -5784,6 +5835,61 @@ export interface operations {
       429: components['responses']['TooManyRequests'];
     };
   };
+  acceptPrivacyPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "version": "1"
+         *     }
+         */
+        'application/json': components['schemas']['PrivacyAcceptance'];
+      };
+    };
+    responses: {
+      /** @description Accepted */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
+           *       "email": "ana@example.com",
+           *       "display_name": "Ana",
+           *       "locale": "es",
+           *       "timezone": "America/Bogota",
+           *       "week_start_day": 0,
+           *       "week_starts": [],
+           *       "theme": "system",
+           *       "email_verified": true,
+           *       "has_password": true,
+           *       "sensitive_data_consent": true,
+           *       "privacy_policy_version": "1",
+           *       "privacy_policy_current": true,
+           *       "birth_date": "1996-04-12",
+           *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
+           *       "notify_focus_phase_end": true,
+           *       "notify_reports": true,
+           *       "created_at": "2026-11-01T12:00:00Z",
+           *       "updated_at": "2026-11-09T14:30:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['User'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
   requestExport: {
     parameters: {
       query?: never;
@@ -5796,6 +5902,25 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
+      /** @description An export already pending */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7b27c39a-1a2c-497a-8f5a-6b7c8d9e0f1a",
+           *       "status": "pending",
+           *       "size_bytes": null,
+           *       "created_at": "2026-11-09T14:30:00Z",
+           *       "ready_at": null,
+           *       "expires_at": null
+           *     }
+           */
+          'application/json': components['schemas']['DataExport'];
+        };
+      };
       /** @description Queued */
       202: {
         headers: {
@@ -9599,6 +9724,7 @@ export interface operations {
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
       409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
   };

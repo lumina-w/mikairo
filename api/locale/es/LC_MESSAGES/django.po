@@ -992,3 +992,12 @@ msgstr "Este hábito no admite protectores de racha"
 
 msgid "Two protected days of a habit cannot be in a row."
 msgstr "Un hábito no puede tener dos días protegidos seguidos."
+
+msgid "Sensitive data consent required"
+msgstr "Se requiere el consentimiento de datos sensibles"
+
+msgid "Give the sensitive data consent again to add or change this."
+msgstr "Vuelve a dar el consentimiento de datos sensibles para agregar o cambiar esto."
+
+msgid "Accept the privacy policy in force."
+msgstr "Acepta la política de privacidad vigente."

@@ -195,13 +195,13 @@ class WeekCountersSerializer(serializers.Serializer):
 
 class WeekHabitSerializer(serializers.Serializer):
     habit = HabitSummarySerializer()
-    cells = DayCellSerializer(many=True, min_length=7, max_length=7)  # type: ignore[call-arg]
+    cells = DayCellSerializer(many=True, min_length=1, max_length=7)  # type: ignore[call-arg]
     counters = WeekCountersSerializer()
 
 
 class WeekSerializer(serializers.Serializer):
     week = WeekInfoSerializer()
-    days = serializers.ListField(child=serializers.DateField(), min_length=7, max_length=7)
+    days = serializers.ListField(child=serializers.DateField(), min_length=1, max_length=7)
     habits = WeekHabitSerializer(many=True)
     report_available = serializers.BooleanField()
 

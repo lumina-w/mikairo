@@ -9,7 +9,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from core.enums import HabitKind
-from core.periods import week_number, week_start
+from core.periods import week_number
 from core.time import daterange, local_midnight, local_today
 from habits.models import Habit, HabitArchivedRange, HabitStatus
 from habits.schedule import WEEK, primary_horizon
@@ -21,8 +21,8 @@ MET_STATES = (scoring.MINIMUM, scoring.PARTIAL, scoring.TARGET)
 DUE_STATUSES = (scoring.FAILED, *MET_STATES, "protected", "pending")
 
 
-def week_info(start: date) -> dict[str, Any]:
-    return {"number": week_number(start), "start": start, "end": start + timedelta(days=6)}
+def week_info(start: date, end: date) -> dict[str, Any]:
+    return {"number": week_number(start, end), "start": start, "end": end}
 
 
 def summary_of(habit: Habit) -> dict[str, Any]:
@@ -282,14 +282,14 @@ def today_view(user: Any, day: date | None = None, now: datetime | None = None) 
     lines.sort(key=lambda line: line["priority"])
     due_lines = [line for line in lines if line["is_due_today"]]
     met = sum(1 for line in due_lines if _met_today(line))
-    first = week_start(day, user.week_start_day)
+    first, last = user.weeks.bounds(day)
     week_days = [
         {key: item[key] for key in ("date", "due", "met", "completion_rate")}
-        for item in daily_compliance(user, first, first + timedelta(days=6), now=now)
+        for item in daily_compliance(user, first, last, now=now)
     ]
     return {
         "date": day,
-        "week": week_info(first),
+        "week": week_info(first, last),
         "week_days": week_days,
         "summary": {
             "due": len(due_lines),
@@ -321,10 +321,12 @@ def _met_today(line: dict[str, Any]) -> bool:
     return bool(line["period"]["met_minimum"])
 
 
-def _week_counters(data: HabitDays, cells: list[dict[str, Any]], start: date) -> dict[str, Any]:
+def _week_counters(
+    data: HabitDays, cells: list[dict[str, Any]], start: date, end: date
+) -> dict[str, Any]:
     habit = data.habit
     due = [c for c in cells if c["status"] in DUE_STATUSES]
-    outcome = data.plan.outcome(WEEK, max(start, habit.start_date), start + timedelta(days=6))
+    outcome = data.plan.outcome(WEEK, max(start, habit.start_date), end)
     return {
         "due_days": len(due),
         "met_days": sum(1 for c in due if c["status"] in (*MET_STATES, "protected")),
@@ -348,7 +350,8 @@ def week_view(user: Any, start: date, now: datetime | None = None) -> dict[str, 
 
     now = now or timezone.now()
     today = local_today(user, now)
-    days = daterange(start, start + timedelta(days=6))
+    end = user.weeks.bounds(start)[1]
+    days = daterange(start, end)
     habits = live_habits(user, days[-1])
     loaded = load(habits, start, days[-1])
     rows = []
@@ -359,11 +362,11 @@ def week_view(user: Any, start: date, now: datetime | None = None) -> dict[str, 
             {
                 "habit": summary_of(habit),
                 "cells": cells,
-                "counters": _week_counters(data, cells, start),
+                "counters": _week_counters(data, cells, start, end),
             }
         )
     return {
-        "week": week_info(start),
+        "week": week_info(start, end),
         "days": days,
         "habits": rows,
         "report_available": Report.objects.filter(

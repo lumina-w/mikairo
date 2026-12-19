@@ -154,7 +154,7 @@ class Plan:
         return ordered
 
     def bounds(self, horizon: str, day: date) -> tuple[date, date]:
-        start, end = horizon_bounds(horizon, day, self.habit.user.week_start_day, self.anchor)
+        start, end = horizon_bounds(horizon, day, self.habit.user.weeks, self.anchor)
         return max(start, self.habit.start_date), end
 
     def is_primary(self, horizon: str, start: date) -> bool:
@@ -296,7 +296,7 @@ def plan_for(
     versions = versions if versions is not None else versions_of(habit)
     segments = _segments(habit, versions)
     # Slots up to the end of the longest period containing `through` (a quarter).
-    horizon_end = horizon_bounds(QUARTER, through, habit.user.week_start_day)[1]
+    horizon_end = horizon_bounds(QUARTER, through, habit.user.weeks)[1]
     items = [
         SlotItem(slot, segments[index][2], segments[index][0])
         for index, slot in segmented_slots([(s, e) for s, e, _v in segments], horizon_end)

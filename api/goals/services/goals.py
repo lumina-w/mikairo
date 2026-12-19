@@ -59,7 +59,7 @@ def _started_error() -> ApiError:
 
 
 def period_bounds(user: Any, horizon: str, day: date) -> tuple[date, date]:
-    return horizon_bounds(PERIOD_OF[horizon], day, user.week_start_day)
+    return horizon_bounds(PERIOD_OF[horizon], day, user.weeks)
 
 
 def open_periods(user: Any, horizon: str, today: date) -> tuple[date, date]:

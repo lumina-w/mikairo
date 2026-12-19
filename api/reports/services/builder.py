@@ -17,7 +17,7 @@ from django.db.models import Count, Max, Q, Sum
 from django.utils import timezone
 
 from core.enums import GoalHorizon, GoalStatus, MeasureUnit
-from core.periods import week_number, week_start
+from core.periods import numbering_day, week_number
 from core.time import local_midnight, local_today
 from habits.models import Habit, HabitArchivedRange, HabitConfigVersion
 from habits.schedule import DAY, HORIZONS, MONTH, QUARTER, WEEK, horizon_bounds
@@ -49,7 +49,7 @@ class Result:
 
 
 def period_of(user: Any, horizon: str, day: date) -> tuple[date, date]:
-    return horizon_bounds(horizon, day, user.week_start_day)
+    return horizon_bounds(horizon, day, user.weeks)
 
 
 def is_period_start(user: Any, horizon: str, day: date) -> bool:
@@ -57,26 +57,28 @@ def is_period_start(user: Any, horizon: str, day: date) -> bool:
 
 
 def weeks_of(user: Any, start: date, end: date) -> list[tuple[date, date]]:
-    """Decision 5: the weeks whose numbering day (the fourth, R12) falls in the period."""
-    cursor = week_start(start, user.week_start_day)
+    """Decision 5: the weeks whose numbering day (the fourth, R12; the last of a
+    transition week, flow 04) falls in the period."""
+    cursor = user.weeks.start(start)
     out = []
-    while cursor + timedelta(days=3) <= end:
-        if cursor + timedelta(days=3) >= start:
-            out.append((cursor, cursor + timedelta(days=6)))
-        cursor += timedelta(days=7)
+    while cursor <= end:
+        first, last = user.weeks.bounds(cursor)
+        if start <= numbering_day(first, last) <= end:
+            out.append((first, last))
+        cursor = last + timedelta(days=1)
     return out
 
 
 def breakdown(user: Any, horizon: str, start: date, end: date) -> dict[str, list[dict]]:
     weeks = [
-        {"period_start": s, "period_end": e, "week_number": week_number(s)}
+        {"period_start": s, "period_end": e, "week_number": week_number(s, e)}
         for s, e in (weeks_of(user, start, end) if horizon != WEEK else [])
     ]
     months = []
     if horizon == QUARTER:
         cursor = start
         while cursor <= end:
-            first, last = horizon_bounds(MONTH, cursor, user.week_start_day)
+            first, last = horizon_bounds(MONTH, cursor, user.weeks)
             months.append({"period_start": first, "period_end": last})
             cursor = last + timedelta(days=1)
     return {"weeks": weeks, "months": months}

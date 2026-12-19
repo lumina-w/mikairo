@@ -19,6 +19,7 @@ def generate(user: Any, horizon: str, start: date, now: datetime | None = None) 
     from notifications.services.receivers import on_report_ready
 
     payload = build(user, horizon, start, now)
+    end = period_of(user, horizon, start)[1]
     if not payload["habits"]:
         Report.objects.filter(user=user, horizon=horizon, period_start=start).delete()
         return None
@@ -27,8 +28,8 @@ def generate(user: Any, horizon: str, start: date, now: datetime | None = None) 
         horizon=horizon,
         period_start=start,
         defaults={
-            "period_end": period_of(user, horizon, start)[1],
-            "week_number": week_number(start) if horizon == WEEK else None,
+            "period_end": end,
+            "week_number": week_number(start, end) if horizon == WEEK else None,
             "payload": payload,
             "generated_at": now or timezone.now(),
         },
@@ -48,7 +49,7 @@ def preview(user: Any, horizon: str, now: datetime | None = None) -> Report:
         horizon=horizon,
         period_start=start,
         period_end=end,
-        week_number=week_number(start) if horizon == WEEK else None,
+        week_number=week_number(start, end) if horizon == WEEK else None,
         payload=build(user, horizon, start, now, live=True),
         generated_at=now,
     )

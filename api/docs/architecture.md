@@ -158,8 +158,8 @@ storage to the implementation:
   open. The ranges stay after the unarchive, so a later re-evaluation skips
   them too.
 - The read models show archived days as `not_due`. The rows are internal:
-  not serialized, not pulled, not exported; they cascade with the habit and
-  the user.
+  not serialized and not pulled, but exported (`habit_archived_ranges`,
+  flow 05); they cascade with the habit and the user.
 - `ensure_open` (`tracking/services/logs.py`) guards new and edited logs
   and the focus session preconditions (R15, checked last). Deleting a log
   and editing or deleting an existing session stay allowed.

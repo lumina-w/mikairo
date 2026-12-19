@@ -20,6 +20,8 @@ const BACKOFF_MAX_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = 6;
 /** Rejection codes after which the local row is removed instead of kept as pending. */
 const DROPPED_ON_REJECT = new Set(['not_found', 'habit_archived']);
+/** Rejections that keep the change queued until the cause is fixed (flow 05). */
+const KEPT_ON_REJECT = 'sensitive_consent_required';
 
 type LocalTable =
   | 'subcategories'
@@ -83,8 +85,13 @@ async function refreshCounts(): Promise<void> {
   useSyncStore.getState().set({ pendingCount: pending, rejectedCount: rejected });
 }
 
-/** Applies one push result (offline-sync protocol, client side). */
-async function applyResult(entry: OutboxEntry, result: SyncResult): Promise<void> {
+/**
+ * Applies one push result (offline-sync protocol, client side). Answers false when the entry
+ * stays queued: while the sensitive data consent is withdrawn the server refuses new data with
+ * `sensitive_consent_required`, and the change waits until the consent is given again (flow 05).
+ */
+async function applyResult(entry: OutboxEntry, result: SyncResult): Promise<boolean> {
+  if (result.status === 'rejected' && result.code === KEPT_ON_REJECT) return false;
   const table = db[entry.entity === 'habit_log' ? 'habit_logs' : 'focus_sessions'];
   await db.transaction('rw', [table, db.outbox, db.sync_rejections], async () => {
     if (result.status === 'applied' || result.status === 'duplicate') {
@@ -117,6 +124,7 @@ async function applyResult(entry: OutboxEntry, result: SyncResult): Promise<void
     }
     await db.outbox.delete(entry.seq ?? -1);
   });
+  return true;
 }
 
 async function push(): Promise<boolean> {
@@ -137,11 +145,13 @@ async function push(): Promise<boolean> {
         },
       }),
     );
+    let kept = false;
     for (const result of response.results) {
       const entry = batch[result.index];
-      if (entry) await applyResult(entry, result);
+      if (entry && !(await applyResult(entry, result))) kept = true;
     }
-    if (batch.length < SYNC_MAX_OPERATIONS) return true;
+    // Kept entries would come back in the next batch: stop until the next sync.
+    if (kept || batch.length < SYNC_MAX_OPERATIONS) return true;
   }
 }
 

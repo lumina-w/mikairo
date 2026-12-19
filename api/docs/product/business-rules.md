@@ -243,10 +243,17 @@ and the "keep logging" switch are gone.
   `week.start` and `week.end`, plus `week_days` (the seven days of the week
   with the counts of `GET /calendar/month`); the client formats "Week 46 · Nov 9 to 15" (en)
   and "Semana 46 · 9 al 15 de nov" (es).
-- **Changing `week_start_day`** applies from the current week: closed weekly
-  periods keep their boundaries; the open weekly period is cut at the change
-  and evaluated on the days it has, and the next one starts on the new start
-  day. Past reports are not regenerated.
+- **Changing `week_start_day`** (flow 04): the new weeks start on the first
+  new start day on or after today, and the week in progress ends the day
+  before it, a **transition week** of one to seven days. Earlier weeks keep
+  their boundaries, results, coins and reports; every week boundary reads the
+  history (`WeekStartChange`). A change still pending is replaced by the next
+  one.
+- **The transition week** is evaluated on the days it has: weekday habits
+  need their due days inside it, "X times" habits `ceil(X × days / 7)` (at
+  least 1). The biweekly period that holds it ends with it and the next
+  starts on the new start day. It has its own weekly report, numbered and
+  counted in the month of its last day.
 
 ## Offline and sync
 

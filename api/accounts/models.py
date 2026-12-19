@@ -1,4 +1,5 @@
 import uuid
+from functools import cached_property
 from typing import Any, ClassVar
 
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
@@ -9,6 +10,7 @@ from django.db.models.functions import Lower
 
 from core.enums import LifeAreaKey
 from core.models import BaseModel
+from core.periods import Weeks
 
 
 class Locale(models.TextChoices):
@@ -109,6 +111,64 @@ class User(AbstractBaseUser, PermissionsMixin):
         # Signal receivers (the commercial outbox) write in the same transaction.
         with transaction.atomic():
             super().save(*args, **kwargs)
+
+    @cached_property
+    def weeks(self) -> Weeks:
+        """The week start history (flow 04): every week boundary reads it, so
+        weeks before a change keep theirs."""
+        rows = tuple(
+            self.week_start_changes.order_by("effective_on").values_list("effective_on", "day")
+        )
+        return Weeks(rows) if rows else Weeks.fixed(self.week_start_day)
+
+
+class WeekStartChange(models.Model):
+    """From `effective_on` on, the user's weeks start on `day` (0 = Monday).
+    The first row keeps the value in force before the first change (flow 04,
+    decision 3); `User.week_start_day` holds the latest one."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="week_start_changes")
+    day = models.PositiveSmallIntegerField()
+    effective_on = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["effective_on"]
+        constraints = [
+            models.UniqueConstraint("user", "effective_on", name="uniq_week_start_change_per_day"),
+            models.CheckConstraint(
+                condition=models.Q(day__gte=0, day__lte=6), name="week_start_change_day_range"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.effective_on}: {self.day}"
+
+
+class ConsentKind(models.TextChoices):
+    PRIVACY_POLICY = "privacy_policy", "privacy_policy"
+    SENSITIVE_DATA = "sensitive_data", "sensitive_data"
+
+
+class ConsentEvent(models.Model):
+    """Proof of each authorization given or withdrawn (Law 1581 art. 8.b,
+    flow 05 decision 7): the privacy policy accepted at sign up and on each
+    renewal, and the sensitive data consent given or withdrawn. Append only."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="consent_events")
+    kind = models.CharField(max_length=16, choices=ConsentKind.choices)
+    given = models.BooleanField()
+    policy_version = models.CharField(max_length=16, blank=True)
+    created_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [models.Index(fields=["user", "created_at"], name="consent_event_user_created")]
+
+    def __str__(self) -> str:
+        return f"{self.kind} {'given' if self.given else 'withdrawn'}"
 
 
 class ExportStatus(models.TextChoices):

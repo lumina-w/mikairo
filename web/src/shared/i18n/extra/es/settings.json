@@ -106,7 +106,8 @@
       "calendar_sync_error": "No pudimos sincronizar tu calendario",
       "calendar_link_broken": "Un bloque vinculado ya no existe",
       "limit_proposal": "Podrías bajar tu límite",
-      "goal_progress": "Tu meta va por detrás de su ritmo"
+      "goal_progress": "Tu meta va por detrás de su ritmo",
+      "export_ready": "Tu exportación de datos está lista"
     },
     "unread": "Sin leer",
     "weekOf": "Semana del {{date}}",

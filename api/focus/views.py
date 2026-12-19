@@ -11,6 +11,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.concurrency import ensure_not_stale
+from core.consent import requires_sensitive_consent
 from core.pagination import StandardCursorPagination
 from core.schema import IF_UNMODIFIED_SINCE
 from core.time import local_midnight
@@ -153,6 +154,7 @@ class FocusSessionListView(generics.ListAPIView):
         request=FocusSessionCreateSerializer,
         responses={201: FocusSessionStartedSerializer, 200: FocusSessionStartedSerializer},
     )
+    @requires_sensitive_consent
     def post(self, request: Request) -> Response:
         data = FocusSessionCreateSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -177,6 +179,7 @@ class FocusSessionDetailView(APIView):
         request=FocusSessionUpdateSerializer,
         responses={200: FocusSessionSerializer},
     )
+    @requires_sensitive_consent
     def patch(self, request: Request, id: str) -> Response:
         session = self._session(request, id)
         data = FocusSessionUpdateSerializer(data=request.data, partial=True)
@@ -240,6 +243,7 @@ class BacklogStageListView(APIView):
         request=BacklogStageInputSerializer,
         responses={201: BacklogSerializer},
     )
+    @requires_sensitive_consent
     def post(self, request: Request, id: str) -> Response:
         data = BacklogStageInputSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -253,6 +257,7 @@ class BacklogStageDetailView(APIView):
         request=BacklogStageInputSerializer,
         responses={200: BacklogSerializer},
     )
+    @requires_sensitive_consent
     def patch(self, request: Request, id: str) -> Response:
         data = BacklogStageInputSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -272,6 +277,7 @@ class BacklogItemListView(APIView):
         request=BacklogItemInputSerializer,
         responses={201: BacklogSerializer},
     )
+    @requires_sensitive_consent
     def post(self, request: Request, id: str) -> Response:
         data = BacklogItemInputSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -285,6 +291,7 @@ class BacklogItemDetailView(APIView):
         request=BacklogItemUpdateSerializer,
         responses={200: BacklogSerializer},
     )
+    @requires_sensitive_consent
     def patch(self, request: Request, id: str) -> Response:
         data = BacklogItemUpdateSerializer(data=request.data, partial=True)
         data.is_valid(raise_exception=True)
@@ -304,6 +311,7 @@ class BacklogOrderView(APIView):
         request=BacklogOrderSerializer,
         responses={200: BacklogSerializer},
     )
+    @requires_sensitive_consent
     def put(self, request: Request, id: str) -> Response:
         data = BacklogOrderSerializer(data=request.data)
         data.is_valid(raise_exception=True)

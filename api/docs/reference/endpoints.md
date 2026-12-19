@@ -1,6 +1,6 @@
 # Endpoint reference
 
-Last updated: 18-12-2026
+Last updated: 19-12-2026
 
 Readable summary of `openapi.yaml`, the approved contract (schemas, examples,
 errors and permissions per operation live there). All paths are under
@@ -10,7 +10,11 @@ errors and permissions per operation live there). All paths are under
 - **Permission**: owner only. Every query is scoped to the authenticated user
   and another user's id answers `404 not_found` (SR-1).
 - **Errors**: RFC 9457 with a stable `code` (`README.md`). `401` and `429`
-  apply to every authenticated endpoint and are not repeated below.
+  apply to every authenticated endpoint and are not repeated below. While
+  the sensitive data consent is withdrawn, the create and update of habits,
+  logs, sessions, stopwatch runs, backlog stages, items and order, and
+  metric readings answer `422 sensitive_consent_required` (flow 05);
+  deletions do not.
 - **Pagination**: `page` = page number (`page`, `page_size`, max 100);
   `cursor` = cursor (`cursor`, `limit`, max 200); `none` = unpaginated.
 
@@ -58,12 +62,13 @@ login is by email and password only.
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET | `/me` | none | Current user | | |
-| PATCH | `/me` | none | Name, locale, timezone, week start day, theme, sensitive data consent, birth date, onboarding completion (`onboarding_completed`, refused while a step is missing), device alert preferences (`notify_focus_phase_end`, `notify_reports`) | `validation_error`, `stale_update`, `age_below_minimum`, `onboarding_incomplete` | R1, R12, R31 |
+| GET | `/me` | none | Current user, with the week start history (`week_starts`) and the accepted privacy policy (`privacy_policy_version`, `privacy_policy_current`) | | |
+| PATCH | `/me` | none | Name, locale, timezone, week start day (from the first such day on or after today, flow 04), theme, sensitive data consent, birth date, onboarding completion (`onboarding_completed`, refused while a step is missing), device alert preferences (`notify_focus_phase_end`, `notify_reports`) | `validation_error`, `stale_update`, `age_below_minimum`, `onboarding_incomplete` | R1, R12, R31 |
 | GET | `/me/onboarding-answers` | none | The six onboarding answers, null until answered | | |
 | PATCH | `/me/onboarding-answers` | none | Save answers, one or more per call (flow 03) | `validation_error` | |
 | DELETE | `/me` | none | Delete the account: recent reauthentication plus `confirm_email`; purge after the grace period | `reauthentication_required`, `confirmation_mismatch` | |
-| POST | `/me/export` | none | Request an export (asynchronous, `Idempotency-Key`) | `idempotency_key_required` | |
+| POST | `/me/privacy-acceptance` | none | Accept the privacy policy in force (`version`, flow 05) | `validation_error` | |
+| POST | `/me/export` | none | Request an export (asynchronous, `Idempotency-Key`); `202` with a new job, `200` with the pending one; an `export_ready` notice when ready | `idempotency_key_required` | |
 | GET | `/me/exports/{id}` | none | `202` status while pending, `200` ZIP when ready, `410` after 72 h | `not_found`, `export_expired` | |
 
 ## Categories
@@ -146,7 +151,7 @@ closes those whose closing window (3 days after the deadline) ended, with a
 
 | Method | Path | Purpose | Main error codes | Rules |
 |---|---|---|---|---|
-| POST | `/sync/push` | Batch of up to 500 log, session, stopwatch, session plan row and outcome metric reading operations, `Idempotency-Key`; per item `applied`, `duplicate`, `conflict` or `rejected` | `payload_too_large`, `idempotency_key_required`; per item `habit_archived` among others | R13 |
+| POST | `/sync/push` | Batch of up to 500 log, session, stopwatch, session plan row and outcome metric reading operations, `Idempotency-Key`; per item `applied`, `duplicate`, `conflict` or `rejected` | `payload_too_large`, `idempotency_key_required`; per item `habit_archived` and `sensitive_consent_required` among others | R13 |
 | GET | `/sync/pull?cursor=&limit=` | Changes since the cursor (own subcategories, labels, habits, habit horizons, goals, goal metrics, metric readings, reminders, logs, sessions, presets, backlog stages and items, session plan rows, period results, milestones, notifications), tombstones included | `invalid_cursor`, `sync_cursor_expired` | R13 |
 
 Protocol: `/docs/architecture/offline-sync.md`.

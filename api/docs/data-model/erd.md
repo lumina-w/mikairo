@@ -107,14 +107,14 @@ Custom user model from the first migration (`accounts.User`, email login).
 | `display_name` | string, max 80 | |
 | `locale` | enum `es`, `en` | Language of server-generated text; default from `Accept-Language` at signup |
 | `timezone` | string (IANA) | R1; validated against the IANA database; default from the browser at signup |
-| `week_start_day` | integer `0..6` | `0 = Monday`, default `0` (R12) |
+| `week_start_day` | integer `0..6` | `0 = Monday`, default `0` (R12). The latest value, pending or not; week boundaries read `WeekStartChange` |
 | `theme` | enum `light`, `dark`, `system` | Default `system`; stored so it follows the user across devices |
 | `email_verified` | boolean | Mirror of the primary `allauth` `EmailAddress.verified`; login requires it |
 | `is_staff` | boolean | Django Admin access only; no API privilege |
 | `coin_balance` | integer >= 0 | Cache of the sum of `CoinTransaction.amount`; rebuilt by the evaluation job (R18) |
-| `privacy_policy_version` | string | Version accepted at signup (Law 1581, `/docs/privacy/privacy-requirements.md`) |
+| `privacy_policy_version` | string | Version last accepted, at signup or on renewal (`POST /me/privacy-acceptance`, Law 1581, `/docs/privacy/privacy-requirements.md`); `/me` says whether it is `PRIVACY_POLICY_VERSION` |
 | `privacy_accepted_at` | datetime | |
-| `sensitive_data_consent_at` | datetime, nullable | Explicit authorization for health-related habit data |
+| `sensitive_data_consent_at` | datetime, nullable | Explicit authorization for health-related habit data; while null, new sensitive data is refused (`sensitive_consent_required`, flow 05) |
 | `birth_date` | date, nullable | Onboarding step 1; the age it gives is at least 18 in the user's timezone (R31). Included in the export |
 | `onboarding_completed_at` | datetime, nullable | Set by `PATCH /me` with `onboarding_completed: true` (first value kept), cleared with `false`; the migration that adds it sets `date_joined` on existing accounts. Included in the export |
 | `notify_focus_phase_end` | boolean | Default `true`. Synced preference of the local alert at the end of a focus phase; the PWA fires it. Included in the export |
@@ -122,6 +122,40 @@ Custom user model from the first migration (`accounts.User`, email login).
 | `last_period_evaluation_at` | datetime, nullable | Bookkeeping of the hourly evaluation job |
 | `deleted_at` | datetime, nullable | Set by `DELETE /me` (with `is_active = false`); until `purge_after` a sign-in with valid credentials offers to cancel the deletion (`/auth/restore`), which clears it |
 | `purge_after` | datetime, nullable | `deleted_at + ACCOUNT_DELETION_GRACE_DAYS`; the purge job deletes everything after it; cleared when the deletion is cancelled |
+
+### WeekStartChange
+
+The week start history (flow 04, R12): from `effective_on` on, the user's
+weeks start on `day`.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `user_id` | | CASCADE with the user |
+| `day` | integer `0..6` | `0 = Monday` |
+| `effective_on` | date | A `day` weekday, except the first row |
+| `created_at` | datetime | |
+
+Unique on `(user_id, effective_on)`. No rows until the first change, which
+also writes the row of the day in force before it (dated the sign-up day).
+At most one row lies in the future (the pending change); a later change
+replaces it. Served on `GET /me` as `week_starts`.
+
+### ConsentEvent
+
+The consent history (flow 05, Law 1581 art. 8.b): one row per consent
+given, withdrawn or renewed.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id`, `user_id` | | CASCADE with the user |
+| `kind` | enum `privacy_policy`, `sensitive_data` | |
+| `given` | boolean | `false` only for a withdrawn sensitive data consent |
+| `policy_version` | string, max 16 | The accepted version, for `privacy_policy` |
+| `created_at` | datetime | When it happened |
+
+Index on `(user_id, created_at)`. Written on sign-up, on each change of the
+sensitive data switch and on each policy acceptance; the migration that
+adds it backfills the consents of existing accounts. Included in the export.
 
 Password hashes (Argon2id), email addresses, Google social accounts and user
 sessions live in the Django and django-allauth tables (`auth`, `account`,
@@ -672,7 +706,7 @@ user; a purchase at the limit is refused (`freeze_limit_reached`, R19).
 | Field | Type | Notes |
 |---|---|---|
 | `id`, `user_id` | | |
-| `type` | enum `milestone`, `report_ready`, `calendar_sync_error`, `calendar_link_broken`, `goal_closed`, `goal_progress`, `habit_horizon_closed`, `limit_proposal` | The `weekly_report` notices were deleted with their reports (flow 17) |
+| `type` | enum `milestone`, `report_ready`, `calendar_sync_error`, `calendar_link_broken`, `goal_closed`, `goal_progress`, `habit_horizon_closed`, `limit_proposal`, `export_ready` | The `weekly_report` notices were deleted with their reports (flow 17); an `export_ready` notice is deleted when its export expires (flow 05) |
 | `payload` | json | Ids and codes only, by type (`Notification.payload` in `api/openapi.yaml`); the client renders the text |
 | `read_at` | datetime, nullable | Read notices older than 90 days are purged (flow 18) |
 | `created_at` | datetime | |

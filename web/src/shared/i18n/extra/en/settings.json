@@ -106,7 +106,8 @@
       "calendar_sync_error": "We could not sync your calendar",
       "calendar_link_broken": "A linked block no longer exists",
       "limit_proposal": "You could lower your limit",
-      "goal_progress": "Your goal is behind its pace"
+      "goal_progress": "Your goal is behind its pace",
+      "export_ready": "Your data export is ready"
     },
     "unread": "Unread",
     "weekOf": "Week of {{date}}",

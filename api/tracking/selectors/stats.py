@@ -6,7 +6,7 @@ from typing import Any
 
 from django.db.models import QuerySet
 
-from core.periods import week_start
+from core.periods import WeekRule, week_bounds
 from core.time import local_today
 from habits.models import Habit
 from habits.schedule import primary_horizon
@@ -14,10 +14,9 @@ from tracking.models import PeriodResult
 from tracking.services.evaluation import period_progress
 
 
-def stats_range(period: str, anchor: date, week_start_day: int) -> tuple[date, date]:
+def stats_range(period: str, anchor: date, rule: WeekRule) -> tuple[date, date]:
     if period == "week":
-        start = week_start(anchor, week_start_day)
-        return start, date.fromordinal(start.toordinal() + 6)
+        return week_bounds(anchor, rule)
     if period == "month":
         return anchor.replace(day=1), anchor.replace(
             day=calendar.monthrange(anchor.year, anchor.month)[1]
@@ -32,7 +31,7 @@ def stats_range(period: str, anchor: date, week_start_day: int) -> tuple[date, d
 
 def habit_stats(habit: Habit, period: str, anchor: date | None) -> dict[str, Any]:
     today = local_today(habit.user)
-    start, end = stats_range(period, anchor or today, habit.user.week_start_day)
+    start, end = stats_range(period, anchor or today, habit.user.weeks)
     results = list(
         PeriodResult.objects.filter(
             habit=habit, is_primary=True, period_start__gte=start, period_start__lte=end

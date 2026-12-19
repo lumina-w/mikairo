@@ -22,9 +22,11 @@ from accounts.serializers import (
     DataExportSerializer,
     OnboardingAnswersSerializer,
     OnboardingAnswersUpdateSerializer,
+    PrivacyAcceptanceSerializer,
     UserSerializer,
     UserUpdateSerializer,
 )
+from accounts.services.consent import accept_privacy_policy
 from accounts.services.deletion import request_deletion
 from accounts.services.export import request_export
 from accounts.services.onboarding import get_answers, update_answers
@@ -159,6 +161,20 @@ class MeView(APIView):
         )
 
 
+class PrivacyAcceptanceView(APIView):
+    @extend_schema(
+        operation_id="acceptPrivacyPolicy",
+        tags=["account"],
+        request=PrivacyAcceptanceSerializer,
+        responses={200: UserSerializer},
+    )
+    def post(self, request: Request) -> Response:
+        serializer = PrivacyAcceptanceSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = accept_privacy_policy(request.user, serializer.validated_data["version"])
+        return Response(UserSerializer(user).data)
+
+
 class ExportRequestView(APIView):
     throttle_scope = "export"
 
@@ -167,13 +183,13 @@ class ExportRequestView(APIView):
         tags=["account"],
         parameters=[IDEMPOTENCY_KEY],
         request=None,
-        responses={202: DataExportSerializer},
+        responses={200: DataExportSerializer, 202: DataExportSerializer},
     )
     @idempotent("requestExport")
     def post(self, request: Request) -> Response:
-        export = request_export(request.user, request)
+        export, created = request_export(request.user, request)
         export.refresh_from_db()
-        return Response(DataExportSerializer(export).data, status=202)
+        return Response(DataExportSerializer(export).data, status=202 if created else 200)
 
 
 class ExportDetailView(APIView):

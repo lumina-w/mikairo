@@ -1,4 +1,8 @@
+from datetime import date
+from typing import Any
+
 from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from accounts.models import (
@@ -12,13 +16,23 @@ from accounts.models import (
     Theme,
     User,
 )
+from accounts.services.consent import policy_is_current
 from accounts.validators import validate_timezone
 from core.enums import LifeAreaKey
 
 
+class WeekStartSerializer(serializers.Serializer):
+    """From `effective_on` on, weeks start on `day` (0 = Monday)."""
+
+    effective_on = serializers.DateField()
+    day = serializers.IntegerField(min_value=0, max_value=6)
+
+
 class UserSerializer(serializers.ModelSerializer):
     has_password = serializers.SerializerMethodField()
+    week_starts = serializers.SerializerMethodField()
     sensitive_data_consent = serializers.SerializerMethodField()
+    privacy_policy_current = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -29,10 +43,13 @@ class UserSerializer(serializers.ModelSerializer):
             "locale",
             "timezone",
             "week_start_day",
+            "week_starts",
             "theme",
             "email_verified",
             "has_password",
             "sensitive_data_consent",
+            "privacy_policy_version",
+            "privacy_policy_current",
             "birth_date",
             "onboarding_completed_at",
             "notify_focus_phase_end",
@@ -42,11 +59,30 @@ class UserSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
+    @extend_schema_field(WeekStartSerializer(many=True))
+    def get_week_starts(self, obj: User) -> list[dict[str, Any]]:
+        """The week start history, oldest first; the last one may still be
+        pending (flow 04, decision 3). Empty until the first change."""
+        return [
+            {"effective_on": effective_on, "day": day}
+            for effective_on, day in obj.weeks.changes
+            if effective_on != date.min
+        ]
+
     def get_has_password(self, obj: User) -> bool:
         return obj.has_usable_password()
 
     def get_sensitive_data_consent(self, obj: User) -> bool:
         return obj.sensitive_data_consent_at is not None
+
+    def get_privacy_policy_current(self, obj: User) -> bool:
+        """Whether the accepted version is the one in force; when false the PWA
+        asks to accept the new policy before anything else (flow 05)."""
+        return policy_is_current(obj)
+
+
+class PrivacyAcceptanceSerializer(serializers.Serializer):
+    version = serializers.CharField(max_length=16)
 
 
 class UserUpdateSerializer(serializers.Serializer):
