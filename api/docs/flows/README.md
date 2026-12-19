@@ -34,7 +34,7 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 17 | Reports | [17-reports.md](17-reports.md) | Approved; API done |
 | 18 | Milestones and notifications | [18-milestones-and-notifications.md](18-milestones-and-notifications.md) | Approved; API done |
 | 19 | Shop | [19-shop.md](19-shop.md) | Approved; API done |
-| 20 | Installable and offline app | | Not written |
+| 20 | Installable and offline app | [20-installable-and-offline-app.md](20-installable-and-offline-app.md) | Proposal |
 
 Statuses: Not written, Proposal (written, waiting for the owner), Approved,
 Contract (in `api/openapi.yaml`), API done, Web done.
