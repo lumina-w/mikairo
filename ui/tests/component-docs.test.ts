@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const components = ['atoms', 'molecules'].flatMap((level) =>
+const components = ['atoms', 'molecules', 'organisms', 'templates'].flatMap((level) =>
   readdirSync(join('src/components', level), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => join('src/components', level, entry.name, entry.name)),

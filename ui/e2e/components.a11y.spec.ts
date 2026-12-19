@@ -19,7 +19,7 @@ const sections = [
 ];
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-const layers = ['atoms', 'molecules'];
+const layers = ['atoms', 'molecules', 'organisms', 'templates'];
 const components = layers.flatMap((layer) =>
   readdirSync(join(process.cwd(), 'src/components', layer), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())

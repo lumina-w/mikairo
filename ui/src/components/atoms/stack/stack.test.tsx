@@ -1,0 +1,77 @@
+import { render, screen } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { Stack } from '@/components/atoms/stack';
+
+describe('Stack', () => {
+  it('renders on the server as a vertical column with the default gap', () => {
+    const html = renderToStaticMarkup(
+      <Stack>
+        <span>One</span>
+      </Stack>,
+    );
+    expect(html).toContain('flex-col');
+    expect(html).toContain('gap-4');
+    expect(html).toContain('items-stretch');
+    expect(html).toContain('data-direction="vertical"');
+  });
+
+  it('keeps its children in source order, never reversed', () => {
+    for (const direction of ['vertical', 'horizontal'] as const) {
+      const { container, unmount } = render(
+        <Stack direction={direction} wrap>
+          <span>One</span>
+          <span>Two</span>
+        </Stack>,
+      );
+      const stack = container.firstElementChild;
+      expect(stack?.textContent).toBe('OneTwo');
+      expect(stack?.className).not.toMatch(/reverse/);
+      unmount();
+    }
+  });
+
+  it('takes each gap step from the spacing scale', () => {
+    for (const gap of [1, 2, 3, 4, 5, 6, 8] as const) {
+      const { container, unmount } = render(<Stack gap={gap} />);
+      expect(container.firstElementChild).toHaveClass(`gap-${gap}`);
+      unmount();
+    }
+  });
+
+  it('lays out a row, aligns and justifies it, and wraps only a row', () => {
+    const { container, rerender } = render(
+      <Stack direction="horizontal" align="center" justify="between" wrap />,
+    );
+    const stack = container.firstElementChild;
+    expect(stack).toHaveClass('flex-row', 'items-center', 'justify-between', 'flex-wrap');
+    expect(stack).toHaveAttribute('data-direction', 'horizontal');
+    rerender(<Stack wrap />);
+    expect(container.firstElementChild).not.toHaveClass('flex-wrap');
+  });
+
+  it('renders the element it is given and keeps its role', () => {
+    render(
+      <Stack as="form" aria-label="Sign in">
+        <input aria-label="Email" />
+      </Stack>,
+    );
+    expect(screen.getByRole('form', { name: 'Sign in' }).tagName).toBe('FORM');
+
+    render(
+      <Stack as="ul" aria-label="Habits">
+        <li>Water</li>
+      </Stack>,
+    );
+    expect(screen.getByRole('list', { name: 'Habits' })).toContainElement(
+      screen.getByRole('listitem'),
+    );
+  });
+
+  it('passes other attributes through and merges classes', () => {
+    render(<Stack data-testid="stack" className="w-60" id="fields" />);
+    const stack = screen.getByTestId('stack');
+    expect(stack).toHaveAttribute('id', 'fields');
+    expect(stack).toHaveClass('w-60', 'flex');
+  });
+});

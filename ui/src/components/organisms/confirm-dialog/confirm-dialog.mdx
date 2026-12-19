@@ -1,0 +1,283 @@
+import * as ConfirmDialogStories from './confirm-dialog.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={ConfirmDialogStories} />
+
+# ConfirmDialog
+
+## Overview
+
+**Status:** `beta`
+
+A confirm dialog stops the person before something that changes their data and asks them to decide. It joins a [Text](?path=/docs/atoms-text--docs) title and body, an [Icon](?path=/docs/atoms-icon--docs) disc, a close [IconButton](?path=/docs/atoms-iconbutton--docs) and two or three [Buttons](?path=/docs/atoms-button--docs), on the elevated surface over the scrim. It is built on the Radix alert dialog primitive: the focus stays inside, starts on the action that keeps things as they are and goes back where it was when the dialog closes. The previews on this page render the card in place (`inline`), because several modal dialogs cannot share one page.
+
+## When to use
+
+- **Before an action that deletes or cannot be undone:** deleting a habit, deleting the account.
+- **When the person must choose before going on:** an account pending deletion at sign in, which they keep or cancel.
+- **To confirm an action that is easy to undo:** Do the action and offer Undo in a Toast instead.
+- **To collect information, such as a name:** Use a form in a sheet or a page instead.
+
+## Anatomy
+
+1. **Scrim:** `scrim` over the whole screen; a click on it does nothing.
+2. **Card:** `surface-elevated`, the sheet corner, the `lg` shadow and 24 px padding, at most 360 px wide.
+3. **Icon disc:** a 44 px disc in `action-subtle`, or `danger-subtle` when destructive, with an [Icon](?path=/docs/atoms-icon--docs) above the title; every dialog has one.
+4. **Title:** a [Text](?path=/docs/atoms-text--docs) `h2` in the `heading-3` style, the dialog's name.
+5. **Body:** a [Text](?path=/docs/atoms-text--docs) paragraph in the `body-sm` style in `fg-muted`, the dialog's description; every dialog has one.
+6. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X in the top corner, named by `closeLabel`; it cancels, like the cancel action.
+7. **Actions:** [Buttons](?path=/docs/atoms-button--docs). Two always sit on one row in equal widths, the ghost cancel action on the left and the confirm action on the right; three always stack, the confirm action on top, the secondary alternative in the middle and the cancel action at the bottom.
+
+<ThemePreview of={ConfirmDialogStories.Playground} />
+
+## Variants
+
+### Default
+
+A primary confirm action.
+
+**When to use:** a choice that changes data without destroying it, such as cancelling a scheduled deletion.
+
+**When not to use:** an action that deletes; use `destructive`.
+
+<ThemePreview of={ConfirmDialogStories.Playground} />
+
+<ComponentTokens rows={[{ part: 'Confirm', token: '--mk-color-action' }]} />
+
+### Destructive
+
+A danger confirm action, with the icon disc in `danger-subtle`.
+
+**When to use:** deleting a habit, logs or the account.
+
+**When not to use:** a choice nothing is lost in; use the default tone.
+
+<ThemePreview of={ConfirmDialogStories.Destructive} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Confirm', token: '--mk-color-danger-strong' },
+    { part: 'Icon disc', token: '--mk-color-danger-subtle' },
+  ]}
+/>
+
+### Three actions
+
+An `alternative` between keeping and confirming; the three actions stack, the confirm action on top.
+
+**When to use:** a safer way to reach the same goal, such as archiving instead of deleting.
+
+**When not to use:** two actions are enough; never offer more than three.
+
+<ThemePreview of={ConfirmDialogStories.ThreeActions} />
+
+<ComponentTokens rows={[{ part: 'Alternative', token: '--mk-color-border-control' }]} />
+
+## Sizes
+
+ConfirmDialog has one size: the card is as wide as the screen less 16 px on each side, up to 360 px, and as tall as its content. Two actions always share one row in equal widths; three always stack. The previews show the card at 288 px, its width on a 320 px phone, the narrowest it gets.
+
+<table>
+  <thead>
+    <tr>
+      <th>Actions</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Side by side</td>
+      <td>
+        Two actions always share one row in equal widths, cancel on the left and confirm on the
+        right.
+      </td>
+      <ThemePreview of={ConfirmDialogStories.Destructive} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Stacked (<code>alternative</code>)
+      </td>
+      <td>Three actions always stack: confirm, the alternative, then cancel.</td>
+      <ThemePreview of={ConfirmDialogStories.ThreeActions} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Open</td>
+      <td>
+        The product sets <code>open</code>: the scrim fades in, the card rises over{' '}
+        <code>motion-duration-base</code> and the focus lands on the cancel action. While{' '}
+        <code>open</code> is <code>false</code> it renders nothing.
+      </td>
+      <ThemePreview of={ConfirmDialogStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Loading (<code>loading</code>)
+      </td>
+      <td>
+        The confirm action shows a spinner and <code>loadingReason</code> in a tooltip; the other
+        actions, the X and Escape are disabled with the same reason until it ends.
+      </td>
+      <ThemePreview of={ConfirmDialogStories.Loading} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Scrim', token: '--mk-color-scrim' },
+    { part: 'Card', token: '--mk-color-surface-elevated' },
+    { part: 'Corner', token: '--mk-radius-sheet' },
+    { part: 'Shadow', token: '--mk-shadow-lg' },
+    { part: 'Padding', token: '--mk-space-6' },
+    { part: 'Title', token: '--mk-text-style-heading-3' },
+    { part: 'Body', token: '--mk-color-fg-muted' },
+    { part: 'Icon disc and close', token: '--mk-size-tap' },
+    { part: 'Gap between actions', token: '--mk-space-3' },
+    { part: 'Layer', token: '--mk-z-index-modal' },
+    { part: 'Enter', token: '--mk-motion-duration-base' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={ConfirmDialogStories} />
+
+The product owns `open`: it sets it to `false` in `onCancel`, and after `onConfirm` once the action ends. Render the dialog at the level of the screen; it is fixed above the page.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is an `alertdialog` named by its title and described by its body. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order. Stacked actions read from the top, confirm first, in source order. Two actions on a row read from the left, cancel then confirm, in source order. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
+- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it, which counts as cancelling. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the action that keeps things as they are and returns to the control that opened the dialog. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
+- [3.3.4 Error Prevention (Legal, Financial, Data)](https://www.w3.org/TR/WCAG22/#error-prevention-legal-financial-data). Submissions that change data can be checked or reversed. The dialog asks before the change and the body says what is lost. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. Each action is named by its label, the X by `closeLabel`; a loading confirm is `aria-busy`. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the actions and the X, cycling inside the dialog.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Runs the focused action; on the X it cancels.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Cancels and closes, unless the confirm action is loading.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Icon:** the stake at a glance, such as a warning sign for a risk or a bin for deleting.
+- **Title:** one short question or fact (Delete this habit?).
+- **Body:** what happens if the person confirms, with the facts that matter: a date, a count (Its 42 logs are deleted too).
+- **Confirm:** a verb, never Yes or OK (Delete, Restore); add its object only if it still fits.
+- **Length:** two actions share one row, so each label fits half of it on a 320 px phone, 114 px with the icon: one or two short words.
+- **Cancel:** what keeps things as they are (Cancel, Sign out).
+- **Close:** `closeLabel` names the X, such as Close.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the confirm action with its verb.
+        <PracticeExample>
+          <code>{'confirmLabel="Delete"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Answer with Yes or OK.
+        <PracticeExample>
+          <code>{'confirmLabel="Yes"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say what is lost.
+        <PracticeExample>
+          <code>{'Its 42 logs are deleted too.'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Ask if they are sure.
+        <PracticeExample>
+          <code>{'Are you sure?'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer a safer alternative.
+        <PracticeExample>
+          <code>{'alternative={{ label: "Archive instead", … }}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Add a fourth action.
+        <PracticeExample>
+          <code>{'Delete, Archive, Export, Cancel'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Undo an easy action instead.
+        <PracticeExample>
+          <code>{'<Toast undoLabel="Undo">Habit archived</Toast>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Confirm every small action.
+        <PracticeExample>
+          <code>{'<ConfirmDialog title="Log this?" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

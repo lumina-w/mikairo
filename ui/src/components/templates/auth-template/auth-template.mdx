@@ -1,0 +1,236 @@
+import * as AuthTemplateStories from './auth-template.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={AuthTemplateStories} />
+
+# AuthTemplate
+
+## Overview
+
+**Status:** `beta`
+
+AuthTemplate is the page of the screens before signing in: sign in, sign up, verify the email, complete a Google account and recover the password. It places the [Logo](?path=/docs/atoms-logo--docs), the title as the page's only `h1` and an optional subtitle in [Text](?path=/docs/atoms-text--docs), an optional [Banner](?path=/docs/molecules-banner--docs), the form and a footer in one centred 400 px column. From 1024 px of its own width a brand panel with the logo, the tagline in [Text](?path=/docs/atoms-text--docs) and a motif sits beside the form. The form and the footer come in through props, built from the library: a [Stack](?path=/docs/atoms-stack--docs) of [FormFields](?path=/docs/molecules-formfield--docs), a [Link](?path=/docs/atoms-link--docs), the submit [Button](?path=/docs/atoms-button--docs), a [LabeledDivider](?path=/docs/molecules-labeleddivider--docs) and a [ProviderButton](?path=/docs/molecules-providerbutton--docs), and a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) for the language in the footer. The product name and the tagline come in through props, so no screen writes the product's name. The previews show the page at phone width, and the wide one at a third of its size.
+
+## When to use
+
+- **Every screen a person sees before signing in:** the form goes in `children`, laid out with a [Stack](?path=/docs/atoms-stack--docs).
+- **While such a screen loads:** Use AuthSkeleton, the same frame with placeholders.
+- **Screens after signing in, onboarding included:** Use the app or onboarding template instead.
+
+## Anatomy
+
+1. **Brand panel (from 1024 px):** `action` surface with the full [Logo](?path=/docs/atoms-logo--docs) in `onAction`, the tagline in a [Text](?path=/docs/atoms-text--docs) in the `display` style and a decorative motif; hidden from assistive technology.
+2. **Logo (below 1024 px):** the full [Logo](?path=/docs/atoms-logo--docs) above the title, named by the product name.
+3. **Title:** a [Text](?path=/docs/atoms-text--docs) `h1` in the `heading-1` style.
+4. **Subtitle (optional):** a [Text](?path=/docs/atoms-text--docs) paragraph in `fg-muted`.
+5. **Banner (optional):** a [Banner](?path=/docs/molecules-banner--docs) above the form.
+6. **Form:** the screen's own content, a [Stack](?path=/docs/atoms-stack--docs) of library components.
+7. **Footer (optional):** [Links](?path=/docs/atoms-link--docs) and the language [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), centred.
+
+<ThemePreview of={AuthTemplateStories.Playground} />
+
+## Variants
+
+### Phone and tablet
+
+One column, the logo above the title; from 768 px the column stays 400 px wide and centred.
+
+**When to use:** every width below 1024 px; the template switches by itself.
+
+**When not to use:** there is nothing to choose: the width decides.
+
+<ThemePreview of={AuthTemplateStories.Playground} />
+
+<ComponentTokens rows={[{ part: 'Page', token: '--mk-color-bg' }]} />
+
+### Wide
+
+The brand panel on the start half and the form column centred on the other.
+
+**When to use:** from 1024 px of the template's own width; it switches by itself.
+
+**When not to use:** there is nothing to choose: the width decides.
+
+<ThemePreview of={AuthTemplateStories.Wide} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Brand panel', token: '--mk-color-action' },
+    { part: 'Tagline', token: '--mk-color-on-action' },
+  ]}
+/>
+
+## Sizes
+
+AuthTemplate fills the height of the window and lays out by its own width, not the window's. The form column is at most 400 px wide with 24 px of side padding, 40 px from 768 px; the brand panel takes half the width from 1024 px, with 48 px of padding.
+
+<table>
+  <thead>
+    <tr>
+      <th>Width</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Below 1024 px</td>
+      <td>One column with the logo above the title, on a phone or a tablet.</td>
+      <ThemePreview of={AuthTemplateStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>From 1024 px</td>
+      <td>
+        The brand panel on the start half and the form column centred on the other, shown at a third
+        of its size.
+      </td>
+      <ThemePreview of={AuthTemplateStories.Wide} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Complete</td>
+      <td>The title, the subtitle, the form and the footer, as on the sign in screen.</td>
+      <ThemePreview of={AuthTemplateStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        With banner (<code>banner</code>)
+      </td>
+      <td>
+        A message the person must read before the form, such as an unverified email or a server
+        error, sits between the title and the form.
+      </td>
+      <ThemePreview of={AuthTemplateStories.WithBanner} layout="cells" />
+    </tr>
+    <tr>
+      <td>Title only</td>
+      <td>
+        With no <code>subtitle</code> and no <code>footer</code>, such as a screen that only waits
+        for the person.
+      </td>
+      <ThemePreview of={AuthTemplateStories.NoSubtitle} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Page', token: '--mk-color-bg' },
+    { part: 'Brand panel', token: '--mk-color-action' },
+    { part: 'Brand text', token: '--mk-color-on-action' },
+    { part: 'Title', token: '--mk-text-style-heading-1' },
+    { part: 'Subtitle', token: '--mk-color-fg-muted' },
+    { part: 'Column gap', token: '--mk-space-6' },
+    { part: 'Panel padding', token: '--mk-space-12' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={AuthTemplateStories} />
+
+The template follows the width of its own box (a container query), not the window's, so a preview and a page lay out the same way.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The form column is the `main` landmark and the title its only `h1`; the brand panel is `aria-hidden`. Verified by `src/components/templates/auth-template/auth-template.test.tsx`.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order. Title, subtitle, banner, form and footer follow the source. Verified by `src/components/templates/auth-template/auth-template.test.tsx`.
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A mechanism skips repeated content. `mainId` gives the `main` landmark the id the product's skip link targets. Verified by `src/components/templates/auth-template/auth-template.test.tsx`.
+- [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Pages have titles that describe their purpose. `documentTitle` sets the browser tab. Verified by `src/components/templates/auth-template/auth-template.test.tsx`.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. Below 1024 px the page is one column. Verified by `src/components/templates/auth-template/auth-template.test.tsx`.
+
+AuthTemplate has no keyboard interaction of its own; the form keeps its own.
+
+## Content
+
+- **Title:** the name of the screen, two or three words (Sign in, Create your account).
+- **Subtitle:** one sentence that says what to do (Use your email or your Google account).
+- **Product name and tagline:** from the product's settings and translations, never written in a screen.
+- **Footer:** the link to the other screen (Don't have an account? Create one) and the language switch.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the product name.
+        <PracticeExample>
+          <code>{'productName={settings.appName}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the name in a screen.
+        <PracticeExample>
+          <code>{'productName="Mi Kairo"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Lay the form out with a Stack.
+        <PracticeExample>
+          <code>{'<AuthTemplate …><Stack as="form" gap={4}>…</Stack></AuthTemplate>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Space the form with classes.
+        <PracticeExample>
+          <code>{'<form className="flex flex-col gap-4">…</form>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put a message in the banner slot.
+        <PracticeExample>
+          <code>{'banner={<Banner tone="error" …>…</Banner>}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put a message below the submit button.
+        <PracticeExample>
+          <code>{'<Button …/><Banner …/>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show AuthSkeleton while the screen loads.
+        <PracticeExample>
+          <code>{'<Suspense fallback={<AuthSkeleton … />}>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a spinner on a blank page.
+        <PracticeExample>
+          <code>{'<Suspense fallback={<Spinner />}>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
