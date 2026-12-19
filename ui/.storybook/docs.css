@@ -88,28 +88,29 @@
   width: 31%;
 }
 
-/* States tables whose previews have a minimum width (Banner, Toast: 288 px): each preview column
-   fits that width plus the preview inset (2 x 16), its border and the cell padding (2 x 13),
-   with 4 px for rounding. */
+/* Tables whose previews have a minimum width (Banner, Toast: 288 px; ProviderButton: its widest
+   label): the two preview columns (Light, Dark, always last) fit --mk-docs-preview-width plus the
+   preview inset (2 x 16), its border and the cell padding (2 x 13), with 4 px for rounding. The
+   first column takes --mk-docs-first-width and the text columns in between share what is left. */
 .sbdocs-content:has([data-props-table])
   table[data-wide-previews]:has(td > [data-theme-preview])
   th:nth-child(1):not([data-theme-preview] *) {
-  width: 11%;
+  width: var(--mk-docs-first-width, 11%);
 }
 .sbdocs-content:has([data-props-table])
   table[data-wide-previews]:has(td > [data-theme-preview])
-  th:nth-child(2):not([data-theme-preview] *) {
+  th:not(:first-child):not([data-theme-preview] *) {
   width: auto;
 }
 .sbdocs-content:has([data-props-table])
   table[data-wide-previews]:has(td > [data-theme-preview])
-  th:nth-child(n + 3):not([data-theme-preview] *) {
-  width: calc(18rem + 64px);
+  th:nth-last-child(-n + 2):not([data-theme-preview] *) {
+  width: calc(var(--mk-docs-preview-width, 18rem) + 64px);
 }
 @media (width < 60rem) {
   .sbdocs-content:has([data-props-table])
     table[data-wide-previews]:has(td > [data-theme-preview])
-    th:nth-child(n + 3):not([data-theme-preview] *) {
+    th:nth-last-child(-n + 2):not([data-theme-preview] *) {
     width: 34%;
   }
 }
