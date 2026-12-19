@@ -33,7 +33,7 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 16 | Focus session | [16-focus-session.md](16-focus-session.md) | Approved; API done |
 | 17 | Reports | [17-reports.md](17-reports.md) | Approved; API done |
 | 18 | Milestones and notifications | [18-milestones-and-notifications.md](18-milestones-and-notifications.md) | Approved; API done |
-| 19 | Shop | | Not written |
+| 19 | Shop | [19-shop.md](19-shop.md) | Proposal |
 | 20 | Installable and offline app | | Not written |
 
 Statuses: Not written, Proposal (written, waiting for the owner), Approved,
