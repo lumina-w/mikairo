@@ -17,7 +17,7 @@ from gamification.serializers import (
     StreakFreezePurchaseSerializer,
     WalletSerializer,
 )
-from gamification.services.coins import apply_freeze, purchase_freeze, wallet
+from gamification.services.coins import apply_freeze, purchase_freeze, repurchase_horizon, wallet
 from tracking.services.logs import habit_of
 
 
@@ -66,6 +66,26 @@ class PurchaseFreezeView(APIView):
             StreakFreezePurchaseSerializer({"freeze": freeze, "wallet": wallet(user)}).data,
             status=201,
         )
+
+
+class RepurchaseLockView(APIView):
+    throttle_scope = "purchase"
+
+    @extend_schema(
+        operation_id="repurchaseGoalLock",
+        tags=["gamification"],
+        parameters=[IDEMPOTENCY_KEY],
+        request=None,
+        responses={200: WalletSerializer},
+    )
+    @idempotent("repurchaseGoalLock")
+    def post(self, request: Request, horizon: str) -> Response:
+        """Flow 19 decision 6: lift every open lock of a goal horizon."""
+        key = request.META.get("HTTP_IDEMPOTENCY_KEY", "")
+        repurchase_horizon(request.user, horizon, key)
+        user: Any = request.user
+        user.refresh_from_db()
+        return Response(WalletSerializer(wallet(user)).data)
 
 
 class ApplyFreezeView(APIView):

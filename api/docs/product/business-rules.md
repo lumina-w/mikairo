@@ -344,19 +344,32 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
 
 ### R18. Coins
 
-- Settings (server configuration, `/docs/VARIABLES.md`): `COINS_PER_MINIMUM`
-  for a period that closes `met_minimum`, and `COINS_PER_TARGET` extra when it
-  also closes `met_target`. A clean period of a negative habit is
-  `met_minimum`.
-- Coins are granted by the evaluation job when a period closes, never at
-  check-in. Each grant is one `CoinTransaction` with
-  `idempotency_key = earn:<habit>:<period_start>:<reason>`: one payment per
-  habit, period and reason, whatever the number of re-evaluations.
-- A re-evaluation that turns a paid period into a failed one writes an
-  `adjustment` with the negative amount (key `adjust:<habit>:<period_start>:<reason>`);
-  the balance never goes below zero (the adjustment is capped).
-- Frozen periods earn nothing; periods that touch a day the habit was
-  archived are not evaluated and earn nothing (R8).
+- Settings (server configuration, `/docs/VARIABLES.md`): `COINS_MINIMUM` (2),
+  `COINS_PARTIAL` (4) and `COINS_TARGET` (6) are the daily amounts; weekly,
+  biweekly, monthly and quarterly periods multiply them by 3, 6, 12 and 36
+  (flow 19). A failed period deducts twice the minimum of its frequency.
+- A period of the habit's own frequency pays by its level: a day by its
+  state (`minimum`, `partial`, `target`, R2); a longer period `target` when
+  `approved_target`, `partial` when approved with at least half of the
+  needed occurrences at the target, else `minimum`. Reasons
+  `habit_minimum`, `habit_partial`, `habit_target`, `habit_failed`.
+- Coins are settled by the evaluation job when a period closes, never at
+  check-in. The first movement has key `habit:<habit>:<period_start>`;
+  `PeriodResult.coins` keeps the amount settled, and a re-evaluation that
+  changes it writes one `adjustment` for the difference (key
+  `adjust:<habit>:<period_start>:<n>`). The balance never goes below zero (a
+  deduction is capped, and the capped part is not taken later).
+- A frozen day keeps its `habit_failed` deduction; periods that touch a day
+  the habit was archived are not evaluated and earn nothing (R8).
+- An approved implementation horizon gives a bonus once (`HabitHorizon.bonus`):
+  a `bonus` streak freeze while the user holds fewer than
+  `STREAK_FREEZE_MAX_AVAILABLE`, else `horizon_bonus` coins equal to
+  `STREAK_FREEZE_PRICE`. It is never taken back.
+- A locked goal horizon (`GoalLock`) is lifted by
+  `POST /store/goal-locks/{horizon}/repurchase` (`Idempotency-Key` required),
+  which pays the sum of its open locks in one `goal_lock_repurchase`
+  transaction, all or nothing (`422 insufficient_coins`, 404 when nothing is
+  locked).
 - `User.coin_balance` is the cached sum of the transactions.
 - Closing a goal (flow 14) pays `goal_approved` (20 weekly, 100 monthly, 300
   quarterly; a sub-goal 30% of that) or deducts `goal_failed` (twice that),
@@ -368,7 +381,7 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
 
 - Bought with `STREAK_FREEZE_PRICE` coins (`POST /store/streak-freezes/purchase`,
   `Idempotency-Key` required): one `StreakFreeze` `available` plus a
-  `streak_freeze_purchase` transaction. `422 insufficient_coins` otherwise.
+  `freeze_purchase` transaction. `422 insufficient_coins` otherwise.
 - A user holds at most `STREAK_FREEZE_MAX_AVAILABLE` (3) freezes with status
   `available` (owner decision, 10-11-2026). A purchase while the user already
   holds that many is refused with `422 freeze_limit_reached` and charges
@@ -376,14 +389,21 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
   purchase with the same `Idempotency-Key` still returns the original
   response.
 - Applied by the user (`POST /habits/{id}/streak-freeze` with
-  `period_start`) to a **closed, failed** period of that habit, within
-  `STREAK_FREEZE_WINDOW_HOURS` (48) after the period closed. The period gets
-  `protected_by_freeze = true`, the freeze becomes `used`, and the streak and
-  milestones are recomputed.
+  `period_start`) to a **closed, failed** day of a daily habit with every
+  weekday due, within `STREAK_FREEZE_WINDOW_HOURS` (48) after it closed (ADR
+  0019 section 6). At most one frozen day per habit and week (the user's
+  week start), never two consecutive days of a habit, and one frozen day per
+  date across habits. The period gets `protected_by_freeze = true`, the
+  freeze becomes `used` with `used_on_date`, and the streaks and milestones
+  are recomputed.
 - Errors: `freeze_not_available`, `period_not_closed`, `period_not_failed`,
-  `freeze_window_closed`, `period_already_protected`; on purchase,
-  `insufficient_coins` and `freeze_limit_reached`.
-- A protected period keeps the streak alive, earns no coins and does not
+  `freeze_window_closed`, `period_already_protected`,
+  `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`,
+  `freeze_day_taken`; on purchase, `insufficient_coins` and
+  `freeze_limit_reached`.
+- A frozen day counts as met for its week and month, keeps the day streak
+  alive without adding to it (no streak or milestone day), still deducts its
+  coins, counts as failed for the implementation horizon and does not
   count toward R8.
 
 ## Import

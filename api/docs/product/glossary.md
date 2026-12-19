@@ -54,7 +54,7 @@ names match `/docs/data-model/erd.md`. A rename happens everywhere in one change
 | **Relapse** | A logged day on a negative habit meaning the user did what they want to quit. Breaks the streak. |
 | **Clean day** | A day on which a negative habit had no relapse. |
 | **Streak freeze** | A protector bought with coins and applied by the user to a closed, failed period within 48 hours: the streak continues. Entity `StreakFreeze`. Price: `STREAK_FREEZE_PRICE`; at most `STREAK_FREEZE_MAX_AVAILABLE` (3) available at a time. Changes with ADR 0019. |
-| **Coins** | The gamification currency. Earned when a period closes meeting the minimum (`COINS_PER_MINIMUM`) and the target (`COINS_PER_TARGET`), spent on streak freezes. Every movement is a `CoinTransaction`. Changes with ADR 0019. |
+| **Coins** | The gamification currency. Earned or deducted when a period closes, by frequency and result (`COINS_MINIMUM`, `COINS_PARTIAL`, `COINS_TARGET`, R18), plus goal coins and the horizon bonus; spent on streak freezes and goal lock repurchases. Every movement is a `CoinTransaction`. |
 | **Wallet** | The user's coin balance, available freezes and their maximum (`GET /wallet`). |
 | **Archive** | Freezing a habit, only by the user (the app offers it when a horizon closes approved). An archived habit never appears in the Today view, takes no new logs or sessions and is not evaluated; its streaks resume where they stopped when it is unarchived (R8, ADR 0019). |
 | **Milestone** | An in-app congratulation once per threshold and per streak. Entity `Milestone`. With ADR 0020 the thresholds depend on the frequency: 7 to 365 days, 4 to 52 weeks, or 3 to 12 months (R9). |

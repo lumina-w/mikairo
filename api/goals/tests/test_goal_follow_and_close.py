@@ -419,7 +419,7 @@ class TestReschedule:
         old = create(auth_client)
         calendar = area_habit(user, unit="minutes", minimum=30, link_type="calendar")
         auth_client.patch(f"/api/v1/habits/{calendar.id}", {"goal": old["id"]}, format="json")
-        user.coin_balance = 200  # covers the penalty: no lock
+        user.coin_balance = 1000  # covers the penalty and the failed days: no lock
         user.save()
         at(monkeypatch, date(2026, 12, 4))
         evaluate_user(user)

@@ -1,6 +1,8 @@
 # Flow 19. Shop
 
-Status: proposal, waiting for the owner (19-12-2026).
+Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
+recommended); API built on 19-12-2026. The coin table, the locked horizon
+row and the repurchase wait for their `@mikairo/ui` components.
 
 How the user earns and spends coins: habit coins by frequency and result,
 the horizon bonus, streak freezes with the rules of ADR 0019 section 6, the
@@ -20,7 +22,8 @@ the lock come from flow 14; period results and horizons from flow 10.
 - [Goal lock repurchase](#goal-lock-repurchase)
 - [API](#api)
 - [Web](#web)
-- [Decisions for the owner](#decisions-for-the-owner)
+- [How it is built](#how-it-is-built-19-12-2026)
+- [Owner decisions](#owner-decisions-approved-on-19-12-2026)
 
 ## Journey
 
@@ -187,9 +190,40 @@ and `STREAK_FREEZE_MAX_AVAILABLE` stay.
   coin table (frequency by result), freeze card with the protectable days,
   locked horizon row with its price, activity row by reason.
 
-## Decisions for the owner
+## How it is built (19-12-2026)
 
-Each one has a recommendation; the owner approves or changes it.
+- `COINS_MINIMUM`, `COINS_PARTIAL` and `COINS_TARGET` hold the daily
+  amounts; `COIN_FREQUENCY_MULTIPLIER` (1, 3, 6, 12, 36) is a constant of
+  the settings and `gamification.services.coins.habit_coins()` builds the
+  table served by `GET /wallet` and `GET /meta/enums`.
+- `settle_period` runs on `period_evaluated` for primary results.
+  `PeriodResult.coins` keeps the amount last settled: an unchanged result
+  moves nothing, and a penalty capped by an empty balance is not chased
+  later. The first movement of a period has the level's reason (key
+  `habit:<habit>:<period>`); later changes write one `adjustment`. Keys of
+  the old `earn:` and `adjust:` movements count towards the net, so an old
+  period re-evaluated settles once (decision 2).
+- Migration `gamification` 0004 renames the old reasons in place, adds
+  `CoinTransaction.horizon`, `StreakFreeze.source` and renames
+  `used_for_period_start` to `used_on_date`; `habits` 0009 adds
+  `HabitHorizon.bonus` and `tracking` 0006 adds `PeriodResult.coins`.
+- The horizon bonus is a receiver of the new synchronous `horizon_closing`
+  signal, sent inside the evaluation the first time a horizon closes, so the
+  `habit_horizon_closed` notice (on commit) already carries `bonus`.
+- A frozen day counts as met for the week and month outcomes
+  (`slot_outcome(frozen=...)`), never at the target; it neither adds to nor
+  breaks the day streak and day milestones skip it. Horizons ignore it, and
+  its coins stay `habit_failed`.
+- `takes_freezes(version)` (daily with all seven weekdays) gates both the
+  apply call and `freeze_deadline` on the period result.
+- `POST /store/goal-locks/{horizon}/repurchase` is idempotent
+  (`repurchaseGoalLock`), throttled with the purchase scope, locks the open
+  `GoalLock` rows and answers the wallet.
+- The web Shop reads `habit_coins.daily` for "How to earn", names every new
+  reason in the activity and maps the four freeze errors; the locked
+  horizons and the repurchase wait for their components.
+
+## Owner decisions (approved on 19-12-2026)
 
 1. **Coins by frequency and result:** the table above. Daily and weekly as
    ADR 0019; biweekly, monthly and quarterly scale the weekly amounts by

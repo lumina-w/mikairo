@@ -301,6 +301,7 @@ The implementation horizon of a habit (ADR 0019 section 5), pulled by sync.
 | `result` | enum `open`, `approved`, `failed`, `dropped` | Closed on the 90% rule after `end_date`; `dropped` when linking the habit to a goal cut it short (no result, coins or bonus) |
 | `compliance_pct` | numeric(5,2), nullable | Stored when closed |
 | `closed_at` | datetime, nullable | |
+| `bonus` | enum `freeze`, `coins`, nullable | The bonus an approved horizon gave, once (flow 19) |
 | `archive_offered_at` | datetime, nullable | The app offers to archive an approved habit; it never archives by itself |
 | `change_seq` | bigint | |
 
@@ -382,6 +383,7 @@ pull-only.
 | `met_minimum`, `met_target` | boolean | |
 | `protected_by_freeze` | boolean | R19 |
 | `streak_after` | integer | Streak of its streak horizon at the end of this period |
+| `coins` | integer, nullable | Internal: the coins last settled for a primary period (R18) |
 | `evaluated_at` | datetime | Last (re)evaluation |
 | `change_seq` | bigint | |
 
@@ -621,17 +623,18 @@ Archiving or deleting the habit discards its open run.
 |---|---|---|
 | `id`, `user_id` | | |
 | `amount` | integer, signed, != 0 | |
-| `reason` | enum `minimum_met`, `target_met`, `streak_freeze_purchase`, `adjustment`, `goal_approved`, `goal_failed` | |
+| `reason` | enum `habit_minimum`, `habit_partial`, `habit_target`, `habit_failed`, `horizon_bonus`, `freeze_purchase`, `goal_lock_repurchase`, `adjustment`, `goal_approved`, `goal_failed` | Renamed by flow 19 |
 | `habit_id` | FK Habit, nullable | |
 | `period_start` | date, nullable | With `habit_id` for earnings |
 | `goal_id` | FK Goal, nullable, SET_NULL | For `goal_approved` and `goal_failed` |
 | `streak_freeze_id` | FK StreakFreeze, nullable | For purchases |
-| `idempotency_key` | string | `earn:<habit>:<period_start>:<reason>`, `adjust:...`, `goal:<goal>:<reason>` or the client `Idempotency-Key` |
+| `horizon_id` | FK HabitHorizon, nullable, SET_NULL | For `horizon_bonus` |
+| `idempotency_key` | string | `habit:<habit>:<period_start>`, `adjust:<habit>:<period_start>:<n>`, `bonus:<horizon>`, `goal:<goal>:<reason>`, `repurchase:<key>` or the client `Idempotency-Key` (older rows keep `earn:...`) |
 | `balance_after` | integer | |
 | `created_at` | datetime | |
 
-Unique on `(user_id, idempotency_key)`: one payment per habit, period and
-reason.
+Unique on `(user_id, idempotency_key)`: one first payment per habit and
+period, then one adjustment per change (R18).
 
 ### GoalLock
 
@@ -653,9 +656,10 @@ flow 19.
 |---|---|---|
 | `id`, `user_id` | | |
 | `status` | enum `available`, `used` | |
+| `source` | enum `purchase`, `bonus` | `bonus` from an approved implementation horizon |
 | `purchased_at` | datetime | |
 | `used_on_habit_id` | FK Habit, nullable | |
-| `used_for_period_start` | date, nullable | |
+| `used_on_date` | date, nullable | The frozen day |
 | `used_at` | datetime, nullable | |
 
 At most `STREAK_FREEZE_MAX_AVAILABLE` (3) rows with `status = available` per

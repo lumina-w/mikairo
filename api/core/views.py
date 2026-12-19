@@ -43,6 +43,8 @@ class EnumsView(APIView):
         operation_id="getEnums", tags=["meta"], auth=[], responses={200: EnumsSerializer}
     )
     def get(self, request: Request) -> Response:
+        from gamification.services.coins import habit_coins
+
         data = {
             "units": enums.MeasureUnit.values,
             "frequencies": enums.Frequency.values,
@@ -56,8 +58,8 @@ class EnumsView(APIView):
             "notification_types": enums.NotificationType.values,
             "limits": enums.LIMITS,
             "gamification": {
-                "coins_per_minimum": settings.COINS_PER_MINIMUM,
-                "coins_per_target": settings.COINS_PER_TARGET,
+                "habit_coins": habit_coins(),
+                "horizon_bonus_coins": settings.STREAK_FREEZE_PRICE,
                 "streak_freeze_price": settings.STREAK_FREEZE_PRICE,
                 "streak_freeze_window_hours": settings.STREAK_FREEZE_WINDOW_HOURS,
                 "streak_freeze_max_available": settings.STREAK_FREEZE_MAX_AVAILABLE,

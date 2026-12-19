@@ -39,8 +39,10 @@ from habits.models import (
     HabitStreak,
 )
 from habits.schedule import (
+    ALL_DAYS,
     BIWEEKLY,
     BIWEEKLY_HORIZON,
+    DAILY,
     DAY,
     HORIZONS,
     MONTH,
@@ -59,6 +61,7 @@ from tracking.models import HabitLog, Milestone, PeriodResult
 from tracking.signals import (
     habit_evaluated,
     horizon_closed,
+    horizon_closing,
     limit_proposed,
     milestone_achieved,
     milestone_revoked,
@@ -133,6 +136,8 @@ class Plan:
     values: dict[date, int]
     anchor: Schedule | None
     archived: Callable[[date], bool] = field(default=_never)
+    # Days protected by a streak freeze: they keep longer periods alive (flow 19).
+    frozen: frozenset[date] = frozenset()
 
     def touches_archive(self, start: date, end: date) -> bool:
         return any(self.archived(start + timedelta(days=i)) for i in range((end - start).days + 1))
@@ -194,6 +199,7 @@ class Plan:
                 i.slot,
                 self.values,
                 partial(_allowed, i.schedule),
+                self.frozen,
             )
             for i in items
         ]
@@ -226,6 +232,11 @@ class Plan:
             out.append((max(start, cursor), end))
             cursor = end + timedelta(days=1)
         return out
+
+
+def takes_freezes(version: HabitConfigVersion) -> bool:
+    """Flow 19 decision 4: a daily habit with every weekday due."""
+    return version.frequency == DAILY and set(version.schedule_days or ALL_DAYS) == set(ALL_DAYS)
 
 
 def _allowed(schedule: Schedule, day: date) -> bool:
@@ -294,7 +305,12 @@ def plan_for(
     values = day_values(habit, habit.start_date, max(horizon_end, habit.start_date))
     ranges = ranges if ranges is not None else archived_ranges(habit)
     archived = archived_checker(ranges) if ranges else _never
-    return Plan(habit, versions, items, values, anchor, archived)
+    frozen = frozenset(
+        PeriodResult.objects.filter(habit=habit, horizon=DAY, protected_by_freeze=True).values_list(
+            "period_start", flat=True
+        )
+    )
+    return Plan(habit, versions, items, values, anchor, archived, frozen)
 
 
 def period_progress(
@@ -421,29 +437,32 @@ MILESTONE_STEP = {BIWEEKLY_HORIZON: 2, QUARTER: 3}
 def _runs(
     results: list[PeriodResult], unit: str, archived: Callable[[date], bool] = _never
 ) -> list[tuple[date, int]]:
-    """Streak runs of `unit` as (first period start, length in `unit`); frozen periods
-    count, a period of another unit ends the run, archived days are not counted."""
-    runs: list[list[Any]] = []
+    """Streak runs of `unit` as (first met period start, length in `unit`). A frozen
+    period keeps the run alive but adds nothing (flow 19); a period of another unit
+    ends the run; archived days are not counted."""
+    runs: list[list[Any]] = []  # start, end, length, frozen days
     open_run = False
     for result in results:
-        if MILESTONE_UNIT[result.horizon] == unit and (
-            result.met_minimum or result.protected_by_freeze
-        ):
+        if MILESTONE_UNIT[result.horizon] != unit:
+            open_run = False
+        elif result.met_minimum:
             if not open_run:
-                runs.append([result.period_start, result.period_end, 0])
+                runs.append([result.period_start, result.period_end, 0, 0])
                 open_run = True
             runs[-1][1] = result.period_end
             runs[-1][2] += MILESTONE_STEP.get(result.horizon, 1)
+        elif result.protected_by_freeze:
+            if open_run:
+                runs[-1][3] += (result.period_end - result.period_start).days + 1
         else:
             open_run = False
     if unit != MilestoneUnit.DAYS:
-        return [(start, length) for start, _end, length in runs]
+        return [(start, length) for start, _end, length, _frozen in runs]
     out: list[tuple[date, int]] = []
-    for start, end, _length in runs:
+    for start, end, _length, frozen in runs:
         span = (end - start).days + 1
-        out.append(
-            (start, span - sum(1 for i in range(span) if archived(start + timedelta(days=i))))
-        )
+        skipped = sum(1 for i in range(span) if archived(start + timedelta(days=i)))
+        out.append((start, span - skipped - frozen))
     return out
 
 
@@ -464,11 +483,11 @@ def _apply_streaks(
         streak = best = 0
         started: date | None = None
         for row in rows:
-            if row.met_minimum or row.protected_by_freeze:
+            if row.met_minimum:
                 if streak == 0:
                     started = row.period_start
                 streak += STREAK_STEP.get(row.horizon, 1)
-            else:
+            elif not row.protected_by_freeze:  # a frozen period neither adds nor breaks
                 streak, started = 0, None
             best = max(best, streak)
             if row.streak_after != streak:
@@ -529,16 +548,19 @@ def _close_horizons(habit: Habit, plan: Plan, today: date, now: datetime) -> Non
         )
         pct = result.compliance_pct if result else None
         changed = (horizon.result, horizon.compliance_pct) != (state, pct)
-        if horizon.closed_at is None:
+        first_close = horizon.closed_at is None
+        if first_close:
             horizon.closed_at = now
             changed = True
-            transaction.on_commit(partial(horizon_closed.send, HabitHorizon, horizon=horizon))
         if state == HorizonResult.APPROVED and horizon.archive_offered_at is None:
             horizon.archive_offered_at = now
             changed = True
         if changed:
             horizon.result, horizon.compliance_pct = state, pct
             horizon.save()
+        if first_close:
+            horizon_closing.send(HabitHorizon, horizon=horizon)  # the bonus, in this transaction
+            transaction.on_commit(partial(horizon_closed.send, HabitHorizon, horizon=horizon))
     if habit.status != HabitStatus.ACTIVE:
         return
     from habits.services.habits import open_horizon

@@ -425,8 +425,13 @@ ADMIN_CSP = (
 )
 
 # ---------------------------------------------------------------- gamification (R18, R19)
-COINS_PER_MINIMUM = env.int("COINS_PER_MINIMUM", default=5)
-COINS_PER_TARGET = env.int("COINS_PER_TARGET", default=5)
+# Daily amounts by result (flow 19); a failure deducts twice the minimum.
+COINS_MINIMUM = env.int("COINS_MINIMUM", default=2)
+COINS_PARTIAL = env.int("COINS_PARTIAL", default=4)
+COINS_TARGET = env.int("COINS_TARGET", default=6)
+# Longer frequencies scale the daily amounts by their length in weeks times 3
+# (ADR 0019 section 6: weekly is three times daily).
+COIN_FREQUENCY_MULTIPLIER = {"daily": 1, "weekly": 3, "biweekly": 6, "monthly": 12, "quarterly": 36}
 STREAK_FREEZE_PRICE = env.int("STREAK_FREEZE_PRICE", default=100)
 STREAK_FREEZE_WINDOW_HOURS = env.int("STREAK_FREEZE_WINDOW_HOURS", default=48)
 STREAK_FREEZE_MAX_AVAILABLE = env.int("STREAK_FREEZE_MAX_AVAILABLE", default=3)

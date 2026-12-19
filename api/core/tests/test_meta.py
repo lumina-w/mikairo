@@ -36,8 +36,14 @@ def test_enums_are_public_and_cacheable(api_client):
         "months": [3, 6, 12],
     }
     assert body["gamification"] == {
-        "coins_per_minimum": 5,
-        "coins_per_target": 5,
+        "habit_coins": {
+            "daily": {"minimum": 2, "partial": 4, "target": 6, "failed": -4},
+            "weekly": {"minimum": 6, "partial": 12, "target": 18, "failed": -12},
+            "biweekly": {"minimum": 12, "partial": 24, "target": 36, "failed": -24},
+            "monthly": {"minimum": 24, "partial": 48, "target": 72, "failed": -48},
+            "quarterly": {"minimum": 72, "partial": 144, "target": 216, "failed": -144},
+        },
+        "horizon_bonus_coins": 100,
         "streak_freeze_price": 100,
         "streak_freeze_window_hours": 48,
         "streak_freeze_max_available": 3,

@@ -444,13 +444,13 @@ def _coins(user: Any, start: date, end: date) -> tuple[dict[str, int], dict, dic
 
     earned = (
         CoinTransaction.objects.filter(user=user, period_start__range=(start, end))
-        .exclude(reason="streak_freeze_purchase")
+        .exclude(reason="freeze_purchase")
         .values_list("habit_id")
         .annotate(total=Sum("amount"))
     )
     per_habit = {habit_id: int(total or 0) for habit_id, total in earned}
     freezes = dict(
-        StreakFreeze.objects.filter(user=user, used_for_period_start__range=(start, end))
+        StreakFreeze.objects.filter(user=user, used_on_date__range=(start, end))
         .values_list("used_on_habit_id")
         .annotate(n=Count("id"))
     )

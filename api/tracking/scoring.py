@@ -4,7 +4,7 @@ Values are integers in the habit's base unit. A negative habit's `minimum`
 is its limit and its `target` is at or below the limit.
 """
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
@@ -46,17 +46,19 @@ def slot_outcome(
     slot: Slot,
     values: dict[date, int],
     allowed: Callable[[date], bool],
+    frozen: Collection[date] = (),
 ) -> SlotOutcome:
     """Occurrences of a slot that reached the minimum and the target.
 
     A day slot is its one day. A counted slot counts its allowed days that
-    reached each level, capped at the occurrences it requires.
+    reached each level, capped at the occurrences it requires. A `frozen` day
+    counts as met, never at the target (flow 19: it keeps the week alive).
     """
     days = [slot.start + timedelta(days=i) for i in range((slot.end - slot.start).days + 1)]
     if slot.start != slot.end:
         days = [d for d in days if allowed(d)]
     states = [day_state(kind, minimum, target, values.get(d, 0)) for d in days]
-    met = sum(1 for s in states if s != FAILED)
+    met = sum(1 for d, s in zip(days, states, strict=True) if s != FAILED or d in frozen)
     at_target = sum(1 for s in states if s == TARGET)
     return SlotOutcome(slot.required, min(met, slot.required), min(at_target, slot.required))
 

@@ -2248,6 +2248,32 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/store/goal-locks/{horizon}/repurchase': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Repurchase a locked goal horizon
+     * @description Flow 19 decision 6: pays the sum of the open locks of the horizon (`GET /goals/locks`) in one `goal_lock_repurchase` transaction and lifts them all; then goals of that horizon can be created or rescheduled again. All or nothing: a balance below the price answers `422 insufficient_coins` and charges nothing. A horizon without an open lock answers `404 not_found`. Online only (R30). Answers the wallet.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rules:** R18.
+     *
+     *     **Rate limit scope:** `purchase`.
+     */
+    post: operations['repurchaseGoalLock'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/habits/{id}/streak-freeze': {
     parameters: {
       query?: never;
@@ -2258,8 +2284,10 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Protect a failed period with a freeze
-     * @description **Permission:** Authenticated user; the resource must belong to them.
+     * Protect a failed day with a freeze
+     * @description Flow 19 (ADR 0019 section 6): only a closed, failed day of a daily habit with every weekday due (`freeze_habit_not_eligible`), within `STREAK_FREEZE_WINDOW_HOURS` after it closed; one per habit and week (`freeze_week_used`), never two days in a row of a habit (`freeze_consecutive_day`) and one per date across habits (`freeze_day_taken`). `period_start` is the day. The day stays failed and still deducts its coins; it keeps the week and the streak alive without adding a streak or milestone day.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
      *
      *     **Rules:** R19.
      *
@@ -2546,14 +2574,41 @@ export interface components {
     FocusStatus: 'in_progress' | 'completed' | 'interrupted';
     /** @enum {string} */
     FocusSource: 'timer' | 'manual';
-    /** @enum {string} */
+    /**
+     * @description Flow 19: habit periods pay `habit_minimum`, `habit_partial` or `habit_target` and deduct `habit_failed`; `horizon_bonus` is the coins of an approved implementation horizon when three freezes are held.
+     * @enum {string}
+     */
     CoinReason:
-      | 'minimum_met'
-      | 'target_met'
-      | 'streak_freeze_purchase'
+      | 'habit_minimum'
+      | 'habit_partial'
+      | 'habit_target'
+      | 'habit_failed'
+      | 'horizon_bonus'
+      | 'freeze_purchase'
+      | 'goal_lock_repurchase'
       | 'adjustment'
       | 'goal_approved'
       | 'goal_failed';
+    /**
+     * @description How a freeze was obtained: bought, or the bonus of an approved implementation horizon (flow 19).
+     * @enum {string}
+     */
+    FreezeSource: 'purchase' | 'bonus';
+    /** @description Coins of one closed period of a habit by result (flow 19 decision 1); a failure deducts twice the minimum. */
+    CoinAmounts: {
+      minimum: number;
+      partial: number;
+      target: number;
+      failed: number;
+    };
+    /** @description Coins by the habit's frequency (R18, flow 19). */
+    HabitCoins: {
+      daily: components['schemas']['CoinAmounts'];
+      weekly: components['schemas']['CoinAmounts'];
+      biweekly: components['schemas']['CoinAmounts'];
+      monthly: components['schemas']['CoinAmounts'];
+      quarterly: components['schemas']['CoinAmounts'];
+    };
     /** @enum {string} */
     FreezeStatus: 'available' | 'used';
     /** @enum {string} */
@@ -2659,6 +2714,10 @@ export interface components {
       | 'freeze_limit_reached'
       | 'freeze_not_available'
       | 'freeze_window_closed'
+      | 'freeze_habit_not_eligible'
+      | 'freeze_week_used'
+      | 'freeze_consecutive_day'
+      | 'freeze_day_taken'
       | 'goal_branch_mismatch'
       | 'goal_creation_locked'
       | 'goal_has_calendar_habits'
@@ -2757,8 +2816,9 @@ export interface components {
         sync_max_operations: number;
       };
       gamification: {
-        coins_per_minimum: number;
-        coins_per_target: number;
+        habit_coins: components['schemas']['HabitCoins'];
+        /** @description Coins of an approved implementation horizon when the user already holds the maximum of freezes. */
+        horizon_bonus_coins: number;
         streak_freeze_price: number;
         streak_freeze_window_hours: number;
         /** @description Maximum number of `available` freezes a user can hold (`STREAK_FREEZE_MAX_AVAILABLE`, R19). */
@@ -4269,8 +4329,9 @@ export interface components {
       streak_freeze_price: number;
       /** @description Maximum number of `available` freezes (R19); a purchase at the limit answers `422 freeze_limit_reached`. */
       streak_freeze_max_available: number;
-      coins_per_minimum: number;
-      coins_per_target: number;
+      habit_coins: components['schemas']['HabitCoins'];
+      /** @description Coins of an approved implementation horizon when the user already holds the maximum of freezes. */
+      horizon_bonus_coins: number;
     };
     CoinTransaction: {
       /** Format: uuid */
@@ -4288,6 +4349,11 @@ export interface components {
       goal: string | null;
       /** Format: uuid */
       streak_freeze: string | null;
+      /**
+       * Format: uuid
+       * @description The implementation horizon of a `horizon_bonus` movement.
+       */
+      horizon: string | null;
       balance_after: number;
       /** Format: date-time */
       created_at: string;
@@ -4296,12 +4362,16 @@ export interface components {
       /** Format: uuid */
       id: string;
       status: components['schemas']['FreezeStatus'];
+      source: components['schemas']['FreezeSource'];
       /** Format: date-time */
       purchased_at: string;
       /** Format: uuid */
       used_on_habit: string | null;
-      /** Format: date */
-      used_for_period_start: string | null;
+      /**
+       * Format: date
+       * @description The protected day (flow 19).
+       */
+      used_on_date: string | null;
       /** Format: date-time */
       used_at: string | null;
     };
@@ -4561,7 +4631,7 @@ export interface components {
       /** Format: uuid */
       id: string;
       type: components['schemas']['NotificationType'];
-      /** @description Ids and codes only, by type: `milestone` (`habit_id`, `milestone_id`, `threshold`, `threshold_unit`), `report_ready` (`horizon`, `period_start`), `goal_closed` (`goal_id`, `status`), `goal_progress` (`goal_id`, `progress_pct`, `expected_pct`, decimal strings), `habit_horizon_closed` (`habit_id`, `horizon_id`, `result`: `approved` or `failed`), `limit_proposal` (`habit_id`, `period_start` of the approved week, `current_limit`, `proposed_limit`, integers in the habit's base unit), `calendar_sync_error` (`error_code`) and `calendar_link_broken` (`habit_id`). The client renders the text. */
+      /** @description Ids and codes only, by type: `milestone` (`habit_id`, `milestone_id`, `threshold`, `threshold_unit`), `report_ready` (`horizon`, `period_start`), `goal_closed` (`goal_id`, `status`), `goal_progress` (`goal_id`, `progress_pct`, `expected_pct`, decimal strings), `habit_horizon_closed` (`habit_id`, `horizon_id`, `result`: `approved` or `failed`, `bonus`: `freeze`, `coins` or null, flow 19), `limit_proposal` (`habit_id`, `period_start` of the approved week, `current_limit`, `proposed_limit`, integers in the habit's base unit), `calendar_sync_error` (`error_code`) and `calendar_link_broken` (`habit_id`). The client renders the text. */
       payload: Record<string, never>;
       /** Format: date-time */
       read_at: string | null;
@@ -4741,7 +4811,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`, `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`), `focus_no_block` (with `next_block_start`), `plan_limit_reached` (with `limit`). */
+    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken`, `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`, `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`), `focus_no_block` (with `next_block_start`), `plan_limit_reached` (with `limit`). */
     Unprocessable: {
       headers: {
         [name: string]: unknown;
@@ -4924,8 +4994,39 @@ export interface operations {
            *         "sync_max_operations": 500
            *       },
            *       "gamification": {
-           *         "coins_per_minimum": 5,
-           *         "coins_per_target": 5,
+           *         "habit_coins": {
+           *           "daily": {
+           *             "minimum": 2,
+           *             "partial": 4,
+           *             "target": 6,
+           *             "failed": -4
+           *           },
+           *           "weekly": {
+           *             "minimum": 6,
+           *             "partial": 12,
+           *             "target": 18,
+           *             "failed": -12
+           *           },
+           *           "biweekly": {
+           *             "minimum": 12,
+           *             "partial": 24,
+           *             "target": 36,
+           *             "failed": -24
+           *           },
+           *           "monthly": {
+           *             "minimum": 24,
+           *             "partial": 48,
+           *             "target": 72,
+           *             "failed": -48
+           *           },
+           *           "quarterly": {
+           *             "minimum": 72,
+           *             "partial": 144,
+           *             "target": 216,
+           *             "failed": -144
+           *           }
+           *         },
+           *         "horizon_bonus_coins": 100,
            *         "streak_freeze_price": 100,
            *         "streak_freeze_window_hours": 48,
            *         "streak_freeze_max_available": 3
@@ -10626,8 +10727,39 @@ export interface operations {
            *       "available_freezes": 1,
            *       "streak_freeze_price": 100,
            *       "streak_freeze_max_available": 3,
-           *       "coins_per_minimum": 5,
-           *       "coins_per_target": 5
+           *       "habit_coins": {
+           *         "daily": {
+           *           "minimum": 2,
+           *           "partial": 4,
+           *           "target": 6,
+           *           "failed": -4
+           *         },
+           *         "weekly": {
+           *           "minimum": 6,
+           *           "partial": 12,
+           *           "target": 18,
+           *           "failed": -12
+           *         },
+           *         "biweekly": {
+           *           "minimum": 12,
+           *           "partial": 24,
+           *           "target": 36,
+           *           "failed": -24
+           *         },
+           *         "monthly": {
+           *           "minimum": 24,
+           *           "partial": 48,
+           *           "target": 72,
+           *           "failed": -48
+           *         },
+           *         "quarterly": {
+           *           "minimum": 72,
+           *           "partial": 144,
+           *           "target": 216,
+           *           "failed": -144
+           *         }
+           *       },
+           *       "horizon_bonus_coins": 100
            *     }
            */
           'application/json': components['schemas']['Wallet'];
@@ -10663,11 +10795,13 @@ export interface operations {
            *       "results": [
            *         {
            *           "id": "37e3f056-7c8e-4536-8b1c-2d3e4f5a6b7c",
-           *           "amount": 5,
-           *           "reason": "minimum_met",
+           *           "amount": 6,
+           *           "reason": "habit_target",
            *           "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *           "period_start": "2026-11-08",
+           *           "goal": null,
            *           "streak_freeze": null,
+           *           "horizon": null,
            *           "balance_after": 145,
            *           "created_at": "2026-11-09T05:05:10Z"
            *         }
@@ -10711,9 +10845,10 @@ export interface operations {
            *       "freeze": {
            *         "id": "48f40167-8d9f-4647-9c2d-3e4f5a6b7c8d",
            *         "status": "available",
+           *         "source": "purchase",
            *         "purchased_at": "2026-11-09T14:30:00Z",
            *         "used_on_habit": null,
-           *         "used_for_period_start": null,
+           *         "used_on_date": null,
            *         "used_at": null
            *       },
            *       "wallet": {
@@ -10721,8 +10856,39 @@ export interface operations {
            *         "available_freezes": 2,
            *         "streak_freeze_price": 100,
            *         "streak_freeze_max_available": 3,
-           *         "coins_per_minimum": 5,
-           *         "coins_per_target": 5
+           *         "habit_coins": {
+           *           "daily": {
+           *             "minimum": 2,
+           *             "partial": 4,
+           *             "target": 6,
+           *             "failed": -4
+           *           },
+           *           "weekly": {
+           *             "minimum": 6,
+           *             "partial": 12,
+           *             "target": 18,
+           *             "failed": -12
+           *           },
+           *           "biweekly": {
+           *             "minimum": 12,
+           *             "partial": 24,
+           *             "target": 36,
+           *             "failed": -24
+           *           },
+           *           "monthly": {
+           *             "minimum": 24,
+           *             "partial": 48,
+           *             "target": 72,
+           *             "failed": -48
+           *           },
+           *           "quarterly": {
+           *             "minimum": 72,
+           *             "partial": 144,
+           *             "target": 216,
+           *             "failed": -144
+           *           }
+           *         },
+           *         "horizon_bonus_coins": 100
            *       }
            *     }
            */
@@ -10730,6 +10896,77 @@ export interface operations {
         };
       };
       401: components['responses']['Unauthorized'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  repurchaseGoalLock: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated key (UUID recommended). The same key and body replay the stored response for 24 hours; the same key with another body answers `422 idempotency_key_reused`. */
+        'Idempotency-Key': components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        /** @description The locked goal horizon, `monthly` or `quarterly`. */
+        horizon: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Repurchased */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "balance": 20,
+           *       "available_freezes": 1,
+           *       "streak_freeze_price": 100,
+           *       "streak_freeze_max_available": 3,
+           *       "habit_coins": {
+           *         "daily": {
+           *           "minimum": 2,
+           *           "partial": 4,
+           *           "target": 6,
+           *           "failed": -4
+           *         },
+           *         "weekly": {
+           *           "minimum": 6,
+           *           "partial": 12,
+           *           "target": 18,
+           *           "failed": -12
+           *         },
+           *         "biweekly": {
+           *           "minimum": 12,
+           *           "partial": 24,
+           *           "target": 36,
+           *           "failed": -24
+           *         },
+           *         "monthly": {
+           *           "minimum": 24,
+           *           "partial": 48,
+           *           "target": 72,
+           *           "failed": -48
+           *         },
+           *         "quarterly": {
+           *           "minimum": 72,
+           *           "partial": 144,
+           *           "target": 216,
+           *           "failed": -144
+           *         }
+           *       },
+           *       "horizon_bonus_coins": 100
+           *     }
+           */
+          'application/json': components['schemas']['Wallet'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -10798,9 +11035,10 @@ export interface operations {
            *       "freeze": {
            *         "id": "48f40167-8d9f-4647-9c2d-3e4f5a6b7c8d",
            *         "status": "used",
+           *         "source": "purchase",
            *         "purchased_at": "2026-11-09T14:30:00Z",
            *         "used_on_habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *         "used_for_period_start": "2026-11-08",
+           *         "used_on_date": "2026-11-08",
            *         "used_at": "2026-11-09T14:30:00Z"
            *       },
            *       "current_streak": 7

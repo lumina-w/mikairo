@@ -15,9 +15,26 @@ class LimitsSerializer(serializers.Serializer):
     sync_max_operations = serializers.IntegerField()
 
 
+class CoinAmountsSerializer(serializers.Serializer):
+    """Coins of one closed period by result (flow 19 decision 1)."""
+
+    minimum = serializers.IntegerField(min_value=0)
+    partial = serializers.IntegerField(min_value=0)  # type: ignore[assignment]
+    target = serializers.IntegerField(min_value=0)
+    failed = serializers.IntegerField(max_value=0)
+
+
+class HabitCoinsSerializer(serializers.Serializer):
+    daily = CoinAmountsSerializer()
+    weekly = CoinAmountsSerializer()
+    biweekly = CoinAmountsSerializer()
+    monthly = CoinAmountsSerializer()
+    quarterly = CoinAmountsSerializer()
+
+
 class GamificationSettingsSerializer(serializers.Serializer):
-    coins_per_minimum = serializers.IntegerField()
-    coins_per_target = serializers.IntegerField()
+    habit_coins = HabitCoinsSerializer()
+    horizon_bonus_coins = serializers.IntegerField(min_value=0)
     streak_freeze_price = serializers.IntegerField()
     streak_freeze_window_hours = serializers.IntegerField()
     streak_freeze_max_available = serializers.IntegerField()

@@ -68,6 +68,9 @@ class PeriodResult(BaseModel, ChangeSeqModel):
     protected_by_freeze = models.BooleanField(default=False)
     streak_after = models.PositiveIntegerField(default=0)
     evaluated_at = models.DateTimeField()
+    # The coins this period deserved when last settled (flow 19); null before the
+    # first settlement. A capped penalty is not chased once settled.
+    coins = models.IntegerField(null=True, blank=True)
 
     class Meta:
         ordering = ["period_start"]

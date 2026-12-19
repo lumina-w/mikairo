@@ -58,17 +58,19 @@ a biweekly period is anchored on the habit's first week.
 ## Streaks
 
 Kept per streak horizon (day, week, month, quarter) in `HabitStreak`; a
-biweekly period adds two weeks. A period met or protected by a freeze adds
-to the streak; a failed one resets it. The open period adds once met and
+biweekly period adds two weeks. A met period adds to the streak; a failed
+one resets it; a day protected by a freeze neither adds nor resets it. The open period adds once met and
 never breaks it. The habit caches the streak of its own horizon.
 
 ## Coins and freezes
 
-- A closed primary period pays the minimum coins when met and the target
-  coins when at the target (R18); a re-evaluation that turns it failed
-  writes an adjustment, never below zero.
-- A freeze protects a failed primary period within its window (R19); a
-  protected period earns nothing.
+- A closed primary period pays its coins by frequency and level (minimum,
+  partial, target) or deducts them when failed (R18, flow 19); a
+  re-evaluation that changes the amount writes one adjustment, never below
+  zero. An approved horizon gives its bonus once.
+- A freeze protects a failed day of an eligible daily habit within its
+  window (R19, flow 19); the frozen day counts as met for its week and month,
+  keeps the day streak without adding to it and still deducts its coins.
 
 ## Implementation horizon
 

@@ -213,8 +213,9 @@ class TestStreaks:
         )
         evaluate_habit(habit, NOW)
         habit.refresh_from_db()
-        assert habit.current_streak == 4
-        assert results(habit)[1].streak_after == 2
+        # Flow 19: the frozen day neither adds to the streak nor breaks it.
+        assert habit.current_streak == 3
+        assert results(habit)[1].streak_after == 1
 
     def test_a_biweekly_period_counts_two_weeks(self, user):
         habit = make_habit(

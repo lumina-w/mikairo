@@ -101,6 +101,7 @@ class TestHorizonClosed:
             "habit_id": str(habit.id),
             "horizon_id": str(horizon.id),
             "result": "approved",
+            "bonus": "freeze",  # flow 19 decision 3
         }
 
     def test_a_failed_horizon_notifies_too(self, user, run):

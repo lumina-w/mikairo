@@ -8,6 +8,7 @@ from core.enums import (
     Currency,
     Frequency,
     HabitKind,
+    HorizonBonus,
     HorizonResult,
     LinkType,
     MeasureUnit,
@@ -240,6 +241,7 @@ class HabitHorizon(BaseModel, ChangeSeqModel):
     compliance_pct = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     closed_at = models.DateTimeField(null=True, blank=True)
     archive_offered_at = models.DateTimeField(null=True, blank=True)
+    bonus = models.CharField(max_length=6, choices=HorizonBonus.choices, null=True, blank=True)
 
     class Meta:
         ordering = ["start_date"]

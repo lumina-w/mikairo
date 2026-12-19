@@ -46,13 +46,15 @@ approval (09-11-2026).
 
 | Variable | Value | Status |
 |---|---|---|
-| `COINS_PER_MINIMUM` | 5 | Final (09-11-2026) |
-| `COINS_PER_TARGET` | 5 (extra on top of the minimum) | Final (09-11-2026) |
+| `COINS_MINIMUM` | 2 (daily amount; times 3, 6, 12 or 36 for weekly, biweekly, monthly or quarterly) | Final (flow 19, 19-12-2026) |
+| `COINS_PARTIAL` | 4 (daily amount, same multipliers) | Final (flow 19, 19-12-2026) |
+| `COINS_TARGET` | 6 (daily amount, same multipliers); a failure deducts twice `COINS_MINIMUM` | Final (flow 19, 19-12-2026) |
 | `STREAK_FREEZE_PRICE` | 100 | Final (09-11-2026) |
 | `STREAK_FREEZE_WINDOW_HOURS` | 48 | Final (contract 09-11-2026) |
 | `STREAK_FREEZE_MAX_AVAILABLE` | 3 (freezes with status `available` per user) | Final (10-11-2026) |
 | `AT_RISK_ELAPSED_RATIO` | 0.7 | Default proposed in the documentation |
 
+Removed by flow 19 (19-12-2026): `COINS_PER_MINIMUM` and `COINS_PER_TARGET`.
 Removed by the contract of 09-11-2026: `COINS_PER_CLEAN_DAY` (a clean period
 of a negative habit is a met minimum), `COINS_MILESTONE_BONUS` (milestones
 earn no coins) and `MAX_FREEZES_PER_HABIT_WEEK` (freezes are applied by the

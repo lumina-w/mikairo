@@ -50,8 +50,39 @@
           "sync_max_operations": 500
         },
         "gamification": {
-          "coins_per_minimum": 5,
-          "coins_per_target": 5,
+          "habit_coins": {
+            "daily": {
+              "minimum": 2,
+              "partial": 4,
+              "target": 6,
+              "failed": -4
+            },
+            "weekly": {
+              "minimum": 6,
+              "partial": 12,
+              "target": 18,
+              "failed": -12
+            },
+            "biweekly": {
+              "minimum": 12,
+              "partial": 24,
+              "target": 36,
+              "failed": -24
+            },
+            "monthly": {
+              "minimum": 24,
+              "partial": 48,
+              "target": 72,
+              "failed": -48
+            },
+            "quarterly": {
+              "minimum": 72,
+              "partial": 144,
+              "target": 216,
+              "failed": -144
+            }
+          },
+          "horizon_bonus_coins": 100,
           "streak_freeze_price": 100,
           "streak_freeze_window_hours": 48,
           "streak_freeze_max_available": 3
@@ -2901,8 +2932,39 @@
         "available_freezes": 1,
         "streak_freeze_price": 100,
         "streak_freeze_max_available": 3,
-        "coins_per_minimum": 5,
-        "coins_per_target": 5
+        "habit_coins": {
+          "daily": {
+            "minimum": 2,
+            "partial": 4,
+            "target": 6,
+            "failed": -4
+          },
+          "weekly": {
+            "minimum": 6,
+            "partial": 12,
+            "target": 18,
+            "failed": -12
+          },
+          "biweekly": {
+            "minimum": 12,
+            "partial": 24,
+            "target": 36,
+            "failed": -24
+          },
+          "monthly": {
+            "minimum": 24,
+            "partial": 48,
+            "target": 72,
+            "failed": -48
+          },
+          "quarterly": {
+            "minimum": 72,
+            "partial": 144,
+            "target": 216,
+            "failed": -144
+          }
+        },
+        "horizon_bonus_coins": 100
       }
     }
   },
@@ -2916,11 +2978,13 @@
         "results": [
           {
             "id": "37e3f056-7c8e-4536-8b1c-2d3e4f5a6b7c",
-            "amount": 5,
-            "reason": "minimum_met",
+            "amount": 6,
+            "reason": "habit_target",
             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
             "period_start": "2026-11-08",
+            "goal": null,
             "streak_freeze": null,
+            "horizon": null,
             "balance_after": 145,
             "created_at": "2026-11-09T05:05:10Z"
           }
@@ -2936,9 +3000,10 @@
         "freeze": {
           "id": "48f40167-8d9f-4647-9c2d-3e4f5a6b7c8d",
           "status": "available",
+          "source": "purchase",
           "purchased_at": "2026-11-09T14:30:00Z",
           "used_on_habit": null,
-          "used_for_period_start": null,
+          "used_on_date": null,
           "used_at": null
         },
         "wallet": {
@@ -2946,9 +3011,85 @@
           "available_freezes": 2,
           "streak_freeze_price": 100,
           "streak_freeze_max_available": 3,
-          "coins_per_minimum": 5,
-          "coins_per_target": 5
+          "habit_coins": {
+            "daily": {
+              "minimum": 2,
+              "partial": 4,
+              "target": 6,
+              "failed": -4
+            },
+            "weekly": {
+              "minimum": 6,
+              "partial": 12,
+              "target": 18,
+              "failed": -12
+            },
+            "biweekly": {
+              "minimum": 12,
+              "partial": 24,
+              "target": 36,
+              "failed": -24
+            },
+            "monthly": {
+              "minimum": 24,
+              "partial": 48,
+              "target": 72,
+              "failed": -48
+            },
+            "quarterly": {
+              "minimum": 72,
+              "partial": 144,
+              "target": 216,
+              "failed": -144
+            }
+          },
+          "horizon_bonus_coins": 100
         }
+      }
+    }
+  },
+  "repurchaseGoalLock": {
+    "method": "POST",
+    "path": "/store/goal-locks/{horizon}/repurchase",
+    "responses": {
+      "200": {
+        "balance": 20,
+        "available_freezes": 1,
+        "streak_freeze_price": 100,
+        "streak_freeze_max_available": 3,
+        "habit_coins": {
+          "daily": {
+            "minimum": 2,
+            "partial": 4,
+            "target": 6,
+            "failed": -4
+          },
+          "weekly": {
+            "minimum": 6,
+            "partial": 12,
+            "target": 18,
+            "failed": -12
+          },
+          "biweekly": {
+            "minimum": 12,
+            "partial": 24,
+            "target": 36,
+            "failed": -24
+          },
+          "monthly": {
+            "minimum": 24,
+            "partial": 48,
+            "target": 72,
+            "failed": -48
+          },
+          "quarterly": {
+            "minimum": 72,
+            "partial": 144,
+            "target": 216,
+            "failed": -144
+          }
+        },
+        "horizon_bonus_coins": 100
       }
     }
   },
@@ -2993,9 +3134,10 @@
         "freeze": {
           "id": "48f40167-8d9f-4647-9c2d-3e4f5a6b7c8d",
           "status": "used",
+          "source": "purchase",
           "purchased_at": "2026-11-09T14:30:00Z",
           "used_on_habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-          "used_for_period_start": "2026-11-08",
+          "used_on_date": "2026-11-08",
           "used_at": "2026-11-09T14:30:00Z"
         },
         "current_streak": 7

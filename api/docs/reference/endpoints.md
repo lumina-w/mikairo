@@ -205,10 +205,11 @@ user, instants from the device.
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET | `/wallet` | none | Balance, available freezes and their maximum, prices | | R18, R19 |
-| GET | `/wallet/transactions` | cursor | Coin transactions | | R18 |
+| GET | `/wallet` | none | Balance, available freezes and their maximum, prices, the coin table by frequency and result (`habit_coins`) and `horizon_bonus_coins` | | R18, R19 |
+| GET | `/wallet/transactions` | cursor | Coin transactions (with `horizon` on a horizon bonus) | | R18 |
 | POST | `/store/streak-freezes/purchase` | | Buy a freeze (`Idempotency-Key`), at most `STREAK_FREEZE_MAX_AVAILABLE` (3) available | `insufficient_coins`, `freeze_limit_reached` | R19 |
-| POST | `/habits/{id}/streak-freeze` | | Protect a closed, failed period within 48 h | `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `period_already_protected` | R19 |
+| POST | `/habits/{id}/streak-freeze` | | Protect a closed, failed day of an eligible daily habit within 48 h | `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `period_already_protected`, `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken` | R19 |
+| POST | `/store/goal-locks/{horizon}/repurchase` | | Pay the sum of the open locks of a horizon and lift them all (`Idempotency-Key`); answers the wallet | `insufficient_coins`, `not_found` | R18 |
 
 ## Notifications and milestones
 

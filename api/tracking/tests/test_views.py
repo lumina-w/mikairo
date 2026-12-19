@@ -44,7 +44,8 @@ def test_today_lists_progress_summary_and_counts(auth_client, user, water, today
     # A quit habit with nothing logged today is within its limit so far.
     assert body["summary"]["due"] == 2 and body["summary"]["met"] == 1
     # Two clean days, each at the target of the quit habit: minimum and target coins.
-    assert body["wallet"] == {"balance": 20, "available_freezes": 0}
+    # Two clean days at the target (6 each) and a relapse (-4), flow 19.
+    assert body["wallet"] == {"balance": 8, "available_freezes": 0}
     assert body["unread_notifications"] == 0 and body["calendar_blocks"] == []
 
 

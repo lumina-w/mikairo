@@ -965,3 +965,30 @@ msgstr "%(count)s semanas limpias. ¡Sigue así!"
 
 msgid "%(count)s weeks in a row. Keep going!"
 msgstr "%(count)s semanas seguidas. ¡Sigue así!"
+
+msgid "A day of that week is already protected"
+msgstr "Ya hay un día protegido esa semana"
+
+msgid "Another habit already has a protected day on that date."
+msgstr "Otro hábito ya tiene un día protegido en esa fecha."
+
+msgid "Only a habit due every day of the week can be protected."
+msgstr "Solo se puede proteger un hábito que toca todos los días de la semana."
+
+msgid "Protected days cannot be in a row"
+msgstr "Los días protegidos no pueden ser seguidos"
+
+msgid "That date is already protected"
+msgstr "Esa fecha ya está protegida"
+
+msgid "That horizon is not locked."
+msgstr "Ese horizonte no está bloqueado."
+
+msgid "This habit already has a protected day that week."
+msgstr "Este hábito ya tiene un día protegido esa semana."
+
+msgid "This habit cannot take streak freezes"
+msgstr "Este hábito no admite protectores de racha"
+
+msgid "Two protected days of a habit cannot be in a row."
+msgstr "Un hábito no puede tener dos días protegidos seguidos."

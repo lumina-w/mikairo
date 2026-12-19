@@ -89,6 +89,13 @@ class HorizonResult(models.TextChoices):
     DROPPED = "dropped", "dropped"
 
 
+class HorizonBonus(models.TextChoices):
+    """What an approved implementation horizon gave (flow 19 decision 3)."""
+
+    FREEZE = "freeze", "freeze"
+    COINS = "coins", "coins"
+
+
 class NotificationType(models.TextChoices):
     MILESTONE = "milestone", "milestone"
     REPORT_READY = "report_ready", "report_ready"

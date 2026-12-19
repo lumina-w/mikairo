@@ -1,7 +1,10 @@
 {
   "earn": {
-    "min": "+{{coins}} when a period closes with the minimum",
-    "goal": "+{{coins}} more when it reaches the goal"
+    "min": "+{{coins}} when a daily habit closes the day with the minimum",
+    "goal": "+{{coins}} when it reaches the goal",
+    "partial": "+{{coins}} when it passes the minimum without reaching the goal",
+    "failed": "{{coins}} when the day closes without the minimum",
+    "longer": "Weekly, monthly and quarterly habits earn more for each period."
   },
   "shield": {
     "ownedCount_one": "You have {{count}} shield",
@@ -16,7 +19,13 @@
   },
   "history": {
     "adjustment": "Adjustment",
-    "empty": "No activity yet."
+    "empty": "No activity yet.",
+    "partialReached": "{{habit}} partial",
+    "failed": "{{habit}} not met",
+    "horizonBonus": "{{habit}} horizon bonus",
+    "lockRepurchase": "Locked habits unlocked",
+    "goalApproved": "Goal approved",
+    "goalFailed": "Goal not met"
   },
   "earnTitle": "How to earn coins",
   "offers": {
@@ -35,6 +44,10 @@
     "period_not_failed": "That period was met.",
     "period_not_closed": "That period has not closed yet.",
     "generic": "We could not complete the action. Try again.",
-    "freeze_limit_reached": "You already have the most shields you can hold. Use one to buy another."
+    "freeze_limit_reached": "You already have the most shields you can hold. Use one to buy another.",
+    "freeze_habit_not_eligible": "Shields only cover daily habits that are due every day.",
+    "freeze_week_used": "You already used a shield on this habit this week.",
+    "freeze_consecutive_day": "A shield cannot cover two days in a row.",
+    "freeze_day_taken": "Another habit already used a shield on that day."
   }
 }

@@ -5,6 +5,7 @@ from rest_framework import serializers
 
 from core.enums import Moment
 from core.time import local_midnight
+from habits.schedule import DAY
 from habits.serializers import HabitConfigSerializer, quantity_field
 from tracking.models import HabitLog, LogSource, PeriodResult, StopwatchRun, StopwatchStatus
 
@@ -103,7 +104,15 @@ class PeriodResultSerializer(serializers.ModelSerializer):
         """R19: last instant to protect a failed period; null when not applicable."""
         from django.conf import settings
 
-        if not obj.is_primary or obj.met_minimum or obj.protected_by_freeze:
+        from tracking.services.evaluation import takes_freezes
+
+        if (
+            not obj.is_primary
+            or obj.met_minimum
+            or obj.protected_by_freeze
+            or obj.horizon != DAY
+            or not takes_freezes(obj.config_version)
+        ):
             return None
         closed_at = local_midnight(obj.habit.user, obj.period_end + timedelta(days=1))
         return closed_at + timedelta(hours=getattr(settings, FREEZE_WINDOW_SETTING))

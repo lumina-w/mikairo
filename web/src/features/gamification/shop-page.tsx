@@ -38,6 +38,10 @@ const SHOP_ERRORS = new Set([
   'period_already_protected',
   'period_not_failed',
   'period_not_closed',
+  'freeze_habit_not_eligible',
+  'freeze_week_used',
+  'freeze_consecutive_day',
+  'freeze_day_taken',
 ]);
 
 function errorKey(error: unknown): string {
@@ -116,12 +120,24 @@ export function ShopPage() {
   const historyTitle = (tx: CoinTransaction) => {
     const habit = tx.habit ? (habitTitles?.get(tx.habit) ?? '') : '';
     switch (tx.reason) {
-      case 'minimum_met':
+      case 'habit_minimum':
         return t('history.minReached', { habit });
-      case 'target_met':
+      case 'habit_partial':
+        return t('history.partialReached', { habit });
+      case 'habit_target':
         return t('history.goalReached', { habit });
-      case 'streak_freeze_purchase':
+      case 'habit_failed':
+        return t('history.failed', { habit });
+      case 'horizon_bonus':
+        return t('history.horizonBonus', { habit });
+      case 'freeze_purchase':
         return t('history.shieldBought');
+      case 'goal_lock_repurchase':
+        return t('history.lockRepurchase');
+      case 'goal_approved':
+        return t('history.goalApproved');
+      case 'goal_failed':
+        return t('history.goalFailed');
       case 'adjustment':
         return t('history.adjustment');
     }
@@ -137,8 +153,11 @@ export function ShopPage() {
             balance={formatNumber(balance, locale, 0)}
             earnTitle={t('earnTitle')}
             rewards={[
-              t('earn.min', { coins: wallet.data.coins_per_minimum }),
-              t('earn.goal', { coins: wallet.data.coins_per_target }),
+              t('earn.min', { coins: wallet.data.habit_coins.daily.minimum }),
+              t('earn.partial', { coins: wallet.data.habit_coins.daily.partial }),
+              t('earn.goal', { coins: wallet.data.habit_coins.daily.target }),
+              t('earn.failed', { coins: wallet.data.habit_coins.daily.failed }),
+              t('earn.longer'),
             ]}
           />
           <StreakShieldCard

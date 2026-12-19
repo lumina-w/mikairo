@@ -115,7 +115,7 @@ Qualifying actions: a `HabitLog` created or edited by the user, a
 | `habits` | a `HabitLog` created or edited in 30 days | `HabitLog` rows created that day |
 | `focus` | a completed `FocusSession` in 30 days | sessions completed that day |
 | `calendar` | an active `CalendarConnection` at the end of the day | connections created that day |
-| `gamification` | a `CoinTransaction` with reason `streak_freeze_purchase` in 30 days | such transactions that day |
+| `gamification` | a `CoinTransaction` with reason `freeze_purchase` in 30 days | such transactions that day |
 
 ## Security
 

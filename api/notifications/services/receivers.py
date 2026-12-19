@@ -63,6 +63,7 @@ def on_horizon_closed(sender: Any, horizon: Any, **kwargs: Any) -> None:
             "habit_id": str(horizon.habit_id),
             "horizon_id": str(horizon.id),
             "result": horizon.result,
+            "bonus": horizon.bonus,
         },
     )
 

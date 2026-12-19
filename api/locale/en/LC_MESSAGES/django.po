@@ -959,3 +959,30 @@ msgstr "%(count)s weeks clean. Keep it up!"
 
 msgid "%(count)s weeks in a row. Keep going!"
 msgstr "%(count)s weeks in a row. Keep going!"
+
+msgid "A day of that week is already protected"
+msgstr "A day of that week is already protected"
+
+msgid "Another habit already has a protected day on that date."
+msgstr "Another habit already has a protected day on that date."
+
+msgid "Only a habit due every day of the week can be protected."
+msgstr "Only a habit due every day of the week can be protected."
+
+msgid "Protected days cannot be in a row"
+msgstr "Protected days cannot be in a row"
+
+msgid "That date is already protected"
+msgstr "That date is already protected"
+
+msgid "That horizon is not locked."
+msgstr "That horizon is not locked."
+
+msgid "This habit already has a protected day that week."
+msgstr "This habit already has a protected day that week."
+
+msgid "This habit cannot take streak freezes"
+msgstr "This habit cannot take streak freezes"
+
+msgid "Two protected days of a habit cannot be in a row."
+msgstr "Two protected days of a habit cannot be in a row."

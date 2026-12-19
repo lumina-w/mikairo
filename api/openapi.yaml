@@ -165,8 +165,13 @@ paths:
                   reminders_per_habit_max: 10
                   sync_max_operations: 500
                 gamification:
-                  coins_per_minimum: 5
-                  coins_per_target: 5
+                  habit_coins:
+                    daily: {minimum: 2, partial: 4, target: 6, failed: -4}
+                    weekly: {minimum: 6, partial: 12, target: 18, failed: -12}
+                    biweekly: {minimum: 12, partial: 24, target: 36, failed: -24}
+                    monthly: {minimum: 24, partial: 48, target: 72, failed: -48}
+                    quarterly: {minimum: 72, partial: 144, target: 216, failed: -144}
+                  horizon_bonus_coins: 100
                   streak_freeze_price: 100
                   streak_freeze_window_hours: 48
                   streak_freeze_max_available: 3
@@ -5804,8 +5809,13 @@ paths:
                 available_freezes: 1
                 streak_freeze_price: 100
                 streak_freeze_max_available: 3
-                coins_per_minimum: 5
-                coins_per_target: 5
+                habit_coins:
+                  daily: {minimum: 2, partial: 4, target: 6, failed: -4}
+                  weekly: {minimum: 6, partial: 12, target: 18, failed: -12}
+                  biweekly: {minimum: 12, partial: 24, target: 36, failed: -24}
+                  monthly: {minimum: 24, partial: 48, target: 72, failed: -48}
+                  quarterly: {minimum: 72, partial: 144, target: 216, failed: -144}
+                horizon_bonus_coins: 100
         '401':
           $ref: '#/components/responses/Unauthorized'
         '429':
@@ -5861,11 +5871,13 @@ paths:
                 previous: null
                 results:
                 - id: 37e3f056-7c8e-4536-8b1c-2d3e4f5a6b7c
-                  amount: 5
-                  reason: minimum_met
+                  amount: 6
+                  reason: habit_target
                   habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
                   period_start: '2026-11-08'
+                  goal: null
                   streak_freeze: null
+                  horizon: null
                   balance_after: 145
                   created_at: '2026-11-09T05:05:10Z'
         '400':
@@ -5904,17 +5916,23 @@ paths:
                 freeze:
                   id: 48f40167-8d9f-4647-9c2d-3e4f5a6b7c8d
                   status: available
+                  source: purchase
                   purchased_at: '2026-11-09T14:30:00Z'
                   used_on_habit: null
-                  used_for_period_start: null
+                  used_on_date: null
                   used_at: null
                 wallet:
                   balance: 45
                   available_freezes: 2
                   streak_freeze_price: 100
                   streak_freeze_max_available: 3
-                  coins_per_minimum: 5
-                  coins_per_target: 5
+                  habit_coins:
+                    daily: {minimum: 2, partial: 4, target: 6, failed: -4}
+                    weekly: {minimum: 6, partial: 12, target: 18, failed: -12}
+                    biweekly: {minimum: 12, partial: 24, target: 36, failed: -24}
+                    monthly: {minimum: 24, partial: 48, target: 72, failed: -48}
+                    quarterly: {minimum: 72, partial: 144, target: 216, failed: -144}
+                  horizon_bonus_coins: 100
         '401':
           $ref: '#/components/responses/Unauthorized'
         '422':
@@ -5927,13 +5945,70 @@ paths:
       - freeze_limit_reached
       - idempotency_key_required
       - idempotency_key_reused
+  /store/goal-locks/{horizon}/repurchase:
+    post:
+      tags:
+      - gamification
+      operationId: repurchaseGoalLock
+      summary: Repurchase a locked goal horizon
+      description: |-
+        Flow 19 decision 6: pays the sum of the open locks of the horizon (`GET /goals/locks`) in one `goal_lock_repurchase` transaction and lifts them all; then goals of that horizon can be created or rescheduled again. All or nothing: a balance below the price answers `422 insufficient_coins` and charges nothing. A horizon without an open lock answers `404 not_found`. Online only (R30). Answers the wallet.
+
+        **Permission:** Authenticated user.
+
+        **Rules:** R18.
+
+        **Rate limit scope:** `purchase`.
+      parameters:
+      - name: horizon
+        in: path
+        required: true
+        schema:
+          type: string
+        description: The locked goal horizon, `monthly` or `quarterly`.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Repurchased
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wallet'
+              example:
+                balance: 20
+                available_freezes: 1
+                streak_freeze_price: 100
+                streak_freeze_max_available: 3
+                habit_coins:
+                  daily: {minimum: 2, partial: 4, target: 6, failed: -4}
+                  weekly: {minimum: 6, partial: 12, target: 18, failed: -12}
+                  biweekly: {minimum: 12, partial: 24, target: 36, failed: -24}
+                  monthly: {minimum: 24, partial: 48, target: 72, failed: -48}
+                  quarterly: {minimum: 72, partial: 144, target: 216, failed: -144}
+                horizon_bonus_coins: 100
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+      x-throttle-scope: purchase
+      x-error-codes:
+      - not_found
+      - insufficient_coins
+      - idempotency_key_required
+      - idempotency_key_reused
   /habits/{id}/streak-freeze:
     post:
       tags:
       - gamification
       operationId: applyStreakFreeze
-      summary: Protect a failed period with a freeze
+      summary: Protect a failed day with a freeze
       description: |-
+        Flow 19 (ADR 0019 section 6): only a closed, failed day of a daily habit with every weekday due (`freeze_habit_not_eligible`), within `STREAK_FREEZE_WINDOW_HOURS` after it closed; one per habit and week (`freeze_week_used`), never two days in a row of a habit (`freeze_consecutive_day`) and one per date across habits (`freeze_day_taken`). `period_start` is the day. The day stays failed and still deducts its coins; it keeps the week and the streak alive without adding a streak or milestone day.
+
         **Permission:** Authenticated user; the resource must belong to them.
 
         **Rules:** R19.
@@ -5991,9 +6066,10 @@ paths:
                 freeze:
                   id: 48f40167-8d9f-4647-9c2d-3e4f5a6b7c8d
                   status: used
+                  source: purchase
                   purchased_at: '2026-11-09T14:30:00Z'
                   used_on_habit: 3f2e1d0c-9b8a-4765-8432-10fedcba9876
-                  used_for_period_start: '2026-11-08'
+                  used_on_date: '2026-11-08'
                   used_at: '2026-11-09T14:30:00Z'
                 current_streak: 7
         '400':
@@ -6017,6 +6093,10 @@ paths:
       - period_not_failed
       - freeze_window_closed
       - period_already_protected
+      - freeze_habit_not_eligible
+      - freeze_week_used
+      - freeze_consecutive_day
+      - freeze_day_taken
   /notifications:
     get:
       tags:
@@ -7004,6 +7084,7 @@ components:
         `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`,
         `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`,
         `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`,
+        `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken`,
         `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`,
         `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`), `focus_no_block` (with `next_block_start`),
         `plan_limit_reached` (with `limit`).'
@@ -7153,13 +7234,68 @@ components:
       - manual
     CoinReason:
       type: string
+      description: 'Flow 19: habit periods pay `habit_minimum`, `habit_partial` or `habit_target` and deduct `habit_failed`;
+        `horizon_bonus` is the coins of an approved implementation horizon when three freezes are held.'
       enum:
-      - minimum_met
-      - target_met
-      - streak_freeze_purchase
+      - habit_minimum
+      - habit_partial
+      - habit_target
+      - habit_failed
+      - horizon_bonus
+      - freeze_purchase
+      - goal_lock_repurchase
       - adjustment
       - goal_approved
       - goal_failed
+    FreezeSource:
+      type: string
+      description: 'How a freeze was obtained: bought, or the bonus of an approved implementation horizon (flow 19).'
+      enum:
+      - purchase
+      - bonus
+    CoinAmounts:
+      type: object
+      description: Coins of one closed period of a habit by result (flow 19 decision 1); a failure deducts twice the minimum.
+      required:
+      - minimum
+      - partial
+      - target
+      - failed
+      properties:
+        minimum:
+          type: integer
+          minimum: 0
+        partial:
+          type: integer
+          minimum: 0
+        target:
+          type: integer
+          minimum: 0
+        failed:
+          type: integer
+          maximum: 0
+      additionalProperties: false
+    HabitCoins:
+      type: object
+      description: Coins by the habit's frequency (R18, flow 19).
+      required:
+      - daily
+      - weekly
+      - biweekly
+      - monthly
+      - quarterly
+      properties:
+        daily:
+          $ref: '#/components/schemas/CoinAmounts'
+        weekly:
+          $ref: '#/components/schemas/CoinAmounts'
+        biweekly:
+          $ref: '#/components/schemas/CoinAmounts'
+        monthly:
+          $ref: '#/components/schemas/CoinAmounts'
+        quarterly:
+          $ref: '#/components/schemas/CoinAmounts'
+      additionalProperties: false
     FreezeStatus:
       type: string
       enum:
@@ -7325,6 +7461,10 @@ components:
       - freeze_limit_reached
       - freeze_not_available
       - freeze_window_closed
+      - freeze_habit_not_eligible
+      - freeze_week_used
+      - freeze_consecutive_day
+      - freeze_day_taken
       - goal_branch_mismatch
       - goal_creation_locked
       - goal_has_calendar_habits
@@ -7504,16 +7644,18 @@ components:
         gamification:
           type: object
           required:
-          - coins_per_minimum
-          - coins_per_target
+          - habit_coins
+          - horizon_bonus_coins
           - streak_freeze_price
           - streak_freeze_window_hours
           - streak_freeze_max_available
           properties:
-            coins_per_minimum:
+            habit_coins:
+              $ref: '#/components/schemas/HabitCoins'
+            horizon_bonus_coins:
               type: integer
-            coins_per_target:
-              type: integer
+              minimum: 0
+              description: Coins of an approved implementation horizon when the user already holds the maximum of freezes.
             streak_freeze_price:
               type: integer
             streak_freeze_window_hours:
@@ -11415,8 +11557,8 @@ components:
       - available_freezes
       - streak_freeze_price
       - streak_freeze_max_available
-      - coins_per_minimum
-      - coins_per_target
+      - habit_coins
+      - horizon_bonus_coins
       properties:
         balance:
           type: integer
@@ -11429,10 +11571,12 @@ components:
         streak_freeze_max_available:
           type: integer
           description: Maximum number of `available` freezes (R19); a purchase at the limit answers `422 freeze_limit_reached`.
-        coins_per_minimum:
+        habit_coins:
+          $ref: '#/components/schemas/HabitCoins'
+        horizon_bonus_coins:
           type: integer
-        coins_per_target:
-          type: integer
+          minimum: 0
+          description: Coins of an approved implementation horizon when the user already holds the maximum of freezes.
       additionalProperties: false
     CoinTransaction:
       type: object
@@ -11444,6 +11588,7 @@ components:
       - period_start
       - goal
       - streak_freeze
+      - horizon
       - balance_after
       - created_at
       properties:
@@ -11475,6 +11620,12 @@ components:
           - string
           - 'null'
           format: uuid
+        horizon:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The implementation horizon of a `horizon_bonus` movement.
         balance_after:
           type: integer
           minimum: 0
@@ -11487,9 +11638,10 @@ components:
       required:
       - id
       - status
+      - source
       - purchased_at
       - used_on_habit
-      - used_for_period_start
+      - used_on_date
       - used_at
       properties:
         id:
@@ -11497,6 +11649,8 @@ components:
           format: uuid
         status:
           $ref: '#/components/schemas/FreezeStatus'
+        source:
+          $ref: '#/components/schemas/FreezeSource'
         purchased_at:
           type: string
           format: date-time
@@ -11505,11 +11659,12 @@ components:
           - string
           - 'null'
           format: uuid
-        used_for_period_start:
+        used_on_date:
           type:
           - string
           - 'null'
           format: date
+          description: The protected day (flow 19).
         used_at:
           type:
           - string
@@ -12300,7 +12455,7 @@ components:
           description: 'Ids and codes only, by type: `milestone` (`habit_id`, `milestone_id`, `threshold`, `threshold_unit`),
             `report_ready` (`horizon`, `period_start`), `goal_closed` (`goal_id`, `status`), `goal_progress` (`goal_id`,
             `progress_pct`, `expected_pct`, decimal strings), `habit_horizon_closed` (`habit_id`, `horizon_id`, `result`:
-            `approved` or `failed`), `limit_proposal` (`habit_id`, `period_start` of the approved week, `current_limit`,
+            `approved` or `failed`, `bonus`: `freeze`, `coins` or null, flow 19), `limit_proposal` (`habit_id`, `period_start` of the approved week, `current_limit`,
             `proposed_limit`, integers in the habit''s base unit), `calendar_sync_error` (`error_code`) and `calendar_link_broken`
             (`habit_id`). The client renders the text.'
         read_at:

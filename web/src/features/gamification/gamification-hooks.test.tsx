@@ -93,9 +93,7 @@ describe('streak freeze (R19)', () => {
     expect(applied.period.protected_by_freeze).toBe(true);
     expect((await db.period_results.get(offer.id))?.protected_by_freeze).toBe(true);
     await waitFor(() => expect(result.current.offers).toHaveLength(0));
-    await waitFor(() =>
-      expect(result.current.history.data?.[0]?.reason).toBe('streak_freeze_purchase'),
-    );
+    await waitFor(() => expect(result.current.history.data?.[0]?.reason).toBe('freeze_purchase'));
   });
 
   it('refuses a purchase at the maximum of available freezes without charging', async () => {

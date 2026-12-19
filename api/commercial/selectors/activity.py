@@ -57,7 +57,7 @@ def _features(day: date) -> list[dict[str, Any]]:
     start_30, end = _window(day, 30)
     start_1 = day_start(day)
     completed = FocusSession.objects.filter(status=FocusStatus.COMPLETED)
-    freezes = CoinTransaction.objects.filter(reason=CoinReason.STREAK_FREEZE_PURCHASE)
+    freezes = CoinTransaction.objects.filter(reason=CoinReason.FREEZE_PURCHASE)
     return [
         {
             "key": "habits",

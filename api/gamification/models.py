@@ -5,9 +5,13 @@ from core.models import BaseModel
 
 
 class CoinReason(models.TextChoices):
-    MINIMUM_MET = "minimum_met", "minimum_met"
-    TARGET_MET = "target_met", "target_met"
-    STREAK_FREEZE_PURCHASE = "streak_freeze_purchase", "streak_freeze_purchase"
+    HABIT_MINIMUM = "habit_minimum", "habit_minimum"
+    HABIT_PARTIAL = "habit_partial", "habit_partial"
+    HABIT_TARGET = "habit_target", "habit_target"
+    HABIT_FAILED = "habit_failed", "habit_failed"
+    HORIZON_BONUS = "horizon_bonus", "horizon_bonus"
+    FREEZE_PURCHASE = "freeze_purchase", "freeze_purchase"
+    GOAL_LOCK_REPURCHASE = "goal_lock_repurchase", "goal_lock_repurchase"
     ADJUSTMENT = "adjustment", "adjustment"
     GOAL_APPROVED = "goal_approved", "goal_approved"
     GOAL_FAILED = "goal_failed", "goal_failed"
@@ -18,6 +22,11 @@ class FreezeStatus(models.TextChoices):
     USED = "used", "used"
 
 
+class FreezeSource(models.TextChoices):
+    PURCHASE = "purchase", "purchase"
+    BONUS = "bonus", "bonus"  # an approved implementation horizon (flow 19 decision 3)
+
+
 class StreakFreeze(BaseModel):
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="streak_freezes"
@@ -25,11 +34,14 @@ class StreakFreeze(BaseModel):
     status = models.CharField(
         max_length=10, choices=FreezeStatus.choices, default=FreezeStatus.AVAILABLE
     )
+    source = models.CharField(
+        max_length=8, choices=FreezeSource.choices, default=FreezeSource.PURCHASE
+    )
     purchased_at = models.DateTimeField(auto_now_add=True)
     used_on_habit = models.ForeignKey(
         "habits.Habit", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
-    used_for_period_start = models.DateField(null=True, blank=True)
+    used_on_date = models.DateField(null=True, blank=True)
     used_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -53,6 +65,9 @@ class CoinTransaction(BaseModel):
     )
     streak_freeze = models.ForeignKey(
         StreakFreeze, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    horizon = models.ForeignKey(
+        "habits.HabitHorizon", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     idempotency_key = models.CharField(max_length=120)
     balance_after = models.PositiveIntegerField()
