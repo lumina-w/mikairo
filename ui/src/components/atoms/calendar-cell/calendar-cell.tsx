@@ -66,7 +66,8 @@ export function CalendarCell({
         !selected && !disabled && 'text-fg hover:bg-action-subtle',
         !selected && outside && 'text-fg-subtle',
         today && !selected && 'ring-1 ring-action ring-inset',
-        selected && 'bg-action font-medium text-on-action hover:bg-action-hover',
+        selected && 'bg-action font-medium text-on-action',
+        selected && !disabled && 'hover:bg-action-hover',
         disabled && 'cursor-not-allowed text-fg-subtle opacity-(--mk-opacity-disabled)',
         className,
       )}

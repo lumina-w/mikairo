@@ -31,6 +31,12 @@ describe('foundation tokens', () => {
     expect(themeReduced).toContain('animation: fade-in var(--mk-motion-reduced-fade) linear;');
   });
 
+  it('stops the spinner and skeleton loops under reduced motion', () => {
+    const theme = readFileSync('src/styles/theme.css', 'utf8');
+    const themeReduced = theme.split('@media (prefers-reduced-motion: reduce)')[1]!;
+    expect(themeReduced).toMatch(/\.animate-sync,\s*\.animate-skeleton\s*\{\s*animation: none;/);
+  });
+
   it('keeps timings under reduced motion, since they are not motion', () => {
     const css = readFileSync('src/styles/tokens.css', 'utf8');
     const [base, reduced] = css.split('@media (prefers-reduced-motion: reduce)');

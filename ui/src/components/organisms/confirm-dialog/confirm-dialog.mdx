@@ -121,8 +121,9 @@ ConfirmDialog has one size: the card is as wide as the screen less 16 px on each
     <tr>
       <td>Open</td>
       <td>
-        The product sets <code>open</code>: the scrim fades in, the card rises over{' '}
-        <code>motion-duration-base</code> and the focus lands on the cancel action. While{' '}
+        The product sets <code>open</code>: the scrim fades in over{' '}
+        <code>motion-duration-micro</code>, the card scales up from 98% and fades in over{' '}
+        <code>motion-duration-base</code>, and the focus lands on the cancel action. While{' '}
         <code>open</code> is <code>false</code> it renders nothing.
       </td>
       <ThemePreview of={ConfirmDialogStories.Playground} layout="cells" />
@@ -154,7 +155,8 @@ ConfirmDialog has one size: the card is as wide as the screen less 16 px on each
     { part: 'Icon disc and close', token: '--mk-size-tap' },
     { part: 'Gap between actions', token: '--mk-space-3' },
     { part: 'Layer', token: '--mk-z-index-modal' },
-    { part: 'Enter', token: '--mk-motion-duration-base' },
+    { part: 'Scrim enter', token: '--mk-motion-duration-micro' },
+    { part: 'Card enter', token: '--mk-motion-duration-base' },
   ]}
 />
 

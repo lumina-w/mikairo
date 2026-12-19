@@ -275,6 +275,7 @@ Any size can also take `fullWidth` and fill the width of its container, for the 
     { part: 'Focus outline', token: '--mk-color-action' },
     { part: 'Disabled', token: '--mk-opacity-disabled' },
     { part: 'Label', token: '--mk-text-style-control' },
+    { part: 'Label', token: '--mk-font-weight-semibold' },
     { part: 'Icons', token: '--mk-size-icon-sm' },
     { part: 'Transition', token: '--mk-motion-duration-micro' },
     { part: 'Transition', token: '--mk-motion-easing-standard' },
@@ -303,7 +304,7 @@ Button also takes every attribute of the native `button`, such as `onClick`, `fo
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. The button is a native `button`, activated with Enter and Space. Verified by `src/components/atoms/button/button.test.tsx`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px; the `toast` variant draws it in `toast-action-text`, which keeps 3:1 on the toast surface. The base outline is verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs to the button and reads its computed outline; the `toast` outline class by `src/components/atoms/button/button.test.tsx`.
 - [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). A control's name contains its visible text. The icon and the spinner are hidden, so the name is the label alone. Verified by `src/components/atoms/button/button.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every size is at least 44 px high; `sm` extends its hit area to `tap`. Verified by `src/components/atoms/button/button.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. `md` and `lg` are 44 and 48 px high; `sm` is 36 px and extends its hit area to `tap` (44 px). Verified by `src/components/atoms/button/button.test.tsx`.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The label names the button, `aria-disabled` and `aria-busy` expose its state, and the tooltip of a disabled or loading button describes it through `aria-describedby`. Verified by `src/components/atoms/button/button.test.tsx`.
 
 <table>

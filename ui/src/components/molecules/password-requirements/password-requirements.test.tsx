@@ -30,6 +30,18 @@ describe('PasswordRequirements', () => {
     expect(items[0]?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('gives each status its own icon shape', () => {
+    const shapes = (['pending', 'met', 'failed'] as const).map((status) => {
+      const { container, unmount } = render(
+        <PasswordRequirements requirements={rules(status)} statusLabels={statusLabels} />,
+      );
+      const shape = container.querySelectorAll('svg')[1]?.getAttribute('class');
+      unmount();
+      return shape;
+    });
+    expect(new Set(shapes).size).toBe(3);
+  });
+
   it('updates a rule in place as its status changes', () => {
     const { rerender } = render(
       <PasswordRequirements requirements={rules('pending')} statusLabels={statusLabels} />,

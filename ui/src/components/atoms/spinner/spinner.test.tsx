@@ -14,6 +14,7 @@ describe('Spinner', () => {
   it('announces its label as a status when it stands alone', () => {
     render(<Spinner label="Loading your week" />);
     expect(screen.getByRole('status')).toHaveTextContent('Loading your week');
+    expect(screen.getByRole('status').querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('uses the small icon size', () => {

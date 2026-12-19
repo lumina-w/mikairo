@@ -13,7 +13,7 @@ describe('IconButton', () => {
     expect(html).toContain('size-tap');
   });
 
-  it('hides its icon and calls onClick with the pointer and the keyboard', async () => {
+  it('hides its icon and calls onClick with the pointer, Enter and Space', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(<IconButton icon={X} aria-label="Close" onClick={onClick} />);
@@ -22,7 +22,8 @@ describe('IconButton', () => {
     await user.click(button);
     button.focus();
     await user.keyboard('{Enter}');
-    expect(onClick).toHaveBeenCalledTimes(2);
+    await user.keyboard(' ');
+    expect(onClick).toHaveBeenCalledTimes(3);
   });
 
   it('keeps the field variant without a fill and cross-fades its pressed glyph', () => {

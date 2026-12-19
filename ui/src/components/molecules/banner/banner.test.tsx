@@ -106,6 +106,39 @@ describe('Banner', () => {
     await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
   });
 
+  it('runs its action with Enter', async () => {
+    const user = userEvent.setup();
+    const onRetry = vi.fn();
+    render(
+      <Banner
+        {...required}
+        action={
+          <Button icon={RefreshCw} onClick={onRetry}>
+            Retry
+          </Button>
+        }
+      >
+        Early access ends soon.
+      </Banner>,
+    );
+    await user.tab();
+    await user.keyboard('{Enter}');
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('hands the focus to the control before it when the close button leaves at the end', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Before</button>
+        <Banner {...required}>Early access ends soon.</Banner>
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => expect(screen.queryByText('Early access ends soon.')).toBeNull());
+    expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+  });
+
   it('hands the focus to the next control when the close button leaves, and keeps one fade', async () => {
     const user = userEvent.setup();
     const first = vi.fn();

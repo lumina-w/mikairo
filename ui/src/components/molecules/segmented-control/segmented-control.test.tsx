@@ -37,6 +37,9 @@ describe('SegmentedControl', () => {
     expect(spanish).toHaveAttribute('lang', 'es');
     expect(spanish).toHaveAttribute('data-state', 'checked');
     expect(spanish.className).toContain('data-[state=checked]:border-border-control');
+    expect(spanish.className).toContain(
+      'data-[state=checked]:font-(weight:--mk-font-weight-semibold)',
+    );
     expect(screen.getByRole('radio', { name: 'English' })).not.toBeChecked();
   });
 

@@ -119,7 +119,7 @@ export function Banner({
           {children}
         </Text>
         {/* A button is a filled box, so it sits further from the text than a link does. */}
-        <div className={isLink ? 'mt-1' : 'mt-3'}>{action}</div>
+        <div className={isLink ? undefined : 'mt-2'}>{action}</div>
       </div>
       <IconButton
         variant="ghost"

@@ -253,7 +253,9 @@ Every other attribute of a native `textarea` (`name`, `value`, `defaultValue`, `
       <td>
         Give an example as the placeholder.
         <PracticeExample>
-          <code>{'<Textarea placeholder="Read two chapters before work" />'}</code>
+          <code>
+            {'<Textarea aria-label="Note" placeholder="Read two chapters before work" />'}
+          </code>
         </PracticeExample>
       </td>
       <td>
@@ -281,7 +283,11 @@ Every other attribute of a native `textarea` (`name`, `value`, `defaultValue`, `
       <td>
         Pair invalid with a message.
         <PracticeExample>
-          <code>{'<Textarea invalid aria-describedby="note-error" />'}</code>
+          <code>
+            {
+              '<Textarea aria-label="Note" placeholder="A note" invalid aria-describedby="note-error" />'
+            }
+          </code>
         </PracticeExample>
       </td>
       <td>

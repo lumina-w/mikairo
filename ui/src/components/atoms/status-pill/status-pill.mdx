@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A status pill names the state of something in one or two words, such as the state of a goal: Active, To close, Approved, Failed, Archived, Rescheduled, Target reached, or the Starting value of a reading. It is text in a rounded pill, not a control: it always shows an icon and words in semibold, the words carry the status, and the tone and the icon repeat it, so a status never rests on colour alone.
 
-StatusPill renders one other component of the library: an [Icon](?path=/docs/atoms-icon--docs) at the `xs` size, decorative, before the words, drawn from the `icon` the product passes. The goal screens place it in goal cards and the goal detail; no other component of the library renders it yet.
+StatusPill renders one other component of the library: an [Icon](?path=/docs/atoms-icon--docs) at the `xs` size, decorative, before the words, drawn from the `icon` the product passes. It is built for the goal cards and the goal detail, which no screen shows yet; no other component of the library renders it.
 
 ## When to use
 
@@ -247,7 +247,7 @@ The words are plain text in a `span`, so they are read, indexed and translated w
         <PracticeExample>
           <code>
             {
-              '<Stack direction="row">{title}<StatusPill icon={CircleDot}>Active</StatusPill></Stack>'
+              '<Stack direction="horizontal">{title}<StatusPill icon={CircleDot}>Active</StatusPill></Stack>'
             }
           </code>
         </PracticeExample>

@@ -22,6 +22,14 @@ describe('Popover', () => {
     expect(screen.getByRole('button', { name: 'Edit plan' })).toHaveFocus();
   });
 
+  it.each(['{Enter}', ' '])('opens from the keyboard with %s', async (key) => {
+    renderPopover();
+    screen.getByRole('button', { name: 'This week' }).focus();
+    await userEvent.keyboard(key);
+    expect(screen.getByRole('dialog', { name: 'Week plan' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit plan' })).toHaveFocus();
+  });
+
   it('closes with Escape and returns the focus to the trigger', async () => {
     renderPopover();
     const trigger = screen.getByRole('button', { name: 'This week' });

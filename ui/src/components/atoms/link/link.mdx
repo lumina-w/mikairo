@@ -59,6 +59,7 @@ Label text with a 44 px hit area; the underline appears on hover and focus.
   rows={[
     { part: 'Text', token: '--mk-color-action-text' },
     { part: 'Text', token: '--mk-text-style-label' },
+    { part: 'Text', token: '--mk-font-weight-semibold' },
     { part: 'Hit area', token: '--mk-size-tap' },
   ]}
 />
@@ -183,7 +184,7 @@ A link has no disabled state: a destination that is not available is not linked.
 
 ## Accessibility
 
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The link colour reaches only 2.77:1 against body text, so an inline link is also semibold, and underlined on hover and focus. Verified by `src/components/atoms/link/link.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The link colour reaches only 2.77:1 against body text in light mode and 1.68:1 in dark, so an inline link is also semibold, and underlined on hover and focus. The semibold weight and the underline classes are verified by `src/components/atoms/link/link.test.tsx`.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `action-text` and `fg-muted` are contrast pairs of the [Colors](?path=/docs/foundations-colors--docs) foundation. Verified by `tests/foundations.test.ts`.
 - [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of a link is clear from its text. The external text is part of the name. Verified by `src/components/atoms/link/link.test.tsx`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs to the control and reads the computed outline.

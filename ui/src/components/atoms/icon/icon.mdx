@@ -14,7 +14,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 Icon draws a Lucide glyph at a size of the [Iconography](?path=/docs/foundations-iconography--docs) foundation, with the library's 1.75 stroke. The library owns the `lucide-react` dependency, so a product imports Icon and never Lucide's components directly. Its tones are the colour roles of [Text](?path=/docs/atoms-text--docs), so an icon and the words next to it share one palette.
 
-These components draw their glyphs through Icon: [Button](?path=/docs/atoms-button--docs) and [IconButton](?path=/docs/atoms-iconbutton--docs) for their icon, [Spinner](?path=/docs/atoms-spinner--docs) for its ring, [Label](?path=/docs/atoms-label--docs) for the required asterisk, [Link](?path=/docs/atoms-link--docs) for the external mark, and [Banner](?path=/docs/molecules-banner--docs), [FieldMessage](?path=/docs/molecules-fieldmessage--docs), [PasswordRequirements](?path=/docs/molecules-passwordrequirements--docs), [Toast](?path=/docs/molecules-toast--docs) and [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) for their status glyphs.
+These components draw their glyphs through Icon: [Button](?path=/docs/atoms-button--docs) and [IconButton](?path=/docs/atoms-iconbutton--docs) for their icon, [Spinner](?path=/docs/atoms-spinner--docs) for its ring, [Label](?path=/docs/atoms-label--docs) for the required asterisk, [Link](?path=/docs/atoms-link--docs) for the external mark, [StatusPill](?path=/docs/atoms-statuspill--docs) for its status glyph, and [Banner](?path=/docs/molecules-banner--docs), [FieldMessage](?path=/docs/molecules-fieldmessage--docs), [PasswordRequirements](?path=/docs/molecules-passwordrequirements--docs), [Toast](?path=/docs/molecules-toast--docs) and [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) for their status glyphs.
 
 ## When to use
 
@@ -171,7 +171,10 @@ Without `tone`, the icon takes the text colour around it (`currentColor`), which
       <td>
         <code>icon-lg</code>
       </td>
-      <td>Alone in an icon button or a navigation bar.</td>
+      <td>
+        A navigation bar icon; no component of the library uses it yet (IconButton draws{' '}
+        <code>md</code>).
+      </td>
       <ThemePreview of={IconStories.Large} layout="cells" />
     </tr>
     <tr>

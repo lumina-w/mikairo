@@ -55,7 +55,8 @@ export interface PopoverProps {
 /**
  * A panel that floats next to its trigger, built on the Radix popover primitive. It opens on the
  * trigger, moves the focus into itself, keeps it there with Tab, and closes with Escape or a
- * click outside, returning the focus to the trigger. It is positioned `fixed` above the page, so
+ * click outside. Escape returns the focus to the trigger; after a click outside it stays where the
+ * person clicked. It is positioned `fixed` above the page, so
  * no container with hidden overflow clips it, and stays inside the trigger's theme scope.
  */
 export function Popover({

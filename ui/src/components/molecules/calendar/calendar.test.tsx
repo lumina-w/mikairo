@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Calendar, type CalendarProps } from '@/components/molecules/calendar';
@@ -69,6 +69,48 @@ describe('Calendar', () => {
     expect(screen.getByRole('button', { name: 'Thursday, January 21, 2027' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     expect(onSelect).toHaveBeenCalledWith('2027-01-21');
+  });
+
+  it('moves back, to the week end and by year with the keyboard and picks with Space', async () => {
+    const onSelect = renderCalendar();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('button', { name: 'Friday, December 18, 2026' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(screen.getByRole('button', { name: 'Friday, December 11, 2026' })).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    expect(screen.getByRole('button', { name: 'Sunday, December 13, 2026' })).toHaveFocus();
+    await userEvent.keyboard('{PageUp}');
+    expect(screen.getByRole('button', { name: 'Friday, November 13, 2026' })).toHaveFocus();
+    await userEvent.keyboard('{Shift>}{PageDown}{/Shift}');
+    expect(screen.getByRole('grid', { name: 'November 2027' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Saturday, November 13, 2027' })).toHaveFocus();
+    await userEvent.keyboard(' ');
+    expect(onSelect).toHaveBeenCalledWith('2027-11-13');
+  });
+
+  it('names the months and years views and marks the chosen month and year as pressed', async () => {
+    renderCalendar({ value: '2026-12-05' });
+    await userEvent.click(screen.getByRole('button', { name: /December 2026, Choose a month/ }));
+    const months = screen.getByRole('group', { name: /2026/ });
+    expect(within(months).getByRole('button', { name: 'Dec 2026' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(months).getByRole('button', { name: 'Nov 2026' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    within(months).getByRole('button', { name: 'Dec 2026' }).focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('button', { name: 'Nov 2026' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(screen.getByRole('button', { name: 'Aug 2026' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: /2026, Choose a year/ }));
+    const years = screen.getByRole('group');
+    expect(within(years).getByRole('button', { name: '2026' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 
   it('never picks a day out of min and max', async () => {

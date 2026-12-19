@@ -192,8 +192,9 @@ for (const { id } of components) {
   });
 }
 
-// WCAG 2.4.7: the first control a keyboard user reaches shows the focus outline. A control
-// draws it on itself, on the visible box after it (Checkbox) or on its container (Input).
+// WCAG 2.4.7: the first control a keyboard user reaches shows the focus outline, 2 px of
+// `action` offset by `offset-focus` (inside the control for TimeOption). A control draws it on
+// itself, on the visible box after it (Checkbox) or on its container (Input).
 for (const { id } of components) {
   test(`${id} shows a focus outline on keyboard focus`, async ({ page }) => {
     await page.goto(`/iframe.html?id=${id}--playground&viewMode=story`);
@@ -204,18 +205,33 @@ for (const { id } of components) {
       const root = document.querySelector('#storybook-root');
       const active = document.activeElement;
       if (!root || !active || !root.contains(active)) return null;
+      const probe = document.createElement('span');
+      probe.style.color = 'var(--mk-color-action)';
+      document.body.append(probe);
+      const action = getComputedStyle(probe).color;
+      probe.remove();
       const candidates: Element[] = [active];
       if (active.nextElementSibling) candidates.push(active.nextElementSibling);
       for (let node = active.parentElement; node && node !== root; node = node.parentElement) {
         candidates.push(node);
       }
-      return candidates.some((node) => {
-        const style = getComputedStyle(node);
-        return style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) >= 2;
-      });
+      const drawn = candidates
+        .map((node) => getComputedStyle(node))
+        .find(
+          (style) => style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) > 0,
+        );
+      if (!drawn) return { width: 0, color: '', offset: 0, action };
+      return {
+        width: Number.parseFloat(drawn.outlineWidth),
+        color: drawn.outlineColor,
+        offset: Math.abs(Number.parseFloat(drawn.outlineOffset)),
+        action,
+      };
     });
     test.skip(outline === null, 'The playground has no focusable control.');
-    expect(outline).toBe(true);
+    expect(outline!.width).toBeGreaterThanOrEqual(2);
+    expect(outline!.color).toBe(outline!.action);
+    expect(outline!.offset).toBe(2);
   });
 }
 

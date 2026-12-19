@@ -138,8 +138,8 @@ Banner has one size and takes the full width of its container, never less than 2
       <td>Appearing</td>
       <td>
         When it mounts, the banner fades in over <code>motion-duration-micro</code>; under reduced
-        motion every duration is 0 ms, so it appears at once. Here the follow-up goes somewhere,
-        such as a report, so it is a standalone Link, 4 px under the body.
+        motion it fades over <code>motion-reduced-fade</code> (150 ms). Here the follow-up goes
+        somewhere, such as a report, so it is a standalone Link, 4 px under the body.
       </td>
       <ThemePreview of={BannerStories.Appearing} layout="cells" />
     </tr>

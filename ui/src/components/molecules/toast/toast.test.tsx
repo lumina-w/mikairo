@@ -82,6 +82,20 @@ describe('Toast', () => {
     await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
   });
 
+  it('hands the focus to the next control when its close button leaves', async () => {
+    vi.useRealTimers();
+    const user = userEvent.setup();
+    render(
+      <>
+        <Toast dismissLabel="Close">Your calendar is syncing</Toast>
+        <button type="button">Open week</button>
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await vi.waitFor(() => expect(screen.queryByText('Your calendar is syncing')).toBeNull());
+    expect(screen.getByRole('button', { name: 'Open week' })).toHaveFocus();
+  });
+
   it('hands the focus to the control before it when its close button leaves', async () => {
     vi.useRealTimers();
     const user = userEvent.setup();

@@ -285,7 +285,7 @@ It follows the WAI-ARIA Authoring Practices [date picker dialog pattern](https:/
 
 - **Labels:** every text comes in `labels`, translated by the product: Previous month, Next years, Choose a month, Today, Clear. The arrows name where they go (Previous month), never just Previous.
 - **Hints:** `chooseMonth` and `chooseYear` are short commands read after the title (Choose a month), never the title again.
-- **Names:** the title, months, weekdays and each day's accessible name come from `locale`, with the first letter capitalized and abbreviation dots removed; never pass them by hand.
+- **Names:** every name comes from `locale`; never pass them by hand. The title and the visible month and weekday names have their first letter capitalized and abbreviation dots removed; the full weekday in `abbr` and each day's accessible name are the locale's own text (in Spanish, martes, 22 de diciembre de 2026).
 
 ## Do and don't
 

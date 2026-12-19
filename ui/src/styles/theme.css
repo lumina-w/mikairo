@@ -60,6 +60,7 @@
   --radius-sm: var(--mk-radius-sm);
   --radius-card: var(--mk-radius-card);
   --radius-sheet: var(--mk-radius-sheet);
+  --radius-full: var(--mk-radius-full);
 
   --tracking-display: var(--mk-letter-spacing-display);
   --tracking-heading: var(--mk-letter-spacing-heading);
