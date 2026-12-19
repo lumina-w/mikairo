@@ -109,8 +109,8 @@ Acceptance criteria:
 - Charts and sync refresh when the connection returns.
 - Habits, goals, labels, "Otro" subcategories, backlogs, reminders and
   presets are edited online and pulled for offline reading; the UI says when
-  an edit needs the connection. The stopwatch and ticking session plan items
-  work offline (rule R30).
+  an edit needs the connection. The stopwatch, ticking session plan items
+  and outcome metric readings work offline (rule R30, flow 20).
 
 Acceptance criteria:
 

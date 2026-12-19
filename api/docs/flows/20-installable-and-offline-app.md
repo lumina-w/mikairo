@@ -1,6 +1,9 @@
 # Flow 20. Installable and offline app
 
-Status: proposal, waiting for the owner (19-12-2026).
+Status: approved by the owner on 19-12-2026 (decisions 1 to 7 as
+recommended); API built on 19-12-2026. The web parts wait for their
+`@mikairo/ui` components (install offer, iOS sheet, sync indicator) or are
+listed in `web/docs/roadmap.md`.
 
 How the user installs the app, keeps it up to date and uses it with no
 connection: what is readable and writable offline, how pending changes and
@@ -22,7 +25,8 @@ in `/docs/architecture/offline-sync.md` and, on the web side,
 - [Local data](#local-data)
 - [API](#api)
 - [Web](#web)
-- [Decisions for the owner](#decisions-for-the-owner)
+- [How it is built](#how-it-is-built-19-12-2026)
+- [Owner decisions](#owner-decisions-approved-on-19-12-2026)
 
 ## Journey
 
@@ -183,9 +187,27 @@ Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
   install offer card, iOS install steps sheet, sync status indicator,
   pending changes list, "Needs a connection" hint on a disabled control.
 
-## Decisions for the owner
+## How it is built (19-12-2026)
 
-Each one has a recommendation; the owner approves or changes it.
+- `POST /sync/push` takes `metric_reading` (`MetricReadingSync`: `id`,
+  `metric`, `local_date`, `value`, `note`, `updated_at`), and its result's
+  `server_version` can be a `MetricReading`.
+- `goals.services.readings.push_reading` shares the validation and the write
+  of `record_reading`, takes the goal lock after `lock_change_seq` (ADR 0013)
+  and refreshes the goal's progress. A pushed reading whose id has a
+  `metric_reading` sync tombstone answers `not_found`, so a deleted reading
+  is never recreated by a late device.
+- `MetricReading.updated_at` is no longer `auto_now` (migration `goals`
+  0003): REST writes set server time, pushes the device's clamped instant.
+- No new error code and no new translation: the rejections reuse
+  `metric_not_outcome`, `goal_not_open`, `reading_is_start`, `not_found` and
+  `validation_error` (`immutable` on `metric` or `local_date`).
+- The web regenerates its types; the outbox writes for readings come with
+  the goal screens, and the other web decisions (install offer, manifest,
+  persistent storage, pending marks, sync indicator, installability test)
+  are web-only work.
+
+## Owner decisions (approved on 19-12-2026)
 
 1. **Install offer:** once on Today after the first logged day, "Not now"
    hides it 30 days on that device, always available in Settings › App; an

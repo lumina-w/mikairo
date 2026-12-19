@@ -573,6 +573,7 @@ def update_metric(metric: GoalMetric, data: dict[str, Any]) -> GoalMetric:
                 )
             elif reading.value != metric.start_value:
                 reading.value = int(metric.start_value or 0)
+                reading.updated_at = timezone.now()
                 reading.save(update_fields=["value", "updated_at"])
         else:
             metric.readings.all().delete()

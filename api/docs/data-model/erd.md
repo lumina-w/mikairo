@@ -468,7 +468,9 @@ Outcome metrics only: `metric_id`, `user_id`, `local_date`, `value` bigint,
 (`is_start`, one per metric, dated the metric's creation day) cannot be
 deleted; the others are one per metric and day (`uniq_metric_reading_per_day`)
 from the goal's `first_day` to its deadline. The latest day's value is the
-current value. Deleting one writes a sync tombstone.
+current value. Deleting one writes a sync tombstone. `updated_at` is the
+server time of a REST write or the device's instant of a pushed one (flow
+20, R13 last-write-wins); a deleted reading is never recreated by a push.
 
 ## Calendar
 

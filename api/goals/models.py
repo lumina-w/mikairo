@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from core.enums import (
     Currency,
@@ -127,6 +128,9 @@ class MetricReading(BaseModel, ChangeSeqModel):
     value = models.BigIntegerField()
     note = models.CharField(max_length=280, null=True, blank=True)
     is_start = models.BooleanField(default=False)
+    # Set by the server on REST writes and by the device on pushed ones, so
+    # the newest write wins across devices (flow 20, R13).
+    updated_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
         ordering = ["local_date", "-is_start", "created_at"]

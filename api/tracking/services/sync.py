@@ -230,11 +230,26 @@ def _push_plan_item(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str,
     return push_row(user, op, values, existing, updated_at), APPLIED, skew
 
 
+def _push_reading(user: Any, op: str, data: dict[str, Any]) -> tuple[Any, str, bool]:
+    from goals.serializers import MetricReadingSyncSerializer
+    from goals.services.readings import push_reading
+    from tracking.view_serializers import SyncDeleteSerializer
+
+    serializer: Any = SyncDeleteSerializer if op == "delete" else MetricReadingSyncSerializer
+    payload = serializer(data=data)
+    payload.is_valid(raise_exception=True)
+    values = dict(payload.validated_data)
+    updated_at, skew = clamp_updated_at(values["updated_at"])
+    row, status = push_reading(user, op, values, updated_at)
+    return row, status, skew
+
+
 PUSHERS = {
     "habit_log": _push_log,
     "focus_session": _push_session,
     "stopwatch_run": _push_run,
     "session_plan_item": _push_plan_item,
+    "metric_reading": _push_reading,
 }
 
 

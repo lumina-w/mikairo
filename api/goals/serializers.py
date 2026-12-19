@@ -92,6 +92,17 @@ class ReadingInputSerializer(serializers.Serializer):
     note = serializers.CharField(max_length=280, required=False, allow_null=True, allow_blank=True)
 
 
+class MetricReadingSyncSerializer(serializers.Serializer):
+    """An outcome metric reading pushed through `/sync/push` (flow 20)."""
+
+    id = serializers.UUIDField()
+    metric = serializers.UUIDField()
+    local_date = serializers.DateField()
+    value = _value()
+    note = serializers.CharField(max_length=280, required=False, allow_null=True, allow_blank=True)
+    updated_at = serializers.DateTimeField()
+
+
 class GoalArchiveSerializer(serializers.Serializer):
     habits = serializers.ListField(child=serializers.UUIDField(), required=False, max_length=50)
 

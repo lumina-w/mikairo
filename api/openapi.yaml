@@ -3216,7 +3216,7 @@ paths:
       operationId: pushSync
       summary: Push a batch of offline operations
       description: |-
-        Logs, focus sessions, stopwatch runs and session plan rows (`session_plan_item`, flow 16) only; other entities are edited online. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`.
+        Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16) and outcome metric readings (`metric_reading`, flow 20) only; other entities are edited online. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`.
 
         **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
 
@@ -7363,6 +7363,7 @@ components:
       - focus_session
       - stopwatch_run
       - session_plan_item
+      - metric_reading
     PullEntity:
       type: string
       enum:
@@ -10526,6 +10527,7 @@ components:
           - $ref: '#/components/schemas/FocusSessionSync'
           - $ref: '#/components/schemas/StopwatchRunSync'
           - $ref: '#/components/schemas/SessionPlanItemSync'
+          - $ref: '#/components/schemas/MetricReadingSync'
           - $ref: '#/components/schemas/SyncDelete'
       additionalProperties: false
     SyncDelete:
@@ -10600,6 +10602,7 @@ components:
           - $ref: '#/components/schemas/FocusSession'
           - $ref: '#/components/schemas/StopwatchRun'
           - $ref: '#/components/schemas/SessionPlanItem'
+          - $ref: '#/components/schemas/MetricReading'
           - type: 'null'
       additionalProperties: false
     SyncPushResponse:
@@ -11455,6 +11458,38 @@ components:
         is_deleted:
           type: boolean
           readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+    MetricReadingSync:
+      type: object
+      description: An outcome metric reading pushed through `/sync/push` (flow 20); `id` and `updated_at` from
+        the device.
+      required:
+      - id
+      - metric
+      - local_date
+      - value
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        metric:
+          type: string
+          format: uuid
+        local_date:
+          type: string
+          format: date
+        value:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 280
         updated_at:
           type: string
           format: date-time

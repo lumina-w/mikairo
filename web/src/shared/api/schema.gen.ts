@@ -1159,7 +1159,7 @@ export interface paths {
     put?: never;
     /**
      * Push a batch of offline operations
-     * @description Logs, focus sessions, stopwatch runs and session plan rows (`session_plan_item`, flow 16) only; other entities are edited online. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`.
+     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16) and outcome metric readings (`metric_reading`, flow 20) only; other entities are edited online. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`.
      *
      *     **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
      *
@@ -2646,7 +2646,8 @@ export interface components {
     /** @enum {string} */
     DashboardPeriod: 'week' | 'month' | 'quarter';
     /** @enum {string} */
-    SyncEntity: 'habit_log' | 'focus_session' | 'stopwatch_run' | 'session_plan_item';
+    SyncEntity:
+      'habit_log' | 'focus_session' | 'stopwatch_run' | 'session_plan_item' | 'metric_reading';
     /** @enum {string} */
     PullEntity:
       | 'subcategory'
@@ -3940,6 +3941,7 @@ export interface components {
         | components['schemas']['FocusSessionSync']
         | components['schemas']['StopwatchRunSync']
         | components['schemas']['SessionPlanItemSync']
+        | components['schemas']['MetricReadingSync']
         | components['schemas']['SyncDelete'];
     };
     SyncDelete: {
@@ -3969,6 +3971,7 @@ export interface components {
         | components['schemas']['FocusSession']
         | components['schemas']['StopwatchRun']
         | components['schemas']['SessionPlanItem']
+        | components['schemas']['MetricReading']
         | null;
     };
     SyncPushResponse: {
@@ -4283,6 +4286,19 @@ export interface components {
       moved: boolean;
       done: boolean;
       readonly is_deleted: boolean;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    /** @description An outcome metric reading pushed through `/sync/push` (flow 20); `id` and `updated_at` from the device. */
+    MetricReadingSync: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      metric: string;
+      /** Format: date */
+      local_date: string;
+      value: number;
+      note?: string | null;
       /** Format: date-time */
       updated_at: string;
     };

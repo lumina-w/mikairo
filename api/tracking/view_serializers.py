@@ -21,6 +21,7 @@ from focus.serializers import (
     SessionPlanItemSerializer,
     SessionPlanItemSyncSerializer,
 )
+from goals.serializers import MetricReadingSerializer, MetricReadingSyncSerializer
 from habits.models import HabitStatus
 from habits.serializers import quantity_field
 from integrations.serializers import CalendarEventInstanceSerializer
@@ -62,7 +63,13 @@ PULL_ENTITIES = [
     "milestone",
     "notification",
 ]
-SYNC_ENTITIES = ["habit_log", "focus_session", "stopwatch_run", "session_plan_item"]
+SYNC_ENTITIES = [
+    "habit_log",
+    "focus_session",
+    "stopwatch_run",
+    "session_plan_item",
+    "metric_reading",
+]
 
 
 def amount(**kwargs: Any) -> serializers.IntegerField:
@@ -258,6 +265,7 @@ SYNC_DATA = PolymorphicProxySerializer(
         FocusSessionSyncSerializer,
         StopwatchRunSyncSerializer,
         SessionPlanItemSyncSerializer,
+        MetricReadingSyncSerializer,
         SyncDeleteSerializer,
     ],
     resource_type_field_name=None,
@@ -269,6 +277,7 @@ SERVER_VERSION = {
         {"$ref": "#/components/schemas/FocusSession"},
         {"$ref": "#/components/schemas/StopwatchRun"},
         {"$ref": "#/components/schemas/SessionPlanItem"},
+        {"$ref": "#/components/schemas/MetricReading"},
         {"type": "null"},
     ]
 }
@@ -315,6 +324,8 @@ class SyncResultSerializer(serializers.Serializer):
             return StopwatchRunSerializer(row).data
         if obj["entity"] == "session_plan_item":
             return SessionPlanItemSerializer(row).data
+        if obj["entity"] == "metric_reading":
+            return MetricReadingSerializer(row).data
         return FocusSessionSerializer(row).data
 
 
