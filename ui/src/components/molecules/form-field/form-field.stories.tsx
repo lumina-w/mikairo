@@ -13,6 +13,24 @@ const errorMessages = {
 };
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
+const calendar = {
+  labels: {
+    open: 'Choose a date',
+    chooseMonth: 'Choose a month',
+    chooseYear: 'Choose a year',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    previousYear: 'Previous year',
+    nextYear: 'Next year',
+    previousYears: 'Previous years',
+    nextYears: 'Next years',
+    today: 'Today',
+    clear: 'Clear',
+  },
+  locale: 'en',
+  today: '2026-12-19',
+};
+
 const meta = {
   title: 'Molecules/FormField',
   component: FormField,
@@ -79,6 +97,7 @@ export const DateType: Story = {
   tags: ['!dev'],
   args: {
     type: 'date',
+    calendar,
     label: 'Start date',
     helper: 'The first day the habit counts',
     placeholder: 'dd/mm/yyyy',

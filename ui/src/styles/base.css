@@ -77,3 +77,7 @@ input[type='date'] {
 input[type='time'] {
   --mk-picker-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E");
 }
+/* A date field that opens the product's Calendar hides the browser's own picker button. */
+input[data-own-picker]::-webkit-calendar-picker-indicator {
+  display: none;
+}

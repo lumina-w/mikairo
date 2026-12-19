@@ -1,0 +1,102 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { Calendar, type CalendarProps } from '@/components/molecules/calendar';
+
+const labels = {
+  chooseMonth: 'Choose a month',
+  chooseYear: 'Choose a year',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  previousYear: 'Previous year',
+  nextYear: 'Next year',
+  previousYears: 'Previous years',
+  nextYears: 'Next years',
+  today: 'Today',
+  clear: 'Clear',
+};
+
+function renderCalendar(props: Partial<CalendarProps> = {}) {
+  const onSelect = vi.fn();
+  render(
+    <Calendar
+      labels={labels}
+      locale="en"
+      today="2026-12-19"
+      onSelect={onSelect}
+      initialFocus
+      {...props}
+    />,
+  );
+  return onSelect;
+}
+
+describe('Calendar', () => {
+  it('shows six weeks from the week start day and focuses today', () => {
+    renderCalendar();
+    const grid = screen.getByRole('grid', { name: 'December 2026' });
+    const headers = grid.querySelectorAll('th');
+    expect(headers[0]).toHaveAttribute('abbr', 'Monday');
+    expect(grid.querySelectorAll('tbody tr')).toHaveLength(6);
+    const today = screen.getByRole('button', { name: 'Saturday, December 19, 2026' });
+    expect(today).toHaveFocus();
+    expect(today).toHaveAttribute('aria-current', 'date');
+  });
+
+  it('starts the week on Sunday when week_start_day is 6', () => {
+    renderCalendar({ weekStartDay: 6 });
+    expect(screen.getByRole('grid').querySelector('th')).toHaveAttribute('abbr', 'Sunday');
+  });
+
+  it('marks the chosen day and returns a picked day as YYYY-MM-DD', async () => {
+    const onSelect = renderCalendar({ value: '2026-12-22' });
+    const chosen = screen.getByRole('button', { name: 'Tuesday, December 22, 2026' });
+    expect(chosen.closest('td')).toHaveAttribute('aria-selected', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Thursday, December 24, 2026' }));
+    expect(onSelect).toHaveBeenCalledWith('2026-12-24');
+  });
+
+  it('moves by day, week and month with the keyboard and picks with Enter', async () => {
+    const onSelect = renderCalendar();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('button', { name: 'Sunday, December 20, 2026' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('button', { name: 'Sunday, December 27, 2026' })).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    expect(screen.getByRole('button', { name: 'Monday, December 21, 2026' })).toHaveFocus();
+    await userEvent.keyboard('{PageDown}');
+    expect(screen.getByRole('grid', { name: 'January 2027' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Thursday, January 21, 2027' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(onSelect).toHaveBeenCalledWith('2027-01-21');
+  });
+
+  it('never picks a day out of min and max', async () => {
+    const onSelect = renderCalendar({ min: '2026-12-14', max: '2026-12-24' });
+    const early = screen.getByRole('button', { name: 'Thursday, December 10, 2026' });
+    expect(early).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(early);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('jumps through the year and month views', async () => {
+    const onSelect = renderCalendar({ value: '' });
+    await userEvent.click(screen.getByRole('button', { name: /December 2026, Choose a month/ }));
+    await userEvent.click(screen.getByRole('button', { name: /2026, Choose a year/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Previous years' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Previous years' }));
+    await userEvent.click(screen.getByRole('button', { name: '1998' }));
+    await userEvent.click(screen.getByRole('button', { name: 'March 1998' }));
+    expect(screen.getByRole('grid', { name: 'March 1998' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Monday, March 2, 1998' }));
+    expect(onSelect).toHaveBeenCalledWith('1998-03-02');
+  });
+
+  it('picks today and clears the value from its actions', async () => {
+    const onSelect = renderCalendar({ value: '2026-12-22' });
+    await userEvent.click(screen.getByRole('button', { name: 'Today' }));
+    expect(onSelect).toHaveBeenLastCalledWith('2026-12-19');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(onSelect).toHaveBeenLastCalledWith('');
+  });
+});

@@ -7,6 +7,8 @@ export type {
   ButtonSize,
   ButtonVariant,
 } from '@/components/atoms/button';
+export { CalendarCell } from '@/components/atoms/calendar-cell';
+export type { CalendarCellKind, CalendarCellProps } from '@/components/atoms/calendar-cell';
 export { Checkbox } from '@/components/atoms/checkbox';
 export type { CheckboxDisabledProps, CheckboxProps } from '@/components/atoms/checkbox';
 export { Divider } from '@/components/atoms/divider';
@@ -40,6 +42,8 @@ export { Link } from '@/components/atoms/link';
 export type { LinkProps, LinkTone, LinkVariant } from '@/components/atoms/link';
 export { Logo } from '@/components/atoms/logo';
 export type { LogoProps, LogoSize, LogoTone, LogoVariant } from '@/components/atoms/logo';
+export { Popover } from '@/components/atoms/popover';
+export type { PopoverAlign, PopoverProps, PopoverSide } from '@/components/atoms/popover';
 export { Skeleton } from '@/components/atoms/skeleton';
 export type { SkeletonProps, SkeletonShape } from '@/components/atoms/skeleton';
 export { Spinner } from '@/components/atoms/spinner';

@@ -1,0 +1,72 @@
+import * as RadixPopover from '@radix-ui/react-popover';
+import type { ReactElement, ReactNode } from 'react';
+import { cn } from '@/lib/cn';
+
+export type PopoverAlign = 'start' | 'center' | 'end';
+export type PopoverSide = 'top' | 'bottom';
+
+export interface PopoverProps {
+  /** Where the panel lines up with its trigger: the start edge by default. */
+  align?: PopoverAlign;
+  /** The content of the panel, such as a Calendar. */
+  children: ReactNode;
+  /** Extra classes for the panel, such as its padding. */
+  className?: string;
+  /** Opens the panel from the first render, for documentation previews. */
+  defaultOpen?: boolean;
+  /** Names the panel for assistive technology, such as "Choose a date". */
+  label: string;
+  /**
+   * Runs when the panel opens, before the focus moves to its first control. Call
+   * `event.preventDefault()` when the content focuses its own control, such as a Calendar's day.
+   */
+  onOpenAutoFocus?: (event: Event) => void;
+  /** Runs when the panel opens or closes; pair it with `open` to own the state. */
+  onOpenChange?: (open: boolean) => void;
+  /** Whether the panel is open, when the product owns the state. */
+  open?: boolean;
+  /** Where the panel sits; it flips to the other side when there is no room. */
+  side?: PopoverSide;
+  /** The element that opens the panel: one button, such as an IconButton. */
+  trigger: ReactElement;
+}
+
+/**
+ * A panel that floats next to its trigger, built on the Radix popover primitive. It opens on the
+ * trigger, moves the focus into itself, keeps it there with Tab, and closes with Escape or a
+ * click outside, returning the focus to the trigger. It is positioned `fixed` above the page, so
+ * no container with hidden overflow clips it, and stays inside the trigger's theme scope.
+ */
+export function Popover({
+  align = 'start',
+  children,
+  className,
+  defaultOpen,
+  label,
+  onOpenAutoFocus,
+  onOpenChange,
+  open,
+  side = 'bottom',
+  trigger,
+}: PopoverProps) {
+  return (
+    <RadixPopover.Root defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
+      <RadixPopover.Trigger asChild>{trigger}</RadixPopover.Trigger>
+      <RadixPopover.Content
+        aria-label={label}
+        align={align}
+        side={side}
+        sideOffset={4}
+        collisionPadding={8}
+        onOpenAutoFocus={onOpenAutoFocus}
+        className={cn(
+          'z-(--mk-z-index-popover) animate-fade-in rounded-card border border-border bg-surface-elevated p-3 text-fg shadow-float',
+          'focus-visible:outline-none',
+          className,
+        )}
+      >
+        {children}
+      </RadixPopover.Content>
+    </RadixPopover.Root>
+  );
+}

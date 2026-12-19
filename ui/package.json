@@ -99,6 +99,7 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
+    "@radix-ui/react-popover": "1.4.1",
     "@radix-ui/react-radio-group": "1.5.5",
     "@radix-ui/react-slot": "1.5.3",
     "@radix-ui/react-tooltip": "1.5.0",

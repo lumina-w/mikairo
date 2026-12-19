@@ -1,0 +1,178 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as PopoverStories from './popover.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={PopoverStories} />
+
+# Popover
+
+## Overview
+
+**Status:** `beta`
+
+A popover is a panel that floats next to the button that opens it and holds controls the person uses there, such as the [Calendar](?path=/docs/molecules-calendar--docs) of a date field. It is a non-modal dialog built on the Radix popover primitive: the focus moves into it, Escape or a click outside closes it, and the focus returns to the button.
+
+## When to use
+
+- **A small set of controls tied to one button:** the calendar of a date field, a short plan for the week.
+- **A short hint about a control:** Use a [Tooltip](?path=/docs/atoms-tooltip--docs) instead.
+- **A task that needs the person's full attention or a confirmation:** Use a dialog.
+- **Content the person must see without acting:** Put it on the page.
+
+## Anatomy
+
+1. **Trigger:** the one button that opens the panel, passed as `trigger`; it gets `aria-expanded`.
+2. **Panel:** `surface-elevated`, a `border` line, the `card` radius and the `float` shadow, on the side set by `side`. It fades in on open.
+
+<ThemePreview of={PopoverStories.Playground} />
+
+## Variants
+
+### Start
+
+The default: the panel lines up with the start edge of its trigger.
+
+**When to use:** a trigger at the start of a row or of a field.
+
+**When not to use:** a trigger at the end edge of the screen; use `end` instead.
+
+<ThemePreview of={PopoverStories.Playground} />
+
+### End
+
+The panel lines up with the end edge of its trigger.
+
+**When to use:** a trigger at the end of a field, such as the calendar button of a date field.
+
+**When not to use:** a trigger at the start edge of the screen; use `start` instead.
+
+<ThemePreview of={PopoverStories.AlignEnd} />
+
+## Sizes
+
+Popover has one size: the panel takes the size of its content, with 12 px of padding.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Closed</td>
+      <td>Before the trigger is used, and after Escape, a click outside or a choice inside.</td>
+      <ThemePreview of={PopoverStories.Closed} layout="cells" />
+    </tr>
+    <tr>
+      <td>Open</td>
+      <td>The trigger was clicked or pressed; the focus is inside the panel.</td>
+      <ThemePreview of={PopoverStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Panel', token: '--mk-color-surface-elevated' },
+    { part: 'Panel', token: '--mk-color-border' },
+    { part: 'Panel', token: '--mk-radius-card' },
+    { part: 'Panel', token: '--mk-shadow-float' },
+    { part: 'Panel', token: '--mk-z-index-popover' },
+    { part: 'Panel on open', token: '--mk-motion-duration-micro' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={PopoverStories} />
+
+The panel is rendered next to its trigger, not in a portal, and positioned `fixed`: no container with hidden overflow clips it, and it keeps the theme of the place it opens from. It flips to the other side when there is no room.
+
+## Accessibility
+
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Enter or Space on the trigger opens the panel and moves the focus into it; Escape closes it. Verified by `src/components/atoms/popover/popover.test.tsx`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus moves into the panel on open and back to the trigger on close. Verified by `src/components/atoms/popover/popover.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). The panel is a dialog named by `label`, and the trigger tells whether it is open with `aria-expanded`. Verified by `src/components/atoms/popover/popover.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>On the trigger, opens the panel and moves the focus into it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves between the controls of the panel, and stays inside it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the panel and returns the focus to the trigger.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** what the panel is for, such as Choose a date, in the product's language.
+- **Length:** a few controls; a form with several steps belongs in a dialog or a page.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the panel by what it is for.
+        <PracticeExample>
+          <code>{'<Popover label="Choose a date" …>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name it by its shape.
+        <PracticeExample>
+          <code>{'<Popover label="Popup" …>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Open it from a button.
+        <PracticeExample>
+          <code>{'trigger={<IconButton icon={Calendar} aria-label="Choose a date" />}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Open it on hover.
+        <PracticeExample>
+          <code>{'<div onMouseEnter={open}>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

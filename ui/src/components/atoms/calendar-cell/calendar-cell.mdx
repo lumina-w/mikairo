@@ -1,0 +1,168 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as CalendarCellStories from './calendar-cell.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={CalendarCellStories} />
+
+# CalendarCell
+
+## Overview
+
+**Status:** `beta`
+
+A calendar cell is one choosable day, month or year of a [Calendar](?path=/docs/molecules-calendar--docs). It is a button that shows where today is, which value is chosen and which values are out of range, never by colour alone: today has a ring, the chosen value a fill, and a value out of range is faded and announced as unavailable.
+
+## When to use
+
+- **A day, month or year inside a Calendar:** the Calendar renders them; a product does not place cells on its own.
+- **Any other choice in a grid:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) or radio buttons.
+
+## Anatomy
+
+1. **Cell:** a button at the `control-sm` height (36 px), with the `control` radius; days are square.
+2. **Value:** the day number, or the short month or the year, in the `body` style with tabular figures.
+
+<ThemePreview of={CalendarCellStories.Playground} />
+
+## Variants
+
+### Day
+
+The default: a square cell with the day of the month.
+
+**When to use:** the days grid of a Calendar.
+
+**When not to use:** a month or a year; use `month` or `year`.
+
+<ThemePreview of={CalendarCellStories.Playground} />
+
+### Month
+
+A wide cell with the short month name, three to a row.
+
+**When to use:** the months view of a Calendar.
+
+**When not to use:** a day; use `day`.
+
+<ThemePreview of={CalendarCellStories.Month} />
+
+### Year
+
+A wide cell with the year, three to a row.
+
+**When to use:** the years view of a Calendar.
+
+**When not to use:** a day; use `day`.
+
+<ThemePreview of={CalendarCellStories.Year} />
+
+## Sizes
+
+CalendarCell has one size: 36 px high, above the 24 px target of WCAG 2.5.8, so a week of seven days fits a phone.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Default</td>
+      <td>A day of the shown month that can be chosen. Hover fills it with `action-subtle`.</td>
+      <ThemePreview of={CalendarCellStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Today</td>
+      <td>Today, the current month or the current year: an `action` ring and `aria-current`.</td>
+      <ThemePreview of={CalendarCellStories.Today} layout="cells" />
+    </tr>
+    <tr>
+      <td>Selected</td>
+      <td>The chosen value: filled with `action`, the value in `on-action`.</td>
+      <ThemePreview of={CalendarCellStories.Selected} layout="cells" />
+    </tr>
+    <tr>
+      <td>Selected today</td>
+      <td>The chosen value is today: the fill wins over the ring.</td>
+      <ThemePreview of={CalendarCellStories.SelectedToday} layout="cells" />
+    </tr>
+    <tr>
+      <td>Outside</td>
+      <td>A day of the previous or next month that fills the week, in `fg-subtle`.</td>
+      <ThemePreview of={CalendarCellStories.Outside} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled (<code>aria-disabled</code>)
+      </td>
+      <td>Out of `min` and `max`: faded, still focusable, never chosen.</td>
+      <ThemePreview of={CalendarCellStories.Disabled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Cell', token: '--mk-radius-control' },
+    { part: 'Cell', token: '--mk-size-control-sm' },
+    { part: 'Cell on hover', token: '--mk-color-action-subtle' },
+    { part: 'Today ring', token: '--mk-color-action' },
+    { part: 'Selected fill', token: '--mk-color-action' },
+    { part: 'Selected value', token: '--mk-color-on-action' },
+    { part: 'Value', token: '--mk-text-style-body' },
+    { part: 'Outside value', token: '--mk-color-fg-subtle' },
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CalendarCellStories} />
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only way a state is shown. Today has a ring and `aria-current="date"`, the chosen value a fill and `aria-selected` on its grid cell, and an unavailable value is faded and `aria-disabled`. Verified by `src/components/atoms/calendar-cell/calendar-cell.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. A cell is 36 px.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). A day is named by its full date, such as Saturday, December 19, 2026, through `aria-label`. Verified by `src/components/atoms/calendar-cell/calendar-cell.test.tsx`.
+
+The keys belong to the [Calendar](?path=/docs/molecules-calendar--docs), which moves the focus between cells.
+
+## Content
+
+- **Day:** the number only; the full date is its accessible name.
+- **Month:** the short name in the product's language, such as Dec or dic.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name a day by its full date.
+        <PracticeExample>
+          <code>{'<CalendarCell aria-label="Saturday, December 19, 2026">19</CalendarCell>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a day named only by its number.
+        <PracticeExample>
+          <code>{'<CalendarCell>19</CalendarCell>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

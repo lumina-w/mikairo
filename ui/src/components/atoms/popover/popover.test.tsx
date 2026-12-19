@@ -1,0 +1,44 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { Popover } from '@/components/atoms/popover';
+
+function renderPopover() {
+  return render(
+    <Popover label="Week plan" trigger={<button type="button">This week</button>}>
+      <button type="button">Edit plan</button>
+    </Popover>,
+  );
+}
+
+describe('Popover', () => {
+  it('opens on its trigger as a named dialog and moves the focus inside', async () => {
+    renderPopover();
+    const trigger = screen.getByRole('button', { name: 'This week' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(trigger);
+    expect(screen.getByRole('dialog', { name: 'Week plan' })).toBeInTheDocument();
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Edit plan' })).toHaveFocus();
+  });
+
+  it('closes with Escape and returns the focus to the trigger', async () => {
+    renderPopover();
+    const trigger = screen.getByRole('button', { name: 'This week' });
+    await userEvent.click(trigger);
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('renders inline, inside the trigger theme scope', () => {
+    const { container } = render(
+      <div data-theme="dark">
+        <Popover label="Week plan" defaultOpen trigger={<button type="button">This week</button>}>
+          Plan
+        </Popover>
+      </div>,
+    );
+    expect(container.querySelector('[data-theme="dark"] [role="dialog"]')).not.toBeNull();
+  });
+});

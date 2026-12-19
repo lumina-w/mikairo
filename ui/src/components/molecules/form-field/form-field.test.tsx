@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { FormField, type FormFieldProps } from '@/components/molecules/form-field';
 
 const errorMessages = {
@@ -19,6 +19,24 @@ const text = {
   counterLabel: (length: number, maxLength: number) => `${length} of ${maxLength} characters`,
   errorMessages,
 } satisfies FormFieldProps;
+
+const calendar = {
+  labels: {
+    open: 'Choose a date',
+    chooseMonth: 'Choose a month',
+    chooseYear: 'Choose a year',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    previousYear: 'Previous year',
+    nextYear: 'Next year',
+    previousYears: 'Previous years',
+    nextYears: 'Next years',
+    today: 'Today',
+    clear: 'Clear',
+  },
+  locale: 'en',
+  today: '2026-12-19',
+};
 
 describe('FormField', () => {
   it('renders on the server with its label, placeholder and helper', () => {
@@ -103,6 +121,7 @@ describe('FormField', () => {
     const { container } = render(
       <FormField
         type="date"
+        calendar={calendar}
         label="Start date"
         helper="The first day"
         placeholder="dd/mm/yyyy"
@@ -114,6 +133,48 @@ describe('FormField', () => {
     fireEvent.change(input, { target: { value: '2026-11-30' } });
     fireEvent.blur(input);
     expect(screen.getByText('Enter a higher value')).toBeInTheDocument();
+  });
+
+  it('opens the product calendar and writes the picked day like typing', async () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <FormField
+        type="date"
+        calendar={calendar}
+        label="Start date"
+        helper="The first day"
+        placeholder="dd/mm/yyyy"
+        errorMessages={errorMessages}
+        onChange={onChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Choose a date' }));
+    const dialog = screen.getByRole('dialog', { name: 'Choose a date' });
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Saturday, December 19, 2026' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Tuesday, December 22, 2026' }));
+    const input = container.querySelector('input[type="date"]') as HTMLInputElement;
+    expect(input).toHaveValue('2026-12-22');
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('opens the calendar with Alt and Down from the field', async () => {
+    const { container } = render(
+      <FormField
+        type="date"
+        calendar={calendar}
+        label="Start date"
+        helper="The first day"
+        placeholder="dd/mm/yyyy"
+        errorMessages={errorMessages}
+      />,
+    );
+    const input = container.querySelector('input[type="date"]') as HTMLInputElement;
+    expect(input).toHaveAttribute('data-own-picker');
+    input.focus();
+    await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+    expect(screen.getByRole('dialog', { name: 'Choose a date' })).toBeInTheDocument();
   });
 
   it('shows its messages when the form is submitted, not the browser bubble', () => {
