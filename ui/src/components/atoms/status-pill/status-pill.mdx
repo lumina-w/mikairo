@@ -10,9 +10,9 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A status pill names the state of something in one or two words, such as the state of a goal: Active, To close, Approved, Failed, Archived, Rescheduled, Target reached, or the Starting value of a reading. It is text in a rounded pill, not a control: the words carry the status, and the tone and the optional icon only repeat it.
+A status pill names the state of something in one or two words, such as the state of a goal: Active, To close, Approved, Failed, Archived, Rescheduled, Target reached, or the Starting value of a reading. It is text in a rounded pill, not a control: it always shows an icon and words in semibold, the words carry the status, and the tone and the icon repeat it, so a status never rests on colour alone.
 
-StatusPill renders one other component of the library: an [Icon](?path=/docs/atoms-icon--docs) at the `xs` size, decorative, before the words, when the product passes `icon`. The goal screens place it in goal cards and the goal detail; no other component of the library renders it yet.
+StatusPill renders one other component of the library: an [Icon](?path=/docs/atoms-icon--docs) at the `xs` size, decorative, before the words, drawn from the `icon` the product passes. The goal screens place it in goal cards and the goal detail; no other component of the library renders it yet.
 
 ## When to use
 
@@ -24,8 +24,8 @@ StatusPill renders one other component of the library: an [Icon](?path=/docs/ato
 ## Anatomy
 
 1. **Pill:** an inline `span`, 24 px high (`status-pill`), with 8 px of padding on each side, the `full` radius and the subtle fill of its tone.
-2. **Icon (optional):** an [Icon](?path=/docs/atoms-icon--docs) at the `xs` size (12 px), decorative, in the colour of the words, 4 px before them.
-3. **Words:** the `children`, 12 px (`font-size-xs`) at the `medium` weight, on one line that never wraps, in the text role of the tone.
+2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at the `xs` size (12 px), the size the Icon page gives a status pill, decorative, in the colour of the words, 4 px before them.
+3. **Words:** the `children`, 12 px (`font-size-xs`) at the `semibold` weight (600, the heaviest weight shipped for Inter), on one line that never wraps, in the text role of the tone.
 
 <ThemePreview of={StatusPillStories.Playground} />
 
@@ -109,15 +109,24 @@ StatusPill renders one other component of the library: an [Icon](?path=/docs/ato
   </tbody>
 </table>
 
-### With an icon
+### Icons
 
-`icon` draws a Lucide glyph before the words, for a state the eye should find at a glance, such as Archived or Rescheduled. The icon is decorative: the words alone name the state.
+`icon` is required: a status always shows an icon and words (the design accessibility rule). Each state keeps one icon across the product, imported from `lucide-react` by the product, and only the words name it. The goal states use:
 
-**When to use:** a state that the list shows rarely, so it stands out, such as Archived or Rescheduled.
+- **Active:** `CircleDot`, `neutral`.
+- **To close:** `Clock`, `warning`.
+- **Approved:** `Check`, `success`.
+- **Failed:** `X`, `danger`.
+- **Archived:** `Archive`, `neutral`.
+- **Rescheduled:** `CalendarSync`, `neutral`.
+- **Target reached:** `Trophy`, `gold`.
+- **Starting value** of a reading: `Flag`, `info`.
 
-**When not to use:** to tell two states apart by the icon alone; the words must differ.
+**When to use:** every pill; the icon tells apart the `neutral` states at a glance, such as Archived and Rescheduled.
 
-<ThemePreview of={StatusPillStories.WithIcon} />
+**When not to use:** an icon that differs from the one the state uses elsewhere in the product.
+
+<ThemePreview of={StatusPillStories.Archived} />
 
 <ThemePreview of={StatusPillStories.Rescheduled} />
 
@@ -140,7 +149,7 @@ StatusPill has one state: it is static text and never interactive, so it has no 
     { part: 'Icon', token: '--mk-size-icon-xs' },
     { part: 'Words', token: '--mk-font-size-xs' },
     { part: 'Words', token: '--mk-line-height-xs' },
-    { part: 'Words', token: '--mk-font-weight-medium' },
+    { part: 'Words', token: '--mk-font-weight-semibold' },
     { part: 'Neutral', token: '--mk-color-surface-sunken' },
     { part: 'Neutral', token: '--mk-color-fg-muted' },
     { part: 'Info', token: '--mk-color-info-subtle' },
@@ -160,21 +169,23 @@ StatusPill has one state: it is static text and never interactive, so it has no 
 
 <PropsTable of={StatusPillStories} />
 
-`children` is the status in words, in the product's language. `tone` picks the colour role and `icon` an optional glyph, imported from `lucide-react` by the product. StatusPill takes no `className`, `size` or `onClick`: its look is fixed, and a pill is never a control.
+`children` is the status in words, in the product's language. `tone` picks the colour role and `icon` the required glyph, a Lucide icon component imported from `lucide-react` by the product, so only the icons in use reach the bundle. StatusPill takes no `className`, `size` or `onClick`: its look is fixed, and a pill is never a control.
 
 ## Accessibility
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The icon is `aria-hidden`, since the words already say the state. Verified by `src/components/atoms/status-pill/status-pill.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each state is named in words; the tone only repeats them. Verified by `src/components/atoms/status-pill/status-pill.test.tsx`, which reads the words of the pill.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Every pill shows an icon and the state in words, as the design accessibility rule asks of a status; the tone only repeats them. Verified by `src/components/atoms/status-pill/status-pill.test.tsx`, which reads the words of the pill.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. Each tone's text role on its subtle fill, in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
 - [1.4.12 Text Spacing](https://www.w3.org/TR/WCAG22/#text-spacing). Content adapts when the reader increases text spacing. The pill has a fixed height but no fixed width, and its words do not wrap, so wider letter and word spacing widens the pill instead of clipping the words. Not yet verified by a test: the e2e suite does not apply text spacing overrides.
 
 StatusPill takes no keyboard input: it is not focusable, and a screen reader reads its words in the flow of the text around it.
 
+The words are plain text in a `span`, so they are read, indexed and translated with the text around them, and the pill adds no script: it is styled by classes alone, and the product imports one Lucide icon per state.
+
 ## Content
 
 - **Words:** one or two words, sentence case, no final period, passed by the product in its language: Active, To close, Approved.
-- **Icon:** only for a state that is rare in the list; the same state always uses the same icon.
+- **Icon:** the one the state uses everywhere in the product, from the list under Icons.
 
 ## Do and don't
 
@@ -190,7 +201,7 @@ StatusPill takes no keyboard input: it is not focusable, and a screen reader rea
       <td>
         Name the state in words.
         <PracticeExample>
-          <code>{'<StatusPill tone="danger">Failed</StatusPill>'}</code>
+          <code>{'<StatusPill tone="danger" icon={X}>Failed</StatusPill>'}</code>
         </PracticeExample>
       </td>
       <td>
@@ -204,27 +215,29 @@ StatusPill takes no keyboard input: it is not focusable, and a screen reader rea
       <td>
         Keep it to a word or two.
         <PracticeExample>
-          <code>{'<StatusPill tone="warning">To close</StatusPill>'}</code>
+          <code>{'<StatusPill tone="warning" icon={Clock}>To close</StatusPill>'}</code>
         </PracticeExample>
       </td>
       <td>
         Write a sentence in a pill.
         <PracticeExample>
-          <code>{'<StatusPill>Close this goal before Sunday</StatusPill>'}</code>
+          <code>
+            {'<StatusPill tone="warning" icon={Clock}>Close this goal before Sunday</StatusPill>'}
+          </code>
         </PracticeExample>
       </td>
     </tr>
     <tr>
       <td>
-        Keep one tone per state across the product.
+        Keep one tone and one icon per state across the product.
         <PracticeExample>
-          <code>{'<StatusPill tone="success">Approved</StatusPill>'}</code>
+          <code>{'<StatusPill tone="success" icon={Check}>Approved</StatusPill>'}</code>
         </PracticeExample>
       </td>
       <td>
-        Change the tone of a state from screen to screen.
+        Change the tone or the icon of a state from screen to screen.
         <PracticeExample>
-          <code>{'<StatusPill tone="gold">Approved</StatusPill>'}</code>
+          <code>{'<StatusPill tone="gold" icon={Trophy}>Approved</StatusPill>'}</code>
         </PracticeExample>
       </td>
     </tr>
@@ -232,13 +245,17 @@ StatusPill takes no keyboard input: it is not focusable, and a screen reader rea
       <td>
         Show the status next to what it describes.
         <PracticeExample>
-          <code>{'<Stack direction="row">{title}<StatusPill>Active</StatusPill></Stack>'}</code>
+          <code>
+            {
+              '<Stack direction="row">{title}<StatusPill icon={CircleDot}>Active</StatusPill></Stack>'
+            }
+          </code>
         </PracticeExample>
       </td>
       <td>
         Make a pill a button.
         <PracticeExample>
-          <code>{'<button><StatusPill>Active</StatusPill></button>'}</code>
+          <code>{'<button><StatusPill icon={CircleDot}>Active</StatusPill></button>'}</code>
         </PracticeExample>
       </td>
     </tr>

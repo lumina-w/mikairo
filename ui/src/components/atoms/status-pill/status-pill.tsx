@@ -9,10 +9,11 @@ export interface StatusPillProps {
   /** The status in words, passed by the product in its language, such as "To close". */
   children: ReactNode;
   /**
-   * A Lucide icon drawn before the words, imported from `lucide-react` by the product; decorative,
-   * since the words already say the status.
+   * The Lucide icon of the status, drawn before the words and imported from `lucide-react` by the
+   * product. A status always shows an icon and words; the icon is decorative, since the words
+   * name the status.
    */
-  icon?: LucideIcon;
+  icon: LucideIcon;
   /** The colour role of the status; `neutral` by default. */
   tone?: StatusPillTone;
 }
@@ -27,19 +28,20 @@ const toneClasses: Record<StatusPillTone, string> = {
 };
 
 /**
- * A short status in a rounded pill, such as the state of a goal. It is text, not a control: the
- * words carry the status, and the tone and the icon only repeat it.
+ * A short status in a rounded pill, such as the state of a goal: always an icon and words in
+ * semibold. It is text, not a control: the words carry the status, and the tone and the icon
+ * repeat it.
  */
 export function StatusPill({ children, icon, tone = 'neutral' }: StatusPillProps) {
   return (
     <span
       data-tone={tone}
       className={cn(
-        'inline-flex h-(--mk-size-status-pill) flex-none items-center gap-1 rounded-full px-2 text-xs font-(weight:--mk-font-weight-medium) whitespace-nowrap',
+        'inline-flex h-(--mk-size-status-pill) flex-none items-center gap-1 rounded-full px-2 text-xs font-(weight:--mk-font-weight-semibold) whitespace-nowrap',
         toneClasses[tone],
       )}
     >
-      {icon && <Icon icon={icon} size="xs" />}
+      <Icon icon={icon} size="xs" />
       {children}
     </span>
   );
