@@ -1,0 +1,178 @@
+# Flow 17. Reports
+
+Status: proposal, waiting for the owner (19-12-2026).
+
+Reports tell the user how a week, a month or a quarter went: habits, branches
+of the tree, goals, focus time and session plans, with any filter of the
+tree evaluated as a group. Reports replace the Dashboard. Rules: R11, R17,
+R25, R27 and R29 of `/docs/product/business-rules.md`, ADR 0019 (reports
+section) and ADR 0020 section 10, section 8 of `/docs/product/mvp-scope.md`,
+the `Report` entity of `/docs/data-model/redesign.md` and the Reports item
+of `/docs/product/navigation.md`. Period results come from flow 10.
+
+## Contents
+
+- [Journey](#journey)
+- [What exists and what changes](#what-exists-and-what-changes)
+- [Report content](#report-content)
+- [API](#api)
+- [Web](#web)
+- [Decisions for the owner](#decisions-for-the-owner)
+
+## Journey
+
+1. **Open.** Sidebar **Reports** (`/reports`), tabs **Weekly**, **Monthly**
+   and **Quarterly**, each with a period navigator ("Week 46 · Nov 9 to 15",
+   "November 2026", "Q4 2026"). It opens on the latest closed period; the
+   current period is a live preview marked "In progress" (decision 4).
+2. **Notified.** When a period closes, the job builds its report and a
+   `report_ready` notification announces it (decision 7); with the device
+   alert on, the PWA also alerts at 09:00 local time the next day.
+3. **Read the summary.** The group result of the current filter: approved
+   or failed by pooled occurrences at 90% (R29), approved at target, the
+   compliance percentage, the average of the habits' percentages
+   (informational), habits due and met, coins earned, freezes used and the
+   best streak.
+4. **Filter.** Build or quit, approved or failed, area, category,
+   subcategory, goal and label. The chosen filters form one group: every
+   section below recomputes for it at once, offline too (decision 3).
+5. **Sections.** Habits, branches of the tree, heatmap, time, goals, plans
+   and the extra unit (see [Report content](#report-content)).
+6. **Breakdown.** A monthly report breaks down into its weeks and days, a
+   quarterly one into its months, weeks and days (decision 5); choosing a
+   week or a month opens that report.
+7. **Read.** Opening a report marks it read; the unread ones carry a dot in
+   the navigator.
+
+Group results are information only: they pay no coins and change no habit,
+goal or streak (R29).
+
+## What exists and what changes
+
+| Today | After this flow |
+|---|---|
+| `WeeklyReport` with a weekly payload (R11) | `Report` for weeks, months and quarters (decision 1); weekly reports stored before are dropped |
+| `/reports/weekly`, `/reports/weekly/{week_start}`, `.../read` | `/reports`, `/reports/{horizon}/{period_start}`, `.../read`, `/reports/{horizon}/current` |
+| Seven `/dashboard/*` endpoints and the Dashboard screen | Removed: the current period's live report replaces them (decision 4) |
+| `weekly_report` notification and `User.notify_weekly_report` | `report_ready` with the horizon, and `notify_reports` for the three horizons (decision 7) |
+| Focus split `timer` and `manual` | Focused against scheduled minutes (R29); the past manual minutes count as focused |
+| No group evaluation, no plan or goal sections | R29 groups, goals against their pace, session plans, extra unit trend |
+
+## Report content
+
+Every figure is stored per habit in the payload, so any filter is computed
+from the habits it selects.
+
+| Section | Content |
+|---|---|
+| Habits | Each habit of the period (decision 2): its result (`approved_target`, `approved`, `failed`, or "not evaluated" for a habit whose frequency is longer than the report), compliance percentage, due, met and target occurrences, total and average in its unit, best streak, freeze used, and its tree branch, goal and label |
+| Branches | The group result of every area, category and subcategory with habits in the period, in tree order, with their average percentage |
+| Heatmap | Each day of the period with the share of due day occurrences met (levels 0 to 4, like the current heatmap) |
+| Time | Per calendar habit and per group: focused minutes against the scheduled minutes of its series (R17, R29) |
+| Goals | The goals of the period and of the shorter horizons inside it (decision 6), with their status, progress and expected pace at the period's end |
+| Plans | Per calendar habit: sessions, items planned, done and moved in its sessions, and backlog items done in the period (R27) |
+| Extra unit | Per habit with an extra unit: its total and its average per log, per day of a week and per week of a month or quarter; the pace (minutes per kilometer) when the pair is Time and Distance, over the logs that carry both (R25) |
+| Coins | Coins earned in the period (net, freezes excluded, as R11), freezes used |
+
+Group rule (R29): approved when the met occurrences reach 90% of the due
+occurrences of its habits, rounded up; approved at target when the target
+occurrences do. The average of the habits' compliance percentages is shown
+next to it.
+
+## API
+
+Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
+
+### Operations
+
+| Operation | Purpose |
+|---|---|
+| `GET /reports?horizon=` | The user's reports of a horizon, newest first, cursor paginated: period, week number, `generated_at`, `read_at` and the summary of all habits |
+| `GET /reports/{horizon}/{period_start}` | One stored report, whole payload |
+| `GET /reports/{horizon}/current` | The open period, built on request and never stored (decision 4) |
+| `POST /reports/{horizon}/{period_start}/read` | Mark read (idempotent) |
+
+`horizon` is `week`, `month` or `quarter`; `period_start` is the first day of
+a week of the user (R12), of a calendar month or of a calendar quarter.
+
+### Generation
+
+- The hourly job builds the report of every period that closed for the user
+  (local midnight after its last day, R12), once its period results exist,
+  and queues the notification (decision 7).
+- A later change of a period result, a session or a goal closing inside a
+  reported period rebuilds that report (same row, new `generated_at`), as
+  R11 does today.
+- Reports are not pulled by sync: the client caches the ones it opened
+  (query cache) and filters them offline.
+
+### Validation and errors
+
+| Case | Answer |
+|---|---|
+| Unknown horizon | `400 validation_error` on `horizon` |
+| `period_start` not the start of a period of that horizon | `400 validation_error` on `period_start` |
+| No report for that period (not closed yet, or nothing was due) | `404 not_found` |
+| Another user's report | `404 not_found` |
+
+### Tests
+
+- Group rule: pooled occurrences approve a group while some habits failed;
+  90% rounded up; approved at target; the average is informational.
+- Habits per horizon (decision 2): a monthly habit in a weekly report uses
+  its due days; a quarterly habit in a monthly report is "not evaluated" and
+  stays out of the pooling.
+- Breakdown: the weeks of a month follow R12 (decision 5); days and months.
+- Time, plans (planned, done, moved), goals of the period and inside it,
+  extra unit trend and pace, coins.
+- Generation once per period, rebuild after a late edit, `report_ready`
+  once, the current preview never stored, read marking, scoping (404).
+- Removed endpoints answer 404; the migration drops the weekly reports.
+
+## Web
+
+- **Reports** (`/reports/:horizon?/:periodStart?`): tabs, period navigator
+  with unread dots, the "In progress" preview, filters (chips with a sheet
+  on mobile), summary, sections, and the breakdown links.
+- A pure module mirrors R29 (`r29-group.ts`) and pools the habit lines of
+  the payload for any filter, tested with shared fixtures; the server's
+  stored groups are used as they are when no filter is set.
+- Removed: the Dashboard screen (`/dashboard`) and the weekly report screen
+  (`/report/:weekStart`); the Calendar absorbs Week (navigation).
+- States: loading, offline with the cached report, offline without it, no
+  report yet for a period, a filter that leaves no habits, a habit not
+  evaluated in the period.
+- Components from `@mikairo/ui`, proposed after this flow is approved:
+  period navigator, filter chips and sheet, group result card, habit result
+  row, branch table, heatmap, planned against focused bars, goal pace row,
+  plan counts row, extra unit trend chart.
+
+## Decisions for the owner
+
+Each one has a recommendation; the owner approves or changes it.
+
+1. **One `Report` table** for the three horizons replaces `WeeklyReport`,
+   as the redesign says. The weekly reports stored before (test accounts)
+   are dropped, not converted: their payload has no groups or occurrences.
+2. **Habits in a report.** Each habit counts with its result of the report's
+   horizon. When it has none (flow 10: a monthly habit has no week result),
+   it counts with its day results inside the period. A habit that has
+   neither (a quarterly habit in a weekly or monthly report) is listed as
+   "not evaluated" and stays out of the group.
+3. **Filters are computed on the device** from the stored habit lines, so
+   any combination works offline and instantly; the server stores the
+   groups of all habits, build, quit and every branch, goal and label, and
+   the device pools only combined filters with the same rule.
+4. **Reports replace the Dashboard**: the current period shows a live
+   preview built on request with the same builder, never stored, and the
+   seven `/dashboard/*` endpoints and their screen are removed.
+5. **Weeks of a month** are the weeks whose numbering day (the fourth day of
+   the user's week, R12) falls in that month, so each week belongs to one
+   month; a quarter's weeks follow its months.
+6. **Goals in a report**: the goals of the report's period and those of the
+   shorter horizons that end inside it (a quarter shows its months' and
+   weeks' goals), each with its status and progress at the period's end.
+7. **One notification type**, `report_ready` with the horizon and period,
+   replaces `weekly_report`; `notify_weekly_report` becomes `notify_reports`
+   and covers the device alert of the three horizons. R11 is rewritten as
+   the rule of the three reports.

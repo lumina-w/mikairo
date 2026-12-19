@@ -31,7 +31,7 @@ types and mocks, then the screens once their components exist in `ui/`.
 | 14 | Follow and close a goal | [14-follow-and-close-a-goal.md](14-follow-and-close-a-goal.md) | Approved; API done |
 | 15 | Calendar habit backlog | [15-calendar-habit-backlog.md](15-calendar-habit-backlog.md) | Approved; API done |
 | 16 | Focus session | [16-focus-session.md](16-focus-session.md) | Approved; API done |
-| 17 | Reports | | Not written |
+| 17 | Reports | [17-reports.md](17-reports.md) | Proposal |
 | 18 | Milestones and notifications | | Not written |
 | 19 | Shop | | Not written |
 | 20 | Installable and offline app | | Not written |
