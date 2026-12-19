@@ -232,7 +232,7 @@ export function Calendar({
   const same = (a: Day | undefined, b: Day) => Boolean(a) && toIso(a as Day) === toIso(b);
 
   return (
-    <div className={cn('flex w-max flex-col gap-2', className)}>
+    <div className={cn('flex w-full min-w-max flex-col gap-2', className)}>
       <div className="flex items-center justify-between gap-1">
         <IconButton
           variant="ghost"
@@ -268,7 +268,7 @@ export function Calendar({
         {view === 'days' && (
           // The WAI-ARIA date picker pattern: a table with the grid role, its cells moved by the arrows.
           // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
-          <table role="grid" aria-labelledby={titleId} className="border-collapse">
+          <table role="grid" aria-labelledby={titleId} className="w-full border-collapse">
             <thead>
               <tr>
                 {weekDays.map((day) => (
@@ -290,7 +290,11 @@ export function Calendar({
                   {week.map((day) => {
                     const isFocused = same(focused, day);
                     return (
-                      <td key={toIso(day)} aria-selected={same(selected, day)} className="p-0.5">
+                      <td
+                        key={toIso(day)}
+                        aria-selected={same(selected, day)}
+                        className="p-0.5 text-center"
+                      >
                         <CalendarCell
                           aria-label={format({ dateStyle: 'full' }, day)}
                           tabIndex={isFocused ? 0 : -1}

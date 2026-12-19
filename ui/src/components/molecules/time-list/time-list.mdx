@@ -1,0 +1,177 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as TimeListStories from './time-list.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={TimeListStories} />
+
+# TimeList
+
+## Overview
+
+**Status:** `beta`
+
+A time list chooses a time of day from columns: hours, minutes and, on a 12-hour clock, a.m. or p.m. It is what a [FormField](?path=/docs/molecules-formfield--docs) of `type="time"` opens in a [Popover](?path=/docs/atoms-popover--docs), in place of the browser's own picker, which no CSS can reach. Options are [TimeOption](?path=/docs/atoms-timeoption--docs) atoms; the clock follows `locale` unless `hourCycle` sets it.
+
+## When to use
+
+- **A time of day:** through a FormField of `type="time"`, which opens the TimeList and keeps typing as an option.
+- **A duration:** Use a FormField of `type="number"` with the unit in the label.
+- **A date:** Use the [Calendar](?path=/docs/molecules-calendar--docs).
+
+## Anatomy
+
+1. **Columns:** one per part of the time, each a named group that scrolls on its own, up to 224 px high.
+2. **Options:** TimeOption atoms; the chosen one is filled.
+
+<ThemePreview of={TimeListStories.Playground} />
+
+## Variants
+
+### 12-hour clock
+
+Hours 12 and 1 to 11 with an a.m. and p.m. column, named in the product's language.
+
+**When to use:** a locale that writes times on a 12-hour clock, such as `en` or `es-CO`.
+
+**When not to use:** a locale with a 24-hour clock; leave `hourCycle` to the locale.
+
+<ThemePreview of={TimeListStories.Playground} />
+
+<ThemePreview of={TimeListStories.Spanish} />
+
+### 24-hour clock
+
+Hours 00 to 23 and no period column.
+
+**When to use:** a locale that writes times on a 24-hour clock, or `hourCycle={24}` by the person's choice.
+
+**When not to use:** never force it against the person's setting.
+
+<ThemePreview of={TimeListStories.TwentyFourHours} />
+
+### Range
+
+Options out of `min` and `max` are faded and cannot be chosen; `minuteStep` sets the minutes listed.
+
+**When to use:** a time with limits, such as a focus block inside the day.
+
+**When not to use:** a rule the person needs to read; say it in the field's helper too.
+
+<ThemePreview of={TimeListStories.Range} />
+
+## Sizes
+
+TimeList has one size: columns at least 64 px wide that share the width of their container.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Chosen</td>
+      <td>`value` holds a time: its hour, minute and period are filled and scrolled into view.</td>
+      <ThemePreview of={TimeListStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Empty</td>
+      <td>No `value`: nothing is filled and the first hour takes the focus.</td>
+      <ThemePreview of={TimeListStories.Empty} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Columns', token: '--mk-size-control-sm' },
+    { part: 'Options', token: '--mk-color-action' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={TimeListStories} />
+
+Values in and out are `HH:MM` strings on a 24-hour clock, whatever the clock shown. `onSelect` also says which column changed the time, so a FormField closes its panel once the minute is chosen.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Each column is a group named by `labels` (Hours, Minutes), so an option is heard with its meaning. Verified by `src/components/molecules/time-list/time-list.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard: Tab moves between columns, the keys below inside one, and Enter or Space choose. Verified by `src/components/molecules/time-list/time-list.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). The chosen option of each column is `aria-pressed` and one out of range `aria-disabled`. Verified by `src/components/molecules/time-list/time-list.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves to the next column, on its chosen option.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↑</kbd> <kbd>↓</kbd>
+      </td>
+      <td>The previous or next option of the column.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Home</kbd> <kbd>End</kbd>
+      </td>
+      <td>The first or last option of the column.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Chooses the focused option.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Labels:** the column names come in `labels`, translated by the product.
+- **Periods:** a.m. and p.m. come from `locale`; never pass them by hand.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Open it from a time field.
+        <PracticeExample>
+          <code>{'<FormField type="time" clock={clock} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        List every minute when a step is enough.
+        <PracticeExample>
+          <code>{'<TimeList minuteStep={1} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

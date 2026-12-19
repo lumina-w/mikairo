@@ -9,6 +9,7 @@ export type { FieldMessageProps, FieldMessageTone } from '@/components/molecules
 export { FormField } from '@/components/molecules/form-field';
 export type {
   FormFieldCalendar,
+  FormFieldClock,
   FormFieldProps,
   FormFieldType,
   FormFieldTypeProps,
@@ -35,5 +36,11 @@ export type {
   SegmentedControlProps,
   SegmentedControlSize,
 } from '@/components/molecules/segmented-control';
+export { TimeList } from '@/components/molecules/time-list';
+export type {
+  TimeListColumn,
+  TimeListLabels,
+  TimeListProps,
+} from '@/components/molecules/time-list';
 export { Toast } from '@/components/molecules/toast';
 export type { ToastProps, ToastTone } from '@/components/molecules/toast';

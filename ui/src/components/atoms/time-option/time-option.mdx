@@ -1,0 +1,133 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as TimeOptionStories from './time-option.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={TimeOptionStories} />
+
+# TimeOption
+
+## Overview
+
+**Status:** `beta`
+
+A time option is one choosable hour, minute or period (a.m. or p.m.) of a [TimeList](?path=/docs/molecules-timelist--docs) column. It is a toggle button: the chosen one is filled and pressed, and one out of range is faded and announced as unavailable.
+
+## When to use
+
+- **An hour, minute or period inside a TimeList:** the TimeList renders them; a product does not place options on its own.
+- **Any other choice in a list:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) or radio buttons.
+
+## Anatomy
+
+1. **Option:** a button as wide as its column, at the `control-sm` height (36 px), with the `control` radius.
+2. **Value:** the hour, minute or period in the `body` style with tabular figures.
+
+<ThemePreview of={TimeOptionStories.Playground} />
+
+## Variants
+
+### Default
+
+TimeOption has one look; the column gives it its meaning.
+
+**When to use:** every hour, minute and period of a TimeList.
+
+**When not to use:** a day; use [CalendarCell](?path=/docs/atoms-calendarcell--docs).
+
+<ThemePreview of={TimeOptionStories.Playground} />
+
+## Sizes
+
+TimeOption has one size: 36 px high, above the 24 px target of WCAG 2.5.8, and as wide as its column.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Default</td>
+      <td>An option that can be chosen. Hover fills it with `action-subtle`.</td>
+      <ThemePreview of={TimeOptionStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Selected (<code>aria-pressed</code>)
+      </td>
+      <td>The chosen hour, minute or period: filled with `action`, the value in `on-action`.</td>
+      <ThemePreview of={TimeOptionStories.Selected} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled (<code>aria-disabled</code>)
+      </td>
+      <td>Out of `min` and `max`: faded, still focusable, never chosen.</td>
+      <ThemePreview of={TimeOptionStories.Disabled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Option', token: '--mk-radius-control' },
+    { part: 'Option', token: '--mk-size-control-sm' },
+    { part: 'Option on hover', token: '--mk-color-action-subtle' },
+    { part: 'Selected fill', token: '--mk-color-action' },
+    { part: 'Selected value', token: '--mk-color-on-action' },
+    { part: 'Value', token: '--mk-text-style-body' },
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={TimeOptionStories} />
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only way a state is shown. The chosen option is `aria-pressed` and an unavailable one `aria-disabled`. Verified by `src/components/atoms/time-option/time-option.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. An option is 36 px high and at least 64 px wide.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). An option is a toggle button named by its value; its column names what the value is. Verified by `src/components/atoms/time-option/time-option.test.tsx`.
+
+The keys belong to the [TimeList](?path=/docs/molecules-timelist--docs), which moves the focus inside a column.
+
+## Content
+
+- **Hours:** two digits on a 24-hour clock (08), one or two on a 12-hour clock (8).
+- **Minutes:** always two digits (05).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Let the TimeList render the options.
+        <PracticeExample>
+          <code>{'<TimeList labels={labels} onSelect={pick} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Build a list of options by hand.
+        <PracticeExample>
+          <code>{'<TimeOption>08</TimeOption><TimeOption>09</TimeOption>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

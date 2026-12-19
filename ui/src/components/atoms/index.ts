@@ -52,6 +52,8 @@ export { Text } from '@/components/atoms/text';
 export type { TextElement, TextProps, TextTone, TextVariant } from '@/components/atoms/text';
 export { Textarea } from '@/components/atoms/textarea';
 export type { TextareaProps } from '@/components/atoms/textarea';
+export { TimeOption } from '@/components/atoms/time-option';
+export type { TimeOptionProps } from '@/components/atoms/time-option';
 export { Tooltip } from '@/components/atoms/tooltip';
 export type { TooltipProps, TooltipSide } from '@/components/atoms/tooltip';
 export { VisuallyHidden } from '@/components/atoms/visually-hidden';

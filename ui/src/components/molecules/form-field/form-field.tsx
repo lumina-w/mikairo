@@ -1,4 +1,4 @@
-import { Calendar as CalendarIcon } from 'lucide-react';
+import { Calendar as CalendarIcon, Clock } from 'lucide-react';
 import {
   type ChangeEvent,
   type FocusEvent,
@@ -23,6 +23,7 @@ import { Textarea } from '@/components/atoms/textarea/textarea';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { Calendar, type CalendarLabels } from '@/components/molecules/calendar/calendar';
 import { FieldMessage } from '@/components/molecules/field-message/field-message';
+import { TimeList, type TimeListLabels } from '@/components/molecules/time-list/time-list';
 import { cn } from '@/lib/cn';
 
 /** The kind of value; it picks the control, the keyboard and what the browser validates. */
@@ -65,10 +66,23 @@ export interface FormFieldCalendar {
   weekStartDay?: number;
 }
 
+/** The product's time columns that a `time` field opens in place of the browser's picker. */
+export interface FormFieldClock {
+  /** A 12-hour clock with a.m. and p.m., or a 24-hour one; the `locale`'s by default. */
+  hourCycle?: 12 | 24;
+  /** The TimeList's texts and `open`, which names the button and the panel, such as "Choose a time". */
+  labels: TimeListLabels & { open: string };
+  /** The language of the a.m. and p.m. names and of the default clock, such as `es` or `en`. */
+  locale?: string;
+  /** The minutes between the options of the picker; 5 by default. Typing takes any minute. */
+  minuteStep?: number;
+}
+
 /** Free text is limited by length, so it carries a counter; the other types have a fixed shape. */
 export type FormFieldTypeProps =
   | {
       calendar?: never;
+      clock?: never;
       /** Accessible text for the counter, such as "15 of 40 characters", from the product. */
       counterLabel: (length: number, maxLength: number) => string;
       max?: never;
@@ -85,6 +99,7 @@ export type FormFieldTypeProps =
     }
   | {
       calendar?: never;
+      clock?: never;
       /** Accessible text for the counter, such as "15 of 40 characters", from the product. */
       counterLabel: (length: number, maxLength: number) => string;
       max?: never;
@@ -101,6 +116,7 @@ export type FormFieldTypeProps =
   | {
       /** The product's calendar, opened by the button at the end of the field. */
       calendar: FormFieldCalendar;
+      clock?: never;
       counterLabel?: never;
       /** The latest date, as `YYYY-MM-DD`. */
       max?: string;
@@ -115,18 +131,36 @@ export type FormFieldTypeProps =
     }
   | {
       calendar?: never;
+      clock?: never;
       counterLabel?: never;
-      /** The highest value: a number, or a date or time in ISO form. */
-      max?: number | string;
+      /** The highest value. */
+      max?: number;
       maxLength?: never;
-      /** The lowest value: a number, or a date or time in ISO form. */
-      min?: number | string;
+      /** The lowest value. */
+      min?: number;
       revealLabel?: never;
       rows?: never;
       /** The step between values; whole numbers by default. */
-      step?: number | string;
+      step?: number;
       /** The kind of value; it picks the control, the keyboard and what the browser validates. */
-      type: 'number' | 'time';
+      type: 'number';
+    }
+  | {
+      calendar?: never;
+      /** The product's time columns, opened by the button at the end of the field. */
+      clock: FormFieldClock;
+      counterLabel?: never;
+      /** The latest time, as `HH:MM`. */
+      max?: string;
+      maxLength?: never;
+      /** The earliest time, as `HH:MM`. */
+      min?: string;
+      revealLabel?: never;
+      rows?: never;
+      /** The seconds between valid values, as the browser's `step`; any minute by default. */
+      step?: number;
+      /** The kind of value; it picks the control, the keyboard and what the browser validates. */
+      type: 'time';
     };
 
 export type FormFieldProps = FormFieldTypeProps &
@@ -181,6 +215,7 @@ function failure(element: Control): FormFieldValidity | undefined {
 export function FormField({
   calendar,
   className,
+  clock,
   counterLabel,
   defaultValue,
   disabled = false,
@@ -215,9 +250,11 @@ export function FormField({
   const [ownLength, setOwnLength] = useState(defaultValue?.length ?? 0);
   const length = value === undefined ? ownLength : value.length;
   const inputRef = useRef<HTMLInputElement>(null);
+  const anchorRef = useRef<HTMLDivElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerValue, setPickerValue] = useState('');
-  const picker = type === 'date' && calendar !== undefined && !disabled && !readOnly;
+  const pickerLabel = type === 'date' ? calendar?.labels.open : clock?.labels.open;
+  const picker = pickerLabel !== undefined && !disabled && !readOnly;
 
   const check = (element: Control) => {
     setReason(failure(element));
@@ -265,12 +302,13 @@ export function FormField({
     if (open) setPickerValue(inputRef.current?.value ?? '');
     setPickerOpen(open);
   };
-  // A picked day is written the way typing writes it, so the form, `onChange` and the check see it.
-  const pick = (day: string) => {
+  // A picked value is written the way typing writes it, so the form, `onChange` and the check see it.
+  const pick = (picked: string, close = true) => {
     const input = inputRef.current;
-    setPickerOpen(false);
+    setPickerValue(picked);
+    if (close) setPickerOpen(false);
     if (!input) return;
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, day);
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, picked);
     input.dispatchEvent(new Event('input', { bubbles: true }));
     setTouched(true);
     check(input);
@@ -291,51 +329,76 @@ export function FormField({
         type="password"
       />
     );
-  } else if (picker) {
+  } else if (picker && (type === 'date' || type === 'time')) {
+    const range = {
+      max: typeof max === 'string' ? max : undefined,
+      min: typeof min === 'string' ? min : undefined,
+    };
     field = (
-      <Input
-        {...props}
-        {...shared}
-        {...disabledProps}
-        {...readOnlyProps}
-        ref={inputRef}
-        min={min}
-        max={max}
-        size={size}
-        type="date"
-        data-own-picker=""
-        // Alt + Down opens the browser's picker on a date input; here it opens the product's.
-        onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-          if (event.altKey && event.key === 'ArrowDown') {
-            event.preventDefault();
-            openPicker(true);
-          }
-        }}
-        trailing={
-          <Popover
-            align="end"
-            label={calendar.labels.open}
-            open={pickerOpen}
-            onOpenChange={openPicker}
-            onOpenAutoFocus={(event) => event.preventDefault()}
-            trigger={
-              <IconButton variant="field" icon={CalendarIcon} aria-label={calendar.labels.open} />
+      <div ref={anchorRef} className="flex w-full">
+        <Input
+          {...props}
+          {...shared}
+          {...disabledProps}
+          {...readOnlyProps}
+          ref={inputRef}
+          min={min}
+          max={max}
+          size={size}
+          type={type}
+          data-own-picker=""
+          // Alt + Down opens the browser's picker on a date or time input; here it opens the product's.
+          onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
+            if (event.altKey && event.key === 'ArrowDown') {
+              event.preventDefault();
+              openPicker(true);
             }
-          >
-            <Calendar
-              initialFocus
-              labels={calendar.labels}
-              locale={calendar.locale}
-              max={typeof max === 'string' ? max : undefined}
-              min={typeof min === 'string' ? min : undefined}
-              today={calendar.today}
-              value={pickerValue}
-              weekStartDay={calendar.weekStartDay}
-              onSelect={pick}
-            />
-          </Popover>
-        }
-      />
+          }}
+          trailing={
+            <Popover
+              anchorRef={anchorRef}
+              matchAnchorWidth
+              label={pickerLabel}
+              open={pickerOpen}
+              onOpenChange={openPicker}
+              onOpenAutoFocus={(event) => event.preventDefault()}
+              trigger={
+                <IconButton
+                  variant="field"
+                  icon={type === 'date' ? CalendarIcon : Clock}
+                  aria-label={pickerLabel}
+                />
+              }
+            >
+              {calendar && (
+                <Calendar
+                  {...range}
+                  initialFocus
+                  labels={calendar.labels}
+                  locale={calendar.locale}
+                  today={calendar.today}
+                  value={pickerValue}
+                  weekStartDay={calendar.weekStartDay}
+                  onSelect={(day) => pick(day)}
+                />
+              )}
+              {clock && (
+                // The hour and the period keep the panel open; the minute completes the time.
+                <TimeList
+                  {...range}
+                  initialFocus
+                  hourCycle={clock.hourCycle}
+                  labels={clock.labels}
+                  locale={clock.locale}
+                  minuteStep={clock.minuteStep}
+                  value={pickerValue}
+                  onSelect={(time, column) => pick(time, column === 'minute')}
+                />
+              )}
+            </Popover>
+          }
+        />
+      </div>
     );
   } else {
     field = (

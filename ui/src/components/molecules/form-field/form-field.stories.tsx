@@ -31,6 +31,16 @@ const calendar = {
   today: '2026-12-19',
 };
 
+const clock = {
+  labels: {
+    open: 'Choose a time',
+    hours: 'Hours',
+    minutes: 'Minutes',
+    period: 'AM or PM',
+  },
+  locale: 'en',
+};
+
 const meta = {
   title: 'Molecules/FormField',
   component: FormField,
@@ -109,6 +119,7 @@ export const Time: Story = {
   tags: ['!dev'],
   args: {
     type: 'time',
+    clock,
     label: 'Reminder',
     helper: 'When to remind you on the days it is due',
     placeholder: '08:00',

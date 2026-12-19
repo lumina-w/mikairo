@@ -1,5 +1,5 @@
 import * as RadixPopover from '@radix-ui/react-popover';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode, RefObject } from 'react';
 import { cn } from '@/lib/cn';
 
 export type PopoverAlign = 'start' | 'center' | 'end';
@@ -8,6 +8,11 @@ export type PopoverSide = 'top' | 'bottom';
 export interface PopoverProps {
   /** Where the panel lines up with its trigger: the start edge by default. */
   align?: PopoverAlign;
+  /**
+   * The element the panel lines up with, when it is not the trigger, such as the whole field whose
+   * end button opens it.
+   */
+  anchorRef?: RefObject<HTMLElement | null>;
   /** The content of the panel, such as a Calendar. */
   children: ReactNode;
   /** Extra classes for the panel, such as its padding. */
@@ -21,6 +26,8 @@ export interface PopoverProps {
    * `event.preventDefault()` when the content focuses its own control, such as a Calendar's day.
    */
   onOpenAutoFocus?: (event: Event) => void;
+  /** Makes the panel as wide as its anchor (or trigger), and at least as wide as its content. */
+  matchAnchorWidth?: boolean;
   /** Runs when the panel opens or closes; pair it with `open` to own the state. */
   onOpenChange?: (open: boolean) => void;
   /** Whether the panel is open, when the product owns the state. */
@@ -39,10 +46,12 @@ export interface PopoverProps {
  */
 export function Popover({
   align = 'start',
+  anchorRef,
   children,
   className,
   defaultOpen,
   label,
+  matchAnchorWidth = false,
   onOpenAutoFocus,
   onOpenChange,
   open,
@@ -51,6 +60,7 @@ export function Popover({
 }: PopoverProps) {
   return (
     <RadixPopover.Root defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
+      {anchorRef && <RadixPopover.Anchor virtualRef={anchorRef} />}
       <RadixPopover.Trigger asChild>{trigger}</RadixPopover.Trigger>
       <RadixPopover.Content
         aria-label={label}
@@ -62,6 +72,7 @@ export function Popover({
         className={cn(
           'z-(--mk-z-index-popover) animate-fade-in rounded-card border border-border bg-surface-elevated p-3 text-fg shadow-float',
           'focus-visible:outline-none',
+          matchAnchorWidth && 'w-(--radix-popover-trigger-width) min-w-max',
           className,
         )}
       >

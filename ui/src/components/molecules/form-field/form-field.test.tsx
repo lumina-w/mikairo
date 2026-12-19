@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -36,6 +36,16 @@ const calendar = {
   },
   locale: 'en',
   today: '2026-12-19',
+};
+
+const clock = {
+  labels: {
+    open: 'Choose a time',
+    hours: 'Hours',
+    minutes: 'Minutes',
+    period: 'AM or PM',
+  },
+  locale: 'en',
 };
 
 describe('FormField', () => {
@@ -175,6 +185,36 @@ describe('FormField', () => {
     input.focus();
     await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
     expect(screen.getByRole('dialog', { name: 'Choose a date' })).toBeInTheDocument();
+  });
+
+  it('opens the time columns and closes once the minute is picked', async () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <FormField
+        type="time"
+        clock={clock}
+        label="Reminder"
+        helper="When to remind you"
+        placeholder="08:00"
+        errorMessages={errorMessages}
+        onChange={onChange}
+      />,
+    );
+    const input = container.querySelector('input[type="time"]') as HTMLInputElement;
+    expect(input).toHaveAttribute('data-own-picker');
+    await userEvent.click(screen.getByRole('button', { name: 'Choose a time' }));
+    const hours = screen.getByRole('group', { name: 'Hours' });
+    await userEvent.click(within(hours).getByRole('button', { name: '8' }));
+    expect(input).toHaveValue('08:00');
+    expect(screen.getByRole('dialog', { name: 'Choose a time' })).toBeInTheDocument();
+    const period = screen.getByRole('group', { name: 'AM or PM' });
+    await userEvent.click(within(period).getByRole('button', { name: 'PM' }));
+    expect(input).toHaveValue('20:00');
+    const minutes = screen.getByRole('group', { name: 'Minutes' });
+    await userEvent.click(within(minutes).getByRole('button', { name: '30' }));
+    expect(input).toHaveValue('20:30');
+    expect(onChange).toHaveBeenCalledTimes(3);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('shows its messages when the form is submitted, not the browser bubble', () => {

@@ -1,0 +1,73 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { TimeList, type TimeListProps } from '@/components/molecules/time-list';
+
+const labels = { hours: 'Hours', minutes: 'Minutes', period: 'AM or PM' };
+
+function renderList(props: Partial<TimeListProps> = {}) {
+  const onSelect = vi.fn();
+  render(<TimeList labels={labels} locale="en" onSelect={onSelect} {...props} />);
+  return onSelect;
+}
+
+describe('TimeList', () => {
+  it('shows twelve hours and a period column on a 12-hour clock', () => {
+    renderList({ value: '20:30' });
+    const hours = screen.getByRole('group', { name: 'Hours' });
+    expect(within(hours).getAllByRole('button')).toHaveLength(12);
+    expect(within(hours).getByRole('button', { name: '8' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    const period = screen.getByRole('group', { name: 'AM or PM' });
+    expect(within(period).getByRole('button', { name: 'PM' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('shows 24 hours and no period on a 24-hour clock', () => {
+    renderList({ hourCycle: 24 });
+    expect(
+      within(screen.getByRole('group', { name: 'Hours' })).getAllByRole('button'),
+    ).toHaveLength(24);
+    expect(screen.queryByRole('group', { name: 'AM or PM' })).toBeNull();
+  });
+
+  it('returns HH:MM and the column that changed it', async () => {
+    const onSelect = renderList({ hourCycle: 24, value: '08:30' });
+    const minutes = screen.getByRole('group', { name: 'Minutes' });
+    await userEvent.click(within(minutes).getByRole('button', { name: '45' }));
+    expect(onSelect).toHaveBeenCalledWith('08:45', 'minute');
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Hours' })).getByRole('button', { name: '17' }),
+    );
+    expect(onSelect).toHaveBeenLastCalledWith('17:30', 'hour');
+  });
+
+  it('lists minutes by minuteStep', () => {
+    renderList({ minuteStep: 15 });
+    const minutes = within(screen.getByRole('group', { name: 'Minutes' })).getAllByRole('button');
+    expect(minutes.map((button) => button.textContent)).toEqual(['00', '15', '30', '45']);
+  });
+
+  it('never picks a time out of min and max', async () => {
+    const onSelect = renderList({ hourCycle: 24, value: '06:00', min: '06:00', max: '21:30' });
+    const hours = screen.getByRole('group', { name: 'Hours' });
+    const early = within(hours).getByRole('button', { name: '05' });
+    expect(early).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(early);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('moves inside a column with the arrows and focuses the chosen hour first', async () => {
+    renderList({ hourCycle: 24, value: '08:00', initialFocus: true });
+    const hours = screen.getByRole('group', { name: 'Hours' });
+    expect(within(hours).getByRole('button', { name: '08' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(within(hours).getByRole('button', { name: '09' })).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    expect(within(hours).getByRole('button', { name: '23' })).toHaveFocus();
+  });
+});
