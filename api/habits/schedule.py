@@ -191,7 +191,8 @@ def _count_limit(schedule: Schedule) -> int | None:
 
 
 def _weekly_required(schedule: Schedule, first: date, last: date) -> int:
-    """`times_per_period`, prorated in a transition week (flow 04, decision 4)."""
+    """`times_per_period`, prorated in a week shorter than seven days: a transition week
+    (flow 04, decision 4) or the habit's first week, from its start date (flow 06, R2)."""
     times = schedule.times_per_period or 1
     days = (last - first).days + 1
     if days >= 7:
@@ -212,7 +213,7 @@ def _raw_slots(schedule: Schedule, through: date, cap: date | None) -> Iterator[
                 for i in range((end - day).days + 1)
                 if (day + timedelta(days=i)).isoweekday() in schedule.days
             )
-            required = min(_weekly_required(schedule, week_first, week_last), allowed)
+            required = min(_weekly_required(schedule, max(week_first, day), week_last), allowed)
             if required:
                 yield Slot(day, end, required)
             day = end + timedelta(days=1)

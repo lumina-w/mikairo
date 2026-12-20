@@ -56,6 +56,9 @@ class ErrorCode:
     HABIT_FEEDS_METRIC = "habit_feeds_metric"
     BACKLOG_NEEDS_CALENDAR_HABIT = "backlog_needs_calendar_habit"
     BACKLOG_LIMIT_REACHED = "backlog_limit_reached"
+    HABIT_LIMIT_REACHED = "habit_limit_reached"
+    SUBCATEGORY_LIMIT_REACHED = "subcategory_limit_reached"
+    LABEL_LIMIT_REACHED = "label_limit_reached"
     STOPWATCH_ALREADY_RUNNING = "stopwatch_already_running"
     STOPWATCH_NOT_ALLOWED = "stopwatch_not_allowed"
     STOPWATCH_CLOSED = "stopwatch_closed"
@@ -141,6 +144,9 @@ TITLES: dict[str, Any] = {
     ErrorCode.HABIT_FEEDS_METRIC: _("The habit feeds a goal metric"),
     ErrorCode.BACKLOG_NEEDS_CALENDAR_HABIT: _("Only calendar habits have a backlog"),
     ErrorCode.BACKLOG_LIMIT_REACHED: _("Backlog limit reached"),
+    ErrorCode.HABIT_LIMIT_REACHED: _("Habit limit reached"),
+    ErrorCode.SUBCATEGORY_LIMIT_REACHED: _("Subcategory limit reached"),
+    ErrorCode.LABEL_LIMIT_REACHED: _("Label limit reached"),
     ErrorCode.EXPORT_EXPIRED: _("Export expired"),
     ErrorCode.PAYLOAD_TOO_LARGE: _("Payload too large"),
     ErrorCode.UNSUPPORTED_MEDIA_TYPE: _("Unsupported media type"),

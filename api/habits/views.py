@@ -9,7 +9,8 @@ from rest_framework.response import Response
 from core.concurrency import ensure_not_stale
 from core.consent import requires_sensitive_consent
 from core.enums import HabitKind, LifeAreaKey, LinkType
-from core.schema import IF_UNMODIFIED_SINCE
+from core.idempotency import idempotent
+from core.schema import IDEMPOTENCY_KEY, IF_UNMODIFIED_SINCE
 from core.time import local_today
 from habits.models import HabitStatus, Reminder
 from habits.selectors.habits import filter_habits, habits_for
@@ -95,10 +96,12 @@ class HabitListView(HabitMixin, generics.ListAPIView):
     @extend_schema(
         operation_id="createHabit",
         tags=["habits"],
+        parameters=[IDEMPOTENCY_KEY],
         request=HabitCreateSerializer,
         responses={201: HabitSerializer},
     )
     @requires_sensitive_consent
+    @idempotent("createHabit")
     def post(self, request: Request) -> Response:
         serializer = HabitCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

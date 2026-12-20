@@ -11,6 +11,7 @@ from django.utils.translation import gettext_lazy as _
 
 from core.enums import (
     DEFAULT_HORIZON_DAYS,
+    HABITS_MAX,
     Currency,
     Frequency,
     GoalStatus,
@@ -265,6 +266,13 @@ def create_habit(user: Any, data: dict[str, Any]) -> Habit:
     if link_type == LinkType.CALENDAR and data.get("goal") is None:
         errors.add("goal", "required", _("Calendar habits need a goal."))
     errors.raise_if_any()
+    if Habit.objects.live().filter(user=user).count() >= HABITS_MAX:
+        raise ApiError(
+            422,
+            ErrorCode.HABIT_LIMIT_REACHED,
+            _("You have reached the most habits an account can hold. Delete one to add another."),
+            extra={"limit": HABITS_MAX},
+        )
     goal = _goal_of(user, data.get("goal"), subcategory)
     _title_taken(user, subcategory.id, key)
 

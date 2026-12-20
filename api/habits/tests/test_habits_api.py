@@ -1,8 +1,10 @@
 """Habit API: create (flow 06), edit (flow 07), archive, delete and reminders."""
 
 from datetime import timedelta
+from uuid import uuid4
 
 import pytest
+from django.utils import timezone
 
 from categories.models import Label, Subcategory
 from core.time import local_today
@@ -106,7 +108,7 @@ def sugar(**overrides):
 
 def create(client, payload=None, **overrides):
     data = {k: resolve(v) for k, v in (payload or water(**overrides)).items()}
-    return client.post(URL, data, format="json")
+    return client.post(URL, data, format="json", HTTP_IDEMPOTENCY_KEY=str(uuid4()))
 
 
 def _created_days_ago(habit_id, days=1):
@@ -514,3 +516,34 @@ class TestReminders:
             == 404
         )
         assert auth_client.delete(f"/api/v1/reminders/{reminder.id}").status_code == 404
+
+
+class TestCreateRevision:
+    """Flow 06 revision of 19-12-2026: retry-safe creation and the habit limit."""
+
+    def test_requires_an_idempotency_key(self, auth_client):
+        data = {k: resolve(v) for k, v in water().items()}
+        response = auth_client.post(URL, data, format="json")
+        assert response.status_code == 422
+        assert response.json()["code"] == "idempotency_key_required"
+
+    def test_a_retry_with_the_same_key_answers_the_same_habit(self, auth_client, user):
+        data = {k: resolve(v) for k, v in water().items()}
+        key = str(uuid4())
+        first = auth_client.post(URL, data, format="json", HTTP_IDEMPOTENCY_KEY=key)
+        again = auth_client.post(URL, data, format="json", HTTP_IDEMPOTENCY_KEY=key)
+        assert first.status_code == again.status_code == 201
+        assert again.json()["id"] == first.json()["id"]
+        assert Habit.objects.filter(user=user).count() == 1
+
+    def test_the_live_habit_limit_counts_archived_ones(self, auth_client, monkeypatch):
+        monkeypatch.setattr("habits.services.habits.HABITS_MAX", 2)
+        first = create(auth_client).json()
+        create(auth_client, title="Drink tea")
+        Habit.objects.filter(id=first["id"]).update(status="archived")
+        refused = create(auth_client, title="Drink juice")
+        assert refused.status_code == 422
+        assert refused.json()["code"] == "habit_limit_reached"
+        assert refused.json()["limit"] == 2
+        Habit.objects.filter(id=first["id"]).update(deleted_at=timezone.now())
+        assert create(auth_client, title="Drink juice").status_code == 201

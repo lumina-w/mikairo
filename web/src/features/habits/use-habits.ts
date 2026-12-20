@@ -1,5 +1,8 @@
+import { useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, unwrap } from '@/shared/api/client';
+import { newIdempotencyKey } from '@/shared/api/idempotency';
+import { ApiError } from '@/shared/api/problem';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components, operations } from '@/shared/api/schema.gen';
 
@@ -34,11 +37,25 @@ export function useHabit(id: string | undefined) {
   });
 }
 
+/**
+ * Creates a habit with an `Idempotency-Key` (flow 06 revision, decision 1). The key lives as
+ * long as the attempt: a retry after a network failure reuses it, so the server answers the
+ * habit it already created instead of `habit_title_taken`; any answer from the server ends the
+ * attempt, so the next save, even with an edited body, gets a fresh key.
+ */
 export function useCreateHabit() {
   const client = useQueryClient();
+  const key = useRef(newIdempotencyKey());
   return useMutation({
-    mutationFn: (body: HabitCreate) => unwrap(api.POST('/habits', { body })),
-    onSuccess: () => invalidateHabitViews(client),
+    mutationFn: (body: HabitCreate) =>
+      unwrap(api.POST('/habits', { params: { header: { 'Idempotency-Key': key.current } }, body })),
+    onSuccess: () => {
+      key.current = newIdempotencyKey();
+      return invalidateHabitViews(client);
+    },
+    onError: (error) => {
+      if (!(error instanceof ApiError) || error.status !== 0) key.current = newIdempotencyKey();
+    },
   });
 }
 

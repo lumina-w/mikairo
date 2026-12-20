@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as _
 
 from accounts.models import Locale
 from categories.models import Label, LifeCategory, Subcategory
-from core.enums import MeasureUnit
+from core.enums import LABELS_MAX, SUBCATEGORIES_MAX, MeasureUnit
 from core.errors import ApiError, ErrorCode, field_error
 from core.models import update_with_change_seq
 from core.names import InvalidNameError, clean_display_name, name_key
@@ -95,6 +95,13 @@ def create_subcategory(user: Any, data: dict[str, Any]) -> Subcategory:
         _key_of("name_alt", data["name_alt"])
     if _subcategory_key_taken(user, category, key):
         raise _subcategory_taken()
+    if Subcategory.objects.live().filter(user=user).count() >= SUBCATEGORIES_MAX:
+        raise ApiError(
+            422,
+            ErrorCode.SUBCATEGORY_LIMIT_REACHED,
+            _("You have reached the most subcategories of your own. Delete one to add another."),
+            extra={"limit": SUBCATEGORIES_MAX},
+        )
     try:
         with transaction.atomic():
             return Subcategory.objects.create(
@@ -173,6 +180,13 @@ def create_label(user: Any, data: dict[str, Any]) -> Label:
     existing = _existing_label(user, key)
     if existing is not None:
         raise _label_taken(existing)
+    if Label.objects.live().filter(user=user).count() >= LABELS_MAX:
+        raise ApiError(
+            422,
+            ErrorCode.LABEL_LIMIT_REACHED,
+            _("You have reached the most labels. Delete one to add another."),
+            extra={"limit": LABELS_MAX},
+        )
     alt = data.get("name_alt")
     try:
         with transaction.atomic():

@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlsplit
+from uuid import uuid4
 
 import pytest
 from allauth.socialaccount.models import SocialAccount
@@ -322,12 +323,15 @@ class TestSourcesSeriesEvents:
             "frequency": "daily",
             "calendar_series": str(series.id),
         }
-        created = auth_client.post("/api/v1/habits", payload)
+        created = auth_client.post("/api/v1/habits", payload, HTTP_IDEMPOTENCY_KEY=str(uuid4()))
         assert created.status_code == 201
         assert created.json()["calendar_series_detail"]["title"] == "Focus block"
         payload["calendar_series"] = None
         assert (
-            auth_client.post("/api/v1/habits", payload).json()["code"] == "calendar_series_invalid"
+            auth_client.post("/api/v1/habits", payload, HTTP_IDEMPOTENCY_KEY=str(uuid4())).json()[
+                "code"
+            ]
+            == "calendar_series_invalid"
         )
 
     def test_another_users_source_answers_404(self, auth_client, other_user):

@@ -43,6 +43,9 @@
           "calendar_link_broken"
         ],
         "limits": {
+          "habits_max": 100,
+          "subcategories_max": 30,
+          "labels_max": 50,
           "habit_title_max": 60,
           "habit_description_max": 280,
           "note_max": 280,

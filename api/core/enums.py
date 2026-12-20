@@ -122,7 +122,15 @@ MILESTONE_THRESHOLDS: dict[str, tuple[int, ...]] = {
     MilestoneUnit.MONTHS: (3, 6, 12),
 }
 
+# Live rows per user (flow 06 revision, decision 4); archived habits count.
+HABITS_MAX = 100
+SUBCATEGORIES_MAX = 30
+LABELS_MAX = 50
+
 LIMITS = {
+    "habits_max": HABITS_MAX,
+    "subcategories_max": SUBCATEGORIES_MAX,
+    "labels_max": LABELS_MAX,
     "habit_title_max": 60,
     "habit_description_max": 280,
     "note_max": 280,

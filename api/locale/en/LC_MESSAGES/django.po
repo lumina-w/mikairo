@@ -995,3 +995,21 @@ msgstr "Give the sensitive data consent again to add or change this."
 
 msgid "Accept the privacy policy in force."
 msgstr "Accept the privacy policy in force."
+
+msgid "Habit limit reached"
+msgstr "Habit limit reached"
+
+msgid "Subcategory limit reached"
+msgstr "Subcategory limit reached"
+
+msgid "Label limit reached"
+msgstr "Label limit reached"
+
+msgid "You have reached the most habits an account can hold. Delete one to add another."
+msgstr "You have reached the most habits an account can hold. Delete one to add another."
+
+msgid "You have reached the most subcategories of your own. Delete one to add another."
+msgstr "You have reached the most subcategories of your own. Delete one to add another."
+
+msgid "You have reached the most labels. Delete one to add another."
+msgstr "You have reached the most labels. Delete one to add another."

@@ -145,9 +145,11 @@ documented per endpoint; there is no free `ordering` parameter.
 
 - Logs and sessions are idempotent by their client UUID (R13), through REST
   and `/sync/push`.
-- Operations with a cost require an `Idempotency-Key` header:
-  `POST /sync/push`, `POST /store/streak-freezes/purchase`,
-  `POST /me/export`.
+- Operations with a cost, and creates a retry must not repeat, require an
+  `Idempotency-Key` header: `POST /sync/push`,
+  `POST /store/streak-freezes/purchase`,
+  `POST /store/goal-locks/{horizon}/repurchase`, `POST /me/export` and
+  `POST /habits` (flow 06).
   The server stores key, body hash and response for 24 hours per user and
   scope; the same key and body replay the response, the same key with
   another body answers `422 idempotency_key_reused`, a missing key answers

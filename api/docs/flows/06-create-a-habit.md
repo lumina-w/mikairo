@@ -1,10 +1,9 @@
 # Flow 06. Create a habit
 
 Status: approved by the owner on 18-12-2026 and built in the habit core
-block with flows 07, 08 and 10, which share the habit model. Revision
-proposed on 19-12-2026, waiting for the owner: the
-[revision](#revision-of-19-12-2026) brings in what flows 05, 09 and 13
-changed and asks seven decisions.
+block with flows 07, 08 and 10, which share the habit model. Revised on
+19-12-2026 (decisions 1, 2 and 4 to 7 approved on 20-12-2026, decision 3
+dropped); the revision's API built on 20-12-2026.
 
 The user places a habit in the life area tree, names it, sets how it is
 measured, how often it is due and its horizon. Rules: R21 to R26 of
@@ -112,7 +111,7 @@ for COP); `yes_no` is 0 or 1.
 | `recurrence_end` | No | `never` (default), `on_date`, `after_count`, `once` |
 | `end_date` | `on_date` | After the start date |
 | `end_count` | `after_count` | 2 to 365 |
-| `start` | No | `today` (default) or `next_month`; the server turns it into `start_date` in the user's timezone |
+| `start` | No | `today` (default) or `next_month`; the server turns it into `start_date` in the user's timezone. A weekly habit's first week is prorated (R2) |
 | `horizon_days` | No | 7, 30 (default) or 90 |
 | `sort_order` | No | Integer, default 0; the order of the habit in its lists |
 | `reminders` | No | Up to 10: `local_time` (required), `days` (ISO weekdays, all by default) and `enabled` |
@@ -138,7 +137,9 @@ The habit's `kind` comes from the subcategory: build is `positive`, quit is
 
 | Case | Answer |
 |---|---|
-| Created | `201` with the habit, its current horizon and reminders |
+| Created | `201` with the habit, its current horizon and reminders; a repeated `Idempotency-Key` answers the stored result |
+| No `Idempotency-Key` | `422` `idempotency_key_required` |
+| 100 live habits (archived included), 30 own subcategories or 50 labels | `422` `habit_limit_reached`, `subcategory_limit_reached` or `label_limit_reached`, with `limit` |
 | Digits or symbols in a name | `400` `validation_error`, field code `name_invalid_characters` |
 | Digits in a title | `400` `validation_error`, field code `title_has_digits` |
 | Unit outside the subcategory | `400` `validation_error`, field code `unit_not_allowed` |
@@ -238,7 +239,11 @@ Built and in the contract; this file now says it:
 - The form is long (seven steps) and online only; leaving it loses
   everything.
 
-### Decisions for the owner
+### Owner decisions (approved on 20-12-2026)
+
+Decision 3 was dropped: with decision 2 a short first week asks for what
+fits in it, so a later start option is not needed.
+
 
 1. **Retry-safe creation:** `POST /habits` takes an `Idempotency-Key`
    (`core.idempotency`); a repeated key answers the same `201`, so a retry
@@ -247,9 +252,7 @@ Built and in the contract; this file now says it:
    mid-week requires `ceil(X × days left / 7)`, at least 1 and at most the
    chosen weekdays left, the same rule as the transition week. R2 is
    rewritten to say so.
-3. **Start next week:** `start` gains `next_week` (the first day of the
-   user's next week) next to `today` and `next_month`; the form offers it
-   for weekly and biweekly habits created after the first day of the week.
+3. **Start next week (dropped):** `start` stays `today` or `next_month`.
 4. **Limits:** at most 100 live habits (active and archived), 30 own
    subcategories and 50 labels per user (`habit_limit_reached`,
    `subcategory_limit_reached`, `label_limit_reached`), served in
@@ -264,3 +267,20 @@ Built and in the contract; this file now says it:
    (flow 13 in a sheet, the branch and the series already set) and comes
    back to the habit with the new goal chosen; the habit is never saved
    without it.
+
+### How it is built (20-12-2026)
+
+- `POST /habits` is wrapped in `core.idempotency.idempotent("createHabit")`
+  after the consent check; the key is required. The web keeps one key per
+  attempt: a network failure reuses it, any answer from the server renews
+  it (`useCreateHabit`).
+- `habits.schedule` prorates a weekly slot from `max(week start, start
+  date)`, so the first week and a transition week share one rule.
+- The limits count live rows (`deleted_at` null); archived habits count.
+  They are `HABITS_MAX`, `SUBCATEGORIES_MAX` and `LABELS_MAX` in
+  `core.enums`, served as `habits_max`, `subcategories_max` and
+  `labels_max` in `GET /meta/enums` limits. The count is not locked: two
+  concurrent creates at the limit can pass it by one, an accepted margin
+  for a guard against runaway clients.
+- Decisions 5, 6 and 7 are web only and wait for the form's components
+  (`web/docs/roadmap.md`).

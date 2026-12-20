@@ -247,3 +247,20 @@ def test_foreign_label_answers_404(auth_client, other_user):
     )
     assert auth_client.patch(f"{LABELS}/{theirs.id}", {"name": "X"}).status_code == 404
     assert auth_client.delete(f"{LABELS}/{theirs.id}").status_code == 404
+
+
+def test_own_subcategories_and_labels_have_a_limit(auth_client, monkeypatch):
+    """Flow 06 revision, decision 4: only live rows count."""
+    monkeypatch.setattr("categories.services.custom.SUBCATEGORIES_MAX", 1)
+    monkeypatch.setattr("categories.services.custom.LABELS_MAX", 1)
+    first = create_subcategory(auth_client).json()
+    refused = create_subcategory(auth_client, name="Yoga")
+    assert refused.status_code == 422
+    assert (refused.json()["code"], refused.json()["limit"]) == ("subcategory_limit_reached", 1)
+    Subcategory.objects.filter(id=first["id"]).update(deleted_at=timezone.now())
+    assert create_subcategory(auth_client, name="Yoga").status_code == 201
+
+    assert create_label(auth_client).status_code == 201
+    refused = create_label(auth_client, name="Noche")
+    assert refused.status_code == 422
+    assert refused.json()["code"] == "label_limit_reached"

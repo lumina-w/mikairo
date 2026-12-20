@@ -40,6 +40,19 @@ def test_weekly_counts_times_and_shortens_the_first_week():
     assert result[1] == Slot(date(2026, 12, 14), date(2026, 12, 20), 3)
 
 
+def test_weekly_prorates_a_first_week_shorter_than_seven_days():
+    """Flow 06 revision, decision 2: ceil(times x days left / 7), at least 1."""
+    every_day = (1, 2, 3, 4, 5, 6, 7)
+    saturday = Schedule("weekly", date(2026, 12, 12), schedule_days=every_day, times_per_period=3)
+    assert next(slots(saturday, date(2026, 12, 13))) == Slot(
+        date(2026, 12, 12), date(2026, 12, 13), 1
+    )
+    wednesday = Schedule("weekly", date(2026, 12, 9), schedule_days=every_day, times_per_period=5)
+    assert next(slots(wednesday, date(2026, 12, 13))).required == 4
+    sunday = Schedule("weekly", date(2026, 12, 13), schedule_days=every_day, times_per_period=7)
+    assert next(slots(sunday, date(2026, 12, 13))).required == 1
+
+
 def test_weekly_follows_the_week_start_day():
     schedule = Schedule(
         "weekly", MON, week_start_day=6, schedule_days=ALL, times_per_period=2

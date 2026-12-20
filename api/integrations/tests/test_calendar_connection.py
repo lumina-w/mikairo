@@ -1,6 +1,7 @@
 """Flow 12: reconnecting, excluding and linking keep calendar habits linked."""
 
 from urllib.parse import parse_qs, urlsplit
+from uuid import uuid4
 
 import pytest
 
@@ -186,16 +187,24 @@ class TestHeldSeries:
         connect(auth_client)
         payload = habit_payload(CalendarEventSeries.objects.get())
         del payload["goal"]
-        response = auth_client.post("/api/v1/habits", payload, format="json")
+        response = auth_client.post(
+            "/api/v1/habits", payload, format="json", HTTP_IDEMPOTENCY_KEY=str(uuid4())
+        )
         assert response.json()["errors"]["goal"][0]["code"] == "required"
 
     def test_a_series_takes_one_active_habit(self, auth_client, user, fake):
         fake.events = [event("i1", series="s1")]
         connect(auth_client)
         series = CalendarEventSeries.objects.get()
-        first = auth_client.post("/api/v1/habits", habit_payload(series))
+        first = auth_client.post(
+            "/api/v1/habits", habit_payload(series), HTTP_IDEMPOTENCY_KEY=str(uuid4())
+        )
         assert first.status_code == 201
-        second = auth_client.post("/api/v1/habits", habit_payload(series, "Read papers"))
+        second = auth_client.post(
+            "/api/v1/habits",
+            habit_payload(series, "Read papers"),
+            HTTP_IDEMPOTENCY_KEY=str(uuid4()),
+        )
         assert second.status_code == 409
         body = second.json()
         assert body["code"] == "calendar_series_taken"
@@ -208,8 +217,12 @@ class TestHeldSeries:
         connect(auth_client)
         s1 = CalendarEventSeries.objects.get(external_id="s1")
         s2 = CalendarEventSeries.objects.get(external_id="s2")
-        holder = auth_client.post("/api/v1/habits", habit_payload(s1)).json()
-        other = auth_client.post("/api/v1/habits", habit_payload(s2, "Read papers")).json()
+        holder = auth_client.post(
+            "/api/v1/habits", habit_payload(s1), HTTP_IDEMPOTENCY_KEY=str(uuid4())
+        ).json()
+        other = auth_client.post(
+            "/api/v1/habits", habit_payload(s2, "Read papers"), HTTP_IDEMPOTENCY_KEY=str(uuid4())
+        ).json()
         response = auth_client.patch(
             f"/api/v1/habits/{other['id']}", {"calendar_series": str(s1.id)}, format="json"
         )
@@ -226,11 +239,17 @@ class TestHeldSeries:
         fake.events = [event("i1", series="s1")]
         connect(auth_client)
         series = CalendarEventSeries.objects.get()
-        first = auth_client.post("/api/v1/habits", habit_payload(series)).json()
+        first = auth_client.post(
+            "/api/v1/habits", habit_payload(series), HTTP_IDEMPOTENCY_KEY=str(uuid4())
+        ).json()
         auth_client.post(f"/api/v1/habits/{first['id']}/archive")
         listing = auth_client.get("/api/v1/calendar/series").json()["results"][0]
         assert listing["held_by"] is None
-        second = auth_client.post("/api/v1/habits", habit_payload(series, "Read papers"))
+        second = auth_client.post(
+            "/api/v1/habits",
+            habit_payload(series, "Read papers"),
+            HTTP_IDEMPOTENCY_KEY=str(uuid4()),
+        )
         assert second.status_code == 201
 
         response = auth_client.post(f"/api/v1/habits/{first['id']}/unarchive")
@@ -244,7 +263,9 @@ class TestHeldSeries:
         fake.events = [event("i1", series="s1")]
         connect(auth_client)
         series = CalendarEventSeries.objects.get()
-        first = auth_client.post("/api/v1/habits", habit_payload(series)).json()
+        first = auth_client.post(
+            "/api/v1/habits", habit_payload(series), HTTP_IDEMPOTENCY_KEY=str(uuid4())
+        ).json()
         auth_client.post(f"/api/v1/habits/{first['id']}/archive")
         auth_client.post(f"/api/v1/habits/{first['id']}/unarchive")
         habit = Habit.objects.get(id=first["id"])

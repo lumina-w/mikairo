@@ -655,7 +655,7 @@ export interface paths {
     put?: never;
     /**
      * Create an "Otro" subcategory
-     * @description One word of letters in the user's language (`name`), optionally its name in the other language (`name_alt`), inside a category, with a polarity fixed from then on. Unique by name key (R24) inside the category, also against the Spanish and English names of its factory subcategories. Every unit is allowed (R22).
+     * @description One word of letters in the user's language (`name`), optionally its name in the other language (`name_alt`), inside a category, with a polarity fixed from then on. Unique by name key (R24) inside the category, also against the Spanish and English names of its factory subcategories. Every unit is allowed (R22). At most 30 live subcategories of the user's own (`subcategory_limit_reached`, flow 06).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -721,7 +721,7 @@ export interface paths {
     put?: never;
     /**
      * Create a label
-     * @description 1 to 30 letters and spaces, unique per user by name key (R23, R24). A taken key answers `label_name_taken` with `existing_id`, so the app offers the existing label.
+     * @description 1 to 30 letters and spaces, unique per user by name key (R23, R24). A taken key answers `label_name_taken` with `existing_id`, so the app offers the existing label. At most 50 live labels (`label_limit_reached`, flow 06).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -787,7 +787,9 @@ export interface paths {
     put?: never;
     /**
      * Create a habit (with reminders)
-     * @description **Permission:** Authenticated user; the resource must belong to them.
+     * @description Retry-safe: send an `Idempotency-Key`; a repeated key answers the stored result, so a retry never reports `habit_title_taken` for a habit it created. At most 100 live habits, archived ones included (`habit_limit_reached`, flow 06).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
      *
      *     **Rules:** R3, R4, R6.
      *
@@ -2793,7 +2795,10 @@ export interface components {
       | 'sync_cursor_expired'
       | 'unsupported_media_type'
       | 'validation_error'
-      | 'sensitive_consent_required';
+      | 'sensitive_consent_required'
+      | 'habit_limit_reached'
+      | 'subcategory_limit_reached'
+      | 'label_limit_reached';
     /** @description RFC 9457 problem detail, `application/problem+json`. `title` and `detail` are translated with `Accept-Language` (or the account locale); `type`, `code` and field names are not. */
     Problem: {
       /**
@@ -2836,6 +2841,12 @@ export interface components {
       themes: components['schemas']['Theme'][];
       notification_types: components['schemas']['NotificationType'][];
       limits: {
+        /** @description Live habits per user, archived ones included (flow 06) */
+        habits_max: number;
+        /** @description Live "Otro" subcategories per user (flow 06) */
+        subcategories_max: number;
+        /** @description Live labels per user (flow 06) */
+        labels_max: number;
         habit_title_max: number;
         habit_description_max: number;
         note_max: number;
@@ -5045,6 +5056,9 @@ export interface operations {
            *         "calendar_link_broken"
            *       ],
            *       "limits": {
+           *         "habits_max": 100,
+           *         "subcategories_max": 30,
+           *         "labels_max": 50,
            *         "habit_title_max": 60,
            *         "habit_description_max": 280,
            *         "note_max": 280,
@@ -6220,6 +6234,7 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -6469,6 +6484,7 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -6733,7 +6749,10 @@ export interface operations {
   createHabit: {
     parameters: {
       query?: never;
-      header?: never;
+      header: {
+        /** @description Client-generated key (UUID recommended). The same key and body replay the stored response for 24 hours; the same key with another body answers `422 idempotency_key_reused`. */
+        'Idempotency-Key': components['parameters']['IdempotencyKey'];
+      };
       path?: never;
       cookie?: never;
     };

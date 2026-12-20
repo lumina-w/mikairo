@@ -47,9 +47,12 @@ Edge cases:
 
 - Daily: one `local_date`. A daily habit with `schedule_days` is due only on
   those ISO weekdays; other days are `not_due` and never break a streak.
-- The first period of a habit is the one that contains its creation date
-  (a weekly habit created on a Thursday is evaluated on that whole week; its
-  logs start on the creation date).
+- The first period of a habit is the one that contains its start date; its
+  logs start on that date. A weekly habit that starts after the first day of
+  the week requires `ceil(times × days left / 7)`, at least 1 and at most
+  the chosen weekdays left (flow 06): "3 times" started on a Wednesday of a
+  Monday week asks for 3 × 5 / 7, rounded up to 3; started on a Saturday,
+  1. The same rule prorates a transition week (R12, flow 04).
 - Weekly: seven days starting on the user's `week_start_day`.
 - Monthly: the calendar month in the user's timezone.
 - A period closes at the user's local midnight after its last day. The

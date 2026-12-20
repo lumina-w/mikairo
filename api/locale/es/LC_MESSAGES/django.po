@@ -1001,3 +1001,21 @@ msgstr "Vuelve a dar el consentimiento de datos sensibles para agregar o cambiar
 
 msgid "Accept the privacy policy in force."
 msgstr "Acepta la política de privacidad vigente."
+
+msgid "Habit limit reached"
+msgstr "Límite de hábitos alcanzado"
+
+msgid "Subcategory limit reached"
+msgstr "Límite de subcategorías alcanzado"
+
+msgid "Label limit reached"
+msgstr "Límite de etiquetas alcanzado"
+
+msgid "You have reached the most habits an account can hold. Delete one to add another."
+msgstr "Llegaste al máximo de hábitos de una cuenta. Elimina uno para agregar otro."
+
+msgid "You have reached the most subcategories of your own. Delete one to add another."
+msgstr "Llegaste al máximo de subcategorías propias. Elimina una para agregar otra."
+
+msgid "You have reached the most labels. Delete one to add another."
+msgstr "Llegaste al máximo de etiquetas. Elimina una para agregar otra."

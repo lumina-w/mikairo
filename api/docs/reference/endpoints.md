@@ -1,6 +1,6 @@
 # Endpoint reference
 
-Last updated: 19-12-2026
+Last updated: 20-12-2026
 
 Readable summary of `openapi.yaml`, the approved contract (schemas, examples,
 errors and permissions per operation live there). All paths are under
@@ -23,7 +23,7 @@ errors and permissions per operation live there). All paths are under
 | Method | Path | Auth | Pagination | Purpose | Main error codes |
 |---|---|---|---|---|---|
 | GET | `/health` | none | none | Liveness, no sensitive data | |
-| GET | `/meta/enums` | none | none | Units, frequencies, habit kinds, link types, moments, currencies, milestone thresholds by unit, notification types, limits (title, description, note, reminders, import and sync sizes), gamification settings (freeze price, window and maximum), privacy policy version for signup | |
+| GET | `/meta/enums` | none | none | Units, frequencies, habit kinds, link types, moments, currencies, milestone thresholds by unit, notification types, limits (habits, own subcategories and labels per user, title, description, note, reminders and sync sizes), gamification settings (freeze price, window and maximum), privacy policy version for signup | |
 
 ## Auth
 
@@ -77,11 +77,11 @@ login is by email and password only.
 |---|---|---|---|---|
 | GET | `/life-areas` | none | The eight fixed areas, ordered, names in both languages | |
 | GET | `/life-areas/tree` | none | Areas, categories and subcategories (factory, then the user's own "Otro"), with allowed units and one suggestion per unit (R21, R22, R25) | |
-| POST | `/subcategories` | | Create an "Otro" subcategory: one word, polarity fixed, every unit allowed | `validation_error`, `name_invalid_characters`, `subcategory_name_taken` |
+| POST | `/subcategories` | | Create an "Otro" subcategory: one word, polarity fixed, every unit allowed | `validation_error`, `name_invalid_characters`, `subcategory_name_taken`, `subcategory_limit_reached` (30 live) |
 | PATCH | `/subcategories/{id}` | | Rename one of the user's own; the key is checked again | `not_found`, `subcategory_name_taken` |
 | DELETE | `/subcategories/{id}` | | Soft delete; refused while an active habit uses it | `not_found`, `subcategory_in_use` |
 | GET | `/labels` | page | The user's labels by name key, with live habit counts (R23) | |
-| POST | `/labels` | | Create (letters and spaces, 1 to 30); a taken key returns `existing_id` | `validation_error`, `name_invalid_characters`, `label_name_taken` |
+| POST | `/labels` | | Create (letters and spaces, 1 to 30); a taken key returns `existing_id` | `validation_error`, `name_invalid_characters`, `label_name_taken`, `label_limit_reached` (50 live) |
 | PATCH | `/labels/{id}` | | Rename; the key is checked again | `not_found`, `label_name_taken`, `stale_update` |
 | DELETE | `/labels/{id}` | | Soft delete; its habits lose the label, nothing else changes | `not_found` |
 
@@ -90,7 +90,7 @@ login is by email and password only.
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
 | GET | `/habits?status=&kind=&category=&area=&subcategory=&label=&link_type=&timed=&search=` | page | List; `category` is a tree key such as `health.physical`; `timed=true` lists the stopwatch habits (free, unit or extra unit `minutes`) | | |
-| POST | `/habits` | | Create in a subcategory, with unit, horizons (minimum and target per period), schedule, labels, reminders and an optional `goal` (required for calendar habits; a linked habit's horizon is the goal's period, flow 13) (flow 06) | `validation_error`, `habit_title_taken`, `month_day_confirmation_required`, `calendar_connection_required`, `calendar_series_invalid`, `calendar_series_taken`, `goal_branch_mismatch`, `goal_not_open` | R3, R4, R6 |
+| POST | `/habits` | | Create in a subcategory, with unit, horizons (minimum and target per period), schedule, labels, reminders and an optional `goal` (required for calendar habits; a linked habit's horizon is the goal's period, flow 13) (flow 06); `Idempotency-Key`, so a retry answers the stored result | `validation_error`, `idempotency_key_required`, `habit_limit_reached` (100 live, archived included), `habit_title_taken`, `month_day_confirmation_required`, `calendar_connection_required`, `calendar_series_invalid`, `calendar_series_taken`, `goal_branch_mismatch`, `goal_not_open` | R3, R4, R6 |
 | GET | `/habits/{id}` | | Detail | `not_found` | |
 | PATCH | `/habits/{id}` | | Update; rule fields scheduled from the next period (`scheduled_config`); relink or unlink a calendar series; title, labels and reminders apply at once; changing `goal` replaces the current horizon (the cut one closes `dropped`), unlinking starts a new 30-day one, a calendar habit cannot unlink, and once its goal's period started a habit feeding a process metric cannot leave it | same as create, `stale_update`, `habit_feeds_metric` | R6, R14 |
 | DELETE | `/habits/{id}` | | Soft delete | `not_found` | |

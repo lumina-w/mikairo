@@ -8,6 +8,9 @@ class HealthSerializer(serializers.Serializer):
 
 
 class LimitsSerializer(serializers.Serializer):
+    habits_max = serializers.IntegerField()
+    subcategories_max = serializers.IntegerField()
+    labels_max = serializers.IntegerField()
     habit_title_max = serializers.IntegerField()
     habit_description_max = serializers.IntegerField()
     note_max = serializers.IntegerField()
