@@ -59,9 +59,26 @@ The app computes the value from the goal's habits or focus sessions, so the row 
 
 ## Sizes
 
-MetricRow has one size: the full width of its container, with 12 px above and below and 12 px between its lines. The value row wraps the button under the value when the container is too narrow, and the facts wrap onto a second line. The "Add value" button is 36 px high and takes taps in 44 px.
-
-<ThemePreview of={MetricRowStories.Savings} />
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        MetricRow has one size: the full width of its container, with 12 px above and below and 12
+        px between its lines. The value row wraps the button under the value when the container is
+        too narrow, and the facts wrap onto a second line. The "Add value" button is 36 px high and
+        takes taps in 44 px.
+      </td>
+      <ThemePreview of={MetricRowStories.Savings} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 

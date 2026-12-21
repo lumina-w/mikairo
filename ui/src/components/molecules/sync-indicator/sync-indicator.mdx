@@ -82,9 +82,26 @@ The default: the 44 px icon alone, named by `label`. In the `pending` state the 
 
 ## Sizes
 
-SyncIndicator has one size: 44 px high, at least 44 px wide with the icon alone, and as wide as its label with `showLabel` (or its offline word and count), with 12 px at the sides. When it draws nothing it takes no room. The panel is 288 px wide, never wider than the window, and scrolls when the list of records is longer than the room under the button.
-
-<ThemePreview of={SyncIndicatorStories.OpenError} />
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        SyncIndicator has one size: 44 px high, at least 44 px wide with the icon alone, and as wide
+        as its label with <code>showLabel</code> (or its offline word and count), with 12 px at the
+        sides. When it draws nothing it takes no room. The panel is 288 px wide, never wider than
+        the window, and scrolls when the list of records is longer than the room under the button.
+      </td>
+      <ThemePreview of={SyncIndicatorStories.OpenError} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 

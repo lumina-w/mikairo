@@ -242,11 +242,48 @@ The tone is a second prop, combined with any variant. Every tone is a `-text` or
 
 ## Sizes
 
-Text has no size prop: the variant sets the size, from `display` down to `eyebrow`.
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Text has no size prop: the variant sets the size, from <code>display</code> down to{' '}
+        <code>eyebrow</code>.
+      </td>
+      <ThemePreview of={TextStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 
-Text has one state: it is static and never interactive, so it has no hover, focus or disabled look. A quieter look comes from the `muted` or `subtle` tone, never from opacity.
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Static</td>
+      <td>
+        Text has one state: it is static and never interactive, so it has no hover, focus or
+        disabled look. A quieter look comes from the <code>muted</code> or <code>subtle</code> tone,
+        never from opacity.
+      </td>
+      <ThemePreview of={TextStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## Shared tokens
 

@@ -153,13 +153,34 @@ A static row with the button the product passes in `action` at its end.
 
 ## Sizes
 
-ListRow has one size: the full width of its container, at least 44 px (`tap`) high, with 10 px of padding above and below and 14 px (`inset-control`) at the sides. A row with an icon tile or a description grows to fit them, and a long title or description wraps while the value, the chevron and the control keep their place.
-
-<ThemePreview of={ListRowStories.Wrapping} />
-
-Rows of a group sit in a list: `as="li"` inside a `ul`, with `divider` on each row, draws a `border` line between each two rows and none above the first.
-
-<ThemePreview of={ListRowStories.Group} />
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        ListRow has one size: the full width of its container, at least 44 px (<code>tap</code>)
+        high, with 10 px of padding above and below and 14 px (<code>inset-control</code>) at the
+        sides. A row with an icon tile or a description grows to fit them, and a long title or
+        description wraps while the value, the chevron and the control keep their place.
+      </td>
+      <ThemePreview of={ListRowStories.Wrapping} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Rows of a group sit in a list: <code>as="li"</code> inside a <code>ul</code>, with{' '}
+        <code>divider</code> on each row, draws a <code>border</code> line between each two rows and
+        none above the first.
+      </td>
+      <ThemePreview of={ListRowStories.Group} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 

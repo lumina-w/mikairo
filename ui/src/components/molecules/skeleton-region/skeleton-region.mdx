@@ -20,10 +20,9 @@ The product passes the blocks as `children`: [Skeleton](?path=/docs/atoms-skelet
 ## When to use
 
 - **Content whose shape is known loads:** a list, a group of cards or a profile header.
-- **A whole page of the app loads:** Use [PageLoading](?path=/docs/templates-pageloading--docs) instead; it already holds a region with the title and habit cards.
+- **A whole page that loads, before or after signing in:** Use [PageLoading](?path=/docs/templates-pageloading--docs) instead; it already holds a region with the title and habit cards.
 - **A short wait of unknown shape:** Use a [Spinner](?path=/docs/atoms-spinner--docs) instead.
 - **An action that runs after a click:** Use the `loading` state of [Button](?path=/docs/atoms-button--docs) instead.
-- **A whole sign-in or sign-up screen loads:** Use [AuthLoading](?path=/docs/templates-authloading--docs), the logo with a spinner.
 
 ## Anatomy
 
@@ -56,9 +55,25 @@ The only variant: the bar on top, the skeletons under it.
 
 ## Sizes
 
-SkeletonRegion has no size scale: it is as wide as its container, or as `className` sets, and as tall as the skeletons it holds. The bar always spans the full width, whatever the region holds, such as three lines of a list:
-
-<ThemePreview of={SkeletonRegionStories.List} />
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        SkeletonRegion has no size scale: it is as wide as its container, or as{' '}
+        <code>className</code> sets, and as tall as the skeletons it holds. The bar always spans the
+        full width, whatever the region holds, such as three lines of a list:
+      </td>
+      <ThemePreview of={SkeletonRegionStories.List} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 

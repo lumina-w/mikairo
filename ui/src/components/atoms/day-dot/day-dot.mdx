@@ -124,7 +124,28 @@ The product lays seven dots in a named list, one `li` each, 3 px apart in a card
 
 ## States
 
-DayDot has one interaction state: it is static and never interactive, so it has no hover, focus, pressed or disabled look. The design shows no emphasis for today; the count next to the row and the HabitCard say where the week stands. A day that changes is shown by a new `state`.
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Static</td>
+      <td>
+        DayDot has one interaction state: it is static and never interactive, so it has no hover,
+        focus, pressed or disabled look. The design shows no emphasis for today; the count next to
+        the row and the HabitCard say where the week stands. A day that changes is shown by a new{' '}
+        <code>state</code>.
+      </td>
+      <ThemePreview of={DayDotStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## Shared tokens
 

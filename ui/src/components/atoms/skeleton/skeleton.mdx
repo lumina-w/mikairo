@@ -21,8 +21,7 @@ Skeleton uses no other component of the library.
 - **Content whose shape is known:** a list, a card or a profile header, inside a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs).
 - **A short wait of unknown shape:** Use [Spinner](?path=/docs/atoms-spinner--docs) instead.
 - **An action that runs after a click:** Use the `loading` state of [Button](?path=/docs/atoms-button--docs) instead.
-- **A whole page of the app that loads:** Use [PageLoading](?path=/docs/templates-pageloading--docs), its title and habit cards already in a SkeletonRegion.
-- **A whole sign-in or sign-up screen that loads:** Use [AuthLoading](?path=/docs/templates-authloading--docs), the logo with a spinner.
+- **A whole page that loads, before or after signing in:** Use [PageLoading](?path=/docs/templates-pageloading--docs), its title and habit cards already in a SkeletonRegion.
 - **Nothing to show once loaded:** Use an empty state with an [Illustration](?path=/docs/atoms-illustration--docs) and text instead.
 
 ## Anatomy
@@ -88,7 +87,26 @@ The default (`shape="line"`): one line of text, 1em high, so it takes the size o
 
 ## Sizes
 
-Skeleton has no size scale: `width` and `height` take any CSS length, or a number of pixels, so it matches the content it stands for. Without them a line is 1em high and a block `control-lg` high, both as wide as their container, and a circle is `tap` wide and high.
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Skeleton has no size scale: <code>width</code> and <code>height</code> take any CSS length,
+        or a number of pixels, so it matches the content it stands for. Without them a line is 1em
+        high and a block <code>control-lg</code> high, both as wide as their container, and a circle
+        is <code>tap</code> wide and high.
+      </td>
+      <ThemePreview of={SkeletonStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 

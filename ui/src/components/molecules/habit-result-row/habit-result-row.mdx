@@ -59,9 +59,26 @@ The habit's frequency is longer than the report, so it has no result, no complia
 
 ## Sizes
 
-HabitResultRow has one size: the full width of its container, with 12 px above and below and 12 px between its lines. The name wraps, the pills follow it on the first line and move under it when there is no room, and the figures wrap onto more lines. The row has no controls, so it has no tap targets.
-
-<ThemePreview of={HabitResultRowStories.Time} />
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        HabitResultRow has one size: the full width of its container, with 12 px above and below and
+        12 px between its lines. The name wraps, the pills follow it on the first line and move
+        under it when there is no room, and the figures wrap onto more lines. The row has no
+        controls, so it has no tap targets.
+      </td>
+      <ThemePreview of={HabitResultRowStories.Time} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 

@@ -57,9 +57,26 @@ A value the person recorded, with the delete button when the product passes `onD
 
 ## Sizes
 
-ReadingRow has one size: the full width of its container and at least 44 px high, with 10 px above and below and 12 px between the day, the value and the button. A note adds a second line under the day, and the row grows with it. The delete button takes 44 px and lines up with the end of the container.
-
-<ThemePreview of={ReadingRowStories.WithNote} />
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        ReadingRow has one size: the full width of its container and at least 44 px high, with 10 px
+        above and below and 12 px between the day, the value and the button. A note adds a second
+        line under the day, and the row grows with it. The delete button takes 44 px and lines up
+        with the end of the container.
+      </td>
+      <ThemePreview of={ReadingRowStories.WithNote} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 

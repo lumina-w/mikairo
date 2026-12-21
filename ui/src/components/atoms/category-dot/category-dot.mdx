@@ -99,7 +99,27 @@ Without `label` the dot is decorative and the name beside it says the category. 
 
 ## States
 
-CategoryDot has one state: it is static and never interactive, so it has no hover, focus, pressed or disabled look. A category that changes colour shows the new token at the next render.
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Static</td>
+      <td>
+        CategoryDot has one state: it is static and never interactive, so it has no hover, focus,
+        pressed or disabled look. A category that changes colour shows the new token at the next
+        render.
+      </td>
+      <ThemePreview of={CategoryDotStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## Shared tokens
 

@@ -69,9 +69,27 @@ The default: the row of a running session, with its checkbox. A moved item carri
 
 ## Sizes
 
-PlanItemRow has one size: the full width of its container and at least 44 px high, with 4 px between the handle, the checkbox, the title and the remove button. The title and the badge sit on one line with 8 px between them, 10 px above and below, and wrap to more lines, so the row grows while the controls stay at the top. The handle, the checkbox and the remove button are 44 by 44 px.
-
-<ThemePreview of={PlanItemRowStories.LongTitle} />
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        PlanItemRow has one size: the full width of its container and at least 44 px high, with 4 px
+        between the handle, the checkbox, the title and the remove button. The title and the badge
+        sit on one line with 8 px between them, 10 px above and below, and wrap to more lines, so
+        the row grows while the controls stay at the top. The handle, the checkbox and the remove
+        button are 44 by 44 px.
+      </td>
+      <ThemePreview of={PlanItemRowStories.LongTitle} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 

@@ -58,9 +58,26 @@ A row with no link, read in the history.
 
 ## Sizes
 
-SessionRow has one size: the full width of its container and at least 44 px high, with 10 px above and below and 12 px between the dot, the text and the focused time. A long name or a narrow column wraps the status under the name, and the row grows with it. The focused time never wraps.
-
-<ThemePreview of={SessionRowStories.LongSession} />
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        SessionRow has one size: the full width of its container and at least 44 px high, with 10 px
+        above and below and 12 px between the dot, the text and the focused time. A long name or a
+        narrow column wraps the status under the name, and the row grows with it. The focused time
+        never wraps.
+      </td>
+      <ThemePreview of={SessionRowStories.LongSession} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 

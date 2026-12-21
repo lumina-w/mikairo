@@ -59,9 +59,26 @@ The goal ended inside the period, so its status says how. An approved goal fills
 
 ## Sizes
 
-GoalPaceRow has one size: the full width of its container, with 12 px above and below and 12 px between its lines. The title wraps and the figures wrap onto more lines. The row has no controls, so it has no tap targets. A goal of a shorter horizon inside the period can be indented with `className`, such as a start margin.
-
-<ThemePreview of={GoalPaceRowStories.Weekly} />
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        GoalPaceRow has one size: the full width of its container, with 12 px above and below and 12
+        px between its lines. The title wraps and the figures wrap onto more lines. The row has no
+        controls, so it has no tap targets. A goal of a shorter horizon inside the period can be
+        indented with <code>className</code>, such as a start margin.
+      </td>
+      <ThemePreview of={GoalPaceRowStories.Weekly} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 

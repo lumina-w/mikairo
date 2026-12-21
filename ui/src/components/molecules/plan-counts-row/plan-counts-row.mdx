@@ -56,9 +56,25 @@ The habit had sessions with no plan, or only backlog items done outside them, so
 
 ## Sizes
 
-PlanCountsRow has one size: the full width of its container, with 12 px above and below and 12 px between its lines. The name wraps and the counts wrap onto more lines. The row has no controls, so it has no tap targets.
-
-<ThemePreview of={PlanCountsRowStories.WithCategory} />
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        PlanCountsRow has one size: the full width of its container, with 12 px above and below and
+        12 px between its lines. The name wraps and the counts wrap onto more lines. The row has no
+        controls, so it has no tap targets.
+      </td>
+      <ThemePreview of={PlanCountsRowStories.WithCategory} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 

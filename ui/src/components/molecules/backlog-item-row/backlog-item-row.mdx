@@ -68,9 +68,27 @@ An item still to do, with its handle and its menu. A long title wraps.
 
 ## Sizes
 
-BacklogItemRow has one size: the full width of its container and at least 44 px high, with 4 px between the handle, the checkbox, the title and the menu. The title has 10 px above and below and wraps, so the row grows with it while the controls stay at the top. The handle, the checkbox and the menu button are 44 by 44 px. A done day adds a second line under the title.
-
-<ThemePreview of={BacklogItemRowStories.LongTitle} />
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        BacklogItemRow has one size: the full width of its container and at least 44 px high, with 4
+        px between the handle, the checkbox, the title and the menu. The title has 10 px above and
+        below and wraps, so the row grows with it while the controls stay at the top. The handle,
+        the checkbox and the menu button are 44 by 44 px. A done day adds a second line under the
+        title.
+      </td>
+      <ThemePreview of={BacklogItemRowStories.LongTitle} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 

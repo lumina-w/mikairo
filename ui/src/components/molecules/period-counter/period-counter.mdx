@@ -73,7 +73,27 @@ PeriodCounter is built from these library components: the caption and the count 
 
 ## Sizes
 
-PeriodCounter has one size: it fills the width of its container. The week row is 288 px wide (seven 36 px dots, 6 px apart), so it fits a 320 px phone with its margins; the month bar stretches to the full width, its segments sharing it equally. The period row inside a HabitCard is a smaller form with 28 px dots, drawn by the HabitCard with [DayDot](?path=/docs/atoms-daydot--docs) at the `sm` size.
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        PeriodCounter has one size: it fills the width of its container. The week row is 288 px wide
+        (seven 36 px dots, 6 px apart), so it fits a 320 px phone with its margins; the month bar
+        stretches to the full width, its segments sharing it equally. The period row inside a
+        HabitCard is a smaller form with 28 px dots, drawn by the HabitCard with{' '}
+        <a href="?path=/docs/atoms-daydot--docs">DayDot</a> at the <code>sm</code> size.
+      </td>
+      <ThemePreview of={PeriodCounterStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 

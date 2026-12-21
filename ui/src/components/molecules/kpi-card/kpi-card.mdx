@@ -131,7 +131,28 @@ The card on `surface` with a `border`, the label in `fg-muted`.
 
 ## Sizes
 
-KpiCard has one size: it fills the width its layout gives it and never sets a width of its own, so the product lays the cards in a grid (two columns on a phone, five on a desktop dashboard) and passes a grid span in `className`, such as the coins card across both columns. Its height follows its lines, so a card without a delta is one line shorter. A long label never wraps: it is cut with an ellipsis, and the full label is still read by assistive technology.
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        KpiCard has one size: it fills the width its layout gives it and never sets a width of its
+        own, so the product lays the cards in a grid (two columns on a phone, five on a desktop
+        dashboard) and passes a grid span in <code>className</code>, such as the coins card across
+        both columns. Its height follows its lines, so a card without a delta is one line shorter. A
+        long label never wraps: it is cut with an ellipsis, and the full label is still read by
+        assistive technology.
+      </td>
+      <ThemePreview of={KpiCardStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
 ## States
 
