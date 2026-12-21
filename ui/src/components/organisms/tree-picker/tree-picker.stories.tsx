@@ -1,0 +1,127 @@
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { TreePicker, type TreePickerArea } from '@/components/organisms/tree-picker';
+
+const areas: TreePickerArea[] = [
+  {
+    key: 'health',
+    name: 'Health',
+    description: 'Body, rest, food and movement.',
+    categories: [
+      {
+        key: 'movement',
+        name: 'Movement',
+        subcategories: [
+          { id: 'walk', name: 'Walk', polarity: 'build' },
+          { id: 'run', name: 'Run', polarity: 'build' },
+          { id: 'stretch', name: 'Stretch', polarity: 'build' },
+          { id: 'climbing', name: 'Climbing', polarity: 'build', custom: true },
+        ],
+      },
+      {
+        key: 'food',
+        name: 'Food',
+        subcategories: [
+          { id: 'water', name: 'Water', polarity: 'build' },
+          { id: 'sugar', name: 'Sugar', polarity: 'quit' },
+          { id: 'snacks', name: 'Snacks', polarity: 'quit', custom: true },
+        ],
+      },
+      {
+        key: 'rest',
+        name: 'Rest',
+        subcategories: [{ id: 'sleep', name: 'Sleep', polarity: 'build' }],
+      },
+    ],
+  },
+  {
+    key: 'mind',
+    name: 'Mind',
+    description: 'Learning, focus and calm.',
+    categories: [
+      {
+        key: 'learning',
+        name: 'Learning',
+        subcategories: [{ id: 'reading', name: 'Reading', polarity: 'build' }],
+      },
+      {
+        key: 'screens',
+        name: 'Screens',
+        subcategories: [{ id: 'social', name: 'Social media', polarity: 'quit' }],
+      },
+    ],
+  },
+  {
+    key: 'money',
+    name: 'Money',
+    description: 'Saving, spending and income.',
+    categories: [
+      {
+        key: 'spending',
+        name: 'Spending',
+        subcategories: [{ id: 'impulse', name: 'Impulse buys', polarity: 'quit' }],
+      },
+    ],
+  },
+];
+
+const column: Decorator = (Story) => (
+  <div className="w-full max-w-120">
+    <Story />
+  </div>
+);
+
+// Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
+const meta = {
+  title: 'Organisms/TreePicker',
+  component: TreePicker,
+  tags: ['beta'],
+  args: {
+    areas,
+    labels: {
+      backToAreas: 'Back to areas',
+      backToCategories: 'Back to categories',
+      build: 'Build',
+      other: 'Other',
+      quit: 'Quit',
+    },
+    legend: 'Where does this habit belong?',
+    onOther: () => {},
+  },
+  decorators: [column],
+} satisfies Meta<typeof TreePicker>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {};
+
+export const Categories: Story = { tags: ['!dev'], args: { defaultPath: { area: 'health' } } };
+
+export const Subcategories: Story = {
+  tags: ['!dev'],
+  args: { defaultValue: 'sugar', hint: 'Build or quit is fixed by the subcategory.' },
+};
+
+export const Chosen: Story = {
+  tags: ['!dev'],
+  args: { defaultValue: 'run', defaultPath: { area: 'health' } },
+};
+
+export const OtherBlocked: Story = {
+  tags: ['!dev'],
+  args: {
+    defaultPath: { area: 'health', category: 'movement' },
+    otherDisabled: true,
+    otherDisabledReason: 'You have 30 subcategories of your own. Delete one to create another.',
+  },
+};
+
+export const WithError: Story = {
+  tags: ['!dev'],
+  args: {
+    defaultPath: { area: 'health', category: 'food' },
+    error: 'Choose a subcategory for this habit.',
+  },
+};
+
+export const Loading: Story = { tags: ['!dev'], args: { loading: true } };
