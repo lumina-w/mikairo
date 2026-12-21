@@ -1,0 +1,119 @@
+import { Banner, Button, OnboardingTemplate } from '@mikairo/ui';
+import { ArrowRight, RefreshCw } from 'lucide-react';
+import type { ReactNode, SubmitEventHandler } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { env } from '@/app/env/env';
+import { busy } from '@/features/auth/field-copy';
+import { previousStep, STEP_IDS, type StepId } from '@/features/onboarding/steps';
+import { useOnline } from '@/shared/hooks/use-online';
+
+export interface StepFrameProps {
+  /** Replaces the Continue button, such as the calendar's two answers. */
+  actions?: ReactNode;
+  children: ReactNode;
+  /** A failed save, shown with its retry. */
+  failed?: boolean;
+  hasPassword: boolean;
+  /** Runs Continue; the step saves and moves on. */
+  onContinue?: () => void;
+  saving?: boolean;
+  step: StepId;
+  subtitle?: string;
+  title: string;
+  /** Whether the answer is complete, so Continue can run. */
+  valid?: boolean;
+}
+
+/**
+ * The library's OnboardingTemplate with what every step shares: the progress, the back button,
+ * the tab title, the offline notice, the failed save banner and the Continue button.
+ */
+export function StepFrame({
+  actions,
+  children,
+  failed = false,
+  hasPassword,
+  onContinue,
+  saving = false,
+  step,
+  subtitle,
+  title,
+  valid = true,
+}: StepFrameProps) {
+  const { t } = useTranslation(['onboarding', 'common']);
+  const navigate = useNavigate();
+  const online = useOnline();
+  const index = STEP_IDS.indexOf(step) + 1;
+  const previous = previousStep(step, hasPassword);
+  const ready = valid && online;
+  const submit: SubmitEventHandler<HTMLFormElement> = (event) => {
+    event.preventDefault();
+    if (ready && !saving) onContinue?.();
+  };
+  const banner = !online ? (
+    <Banner
+      tone="info"
+      title={t('errors.offlineTitle')}
+      dismissLabel={t('actions.dismiss')}
+      action={null}
+    >
+      {t('errors.offline')}
+    </Banner>
+  ) : failed ? (
+    <Banner
+      tone="error"
+      title={t('errors.saveTitle')}
+      dismissLabel={t('actions.dismiss')}
+      action={
+        <Button variant="secondary" size="sm" icon={RefreshCw} onClick={onContinue}>
+          {t('actions.retry')}
+        </Button>
+      }
+    >
+      {t('errors.saveBody')}
+    </Banner>
+  ) : undefined;
+  return (
+    <OnboardingTemplate
+      mainId="main"
+      productName={env.appName}
+      tagline={t('common:app.tagline')}
+      documentTitle={t('common:pageTitle', { page: title })}
+      title={title}
+      subtitle={subtitle}
+      banner={banner}
+      progress={{
+        step: index,
+        total: STEP_IDS.length,
+        label: t('progress.step', { current: index, total: STEP_IDS.length }),
+        name: t('progress.name'),
+      }}
+      back={
+        previous
+          ? { label: t('actions.back'), onBack: () => void navigate(`/welcome/${previous}`) }
+          : undefined
+      }
+      onSubmit={onContinue ? submit : undefined}
+      actions={
+        actions ?? (
+          <Button
+            type="submit"
+            icon={ArrowRight}
+            fullWidth
+            {...(ready
+              ? busy(saving, t('actions.saving'))
+              : {
+                  disabled: true,
+                  disabledReason: online ? t('actions.answerFirst') : t('errors.offline'),
+                })}
+          >
+            {t('actions.continue')}
+          </Button>
+        )
+      }
+    >
+      {children}
+    </OnboardingTemplate>
+  );
+}

@@ -145,7 +145,7 @@ export function RegisterPage() {
         aria-label={t('register.submit')}
         onSubmit={(event) => void onSubmit(event)}
       >
-        <GoogleButton next="/welcome/preferences" />
+        <GoogleButton next="/welcome" />
         <LabeledDivider label={t('ui.or')} />
         <Tabs
           aria-label={t('register.tabs.label')}

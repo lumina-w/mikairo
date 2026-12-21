@@ -18,6 +18,11 @@ export const queryKeys = {
     detail: () => ['me', 'detail'] as const,
     exports: (id: string) => ['me', 'exports', id] as const,
   },
+  onboarding: {
+    all: ['onboarding'] as const,
+    answers: () => ['onboarding', 'answers'] as const,
+    lifeAreas: () => ['onboarding', 'life-areas'] as const,
+  },
   auth: {
     session: () => ['auth', 'session'] as const,
     config: () => ['auth', 'config'] as const,

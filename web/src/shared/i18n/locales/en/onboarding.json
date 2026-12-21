@@ -1,4 +1,5 @@
 {
+  "loading": "Loading your onboarding",
   "stepper": {
     "step": "Step {{current}} of {{total}}",
     "skip": "Skip"
@@ -14,17 +15,12 @@
     "monday": "Monday",
     "sunday": "Sunday",
     "saturday": "Saturday",
-    "submit": "Continue"
-  },
-  "step2": {
-    "title": "Your first habit",
-    "subtitle": "Start small. What matters is hitting the minimum.",
-    "category": "Category",
-    "categoryName": "Name",
-    "habit": "Habit",
-    "help": "Daily, one log per day. Frequency, reminders and calendar can be set later.",
-    "preview": "Preview",
-    "submit": "Create and continue"
+    "submit": "Continue",
+    "timezonePlaceholder": "Choose your time zone",
+    "zoneSearch": "Search time zones",
+    "zoneEmpty": "No time zone matches",
+    "zoneResults_one": "{{count}} time zone",
+    "zoneResults_other": "{{count}} time zones"
   },
   "step3": {
     "title": "Connect your calendar",
@@ -38,6 +34,143 @@
     "note": "Without a calendar there are no Sessions. Free habits work the same, and you can connect it anytime in Settings.",
     "connect": "Connect Google Calendar",
     "later": "Not now, go to Today",
-    "connected": "Calendar connected."
+    "connected": "Calendar connected.",
+    "noteTitle": "Good to know"
+  },
+  "progress": {
+    "step": "Step {{current}} of {{total}}",
+    "name": "Onboarding progress"
+  },
+  "actions": {
+    "back": "Back",
+    "continue": "Continue",
+    "saving": "Saving your answer",
+    "answerFirst": "Answer the question to continue",
+    "retry": "Try again",
+    "dismiss": "Dismiss"
+  },
+  "errors": {
+    "saveTitle": "We could not save your answer",
+    "saveBody": "Check your connection and try again.",
+    "offline": "The onboarding needs a connection. Your answers are saved as soon as you are back online.",
+    "offlineTitle": "You are offline"
+  },
+  "profile": {
+    "title": "Tell us about you",
+    "subtitle": "Your birth date confirms you are an adult.",
+    "name": "Name",
+    "nameHelper": "How the app greets you.",
+    "namePlaceholder": "Your name",
+    "nameRequired": "Write your name.",
+    "email": "Email",
+    "emailHelper": "The email of your account.",
+    "emailReadOnly": "You signed up with this email",
+    "birthDate": "Birth date",
+    "birthDateHelper": "You need to be 18 or older.",
+    "birthDatePlaceholder": "DD/MM/YYYY",
+    "birthDateRequired": "Write your birth date.",
+    "birthDateRange": "Write a date between 1900 and today.",
+    "age_one": "{{count}} year old",
+    "age_other": "{{count}} years old",
+    "calendar": {
+      "open": "Open the calendar",
+      "chooseMonth": "Choose a month",
+      "chooseYear": "Choose a year",
+      "nextMonth": "Next month",
+      "nextYear": "Next year",
+      "nextYears": "Next years",
+      "previousMonth": "Previous month",
+      "previousYear": "Previous year",
+      "previousYears": "Previous years"
+    }
+  },
+  "password": {
+    "title": "Create your password",
+    "subtitle": "You can then sign in with your email as well as with Google."
+  },
+  "intent": {
+    "title": "What do you want to do?",
+    "subtitle": "We use it to suggest where to start.",
+    "build": "Build habits",
+    "buildBody": "Start doing something regularly.",
+    "quit": "Quit habits",
+    "quitBody": "Stop doing something that holds you back.",
+    "both": "Both",
+    "bothBody": "Build some and quit others."
+  },
+  "areas": {
+    "title": "Which areas do you want to focus on?",
+    "subtitle": "Pick 1 to 3. You can track any area later.",
+    "counter": "{{count}} of {{max}} chosen",
+    "maxReached": "You chose 3. Remove one to pick another."
+  },
+  "experience": {
+    "title": "How much experience do you have building or quitting habits?",
+    "subtitle": "There is no wrong answer.",
+    "min": "I have never kept one",
+    "max": "I have several stable habits",
+    "value": "{{value}} of 10"
+  },
+  "obstacle": {
+    "title": "What has held you back the most?",
+    "subtitle": "We will suggest a way around it.",
+    "time": "Lack of time",
+    "motivation": "Motivation",
+    "forgetting": "Forgetting",
+    "consistency": "Consistency"
+  },
+  "time": {
+    "title": "How much time a day can you give it?",
+    "subtitle": "Be honest: a small daily minimum works best.",
+    "5": "5 minutes",
+    "15": "15 minutes",
+    "30": "30 minutes",
+    "60_plus": "More than 60 minutes"
+  },
+  "tracking": {
+    "title": "How do you track your habits today?",
+    "subtitle": "So we know what you are coming from.",
+    "none": "I don't",
+    "paper": "On paper",
+    "other_app": "In another app"
+  },
+  "plan": {
+    "title": "Your starting point",
+    "subtitle": "Built from your answers. You can change them in Settings.",
+    "levelLabel": "Your level",
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced",
+    "habits_one": "Start with {{count}} habit.",
+    "habits_other": "Start with up to {{count}} habits.",
+    "minimumLabel": "Daily minimum",
+    "minimum": "{{from}} to {{to}} minutes",
+    "minimumDetail": "A small minimum you can keep on a bad day.",
+    "focusLabel": "Your focus",
+    "build": "Building habits",
+    "quit": "Quitting habits",
+    "both": "Building and quitting habits",
+    "tipLabel": "Tip",
+    "reminders": "Turn on reminders",
+    "remindersDetail": "A reminder at the right time beats forgetting.",
+    "calendar": "Connect your calendar",
+    "calendarDetail": "Habits with a time block fit in a full day.",
+    "rewards": "Earn coins and streaks",
+    "rewardsDetail": "Every day you meet the minimum adds up.",
+    "freeze": "Use the streak freeze",
+    "freezeDetail": "A missed day does not break your streak."
+  },
+  "firstHabit": {
+    "title": "Your first habit",
+    "subtitle": "Start with one small habit you can keep every day.",
+    "pendingTitle": "Coming soon",
+    "pending": "Creating your first habit is coming in the next update of the app."
+  },
+  "underage": {
+    "title": "{{appName}} is for adults",
+    "subtitle": "You need to be 18 or older to use it. Your birth date was not saved.",
+    "signOut": "Sign out",
+    "delete": "Delete account",
+    "signingOut": "Signing out"
   }
 }

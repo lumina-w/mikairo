@@ -35,7 +35,7 @@ function ConfirmKey({ verificationKey }: { verificationKey: string }) {
   }, [verificationKey, verify, t]);
 
   if (verify.isSuccess)
-    return <Navigate to={verify.data.authenticated ? '/welcome/preferences' : '/login'} replace />;
+    return <Navigate to={verify.data.authenticated ? '/welcome' : '/login'} replace />;
   if (verify.isError)
     return (
       <AuthPage

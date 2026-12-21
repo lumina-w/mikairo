@@ -1,4 +1,5 @@
 {
+  "loading": "Cargando tu bienvenida",
   "stepper": {
     "step": "Paso {{current}} de {{total}}",
     "skip": "Saltar"
@@ -14,17 +15,12 @@
     "monday": "Lunes",
     "sunday": "Domingo",
     "saturday": "Sábado",
-    "submit": "Continuar"
-  },
-  "step2": {
-    "title": "Tu primer hábito",
-    "subtitle": "Empieza con uno pequeño. Lo importante es cumplir el mínimo.",
-    "category": "Categoría",
-    "categoryName": "Nombre",
-    "habit": "Hábito",
-    "help": "Diario, un registro al día. Frecuencia, recordatorios y calendario se ajustan después.",
-    "preview": "Vista previa",
-    "submit": "Crear y continuar"
+    "submit": "Continuar",
+    "timezonePlaceholder": "Elige tu zona horaria",
+    "zoneSearch": "Buscar zonas horarias",
+    "zoneEmpty": "Ninguna zona horaria coincide",
+    "zoneResults_one": "{{count}} zona horaria",
+    "zoneResults_other": "{{count}} zonas horarias"
   },
   "step3": {
     "title": "Conecta tu calendario",
@@ -38,6 +34,143 @@
     "note": "Sin calendario no hay Sesiones. Tus hábitos libres funcionan igual, y puedes conectarlo cuando quieras desde Ajustes.",
     "connect": "Conectar Google Calendar",
     "later": "Ahora no, ir a Hoy",
-    "connected": "Calendario conectado."
+    "connected": "Calendario conectado.",
+    "noteTitle": "Bueno saberlo"
+  },
+  "progress": {
+    "step": "Paso {{current}} de {{total}}",
+    "name": "Progreso de tu configuración"
+  },
+  "actions": {
+    "back": "Atrás",
+    "continue": "Continuar",
+    "saving": "Guardando tu respuesta",
+    "answerFirst": "Responde la pregunta para continuar",
+    "retry": "Reintentar",
+    "dismiss": "Cerrar"
+  },
+  "errors": {
+    "saveTitle": "No pudimos guardar tu respuesta",
+    "saveBody": "Revisa tu conexión e inténtalo de nuevo.",
+    "offline": "La configuración necesita conexión. Tus respuestas se guardan en cuanto vuelvas a estar en línea.",
+    "offlineTitle": "Estás sin conexión"
+  },
+  "profile": {
+    "title": "Cuéntanos de ti",
+    "subtitle": "Tu fecha de nacimiento confirma que eres mayor de edad.",
+    "name": "Nombre",
+    "nameHelper": "Cómo te saluda la app.",
+    "namePlaceholder": "Tu nombre",
+    "nameRequired": "Escribe tu nombre.",
+    "email": "Correo",
+    "emailHelper": "El correo de tu cuenta.",
+    "emailReadOnly": "Te registraste con este correo",
+    "birthDate": "Fecha de nacimiento",
+    "birthDateHelper": "Debes tener 18 años o más.",
+    "birthDatePlaceholder": "DD/MM/AAAA",
+    "birthDateRequired": "Escribe tu fecha de nacimiento.",
+    "birthDateRange": "Escribe una fecha entre 1900 y hoy.",
+    "age_one": "{{count}} año",
+    "age_other": "{{count}} años",
+    "calendar": {
+      "open": "Abrir el calendario",
+      "chooseMonth": "Elige un mes",
+      "chooseYear": "Elige un año",
+      "nextMonth": "Mes siguiente",
+      "nextYear": "Año siguiente",
+      "nextYears": "Años siguientes",
+      "previousMonth": "Mes anterior",
+      "previousYear": "Año anterior",
+      "previousYears": "Años anteriores"
+    }
+  },
+  "password": {
+    "title": "Crea tu contraseña",
+    "subtitle": "Así también podrás entrar con tu correo, además de con Google."
+  },
+  "intent": {
+    "title": "¿Qué quieres hacer?",
+    "subtitle": "Lo usamos para sugerirte por dónde empezar.",
+    "build": "Crear hábitos",
+    "buildBody": "Empezar a hacer algo con regularidad.",
+    "quit": "Dejar hábitos",
+    "quitBody": "Dejar de hacer algo que te frena.",
+    "both": "Ambos",
+    "bothBody": "Crear unos y dejar otros."
+  },
+  "areas": {
+    "title": "¿En qué áreas te quieres enfocar?",
+    "subtitle": "Elige de 1 a 3. Luego puedes seguir cualquier área.",
+    "counter": "{{count}} de {{max}} elegidas",
+    "maxReached": "Elegiste 3. Quita una para elegir otra."
+  },
+  "experience": {
+    "title": "¿Cuánta experiencia tienes creando o dejando hábitos?",
+    "subtitle": "No hay respuestas incorrectas.",
+    "min": "Nunca he mantenido uno",
+    "max": "Tengo varios hábitos estables",
+    "value": "{{value}} de 10"
+  },
+  "obstacle": {
+    "title": "¿Qué te ha frenado más?",
+    "subtitle": "Te sugeriremos cómo sortearlo.",
+    "time": "Falta de tiempo",
+    "motivation": "Motivación",
+    "forgetting": "Olvido",
+    "consistency": "Constancia"
+  },
+  "time": {
+    "title": "¿Cuánto tiempo al día le puedes dedicar?",
+    "subtitle": "Sé honesto: un mínimo diario pequeño funciona mejor.",
+    "5": "5 minutos",
+    "15": "15 minutos",
+    "30": "30 minutos",
+    "60_plus": "Más de 60 minutos"
+  },
+  "tracking": {
+    "title": "¿Cómo registras tus hábitos hoy?",
+    "subtitle": "Para saber de dónde vienes.",
+    "none": "No los registro",
+    "paper": "En papel",
+    "other_app": "En otra app"
+  },
+  "plan": {
+    "title": "Tu punto de partida",
+    "subtitle": "Hecho con tus respuestas. Puedes cambiarlas en Ajustes.",
+    "levelLabel": "Tu nivel",
+    "beginner": "Principiante",
+    "intermediate": "Intermedio",
+    "advanced": "Avanzado",
+    "habits_one": "Empieza con {{count}} hábito.",
+    "habits_other": "Empieza con hasta {{count}} hábitos.",
+    "minimumLabel": "Mínimo diario",
+    "minimum": "De {{from}} a {{to}} minutos",
+    "minimumDetail": "Un mínimo pequeño que puedas cumplir en un mal día.",
+    "focusLabel": "Tu enfoque",
+    "build": "Crear hábitos",
+    "quit": "Dejar hábitos",
+    "both": "Crear y dejar hábitos",
+    "tipLabel": "Consejo",
+    "reminders": "Activa los recordatorios",
+    "remindersDetail": "Un aviso a tiempo le gana al olvido.",
+    "calendar": "Conecta tu calendario",
+    "calendarDetail": "Los hábitos con un bloque de tiempo caben en un día lleno.",
+    "rewards": "Gana monedas y rachas",
+    "rewardsDetail": "Cada día que cumples el mínimo suma.",
+    "freeze": "Usa el congelador de racha",
+    "freezeDetail": "Un día fallado no rompe tu racha."
+  },
+  "firstHabit": {
+    "title": "Tu primer hábito",
+    "subtitle": "Empieza con un hábito pequeño que puedas cumplir cada día.",
+    "pendingTitle": "Muy pronto",
+    "pending": "Crear tu primer hábito llega en la próxima actualización de la app."
+  },
+  "underage": {
+    "title": "{{appName}} es para mayores de edad",
+    "subtitle": "Debes tener 18 años o más para usarla. Tu fecha de nacimiento no se guardó.",
+    "signOut": "Cerrar sesión",
+    "delete": "Eliminar cuenta",
+    "signingOut": "Cerrando sesión"
   }
 }

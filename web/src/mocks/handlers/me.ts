@@ -5,11 +5,33 @@ import { http, problem } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
 
 type User = components['schemas']['User'];
+type Answers = components['schemas']['OnboardingAnswers'];
 
 let user: User = {
   ...example<User>('getMe'),
-  ...(mockSession.onboardingPending ? { onboarding_completed_at: null } : {}),
+  ...(mockSession.onboardingPending ? { onboarding_completed_at: null, birth_date: null } : {}),
 };
+
+let answers: Answers = mockSession.onboardingPending
+  ? {
+      intent: null,
+      focus_areas: null,
+      experience_level: null,
+      main_obstacle: null,
+      daily_minutes: null,
+      current_tracking: null,
+      updated_at: null,
+    }
+  : example<Answers>('getOnboardingAnswers');
+
+/** Whole years between a birth date and today, as the server counts them (R31). */
+function age(birthDate: string): number {
+  const [year = 0, month = 0, day = 0] = birthDate.split('-').map(Number);
+  const now = new Date();
+  const before =
+    now.getMonth() + 1 < month || (now.getMonth() + 1 === month && now.getDate() < day);
+  return now.getFullYear() - year - (before ? 1 : 0);
+}
 
 export const meHandlers = [
   http.get('/auth/csrf', () => HttpResponse.json({ csrf_token: 'mock-csrf-token' })),
@@ -25,6 +47,11 @@ export const meHandlers = [
       (await request.json()) as Partial<User> & {
         onboarding_completed?: boolean;
       };
+    if (patch.birth_date && age(patch.birth_date) < 18) {
+      return HttpResponse.json(problem(422, 'age_below_minimum', 'You must be 18 or older'), {
+        status: 422,
+      });
+    }
     const now = new Date().toISOString();
     const onboarding_completed_at =
       completed === undefined
@@ -34,5 +61,11 @@ export const meHandlers = [
           : null;
     user = { ...user, ...patch, onboarding_completed_at, updated_at: now };
     return HttpResponse.json(user);
+  }),
+  http.get('/me/onboarding-answers', () => HttpResponse.json(answers)),
+  http.patch('/me/onboarding-answers', async ({ request }) => {
+    const patch = (await request.json()) as Partial<Answers>;
+    answers = { ...answers, ...patch, updated_at: new Date().toISOString() };
+    return HttpResponse.json(answers);
   }),
 ];

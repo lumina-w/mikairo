@@ -18,7 +18,7 @@ function renderCallback() {
   return renderUi(
     <Routes>
       <Route path="/auth/google" element={<GoogleCallbackPage />} />
-      <Route path="/welcome/preferences" element={<p>Welcome screen</p>} />
+      <Route path="/welcome" element={<p>Welcome screen</p>} />
     </Routes>,
     { route: '/auth/google' },
   );
