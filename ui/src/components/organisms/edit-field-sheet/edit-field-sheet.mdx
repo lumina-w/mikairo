@@ -1,0 +1,275 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as EditFieldSheetStories from './edit-field-sheet.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={EditFieldSheetStories} />
+
+# EditFieldSheet
+
+## Overview
+
+**Status:** `beta`
+
+The edit field sheet edits one detail of the profile or the preferences, such as the name, an onboarding answer or the week start day. It opens from the row of that detail, holds the one field the product passes and saves it on its own with Save; Cancel closes it and nothing changes.
+
+EditFieldSheet is a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with two [Buttons](?path=/docs/atoms-button--docs) in its footer: a ghost Cancel and a primary Save. The field comes from the product, such as a [FormField](?path=/docs/molecules-formfield--docs) or a [SelectField](?path=/docs/molecules-selectfield--docs), with what explains it, such as the [WeekStartPreview](?path=/docs/molecules-weekstartpreview--docs), and a [Banner](?path=/docs/molecules-banner--docs) when the change fails.
+
+## When to use
+
+- **One detail of the profile or the preferences:** the row of Settings › Profile or Preferences opens the sheet of that detail.
+- **A setting that applies at once, such as the language or the theme:** Use the control in the row, without a sheet.
+- **A form of several fields that save together:** Use a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with the fields, or a page.
+- **Closing a stopwatch run:** Use the [StopwatchStopSheet](?path=/docs/organisms-stopwatchstopsheet--docs).
+
+## Anatomy
+
+1. **Sheet:** a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) whose title names the detail, with the X; a bottom sheet below 768 px, a modal from 768 px.
+2. **Description:** an optional sentence under the title, such as what changes when the detail is saved.
+3. **Banner:** an optional [Banner](?path=/docs/molecules-banner--docs) over the field, such as a change made on another device.
+4. **Field:** the one field the product passes, with its label, help and messages, and what explains it, such as a preview; 16 px apart.
+5. **Actions:** a ghost Cancel and a primary Save with a check, at equal widths in the footer.
+
+<ThemePreview of={EditFieldSheetStories.Playground} />
+
+## Variants
+
+### Text field
+
+A [FormField](?path=/docs/molecules-formfield--docs), such as the name, with its counter and validation.
+
+**When to use:** a detail the person types.
+
+**When not to use:** a choice among a few options; use a list or chips.
+
+<ThemePreview of={EditFieldSheetStories.Playground} />
+
+### Choice with a preview
+
+A [SelectField](?path=/docs/molecules-selectfield--docs) followed by what the choice does, such as the [WeekStartPreview](?path=/docs/molecules-weekstartpreview--docs) for the week start day.
+
+**When to use:** a choice whose effect has to be seen before it is saved.
+
+**When not to use:** a choice that is plain on its own; leave the preview out.
+
+<ThemePreview of={EditFieldSheetStories.WeekStart} />
+
+## Sizes
+
+EditFieldSheet takes its layout from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs); its height follows the field.
+
+<table>
+  <thead>
+    <tr>
+      <th>Layout</th>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sheet, below 768 px</td>
+      <td>The full width, on the bottom edge, with the handle.</td>
+      <td>Phones.</td>
+      <ThemePreview of={EditFieldSheetStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Modal, from 768 px</td>
+      <td>Up to 480 px wide, centred, without the handle.</td>
+      <td>Tablets and desktops.</td>
+      <ThemePreview of={EditFieldSheetStories.Modal} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Open</td>
+      <td>The person opened the detail; the field holds its current value.</td>
+      <ThemePreview of={EditFieldSheetStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Saving</td>
+      <td>
+        <code>saving</code> is true: Save shows a spinner, is busy and ignores presses until the
+        change is written.
+      </td>
+      <ThemePreview of={EditFieldSheetStories.Saving} layout="cells" />
+    </tr>
+    <tr>
+      <td>Offline</td>
+      <td>
+        <code>saveDisabled</code> is true: Save stays focusable, ignores presses and gives its
+        reason in a Tooltip, such as being offline.
+      </td>
+      <ThemePreview of={EditFieldSheetStories.Offline} layout="cells" />
+    </tr>
+    <tr>
+      <td>Conflict</td>
+      <td>The detail changed on another device: the product shows a Banner over the field.</td>
+      <ThemePreview of={EditFieldSheetStories.Conflict} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+An invalid value is shown by the field itself, with its message. Enter in the field saves, like Save. The product owns `open`: Cancel, the X, Escape and the swipe call `onClose`, and nothing is saved.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Gap between parts', token: '--mk-space-4' },
+    { part: 'Gap between actions', token: '--mk-space-3' },
+  ]}
+/>
+
+The sheet, the field and the buttons keep their own tokens; see their pages.
+
+## Props
+
+<PropsTable
+  of={EditFieldSheetStories}
+  requiredWhen={{
+    saveDisabledReason: 'When saveDisabled is true',
+    savingReason: 'When saving is true',
+  }}
+/>
+
+`title`, `closeLabel`, `children`, `saveLabel`, `cancelLabel`, `open`, `onClose` and `onSave` are required. `description` adds one sentence under the title and `banner` an error over the field. `saving` and `saveDisabled` exclude each other, and each one needs its reason. `inline` renders the card in place for documentation previews only, as the phone sheet or the modal.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a modal `dialog` named by its title and described by its sentence; the field is in a form whose submit button is Save. Verified by `src/components/organisms/edit-field-sheet/edit-field-sheet.test.tsx`.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the banner, the field, then Cancel and Save. Verified by `src/components/organisms/edit-field-sheet/edit-field-sheet.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Enter in the field saves and Escape closes without saving. Verified by `src/components/organisms/edit-field-sheet/edit-field-sheet.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked Save is `aria-disabled` and described by its reason, and a saving one is `aria-busy`. Verified by `src/components/organisms/edit-field-sheet/edit-field-sheet.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the X, the field, Cancel and Save, cycling inside the sheet.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>In the field, saves the change; on a button, runs it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the sheet without saving.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+
+## Content
+
+- **Title:** the name of the detail, the same as its row (Name, Week start day).
+- **Description:** one sentence only when the change has an effect the field does not show.
+- **Actions:** Cancel and Save.
+- **Blocked Save:** the reason in one sentence, such as You are offline. Connect to save.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Edit one detail per sheet.
+        <PracticeExample>
+          <code>{'<EditFieldSheet title="Name"><FormField label="Name" /></EditFieldSheet>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put several details in one sheet.
+        <PracticeExample>
+          <code>
+            {
+              '<EditFieldSheet title="Profile"><FormField label="Name" /><FormField label="Birth date" /></EditFieldSheet>'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Block Save offline, with its reason.
+        <PracticeExample>
+          <code>
+            {
+              '<EditFieldSheet saveDisabled saveDisabledReason="You are offline. Connect to save." />'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the reason as text in the sheet.
+        <PracticeExample>
+          <code>{'<EditFieldSheet description="Offline: Save does nothing" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the effect of a choice before Save.
+        <PracticeExample>
+          <code>
+            {'<EditFieldSheet title="Week start day">{select}<WeekStartPreview /></EditFieldSheet>'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Save a choice with an effect the person has not seen.
+        <PracticeExample>
+          <code>{'<EditFieldSheet title="Week start day">{select}</EditFieldSheet>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the detail as its row does.
+        <PracticeExample>
+          <code>{'<EditFieldSheet title={t("profile.name")} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Title it with the action.
+        <PracticeExample>
+          <code>{'<EditFieldSheet title="Edit" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
