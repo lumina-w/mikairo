@@ -195,9 +195,11 @@ export const Group: Story = {
 };
 export const Hover: Story = {
   ...ChevronLink,
+  tags: ['!dev'],
   parameters: { pseudo: { hover: ['a'] } },
 };
 export const Focus: Story = {
   ...ChevronLink,
+  tags: ['!dev'],
   parameters: { pseudo: { focusVisible: ['a'] } },
 };

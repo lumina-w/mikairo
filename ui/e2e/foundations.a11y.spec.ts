@@ -105,7 +105,7 @@ test('renders color swatches with space before their hex values', async ({ page 
     'Value',
   ]);
   const swatches = page.locator('.sbdocs-content td div > span[aria-hidden="true"]:has(+ code)');
-  await expect(swatches).toHaveCount(111);
+  await expect(swatches).toHaveCount(137);
   const measurements = await swatches.evaluateAll((elements) =>
     elements.map((element) => {
       const bounds = element.getBoundingClientRect();
