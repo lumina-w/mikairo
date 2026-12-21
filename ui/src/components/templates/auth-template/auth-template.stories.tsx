@@ -11,8 +11,6 @@ import { ProviderButton } from '@/components/molecules/provider-button';
 import { SegmentedControl } from '@/components/molecules/segmented-control';
 import { AuthTemplate } from '@/components/templates/auth-template';
 
-const counterLabel = (length: number, maxLength: number) => `${length} of ${maxLength} characters`;
-
 const errorMessages = {
   valueMissing: 'Fill in this field',
   typeMismatch: 'Enter an email like name@example.com',
@@ -20,6 +18,10 @@ const errorMessages = {
 
 const signInForm = (
   <Stack as="form" gap={4} noValidate aria-label="Sign in">
+    <ProviderButton provider="google" fullWidth>
+      Continue with Google
+    </ProviderButton>
+    <LabeledDivider label="or" />
     <FormField
       type="email"
       name="email"
@@ -28,8 +30,6 @@ const signInForm = (
       placeholder="name@example.com"
       errorMessages={errorMessages}
       autoComplete="email"
-      maxLength={254}
-      counterLabel={counterLabel}
       required
     />
     <FormField
@@ -37,22 +37,18 @@ const signInForm = (
       name="password"
       label="Password"
       revealLabel="Show password"
-      helper="At least 12 characters"
+      helper="The password of your account"
       placeholder="Your password"
       errorMessages={errorMessages}
       autoComplete="current-password"
-      maxLength={128}
-      counterLabel={counterLabel}
       required
     />
-    <Link href="#forgot">Forgot your password?</Link>
+    <Link href="#forgot" variant="standalone">
+      Forgot your password?
+    </Link>
     <Button type="submit" icon={LogIn} fullWidth>
       Sign in
     </Button>
-    <LabeledDivider label="or" />
-    <ProviderButton provider="google" fullWidth>
-      Continue with Google
-    </ProviderButton>
   </Stack>
 );
 
@@ -147,9 +143,4 @@ export const WithBanner: Story = {
       </Banner>
     ),
   },
-};
-
-export const NoSubtitle: Story = {
-  tags: ['!dev'],
-  args: { subtitle: undefined, title: 'Check your inbox', footer: undefined },
 };

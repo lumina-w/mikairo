@@ -1,0 +1,203 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as CategoryDotStories from './category-dot.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={CategoryDotStories} />
+
+# CategoryDot
+
+## Overview
+
+**Status:** `beta`
+
+A category dot is the small round swatch of a category: it sits before the category name in the meta row of a habit, in a calendar row and in the legend of a chart, so the same colour ties a habit to its category across the product. The product passes the colour by its token name, such as `teal`, as the API stores it, never as a hex value. The dot is decorative by default, since the name beside it says the category; with `label` it becomes an image named by it, for the rare place where it stands alone.
+
+CategoryDot uses no other component of the library. It is built for the habit card, the calendar and the dashboard legend, which no screen shows yet; no other component of the library renders it.
+
+## When to use
+
+- **Next to a category name:** in a habit's meta row, a calendar row or a chart legend.
+- **A category the person picks:** Use a [Radio](?path=/docs/atoms-radio--docs) group of colours with their names; the dot is never a control.
+- **A state, such as done or missed:** Use a [StatusPill](?path=/docs/atoms-statuspill--docs); category colours carry no state.
+- **A count or a value:** Use [Text](?path=/docs/atoms-text--docs); a dot says only which category.
+
+## Anatomy
+
+1. **Dot:** an empty inline `span`, round (`full` radius), 8 px (`indicator-dot`) at the default `sm` size, filled with the category colour token named by `color`, the same in light and dark, which keeps its colour in forced colors. It is `aria-hidden` unless it has a `label`.
+
+<ThemePreview of={CategoryDotStories.Playground} />
+
+## Variants
+
+### Colours
+
+`color` picks one of the twelve category colour tokens, in the order the colour picker shows them: `blue`, `indigo`, `violet`, `fuchsia`, `rose`, `orange`, `amber`, `lime`, `green`, `teal`, `cyan` and `slate`. The library exports them as `categoryColors`.
+
+**When to use:** the colour the category was given; one colour per category across the product.
+
+**When not to use:** a colour picked for decoration; the colour means the category.
+
+<ThemePreview of={CategoryDotStories.Palette} />
+
+<ThemePreview of={CategoryDotStories.Playground} />
+
+### Decorative and labelled
+
+Without `label` the dot is decorative and the name beside it says the category. With `label` it is an image named by it, for a dot without a visible name.
+
+**When to use:** decorative next to the name, nearly always; labelled only where the layout leaves no room for the name, such as a crowded calendar cell.
+
+**When not to use:** a label that repeats the name beside the dot; a screen reader would say it twice.
+
+<ThemePreview of={CategoryDotStories.InMetaRow} />
+
+<ThemePreview of={CategoryDotStories.Labelled} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>
+        <code>indicator-dot</code> (8 px)
+      </td>
+      <td>The default, in a habit's meta row and a calendar row.</td>
+      <ThemePreview of={CategoryDotStories.InMetaRow} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>2.5 spacing steps (10 px)</td>
+      <td>In a chart legend, next to the 14 px name.</td>
+      <ThemePreview of={CategoryDotStories.InLegend} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+CategoryDot has one state: it is static and never interactive, so it has no hover, focus, pressed or disabled look. A category that changes colour shows the new token at the next render.
+
+## Shared tokens
+
+The dot paints each colour with its own category colour token, from `--mk-color-category-blue` to `--mk-color-category-slate`, through the Tailwind classes `bg-category-blue` to `bg-category-slate`. The category tokens have the same value in light and dark, so a category keeps its colour across themes.
+
+<ComponentTokens
+  rows={[
+    { part: 'Dot (sm)', token: '--mk-size-indicator-dot' },
+    { part: 'Dot (md)', token: '--mk-space-2-5' },
+    { part: 'Dot', token: '--mk-radius-full' },
+    { part: 'Blue', token: '--mk-color-category-blue' },
+    { part: 'Indigo', token: '--mk-color-category-indigo' },
+    { part: 'Violet', token: '--mk-color-category-violet' },
+    { part: 'Fuchsia', token: '--mk-color-category-fuchsia' },
+    { part: 'Rose', token: '--mk-color-category-rose' },
+    { part: 'Orange', token: '--mk-color-category-orange' },
+    { part: 'Amber', token: '--mk-color-category-amber' },
+    { part: 'Lime', token: '--mk-color-category-lime' },
+    { part: 'Green', token: '--mk-color-category-green' },
+    { part: 'Teal', token: '--mk-color-category-teal' },
+    { part: 'Cyan', token: '--mk-color-category-cyan' },
+    { part: 'Slate', token: '--mk-color-category-slate' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CategoryDotStories} />
+
+`color` is the name of a category colour token, as the API stores it on the category. `label` is the accessible name, in the product's language, for a dot without a visible name. CategoryDot takes no `className` or `style`: its size and its colour come only from the tokens, so a hex value can never reach it.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The dot is `aria-hidden` next to the category name, and an image named by `label` when it stands alone. Verified by `src/components/atoms/category-dot/category-dot.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The category name is always shown next to the dot, or said by its `label`, so no one has to tell colours apart. Verified by `src/components/atoms/category-dot/category-dot.test.tsx`, which checks the label; the visible name next to the dot is the product's to show.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Elements expose their name and role. A labelled dot is an `img` named by `label`; a decorative dot is not exposed. Verified by `src/components/atoms/category-dot/category-dot.test.tsx`.
+
+CategoryDot takes no keyboard input: it is not focusable, and it has no text of its own.
+
+## Content
+
+- **Label:** the category name, in the product's language, only when no name is shown next to the dot: "Health".
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the colour by its token name.
+        <PracticeExample>
+          <code>{'<CategoryDot color={category.color} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Paint a dot with a hex value.
+        <PracticeExample>
+          <code>{'<span style={{ background: "#0E9384" }} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the category name next to the dot.
+        <PracticeExample>
+          <code>{'<CategoryDot color="green" /> Health'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Let the colour alone say the category.
+        <PracticeExample>
+          <code>{'<CategoryDot color="green" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Leave the dot decorative when the name is beside it.
+        <PracticeExample>
+          <code>{'<CategoryDot color="indigo" /> Work'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Label a dot that already has its name beside it.
+        <PracticeExample>
+          <code>{'<CategoryDot color="indigo" label="Work" /> Work'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the md size in a chart legend.
+        <PracticeExample>
+          <code>{'<CategoryDot color="teal" size="md" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Resize the dot with a wrapper.
+        <PracticeExample>
+          <code>{'<div className="scale-150"><CategoryDot color="teal" /></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

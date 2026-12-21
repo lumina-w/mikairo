@@ -22,7 +22,13 @@ describe('Banner', () => {
 
   it('fills its container, never under 288 px wide or 128 px high', () => {
     render(<Banner {...required}>It shows on Today.</Banner>);
-    expect(screen.getByRole('status')).toHaveClass('w-full', 'min-w-72', 'min-h-32', 'items-start');
+    expect(screen.getByRole('status')).toHaveClass(
+      'w-full',
+      'max-w-100',
+      'min-w-72',
+      'min-h-32',
+      'items-start',
+    );
   });
 
   it.each<[BannerTone, string]>([

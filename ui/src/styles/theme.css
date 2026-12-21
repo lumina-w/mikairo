@@ -52,6 +52,7 @@
   --spacing-inline: var(--mk-gap-inline);
   --spacing-stack: var(--mk-gap-stack);
   --spacing-section: var(--mk-gap-section);
+  --spacing-feature-list: var(--mk-gap-feature-list);
   --spacing-inset-control: var(--mk-inset-control);
   --spacing-inset-card: var(--mk-inset-card);
   --spacing-inset-sheet: var(--mk-inset-sheet);
@@ -76,6 +77,18 @@
   --color-transparent: transparent;
   --color-current: currentColor;
   --color-white: var(--mk-color-white);
+  --color-category-blue: var(--mk-color-category-blue);
+  --color-category-indigo: var(--mk-color-category-indigo);
+  --color-category-violet: var(--mk-color-category-violet);
+  --color-category-fuchsia: var(--mk-color-category-fuchsia);
+  --color-category-rose: var(--mk-color-category-rose);
+  --color-category-orange: var(--mk-color-category-orange);
+  --color-category-amber: var(--mk-color-category-amber);
+  --color-category-lime: var(--mk-color-category-lime);
+  --color-category-green: var(--mk-color-category-green);
+  --color-category-teal: var(--mk-color-category-teal);
+  --color-category-cyan: var(--mk-color-category-cyan);
+  --color-category-slate: var(--mk-color-category-slate);
   --color-achievement: var(--mk-color-achievement);
   --color-action: var(--mk-color-action);
   --color-action-hover: var(--mk-color-action-hover);
@@ -104,6 +117,8 @@
   --color-info-text: var(--mk-color-info-text);
   --color-on-achievement: var(--mk-color-on-achievement);
   --color-on-danger: var(--mk-color-on-danger);
+  --color-on-category: var(--mk-color-on-category);
+  --color-switch-thumb: var(--mk-color-switch-thumb);
   --color-on-action: var(--mk-color-on-action);
   --color-on-streak: var(--mk-color-on-streak);
   --color-on-success: var(--mk-color-on-success);

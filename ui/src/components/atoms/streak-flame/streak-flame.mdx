@@ -1,0 +1,279 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as StreakFlameStories from './streak-flame.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={StreakFlameStories} />
+
+# StreakFlame
+
+## Overview
+
+**Status:** `beta`
+
+A streak flame shows how many days in a row a habit has met its minimum: a flame and the number of days. The flame grows in steps as the streak gets longer, at 7, 30 and 90 days, so a long streak reads as an achievement at a glance, and it is unlit, in a grey outline with a 0, when there is no streak. It is an image named by the `label` the product passes, such as "14 day streak", so a screen reader says the streak in words.
+
+StreakFlame uses no other component of the library: it draws the Lucide `Flame` glyph itself, since two of its steps (14 px, `icon-streak-sm`, and 26 px, `icon-streak-lg`) fall outside the sizes of the [Icon](?path=/docs/atoms-icon--docs) scale. It is built for the habit card, aligned to the right of the title, and the habit detail, which no screen shows yet; no other component of the library renders it.
+
+## When to use
+
+- **The current streak of a habit:** on its card, in its detail, or next to its name in a list.
+- **A record, such as the best streak:** Use [Text](?path=/docs/atoms-text--docs) with `tabular-nums`; the flame is the live streak only.
+- **A state of the day, such as protected or missed:** Use a [StatusPill](?path=/docs/atoms-statuspill--docs); the flame only counts days.
+- **A count that is not a streak, such as coins:** Use [Text](?path=/docs/atoms-text--docs); the flame and its colour belong to streaks.
+
+## Anatomy
+
+1. **Box:** an inline `span` with `role="img"`, named by `label`, with the `full` radius and 4 px between the flame and the number. From 7 days it sits on the `streak-subtle` fill.
+2. **Flame:** the Lucide `Flame` glyph, decorative, in `streak` (or `fg-subtle` when unlit), sized by the step.
+3. **Number:** the streak in days, formatted with `Intl.NumberFormat` in `locale`, semibold and tabular, in `streak-text` (or `fg-subtle` when unlit).
+
+<ThemePreview of={StreakFlameStories.Playground} />
+
+## Variants
+
+### Bare
+
+From 1 to 6 days the flame and the number stand on the surface, with no fill: a young streak is shown, not celebrated. At 0 the unlit flame is bare too.
+
+**When to use:** given by the count; the product does not pick it.
+
+**When not to use:** to tone down a long streak; the step follows the count only.
+
+<ThemePreview of={StreakFlameStories.Starting} />
+
+<ThemePreview of={StreakFlameStories.Unlit} />
+
+### On a pill
+
+From 7 days the flame and the number sit on the `streak-subtle` pill, which grows with the next steps.
+
+**When to use:** given by the count, from the first week.
+
+**When not to use:** to set a short streak apart; it is bare until it reaches 7 days.
+
+<ThemePreview of={StreakFlameStories.Week} />
+
+<ThemePreview of={StreakFlameStories.Month} />
+
+## Sizes
+
+The step follows `count`; StreakFlame takes no `size` prop.
+
+<table>
+  <thead>
+    <tr>
+      <th>Streak</th>
+      <th>Flame</th>
+      <th>Number</th>
+      <th>Pill padding</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0 and 1 to 6</td>
+      <td>
+        14 px (<code>icon-streak-sm</code>)
+      </td>
+      <td>
+        13 px (<code>caption</code>)
+      </td>
+      <td>None, 6 px before and 8 px after</td>
+      <ThemePreview of={StreakFlameStories.Starting} layout="cells" />
+    </tr>
+    <tr>
+      <td>7 to 29</td>
+      <td>
+        16 px (<code>icon-sm</code>)
+      </td>
+      <td>
+        13 px (<code>caption</code>)
+      </td>
+      <td>4 px, 8 px before, 10 px after</td>
+      <ThemePreview of={StreakFlameStories.Week} layout="cells" />
+    </tr>
+    <tr>
+      <td>30 to 89</td>
+      <td>
+        20 px (<code>icon-md</code>)
+      </td>
+      <td>
+        16 px (<code>base</code>)
+      </td>
+      <td>6 px, 10 px before, 12 px after</td>
+      <ThemePreview of={StreakFlameStories.Month} layout="cells" />
+    </tr>
+    <tr>
+      <td>90 and more</td>
+      <td>
+        26 px (<code>icon-streak-lg</code>)
+      </td>
+      <td>
+        20 px (<code>xl</code>)
+      </td>
+      <td>8 px, 12 px before, 14 px after</td>
+      <ThemePreview of={StreakFlameStories.Season} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The number grows with the flame, so a long streak stays legible next to a title. A large count, such as 1,200, is grouped as the locale writes it:
+
+<ThemePreview of={StreakFlameStories.Localized} />
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Unlit</td>
+      <td>
+        <code>count</code> is 0 or less: the flame outline and a 0 in <code>fg-subtle</code>, with
+        no fill.
+      </td>
+      <ThemePreview of={StreakFlameStories.Unlit} layout="cells" />
+    </tr>
+    <tr>
+      <td>Lit</td>
+      <td>
+        <code>count</code> is 1 or more: the flame in <code>streak</code> and the number in{' '}
+        <code>streak-text</code>, at the step of the count.
+      </td>
+      <ThemePreview of={StreakFlameStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Growing (<code>grow</code>)
+      </td>
+      <td>
+        The streak has just grown: the flame plays <code>flame-grow</code> once, a scale from 0.8 to
+        1 over the <code>base</code> duration with the <code>standard</code> easing.
+      </td>
+      <ThemePreview of={StreakFlameStories.Grow} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+StreakFlame is not interactive: it has no hover, focus, pressed or disabled look. Under reduced motion `flame-grow` becomes a short fade, with no scale.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Box', token: '--mk-radius-full' },
+    { part: 'Gap between flame and number', token: '--mk-space-1' },
+    { part: 'Pill', token: '--mk-color-streak-subtle' },
+    { part: 'Flame (lit)', token: '--mk-color-streak' },
+    { part: 'Number (lit)', token: '--mk-color-streak-text' },
+    { part: 'Flame and number (unlit)', token: '--mk-color-fg-subtle' },
+    { part: 'Flame (0 to 6)', token: '--mk-size-icon-streak-sm' },
+    { part: 'Flame (7 to 29)', token: '--mk-size-icon-sm' },
+    { part: 'Flame (30 to 89)', token: '--mk-size-icon-md' },
+    { part: 'Flame (90 and more)', token: '--mk-size-icon-streak-lg' },
+    { part: 'Number (0 to 29)', token: '--mk-font-size-caption' },
+    { part: 'Number (30 to 89)', token: '--mk-font-size-base' },
+    { part: 'Number (90 and more)', token: '--mk-font-size-xl' },
+    { part: 'Number', token: '--mk-font-weight-semibold' },
+    { part: 'Growing', token: '--mk-motion-duration-base' },
+    { part: 'Growing', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={StreakFlameStories} />
+
+`count` is the streak in days; the product computes it, since only it knows which days count. `label` names the streak in the product's language, with the number, such as "14 day streak", and `locale` formats the visible number. `grow` plays the entrance once, when the streak has just grown. StreakFlame takes no `className`, `size` or `onClick`: its step follows the count, and the flame is never a control.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The flame is an image named by `label`, and the glyph inside it is `aria-hidden`. Verified by `src/components/atoms/streak-flame/streak-flame.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The number says the streak; the colour and the step only repeat it, and the unlit flame shows a 0. Verified by `src/components/atoms/streak-flame/streak-flame.test.tsx`, which reads the number.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. `streak-text` on the surface and on `streak-subtle`, and `fg-subtle` on the surface, in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. `flame-grow` runs only with `grow`, and reduced motion turns it into a fade with no scale. Verified by `src/components/atoms/streak-flame/streak-flame.test.tsx`, which checks the class, and `src/styles/theme.css`, which swaps the animation under reduced motion.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Elements expose their name and role. An `img` named by `label`. Verified by `src/components/atoms/streak-flame/streak-flame.test.tsx`.
+
+StreakFlame takes no keyboard input: it is not focusable, and a screen reader reads its `label` where it sits.
+
+## Content
+
+- **Label:** the streak with its number and unit, in the product's language: "14 day streak", "Racha: 14 días". With no streak, say so: "No streak".
+- **Locale:** the locale of the product's language, so the number groups as the person reads it.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the streak with its number and unit.
+        <PracticeExample>
+          <code>{'<StreakFlame count={14} label="14 day streak" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name it with a word that leaves out the number.
+        <PracticeExample>
+          <code>{'<StreakFlame count={14} label="Streak" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show 0 when the streak breaks.
+        <PracticeExample>
+          <code>{'<StreakFlame count={0} label="No streak" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the flame when the streak breaks, so the card changes shape.
+        <PracticeExample>
+          <code>{'{count > 0 && <StreakFlame count={count} … />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Play the entrance once, when the streak has just grown.
+        <PracticeExample>
+          <code>{'<StreakFlame count={15} grow label="15 day streak" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Keep the entrance on every render.
+        <PracticeExample>
+          <code>{'<StreakFlame grow count={count} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the protected or missed day in a pill next to the flame.
+        <PracticeExample>
+          <code>{'<StatusPill tone="gold" icon={Shield}>Protected</StatusPill>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Recolour the flame to say a state.
+        <PracticeExample>
+          <code>{'<span className="text-reward"><StreakFlame … /></span>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -29,7 +29,7 @@ The package is private to this workspace. A consumer declares it as a workspace 
 
 Every entry point resolves to the package's `dist/` folder. Turborepo builds the library before the `dev` and `build` tasks of a consumer that depends on it, so no manual step is needed. To build it on its own, run `pnpm --filter @mikairo/ui run build` from the repository root.
 
-Web, page and docs already take the brand files from the library during their builds; they do not depend on the package for components or styles yet.
+Web depends on the package for its components and styles, starting with the screens before signing in; its image and CI build the library first. Page and docs take only the brand files from the library during their builds.
 
 ## Entry points
 

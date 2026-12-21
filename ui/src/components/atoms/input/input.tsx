@@ -5,7 +5,7 @@ import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 import { cn } from '@/lib/cn';
 
 export type InputSize = 'md' | 'lg';
-export type InputType = 'date' | 'email' | 'number' | 'password' | 'text' | 'time';
+export type InputType = 'date' | 'email' | 'number' | 'password' | 'search' | 'text' | 'time';
 
 /**
  * A disabled input stays focusable (`aria-disabled` and read-only, never the native
@@ -77,7 +77,7 @@ export type InputTypeProps =
       revealLabel?: never;
       /**
        * The kind of value, which sets the keyboard, the autofill and the browser's validation:
-       * text, an email, a whole number, a date, a time or a password (masked).
+       * text, a search, an email, a whole number, a date, a time or a password (masked).
        */
       type?: Exclude<InputType, 'password'>;
     }
@@ -89,7 +89,7 @@ export type InputTypeProps =
       revealLabel?: string;
       /**
        * The kind of value, which sets the keyboard, the autofill and the browser's validation:
-       * text, an email, a whole number, a date, a time or a password (masked).
+       * text, a search, an email, a whole number, a date, a time or a password (masked).
        */
       type: 'password';
     };

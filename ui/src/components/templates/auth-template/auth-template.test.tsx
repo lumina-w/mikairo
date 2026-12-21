@@ -7,6 +7,7 @@ const base = {
   productName: 'Product',
   tagline: 'Small habits, every day.',
   title: 'Sign in',
+  subtitle: 'Use your email',
   children: <form aria-label="Sign in form" />,
 };
 
@@ -17,23 +18,23 @@ describe('AuthTemplate', () => {
     expect(html).toContain('<main');
   });
 
-  it('puts the title, subtitle, banner, form and footer in the main landmark, in order', () => {
-    render(
-      <AuthTemplate
-        {...base}
-        subtitle="Use your email"
-        banner={<p>Banner</p>}
-        footer={<p>Footer</p>}
-        mainId="main"
-      />,
-    );
+  it('puts the banner, title, subtitle, form and footer in the main landmark, in order', () => {
+    render(<AuthTemplate {...base} banner={<p>Banner</p>} footer={<p>Footer</p>} mainId="main" />);
     const main = screen.getByRole('main');
     expect(main).toHaveAttribute('id', 'main');
     expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
-    const texts = Array.from(main.querySelectorAll('h1, p, form')).map(
-      (node) => node.textContent || node.getAttribute('aria-label'),
-    );
-    expect(texts).toEqual(['Sign in', 'Use your email', 'Banner', 'Sign in form', 'Footer']);
+    const texts = Array.from(main.querySelectorAll('h1, p, form'))
+      .filter((node) => !node.closest('aside'))
+      .map((node) => node.textContent || node.getAttribute('aria-label'));
+    expect(texts).toEqual(['Banner', 'Sign in', 'Use your email', 'Sign in form', 'Footer']);
+  });
+
+  it('puts the banner at the top of the form column, before the logo, in the flow', () => {
+    const { container } = render(<AuthTemplate {...base} banner={<p>Banner</p>} />);
+    const slot = container.querySelector('[data-slot="banner"]');
+    expect(slot).toHaveTextContent('Banner');
+    expect(slot?.parentElement).toHaveClass('max-w-100');
+    expect(slot?.nextElementSibling).toBe(screen.getByRole('img', { name: 'Product' }));
   });
 
   it('names the logo above the title and hides the decorative brand panel', () => {
@@ -53,9 +54,9 @@ describe('AuthTemplate', () => {
   });
 
   it('leaves out what it is not given and sets the document title', () => {
-    render(<AuthTemplate {...base} documentTitle="Sign in · Product" />);
+    const { container } = render(<AuthTemplate {...base} documentTitle="Sign in · Product" />);
     expect(screen.getByRole('main')).not.toHaveAttribute('id');
-    expect(screen.getByRole('main').querySelectorAll('p')).toHaveLength(0);
+    expect(container.querySelector('[data-slot="banner"]')).toBeNull();
     expect(document.title).toBe('Sign in · Product');
   });
 });

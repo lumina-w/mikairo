@@ -14,14 +14,14 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 A skeleton holds the place of content that is loading, in its shape, so the layout does not jump when it arrives. It pulses and stays still when the person asks for reduced motion.
 
-Skeleton uses no other component of the library. [AuthSkeleton](?path=/docs/templates-authskeleton--docs) is built from it: lines for the title, the subtitle and the field labels, and blocks for the fields and the button, while a sign-in or sign-up screen loads.
+Skeleton uses no other component of the library.
 
 ## When to use
 
 - **Content whose shape is known:** a list, a card or a profile header.
 - **A short wait of unknown shape:** Use [Spinner](?path=/docs/atoms-spinner--docs) instead.
 - **An action that runs after a click:** Use the `loading` state of [Button](?path=/docs/atoms-button--docs) instead.
-- **A whole sign-in or sign-up screen that loads:** Use [AuthSkeleton](?path=/docs/templates-authskeleton--docs), which already lays the skeletons out.
+- **A whole sign-in or sign-up screen that loads:** Use [AuthLoading](?path=/docs/templates-authloading--docs), the logo with a spinner.
 - **Nothing to show once loaded:** Use an empty state with an [Illustration](?path=/docs/atoms-illustration--docs) and text instead.
 
 ## Anatomy

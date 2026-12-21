@@ -1,0 +1,314 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as TimeDisplayStories from './time-display.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={TimeDisplayStories} />
+
+# TimeDisplay
+
+## Overview
+
+**Status:** `beta`
+
+A time display shows a duration as large tabular digits, `mm:ss` or `h:mm:ss`, such as the time left in a focus phase or the time on a stopwatch. The product passes the duration, in seconds or milliseconds, and its words; the display formats the digits in the product's locale and never counts time itself, so the product keeps the clock (from timestamps, as the FocusTimer design asks) and the display only draws it.
+
+TimeDisplay renders one other component of the library: a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span with the `label`, which assistive technology reads in place of the digits. It is built for the FocusTimer, inside a [ProgressRing](?path=/docs/atoms-progressring--docs), and for the MiniTimer, which no screen shows yet; no other component of the library renders it.
+
+## When to use
+
+- **A duration that is counting:** the time left in a focus phase, the time on a stopwatch, the time in the mini timer.
+- **A time of day or a date:** Use [Text](?path=/docs/atoms-text--docs) with the product's date formatting; a duration is not a clock time.
+- **A rounded duration in a sentence, such as 25 min:** Use [Text](?path=/docs/atoms-text--docs).
+- **A count or a score:** Use [Text](?path=/docs/atoms-text--docs) with `tabular-nums`.
+
+## Anatomy
+
+1. **Digits:** the duration as `mm:ss`, or `h:mm:ss` from one hour on, in semibold tabular figures on one line, so they keep their width as they change; hidden from assistive technology.
+2. **Label:** the `label`, visually hidden, read in place of the digits.
+
+<ThemePreview of={TimeDisplayStories.Playground} />
+
+## Variants
+
+### Formats
+
+`format` lays out the duration; `auto` by default, which adds the hours from one hour on.
+
+<table>
+  <thead>
+    <tr>
+      <th>Format</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>auto</code>
+      </td>
+      <td>A stopwatch, which can pass the hour; the default.</td>
+      <ThemePreview of={TimeDisplayStories.Hours} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>h:mm:ss</code>
+      </td>
+      <td>A list of durations that should line up, some under an hour.</td>
+      <ThemePreview of={TimeDisplayStories.ForcedHours} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>mm:ss</code>
+      </td>
+      <td>A countdown that never shows hours, even past 59 minutes.</td>
+      <ThemePreview of={TimeDisplayStories.MinutesPastHour} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+### Fonts
+
+`font` picks the face of the digits; `sans` (Inter) by default. The design allows JetBrains Mono for the focus timer.
+
+<table>
+  <thead>
+    <tr>
+      <th>Font</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>sans</code>
+      </td>
+      <td>Every timer; the default.</td>
+      <ThemePreview of={TimeDisplayStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>mono</code>
+      </td>
+      <td>The focus timer, when the product chooses the mono face.</td>
+      <ThemePreview of={TimeDisplayStories.Mono} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Type token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>
+        <code>font-size-xl</code> (20 px)
+      </td>
+      <td>The mini timer.</td>
+      <ThemePreview of={TimeDisplayStories.Small} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>font-size-kpi</code> (28 px)
+      </td>
+      <td>A summary or a session row.</td>
+      <ThemePreview of={TimeDisplayStories.Medium} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>
+        <code>font-size-timer-mobile</code> (60 px)
+      </td>
+      <td>The focus timer on mobile; the default.</td>
+      <ThemePreview of={TimeDisplayStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>xl</code>
+      </td>
+      <td>
+        <code>font-size-timer-desktop</code> (88 px)
+      </td>
+      <td>The focus timer on desktop.</td>
+      <ThemePreview of={TimeDisplayStories.ExtraLarge} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+`lg` and `xl` take the `timer` letter spacing (-0.03em) and `md` the `kpi` one, from their type tokens.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Zero</td>
+      <td>
+        <code>value</code> is 0 or less: 00:00.
+      </td>
+      <ThemePreview of={TimeDisplayStories.Zero} layout="cells" />
+    </tr>
+    <tr>
+      <td>Countdown</td>
+      <td>
+        <code>rounding="ceil"</code>: a fraction of a second left still reads as a whole second.
+      </td>
+      <ThemePreview of={TimeDisplayStories.Countdown} layout="cells" />
+    </tr>
+    <tr>
+      <td>Timer</td>
+      <td>
+        <code>timer</code>: a <code>role="timer"</code> region, its announcements off.
+      </td>
+      <ThemePreview of={TimeDisplayStories.Timer} layout="cells" />
+    </tr>
+    <tr>
+      <td>Announced timer</td>
+      <td>
+        <code>timer</code> and <code>live="polite"</code>: a new <code>label</code> is read when the
+        person is idle.
+      </td>
+      <ThemePreview of={TimeDisplayStories.TimerPolite} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+TimeDisplay is not interactive: it has no hover, focus, pressed or disabled look, and it has no motion. A paused session keeps the same digits; the product says the pause in the words around them and in the `label`.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Digits', token: '--mk-color-fg' },
+    { part: 'Digits', token: '--mk-font-weight-semibold' },
+    { part: 'Digits (sans)', token: '--mk-font-family-sans' },
+    { part: 'Digits (mono)', token: '--mk-font-family-mono' },
+    { part: 'Digits (sm)', token: '--mk-font-size-xl' },
+    { part: 'Digits (sm)', token: '--mk-line-height-xl' },
+    { part: 'Digits (md)', token: '--mk-font-size-kpi' },
+    { part: 'Digits (md)', token: '--mk-line-height-kpi' },
+    { part: 'Digits (md)', token: '--mk-letter-spacing-kpi' },
+    { part: 'Digits (lg)', token: '--mk-font-size-timer-mobile' },
+    { part: 'Digits (lg)', token: '--mk-line-height-timer-mobile' },
+    { part: 'Digits (xl)', token: '--mk-font-size-timer-desktop' },
+    { part: 'Digits (xl)', token: '--mk-line-height-timer-desktop' },
+    { part: 'Digits (lg and xl)', token: '--mk-letter-spacing-timer' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={TimeDisplayStories} />
+
+`value` is a duration in `unit`, seconds by default; the product passes it as often as it wants the digits to change, and the display never starts a timer of its own. `locale` formats the digits with `Intl.NumberFormat`, so a locale with its own numbering system gets its own digits. `label` is the duration in words, in the product's language. TimeDisplay takes no `className` or colour: its look comes from `size` and `font`.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content) and [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Information has a text equivalent. The digits are `aria-hidden` and the `label` says the duration in words, since "31:18" is read as a ratio or a time of day by some screen readers. Verified by `src/components/atoms/time-display/time-display.test.tsx`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The digits are `fg` on the page. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
+- [1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text). Text can be resized to 200 percent. The digits take the type tokens in `px`, which page zoom scales; they never wrap. Not yet verified by a test.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide) and [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Updating content does not interrupt. A `timer` region has `aria-live="off"` by default, so a screen reader does not read every second; `polite` is for a product that changes `label` rarely, such as once a minute, as the FocusTimer design asks. Verified by `src/components/atoms/time-display/time-display.test.tsx`.
+
+TimeDisplay takes no keyboard input: it is not focusable, and a screen reader reads its `label` where it sits.
+
+## Content
+
+- **Label:** the duration as the person would say it, with the state when it matters: "31 minutes 18 seconds left", "1 hour 15 minutes". In a `polite` timer, change it at most once a minute.
+- **Value:** the real duration from the product's clock, in seconds or milliseconds; never a value the display has to count down.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say the duration in words.
+        <PracticeExample>
+          <code>{'<TimeDisplay value={1878} label="31 minutes 18 seconds left" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat the digits as the label.
+        <PracticeExample>
+          <code>{'<TimeDisplay value={1878} label="31:18" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the time left from the product's clock.
+        <PracticeExample>
+          <code>{'<TimeDisplay value={endsAt - now} unit="ms" rounding="ceil" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Count down by subtracting a second on every tick.
+        <PracticeExample>
+          <code>{'<TimeDisplay value={left--} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep a timer quiet, or announce it once a minute.
+        <PracticeExample>
+          <code>{'<TimeDisplay timer live="polite" label={minutesLeft} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Announce every second.
+        <PracticeExample>
+          <code>{'<TimeDisplay timer live="polite" label={secondsLeft} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pick the size from the place.
+        <PracticeExample>
+          <code>{'<TimeDisplay size="sm" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Resize the digits with a class.
+        <PracticeExample>
+          <code>{'<div className="text-5xl"><TimeDisplay … /></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

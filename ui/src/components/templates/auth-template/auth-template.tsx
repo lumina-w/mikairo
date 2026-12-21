@@ -3,7 +3,7 @@ import { Text } from '@/components/atoms/text/text';
 import { AuthShell } from '@/components/templates/auth-template/auth-shell';
 
 export interface AuthTemplateProps {
-  /** A Banner above the form, such as a server error or an unverified email. */
+  /** A Banner at the top of the form column, such as a server error or an unverified email. */
   banner?: ReactNode;
   /** The form of the screen, laid out with a Stack. */
   children: ReactNode;
@@ -18,7 +18,7 @@ export interface AuthTemplateProps {
   /** The product name beside the logo, from the product's settings, never written in a screen. */
   productName: string;
   /** One sentence under the title that says what to do, such as "Use your email or Google". */
-  subtitle?: string;
+  subtitle: string;
   /** The line of the brand panel on wide screens, passed by the product in its language. */
   tagline: string;
   /** The name of the screen, the page's only `h1`, such as "Sign in". */
@@ -28,9 +28,10 @@ export interface AuthTemplateProps {
 /**
  * The page of the screens before signing in: sign in, sign up, verify the email and recover the
  * password. One column on a phone, a centred 400 px column from 768 px, and from 1024 px a brand
- * panel with the logo, the tagline and a motif beside the form. The layout follows the width of
- * the template itself, not the window. The form column is the page's `main` landmark; the brand
- * panel is decorative and hidden from assistive technology.
+ * panel with the logo, the tagline and a motif beside the form. An optional banner opens the
+ * column, above the logo and the title. The layout follows the width of
+ * the template itself, not the window. The whole page is the `main` landmark; the brand panel is
+ * decorative and hidden from assistive technology.
  */
 export function AuthTemplate({
   banner,
@@ -45,19 +46,22 @@ export function AuthTemplate({
   title,
 }: AuthTemplateProps) {
   return (
-    <AuthShell className={className} mainId={mainId} productName={productName} tagline={tagline}>
+    <AuthShell
+      banner={banner}
+      className={className}
+      mainId={mainId}
+      productName={productName}
+      tagline={tagline}
+    >
       {documentTitle && <title>{documentTitle}</title>}
       <div className="flex flex-col gap-2">
         <Text as="h1" variant="heading1">
           {title}
         </Text>
-        {subtitle && (
-          <Text as="p" variant="body" tone="muted">
-            {subtitle}
-          </Text>
-        )}
+        <Text as="p" variant="body" tone="muted">
+          {subtitle}
+        </Text>
       </div>
-      {banner}
       {children}
       {footer && <div className="flex flex-col items-center gap-3 text-center">{footer}</div>}
     </AuthShell>

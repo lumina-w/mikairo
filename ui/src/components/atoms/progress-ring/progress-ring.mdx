@@ -1,0 +1,330 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as ProgressRingStories from './progress-ring.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={ProgressRingStories} />
+
+# ProgressRing
+
+## Overview
+
+**Status:** `beta`
+
+A progress ring shows a share of a whole as an arc around a circle: a track, an arc that starts at 12 o'clock and runs clockwise, and an optional centre for the value in digits or words. The product passes the share, the colour and the words; the ring only draws them, so the same ring serves the focus timer, where the arc is the time gone in a phase, and the summaries, where it is the share of days done.
+
+ProgressRing renders no other component of the library: the track and the arc are its own SVG circles, and the centre holds whatever the product passes, such as a [TimeDisplay](?path=/docs/atoms-timedisplay--docs) in the focus timer. It is built for the FocusTimer and the week and report summaries, which no screen shows yet; no other component of the library renders it.
+
+## When to use
+
+- **A share of a whole in a compact square:** the time gone in a focus phase, the days done in a week, the share of a report.
+- **An amount towards a goal in a row or a card:** Use a [ProgressBar](?path=/docs/atoms-progressbar--docs); it reads better in a line of text.
+- **Work whose length is unknown:** Use a [Spinner](?path=/docs/atoms-spinner--docs).
+- **A breakdown by category:** Use a donut chart; a ring has one arc.
+
+## Anatomy
+
+1. **Track:** a full circle in the `track` colour, behind the arc.
+2. **Arc:** the share of the circumference given by `value`, from 12 o'clock and clockwise, with round ends, in the colour of `tone`. It is not drawn at 0, so no dot shows on an empty ring.
+3. **Centre (optional):** the `children`, centred over the ring, such as the time left or a percentage.
+
+<ThemePreview of={ProgressRingStories.Playground} />
+
+## Variants
+
+### Tones
+
+`tone` paints the arc with the colour role of the same name; `action` by default. The product picks it from the phase or the rule it applies.
+
+<table>
+  <thead>
+    <tr>
+      <th>Tone</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>action</code>
+      </td>
+      <td>A break phase, and the summaries; the default.</td>
+      <ThemePreview of={ProgressRingStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>streak</code>
+      </td>
+      <td>A focus phase.</td>
+      <ThemePreview of={ProgressRingStories.Streak} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>subtle</code>
+      </td>
+      <td>A paused session: the arc keeps its length in a quiet colour.</td>
+      <ThemePreview of={ProgressRingStories.Subtle} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>success</code>
+      </td>
+      <td>A reached share in a report, such as the days that met their minimum.</td>
+      <ThemePreview of={ProgressRingStories.Success} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+### Centre
+
+`children` sits in the middle of the ring. When it says the value already, as a percentage does, the ring is `decorative`, so the value is read once.
+
+<table>
+  <thead>
+    <tr>
+      <th>Centre</th>
+      <th>Props</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>None</td>
+      <td>
+        <code>label</code>, <code>valueText</code>
+      </td>
+      <ThemePreview of={ProgressRingStories.Small} layout="cells" />
+    </tr>
+    <tr>
+      <td>A percentage</td>
+      <td>
+        <code>decorative</code>, <code>children</code>
+      </td>
+      <ThemePreview of={ProgressRingStories.WithCentre} layout="cells" />
+    </tr>
+    <tr>
+      <td>The time left</td>
+      <td>
+        <code>decorative</code>, a <code>TimeDisplay</code> as <code>children</code>, whose{' '}
+        <code>label</code> says the time in words
+      </td>
+      <ThemePreview of={ProgressRingStories.Large} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Diameter and stroke</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>
+        80 px (<code>progress-ring-sm</code>), stroke 7 of 64
+      </td>
+      <td>A summary card.</td>
+      <ThemePreview of={ProgressRingStories.Small} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        150 px (<code>progress-ring-md</code>), stroke 9 of 150
+      </td>
+      <td>A side panel; the default.</td>
+      <ThemePreview of={ProgressRingStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>
+        280 px (<code>progress-ring-lg</code>), stroke 14 of 280
+      </td>
+      <td>The focus timer on mobile.</td>
+      <ThemePreview of={ProgressRingStories.Large} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>xl</code>
+      </td>
+      <td>
+        400 px (<code>progress-ring-xl</code>), stroke 12 of 280
+      </td>
+      <td>The focus timer on desktop.</td>
+      <ThemePreview of={ProgressRingStories.ExtraLarge} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The stroke is set in the units of the SVG, so it grows with the ring: each size keeps the geometry of its design reference, the 64 unit summary ring at `sm`, the 150 unit side panel timer at `md` and the 280 unit focus timer at `lg` and `xl`, thinner at `xl` as the desktop design draws it.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Empty</td>
+      <td>
+        <code>value</code> is 0 or less: the track shows alone.
+      </td>
+      <ThemePreview of={ProgressRingStories.Empty} layout="cells" />
+    </tr>
+    <tr>
+      <td>Partial</td>
+      <td>
+        <code>value</code> is between 0 and 1: the arc covers its share.
+      </td>
+      <ThemePreview of={ProgressRingStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Complete</td>
+      <td>
+        <code>value</code> is 1 or more: the arc closes the circle.
+      </td>
+      <ThemePreview of={ProgressRingStories.Complete} layout="cells" />
+    </tr>
+    <tr>
+      <td>Paused</td>
+      <td>
+        A paused session: <code>tone="subtle"</code>, while <code>label</code> says it in words.
+      </td>
+      <ThemePreview of={ProgressRingStories.Subtle} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+ProgressRing is not interactive: it has no hover, focus or pressed look. A change of `value` moves the arc in one step, with no transition, so a timer that updates every second never drifts. A change of `tone`, such as from a focus phase to a break, eases the arc colour with the `sheet` duration and the `standard` easing; under reduced motion the duration is 0, so the colour changes at once.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Track', token: '--mk-color-track' },
+    { part: 'Arc (action)', token: '--mk-color-action' },
+    { part: 'Arc (streak)', token: '--mk-color-streak' },
+    { part: 'Arc (subtle)', token: '--mk-color-fg-subtle' },
+    { part: 'Arc (success)', token: '--mk-color-success' },
+    { part: 'Diameter (sm)', token: '--mk-size-progress-ring-sm' },
+    { part: 'Diameter (md)', token: '--mk-size-progress-ring-md' },
+    { part: 'Diameter (lg)', token: '--mk-size-progress-ring-lg' },
+    { part: 'Diameter (xl)', token: '--mk-size-progress-ring-xl' },
+    { part: 'Colour motion', token: '--mk-motion-duration-sheet' },
+    { part: 'Colour motion', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+Each diameter is its own `progress-ring` size token. The stroke has no token: it is drawn in the SVG user units of the design references and scales with the diameter.
+
+## Props
+
+<PropsTable of={ProgressRingStories} />
+
+`value` is the share from 0 to 1; the product divides, since only it knows the whole. `label` names the ring and `valueText` says the value in words, both in the product's language; left out, `valueText` lets assistive technology read the percentage. With `decorative` the ring takes neither and is hidden from assistive technology, while `children` stays readable. ProgressRing takes no `className`: its size comes from `size`.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. A ring is a `progressbar` named by `label` with its value, or `aria-hidden` when `decorative`, since its centre says the value. Verified by `src/components/atoms/progress-ring/progress-ring.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The tone repeats what the length of the arc and the words already say, such as the phase label of the focus timer. Verified by `src/components/atoms/progress-ring/progress-ring.test.tsx`, which reads the value and the words.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphics needed to understand the content have a contrast ratio of at least 3:1. The arc colours are the ones the design gives the timer and the summaries. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`; axe does not measure graphics, so the ratio of each arc is not yet verified by a test.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. Only the arc colour eases, with the `sheet` duration, which reduced motion sets to 0; the arc length never animates. Verified by `src/components/atoms/progress-ring/progress-ring.test.tsx`, which checks the `sheet` duration on the arc, and `tests/foundations.test.ts`, which checks that reduced motion sets it to 0.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Elements expose their name, role and value. The SVG is a `progressbar` named by `label`, with `aria-valuemin` 0, `aria-valuemax` 100, `aria-valuenow` the rounded percentage and `aria-valuetext` the words. The centre sits outside it, since a progressbar's children are presentational. Verified by `src/components/atoms/progress-ring/progress-ring.test.tsx`.
+
+ProgressRing takes no keyboard input: it is not focusable, and a screen reader reads its name and value where it sits.
+
+## Content
+
+- **Label:** what the ring measures, in a few words, such as Focus or Week progress; add the state when the tone carries one, such as Focus, paused.
+- **Value text:** the value with its unit, as the person would say it: "31 minutes 18 seconds left", "3 of 7 days".
+- **Centre:** the value in digits, short enough to fit inside the track: a TimeDisplay, or a percentage such as 43 %.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say the value in words with its unit.
+        <PracticeExample>
+          <code>{'<ProgressRing label="Focus" valueText="31 minutes left" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave assistive technology with a bare share.
+        <PracticeExample>
+          <code>{'<ProgressRing label="Focus" valueText="0.63" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Make the ring decorative when its centre says the value.
+        <PracticeExample>
+          <code>{'<ProgressRing decorative value={0.43}>43 %</ProgressRing>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name the ring and repeat the value in its centre, so it is read twice.
+        <PracticeExample>
+          <code>{'<ProgressRing label="43 %" value={0.43}>43 %</ProgressRing>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pick the tone from the phase.
+        <PracticeExample>
+          <code>{'<ProgressRing tone={paused ? "subtle" : "streak"} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a tone as decoration.
+        <PracticeExample>
+          <code>{'<ProgressRing tone="success" value={0.1} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the share and let the ring step with it.
+        <PracticeExample>
+          <code>{'<ProgressRing value={elapsed / length} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Animate the arc with a transition, so the timer drifts.
+        <PracticeExample>
+          <code>{'<div className="transition-all"><ProgressRing … /></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

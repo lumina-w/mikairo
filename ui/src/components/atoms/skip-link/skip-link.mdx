@@ -1,0 +1,218 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as SkipLinkStories from './skip-link.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={SkipLinkStories} />
+
+# SkipLink
+
+## Overview
+
+**Status:** `beta`
+
+A skip link is the first control of every page: a link to the main content, so a keyboard or switch user jumps over the header and the navigation instead of tabbing through them on each page. It stays out of sight until it takes the focus, then shows over the top corner of the page, as the design shell order asks: skip link, header, main, navigation.
+
+SkipLink renders no other component of the library: it is one `a` element. It is built for the app shell, which no screen of the library renders yet.
+
+## When to use
+
+- **The shell of the app:** once, as the first element of the page, pointing at the `main` element.
+- **A long block of repeated controls before the content:** the shell covers it; no screen needs a second skip link.
+- **A link to another screen:** Use a [Link](?path=/docs/atoms-link--docs).
+- **Jumping between sections of one page:** Use headings, which screen readers already list, or a [Link](?path=/docs/atoms-link--docs) in a table of contents.
+
+## Anatomy
+
+1. **Link:** an `a` whose `href` is `#` and the `targetId`, 44 px high at least (`tap`), with 16 px of padding on each side, the `control` radius, the `action` fill and the `float` shadow, so it stands over the header.
+2. **Text:** the `children`, in the `label` text style at the `semibold` weight, in `on-action`, on one line.
+3. **Position:** out of sight while it has no focus; with the focus, `fixed` 8 px from the top and the start of the page, above every layer (`z-index-tooltip`).
+
+With no props set, the link is out of sight at rest, so this preview stays empty until Tab gives the link the focus; the Visibility variant below shows it in the flow.
+
+<ThemePreview of={SkipLinkStories.Playground} />
+
+## Variants
+
+### Visibility
+
+`visible` is off by default: the link is out of sight (the `sr-only` utility) until it takes the focus, then shows over the top corner of the page. With `visible` on, the link shows at rest too, in its place in the flow, as in these previews.
+
+**When to use:** `visible` off in the shell; on in documentation, or in a screen built for keyboard users that keeps its skip link in sight.
+
+**When not to use:** `visible` on with the link over a header that covers it; in the flow it takes its own room.
+
+<ThemePreview of={SkipLinkStories.Visible} />
+
+### Text
+
+The text is passed by the product in its language: the shell uses "Saltar al contenido" in Spanish and "Skip to content" in English. The link grows with its words and never wraps.
+
+**When to use:** the words the product uses for the skip link everywhere.
+
+**When not to use:** a sentence; the link names where it goes, in two or three words.
+
+<ThemePreview of={SkipLinkStories.Spanish} />
+
+## Sizes
+
+SkipLink has one size: 44 px high at least (`tap`), as wide as its words plus 16 px on each side. It is a touch target too, since a switch or keyboard user on a phone can focus it.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>
+        The link has no focus: it is out of sight and only assistive technology reads it. This
+        preview is empty on purpose.
+      </td>
+      <ThemePreview of={SkipLinkStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>
+        The first Tab of the page: the link shows over the top corner with the focus outline, 2 px
+        of <code>action</code> offset by 2 px.
+      </td>
+      <ThemePreview of={SkipLinkStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over the shown link: the fill turns <code>action-hover</code>.
+      </td>
+      <ThemePreview of={SkipLinkStories.Hover} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+After Enter or a click, the focus moves into the element with `targetId` and the link hides again, so the next Tab goes on from the main content. SkipLink has no disabled state: a page with no main content has no skip link.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Link', token: '--mk-size-tap' },
+    { part: 'Link', token: '--mk-radius-control' },
+    { part: 'Link', token: '--mk-color-action' },
+    { part: 'Link (hover)', token: '--mk-color-action-hover' },
+    { part: 'Link', token: '--mk-shadow-float' },
+    { part: 'Padding', token: '--mk-space-4' },
+    { part: 'Text', token: '--mk-color-on-action' },
+    { part: 'Text', token: '--mk-font-size-sm' },
+    { part: 'Text', token: '--mk-line-height-sm' },
+    { part: 'Text', token: '--mk-font-weight-semibold' },
+    { part: 'Position', token: '--mk-space-2' },
+    { part: 'Layer', token: '--mk-z-index-tooltip' },
+    { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Focus outline', token: '--mk-offset-focus' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SkipLinkStories} />
+
+`children` is the text, in the product's language. `targetId` is the id of the main content, without the `#`. `visible` keeps the link in sight at rest. SkipLink takes no `className` and no `href`: its look and its target come from these props.
+
+## Accessibility
+
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A mechanism is available to bypass blocks of content that are repeated on multiple pages. The link jumps over the header and the navigation to the main content. Verified by `src/components/atoms/skip-link/skip-link.test.tsx`, which presses Enter on the link and checks that the focus is in `main` and the next Tab reaches its first control.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focusable components receive focus in an order that preserves meaning. The link is the first stop of the keyboard, and after the jump the focus goes on from the main content, not from the top. Verified by `src/components/atoms/skip-link/skip-link.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Any keyboard operable interface has a mode where the focus indicator is visible. The link shows as soon as it has the focus, with the shared focus outline. Verified by the focus outline test in `e2e/components.a11y.spec.ts`, which presses Tab on the Playground.
+- [2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum). A focused component is not entirely hidden by content the author created. The focused link sits above every layer of the page, the header included. Not yet verified by a test: the e2e suite renders the link alone, without a header over it.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The target is at least 24 by 24 CSS pixels. The link is 44 px high at least. Verified by `src/components/atoms/skip-link/skip-link.test.tsx`, which reads the `min-h-tap` class.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. `on-action` on `action`, and on `action-hover`, in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
+
+Keyboard: Tab reaches the link first on the page; Enter follows it and moves the focus into the target; Tab again leaves it, and the link hides.
+
+Give the target `tabIndex={-1}`, such as `<main id="main" tabIndex={-1}>`, so it takes the focus without becoming a stop of the Tab order. When the focus moves, the link cancels the jump to the anchor, so the address keeps no `#main`. A target that cannot take the focus, or an id that no element has, falls back to the browser's own jump to the anchor. The product removes the focus outline of `main` itself if it wants none there. The link has no animation: only the hover fill eases, with the `micro` duration of `transition-control`, which reduced motion sets to 0, so the colour then changes at once.
+
+## Content
+
+- **Text:** "Saltar al contenido" in Spanish, "Skip to content" in English: sentence case, no final period, two or three words that name where the link goes.
+- **Target:** the `main` element of the shell, with `id="main"`; one skip link per page.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Put the skip link first in the shell.
+        <PracticeExample>
+          <code>{'<SkipLink targetId="main">{t("a11y.skipToContent")}</SkipLink><Header />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put it after the header or the navigation.
+        <PracticeExample>
+          <code>{'<Header /><SkipLink targetId="main">{t("a11y.skipToContent")}</SkipLink>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let the target take the focus.
+        <PracticeExample>
+          <code>{'<main id="main" tabIndex={-1}>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Make the target a stop of the Tab order.
+        <PracticeExample>
+          <code>{'<main id="main" tabIndex={0}>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name where the link goes.
+        <PracticeExample>
+          <code>{'<SkipLink targetId="main">Skip to content</SkipLink>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write a vague or long text.
+        <PracticeExample>
+          <code>
+            {'<SkipLink targetId="main">Click here to skip the navigation menu</SkipLink>'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep one skip link per page, in the shell.
+        <PracticeExample>
+          <code>{'<AppShell>{page}</AppShell>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Add a skip link to every section of a screen.
+        <PracticeExample>
+          <code>
+            {
+              '<SkipLink targetId="week">Skip to week</SkipLink><SkipLink targetId="goals">Skip to goals</SkipLink>'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

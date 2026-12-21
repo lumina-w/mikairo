@@ -1,0 +1,343 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as ChipStories from './chip.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={ChipStories} />
+
+# Chip
+
+## Overview
+
+**Status:** `beta`
+
+A chip is a short label in a rounded pill. As a toggle, the default, it is a filter or a setup choice the person presses on and off, such as a category filter of the dashboard or a focus preset like 50/10: a `button` with `aria-pressed`, filled with `action-subtle` once selected. As a static chip (`kind="static"`) it only shows a value, such as the category of a habit, and takes no input.
+
+Chip renders two other components of the library: an [Icon](?path=/docs/atoms-icon--docs) at the `sm` size, decorative, before the label: the `icon` the product passes, or the check mark of a selected chip, and, on a disabled chip, a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus. It is built for the dashboard filters and the focus setup, which no screen shows yet; no other component of the library renders it.
+
+## When to use
+
+- **A filter the person turns on and off:** one chip per category or type, in a wrapping row.
+- **A preset among a few setup choices:** such as the focus lengths 25/5 and 50/10, at the `md` size.
+- **A value shown as a tag:** the static chip, such as the category of a habit in a list.
+- **A setting that applies at once:** Use a [Switch](?path=/docs/atoms-switch--docs).
+- **One choice that must be made among several:** Use a [Radio](?path=/docs/atoms-radio--docs) group or a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
+- **The state of an item:** Use a [StatusPill](?path=/docs/atoms-statuspill--docs); a chip names a value, not a state.
+
+## Anatomy
+
+1. **Pill:** a `button` (a `span` when static) with the `full` radius, a 1 px `border` ring, the `surface` fill and the `fg` label at rest, 12 px of padding on each side at the `sm` size. Selected, it takes the `action-subtle` fill, the `action-text` label, a clear ring and a leading check mark.
+2. **Hit area (toggle, `sm` only):** an invisible band that keeps the 36 px chip 44 px tall to the pointer.
+3. **Leading icon (optional):** an [Icon](?path=/docs/atoms-icon--docs) at `sm` (16 px), decorative, 6 px before the label: the `icon` the product passes, or a `Check` in its place whenever the chip is selected.
+4. **Label:** the `children`, 13 px (`caption`) at the `medium` weight, on one line that never wraps.
+5. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the pill with the `disabledReason`, linked to it through `aria-describedby`.
+
+<ThemePreview of={ChipStories.Playground} />
+
+## Variants
+
+### Filter
+
+The default toggle. Selected, it takes the `action-subtle` fill, the `action-text` label and a `Check` at the start, in place of its `icon`, with no ring. The check is part of the selected state and cannot be turned off, so the selection always shows by a shape as well as a colour.
+
+**When to use:** setup choices and filters that sit apart from other selectable pills.
+
+**When not to use:** a row of category filters, where the selection must also show in the outline; use `outlined`.
+
+<ThemePreview of={ChipStories.Playground} />
+
+<ThemePreview of={ChipStories.Selected} />
+
+### Outlined
+
+`outlined` draws the 1.5 px `action` ring around a selected chip, as the category filters of the dashboard do, on top of the check mark every selected chip shows. A chip at rest keeps its 1 px `border` ring.
+
+**When to use:** category filters, where the ring marks the selection by its outline as well as its fill.
+
+**When not to use:** the static chip; it is never selected.
+
+<ThemePreview of={ChipStories.Outlined} />
+
+<ThemePreview of={ChipStories.OutlinedSelected} />
+
+### Leading icon
+
+`icon` takes a Lucide icon, imported from `lucide-react` by the product, drawn before the label and hidden from assistive technology, since the label names the chip. A selected chip shows the check mark in its place.
+
+**When to use:** an icon that helps to scan a row, such as the icon of an area.
+
+**When not to use:** an icon that says something the label does not.
+
+<ThemePreview of={ChipStories.WithIcon} />
+
+<ThemePreview of={ChipStories.WithIconSelected} />
+
+### Static
+
+`kind="static"` renders a `span` that shows a value: no `aria-pressed`, no focus stop, no hover and no disabled look.
+
+**When to use:** the category of a habit in a list or a detail, as a tag.
+
+**When not to use:** anything the person can press; use the toggle.
+
+<ThemePreview of={ChipStories.Static} />
+
+<ThemePreview of={ChipStories.StaticWithIcon} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Pill</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>
+        36 px (<code>control-sm</code>), 12 px padding, 13 px <code>medium</code> label, 44 px hit
+        area
+      </td>
+      <td>The default: filters in a wrapping row.</td>
+      <ThemePreview of={ChipStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        44 px (<code>control-md</code>), 16 px padding, 14 px <code>semibold</code> label
+      </td>
+      <td>Setup choices, such as the focus presets.</td>
+      <ThemePreview of={ChipStories.Setup} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>
+        Not selected (<code>aria-pressed="false"</code>): the <code>surface</code> fill and the{' '}
+        <code>border</code> ring.
+      </td>
+      <ThemePreview of={ChipStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over a chip at rest: the fill turns <code>surface-sunken</code>. A selected or
+        a disabled chip keeps its look.
+      </td>
+      <ThemePreview of={ChipStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>
+        It has keyboard focus: the 2 px <code>action</code> outline, 2 px away.
+      </td>
+      <ThemePreview of={ChipStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>Selected</td>
+      <td>
+        Pressed on (<code>aria-pressed="true"</code>): the <code>action-subtle</code> fill, the{' '}
+        <code>action-text</code> label and the leading check mark.
+      </td>
+      <ThemePreview of={ChipStories.SetupSelected} layout="cells" />
+    </tr>
+    <tr>
+      <td>Disabled</td>
+      <td>
+        The choice is unavailable (<code>aria-disabled</code>): the chip stays focusable, ignores
+        the pointer, Space and Enter, fades to the disabled opacity, and a tooltip on hover and
+        focus gives the reason.
+      </td>
+      <ThemePreview of={ChipStories.Disabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Disabled and selected</td>
+      <td>A choice that is on and cannot change now.</td>
+      <ThemePreview of={ChipStories.DisabledSelected} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Pill (sm)', token: '--mk-size-control-sm' },
+    { part: 'Pill (md)', token: '--mk-size-control-md' },
+    { part: 'Hit area (sm)', token: '--mk-size-tap' },
+    { part: 'Pill', token: '--mk-radius-full' },
+    { part: 'Padding (sm)', token: '--mk-space-3' },
+    { part: 'Padding (md)', token: '--mk-space-4' },
+    { part: 'Ring', token: '--mk-border-width-default' },
+    { part: 'Ring (outlined, selected)', token: '--mk-border-width-emphasis' },
+    { part: 'Icon', token: '--mk-size-icon-sm' },
+    { part: 'Label (sm)', token: '--mk-font-size-caption' },
+    { part: 'Label (sm)', token: '--mk-font-weight-medium' },
+    { part: 'Label (md)', token: '--mk-font-size-sm' },
+    { part: 'Label (md)', token: '--mk-font-weight-semibold' },
+    { part: 'Rest', token: '--mk-color-surface' },
+    { part: 'Rest', token: '--mk-color-border' },
+    { part: 'Rest', token: '--mk-color-fg' },
+    { part: 'Hover', token: '--mk-color-surface-sunken' },
+    { part: 'Selected', token: '--mk-color-action-subtle' },
+    { part: 'Selected', token: '--mk-color-action-text' },
+    { part: 'Ring (outlined, selected)', token: '--mk-color-action' },
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Focus outline', token: '--mk-color-action' },
+    { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Focus outline', token: '--mk-offset-focus' },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Transition', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+The 6 px gap between the icon and the label comes from the spacing scale (1.5 steps of `space-1`), since no gap token holds 6 px.
+
+## Props
+
+<PropsTable of={ChipStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+`children` is the label, in the product's language. `selected` with `onSelectedChange` makes a toggle chip controlled; `defaultSelected` sets the start of an uncontrolled one. `onSelectedChange` is not called while the chip is disabled, or when an `onClick` of the product calls `preventDefault`.
+
+`disabled` does not set the native attribute: the chip sets `aria-disabled`, keeps its focus and ignores the press. A disabled chip requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows. A static chip takes none of the toggle props: TypeScript rejects `selected`, `disabled` or `onSelectedChange` with `kind="static"`. Any other attribute, such as `className` for margins, goes to the `button` or the `span`.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The leading icon and the check mark are `aria-hidden`, since the label names the chip. Verified by `src/components/atoms/chip/chip.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A selected chip always shows a check mark at its start, and with `outlined` it also takes the `action` ring; both repeat the change of fill. Verified by `src/components/atoms/chip/chip.test.tsx`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled chip closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. A toggle chip is a native `button`, reached with Tab and pressed with Space or Enter. Verified by `src/components/atoms/chip/chip.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The chip draws the shared 2 px `action` outline, offset 2 px. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs to the control and reads the computed outline.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The `sm` chip keeps a 44 px tall hit area around its 36 px pill, and the `md` chip is 44 px tall. Verified by `src/components/atoms/chip/chip.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A toggle chip is a `button` named by its label, with `aria-pressed` for its state and `aria-disabled` when disabled, described by its reason. Verified by `src/components/atoms/chip/chip.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Moves focus to the next toggle chip, also when it is disabled; a static chip is skipped.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd> <kbd>Enter</kbd>
+      </td>
+      <td>Turns the chip on or off, unless it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip of a disabled chip.</td>
+    </tr>
+  </tbody>
+</table>
+
+A toggle chip follows the WAI-ARIA Authoring Practices [button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/), as a toggle button.
+
+## Content
+
+- **Label:** one or two words, or a short value, sentence case, no final period: Work, Health, 50/10.
+- **Label of a toggle:** the same whatever the state, since `aria-pressed` says it: Health, never Health on.
+- **Reason:** `disabledReason` says why in one short sentence, such as Pick a category first.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Keep the label constant and let the chip say its state.
+        <PracticeExample>
+          <code>{'<Chip selected={on} onSelectedChange={setOn}>Health</Chip>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Flip the label with the state.
+        <PracticeExample>
+          <code>{'<Chip selected={on}>{on ? "Health on" : "Health off"}</Chip>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Outline the selected category filters, on top of their check mark.
+        <PracticeExample>
+          <code>{'<Chip outlined selected>Health</Chip>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Mark a selection with a colour of your own instead of the chip's selected state.
+        <PracticeExample>
+          <code>{'<Chip className="bg-action">Health</Chip>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why a chip is disabled.
+        <PracticeExample>
+          <code>{'<Chip disabled disabledReason="Pick a category first">Work</Chip>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide an unavailable choice with no reason.
+        <PracticeExample>
+          <code>{'{available && <Chip>Work</Chip>}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the static chip to show a value.
+        <PracticeExample>
+          <code>{'<Chip kind="static">Health</Chip>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a value with a toggle that does nothing.
+        <PracticeExample>
+          <code>{'<Chip onSelectedChange={() => {}}>Health</Chip>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -1,0 +1,326 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as ColorSwatchStories from './color-swatch.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={ColorSwatchStories} />
+
+# ColorSwatch
+
+## Overview
+
+**Status:** `beta`
+
+A color swatch is one of the 12 category colors the person picks for a category: a 28 px disc of the color inside a 44 px round hit area. Checked, the disc takes a ring of its own color past a `surface` gap and a white check, so the choice never rests on color alone. The `color` prop takes the name of a category color of the design palette, never a raw value, and `label` names the color in the product's language, since a color alone says nothing to a screen reader.
+
+The `radio` variant is a Radix radio group item, so it only works inside a Radix radio group, which gives the arrow keys, the single tab stop and the name of the set. The ColorPicker molecule, not built yet, will hold the 12 swatches six per row in that group; until then the product does not build a color group by hand. The `static` variant shows a color that is already chosen, as an image named by `label`. The check is a decorative [Icon](?path=/docs/atoms-icon--docs).
+
+Each color paints its own category color token, the same value in light and dark, so a category keeps its color across themes.
+
+## When to use
+
+- **Picking the color of a category:** a radio swatch for each of the 12 colors, inside one group named Color.
+- **Showing the chosen color of a category, such as in a summary:** a static swatch with the color's name.
+- **One answer among a few options with words:** Use a [Radio](?path=/docs/atoms-radio--docs) with a label.
+- **A state with a name, such as Approved:** Use a [StatusPill](?path=/docs/atoms-statuspill--docs); a color is never a status.
+
+## Anatomy
+
+1. **Hit area (radio):** a `button` with the `radio` role, 44 px wide (`tap`), fully round, transparent; it carries the base focus outline.
+2. **Disc:** 28 px (`color-swatch`) of the category color, fully round, centred in the hit area; it keeps its color in forced colors.
+3. **Ring (checked only):** 2 px (`border-width-strong`) of the swatch's own color, past a 3 px `surface` gap (`offset-selection`).
+4. **Check (checked only):** the `Check` [Icon](?path=/docs/atoms-icon--docs) at `sm` in `on-category` (white in both themes), centred on the disc, decorative.
+5. **Focus outline:** the base focus outline of the library, 2 px of `action`, 2 px outside the hit area.
+
+<ThemePreview of={ColorSwatchStories.Playground} />
+
+## Variants
+
+### Radio
+
+The default: one option of a color picker, a radio of a Radix radio group that reports its `color` as the value.
+
+**When to use:** in the color picker of the category form, one swatch per color.
+
+**When not to use:** to show a color that cannot change here; use the static variant.
+
+<table>
+  <thead>
+    <tr>
+      <th>Example</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Not chosen</td>
+      <ThemePreview of={ColorSwatchStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Chosen</td>
+      <ThemePreview of={ColorSwatchStories.RadioTeal} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+### Static
+
+The disc alone, without the hit area: an image named by `label`, not a control.
+
+**When to use:** to show the chosen color of a category next to its name or in a summary.
+
+**When not to use:** as a choice; a static swatch takes no focus and no click.
+
+<table>
+  <thead>
+    <tr>
+      <th>Example</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Blue</td>
+      <ThemePreview of={ColorSwatchStories.Static} layout="cells" />
+    </tr>
+    <tr>
+      <td>Rose</td>
+      <ThemePreview of={ColorSwatchStories.StaticRose} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+### Colors
+
+`color` takes one of the 12 category colors, in the order of the design palette: `blue`, `indigo`, `violet`, `fuchsia`, `rose`, `orange`, `amber`, `lime`, `green`, `teal`, `cyan` and `slate`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Variant</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Radio, blue checked</td>
+      <ThemePreview of={ColorSwatchStories.Palette} layout="cells" />
+    </tr>
+    <tr>
+      <td>Static</td>
+      <ThemePreview of={ColorSwatchStories.StaticPalette} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Sizes
+
+ColorSwatch has one size: a 28 px disc (`color-swatch`) inside a `tap` hit area in the radio variant. The static variant is the 28 px disc alone.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Rest (<code>aria-checked="false"</code>)
+      </td>
+      <td>Not chosen: the disc alone.</td>
+      <ThemePreview of={ColorSwatchStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over the swatch: the hit area fills with <code>surface-sunken</code>.
+      </td>
+      <ThemePreview of={ColorSwatchStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>
+        The swatch has keyboard focus, reached with Tab or moved by the arrow keys: the focus
+        outline rings the hit area.
+      </td>
+      <ThemePreview of={ColorSwatchStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Checked (<code>aria-checked="true"</code>)
+      </td>
+      <td>Chosen by click, Space or an arrow key: the ring of its color and the white check.</td>
+      <ThemePreview of={ColorSwatchStories.Checked} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus and checked</td>
+      <td>The focus outline rings the hit area around the ring of the chosen color.</td>
+      <ThemePreview of={ColorSwatchStories.FocusChecked} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The hover fill changes with a `micro` transition and the `standard` easing; the ring and the check appear at once, so there is no movement to reduce. The static variant is not interactive: it has no hover, focus or checked look. A color picker has no disabled color, so ColorSwatch has no disabled state.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Hit area', token: '--mk-size-tap' },
+    { part: 'Disc', token: '--mk-size-color-swatch' },
+    { part: 'Hit area and disc', token: '--mk-radius-full' },
+    { part: 'Hit area on hover', token: '--mk-color-surface-sunken' },
+    { part: 'Disc and ring, blue', token: '--mk-color-category-blue' },
+    { part: 'Disc and ring, indigo', token: '--mk-color-category-indigo' },
+    { part: 'Disc and ring, violet', token: '--mk-color-category-violet' },
+    { part: 'Disc and ring, fuchsia', token: '--mk-color-category-fuchsia' },
+    { part: 'Disc and ring, rose', token: '--mk-color-category-rose' },
+    { part: 'Disc and ring, orange', token: '--mk-color-category-orange' },
+    { part: 'Disc and ring, amber', token: '--mk-color-category-amber' },
+    { part: 'Disc and ring, lime', token: '--mk-color-category-lime' },
+    { part: 'Disc and ring, green', token: '--mk-color-category-green' },
+    { part: 'Disc and ring, teal', token: '--mk-color-category-teal' },
+    { part: 'Disc and ring, cyan', token: '--mk-color-category-cyan' },
+    { part: 'Disc and ring, slate', token: '--mk-color-category-slate' },
+    { part: 'Ring', token: '--mk-border-width-strong' },
+    { part: 'Gap before the ring', token: '--mk-offset-selection' },
+    { part: 'Gap before the ring', token: '--mk-color-surface' },
+    { part: 'Check', token: '--mk-size-icon-sm' },
+    { part: 'Check', token: '--mk-color-on-category' },
+    { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Focus outline', token: '--mk-offset-focus' },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Transition', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+The disc and the ring of each color read its own category token, from `--mk-color-category-blue` to `--mk-color-category-slate`, through the Tailwind classes `bg-category-<color>` and `ring-category-<color>`. These tokens have the same value in light and dark. The 3 px gap before the ring is `offset-selection` in `surface`, as the design asks.
+
+## Props
+
+<PropsTable of={ColorSwatchStories} />
+
+`color` is the name of a category color of the design palette and, in the radio variant, the value the group reports to `onValueChange` and the one a controlled `value` checks. `label` is the color's name in the product's language, such as Blue or Azul: it names the radio, or the image of a static swatch. ColorSwatch takes no `className`, no `onClick` and no `checked`: the group holds the choice and reports it.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. A static swatch is an image named by `label`; the check is decorative, since the checked state is exposed. Verified by `src/components/atoms/color-swatch/color-swatch.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The swatches sit in a `radiogroup` named Color. Verified by `src/components/atoms/color-swatch/color-swatch.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A checked swatch shows a ring and a check, and each color is named by `label`. Verified by `src/components/atoms/color-swatch/color-swatch.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys move between swatches and check them; Space checks the focused one. Verified by `src/components/atoms/color-swatch/color-swatch.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base `:focus-visible` outline draws 2 px of `action` around the hit area, apart from the ring of the color. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs into the group and reads the outline width, colour and offset.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The hit area is 44 by 44. Verified by `src/components/atoms/color-swatch/color-swatch.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A radio swatch is named by `label` and exposes `aria-checked`. Verified by `src/components/atoms/color-swatch/color-swatch.test.tsx`.
+
+The keys belong to the Radix radio group: one tab stop for the whole group, on the checked swatch or the first one.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus into the group, to the checked swatch, then out of the group.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>
+      </td>
+      <td>Move the focus to the previous or next swatch and check it, wrapping at the ends.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Checks the focused swatch.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** the color's name, one word in sentence case, no final period, passed by the product in its language: Blue, Azul, Slate.
+- **Group name:** what is picked, given to the group: Color.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name every swatch with its color.
+        <PracticeExample>
+          <code>{'<ColorSwatch color="blue" label="Blue" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name a swatch with a code or leave it to the color alone.
+        <PracticeExample>
+          <code>{'<ColorSwatch color="blue" label="#2E90FA" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pick the color by its palette name.
+        <PracticeExample>
+          <code>{'<ColorSwatch color={category.color} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Paint the swatch with a raw value or a class.
+        <PracticeExample>
+          <code>{'<span style={{ background: "#2E90FA" }} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put radio swatches in one group named Color.
+        <PracticeExample>
+          <code>{'<RadioGroup.Root aria-label="Color">…</RadioGroup.Root>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the group without a name.
+        <PracticeExample>
+          <code>{'<RadioGroup.Root>…</RadioGroup.Root>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show a chosen color with the static variant.
+        <PracticeExample>
+          <code>{'<ColorSwatch variant="static" color="rose" label="Rose" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a radio swatch to show a color that cannot change.
+        <PracticeExample>
+          <code>{'<ColorSwatch color="rose" label="Rose" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
