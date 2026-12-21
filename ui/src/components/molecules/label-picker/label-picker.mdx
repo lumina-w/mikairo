@@ -1,0 +1,282 @@
+import * as LabelPickerStories from './label-picker.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={LabelPickerStories} />
+
+# LabelPicker
+
+## Overview
+
+**Status:** `beta`
+
+A label picker chooses the one optional label of a habit, or none, and creates a new label without leaving the form, as step 1 of the create a habit form does. The labels are a single-select [ChipGroup](?path=/docs/molecules-chipgroup--docs) led by a None chip; a secondary [Button](?path=/docs/atoms-button--docs) opens a name field, a [FormField](?path=/docs/molecules-formfield--docs) of up to 30 characters, with Cancel and Add. The product creates the label in `onCreate` and adds it to `labels`; when the API answers `label_name_taken`, it passes the error and the `existing_id` so the picker offers that label instead. The picker has no form of its own, since it sits inside the product's: Enter in the field adds and Escape cancels.
+
+## When to use
+
+- **The label of a habit:** in the create a habit form and when editing a habit.
+- **Several labels at once:** Use a [ChipGroup](?path=/docs/molecules-chipgroup--docs) in the multiple mode; a habit has one label.
+- **A fixed choice the person cannot extend:** Use a [ChipGroup](?path=/docs/molecules-chipgroup--docs) or a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
+
+## Anatomy
+
+1. **Labels:** a [ChipGroup](?path=/docs/molecules-chipgroup--docs) of 44 px chips named by `label`: the None chip (`noneLabel`), then the person's labels in the order of `labels`.
+2. **New label:** a small secondary Button with a plus, 12 px under the chips; at the limit it stays focusable, blocked, and says why in its tooltip.
+3. **Name field (open):** a FormField with the label, helper, counter and error of `nameField`, in place of New label.
+4. **Existing label (optional):** a small secondary Button, such as Use Mornings, under the field when the name is taken.
+5. **Actions (open):** a ghost Cancel and a primary Add with a plus, aligned to the end, 8 px apart.
+
+<ThemePreview of={LabelPickerStories.Playground} />
+
+## Variants
+
+### Choosing
+
+The default: the chips and the New label button. Pressing a chip chooses that label; None leaves the habit without one.
+
+**When to use:** whenever the person has labels to choose from, or none yet.
+
+**When not to use:** to filter a list by label; use a [ChipGroup](?path=/docs/molecules-chipgroup--docs) with an all chip.
+
+<ThemePreview of={LabelPickerStories.Playground} />
+
+<ThemePreview of={LabelPickerStories.NoLabels} />
+
+### Creating
+
+New label opens the name field and focuses it. Add (or Enter) calls `onCreate` with the trimmed name; the field closes unless `onCreate` returns or resolves `false`, and the focus goes back to New label. The product chooses the new label by setting `value` to its id.
+
+**When to use:** to add a label without leaving the form.
+
+**When not to use:** to rename or delete labels; that is done in the label settings.
+
+<ThemePreview of={LabelPickerStories.Creating} />
+
+<ThemePreview of={LabelPickerStories.NameTaken} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>One size: 44 px chips that wrap onto new lines, a field the width of the column.</td>
+      <td>Every column, from a 320 px phone.</td>
+      <ThemePreview of={LabelPickerStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>The chosen chip pressed, New label below.</td>
+      <ThemePreview of={LabelPickerStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>No labels</td>
+      <td>The person has no labels yet: only None, pressed.</td>
+      <ThemePreview of={LabelPickerStories.NoLabels} layout="cells" />
+    </tr>
+    <tr>
+      <td>Creating</td>
+      <td>The name field is open, with Cancel and Add.</td>
+      <ThemePreview of={LabelPickerStories.Creating} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Empty name (<code>valueMissing</code>)
+      </td>
+      <td>
+        Add found the field empty: the message of <code>valueMissing</code> under it, and the focus
+        in it.
+      </td>
+      <ThemePreview of={LabelPickerStories.EmptyName} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Name taken (<code>createError</code>, <code>existing</code>)
+      </td>
+      <td>
+        The API answered <code>label_name_taken</code>: the error and the button that chooses the
+        existing label.
+      </td>
+      <ThemePreview of={LabelPickerStories.NameTaken} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Adding (<code>adding</code>)
+      </td>
+      <td>
+        The label is being created: Add shows a spinner, is blocked and says what runs in its
+        tooltip.
+      </td>
+      <ThemePreview of={LabelPickerStories.Adding} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Limit reached (<code>createDisabled</code>)
+      </td>
+      <td>The person has 50 labels: New label is blocked and says why in its tooltip.</td>
+      <ThemePreview of={LabelPickerStories.LimitReached} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Gap between parts', token: '--mk-space-3' },
+    { part: 'Gap between actions', token: '--mk-space-2' },
+  ]}
+/>
+
+The chips, the field and the buttons keep their own tokens; see their pages.
+
+## Props
+
+<PropsTable of={LabelPickerStories} />
+
+LabelPicker works controlled, with `value` and `onValueChange`, or uncontrolled, with `defaultValue`. The name field manages its own text; `defaultCreateOpen` and `defaultName` restore it from a draft of the form.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The chips are a `group` named by `label`, and the name field is labelled and described by its helper and error. Verified by `src/components/molecules/label-picker/label-picker.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Every chip and button is in the tab order; Enter in the field adds and Escape closes it. Verified by `src/components/molecules/label-picker/label-picker.test.tsx`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. Opening the field focuses it, and closing it returns the focus to New label. Verified by `src/components/molecules/label-picker/label-picker.test.tsx`.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). Errors are described in text. An empty name and the server's error show under the field and describe it. Verified by `src/components/molecules/label-picker/label-picker.test.tsx`.
+- [3.3.3 Error Suggestion](https://www.w3.org/TR/WCAG22/#error-suggestion). A known fix is suggested. A taken name offers the existing label in one press. Verified by `src/components/molecules/label-picker/label-picker.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each chip says whether it is chosen with `aria-pressed`; a blocked New label and a loading Add keep their names, set `aria-disabled` and say why in their description. Verified by `src/components/molecules/label-picker/label-picker.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus through the chips, New label or the field and its buttons.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>Chooses the focused chip, or presses the focused button.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> (in the field)
+      </td>
+      <td>Adds the typed label, without submitting the product's form.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Esc</kbd> (in the field)
+      </td>
+      <td>Closes the field without adding and returns the focus to New label.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** Label, a noun in sentence case; hide it only when a heading right above already says it.
+- **None:** None, the habit without a label.
+- **New label and Add:** a verb or a short noun phrase: New label, Add, Cancel.
+- **Name field:** the helper says what a name takes: Letters and spaces, up to 30.
+- **Taken name:** the error says what happened and the button names the label it chooses: Use Mornings.
+- **Limit:** the reason says the limit and what to do: You have 50 labels, the most there can be. Delete one to add another.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Offer the existing label when the name is taken.
+        <PracticeExample>
+          <code>{"existing={{ id: existingId, actionLabel: 'Use Mornings' }}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the person with only the error.
+        <PracticeExample>
+          <code>{'createError="Name taken"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Return <code>false</code> from <code>onCreate</code> when the API fails, to keep the field.
+        <PracticeExample>
+          <code>{'onCreate={async (name) => (await create(name)).ok}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Close the field before the label exists.
+        <PracticeExample>
+          <code>{'onCreate={(name) => { void create(name); }}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Block New label at the limit and say why.
+        <PracticeExample>
+          <code>{'createDisabled createDisabledReason="You have 50 labels…"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide New label at the limit.
+        <PracticeExample>
+          <code>{'{count < 50 && <LabelPicker … />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Choose the new label once it is created.
+        <PracticeExample>
+          <code>{'setLabel(created.id)'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wrap the picker in its own form inside the product's.
+        <PracticeExample>
+          <code>{'<form><LabelPicker … /></form>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
