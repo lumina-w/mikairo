@@ -43,6 +43,14 @@ export type {
   EmptyStateProps,
   EmptyStateSize,
 } from '@/components/molecules/empty-state';
+export { ExportStatusCard } from '@/components/molecules/export-status-card';
+export type {
+  ExportStatus,
+  ExportStatusCardDisabledProps,
+  ExportStatusCardHeadingLevel,
+  ExportStatusCardProps,
+  ExportStatusCardStateProps,
+} from '@/components/molecules/export-status-card';
 export { FeatureList } from '@/components/molecules/feature-list';
 export type {
   FeatureListDensity,

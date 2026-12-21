@@ -27,6 +27,12 @@ export type {
   ConfirmDialogProps,
   ConfirmDialogTone,
 } from '@/components/organisms/confirm-dialog';
+export { DeletionSheet } from '@/components/organisms/deletion-sheet';
+export type {
+  DeletionSheetDeleteProps,
+  DeletionSheetExportFirst,
+  DeletionSheetProps,
+} from '@/components/organisms/deletion-sheet';
 export { Dialog } from '@/components/organisms/dialog';
 export type {
   DialogAction,
