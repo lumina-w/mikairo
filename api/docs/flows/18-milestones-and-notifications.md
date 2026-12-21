@@ -94,8 +94,9 @@ coin or streak.
 
 - Payloads hold ids and codes only; the client renders the text in the
   user's language.
-- Notices are pulled by sync (read offline); marking them read is online,
-  like today. A deleted notice reaches the device as a tombstone.
+- Notices are pulled by sync (read offline). A read or seen mark made
+  offline is stored on the device and sent on reconnect (flow 20, decision
+  5). A deleted notice reaches the device as a tombstone.
 
 ## Device alerts
 
@@ -168,7 +169,8 @@ No new error code. Reading another user's notice or milestone answers
 
 - **Header bell** with the unread count (from the synced notices) and the
   **Notifications** page (`/notifications`): list, read on open, "Mark all as
-  read", the offline state (list readable, marking disabled).
+  read", the offline state (list readable; read marks stored on the device
+  and sent on reconnect, flow 20).
 - The milestone dialog queue reads `threshold` and `threshold_unit`.
 - The limit proposal opens the habit's limit field prefilled; the horizon
   notice opens the habit with the archive offer.
