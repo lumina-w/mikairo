@@ -175,7 +175,8 @@ a week of the user (R12), of a calendar month or of a calendar quarter.
   `/reports/weekly` and `/dashboard/*` answer `404`.
 - The migrations drop `WeeklyReport` and the `weekly_report` notices and
   rename `User.notify_weekly_report` to `notify_reports`. The habit stats
-  endpoint keeps its `DashboardPeriod` parameter name.
+  period parameter is `StatsPeriod` (renamed from `DashboardPeriod` for the
+  1.0.0-beta.1 contract).
 - The web drops the Dashboard and weekly report screens; `/reports/*`
   shows the redesign placeholder until the components are approved, the
   notices and the local alert follow `report_ready` and `notify_reports`,

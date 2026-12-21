@@ -283,7 +283,7 @@ REST_FRAMEWORK = {
 
 SPECTACULAR_SETTINGS = {
     "TITLE": f"{APP_NAME} API",
-    "VERSION": "1.0.0",
+    "VERSION": "1.0.0-beta.1",
     "OAS_VERSION": "3.1.0",
     "SCHEMA_PATH_PREFIX": r"/api/v1",
     "SCHEMA_PATH_PREFIX_TRIM": True,

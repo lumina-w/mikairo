@@ -2671,7 +2671,7 @@ export interface components {
       | 'logged'
       | 'empty';
     /** @enum {string} */
-    DashboardPeriod: 'week' | 'month' | 'quarter';
+    StatsPeriod: 'week' | 'month' | 'quarter';
     /** @enum {string} */
     SyncEntity:
       'habit_log' | 'focus_session' | 'stopwatch_run' | 'session_plan_item' | 'metric_reading';
@@ -2729,9 +2729,7 @@ export interface components {
       | 'calendar_series_taken'
       | 'confirmation_mismatch'
       | 'day_already_logged'
-      | 'email_not_verified'
       | 'export_expired'
-      | 'export_not_ready'
       | 'focus_calendar_link_broken'
       | 'focus_calendar_not_connected'
       | 'focus_habit_not_linked'
@@ -3639,7 +3637,7 @@ export interface components {
     HabitStats: {
       /** Format: uuid */
       habit: string;
-      period: components['schemas']['DashboardPeriod'];
+      period: components['schemas']['StatsPeriod'];
       /** Format: date */
       range_start: string;
       /** Format: date */
@@ -4778,7 +4776,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Authenticated but not allowed. Codes: `permission_denied`, `email_not_verified`, `preset_not_editable`. */
+    /** @description Authenticated but not allowed. Codes: `permission_denied`, `preset_not_editable`. */
     Forbidden: {
       headers: {
         [name: string]: unknown;
@@ -4880,7 +4878,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken`, `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`, `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`), `focus_no_block` (with `next_block_start`), `plan_limit_reached` (with `limit`). */
+    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken`, `habit_archived`, `month_day_confirmation_required`, `stopwatch_not_allowed`, `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`), `focus_no_block` (with `next_block_start`), `plan_limit_reached` (with `limit`). */
     Unprocessable: {
       headers: {
         [name: string]: unknown;
@@ -4930,7 +4928,7 @@ export interface components {
     IdempotencyKey: string;
     /** @description `es` or `en`. Anonymous requests use it; authenticated ones fall back to it when the account has no locale. */
     AcceptLanguage: string;
-    DashboardPeriod: components['schemas']['DashboardPeriod'];
+    StatsPeriod: components['schemas']['StatsPeriod'];
     /** @description Any date inside the wanted week, month or quarter. Default: today (user's timezone). */
     Anchor: string;
     /** @description Key of a tree category, e.g. `health.physical`. */
@@ -6742,6 +6740,7 @@ export interface operations {
           };
         };
       };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       429: components['responses']['TooManyRequests'];
     };
@@ -7281,7 +7280,7 @@ export interface operations {
   getHabitStats: {
     parameters: {
       query?: {
-        period?: components['parameters']['DashboardPeriod'];
+        period?: components['parameters']['StatsPeriod'];
         /** @description Any date inside the wanted week, month or quarter. Default: today (user's timezone). */
         anchor?: components['parameters']['Anchor'];
       };
@@ -8456,6 +8455,7 @@ export interface operations {
           'application/json': components['schemas']['AuthorizationUrl'];
         };
       };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       409: components['responses']['Conflict'];
       429: components['responses']['TooManyRequests'];
@@ -8688,6 +8688,7 @@ export interface operations {
           };
         };
       };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       429: components['responses']['TooManyRequests'];
     };
@@ -10181,18 +10182,7 @@ export interface operations {
            *         "created_at": "2026-11-09T14:02:01Z",
            *         "updated_at": "2026-11-09T14:02:00Z"
            *       },
-           *       "suggested_event_instance": {
-           *         "id": "e29eab01-2d3f-40e1-9c6d-7e8f9a0b1c2d",
-           *         "series": "d18d9fa0-1c2e-4fd0-8b5c-6d7e8f9a0b1c",
-           *         "title": "Focus block",
-           *         "start_at": "2026-11-09T14:00:00Z",
-           *         "end_at": "2026-11-09T16:00:00Z",
-           *         "is_all_day": false,
-           *         "status": "confirmed",
-           *         "linked_habits": [
-           *           "5b4c3d2e-1f0a-4987-a654-32fedcba9876"
-           *         ]
-           *       }
+           *       "suggested_event_instance": null
            *     }
            */
           'application/json': components['schemas']['FocusSessionStarted'];
@@ -10378,6 +10368,7 @@ export interface operations {
           'application/json': components['schemas']['CurrentBlock'];
         };
       };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
       422: components['responses']['Unprocessable'];
@@ -11888,6 +11879,7 @@ export interface operations {
           };
         };
       };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       429: components['responses']['TooManyRequests'];
     };

@@ -5,7 +5,7 @@
 openapi: 3.1.0
 info:
   title: Mikairo API
-  version: 1.0.0-contract
+  version: 1.0.0-beta.1
   summary: 'MVP REST API of Mikairo: the contract `api` implements and `web` consumes.'
   description: |-
     Contract-first specification of the Mikairo MVP API (single source of truth). Conventions: `api/docs/reference/conventions.md`; readable reference: `api/docs/reference/endpoints.md`.
@@ -2363,7 +2363,7 @@ paths:
         **Rate limit scope:** `user`.
       parameters:
       - $ref: '#/components/parameters/Id'
-      - $ref: '#/components/parameters/DashboardPeriod'
+      - $ref: '#/components/parameters/StatsPeriod'
       - $ref: '#/components/parameters/Anchor'
       responses:
         '200':
@@ -5174,16 +5174,7 @@ paths:
                   is_deleted: false
                   created_at: '2026-11-09T14:02:01Z'
                   updated_at: '2026-11-09T14:02:00Z'
-                suggested_event_instance:
-                  id: e29eab01-2d3f-40e1-9c6d-7e8f9a0b1c2d
-                  series: d18d9fa0-1c2e-4fd0-8b5c-6d7e8f9a0b1c
-                  title: Focus block
-                  start_at: '2026-11-09T14:00:00Z'
-                  end_at: '2026-11-09T16:00:00Z'
-                  is_all_day: false
-                  status: confirmed
-                  linked_habits:
-                  - 5b4c3d2e-1f0a-4987-a654-32fedcba9876
+                suggested_event_instance: null
         '200':
           description: Replay of an existing id
           content:
@@ -7061,11 +7052,11 @@ components:
         type: string
       description: '`es` or `en`. Anonymous requests use it; authenticated ones fall back to it when the account
         has no locale.'
-    DashboardPeriod:
+    StatsPeriod:
       name: period
       in: query
       schema:
-        $ref: '#/components/schemas/DashboardPeriod'
+        $ref: '#/components/schemas/StatsPeriod'
     Anchor:
       name: anchor
       in: query
@@ -7478,7 +7469,7 @@ components:
       description: Status of one day cell. Due days of day-specific forms end in `failed`, `minimum` (the limit
         of a habit to quit), `partial` or `target`; today is `pending` until it reaches a state. `logged` and `empty`
         mark days of counted forms (weekly X times, quarterly), which are judged per period.
-    DashboardPeriod:
+    StatsPeriod:
       type: string
       enum:
       - week
@@ -9804,7 +9795,7 @@ components:
           type: string
           format: uuid
         period:
-          $ref: '#/components/schemas/DashboardPeriod'
+          $ref: '#/components/schemas/StatsPeriod'
         range_start:
           type: string
           format: date
