@@ -1,0 +1,253 @@
+import * as SteppedFormTemplateStories from './stepped-form-template.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={SteppedFormTemplateStories} />
+
+# SteppedFormTemplate
+
+## Overview
+
+**Status:** `beta`
+
+The stepped form template is the page of a form split in steps inside the app, such as creating a habit at `/habits/new` in seven steps, which the onboarding reuses. Each step shows its own title and fields; the template keeps the same frame around them so the person always knows where they are, how to go back and how to leave.
+
+SteppedFormTemplate sits in the `main` of the [AppShell](?path=/docs/templates-appshell--docs), in a centred column up to 640 px wide. It renders a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that closes the form, the [ProgressBar](?path=/docs/atoms-progressbar--docs) of the steps with its words in a [Text](?path=/docs/atoms-text--docs), the step's title and subtitle, and a footer with a secondary [Button](?path=/docs/atoms-button--docs) Back. The fields, the primary action and an optional [Banner](?path=/docs/molecules-banner--docs) come from the product, such as a [TreePicker](?path=/docs/organisms-treepicker--docs) or a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs).
+
+## When to use
+
+- **A long form split in steps inside the app:** creating a habit, and the habit step of the onboarding.
+- **One question per screen before the app:** Use the [OnboardingTemplate](?path=/docs/templates-onboardingtemplate--docs).
+- **A short form of one screen:** Use a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) or the page itself.
+
+## Anatomy
+
+1. **Close:** a ghost IconButton with an X, named by `close.label`, at the start of the progress row.
+2. **Progress:** the step in words in the `caption` style, then a small ProgressBar named by `progress.name` and read as those words.
+3. **Title:** the step, a Text `h1` in the `heading-1` style, the page's only `h1`.
+4. **Subtitle:** one optional sentence in the `body` style in `fg-muted`.
+5. **Banner:** an optional Banner above the fields, such as the offline notice or a failed save.
+6. **Fields:** the step's fields, 24 px apart, inside the `form`.
+7. **Footer:** a `border` line, then Back at the start and the primary action at the end; on a phone both are full width, the action on top.
+
+The parts of the column are 24 px apart, and the footer sits 32 px under the fields.
+
+<ThemePreview of={SteppedFormTemplateStories.Playground} />
+
+## Variants
+
+### First step
+
+No Back: the close button is the only way out.
+
+**When to use:** the first step of the form.
+
+**When not to use:** on later steps; they always go back.
+
+<ThemePreview of={SteppedFormTemplateStories.Playground} />
+
+### Middle step
+
+Back at the start of the footer and Next at the end.
+
+**When to use:** every step between the first and the last.
+
+**When not to use:** to skip a step; an optional step says so in its fields.
+
+<ThemePreview of={SteppedFormTemplateStories.MiddleStep} />
+
+### Last step
+
+The action names what the form does, such as Create habit, with a check icon.
+
+**When to use:** the last step, which saves.
+
+**When not to use:** to save on a middle step.
+
+<ThemePreview of={SteppedFormTemplateStories.LastStep} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Phone: one full-width column, the footer buttons stacked.</td>
+      <td>Below 640 px of width.</td>
+      <ThemePreview of={SteppedFormTemplateStories.MiddleStep} layout="cells" />
+    </tr>
+    <tr>
+      <td>Wide: a centred 640 px column, Back and the action on one row.</td>
+      <td>From 640 px of width.</td>
+      <ThemePreview of={SteppedFormTemplateStories.Wide} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Saving (<code>busy</code>)
+      </td>
+      <td>
+        The last step is saving: the fields and Back are out of reach and busy, and the action loads
+        with its reason.
+      </td>
+      <ThemePreview of={SteppedFormTemplateStories.Saving} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Notice (<code>banner</code>)
+      </td>
+      <td>
+        A save failed, the person is offline or consent was withdrawn: a Banner above the fields.
+      </td>
+      <ThemePreview of={SteppedFormTemplateStories.WithBanner} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Title', token: '--mk-text-style-heading-1' },
+    { part: 'Subtitle and step words', token: '--mk-color-fg-muted' },
+    { part: 'Footer line', token: '--mk-color-border' },
+    { part: 'Column gap', token: '--mk-space-6' },
+    { part: 'Gap above the footer', token: '--mk-space-8' },
+    { part: 'Gap between footer buttons', token: '--mk-space-3' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SteppedFormTemplateStories} />
+
+`actions`, `children`, `close`, `onSubmit`, `progress` and `title` are required. The product keeps the step and the answers, renders the fields of the current step, checks them in `onSubmit` and moves on, and passes `back` from the second step. `busy` goes with the loading action while the form saves, and `documentTitle` sets the browser tab.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The step's title is the only `h1`, the progress is a `progressbar` with its value in words, and the fields and the footer are one `form`. Verified by `src/components/templates/stepped-form-template/stepped-form-template.test.tsx`.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: close, progress, title, banner, fields, Back and the action. Verified by `src/components/templates/stepped-form-template/stepped-form-template.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Enter in a field submits the step, and Back never submits. Verified by `src/components/templates/stepped-form-template/stepped-form-template.test.tsx`.
+- [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Web pages have titles that describe topic or purpose. `documentTitle` names the browser tab after the form. Verified by `src/components/templates/stepped-form-template/stepped-form-template.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The close button is named by `close.label`, and the fields are `aria-busy` while the form saves. Verified by `src/components/templates/stepped-form-template/stepped-form-template.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between close, the fields, Back and the action, in order.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>In a field, submits the step; on a button, activates it.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the step as a short imperative: Place your habit, Name your habit, Review.
+- **Subtitle:** what the step asks, in one sentence.
+- **Progress:** the step and the total: Step 3 of 7. The bar is named after the form: Create a habit.
+- **Actions:** Next on every step but the last, which names the result: Create habit. Back is Back.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Make the action a submit button, so Enter goes on too.
+        <PracticeExample>
+          <code>{'<Button type="submit" icon={ChevronRight}>Next</Button>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Go on from a click handler only.
+        <PracticeExample>
+          <code>{'<Button type="button" onClick={next}>Next</Button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the answers when going back.
+        <PracticeExample>
+          <code>{'back={{ label: "Back", onBack: () => setStep(step - 1) }}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Reset the form on Back.
+        <PracticeExample>
+          <code>{'onBack: () => { form.reset(); setStep(step - 1); }'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark the page busy while it saves, with the action loading.
+        <PracticeExample>
+          <code>{'busy={mutation.isPending}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Let the person edit fields while the habit is being created.
+        <PracticeExample>
+          <code>{'busy={false}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the last action after the result.
+        <PracticeExample>
+          <code>{'<Button type="submit" icon={Check}>Create habit</Button>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        End with a vague action.
+        <PracticeExample>
+          <code>{'<Button type="submit">Next</Button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
