@@ -12,7 +12,7 @@ import { formatNumber, unitSymbolKey } from '@/shared/lib/format';
 import { ProgressBar } from '@/shared/ui/atoms/progress-bar';
 import { FocusTimer } from '@/shared/ui/organisms/focus-timer';
 import { Page } from '@/shared/ui/templates/page';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { PageLoader } from '@/app/layout/page-loader';
 import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useRunningSession } from '@/features/sessions/use-running-session';
@@ -32,7 +32,7 @@ export function ActiveSessionPage() {
   const today = useToday();
   const size = useTimerSize();
 
-  if (!restored) return <PageSkeleton />;
+  if (!restored) return <PageLoader />;
   if (!active || !state) return <Navigate to="/sessions" replace />;
   const item = today.data?.habits.find((h) => h.habit.id === active.habitId);
   const unitKey = item ? unitSymbolKey[item.habit.unit] : null;

@@ -4,7 +4,9 @@ import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { setGlobalErrorHandler } from '@/shared/api/query-client';
 import { isApiError } from '@/shared/api/problem';
+import { queryKeys } from '@/shared/api/query-keys';
 import {
+  PERSIST_BUSTER,
   PERSIST_MAX_AGE_MS,
   queryPersister,
   shouldPersistQuery,
@@ -34,9 +36,11 @@ export function Providers({ client, children }: { client: QueryClient; children:
       persistOptions={{
         persister: queryPersister,
         maxAge: PERSIST_MAX_AGE_MS,
-        buster: __APP_VERSION__,
+        buster: PERSIST_BUSTER,
         dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
       }}
+      // A restored account may be one the server signed out since: check it again at once.
+      onSuccess={() => client.invalidateQueries({ queryKey: queryKeys.me.detail() })}
     >
       {children}
     </PersistQueryClientProvider>

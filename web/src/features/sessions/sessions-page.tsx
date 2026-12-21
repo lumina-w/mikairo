@@ -37,7 +37,7 @@ import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
 import { RadioCard } from '@/shared/ui/molecules/radio-card';
 import { Stepper } from '@/shared/ui/molecules/stepper';
 import { Page } from '@/shared/ui/templates/page';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { PageLoader } from '@/app/layout/page-loader';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { plannedEnd, type TimerConfig } from '@/features/sessions/timer';
 import { useFocusPresets } from '@/features/sessions/use-presets';
@@ -122,7 +122,7 @@ export function SessionsPage() {
     [config, timezone, locale, openedAt],
   );
 
-  if (integration.isPending) return <PageSkeleton />;
+  if (integration.isPending) return <PageLoader />;
 
   if (!connected) {
     return (

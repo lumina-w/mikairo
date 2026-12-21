@@ -151,5 +151,8 @@
     "minMet": "You hit the minimum for {{habit}}. That’s what builds the habit.",
     "goalMet": "Goal reached for {{habit}}.",
     "habitCreated": "Habit \"{{habit}}\" created. Log it when you do it."
+  },
+  "a11y": {
+    "loading": "Loading"
   }
 }

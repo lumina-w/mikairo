@@ -23,7 +23,7 @@ import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
 import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { IntegrationConnectCard } from '@/shared/ui/organisms/integration-connect-card';
 import { toast } from '@/shared/ui/organisms/toast-store';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { PageLoader } from '@/app/layout/page-loader';
 
 /** Google Calendar settings (15b): account, included calendars, sync and disconnect. Online only. */
 export function SettingsCalendar() {
@@ -46,7 +46,7 @@ export function SettingsCalendar() {
     setParams({}, { replace: true });
   }, [params, setParams, t]);
 
-  if (integration.isPending) return <PageSkeleton />;
+  if (integration.isPending) return <PageLoader />;
   const connection = integration.data?.connection;
   const lastSync = connection?.last_synced_at
     ? formatInstant(connection.last_synced_at, me.data?.timezone ?? 'UTC', i18n.language, {

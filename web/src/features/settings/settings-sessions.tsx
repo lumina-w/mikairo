@@ -10,7 +10,7 @@ import { formatInstant } from '@/shared/lib/dates';
 import { Button } from '@/shared/ui/atoms/button';
 import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
 import { toast } from '@/shared/ui/organisms/toast-store';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { PageLoader } from '@/app/layout/page-loader';
 
 interface AuthSession {
   id: number | string;
@@ -46,7 +46,7 @@ export function SettingsSessions() {
       return client.invalidateQueries({ queryKey: queryKeys.auth.sessions() });
     },
   });
-  if (sessions.isPending) return <PageSkeleton />;
+  if (sessions.isPending) return <PageLoader />;
   const list = sessions.data ?? [];
   const others = list.filter((s) => !s.is_current);
   const when = (seconds?: number) =>

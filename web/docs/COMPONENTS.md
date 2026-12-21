@@ -58,7 +58,7 @@ the habit detail), `StreakShieldCard`, `MilestoneDialog`, `WeekStrip`, `WeekTabl
 ## Templates (`templates/`)
 
 `SessionSummary`, `PreviewSection`, `SideColumn`, `SplitLayout`, `AppShellTemplate`, `Page` (document title, h1, focus after navigation),
-`PageSkeleton`, `AuthTemplate`, `OnboardingTemplate`, `SettingsTemplate`,
+`AuthTemplate`, `OnboardingTemplate`, `SettingsTemplate`,
 `ErrorPage`.
 
 ## Design gaps covered with existing components

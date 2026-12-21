@@ -6,7 +6,6 @@ import { ActionBanner, Banner } from '@/shared/ui/molecules/banner';
 import { CategoryTag } from '@/shared/ui/molecules/category-tag';
 import { CoinCounter } from '@/shared/ui/molecules/coin-counter';
 import { EmptyState } from '@/shared/ui/molecules/empty-state';
-import { HabitCardSkeleton } from '@/shared/ui/molecules/habit-card-skeleton';
 import { KpiCard } from '@/shared/ui/molecules/kpi-card';
 import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
 import { PeriodCounter } from '@/shared/ui/molecules/period-counter';
@@ -61,7 +60,6 @@ export const Feedback: Story = {
         body="Un registro pequeño ya cuenta."
         action={<Button>Crear hábito</Button>}
       />
-      <HabitCardSkeleton />
     </div>
   ),
 };

@@ -4,9 +4,9 @@ import type { Query } from '@tanstack/react-query';
 /** Dexie loads in its own chunk, in parallel with the first screen, instead of in the entry bundle. */
 const database = () => import('@/shared/offline/db').then((module) => module.db);
 
-/** Starts loading the database chunk at bootstrap, before the persisted cache is restored. */
+/** Starts loading and opening the database at bootstrap, before the persisted cache is restored. */
 export function warmQueryPersister(): void {
-  void database();
+  void openLocalDatabase().catch(() => undefined);
 }
 
 /**
@@ -38,3 +38,33 @@ export function shouldPersistQuery(query: Query): boolean {
 }
 
 export const PERSIST_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Invalidates the persisted cache per build and per API: a cache written against the mocks
+ * never opens against the real server on the same origin, nor the other way round.
+ */
+export const PERSIST_BUSTER = `${__APP_VERSION__}:${import.meta.env.VITE_MOCKS ? 'mocks' : 'api'}`;
+
+/** The database of an older or newer app version that this one cannot open. */
+const UNOPENABLE = new Set(['VersionError', 'UpgradeError', 'InvalidStateError']);
+const RESET_FLAG = 'kairo.db.reset';
+
+/**
+ * Opens the local database; one that this version cannot open (left by an older build or a
+ * mocked dev server on the same origin) is deleted and the page reloads once. Nothing is lost
+ * that the server does not have, except an outbox that could never sync anyway.
+ */
+export async function openLocalDatabase(): Promise<void> {
+  const db = await database();
+  try {
+    await db.open();
+    sessionStorage.removeItem(RESET_FLAG);
+  } catch (error) {
+    const name = error instanceof Error ? error.name : '';
+    if (!UNOPENABLE.has(name) || sessionStorage.getItem(RESET_FLAG)) throw error;
+    sessionStorage.setItem(RESET_FLAG, '1');
+    db.close();
+    await db.delete();
+    location.reload();
+  }
+}

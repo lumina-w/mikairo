@@ -9,7 +9,6 @@ import { AppShellTemplate } from '@/shared/ui/templates/app-shell-template';
 import { ErrorPage } from '@/shared/ui/templates/error-page';
 import { OnboardingTemplate } from '@/shared/ui/templates/onboarding-template';
 import { Page } from '@/shared/ui/templates/page';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
 import { SettingsTemplate } from '@/shared/ui/templates/settings-template';
 
 const meta = {
@@ -98,5 +97,3 @@ export const Errors: Story = {
     />
   ),
 };
-
-export const Loading: Story = { render: () => <PageSkeleton /> };

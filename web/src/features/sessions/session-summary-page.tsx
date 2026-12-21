@@ -6,7 +6,7 @@ import { formatNumber, splitMinutes, unitSymbolKey } from '@/shared/lib/format';
 import { db } from '@/shared/offline/db';
 import { SessionSummary } from '@/shared/ui/templates/session-summary';
 import { Page } from '@/shared/ui/templates/page';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { PageLoader } from '@/app/layout/page-loader';
 
 /** Session summary (1i): focus minutes, cycles and the habit progress against its minimum and goal. */
 export function SessionSummaryPage() {
@@ -15,7 +15,7 @@ export function SessionSummaryPage() {
   const navigate = useNavigate();
   const session = useLiveQuery(() => db.focus_sessions.get(id), [id]);
   const today = useToday();
-  if (session === undefined) return <PageSkeleton />;
+  if (session === undefined) return <PageLoader />;
   const minutes = Math.round(session.focused_seconds / 60);
   const item = today.data?.habits.find((h) => h.habit.id === session.habit);
   const title = item?.habit.title ?? '';

@@ -18,7 +18,7 @@ import { Dialog } from '@/shared/ui/organisms/dialog';
 import { CalendarGrid } from '@/shared/ui/organisms/calendar-grid';
 import { CalendarDayDetail } from '@/shared/ui/organisms/calendar-day-detail';
 import { Page } from '@/shared/ui/templates/page';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { PageLoader } from '@/app/layout/page-loader';
 
 function parseParam(
   param: string | undefined,
@@ -53,7 +53,7 @@ export function CalendarPage() {
       unwrap(api.GET('/calendar/month', { params: { query: { year, month: monthNumber } } })),
   });
 
-  if (calendar.isPending) return <PageSkeleton />;
+  if (calendar.isPending) return <PageLoader />;
   if (calendar.isError) throw calendar.error;
   const title = new Intl.DateTimeFormat(locale, {
     month: 'long',

@@ -2,7 +2,7 @@ import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { NotFoundPage } from '@/app/errors/not-found-page';
 import { RouteError } from '@/app/errors/route-error';
 import { i18n, initI18n } from '@/shared/i18n/i18n';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { PageLoader } from '@/app/layout/page-loader';
 import { ProviderLink, ResetPasswordLink, VerifyEmailLink } from '@/app/routing/account-links';
 import { RequireAuth, RequireGuest, RequireOnboarded } from '@/app/routing/guards';
 
@@ -36,7 +36,7 @@ function page(
 export const routes: RouteObject[] = [
   {
     errorElement: <RouteError />,
-    hydrateFallbackElement: <PageSkeleton />,
+    hydrateFallbackElement: <PageLoader whole />,
     children: [
       {
         element: <RequireGuest />,
@@ -66,7 +66,7 @@ export const routes: RouteObject[] = [
       { path: '/account/verify-email/:key', element: <VerifyEmailLink /> },
       { path: '/account/password/reset/key/:key', element: <ResetPasswordLink /> },
       { path: '/account/password/reset', element: <Navigate to="/forgot-password" replace /> },
-      { path: '/account/signup', element: <ProviderLink next="/welcome/preferences" /> },
+      { path: '/account/signup', element: <ProviderLink next="/welcome" /> },
       { path: '/account/provider/callback', element: <ProviderLink /> },
       {
         path: '/auth/google',
@@ -82,11 +82,9 @@ export const routes: RouteObject[] = [
         element: <RequireAuth />,
         children: [
           {
-            path: '/welcome/:step',
+            path: '/welcome/:step?',
             ...page(() => import('@/features/onboarding/onboarding-page'), 'OnboardingPage', [
               'onboarding',
-              'habitForm',
-              'categories',
               'auth',
             ]),
           },

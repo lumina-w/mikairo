@@ -37,7 +37,7 @@ import { SegmentedControl } from '@/shared/ui/molecules/segmented-control';
 import { SelectField } from '@/shared/ui/molecules/select-field';
 import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { Page } from '@/shared/ui/templates/page';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { PageLoader } from '@/app/layout/page-loader';
 import { SettingsTemplate } from '@/shared/ui/templates/settings-template';
 import { SettingsCalendar } from '@/features/settings/settings-calendar';
 import { useInstallPrompt } from '@/features/settings/use-install-prompt';
@@ -90,7 +90,7 @@ function SettingsIndex() {
     }));
   }, [me.data?.timezone]);
 
-  if (!me.data) return <PageSkeleton />;
+  if (!me.data) return <PageLoader />;
   const user = me.data;
   const save = (patch: Parameters<typeof update.mutate>[0]) => update.mutate(patch);
 
@@ -232,7 +232,7 @@ export function SettingsPage() {
   return (
     <Page title={t('title')}>
       <SettingsTemplate nav={nav} navLabel={t('title')}>
-        <Suspense fallback={<PageSkeleton />}>
+        <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route index element={<SettingsIndex />} />
             <Route path="calendar" element={<SettingsCalendar />} />

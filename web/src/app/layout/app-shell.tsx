@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { markNavigated } from '@/app/routing/route-focus';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { PageLoader } from '@/app/layout/page-loader';
 import { BottomNav } from '@/shared/ui/organisms/bottom-nav';
 import { SideNav } from '@/shared/ui/organisms/side-nav';
 import { ToastRegion } from '@/shared/ui/organisms/toast-region';
@@ -64,7 +64,7 @@ export function AppShell() {
         </>
       }
     >
-      <Suspense fallback={<PageSkeleton />}>
+      <Suspense fallback={<PageLoader />}>
         <Outlet />
       </Suspense>
     </AppShellTemplate>

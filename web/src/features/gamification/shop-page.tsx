@@ -19,7 +19,7 @@ import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { StreakShieldCard } from '@/shared/ui/organisms/streak-shield-card';
 import { toast } from '@/shared/ui/organisms/toast-store';
 import { Page } from '@/shared/ui/templates/page';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { PageLoader } from '@/app/layout/page-loader';
 import {
   type CoinTransaction,
   type FreezeOffer,
@@ -71,7 +71,7 @@ export function ShopPage() {
   );
 
   if (wallet.isError) throw wallet.error;
-  if (!wallet.data || !me.data) return <PageSkeleton />;
+  if (!wallet.data || !me.data) return <PageLoader />;
   const { balance, available_freezes, streak_freeze_price, streak_freeze_max_available } =
     wallet.data;
   const zone = me.data.timezone;
