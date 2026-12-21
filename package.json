@@ -109,6 +109,6 @@
     "@commitlint/cli": "21.3.0",
     "@lumina-w/dev-standards": "github:lumina-w/engineering-standards#v3.1.5",
     "lefthook": "2.3.3",
-    "turbo": "2.11.14"
+    "turbo": "2.11.17"
   }
 }
