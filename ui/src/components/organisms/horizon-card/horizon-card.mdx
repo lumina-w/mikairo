@@ -1,0 +1,247 @@
+import * as HorizonCardStories from './horizon-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={HorizonCardStories} />
+
+# HorizonCard
+
+## Overview
+
+**Status:** `beta`
+
+A horizon card shows the implementation horizon of a habit on its detail page, from the habit's `current_horizon` and `GET /habits/{id}/history`: 7, 30 or 90 days, or the rest of the period of the goal it feeds. A [Card](?path=/docs/atoms-card--docs) section holds the result in a [StatusPill](?path=/docs/atoms-statuspill--docs), the name and the dates in [Text](?path=/docs/atoms-text--docs), and the compliance on a [ProgressBar](?path=/docs/atoms-progressbar--docs) with the 90 % the horizon needs marked. When a horizon closes approved, the product passes a [Banner](?path=/docs/molecules-banner--docs) that offers to archive the habit; the app never archives by itself.
+
+## When to use
+
+- **The detail of a habit:** the current horizon, and closed ones in its history.
+- **A period of the habit, such as a week:** Use the [PeriodResultRow](?path=/docs/molecules-periodresultrow--docs).
+- **The figures of a report:** Use the [GroupResultCard](?path=/docs/organisms-groupresultcard--docs).
+
+## Anatomy
+
+1. **Result pill:** the result in words, with its icon and tone.
+2. **Title:** the name of the horizon, a heading at `headingLevel` in the `heading3` style; it names the section.
+3. **Dates:** the first and last day, in `bodySm` and `fg-muted`.
+4. **Detail (optional):** the day of the horizon or when it closed, in the `caption` style.
+5. **Compliance (optional):** the bar, its tone from the result, with the threshold marker, and the compliance in words.
+6. **Offer (optional):** what follows a closed horizon, such as a Banner.
+
+<ThemePreview of={HorizonCardStories.Playground} />
+
+## Variants
+
+### Open
+
+An hourglass in the info tone, and a bar in `action` (`open`).
+
+**When to use:** the current horizon, while its days run.
+
+**When not to use:** for a horizon whose due days were all archived; it stays open, so say it in `detail`.
+
+<ThemePreview of={HorizonCardStories.Playground} />
+
+### Approved
+
+A check in green, a green bar, and the offer to archive (`approved`).
+
+**When to use:** a horizon that closed at or above 90 %.
+
+**When not to use:** to archive the habit for the person; the offer only asks.
+
+<ThemePreview of={HorizonCardStories.Approved} />
+
+### Failed
+
+An alert in the warning tone, and a warning bar (`failed`).
+
+**When to use:** a horizon that closed under 90 %; the next one has already started.
+
+**When not to use:** to blame the person; say what comes next in `detail`.
+
+<ThemePreview of={HorizonCardStories.Failed} />
+
+### Dropped
+
+A dashed circle in the neutral tone, with no bar (`dropped`).
+
+**When to use:** a horizon cut short when the habit was linked to a goal, unlinked or moved to another.
+
+**When not to use:** for a failed horizon; a dropped one was never evaluated.
+
+<ThemePreview of={HorizonCardStories.Dropped} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>One size: a card as wide as its column, 16 px inside.</td>
+      <td>The detail of a habit, from a 320 px phone.</td>
+      <ThemePreview of={HorizonCardStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        In progress (<code>open</code>)
+      </td>
+      <td>The horizon runs: the compliance so far against the threshold.</td>
+      <ThemePreview of={HorizonCardStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Closed (<code>approved</code>, <code>failed</code>)
+      </td>
+      <td>The horizon ended: its final compliance, and the offer when approved.</td>
+      <ThemePreview of={HorizonCardStories.Approved} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Not evaluated (<code>dropped</code>)
+      </td>
+      <td>
+        The horizon was cut short: no <code>compliance</code>.
+      </td>
+      <ThemePreview of={HorizonCardStories.Dropped} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Dates and detail', token: '--mk-color-fg-muted' },
+    { part: 'Gap', token: '--mk-space-4' },
+  ]}
+/>
+
+The card, the pill, the bar and the offer keep their own tokens; see their pages.
+
+## Props
+
+<PropsTable of={HorizonCardStories} />
+
+`compliance.value` comes from `compliance_pct`, and `threshold` is the 90 % of the rule. The product passes `offer` while `archive_offered_at` is set and the habit is active.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The card is a `section` named by its heading, at the level its place in the page needs. Verified by `src/components/organisms/horizon-card/horizon-card.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The bar is a `progressbar` named by the title, and its value is read in words with the threshold. Verified by `src/components/organisms/horizon-card/horizon-card.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The result is in words in its pill, and the compliance in words beside the bar. Verified by `src/components/organisms/horizon-card/horizon-card.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Moves through the controls of the offer; the card itself takes no focus.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the length of the horizon, or its goal: 30 day horizon; Goal horizon.
+- **Dates:** the first and last day: 1 Dec to 30 Dec.
+- **Detail:** where the horizon stands, or what came next: Day 21 of 30; Closed on 30 Dec. A new horizon started on 31 Dec.
+- **Compliance:** the share met against the share needed: 84 % of 90 % needed.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Offer to archive an approved horizon.
+        <PracticeExample>
+          <code>{'offer={habit.archive_offered_at && <Banner … />}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Archive the habit when the horizon closes.
+        <PracticeExample>
+          <code>{"if (result === 'approved') archive(habit)"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say the threshold with the compliance.
+        <PracticeExample>
+          <code>{"text: '84 % of 90 % needed'"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Give the percentage alone.
+        <PracticeExample>
+          <code>{"text: '84 %'"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Leave out the compliance of a dropped horizon.
+        <PracticeExample>
+          <code>{"compliance={result === 'dropped' ? undefined : …}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a dropped horizon at 0 %.
+        <PracticeExample>
+          <code>{'compliance={{ value: 0, … }}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Set the heading level from the page.
+        <PracticeExample>
+          <code>{'headingLevel={3}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Skip a level to make the title smaller.
+        <PracticeExample>
+          <code>{'<h4>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
