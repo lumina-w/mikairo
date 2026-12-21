@@ -1,0 +1,377 @@
+import {
+  Banner,
+  DayPicker,
+  FormField,
+  NumberWithUnit,
+  SegmentedControl,
+  SelectField,
+  Stack,
+  Stepper,
+  Text,
+  TreePicker,
+  type TreePickerArea,
+} from '@mikairo/ui';
+import { type ReactNode, useId, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import type { User } from '@/features/account/use-me';
+import { useLifeTree } from '@/features/categories/use-life-tree';
+import { useCreateHabit } from '@/features/habits/use-habits';
+import {
+  ALL_DAYS,
+  draftProblems,
+  type Currency,
+  type FirstHabitDraft,
+  type IsoWeekday,
+  type MeasureUnit,
+  suggestedValues,
+  TITLE_MAX,
+  toHabitCreate,
+} from '@/features/onboarding/first-habit';
+import { StepFrame } from '@/features/onboarding/step-frame';
+import { nextStep } from '@/features/onboarding/steps';
+import { isApiError } from '@/shared/api/problem';
+import type { components } from '@/shared/api/schema.gen';
+
+type Subcategory = components['schemas']['Subcategory'];
+
+/** A tree name in the reader's language, the other one when it is missing (custom subcategories). */
+function nameIn(item: { name_es: string | null; name_en: string | null }, locale: string): string {
+  const english = locale.startsWith('en');
+  return (english ? item.name_en : item.name_es) ?? item.name_es ?? item.name_en ?? '';
+}
+
+/** A library control named by a visible label above it. */
+function Labeled({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  return (
+    <Stack gap={2}>
+      <Text as="p" id={id} variant="label">
+        {label}
+      </Text>
+      {children}
+    </Stack>
+  );
+}
+
+/** Step 11: the first free habit, with the core of the flow 06 form (`POST /habits`). */
+export function FirstHabitStep({ hasHabit, user }: { hasHabit: boolean; user: User }) {
+  const { t, i18n } = useTranslation('onboarding');
+  const navigate = useNavigate();
+  const tree = useLifeTree();
+  const create = useCreateHabit();
+  const locale = i18n.language;
+  const ids = useId();
+  const isoWeekStart = (user.week_start_day + 1) as IsoWeekday;
+
+  const [subcategoryId, setSubcategoryId] = useState<string>();
+  const [title, setTitle] = useState('');
+  const [unit, setUnit] = useState<MeasureUnit>('times');
+  const [currency, setCurrency] = useState<Currency>('cop');
+  const [minimum, setMinimum] = useState<number | null>(null);
+  const [target, setTarget] = useState<number | null>(null);
+  const [frequency, setFrequency] = useState<'daily' | 'weekly'>('daily');
+  const [days, setDays] = useState<readonly IsoWeekday[]>(ALL_DAYS);
+  const [timesPerPeriod, setTimesPerPeriod] = useState(3);
+  const [horizon, setHorizon] = useState<7 | 30 | 90>(30);
+  const [titleError, setTitleError] = useState<string>();
+  const [touched, setTouched] = useState(false);
+
+  const subcategories = useMemo(() => {
+    const byId = new Map<string, Subcategory>();
+    for (const area of tree.data ?? [])
+      for (const category of area.categories)
+        for (const subcategory of category.subcategories) byId.set(subcategory.id, subcategory);
+    return byId;
+  }, [tree.data]);
+
+  const areas = useMemo<TreePickerArea[]>(
+    () =>
+      (tree.data ?? []).map((area) => ({
+        key: area.key,
+        name: nameIn(area, locale),
+        description: locale.startsWith('en') ? area.description_en : area.description_es,
+        categories: area.categories.map((category) => ({
+          key: category.key,
+          name: nameIn(category, locale),
+          subcategories: category.subcategories.map((subcategory) => ({
+            id: subcategory.id,
+            name: nameIn(subcategory, locale),
+            polarity: subcategory.polarity,
+            custom: subcategory.is_custom,
+          })),
+        })),
+      })),
+    [tree.data, locale],
+  );
+
+  const subcategory = subcategoryId ? subcategories.get(subcategoryId) : undefined;
+  const quit = subcategory?.polarity === 'quit';
+
+  const applySuggestion = (next: Subcategory, nextUnit: MeasureUnit, nextCurrency: Currency) => {
+    const suggestion = suggestedValues(next, nextUnit, nextCurrency);
+    setMinimum(suggestion.minimum);
+    setTarget(suggestion.target);
+  };
+
+  const pickSubcategory = (id: string) => {
+    const next = subcategories.get(id);
+    if (!next) return;
+    setSubcategoryId(id);
+    setUnit(next.default_unit);
+    applySuggestion(next, next.default_unit, currency);
+  };
+
+  const draft: FirstHabitDraft | undefined = subcategory && {
+    currency,
+    days,
+    frequency,
+    horizon,
+    minimum,
+    subcategory,
+    target,
+    timesPerPeriod,
+    title,
+    unit,
+  };
+  const problems = draft ? draftProblems(draft) : [];
+  const show = (problem: (typeof problems)[number]) => touched && problems.includes(problem);
+
+  const save = () => {
+    if (!draft) return;
+    setTitleError(undefined);
+    create.mutate(toHabitCreate(draft), {
+      onSuccess: () => void navigate(`/welcome/${nextStep('first-habit', user.has_password)}`),
+      onError: (error) => {
+        if (!isApiError(error)) return;
+        if (error.code === 'title_has_digits') setTitleError(t('firstHabit.errors.titleDigits'));
+        else if (error.code === 'habit_title_taken')
+          setTitleError(t('firstHabit.errors.titleTaken'));
+        else if (error.status === 400 && error.fieldErrors.title?.[0])
+          setTitleError(error.fieldErrors.title[0].message);
+      },
+    });
+  };
+
+  const unitLabel = (value: MeasureUnit) =>
+    value === 'money' ? currency.toUpperCase() : t(`firstHabit.units.${value}.short`);
+  const typedDecimals = unit === 'money' && currency === 'usd' ? 2 : 0;
+  const numberMessages = {
+    valueMissing: t('firstHabit.errors.number'),
+    badInput: t('firstHabit.errors.number'),
+    rangeUnderflow: t('firstHabit.errors.number'),
+    rangeOverflow: t('firstHabit.errors.number'),
+  };
+  const fieldFailed = titleError !== undefined;
+
+  if (hasHabit)
+    return (
+      <StepFrame
+        step="first-habit"
+        hasPassword={user.has_password}
+        title={t('firstHabit.title')}
+        subtitle={t('firstHabit.subtitle')}
+        onContinue={() => void navigate(`/welcome/${nextStep('first-habit', user.has_password)}`)}
+      >
+        <Banner
+          tone="success"
+          title={t('firstHabit.doneTitle')}
+          dismissLabel={t('actions.dismiss')}
+          action={null}
+        >
+          {t('firstHabit.done')}
+        </Banner>
+      </StepFrame>
+    );
+
+  return (
+    <StepFrame
+      step="first-habit"
+      hasPassword={user.has_password}
+      title={t('firstHabit.title')}
+      subtitle={t('firstHabit.subtitle')}
+      valid={draft !== undefined && problems.length === 0}
+      saving={create.isPending}
+      failed={(create.isError && !fieldFailed) || tree.isError}
+      onContinue={save}
+    >
+      <Stack gap={6}>
+        <TreePicker
+          legend={t('firstHabit.place')}
+          hint={t('firstHabit.placeHint')}
+          headingLevel={2}
+          areas={areas}
+          loading={tree.isPending}
+          value={subcategoryId}
+          onValueChange={pickSubcategory}
+          onOther={() => undefined}
+          otherDisabled
+          otherDisabledReason={t('firstHabit.otherLater')}
+          labels={{
+            backToAreas: t('firstHabit.tree.backToAreas'),
+            backToCategories: t('firstHabit.tree.backToCategories'),
+            build: t('firstHabit.tree.build'),
+            quit: t('firstHabit.tree.quit'),
+            other: t('firstHabit.tree.other'),
+            loading: t('firstHabit.tree.loading'),
+          }}
+        />
+        {subcategory ? (
+          <>
+            <FormField
+              label={t('firstHabit.name')}
+              helper={t('firstHabit.nameHelper')}
+              placeholder={t(
+                quit ? 'firstHabit.namePlaceholderQuit' : 'firstHabit.namePlaceholder',
+              )}
+              required
+              maxLength={TITLE_MAX}
+              counterLabel={(count, max) => t('firstHabit.counter', { count, max })}
+              errorMessages={{ valueMissing: t('firstHabit.errors.title') }}
+              error={
+                titleError ??
+                (show('title')
+                  ? t('firstHabit.errors.title')
+                  : show('titleDigits')
+                    ? t('firstHabit.errors.titleDigits')
+                    : undefined)
+              }
+              value={title}
+              onChange={(event) => {
+                setTitle(event.target.value);
+                setTitleError(undefined);
+              }}
+              onBlur={() => setTouched(true)}
+            />
+            {subcategory.allowed_units.length > 1 ? (
+              <SelectField
+                label={t('firstHabit.unit')}
+                placeholder={t('firstHabit.unitPlaceholder')}
+                labels={{ empty: t('firstHabit.unitEmpty') }}
+                value={unit}
+                onValueChange={(value) => {
+                  const next = value as MeasureUnit;
+                  setUnit(next);
+                  applySuggestion(subcategory, next, currency);
+                }}
+                options={subcategory.allowed_units.map((value) => ({
+                  value,
+                  label: t(`firstHabit.units.${value}.name`),
+                }))}
+              />
+            ) : null}
+            {unit === 'money' ? (
+              <Labeled id={`${ids}-currency`} label={t('firstHabit.currency')}>
+                <SegmentedControl
+                  aria-labelledby={`${ids}-currency`}
+                  value={currency}
+                  fullWidth
+                  onValueChange={(value) => {
+                    const next = value === 'usd' ? 'usd' : 'cop';
+                    setCurrency(next);
+                    applySuggestion(subcategory, unit, next);
+                  }}
+                  options={[
+                    { value: 'cop', label: 'COP' },
+                    { value: 'usd', label: 'USD' },
+                  ]}
+                />
+              </Labeled>
+            ) : null}
+            {unit === 'yes_no' ? null : (
+              <>
+                <NumberWithUnit
+                  label={t(quit ? 'firstHabit.limit' : 'firstHabit.minimum')}
+                  helper={t(quit ? 'firstHabit.limitHelper' : 'firstHabit.minimumHelper')}
+                  placeholder={t('firstHabit.numberPlaceholder')}
+                  unit={unitLabel(unit)}
+                  locale={locale}
+                  decimals={typedDecimals}
+                  min={0}
+                  required
+                  errorMessages={numberMessages}
+                  error={show('minimum') ? t('firstHabit.errors.minimum') : undefined}
+                  value={minimum}
+                  onValueChange={setMinimum}
+                  onBlur={() => setTouched(true)}
+                />
+                <NumberWithUnit
+                  label={t('firstHabit.target')}
+                  helper={t(quit ? 'firstHabit.targetHelperQuit' : 'firstHabit.targetHelper')}
+                  placeholder={t('firstHabit.numberPlaceholder')}
+                  unit={unitLabel(unit)}
+                  locale={locale}
+                  decimals={typedDecimals}
+                  min={0}
+                  required
+                  errorMessages={numberMessages}
+                  error={
+                    show('target')
+                      ? t(quit ? 'firstHabit.errors.targetQuit' : 'firstHabit.errors.target')
+                      : undefined
+                  }
+                  value={target}
+                  onValueChange={setTarget}
+                  onBlur={() => setTouched(true)}
+                />
+              </>
+            )}
+            <Labeled id={`${ids}-frequency`} label={t('firstHabit.frequency')}>
+              <SegmentedControl
+                aria-labelledby={`${ids}-frequency`}
+                value={frequency}
+                fullWidth
+                onValueChange={(value) => setFrequency(value === 'weekly' ? 'weekly' : 'daily')}
+                options={[
+                  { value: 'daily', label: t('firstHabit.daily') },
+                  { value: 'weekly', label: t('firstHabit.weekly') },
+                ]}
+              />
+            </Labeled>
+            <DayPicker
+              label={t('firstHabit.days')}
+              locale={locale}
+              weekStart={isoWeekStart}
+              value={days}
+              onValueChange={(value) => {
+                setDays(value);
+                setTimesPerPeriod((current) => Math.max(1, Math.min(current, value.length)));
+              }}
+              error={days.length === 0 ? t('firstHabit.errors.days') : undefined}
+            />
+            {frequency === 'weekly' && days.length > 0 ? (
+              <Labeled id={`${ids}-times`} label={t('firstHabit.timesPerWeek')}>
+                <Stepper
+                  aria-labelledby={`${ids}-times`}
+                  min={1}
+                  max={days.length}
+                  value={Math.min(timesPerPeriod, days.length)}
+                  onValueChange={setTimesPerPeriod}
+                  valueText={(_, value) => t('firstHabit.timesValue', { count: value })}
+                  labels={{
+                    decrease: t('firstHabit.timesDecrease'),
+                    increase: t('firstHabit.timesIncrease'),
+                    minimumReached: t('firstHabit.timesMinimum'),
+                    maximumReached: t('firstHabit.timesMaximum'),
+                  }}
+                />
+              </Labeled>
+            ) : null}
+            <Labeled id={`${ids}-horizon`} label={t('firstHabit.horizon')}>
+              <SegmentedControl
+                aria-labelledby={`${ids}-horizon`}
+                value={String(horizon)}
+                fullWidth
+                onValueChange={(value) => setHorizon(Number(value) as 7 | 30 | 90)}
+                options={[
+                  { value: '7', label: t('firstHabit.horizonDays', { count: 7 }) },
+                  { value: '30', label: t('firstHabit.horizonDays', { count: 30 }) },
+                  { value: '90', label: t('firstHabit.horizonDays', { count: 90 }) },
+                ]}
+              />
+            </Labeled>
+          </>
+        ) : null}
+      </Stack>
+    </StepFrame>
+  );
+}

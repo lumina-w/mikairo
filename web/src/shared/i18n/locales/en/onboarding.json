@@ -162,9 +162,107 @@
   },
   "firstHabit": {
     "title": "Your first habit",
-    "subtitle": "Start with one small habit you can keep every day.",
-    "pendingTitle": "Coming soon",
-    "pending": "Creating your first habit is coming in the next update of the app."
+    "subtitle": "Start with a small habit you can keep.",
+    "doneTitle": "You already have your first habit",
+    "done": "You can create more from Habits when you finish.",
+    "place": "Where does your habit go?",
+    "placeHint": "Pick an area, a category and a subcategory.",
+    "otherLater": "You can create your own subcategories from Habits when you finish.",
+    "tree": {
+      "backToAreas": "Back to the areas",
+      "backToCategories": "Back to the categories",
+      "build": "To build",
+      "quit": "To quit",
+      "other": "Other",
+      "loading": "Loading the areas"
+    },
+    "name": "Name",
+    "nameHelper": "3 to 60 characters, no digits. Best with a verb.",
+    "namePlaceholder": "E.g. Drink water",
+    "namePlaceholderQuit": "E.g. Quit sugar",
+    "counter": "{{count}} of {{max}} characters",
+    "unit": "Unit",
+    "unitPlaceholder": "Pick a unit",
+    "currency": "Currency",
+    "minimum": "Minimum",
+    "minimumHelper": "What counts for the streak.",
+    "limit": "Limit",
+    "limitHelper": "The most you allow yourself.",
+    "target": "Target",
+    "targetHelper": "The full day; at least the minimum.",
+    "targetHelperQuit": "The ideal; from 0 to the limit.",
+    "numberPlaceholder": "0",
+    "frequency": "Frequency",
+    "daily": "Daily",
+    "weekly": "Weekly",
+    "days": "Days",
+    "timesPerWeek": "Times a week",
+    "timesValue_one": "{{count}} time a week",
+    "timesValue_other": "{{count}} times a week",
+    "timesDecrease": "One time less",
+    "timesIncrease": "One time more",
+    "timesMinimum": "At least once a week.",
+    "timesMaximum": "No more than the days picked.",
+    "horizon": "Horizon",
+    "horizonDays_one": "{{count}} day",
+    "horizonDays_other": "{{count}} days",
+    "units": {
+      "yes_no": {
+        "name": "Yes or no",
+        "short": "yes/no"
+      },
+      "times": {
+        "name": "Times",
+        "short": "times"
+      },
+      "minutes": {
+        "name": "Minutes",
+        "short": "min"
+      },
+      "milliliters": {
+        "name": "Milliliters",
+        "short": "ml"
+      },
+      "grams": {
+        "name": "Grams",
+        "short": "g"
+      },
+      "steps": {
+        "name": "Steps",
+        "short": "steps"
+      },
+      "meters": {
+        "name": "Meters",
+        "short": "m"
+      },
+      "pages": {
+        "name": "Pages",
+        "short": "pages"
+      },
+      "words": {
+        "name": "Words",
+        "short": "words"
+      },
+      "kilocalories": {
+        "name": "Kilocalories",
+        "short": "kcal"
+      },
+      "money": {
+        "name": "Money",
+        "short": ""
+      }
+    },
+    "errors": {
+      "title": "Write a name of 3 to 60 characters.",
+      "titleDigits": "The name cannot have digits.",
+      "titleTaken": "You already have a habit with that name in this subcategory.",
+      "number": "Write a valid number.",
+      "minimum": "The minimum must be above zero.",
+      "target": "The target cannot be below the minimum.",
+      "targetQuit": "The target goes from 0 to the limit.",
+      "days": "Pick at least one day."
+    },
+    "unitEmpty": "No units."
   },
   "underage": {
     "title": "{{appName}} is for adults",

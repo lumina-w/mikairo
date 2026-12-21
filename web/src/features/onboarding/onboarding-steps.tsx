@@ -523,33 +523,6 @@ export function PlanStep({ answers, user }: StepProps) {
   );
 }
 
-/** Step 11: the first habit. The flow 06 form is not in the library yet, so the step waits for it. */
-export function FirstHabitStep({ hasHabit, user }: StepProps & { hasHabit: boolean }) {
-  const { t } = useTranslation('onboarding');
-  const goNext = useGoNext('first-habit', user);
-  return (
-    <StepFrame
-      step="first-habit"
-      hasPassword={user.has_password}
-      title={t('firstHabit.title')}
-      subtitle={t('firstHabit.subtitle')}
-      valid={hasHabit}
-      onContinue={goNext}
-    >
-      {hasHabit ? null : (
-        <Banner
-          tone="info"
-          title={t('firstHabit.pendingTitle')}
-          dismissLabel={t('actions.dismiss')}
-          action={null}
-        >
-          {t('firstHabit.pending')}
-        </Banner>
-      )}
-    </StepFrame>
-  );
-}
-
 /**
  * Step 12: the optional calendar. Both answers finish the onboarding first, so the Google
  * redirect comes back to the app; a 422 means a step is still missing and the page sends there.

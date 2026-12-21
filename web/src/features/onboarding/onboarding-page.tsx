@@ -9,7 +9,6 @@ import {
   CalendarStep,
   ChoiceStep,
   ExperienceStep,
-  FirstHabitStep,
   PasswordStep,
   PlanStep,
   PreferencesStep,
@@ -23,6 +22,7 @@ import {
   STEP_IDS,
   type OnboardingState,
 } from '@/features/onboarding/steps';
+import { FirstHabitStep } from '@/features/onboarding/first-habit-step';
 import { useHasHabit, useOnboardingAnswers } from '@/features/onboarding/use-onboarding';
 
 /**

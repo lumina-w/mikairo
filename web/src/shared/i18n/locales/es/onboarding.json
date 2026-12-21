@@ -162,9 +162,107 @@
   },
   "firstHabit": {
     "title": "Tu primer hábito",
-    "subtitle": "Empieza con un hábito pequeño que puedas cumplir cada día.",
-    "pendingTitle": "Muy pronto",
-    "pending": "Crear tu primer hábito llega en la próxima actualización de la app."
+    "subtitle": "Empieza con un hábito pequeño que puedas cumplir.",
+    "doneTitle": "Ya tienes tu primer hábito",
+    "done": "Puedes crear más desde Hábitos cuando termines.",
+    "place": "¿Dónde va tu hábito?",
+    "placeHint": "Elige un área, una categoría y una subcategoría.",
+    "otherLater": "Podrás crear tus propias subcategorías desde Hábitos al terminar.",
+    "tree": {
+      "backToAreas": "Volver a las áreas",
+      "backToCategories": "Volver a las categorías",
+      "build": "A implementar",
+      "quit": "A dejar",
+      "other": "Otro",
+      "loading": "Cargando las áreas"
+    },
+    "name": "Nombre",
+    "nameHelper": "De 3 a 60 caracteres, sin números. Mejor con un verbo.",
+    "namePlaceholder": "Ej.: Tomar agua",
+    "namePlaceholderQuit": "Ej.: Dejar el azúcar",
+    "counter": "{{count}} de {{max}} caracteres",
+    "unit": "Unidad",
+    "unitPlaceholder": "Elige una unidad",
+    "currency": "Moneda",
+    "minimum": "Mínimo",
+    "minimumHelper": "Lo que cuenta para la racha.",
+    "limit": "Límite",
+    "limitHelper": "Lo máximo que te permites.",
+    "target": "Objetivo",
+    "targetHelper": "El día completo; igual o mayor que el mínimo.",
+    "targetHelperQuit": "Lo ideal; de 0 al límite.",
+    "numberPlaceholder": "0",
+    "frequency": "Frecuencia",
+    "daily": "Diaria",
+    "weekly": "Semanal",
+    "days": "Días",
+    "timesPerWeek": "Veces por semana",
+    "timesValue_one": "{{count}} vez por semana",
+    "timesValue_other": "{{count}} veces por semana",
+    "timesDecrease": "Una vez menos",
+    "timesIncrease": "Una vez más",
+    "timesMinimum": "Al menos una vez por semana.",
+    "timesMaximum": "No más que los días elegidos.",
+    "horizon": "Horizonte",
+    "horizonDays_one": "{{count}} día",
+    "horizonDays_other": "{{count}} días",
+    "units": {
+      "yes_no": {
+        "name": "Sí o no",
+        "short": "sí/no"
+      },
+      "times": {
+        "name": "Veces",
+        "short": "veces"
+      },
+      "minutes": {
+        "name": "Minutos",
+        "short": "min"
+      },
+      "milliliters": {
+        "name": "Mililitros",
+        "short": "ml"
+      },
+      "grams": {
+        "name": "Gramos",
+        "short": "g"
+      },
+      "steps": {
+        "name": "Pasos",
+        "short": "pasos"
+      },
+      "meters": {
+        "name": "Metros",
+        "short": "m"
+      },
+      "pages": {
+        "name": "Páginas",
+        "short": "págs."
+      },
+      "words": {
+        "name": "Palabras",
+        "short": "palabras"
+      },
+      "kilocalories": {
+        "name": "Kilocalorías",
+        "short": "kcal"
+      },
+      "money": {
+        "name": "Dinero",
+        "short": ""
+      }
+    },
+    "errors": {
+      "title": "Escribe un nombre de 3 a 60 caracteres.",
+      "titleDigits": "El nombre no puede tener números.",
+      "titleTaken": "Ya tienes un hábito con ese nombre en esta subcategoría.",
+      "number": "Escribe un número válido.",
+      "minimum": "El mínimo debe ser mayor que cero.",
+      "target": "El objetivo no puede ser menor que el mínimo.",
+      "targetQuit": "El objetivo va de 0 al límite.",
+      "days": "Elige al menos un día."
+    },
+    "unitEmpty": "No hay unidades."
   },
   "underage": {
     "title": "{{appName}} es para mayores de edad",

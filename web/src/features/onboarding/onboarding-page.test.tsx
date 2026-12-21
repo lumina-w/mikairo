@@ -4,6 +4,7 @@ import { Route, Routes, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { User } from '@/features/account/use-me';
 import { OnboardingPage } from '@/features/onboarding/onboarding-page';
+import type { Habit } from '@/features/habits/use-habits';
 import type { OnboardingAnswers } from '@/features/onboarding/use-onboarding';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
@@ -110,5 +111,52 @@ describe('onboarding page', () => {
   it('sends an account that finished the onboarding to Today', async () => {
     renderAt('/welcome/intent');
     expect(await screen.findByText('Today screen')).toBeInTheDocument();
+  });
+
+  it('creates the first habit in the tree and moves on to the calendar', async () => {
+    const answered: OnboardingAnswers = {
+      intent: 'build',
+      focus_areas: ['health'],
+      experience_level: 3,
+      main_obstacle: 'time',
+      daily_minutes: '15',
+      current_tracking: 'none',
+      updated_at: null,
+    };
+    pendingAccount();
+    const user = example<User>('getMe');
+    localStorage.setItem(
+      `onboarding:${user.id}`,
+      JSON.stringify({ preferences: true, plan: true }),
+    );
+    let created: Record<string, unknown> | undefined;
+    server.use(
+      http.get('/me/onboarding-answers', () => HttpResponse.json(answered)),
+      http.get('/habits', () =>
+        HttpResponse.json({ count: 0, next: null, previous: null, results: [] }),
+      ),
+      http.post('/habits', async ({ request }) => {
+        created = await request.json();
+        return HttpResponse.json(example<Habit>('getHabit'), { status: 201 });
+      }),
+    );
+    const { user: actor } = renderAt('/welcome');
+    await waitFor(() =>
+      expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit'),
+    );
+    await actor.click(await screen.findByRole('button', { name: /Salud/ }));
+    await actor.click(screen.getByRole('button', { name: /Física/ }));
+    await actor.click(screen.getByText('Hidratación'));
+    await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
+    await actor.click(screen.getByRole('button', { name: 'Continuar' }));
+    await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'));
+    expect(created).toMatchObject({
+      title: 'Tomar agua',
+      link_type: 'free',
+      unit: 'milliliters',
+      minimum: 2000,
+      target: 3000,
+      frequency: 'daily',
+    });
   });
 });
