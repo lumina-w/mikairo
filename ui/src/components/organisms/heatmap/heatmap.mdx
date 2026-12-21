@@ -1,0 +1,269 @@
+import * as HeatmapStories from './heatmap.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={HeatmapStories} />
+
+# Heatmap
+
+## Overview
+
+**Status:** `beta`
+
+A heatmap shows how a habit, or every habit, went day by day over weeks: 26 on the habit detail, the weeks of a report elsewhere. Each column is a week and each row a weekday from the person's first day; each day paints its level, from no logs to all met, and a day with nothing scheduled is dashed. The grid is one tab stop with a tooltip on the day under the pointer or the focus, and a legend in [Text](?path=/docs/atoms-text--docs) reads from less to more. A visually hidden table repeats every day in words.
+
+## When to use
+
+- **Days over weeks:** the 26 weeks of a habit, the weeks of a report.
+- **One week of habits by day:** Use the WeekTable.
+- **A trend over periods:** Use the TrendLine.
+
+## Anatomy
+
+1. **Grid:** one column per week, seven rows from `weekStart`; the first week starts with empty slots.
+2. **Day:** a square at the level of the day, from `heatmap-0` to `heatmap-4`.
+3. **Unscheduled day:** transparent with a dashed `border` line.
+4. **Tooltip:** the day and its result in words, over the hovered or focused day.
+5. **Legend:** the `less` and `more` words around the five levels.
+6. **Table:** visually hidden, one row per day.
+
+<ThemePreview of={HeatmapStories.Playground} />
+
+## Variants
+
+### Habit detail
+
+The small cells, up to 10 px, that shrink to fit a 320 px phone (`sm`).
+
+**When to use:** the 26 weeks of the habit detail and narrow columns.
+
+**When not to use:** in a wide report column; it leaves the grid small.
+
+<ThemePreview of={HeatmapStories.Playground} />
+
+### Wide
+
+The large cells, up to 14 px, with a 3 px gap (`md`).
+
+**When to use:** a report on a wide screen.
+
+**When not to use:** on a phone; it shrinks to the small size anyway.
+
+<ThemePreview of={HeatmapStories.Large} />
+
+### Week from Sunday
+
+The rows follow the person's first day (`weekStart`).
+
+**When to use:** always pass the person's setting.
+
+**When not to use:** to fix Monday for everyone.
+
+<ThemePreview of={HeatmapStories.SundayFirst} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>sm</code>: cells up to 10 px, 2 px gap.
+      </td>
+      <td>The habit detail and narrow columns.</td>
+      <ThemePreview of={HeatmapStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>md</code>: cells up to 14 px, 3 px gap.
+      </td>
+      <td>Reports on wide screens.</td>
+      <ThemePreview of={HeatmapStories.Large} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>The days at their levels.</td>
+      <ThemePreview of={HeatmapStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover and focus</td>
+      <td>
+        A pointer or the focus on a day: its tooltip; the focused day also shows the focus ring.
+      </td>
+      <ThemePreview of={HeatmapStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Nothing met</td>
+      <td>Every scheduled day at level 0.</td>
+      <ThemePreview of={HeatmapStories.Empty} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Level 0, no logs', token: '--mk-color-heatmap-0' },
+    { part: 'Level 1, under 40 %', token: '--mk-color-heatmap-1' },
+    { part: 'Level 2, under 70 %', token: '--mk-color-heatmap-2' },
+    { part: 'Level 3, under 100 %', token: '--mk-color-heatmap-3' },
+    { part: 'Level 4, all met', token: '--mk-color-heatmap-4' },
+    { part: 'Unscheduled day', token: '--mk-color-border' },
+    { part: 'Tooltip', token: '--mk-color-toast-bg' },
+    { part: 'Tooltip text', token: '--mk-color-toast-fg' },
+    { part: 'Legend', token: '--mk-color-fg-muted' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={HeatmapStories} />
+
+The API sends `level` with each day, so the product never works it out. `describe` writes each day once, for the tooltip, the accessible name and the table.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. Each day is an image named by its date and result, and a hidden table repeats every day. Verified by `src/components/organisms/heatmap/heatmap.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The grid is one tab stop and the arrows reach every day and its tooltip. Verified by `src/components/organisms/heatmap/heatmap.test.tsx`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Extra content on hover or focus can be dismissed and stays visible. The tooltip stays while the day is hovered or focused, and Escape hides it. Verified by `src/components/organisms/heatmap/heatmap.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The level is in words in the tooltip and the table, and an unscheduled day differs by its dashed line.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves to the last day, or the day last focused.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↑</kbd> <kbd>↓</kbd>
+      </td>
+      <td>Moves to the day before or after.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>←</kbd> <kbd>→</kbd>
+      </td>
+      <td>Moves a week back or forward; flipped in right-to-left languages.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Home</kbd> <kbd>End</kbd>
+      </td>
+      <td>Moves to the first or the last day.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Hides the tooltip.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Day:** the weekday and the date: Tuesday, 3 Nov.
+- **Result:** what was met against what was due, then the share: 5 of 7 with the minimum · 71 %; Nothing scheduled.
+- **Legend:** two words: Less, More.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the API's days as they come.
+        <PracticeExample>
+          <code>{'days={stats.heatmap}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Work out the level from the share.
+        <PracticeExample>
+          <code>{'level: Math.round(met / due * 4)'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Start the rows on the person's first day.
+        <PracticeExample>
+          <code>{'weekStart={profile.week_start}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Fix the first day.
+        <PracticeExample>
+          <code>{'weekStart={1}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say what was met and what was due.
+        <PracticeExample>
+          <code>{"value: '5 of 7 with the minimum · 71 %'"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Give the level number.
+        <PracticeExample>
+          <code>{"value: 'Level 3'"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the span of the heatmap.
+        <PracticeExample>
+          <code>{'label="Last 26 weeks"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave it unnamed.
+        <PracticeExample>
+          <code>{'label=""'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
