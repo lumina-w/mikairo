@@ -23,6 +23,11 @@ export { Breadcrumb } from '@/components/molecules/breadcrumb';
 export type { BreadcrumbItem, BreadcrumbProps } from '@/components/molecules/breadcrumb';
 export { Calendar } from '@/components/molecules/calendar';
 export type { CalendarLabels, CalendarProps } from '@/components/molecules/calendar';
+export { CalendarBlockCard } from '@/components/molecules/calendar-block-card';
+export type {
+  CalendarBlockCardLiveProps,
+  CalendarBlockCardProps,
+} from '@/components/molecules/calendar-block-card';
 export { CheckboxField } from '@/components/molecules/checkbox-field';
 export type { CheckboxFieldProps } from '@/components/molecules/checkbox-field';
 export { CheckboxGroup } from '@/components/molecules/checkbox-group';
@@ -392,3 +397,5 @@ export type {
   WeekStartPreviewProps,
   WeekStartPreviewWeek,
 } from '@/components/molecules/week-start-preview';
+export { WeekStrip } from '@/components/molecules/week-strip';
+export type { WeekStripDay, WeekStripProps } from '@/components/molecules/week-strip';

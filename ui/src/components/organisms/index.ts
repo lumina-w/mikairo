@@ -93,6 +93,14 @@ export type {
   HabitPickerListSearchProps,
   HabitPickerListSelectionProps,
 } from '@/components/organisms/habit-picker-list';
+export { Heatmap } from '@/components/organisms/heatmap';
+export type {
+  HeatmapDay,
+  HeatmapDayText,
+  HeatmapLevel,
+  HeatmapProps,
+  HeatmapSize,
+} from '@/components/organisms/heatmap';
 export { HorizonCard } from '@/components/organisms/horizon-card';
 export type {
   HorizonCardCompliance,
@@ -174,6 +182,12 @@ export type {
   TreePickerProps,
   TreePickerSubcategory,
 } from '@/components/organisms/tree-picker';
+export { TrendLine } from '@/components/organisms/trend-line';
+export type {
+  TrendLineGuide,
+  TrendLinePoint,
+  TrendLineProps,
+} from '@/components/organisms/trend-line';
 export { WalletBalanceCard } from '@/components/organisms/wallet-balance-card';
 export type {
   WalletBalanceCardHeadingLevel,
