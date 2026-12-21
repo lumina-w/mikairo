@@ -23,7 +23,7 @@ The CalendarGrid is the month of the calendar screen (`/calendar`): every day of
 
 1. **Card:** a [Card](?path=/docs/atoms-card--docs) with the `sm` padding (12 px) around the table; the table scrolls sideways inside it when it does not fit.
 2. **Weekday headers:** the narrow day name in `fg-muted`, from `weekStartDay` and `locale`; the full name is the header's `abbr`.
-3. **Day button:** the day number over its share, in a `control` corner; filled with the `heatmap` token of its level. A day with nothing scheduled is a dashed `border` box with its number alone, and a day with no summary yet shows its number on no fill.
+3. **Day button:** the day number over its share, in a `control` corner, both hidden from assistive technology: a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) sentence inside names the day, its share and its state; filled with the `heatmap` token of its level. A day with nothing scheduled is a dashed `border` box with its number alone, and a day with no summary yet shows its number on no fill.
 4. **Today:** its number underlined, with `aria-current="date"`.
 5. **Selected day:** the day whose detail is open, with a 2 px `fg` ring 2 px off the day.
 6. **Neighbouring days:** the cells of the previous and next month, left empty so the first day sits under its weekday.
