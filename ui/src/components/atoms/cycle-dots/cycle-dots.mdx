@@ -1,0 +1,185 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as CycleDotsStories from './cycle-dots.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={CycleDotsStories} />
+
+# CycleDots
+
+## Overview
+
+**Status:** `beta`
+
+Cycle dots show the work cycles of a focus session, one dot each: filled once finished, ringed in `action` for the cycle under way and thinly ringed for those still to come. The dots are only seen; `label`, passed by the product, says the count in words, such as "Cycle 2 of 4".
+
+CycleDots uses no other component of the library. It is built for the focus timer and the summary of a session, which no screen of the library renders yet. It is not a control.
+
+## When to use
+
+- **The cycles of a focus session:** under the timer, and in the summary once it ends.
+- **Progress toward a minimum or a target:** Use a [ProgressBar](?path=/docs/atoms-progressbar--docs) or a [ProgressRing](?path=/docs/atoms-progressring--docs).
+- **The days of a week:** Use a [DayDot](?path=/docs/atoms-daydot--docs) for each.
+
+## Anatomy
+
+1. **Dot:** an 8 px circle (`indicator-dot`), one per cycle, 8 px apart.
+2. **Finished:** filled with `action`, with a 1.5 px `action` ring (`border-width-emphasis`).
+3. **Under way:** a 1.5 px `action` ring, empty.
+4. **To come:** a 1 px `border-control` ring, empty.
+5. **Name:** the row is an `img` named by `label`.
+
+<ThemePreview of={CycleDotsStories.Playground} />
+
+## Variants
+
+CycleDots has one variant; `total` sets the number of dots, such as 4 for a Pomodoro preset or 8 for a long session.
+
+<ThemePreview of={CycleDotsStories.LongSession} />
+
+## Sizes
+
+CycleDots has one size: 8 px dots, 8 px apart, so eight cycles fit under the timer on a 320 px screen.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>First cycle</td>
+      <td>
+        <code>completed</code> is 0: the first dot is ringed in <code>action</code>, the rest are to
+        come.
+      </td>
+      <ThemePreview of={CycleDotsStories.FirstCycle} layout="cells" />
+    </tr>
+    <tr>
+      <td>Under way</td>
+      <td>
+        Some cycles are finished: they are filled, and the next one is ringed in <code>action</code>
+        .
+      </td>
+      <ThemePreview of={CycleDotsStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Finished</td>
+      <td>
+        <code>completed</code> reaches <code>total</code>: every dot is filled.
+      </td>
+      <ThemePreview of={CycleDotsStories.Finished} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+`completed` is kept between 0 and `total`, and `total` is at least 1; fractions are dropped. CycleDots is static and never interactive, so it has no hover, focus, pressed or disabled look. A new count draws new dots without animation, so reduced motion changes nothing.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Dot', token: '--mk-size-indicator-dot' },
+    { part: 'Dot', token: '--mk-radius-full' },
+    { part: 'Gap', token: '--mk-space-2' },
+    { part: 'Finished and under way', token: '--mk-color-action' },
+    { part: 'Finished and under way', token: '--mk-border-width-emphasis' },
+    { part: 'To come', token: '--mk-color-border-control' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CycleDotsStories} />
+
+`total` is the work cycles of the session and `completed` the ones finished; the dot after the last finished one is the cycle under way. `label` is required and says the count in words, in the product's language. CycleDots takes no `className`: the timer places it.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The row is an `img` named by `label`, and the dots have no text. Verified by `src/components/atoms/cycle-dots/cycle-dots.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A finished cycle is filled, the one under way is a thick ring and those to come a thin ring, so the shape tells them apart. Verified by `src/components/atoms/cycle-dots/cycle-dots.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphical objects have a contrast ratio of at least 3:1. `action` and `border-control` against `bg` and `surface` in both themes. Verified by `tests/foundations.test.ts`.
+
+CycleDots takes no keyboard input and is never focusable. The timer announces a new cycle in its own live region; the dots do not.
+
+## Content
+
+- **Label:** the cycle under way and the total, such as "Cycle 2 of 4", or "4 of 4 cycles done" once the session ends.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say the cycle under way and the total.
+        <PracticeExample>
+          <code>{'<CycleDots completed={1} total={4} label="Cycle 2 of 4" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Count only the finished cycles in the label.
+        <PracticeExample>
+          <code>{'<CycleDots completed={1} total={4} label="1" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the counts the session gives.
+        <PracticeExample>
+          <code>
+            {'<CycleDots completed={session.cycles_completed} total={config.cycles} … />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Draw the dots by hand next to the timer.
+        <PracticeExample>
+          <code>{'<span className="size-2 rounded-full bg-action" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let the timer announce a new cycle.
+        <PracticeExample>
+          <code>{'<p aria-live="polite">Break: 5 minutes</p>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Make the dots a live region.
+        <PracticeExample>
+          <code>{'<div aria-live="polite"><CycleDots … /></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a ProgressBar for progress toward a minimum.
+        <PracticeExample>
+          <code>
+            {'<ProgressBar value={3} max={5} label="Water" valueText="3 of 5 glasses" />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use the dots for minutes or a habit's progress.
+        <PracticeExample>
+          <code>{'<CycleDots completed={25} total={60} label="25 minutes" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

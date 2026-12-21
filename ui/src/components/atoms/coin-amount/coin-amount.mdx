@@ -1,0 +1,215 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as CoinAmountStories from './coin-amount.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={CoinAmountStories} />
+
+# CoinAmount
+
+## Overview
+
+**Status:** `beta`
+
+A coin amount shows coins added or taken, such as +20 in the shop's activity, the coins a closed goal earned, or -40 for a goal unlocked again. It draws the coin and the number with its sign, in tabular figures, so a column of amounts lines up. Coins earned are in `reward-text` and coins spent in `fg-muted`; the sign says which, so the colour never does it alone.
+
+CoinAmount uses no other component of the library; it draws the coin of the product's assets. The balance of the person is a [CoinCounter](?path=/docs/molecules-coincounter--docs), not a CoinAmount. CoinAmount is not a control and never animates: a gain that should be celebrated is announced by a [Toast](?path=/docs/molecules-toast--docs).
+
+## When to use
+
+- **A change in coins:** one line of the shop's activity, the coins a goal earned or a reward of a closed horizon.
+- **The balance of the person:** Use a [CoinCounter](?path=/docs/molecules-coincounter--docs).
+- **A price to pay:** Use [Text](?path=/docs/atoms-text--docs) next to the button that buys, such as "Buy for 50".
+
+## Anatomy
+
+1. **Coin:** the product's coin, 16 px (`icon-sm`), decorative.
+2. **Number:** the amount with its sign, formatted by `Intl.NumberFormat` in `locale`, in the `sm` font size at the `semibold` weight, with tabular figures, on one line; `reward-text` for a gain, `fg-muted` for a spend or zero.
+3. **Name:** the root is an `img` named by `label`, so the sign, the coin and the number are read as one sentence.
+
+<ThemePreview of={CoinAmountStories.Playground} />
+
+## Variants
+
+### Earned
+
+A positive `amount`: a plus sign and `reward-text`.
+
+**When to use:** coins earned by a log, a goal, a milestone or a horizon bonus.
+
+**When not to use:** a balance; use the CoinCounter.
+
+<ThemePreview of={CoinAmountStories.Playground} />
+
+### Spent
+
+A negative `amount`: a minus sign and `fg-muted`.
+
+**When to use:** coins paid for a streak freeze or a goal unlocked again.
+
+**When not to use:** a price before the purchase; say it in the button.
+
+<ThemePreview of={CoinAmountStories.Spent} />
+
+### Zero
+
+An `amount` of 0: the number without a sign, in `fg-muted`.
+
+**When to use:** a period or a goal that earned nothing, shown in a column of amounts.
+
+**When not to use:** to say the person has no coins; the CoinCounter shows 0.
+
+<ThemePreview of={CoinAmountStories.Zero} />
+
+## Sizes
+
+CoinAmount has one size: the `sm` font size with a 16 px coin, so it fits the end of a list row and a line of body text.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Gain</td>
+      <td>
+        <code>amount</code> above 0: a plus sign and <code>reward-text</code>.
+      </td>
+      <ThemePreview of={CoinAmountStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Spend</td>
+      <td>
+        <code>amount</code> below 0: a minus sign and <code>fg-muted</code>.
+      </td>
+      <ThemePreview of={CoinAmountStories.Spent} layout="cells" />
+    </tr>
+    <tr>
+      <td>Zero</td>
+      <td>
+        <code>amount</code> of 0: no sign, <code>fg-muted</code>.
+      </td>
+      <ThemePreview of={CoinAmountStories.Zero} layout="cells" />
+    </tr>
+    <tr>
+      <td>Locale</td>
+      <td>
+        <code>locale</code> sets the separators, such as +1.500 in <code>es-CO</code>.
+      </td>
+      <ThemePreview of={CoinAmountStories.Locale} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+A fraction is dropped, never rounded: -9.8 shows -9. CoinAmount is static and never interactive, so it has no hover, focus, pressed or disabled look, and reduced motion changes nothing.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Coin', token: '--mk-size-icon-sm' },
+    { part: 'Gap', token: '--mk-space-1' },
+    { part: 'Number', token: '--mk-font-size-sm' },
+    { part: 'Number', token: '--mk-line-height-sm' },
+    { part: 'Number', token: '--mk-font-weight-semibold' },
+    { part: 'Gain', token: '--mk-color-reward-text' },
+    { part: 'Spend and zero', token: '--mk-color-fg-muted' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CoinAmountStories} />
+
+`amount` is the signed number of coins: positive for a gain, negative for a spend; a fraction is dropped. `label` is required and says the amount in words, in the product's language. `locale` formats the number. CoinAmount takes no `className`: the row or the card places it.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The coin is decorative (`alt=""`) and the root is an `img` named by `label`. Verified by `src/components/atoms/coin-amount/coin-amount.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Information conveyed through presentation is available in text. Whether the coins were earned or spent is in `label`, not only in the sign. Verified by `src/components/atoms/coin-amount/coin-amount.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A gain has a plus sign and a spend a minus sign, whatever the colour. Verified by `src/components/atoms/coin-amount/coin-amount.test.tsx`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. `reward-text` and `fg-muted` on `bg` and `surface`, in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
+
+CoinAmount takes no keyboard input and is never focusable: it is read where it sits, such as at the end of the row of the activity.
+
+## Content
+
+- **Label:** the amount and what happened to it, in the product's language, such as "20 coins earned" or "40 coins spent". Never the bare number.
+- **Amount:** whole coins with their sign; pass the number the API gives, such as `CoinTransaction.amount`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say what happened to the coins in the label.
+        <PracticeExample>
+          <code>{'<CoinAmount amount={-40} label="40 coins spent" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat the bare number as the label.
+        <PracticeExample>
+          <code>{'<CoinAmount amount={-40} label="-40" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the signed amount the API gives.
+        <PracticeExample>
+          <code>
+            {'<CoinAmount amount={tx.amount} label={t("coins", { amount: tx.amount })} />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass a positive number and colour it red for a spend.
+        <PracticeExample>
+          <code>{'<span className="text-danger"><CoinAmount amount={40} … /></span>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the balance with a CoinCounter.
+        <PracticeExample>
+          <code>{'<CoinCounter balance={120} label="120 coins" locale="en-US" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the balance as an amount.
+        <PracticeExample>
+          <code>{'<CoinAmount amount={120} label="120 coins" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Celebrate a gain with a Toast.
+        <PracticeExample>
+          <code>{'<Toast tone="success">+20 coins</Toast>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Animate the amount in a list.
+        <PracticeExample>
+          <code>{'<span className="animate-coin-rise"><CoinAmount amount={20} … /></span>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
