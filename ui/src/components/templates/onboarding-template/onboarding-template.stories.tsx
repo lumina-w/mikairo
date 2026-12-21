@@ -1,5 +1,5 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
-import { RefreshCw } from 'lucide-react';
+import { CalendarDays, ChevronRight, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { Text } from '@/components/atoms/text';
 import { Banner } from '@/components/molecules/banner';
@@ -21,7 +21,7 @@ const intent = (
 );
 
 const continueAction = (
-  <Button type="submit" fullWidth>
+  <Button type="submit" icon={ChevronRight} fullWidth>
     Continue
   </Button>
 );
@@ -98,7 +98,9 @@ export const WithSkip: Story = {
     ),
     actions: (
       <>
-        <Button fullWidth>Connect Google Calendar</Button>
+        <Button icon={CalendarDays} fullWidth>
+          Connect Google Calendar
+        </Button>
         <Button variant="ghost" fullWidth>
           Skip for now
         </Button>
