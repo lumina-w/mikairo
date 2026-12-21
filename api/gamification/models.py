@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 
+from core.enums import GoalHorizon
 from core.models import BaseModel
 
 
@@ -86,7 +87,7 @@ class GoalLock(BaseModel):
     repurchase (flow 19); creating a goal of that horizon is refused meanwhile."""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
-    horizon = models.CharField(max_length=10)
+    horizon = models.CharField(max_length=10, choices=GoalHorizon.choices)
     goal = models.ForeignKey("goals.Goal", on_delete=models.CASCADE, related_name="+")
     uncovered_amount = models.PositiveIntegerField()
     repurchased_at = models.DateTimeField(null=True, blank=True)
