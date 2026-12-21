@@ -1,0 +1,226 @@
+import * as BreadcrumbStories from './breadcrumb.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={BreadcrumbStories} />
+
+# Breadcrumb
+
+## Overview
+
+**Status:** `beta`
+
+A breadcrumb says where a page sits: the trail of steps that lead to it. The habit detail shows the branch of the tree, area › category › subcategory, plus the label when the habit has one; the goal detail shows the horizon and the period, then the parent goal of a sub-goal. It is a navigation landmark named by `label` around an ordered list. Each step is a muted [Link](?path=/docs/atoms-link--docs), or a [Text](?path=/docs/atoms-text--docs) when it has no address, with a chevron [Icon](?path=/docs/atoms-icon--docs) between steps.
+
+## When to use
+
+- **The place of a detail page:** the branch of a habit, the period and parent of a goal.
+- **Moving between sections of the app:** Use the side or bottom navigation.
+- **Going back one screen:** Use a back [IconButton](?path=/docs/atoms-iconbutton--docs), as the [TreePicker](?path=/docs/organisms-treepicker--docs) does.
+
+## Anatomy
+
+1. **Landmark:** a `nav` named by `label`.
+2. **Steps:** an ordered list, from the widest to the narrowest step, in the `body-sm` text style, 4 px apart, wrapping to a second line when narrow.
+3. **Link:** a step with `href` or `link` is a muted Link, in `fg-muted` and `fg` on hover.
+4. **Separator:** a 12 px chevron in `fg-subtle` between two steps, hidden from assistive technology and mirrored in right-to-left languages.
+5. **Current page (optional):** a step with `current` is plain text in `fg`, medium weight, marked `aria-current="page"`.
+
+<ThemePreview of={BreadcrumbStories.Playground} />
+
+## Variants
+
+### Branch
+
+Every step links to its place, such as the habits of an area, a category or a subcategory, and the last one to the label page.
+
+**When to use:** on the habit detail, whose own title is the page heading.
+
+**When not to use:** to repeat the title of the page as a step; the heading already names it.
+
+<ThemePreview of={BreadcrumbStories.WithLabel} />
+
+### With the current page
+
+The last step names the page itself, as text.
+
+**When to use:** when the page heading is not the narrowest step, such as a sub-goal under its goal.
+
+**When not to use:** on a page whose heading repeats the last step.
+
+<ThemePreview of={BreadcrumbStories.CurrentPage} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        One size, in <code>body-sm</code>; the steps wrap when the column is narrow.
+      </td>
+      <td>Every screen, from a 320 px phone.</td>
+      <ThemePreview of={BreadcrumbStories.Narrow} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>Every step a muted link.</td>
+      <ThemePreview of={BreadcrumbStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Current (<code>current</code>)
+      </td>
+      <td>
+        The last step is the page itself: text in <code>fg</code>, not a link.
+      </td>
+      <ThemePreview of={BreadcrumbStories.CurrentPage} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The links keep the hover and focus states of the Link.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Step', token: '--mk-color-fg-muted' },
+    { part: 'Current step', token: '--mk-color-fg' },
+    { part: 'Separator', token: '--mk-color-fg-subtle' },
+    { part: 'Gap between steps', token: '--mk-space-1' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={BreadcrumbStories} />
+
+Each item takes `label` and either `href`, a `link` (a router link with its `to` and no content, which receives the words), or neither for plain text; `current` marks the page itself. With no items the breadcrumb renders nothing.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The trail is a `navigation` landmark named by `label` around an ordered list. Verified by `src/components/molecules/breadcrumb/breadcrumb.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is hidden. The chevrons are `aria-hidden`; the list already orders the steps. Verified by `src/components/molecules/breadcrumb/breadcrumb.test.tsx`.
+- [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the user's location is available. The current page is marked `aria-current="page"`. Verified by `src/components/molecules/breadcrumb/breadcrumb.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and role. Each step is a link named by its words. Verified by `src/components/molecules/breadcrumb/breadcrumb.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Moves between the links of the trail, in order.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the focused step.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** what the trail is, in sentence case: Branch of the habit, Goal.
+- **Steps:** the names as the product shows them elsewhere, in the person's language: Health, Movement, Walk.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Order the steps from the widest to the narrowest.
+        <PracticeExample>
+          <code>{'items={[area, category, subcategory]}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Start from the narrowest.
+        <PracticeExample>
+          <code>{'items={[subcategory, category, area]}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass a router link without content; the breadcrumb writes the words.
+        <PracticeExample>
+          <code>{'{ label: \'Health\', link: <RouterLink to="/habits?area=health" /> }'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the words twice.
+        <PracticeExample>
+          <code>{'{ label: \'Health\', link: <RouterLink to="…">Health</RouterLink> }'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the landmark after what the trail is.
+        <PracticeExample>
+          <code>{'label="Branch of the habit"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave it as a generic name.
+        <PracticeExample>
+          <code>{'label="Navigation"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let the trail wrap on a phone.
+        <PracticeExample>
+          <code>{'<Breadcrumb items={branch} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Cut steps to fit one line.
+        <PracticeExample>
+          <code>{'items={branch.slice(-1)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
