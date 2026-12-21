@@ -1,0 +1,253 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as AppShellStories from './app-shell.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={AppShellStories} />
+
+# AppShell
+
+## Overview
+
+**Status:** `beta`
+
+The app shell is the frame of every page after sign-in. Below 768 px it stacks the header, the content and the bottom navigation, with the MiniTimer of a running session floating over the navigation; from 768 px the side navigation sits on the start edge, beside the header and the content. The page passes its content as `children`; the bars come from the product, built from the library.
+
+AppShell renders a [SkipLink](?path=/docs/atoms-skiplink--docs) and the `main` landmark. It places the [SideNav](?path=/docs/organisms-sidenav--docs), the [AppHeader](?path=/docs/organisms-appheader--docs), the [BottomNav](?path=/docs/organisms-bottomnav--docs), the MiniTimer and the layers the product passes, such as the [Toast](?path=/docs/molecules-toast--docs) region.
+
+## When to use
+
+- **Every page after sign-in:** Today, Goals, Habits, Sessions, Stopwatch, Calendar, Reports, Shop, Settings and their details.
+- **The pages before sign-in:** Use the [AuthTemplate](?path=/docs/templates-authtemplate--docs).
+- **The loading of the session before the first page:** Use [AuthLoading](?path=/docs/templates-authloading--docs).
+
+## Anatomy
+
+1. **Skip link:** a [SkipLink](?path=/docs/atoms-skiplink--docs) to the content, first in the tab order, seen only while it has the focus.
+2. **Side navigation:** the [SideNav](?path=/docs/organisms-sidenav--docs), from 768 px, sticky on the start edge and as tall as the screen.
+3. **Header:** the [AppHeader](?path=/docs/organisms-appheader--docs), sticky at the top of the content column.
+4. **Content:** the `main` landmark, up to 1440 px wide and centred; 16 px of padding on the sides below 768 px, 24 px from 768 px and 40 px from 1024 px.
+5. **MiniTimer:** below 768 px, fixed 12 px from the sides and 8 px above the bottom navigation, while a session or a stopwatch runs.
+6. **Bottom navigation:** the [BottomNav](?path=/docs/organisms-bottomnav--docs), below 768 px, fixed to the bottom edge; the content ends above it.
+7. **Overlays:** the layers the product passes, over every page.
+
+<ThemePreview of={AppShellStories.Playground} />
+
+## Variants
+
+### Mobile
+
+The header, the content and the bottom navigation.
+
+**When to use:** below 768 px; `responsive` picks it.
+
+**When not to use:** a preview of the desktop frame; set `desktop`.
+
+<ThemePreview of={AppShellStories.Playground} />
+
+### Desktop
+
+The side navigation beside the header and the content, without the bottom navigation.
+
+**When to use:** from 768 px; `responsive` picks it.
+
+**When not to use:** a phone; the side navigation takes the room of the content.
+
+<ThemePreview of={AppShellStories.Desktop} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Layout</th>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Mobile</td>
+      <td>The width of the screen; the content ends 24 px above the 84 px bottom navigation.</td>
+      <td>Below 768 px.</td>
+      <ThemePreview of={AppShellStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Desktop</td>
+      <td>The side navigation, 72 or 240 px, and the content up to 1440 px.</td>
+      <td>From 768 px.</td>
+      <ThemePreview of={AppShellStories.Desktop} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>At rest</td>
+      <td>Nothing runs: the content ends above the bottom navigation.</td>
+      <ThemePreview of={AppShellStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Timer running</td>
+      <td>
+        A session or a stopwatch runs: below 768 px the MiniTimer floats over the bottom navigation
+        and the content ends above it too; from 1024 px the AppHeader holds it.
+      </td>
+      <ThemePreview of={AppShellStories.WithMiniTimer} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+AppShell has no interactive state of its own. The content scrolls while the bars stay put; the bars carry their own states.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Page', token: '--mk-color-bg' },
+    { part: 'Content width', token: '--mk-breakpoint-xl' },
+    { part: 'Layout switch', token: '--mk-breakpoint-md' },
+    { part: 'Content padding, mobile', token: '--mk-space-4' },
+    { part: 'Content padding, tablet', token: '--mk-space-6' },
+    { part: 'Content padding, desktop', token: '--mk-space-10' },
+    { part: 'Room for the bottom navigation', token: '--mk-size-bottom-nav' },
+    { part: 'Room for the MiniTimer', token: '--mk-size-mini-timer' },
+    { part: 'MiniTimer offset', token: '--mk-space-2' },
+    { part: 'Bars layer', token: '--mk-z-index-header' },
+    { part: 'MiniTimer layer', token: '--mk-z-index-mini-timer' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={AppShellStories} />
+
+`header`, `sideNav` and `bottomNav` take the bars; `children` the content of the page. `miniTimer` takes the floating timer below 768 px, and `overlays` the layers over every page. `skipLabel` is the text of the skip link and `mainId` the id it targets, `main` by default. `layout` is `responsive` by default.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The content is the `main` landmark; the bars bring their own `banner` and `navigation` landmarks. Verified by `src/components/templates/app-shell/app-shell.test.tsx`.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the side navigation, the header, the content, then the bottom navigation. Verified by `src/components/templates/app-shell/app-shell.test.tsx`.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two directions. Below 768 px the side navigation leaves for the bottom one. Verified by `src/components/templates/app-shell/app-shell.test.tsx`.
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A mechanism skips blocks repeated on many pages. The skip link is the first control and moves the focus into the content. Verified by `src/components/templates/app-shell/app-shell.test.tsx`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order: the skip link, the side navigation, the header, the content, then the bottom navigation. Verified by `src/components/templates/app-shell/app-shell.test.tsx`.
+- [2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum). A focused control is not hidden by content the author made. The content ends above the bottom navigation and the MiniTimer, so neither covers a focused control at the end of the page. Verified by `src/components/templates/app-shell/app-shell.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        From the top of the page, shows the skip link first, then moves through the bars and the
+        content in order.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>On the skip link, moves the focus into the content.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Skip label:** what the link does, such as "Skip to content".
+- **Page title:** an `h1` at the top of `children`, one per page.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the same bars on every page.
+        <PracticeExample>
+          <code>
+            {
+              '<AppShell header={header} sideNav={sideNav} bottomNav={bottomNav} skipLabel={t("skip")}>{page}</AppShell>'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Build a frame of your own for one page.
+        <PracticeExample>
+          <code>{'<div className="flex"><SideNav ... /><main>{page}</main></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Start the content with the page's <code>h1</code>.
+        <PracticeExample>
+          <code>{'<AppShell ...><Text as="h1" variant="heading1">Goals</Text>...</AppShell>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put a second <code>main</code> in the content.
+        <PracticeExample>
+          <code>{'<AppShell ...><main>{page}</main></AppShell>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the running session's timer as <code>miniTimer</code>.
+        <PracticeExample>
+          <code>{'<AppShell miniTimer={running && <MiniTimer ... />} ... />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Fix the timer inside the content yourself.
+        <PracticeExample>
+          <code>
+            {'<AppShell ...><div className="fixed bottom-24"><MiniTimer ... /></div></AppShell>'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put the toasts and global dialogs in <code>overlays</code>.
+        <PracticeExample>
+          <code>{'<AppShell overlays={saved && <Toast tone="success">Saved</Toast>} ... />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the bottom navigation on one page.
+        <PracticeExample>
+          <code>{'<AppShell bottomNav={null} ... />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
