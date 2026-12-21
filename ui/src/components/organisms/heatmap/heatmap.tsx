@@ -152,7 +152,7 @@ export function Heatmap({
                 data-level={day.due === 0 ? undefined : day.level}
                 data-unscheduled={day.due === 0 ? '' : undefined}
                 className={cn(
-                  'aspect-square w-full outline-offset-1',
+                  'aspect-square w-full',
                   radius,
                   day.due === 0
                     ? 'border border-dashed border-border bg-transparent'

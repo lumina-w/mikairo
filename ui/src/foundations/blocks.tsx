@@ -265,8 +265,11 @@ type PreviewKind =
 
 function MotionGraph({ name, kind }: { name: string; kind: 'duration' | 'easing' }) {
   if (kind === 'duration') {
-    const duration = tokens.motion.duration[name as keyof typeof tokens.motion.duration];
-    const longest = Math.max(...Object.values(tokens.motion.duration).map(parseFloat));
+    // A timing, such as toastDwell, is drawn on its own timeline, not on the motion durations'.
+    const group: Record<string, string> =
+      name in tokens.motion.duration ? tokens.motion.duration : tokens.timing;
+    const duration = group[name] ?? '0ms';
+    const longest = Math.max(...Object.values(group).map(parseFloat));
     const percentage = (parseFloat(duration) / longest) * 100;
     return (
       <div
