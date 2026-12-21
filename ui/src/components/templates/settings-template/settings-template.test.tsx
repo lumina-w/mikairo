@@ -1,0 +1,59 @@
+import { render, screen, within } from '@testing-library/react';
+import { Bell, CalendarDays, Settings } from 'lucide-react';
+import { describe, expect, it } from 'vitest';
+import { NavItem } from '@/components/molecules/nav-item';
+import { SettingsTemplate } from '@/components/templates/settings-template';
+
+function Example() {
+  return (
+    <SettingsTemplate
+      navLabel="Settings"
+      nav={[
+        <NavItem key="general" icon={Settings} label="General" href="/settings" current />,
+        <NavItem key="calendar" icon={CalendarDays} label="Calendar" href="/settings/calendar" />,
+        <NavItem key="alerts" icon={Bell} label="Notifications" href="/settings/notifications" />,
+      ]}
+    >
+      <p>Profile</p>
+    </SettingsTemplate>
+  );
+}
+
+describe('SettingsTemplate', () => {
+  it('names the sub-navigation and lists its pages', () => {
+    render(<Example />);
+    const nav = screen.getByRole('navigation', { name: 'Settings', hidden: true });
+    expect(within(nav).getAllByRole('listitem', { hidden: true })).toHaveLength(3);
+  });
+
+  it('marks the current page', () => {
+    render(<Example />);
+    expect(screen.getByRole('link', { name: 'General', hidden: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('shows the sub-navigation only from 1024 px', () => {
+    render(<Example />);
+    expect(screen.getByRole('navigation', { name: 'Settings', hidden: true })).toHaveClass(
+      'hidden',
+      'lg:block',
+    );
+  });
+
+  it('renders the content beside the sub-navigation, up to 720 px wide', () => {
+    const { container } = render(<Example />);
+    const content = container.querySelector('[data-part="content"]');
+    expect(content).toHaveClass('max-w-180');
+    expect(within(content as HTMLElement).getByText('Profile')).toBeInTheDocument();
+  });
+
+  it('draws the items as rows', () => {
+    render(<Example />);
+    expect(screen.getByRole('link', { name: 'Calendar', hidden: true })).toHaveAttribute(
+      'data-layout',
+      'row',
+    );
+  });
+});

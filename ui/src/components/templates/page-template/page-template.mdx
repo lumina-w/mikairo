@@ -1,0 +1,180 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as PageTemplateStories from './page-template.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={PageTemplateStories} />
+
+# PageTemplate
+
+## Overview
+
+**Status:** `beta`
+
+PageTemplate is the frame of every page inside the [AppShell](?path=/docs/templates-appshell--docs): the page's only heading, an optional description and actions on the title line, then the content. It sets the text of the browser tab and, after a navigation, moves the focus to the heading, so a screen reader starts at the new page.
+
+It renders [Text](?path=/docs/atoms-text--docs) for the description. The heading is a plain `h1` in the `heading-1` text style, since the focus after a navigation needs its reference. The actions, usually a small [Button](?path=/docs/atoms-button--docs), come from the product.
+
+## When to use
+
+- **Each page of the app:** Today, Week, Settings, Goals, inside the AppShell.
+- **The settings pages:** PageTemplate holds the [SettingsTemplate](?path=/docs/templates-settingstemplate--docs).
+- **Sign in, sign up and onboarding:** Use [AuthTemplate](?path=/docs/templates-authtemplate--docs) or [OnboardingTemplate](?path=/docs/templates-onboardingtemplate--docs) instead.
+- **A page still loading:** Use [PageLoading](?path=/docs/templates-pageloading--docs) in its place.
+
+## Anatomy
+
+1. **Title:** the page's only `h1`, in the `heading-1` text style and `fg`; it takes the focus after a navigation and draws no outline then.
+2. **Description:** an optional sentence under the title, in the `body-sm` text style and `fg-muted`.
+3. **Actions:** optional buttons at the end of the title line, 8 px apart.
+4. **Content:** the rest of the page, 16 px under the title line.
+
+<ThemePreview of={PageTemplateStories.Playground} />
+
+## Variants
+
+### Title only
+
+The title and the content.
+
+**When to use:** most pages.
+
+**When not to use:** the page needs one line on what it is for; add a description.
+
+<ThemePreview of={PageTemplateStories.Playground} />
+
+### With description
+
+A sentence under the title.
+
+**When to use:** the page's name does not say enough, such as Archive.
+
+**When not to use:** a long text; put it in the content.
+
+<ThemePreview of={PageTemplateStories.WithDescription} />
+
+### With actions
+
+Buttons at the end of the title line. With `wrapActions` they move under the title when both do not fit.
+
+**When to use:** the main action of the page, such as New goal.
+
+**When not to use:** an action on one item; put it in that item.
+
+<ThemePreview of={PageTemplateStories.WithActions} />
+
+### Hidden title
+
+The title is hidden from sight and kept for assistive technology.
+
+**When to use:** the design shows no page title, such as Today with its date header.
+
+**When not to use:** any page with a visible name.
+
+<ThemePreview of={PageTemplateStories.HiddenTitle} />
+
+## Sizes
+
+PageTemplate has no size scale: it takes the width of the content column of the AppShell. The title line wraps the actions under the title only with `wrapActions`.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Shown</td>
+      <td>The page is ready.</td>
+      <ThemePreview of={PageTemplateStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focused title</td>
+      <td>
+        With <code>focusTitle</code>, after a navigation: the heading takes the focus with no
+        outline, so the next Tab reaches the first control of the page.
+      </td>
+      <ThemePreview of={PageTemplateStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Title', token: '--mk-text-style-heading-1' },
+    { part: 'Title colour', token: '--mk-color-fg' },
+    { part: 'Description', token: '--mk-text-style-body-sm' },
+    { part: 'Description colour', token: '--mk-color-fg-muted' },
+    { part: 'Gap between actions', token: '--mk-space-2' },
+    { part: 'Gap under the title line', token: '--mk-space-4' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={PageTemplateStories} />
+
+`title` and `children` are required. `description` and `actions` complete the title line, `wrapActions` lets the actions move under the title, and `hideTitle` keeps the title only for assistive technology. `documentTitle` sets the browser tab text, composed by the product with the product name. `focusTitle` moves the focus to the title when the page opens. `className` places the page.
+
+## Accessibility
+
+- [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Web pages have titles that describe their topic. `documentTitle` sets the browser tab text of each page. Verified by `src/components/templates/page-template/page-template.test.tsx`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that preserves meaning. With `focusTitle`, the focus starts at the new page's heading after a navigation. Verified by `src/components/templates/page-template/page-template.test.tsx`.
+- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings describe their topic. The page has one `h1`, its name, even when the design hides it. Verified by `src/components/templates/page-template/page-template.test.tsx`.
+
+The heading takes the focus by script only (`tabIndex={-1}`): Tab never stops on it.
+
+## Content
+
+- **Title:** the name of the page as the navigation says it, such as Settings.
+- **Description:** one sentence, without a final instruction.
+- **Browser tab:** the page name, then the product name from `APP_NAME`, composed by the product.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Turn on the focus after a navigation only.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Week" focusTitle={navigated} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Move the focus on the first load, which skips the skip link.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Week" focusTitle />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Hide the title when the design has none.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Today" hideTitle />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the page without an h1.
+        <PracticeExample>
+          <code>{'<div>{content}</div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
