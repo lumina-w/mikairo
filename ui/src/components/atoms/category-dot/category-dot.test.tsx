@@ -70,4 +70,16 @@ describe('CategoryDot', () => {
     expect(dot(container).className).toContain('size-2.5');
     expect(dot(container).className).not.toContain('size-(--mk-size-indicator-dot)');
   });
+
+  it('paints a connected calendar in its provider hex colour, and slate when the value is not one', () => {
+    const { container, rerender } = render(<CategoryDot hex="#039be5" />);
+    const dot = container.firstElementChild as HTMLElement;
+    expect(dot).toHaveAttribute('data-color', 'external');
+    expect(dot).toHaveStyle({ backgroundColor: '#039be5' });
+    expect(dot.className).not.toMatch(/bg-category-/);
+    rerender(<CategoryDot hex="url(evil)" />);
+    expect(dot).toHaveAttribute('data-color', 'slate');
+    expect(dot).toHaveClass('bg-category-slate');
+    expect(dot.style.backgroundColor).toBe('');
+  });
 });

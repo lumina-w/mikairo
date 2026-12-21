@@ -10,9 +10,9 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A category dot is the small round swatch of a category: it sits before the category name in the meta row of a habit, in a calendar row and in the legend of a chart, so the same colour ties a habit to its category across the product. The product passes the colour by its token name, such as `teal`, as the API stores it, never as a hex value. The dot is decorative by default, since the name beside it says the category; with `label` it becomes an image named by it, for the rare place where it stands alone.
+A category dot is the small round swatch of a category: it sits before the category name in the meta row of a habit, in a calendar row and in the legend of a chart, so the same colour ties a habit to its category across the product. The product passes a category colour by its token name, such as `teal`, as the API stores it; only a connected calendar, whose colour comes from its provider, passes a hex value in `hex`. The dot is decorative by default, since the name beside it says the category; with `label` it becomes an image named by it, for the rare place where it stands alone.
 
-CategoryDot uses no other component of the library. It is built for the habit card, the calendar and the dashboard legend, which no screen shows yet; no other component of the library renders it.
+CategoryDot uses no other component of the library. It is built for the habit card, the calendar, the calendar series and the dashboard legend.
 
 ## When to use
 
@@ -40,6 +40,16 @@ CategoryDot uses no other component of the library. It is built for the habit ca
 <ThemePreview of={CategoryDotStories.Palette} />
 
 <ThemePreview of={CategoryDotStories.Playground} />
+
+### Calendar colour
+
+`hex` paints the dot in the colour a connected calendar has at its provider, as the API sends it in the `color` of a calendar source, such as `#039be5` for a Google calendar. It takes a 3 or 6 digit hex colour only; any other value paints `slate`, so nothing but a colour reaches the style.
+
+**When to use:** next to the name of a connected calendar or of one of its series, so it matches the colour the person knows from their calendar app.
+
+**When not to use:** a category; categories use their token in `color`.
+
+<ThemePreview of={CategoryDotStories.CalendarColour} />
 
 ### Decorative and labelled
 
@@ -93,7 +103,7 @@ CategoryDot has one state: it is static and never interactive, so it has no hove
 
 ## Shared tokens
 
-The dot paints each colour with its own category colour token, from `--mk-color-category-blue` to `--mk-color-category-slate`, through the Tailwind classes `bg-category-blue` to `bg-category-slate`. The category tokens have the same value in light and dark, so a category keeps its colour across themes.
+The dot paints each colour with its own category colour token, from `--mk-color-category-blue` to `--mk-color-category-slate`, through the Tailwind classes `bg-category-blue` to `bg-category-slate`. The category tokens have the same value in light and dark, so a category keeps its colour across themes. A calendar colour in `hex` is the provider's value, also the same in both themes, and uses no token.
 
 <ComponentTokens
   rows={[
@@ -119,7 +129,7 @@ The dot paints each colour with its own category colour token, from `--mk-color-
 
 <PropsTable of={CategoryDotStories} />
 
-`color` is the name of a category colour token, as the API stores it on the category. `label` is the accessible name, in the product's language, for a dot without a visible name. CategoryDot takes no `className` or `style`: its size and its colour come only from the tokens, so a hex value can never reach it.
+`color` is the name of a category colour token, as the API stores it on the category; `hex` is the colour of a connected calendar, and the dot takes one or the other. `label` is the accessible name, in the product's language, for a dot without a visible name. CategoryDot takes no `className` or `style`: its size comes only from the tokens, and its colour from a token or a checked hex value.
 
 ## Accessibility
 
@@ -151,9 +161,9 @@ CategoryDot takes no keyboard input: it is not focusable, and it has no text of 
         </PracticeExample>
       </td>
       <td>
-        Paint a dot with a hex value.
+        Pass a category's colour as a hex value.
         <PracticeExample>
-          <code>{'<span style={{ background: "#0E9384" }} />'}</code>
+          <code>{'<CategoryDot hex="#0E9384" /> Health'}</code>
         </PracticeExample>
       </td>
     </tr>

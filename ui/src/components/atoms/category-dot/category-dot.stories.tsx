@@ -15,6 +15,16 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
+export const CalendarColour: Story = {
+  tags: ['!dev'],
+  args: { color: undefined, hex: '#039be5' },
+  render: (args) => (
+    <span className="inline-flex items-center gap-1.5 text-xs font-(weight:--mk-font-weight-medium) text-fg-muted">
+      <CategoryDot {...args} />
+      Work calendar
+    </span>
+  ),
+};
 export const Medium: Story = { tags: ['!dev'], args: { size: 'md' } };
 export const Labelled: Story = { tags: ['!dev'], args: { color: 'rose', label: 'Health' } };
 export const Palette: Story = {
@@ -22,7 +32,7 @@ export const Palette: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-3">
       {categoryColors.map((color) => (
-        <CategoryDot key={color} {...args} color={color} />
+        <CategoryDot key={color} size={args.size} color={color} />
       ))}
     </div>
   ),
