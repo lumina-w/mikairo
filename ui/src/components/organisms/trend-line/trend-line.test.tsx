@@ -1,0 +1,57 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { TrendLine } from '@/components/organisms/trend-line';
+
+const points = [
+  { label: 'W1', text: 'Week 1: 5', value: 5 },
+  { label: 'W2', text: 'Week 2: 10', value: 10 },
+  { label: 'W3', text: 'Week 3: 0', value: 0 },
+];
+const props = {
+  label: 'Water per week',
+  max: 10,
+  points,
+  tableHeaders: { period: 'Week', value: 'Total' },
+};
+
+describe('TrendLine', () => {
+  it('is an image named by its label over a line of the points', () => {
+    const { container } = render(<TrendLine {...props} />);
+    expect(screen.getByRole('img', { name: 'Water per week' })).toBeInTheDocument();
+    expect(container.querySelector('[data-part="line"]')).toHaveAttribute(
+      'points',
+      '0,50 50,0 100,100',
+    );
+  });
+
+  it('draws each guide dashed at its value, with its name', () => {
+    const { container } = render(
+      <TrendLine {...props} guides={[{ label: 'Minimum', value: 8 }]} />,
+    );
+    const guide = container.querySelector('[data-part="guide"]');
+    expect(guide).toHaveAttribute('y1', '20');
+    expect(guide).toHaveAttribute('stroke-dasharray', '3 3');
+    expect(screen.getByText('Minimum')).toBeInTheDocument();
+  });
+
+  it('reaches a running period with a dashed segment and a hollow point', () => {
+    const { container } = render(
+      <TrendLine {...props} points={[...points.slice(0, 2), { ...points[2]!, open: true }]} />,
+    );
+    expect(container.querySelector('[data-part="line"]')).toHaveAttribute('points', '0,50 50,0');
+    expect(container.querySelector('[data-part="open"]')).toHaveAttribute('points', '50,0 100,100');
+    expect(container.querySelector('[data-part="point"]')).toHaveAttribute('data-open');
+  });
+
+  it('shows every nth label from the newest', () => {
+    render(<TrendLine {...props} labelEvery={2} />);
+    const labels = screen.getAllByText(/^W\d$/, { selector: '[aria-hidden] span' });
+    expect(labels.map((label) => label.textContent)).toEqual(['W1', 'W3']);
+  });
+
+  it('repeats every period in a table', () => {
+    render(<TrendLine {...props} />);
+    expect(screen.getByRole('table', { name: 'Water per week' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Week 2: 10' })).toBeInTheDocument();
+  });
+});

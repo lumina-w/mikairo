@@ -1,0 +1,234 @@
+import * as TrendLineStories from './trend-line.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={TrendLineStories} />
+
+# TrendLine
+
+## Overview
+
+**Status:** `beta`
+
+A trend line shows a value over periods, such as the weekly total of a habit from the `series` of `GET /habits/{id}/stats`, or its monthly compliance. A 140 px chart, as wide as its column, draws the line over a soft area, with dashed reference lines such as the minimum and the target named in [Text](?path=/docs/atoms-text--docs). A running period is reached by a dashed segment and drawn hollow. The period labels sit under the chart, and a visually hidden table repeats every period in words.
+
+## When to use
+
+- **A value over periods:** totals per week, compliance per month.
+- **Days over weeks:** Use the [Heatmap](?path=/docs/organisms-heatmap--docs).
+- **Values of several items side by side:** Use the BarList.
+
+## Anatomy
+
+1. **Area:** the soft fill under the line, in `action-subtle`.
+2. **Line:** 2.5 px in `action`, round joins; it keeps its width at any size.
+3. **Guides (optional):** dashed `border` lines with their names at the right end.
+4. **Last point:** filled for a closed period, hollow for a running one.
+5. **Labels:** the short names of the periods, every `labelEvery` counted from the newest.
+6. **Table:** visually hidden, one row per period.
+
+<ThemePreview of={TrendLineStories.Playground} />
+
+## Variants
+
+### Closed periods
+
+The line through every period, ending on a filled point.
+
+**When to use:** periods that have all closed.
+
+**When not to use:** with a running period last; mark it `open`.
+
+<ThemePreview of={TrendLineStories.Playground} />
+
+### Running period
+
+The last segment dashed, to a hollow point (`open`).
+
+**When to use:** the current period, from `is_open`, so its low value does not read as a drop.
+
+**When not to use:** for a closed period with a low value.
+
+<ThemePreview of={TrendLineStories.OpenPeriod} />
+
+### Percentages
+
+A compliance from 0 to 100, with the thresholds as guides.
+
+**When to use:** compliance per month or quarter, with `max` at 100.
+
+**When not to use:** without `max`; the top would follow the best period.
+
+<ThemePreview of={TrendLineStories.Compliance} />
+
+### Many periods
+
+Every nth label, counted from the newest (`labelEvery`).
+
+**When to use:** more than about 10 periods, such as 26 weeks on a phone.
+
+**When not to use:** to hide periods from the table; it keeps them all.
+
+<ThemePreview of={TrendLineStories.ManyPeriods} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>One size: 140 px high, as wide as its column; the line stretches, its width does not.</td>
+      <td>Every column, from a 320 px phone.</td>
+      <ThemePreview of={TrendLineStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Closed</td>
+      <td>Every period closed: a solid line to a filled point.</td>
+      <ThemePreview of={TrendLineStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Running (<code>open</code>)
+      </td>
+      <td>The newest period still runs: a dashed segment to a hollow point.</td>
+      <ThemePreview of={TrendLineStories.OpenPeriod} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Line and point', token: '--mk-color-action' },
+    { part: 'Area', token: '--mk-color-action-subtle' },
+    { part: 'Guides', token: '--mk-color-border' },
+    { part: 'Labels', token: '--mk-color-fg-muted' },
+    { part: 'Hollow point', token: '--mk-color-surface' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={TrendLineStories} />
+
+Each point takes the period's `total_value` in the unit the person sees, or its compliance; `open` follows `is_open`. Pass the habit's minimum and target as `guides`, and a fixed `max` for percentages.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The chart is an image named by `label`, and a hidden table repeats every period with its value in words. Verified by `src/components/organisms/trend-line/trend-line.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A running period differs by its dashed segment and its hollow point, and each guide carries its name. Verified by `src/components/organisms/trend-line/trend-line.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphical objects reach 3:1. The line in `action` reaches 3:1 against `surface` in both themes.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>None</td>
+      <td>The chart takes no focus; a screen reader reads its name and its table.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** what the line measures and per what: Water per week; Compliance per month.
+- **Period labels:** short: W38, Nov.
+- **Text:** the period and its value with the unit: Week 38: 9.8 L; Week 45, running: 6.1 L so far.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Mark the running period.
+        <PracticeExample>
+          <code>{'open: period.is_open'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Draw it as a closed drop.
+        <PracticeExample>
+          <code>{'{ value: 6.1 }'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name each guide.
+        <PracticeExample>
+          <code>{"guides={[{ label: 'Minimum', value: 10.5 }]}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Draw a guide without a name.
+        <PracticeExample>
+          <code>{"guides={[{ label: '', value: 10.5 }]}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Fix the top of a percentage.
+        <PracticeExample>
+          <code>{'max={100}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Let a percentage scale to its best period.
+        <PracticeExample>
+          <code>{'max={undefined}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Thin the labels of a long series.
+        <PracticeExample>
+          <code>{'labelEvery={4}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Drop periods to fit the width.
+        <PracticeExample>
+          <code>{'points={series.slice(-8)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
