@@ -3,12 +3,16 @@ import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
 import { Text } from '@/components/atoms/text';
 import type { MenuItem } from '@/components/molecules/menu';
 import { StageHeading } from '@/components/molecules/stage-heading';
+import { cn } from '@/lib/cn';
 
 const items = ['Pick the reading list', 'Buy the first book'];
 
-/** A phone-wide column with the stage's items under the heading, which the toggle controls. */
+/**
+ * A phone-wide column with the stage's items under the heading, which the toggle controls. A docs
+ * preview clips what floats out of it, so a stage with actions reserves the room of its open menu.
+ */
 const inColumn: Decorator = (Story, { args }) => (
-  <div className="w-80">
+  <div className={cn('w-80', 'actions' in args && args.actions !== undefined && 'pb-50')}>
     <Story />
     <ul
       id="research-items"

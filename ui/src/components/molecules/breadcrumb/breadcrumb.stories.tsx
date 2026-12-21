@@ -40,7 +40,7 @@ export const CurrentPage: Story = {
     items: [
       { label: 'Quarter', href: '#goals-quarter' },
       { label: 'Q1 2027', href: '#goals-q1' },
-      { label: 'Run a half marathon', current: true },
+      { label: 'Run a half marathon', href: '#goal-half-marathon', current: true },
     ],
   },
 };

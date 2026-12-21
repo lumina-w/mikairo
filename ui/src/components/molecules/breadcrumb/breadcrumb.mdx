@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A breadcrumb says where a page sits: the trail of steps that lead to it. The habit detail shows the branch of the tree, area › category › subcategory, plus the label when the habit has one; the goal detail shows the horizon and the period, then the parent goal of a sub-goal. It is a navigation landmark named by `label` around an ordered list. Each step is a muted [Link](?path=/docs/atoms-link--docs), or a [Text](?path=/docs/atoms-text--docs) when it has no address, with a chevron [Icon](?path=/docs/atoms-icon--docs) between steps.
+A breadcrumb says where a page sits: the trail of steps that lead to it. The habit detail shows the branch of the tree, area › category › subcategory, plus the label when the habit has one; the goal detail shows the horizon and the period, then the parent goal of a sub-goal. It is a navigation landmark named by `label` around an ordered list. Each step is a muted [Link](?path=/docs/atoms-link--docs), the last one an action Link in green, or a [Text](?path=/docs/atoms-text--docs) when it has no address, with a chevron [Icon](?path=/docs/atoms-icon--docs) between steps.
 
 ## When to use
 
@@ -22,9 +22,9 @@ A breadcrumb says where a page sits: the trail of steps that lead to it. The hab
 
 1. **Landmark:** a `nav` named by `label`.
 2. **Steps:** an ordered list, from the widest to the narrowest step, in the `body-sm` text style, 4 px apart, wrapping to a second line when narrow.
-3. **Link:** a step with `href` or `link` is a muted Link, in `fg-muted` and `fg` on hover.
+3. **Link:** a step with `href` or `link` is a muted Link, in `fg-muted` and `fg` on hover; the last step is an action Link, in `action-text`.
 4. **Separator:** a 12 px chevron in `fg-subtle` between two steps, hidden from assistive technology and mirrored in right-to-left languages.
-5. **Current page (optional):** a step with `current` is plain text in `fg`, medium weight, marked `aria-current="page"`.
+5. **Current page (optional):** a step with `current`, usually the last one, is marked `aria-current="page"`.
 
 <ThemePreview of={BreadcrumbStories.Playground} />
 
@@ -42,7 +42,7 @@ Every step links to its place, such as the habits of an area, a category or a su
 
 ### With the current page
 
-The last step names the page itself, as text.
+The last step names the page itself, as an action link marked as the current page.
 
 **When to use:** when the page heading is not the narrowest step, such as a sub-goal under its goal.
 
@@ -86,7 +86,7 @@ The last step names the page itself, as text.
   <tbody>
     <tr>
       <td>Rest</td>
-      <td>Every step a muted link.</td>
+      <td>Every step a muted link but the last, an action link.</td>
       <ThemePreview of={BreadcrumbStories.Playground} layout="cells" />
     </tr>
     <tr>
@@ -94,7 +94,7 @@ The last step names the page itself, as text.
         Current (<code>current</code>)
       </td>
       <td>
-        The last step is the page itself: text in <code>fg</code>, not a link.
+        The last step is the page itself: an action link marked <code>aria-current="page"</code>.
       </td>
       <ThemePreview of={BreadcrumbStories.CurrentPage} layout="cells" />
     </tr>
@@ -108,7 +108,7 @@ The links keep the hover and focus states of the Link.
 <ComponentTokens
   rows={[
     { part: 'Step', token: '--mk-color-fg-muted' },
-    { part: 'Current step', token: '--mk-color-fg' },
+    { part: 'Last step', token: '--mk-color-action-text' },
     { part: 'Separator', token: '--mk-color-fg-subtle' },
     { part: 'Gap between steps', token: '--mk-space-1' },
   ]}
@@ -118,7 +118,7 @@ The links keep the hover and focus states of the Link.
 
 <PropsTable of={BreadcrumbStories} />
 
-Each item takes `label` and either `href`, a `link` (a router link with its `to` and no content, which receives the words), or neither for plain text; `current` marks the page itself. With no items the breadcrumb renders nothing.
+Each item takes `label` and either `href`, a `link` (a router link with its `to` and no content, which receives the words), or neither for plain text; the last step is an action link, and `current` marks the page itself. With no items the breadcrumb renders nothing.
 
 ## Accessibility
 

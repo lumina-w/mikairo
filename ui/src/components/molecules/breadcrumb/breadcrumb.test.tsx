@@ -49,19 +49,20 @@ describe('Breadcrumb', () => {
     expect(second?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('marks the current page as plain text', () => {
+  it('makes the last step an action link marked as the current page', () => {
     render(
       <Breadcrumb
         label="Goal"
         items={[
           { label: 'Quarter', href: '#q' },
-          { label: 'Run a half marathon', current: true },
+          { label: 'Run a half marathon', href: '#goal', current: true },
         ]}
       />,
     );
-    const current = screen.getByText('Run a half marathon');
+    const current = screen.getByRole('link', { name: 'Run a half marathon' });
     expect(current).toHaveAttribute('aria-current', 'page');
-    expect(screen.queryByRole('link', { name: 'Run a half marathon' })).not.toBeInTheDocument();
+    expect(current).toHaveClass('text-action-text');
+    expect(screen.getByRole('link', { name: 'Quarter' })).toHaveClass('text-fg-muted');
   });
 
   it('renders a router link with the step words inside it', () => {
