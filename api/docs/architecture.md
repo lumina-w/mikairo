@@ -103,7 +103,7 @@ flowchart LR
 | `crypto` | MultiFernet `encrypt`, `decrypt`, `rotate` (`CALENDAR_TOKEN_KEYS`) |
 | `registry` | Export sections, deletion hooks, purge hooks, daily cleaners, calendar link validator, session value provider |
 | `logging` | JSON formatter and the scrubbing filter |
-| `middleware` | Account locale, `Cache-Control: no-store`, admin CSP |
+| `middleware` | Absolute session lifetime (SR-4), account locale, `Cache-Control: no-store`, admin CSP |
 | `schema` | drf-spectacular extensions and shared header parameters |
 | `contract` | Shape comparison used by the contract test |
 | `services.api_reference` | The served OpenAPI reference (`/api/v1/schema/`, `/docs/`, `/redoc/`, staff only) built from `api/openapi.yaml` |

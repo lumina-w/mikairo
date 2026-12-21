@@ -9,6 +9,16 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 21-12-2026: first beta of the API, contract `1.0.0-beta.1` (the served
+  schema carries the same version).
+- 21-12-2026: SR-4 absolute session lifetime, 180 days from login
+  (`SESSION_ABSOLUTE_AGE`), and SR-13 audit retention, one year
+  (`AUDIT_LOG_RETENTION_DAYS`, purged by the daily cleanup).
+- 21-12-2026: tests that walk the URLconf and prove every route refuses an
+  anonymous caller and every `{id}` route answers 404 for another user's
+  object.
+- 21-12-2026: `api/README.md`.
+
 - 04-12-2026: the OpenAPI reference for Lúmina W developers on the app
   domain of every environment: `/api/v1/schema/` (the approved contract,
   servers set to the current host, no `/internal/` path), `/api/v1/docs/`
@@ -16,6 +26,16 @@ the Lúmina W release standard (`docs/release-standard.md` in
   self-hosted with `drf-spectacular-sidecar` (new dependency).
 
 ### Changed
+
+- 21-12-2026: the habit stats `period` parameter schema is `StatsPeriod`
+  (was `DashboardPeriod`); `email_not_verified` and `export_not_ready` leave
+  the error catalog (never raised). `GoalLock.horizon` takes the goal
+  horizon choices (`gamification` migration `0005`).
+- 21-12-2026: the product display name is Mi Kairo; the catalog seed copy
+  describes the period reports, goals, life areas and focus in calendar
+  blocks (codes, plans and prices unchanged).
+- 21-12-2026: mark-all-read is one update; marking read, seen and deleting a
+  reminder go through services; the sync pull reuses the habit prefetches.
 
 - 03-12-2026: the internal commercial API serves accounts, events and
   tombstones only for accounts that accepted a privacy policy version from
@@ -123,6 +143,15 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Fixed
 
+- 21-12-2026: devices drop a removed focus preset or calendar block from
+  their sessions and a purged log from its stopwatch run (the `SET_NULL`
+  now takes a new `change_seq`); a concurrent retry of one log or session id
+  answers the replay instead of `500` or `409`; focus session and log
+  `PATCH` and `DELETE` lock the row, so a concurrent edit is not lost;
+  all-day calendar events start at the user's local midnight; an account
+  deleted through a queryset no longer fails on sync tombstones; the dev
+  image has GNU gettext, so `pnpm --filter api run i18n` works again, and the
+  catalogs dropped their obsolete messages.
 - 10-11-2026: verification and password reset emails link to the PWA routes
   of `frontend-architecture.md` (`/verify-email?key=`, `/forgot-password`,
   `/reset-password?key=`) instead of the allauth default paths.

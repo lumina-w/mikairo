@@ -1,12 +1,13 @@
 # Mi Kairo
 
-Monorepo of **Mikairo**, the habit tracking PWA by Lúmina W: API, PWA, design
+Monorepo of **Mi Kairo**, the habit tracking PWA by Lúmina W: API, PWA, design
 system, landing, public guide and deployment in one repository (ADR 0018).
 
-Last updated: 12-12-2026
+Last updated: 21-12-2026
 
-**Status: build phase.** Every MVP module of the API exists and every
-operation of the approved contract is served. What is still open, the
+**Status: build phase; the API is in its first beta (contract
+`1.0.0-beta.1`, see [`api/README.md`](api/README.md)).** Every MVP module of
+the API exists and every operation of the approved contract is served. What is still open, the
 monorepo migration included: [`api/docs/roadmap.md`](api/docs/roadmap.md).
 
 ## Layout
@@ -50,6 +51,7 @@ its schema against it; `web` generates its types and mock examples from it
 
 | Document | Content |
 |---|---|
+| [`api/README.md`](api/README.md) | The API: stack, layers, apps, commands, security |
 | [`api/docs/architecture.md`](api/docs/architecture.md) | Django apps, layers, conventions |
 | [`api/docs/api.md`](api/docs/api.md) | The contract, the contract test and the served reference |
 | [`api/docs/environment.md`](api/docs/environment.md) | Environment variables (names and descriptions only) |
