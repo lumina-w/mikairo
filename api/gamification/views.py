@@ -35,6 +35,7 @@ class TransactionPagination(StandardCursorPagination):
 
 class CoinTransactionListView(generics.ListAPIView):
     serializer_class = CoinTransactionSerializer
+    queryset = CoinTransaction.objects.none()  # schema model; get_queryset scopes by user
     pagination_class = TransactionPagination
 
     def get_queryset(self):

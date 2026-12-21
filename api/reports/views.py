@@ -43,6 +43,7 @@ def _report(request: Request, horizon: str, period_start: date) -> Report:
 
 class ReportListView(generics.ListAPIView):
     serializer_class = ReportListItemSerializer
+    queryset = Report.objects.none()  # schema model; get_queryset scopes by user
     pagination_class = ReportCursorPagination
 
     def get_queryset(self):

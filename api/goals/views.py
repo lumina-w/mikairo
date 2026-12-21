@@ -11,7 +11,8 @@ from core.enums import GoalHorizon
 from core.errors import ApiError, ErrorCode
 from core.schema import IF_UNMODIFIED_SINCE
 from core.time import local_today
-from goals.models import Goal, GoalMetric
+from gamification.models import GoalLock
+from goals.models import Goal, GoalMetric, MetricReading
 from goals.selectors.goals import goals_for
 from goals.serializers import (
     GoalArchiveSerializer,
@@ -52,6 +53,7 @@ def _goal_out(user: Any, goal: Goal) -> dict:
 
 class GoalListView(generics.ListAPIView):
     serializer_class = GoalSerializer
+    queryset = Goal.objects.none()  # schema model; get_queryset scopes by user
     pagination_class = None
 
     def get_queryset(self):
@@ -187,11 +189,10 @@ class GoalMetricDetailView(generics.GenericAPIView):
 
 class GoalLockListView(generics.ListAPIView):
     serializer_class = GoalLockSerializer
+    queryset = GoalLock.objects.none()  # schema model; get_queryset scopes by user
     pagination_class = None
 
     def get_queryset(self):
-        from gamification.models import GoalLock
-
         user: Any = self.request.user
         return GoalLock.objects.filter(user=user, repurchased_at__isnull=True)
 
@@ -230,6 +231,7 @@ class GoalArchiveView(generics.GenericAPIView):
 
 class MetricReadingListView(generics.GenericAPIView):
     serializer_class = MetricReadingSerializer
+    queryset = MetricReading.objects.none()  # schema model; get_queryset scopes by user
     pagination_class = None
 
     @extend_schema(

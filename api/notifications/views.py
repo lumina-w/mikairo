@@ -27,6 +27,7 @@ class NotificationPagination(StandardCursorPagination):
 
 class NotificationListView(generics.ListAPIView):
     serializer_class = NotificationSerializer
+    queryset = Notification.objects.none()  # schema model; get_queryset scopes by user
     pagination_class = NotificationPagination
 
     def get_queryset(self):
@@ -75,6 +76,7 @@ class NotificationReadAllView(APIView):
 
 class MilestoneListView(generics.ListAPIView):
     serializer_class = MilestoneSerializer
+    queryset = Milestone.objects.none()  # schema model; get_queryset scopes by user
 
     def get_queryset(self):
         user: Any = self.request.user

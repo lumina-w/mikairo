@@ -3,7 +3,7 @@ from rest_framework import generics
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from categories.models import LifeArea
+from categories.models import Label, LifeArea
 from categories.selectors.tree import labels_for, life_area_tree, own_subcategories
 from categories.serializers import (
     LabelInputSerializer,
@@ -39,6 +39,7 @@ class LifeAreaListView(generics.ListAPIView):
 
 class LifeAreaTreeView(generics.GenericAPIView):
     serializer_class = LifeAreaTreeSerializer
+    queryset = LifeArea.objects.none()  # schema model; get_queryset scopes by user
     pagination_class = None
 
     @extend_schema(
@@ -97,6 +98,7 @@ class SubcategoryDetailView(generics.GenericAPIView):
 
 class LabelListView(generics.ListAPIView):
     serializer_class = LabelSerializer
+    queryset = Label.objects.none()  # schema model; get_queryset scopes by user
 
     def get_queryset(self):
         return labels_for(self.request.user)

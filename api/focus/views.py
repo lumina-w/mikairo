@@ -56,6 +56,7 @@ def _presets(user: Any):
 
 class FocusPresetListView(generics.ListAPIView):
     serializer_class = FocusPresetSerializer
+    queryset = FocusPreset.objects.none()  # schema model; get_queryset scopes by user
 
     def get_queryset(self):
         return _presets(self.request.user)
@@ -114,6 +115,7 @@ class SessionFilter(serializers.Serializer):
 
 class FocusSessionListView(generics.ListAPIView):
     serializer_class = FocusSessionSerializer
+    queryset = FocusSession.objects.none()  # schema model; get_queryset scopes by user
     pagination_class = SessionCursorPagination
 
     def get_queryset(self):

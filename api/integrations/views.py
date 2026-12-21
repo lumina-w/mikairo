@@ -14,7 +14,12 @@ from rest_framework.views import APIView
 
 from core.errors import ApiError, ErrorCode
 from core.time import local_midnight
-from integrations.models import CalendarConnection, CalendarSource, CalendarStatus
+from integrations.models import (
+    CalendarConnection,
+    CalendarEventSeries,
+    CalendarSource,
+    CalendarStatus,
+)
 from integrations.selectors.calendar import instances_between, integration_status, series_for
 from integrations.serializers import (
     AuthorizationUrlSerializer,
@@ -106,6 +111,7 @@ def _connection(request: Request) -> CalendarConnection:
 
 class CalendarSourceListView(generics.ListAPIView):
     serializer_class = CalendarSourceSerializer
+    queryset = CalendarSource.objects.none()  # schema model; get_queryset scopes by user
 
     def get_queryset(self):
         return _connection(self.request).sources.all().order_by("-is_primary", "name", "id")
@@ -160,6 +166,7 @@ class SeriesQuery(serializers.Serializer):
 
 class CalendarSeriesListView(generics.ListAPIView):
     serializer_class = CalendarSeriesSerializer
+    queryset = CalendarEventSeries.objects.none()  # schema model; get_queryset scopes by user
 
     def get_queryset(self):
         query = SeriesQuery(data=self.request.query_params)

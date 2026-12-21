@@ -332,6 +332,13 @@ SPECTACULAR_SETTINGS = {
         "CalendarStatus": "integrations.models.CalendarStatus",
         "SyncEntity": "tracking.view_serializers.SYNC_ENTITIES",
         "PullEntity": "tracking.view_serializers.PULL_ENTITIES",
+        "Currency": "core.enums.Currency",
+        "Frequency": "core.enums.Frequency",
+        "LinkType": "core.enums.LinkType",
+        "Moment": "core.enums.Moment",
+        "NotificationType": "core.enums.NotificationType",
+        "LifeAreaKey": "core.enums.LifeAreaKey",
+        "DayStatus": "tracking.view_serializers.DAY_STATUSES",
     },
 }
 

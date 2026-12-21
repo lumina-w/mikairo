@@ -12,7 +12,7 @@ from core.enums import HabitKind, LifeAreaKey, LinkType
 from core.idempotency import idempotent
 from core.schema import IDEMPOTENCY_KEY, IF_UNMODIFIED_SINCE
 from core.time import local_today
-from habits.models import HabitStatus, Reminder
+from habits.models import Habit, HabitStatus, Reminder
 from habits.selectors.habits import filter_habits, habits_for
 from habits.serializers import (
     HabitCreateSerializer,
@@ -84,6 +84,7 @@ class HabitMixin:
 
 class HabitListView(HabitMixin, generics.ListAPIView):
     serializer_class = HabitSerializer
+    queryset = Habit.objects.none()  # schema model; get_queryset scopes by user
 
     def get_queryset(self):
         params = HabitFilterSerializer(data=self.request.query_params)
@@ -171,6 +172,7 @@ class HabitUnarchiveView(HabitMixin, generics.GenericAPIView):
 
 class HabitReminderListView(HabitMixin, generics.ListAPIView):
     serializer_class = ReminderSerializer
+    queryset = Reminder.objects.none()  # schema model; get_queryset scopes by user
 
     def _habit(self):
         user: Any = self.request.user

@@ -13,7 +13,7 @@ from core.consent import requires_sensitive_consent
 from core.models import lock_change_seq
 from core.pagination import StandardCursorPagination
 from core.schema import IF_UNMODIFIED_SINCE
-from tracking.models import HabitLog
+from tracking.models import HabitLog, PeriodResult
 from tracking.selectors.logs import logs_for
 from tracking.selectors.stats import habit_stats, history_for
 from tracking.serializers import (
@@ -37,6 +37,7 @@ class LogCursorPagination(StandardCursorPagination):
 
 class LogListView(generics.ListAPIView):
     serializer_class = HabitLogSerializer
+    queryset = HabitLog.objects.none()  # schema model; get_queryset scopes by user
     pagination_class = LogCursorPagination
 
     def get_queryset(self):
@@ -136,6 +137,7 @@ class HabitStatsView(generics.GenericAPIView):
 
 class HabitHistoryView(generics.ListAPIView):
     serializer_class = PeriodResultSerializer
+    queryset = PeriodResult.objects.none()  # schema model; get_queryset scopes by user
 
     def get_queryset(self):
         habit = habit_of(self.request.user, self.kwargs["id"])
