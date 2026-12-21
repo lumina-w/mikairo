@@ -32,9 +32,11 @@ COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # The package scripts call it; inside the image it runs the command directly.
 COPY --chown=node:node scripts/node-container.sh scripts/
 RUN corepack install
+COPY --chown=node:node ui/package.json ui/
 COPY --chown=node:node web/package.json web/
 # The build tooling of a frontend lives in devDependencies, so deps installs
-# the whole dependency tree of web from the lockfile.
+# the whole dependency tree of web from the lockfile, with the workspace
+# package @mikairo/ui and the tooling that builds it.
 RUN --mount=type=cache,id=mikairo-pnpm-store,target=/pnpm/store,uid=1000,gid=1000 \
     pnpm install --frozen-lockfile --filter "web..." --store-dir /pnpm/store
 
@@ -80,6 +82,9 @@ CMD ["pnpm", "exec", "vite", "--host", "0.0.0.0", "--port", "5174", "--strictPor
 
 FROM deps AS build
 ENV pnpm_config_verify_deps_before_run=false
+# web imports @mikairo/ui from its dist/, so the library is built first.
+COPY --chown=node:node ui/ ui/
+RUN pnpm --filter @mikairo/ui run build
 COPY --chown=node:node web/ web/
 WORKDIR /app/web
 ARG VITE_APP_NAME="Mi Kairo"

@@ -8,6 +8,14 @@
 @import 'tailwindcss';
 @import '../../shared/ui/styles/tokens.css' layer(base); /* allow-parent-path: prettier-plugin-tailwindcss loads this stylesheet without the @/ alias */
 @import './fonts.css'; /* allow-parent-path: prettier-plugin-tailwindcss loads this stylesheet without the @/ alias */
+/*
+ * @mikairo/ui: its tokens, theme and base styles, before the app's own theme. Both come from the
+ * same design handoff, so the names they share resolve to the same values.
+ */
+@import '@mikairo/ui/tokens.css' layer(base);
+@import '@mikairo/ui/theme.css';
+@import '@mikairo/ui/base.css' layer(base);
+@source '../../../node_modules/@mikairo/ui/dist'; /* allow-parent-path: Tailwind skips node_modules, so the library's compiled components are added by path */
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
@@ -66,8 +74,9 @@
   --ease-kairo: cubic-bezier(0.2, 0, 0, 1);
 }
 
+/* No color reset here: @mikairo/ui/theme.css already drops Tailwind's default palette, and a
+   second reset would also drop the library's colors (action, surface…) its components use. */
 @theme inline {
-  --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
   --color-white: #ffffff;

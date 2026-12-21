@@ -25,18 +25,23 @@ function renderCallback() {
 }
 
 describe('first Google sign-in of a new account', () => {
-  it('keeps continue disabled until both consents are checked, then creates the account', async () => {
+  it('asks for both consents before it creates the account', async () => {
     const { user } = renderCallback();
-    await user.type(await screen.findByLabelText('Nombre'), 'Ana');
+    await user.type(await screen.findByLabelText('Nombre', { exact: false }), 'Ana');
     const submit = screen.getByRole('button', { name: 'Continuar' });
     const [terms, sensitive] = screen.getAllByRole('checkbox');
 
-    expect(submit).toHaveAttribute('aria-disabled', 'true');
-    await user.click(terms!);
-    expect(submit).toHaveAttribute('aria-disabled', 'true');
-    await user.click(sensitive!);
-    expect(submit).not.toHaveAttribute('aria-disabled');
+    await user.click(submit);
+    expect(
+      await screen.findByText('Acepta la política de privacidad para continuar.'),
+    ).toBeVisible();
+    expect(
+      screen.getByText('Necesitamos esta autorización para guardar tus hábitos.'),
+    ).toBeVisible();
+    expect(screen.queryByText('Welcome screen')).not.toBeInTheDocument();
 
+    await user.click(terms!);
+    await user.click(sensitive!);
     await user.click(submit);
     expect(await screen.findByText('Welcome screen')).toBeInTheDocument();
   });

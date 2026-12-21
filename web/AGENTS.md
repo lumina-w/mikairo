@@ -11,8 +11,9 @@ fixed in the same change.
 
 The offline-first React PWA of Mi Kairo. Status: build phase; the design
 handoff (`ui/docs/design/`) and the API contract (`api/openapi.yaml`) are
-the sources of truth. UI components follow atomic design
-(`src/shared/ui/{atoms,molecules,organisms,templates}`).
+the sources of truth. Screens use the components of `@mikairo/ui` (the
+`ui` workspace package); `src/shared/ui/` keeps the local components the
+screens not yet moved over still use, and gets nothing new.
 
 ## Before any change
 

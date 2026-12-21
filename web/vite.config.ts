@@ -103,6 +103,8 @@ export default defineConfig(({ mode }) => {
     define: { __APP_VERSION__: JSON.stringify(pkg.version) },
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+      // @mikairo/ui resolves its peers from its own folder; one copy of each for the whole app.
+      dedupe: ['react', 'react-dom', 'lucide-react'],
     },
     plugins: [
       appNameInHtml(appName),

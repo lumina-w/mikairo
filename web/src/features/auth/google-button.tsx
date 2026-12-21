@@ -1,25 +1,24 @@
-import { GoogleMark } from '@/shared/ui/atoms/google-mark';
+import { ProviderButton } from '@mikairo/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/shared/ui/atoms/button';
+import { busy } from '@/features/auth/field-copy';
 import { startGoogleSignIn } from '@/features/auth/use-auth';
 
+/** "Continue with Google": the form post that starts the OAuth flow (flow 01, journey C). */
 export function GoogleButton({ next }: { next?: string }) {
   const { t } = useTranslation('auth');
-  const [busy, setBusy] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   return (
-    <Button
-      variant="secondary"
-      size={48}
+    <ProviderButton
+      provider="google"
       fullWidth
-      loading={busy}
-      icon={<GoogleMark />}
+      {...busy(redirecting, t('ui.openingGoogle'))}
       onClick={() => {
-        setBusy(true);
-        void startGoogleSignIn(next).catch(() => setBusy(false));
+        setRedirecting(true);
+        void startGoogleSignIn(next).catch(() => setRedirecting(false));
       }}
     >
       {t('login.google')}
-    </Button>
+    </ProviderButton>
   );
 }

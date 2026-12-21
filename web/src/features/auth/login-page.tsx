@@ -1,40 +1,46 @@
-import { AppLink } from '@/shared/ui/molecules/app-link';
-import { AuthFooter } from '@/shared/ui/molecules/auth-footer';
-import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { Banner, Button, FormField, LabeledDivider, Link, Stack, Text, toast } from '@mikairo/ui';
+import { LogIn, RefreshCw, Send } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link as RouterLink, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { isApiError } from '@/shared/api/problem';
-import { Button } from '@/shared/ui/atoms/button';
-import { Banner } from '@/shared/ui/molecules/banner';
-import { PasswordField, TextField } from '@/shared/ui/molecules/text-field';
-import { AuthTemplate } from '@/shared/ui/templates/auth-template';
-import { toast } from '@/shared/ui/organisms/toast-store';
+import { safeNext } from '@/shared/lib/safe-next';
+import { AuthPage } from '@/features/auth/auth-page';
+import {
+  busy,
+  EMAIL_MAX_LENGTH,
+  fieldProps,
+  PASSWORD_MAX_LENGTH,
+  useFieldCopy,
+} from '@/features/auth/field-copy';
 import { GoogleButton } from '@/features/auth/google-button';
-import { OrDivider } from '@/shared/ui/molecules/or-divider';
 import { LanguageSwitch } from '@/features/auth/language-switch';
 import { PendingDeletionDialog } from '@/features/auth/pending-deletion-dialog';
 import { loginSchema, type LoginValues } from '@/features/auth/schemas';
-import { useLogin, useResendVerification } from '@/features/auth/use-auth';
+import { startGoogleSignIn, useLogin, useResendVerification } from '@/features/auth/use-auth';
 import { isPendingDeletion } from '@/features/auth/use-restore';
-import { safeNext } from '@/shared/lib/safe-next';
+
+type Problem = 'invalid' | 'unverified' | 'generic' | 'rateLimited' | 'restoreExpired' | 'google';
 
 /**
- * Sign in (artboards 3a to 3c, 3l): credentials error, the unverified account
- * path and an account pending deletion, which can cancel it (owner decision).
+ * Sign in (flow 01, journey B): email and password, Google, the unverified account path and an
+ * account pending deletion, which can cancel it (flow 05).
  */
 export function LoginPage() {
   const { t } = useTranslation('auth');
+  const copy = useFieldCopy();
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
   const login = useLogin();
   const resend = useResendVerification();
-  const [problem, setProblem] = useState<
-    'invalid' | 'unverified' | 'generic' | 'rateLimited' | 'restoreExpired' | 'deletionKept' | null
-  >(null);
+  // The Google return screen sends an error or a cancel back here (flow 01, journey C).
+  const [problem, setProblem] = useState<Problem | null>(() =>
+    (location.state as { googleFailed?: boolean } | null)?.googleFailed ? 'google' : null,
+  );
   const [purgeAfter, setPurgeAfter] = useState<string | null>(null);
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -53,9 +59,7 @@ export function LoginPage() {
     } catch (error) {
       if (isPendingDeletion(error) && isApiError(error) && error.purgeAfter) {
         setPurgeAfter(error.purgeAfter);
-        return;
-      }
-      if (!isApiError(error)) {
+      } else if (!isApiError(error)) {
         setProblem('generic');
       } else if (error.code === 'email_password_mismatch') {
         setProblem('invalid');
@@ -67,65 +71,137 @@ export function LoginPage() {
     }
   });
 
+  const retry = () => void onSubmit();
+  const forgotLink = (
+    <Link asChild variant="standalone">
+      <RouterLink to="/forgot-password">{t('login.forgot')}</RouterLink>
+    </Link>
+  );
+  const banners: Record<Problem, { tone: 'error' | 'warning'; action: ReactNode }> = {
+    invalid: { tone: 'error', action: forgotLink },
+    rateLimited: { tone: 'error', action: forgotLink },
+    generic: {
+      tone: 'error',
+      action: (
+        <Button variant="secondary" size="sm" icon={RefreshCw} onClick={retry}>
+          {t('ui.tryAgain')}
+        </Button>
+      ),
+    },
+    restoreExpired: {
+      tone: 'warning',
+      action: (
+        <Button variant="secondary" size="sm" icon={LogIn} onClick={retry}>
+          {t('ui.signInAgain')}
+        </Button>
+      ),
+    },
+    google: {
+      tone: 'error',
+      action: (
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={RefreshCw}
+          onClick={() => void startGoogleSignIn(next)}
+        >
+          {t('ui.tryAgain')}
+        </Button>
+      ),
+    },
+    unverified: {
+      tone: 'warning',
+      action: (
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={Send}
+          {...busy(resend.isPending, t('ui.sending'))}
+          onClick={() => void resend.mutateAsync().then(() => toast(t('verify.resent')))}
+        >
+          {t('errors.resendLink')}
+        </Button>
+      ),
+    },
+  };
+  const bodies: Record<Problem, string> = {
+    invalid: t('errors.invalidCredentials'),
+    rateLimited: t('errors.tooManyLoginAttempts'),
+    generic: t('errors.generic'),
+    restoreExpired: t('restore.expired'),
+    google: t('google.failed'),
+    unverified: t('errors.unverified', { email: form.getValues('email') }),
+  };
+
   return (
-    <AuthTemplate
+    <AuthPage
       title={t('login.title')}
       subtitle={t('login.subtitle')}
+      banner={
+        problem ? (
+          <Banner
+            key={problem}
+            tone={banners[problem].tone}
+            title={t(`ui.bannerTitles.${problem}`)}
+            dismissLabel={t('ui.dismiss')}
+            action={banners[problem].action}
+            onDismiss={() => setProblem(null)}
+          >
+            {bodies[problem]}
+          </Banner>
+        ) : undefined
+      }
       footer={
-        <AuthFooter extra={<LanguageSwitch />}>
-          {t('login.noAccount')}{' '}
-          <AppLink to="/register" variant="inline">
-            {t('login.createAccount')}
-          </AppLink>
-        </AuthFooter>
+        <>
+          <Text as="p" variant="bodySm" tone="muted">
+            {t('login.noAccount')}{' '}
+            <Link asChild>
+              <RouterLink to="/register">{t('login.createAccount')}</RouterLink>
+            </Link>
+          </Text>
+          <LanguageSwitch />
+        </>
       }
     >
-      {problem === 'invalid' ? (
-        <Banner variant="error">{t('errors.invalidCredentials')}</Banner>
-      ) : null}
-      {problem === 'generic' ? <Banner variant="error">{t('errors.generic')}</Banner> : null}
-      {problem === 'rateLimited' ? (
-        <Banner variant="error">{t('errors.tooManyLoginAttempts')}</Banner>
-      ) : null}
-      {problem === 'restoreExpired' ? (
-        <Banner variant="warning">{t('restore.expired')}</Banner>
-      ) : null}
-      {problem === 'deletionKept' ? <Banner variant="info">{t('restore.kept')}</Banner> : null}
-      {problem === 'unverified' ? (
-        <Banner
-          variant="warning"
-          action={{
-            label: t('errors.resendLink'),
-            onClick: () => void resend.mutateAsync().then(() => toast.success(t('verify.resent'))),
-          }}
-        >
-          {t('errors.unverified', { email: form.getValues('email') })}
-        </Banner>
-      ) : null}
-      <GoogleButton next={next} />
-      <OrDivider label={t('login.divider')} />
-      <StackedForm onSubmit={(event) => void onSubmit(event)}>
-        <TextField
-          label={t('login.email')}
+      <Stack
+        as="form"
+        gap={4}
+        noValidate
+        aria-label={t('login.submit')}
+        onSubmit={(event) => void onSubmit(event)}
+      >
+        <GoogleButton next={next} />
+        <LabeledDivider label={t('ui.or')} />
+        <FormField
           type="email"
+          label={t('login.email')}
+          helper={t('login.emailHelper')}
+          placeholder={t('ui.emailPlaceholder')}
           autoComplete="email"
-          inputMode="email"
-          error={errors.email?.message ? t(`errors.${errors.email.message}`) : undefined}
-          {...form.register('email')}
+          required
+          maxLength={EMAIL_MAX_LENGTH}
+          errorMessages={copy.emailMessages}
+          error={copy.message(errors.email?.message)}
+          {...fieldProps(form.register('email'))}
         />
-        <PasswordField
+        <FormField
+          type="password"
           label={t('login.password')}
+          revealLabel={t('login.showPassword')}
+          helper={t('login.passwordHelper')}
+          placeholder={t('login.passwordPlaceholder')}
           autoComplete="current-password"
-          error={errors.password?.message ? t(`errors.${errors.password.message}`) : undefined}
-          {...form.register('password')}
+          required
+          maxLength={PASSWORD_MAX_LENGTH}
+          errorMessages={copy.passwordMessages}
+          error={copy.message(errors.password?.message)}
+          {...fieldProps(form.register('password'))}
         />
-        <AppLink to="/forgot-password" variant="end">
-          {t('login.forgot')}
-        </AppLink>
-        <Button type="submit" size={48} fullWidth loading={login.isPending}>
+        {forgotLink}
+        <Button type="submit" icon={LogIn} fullWidth {...busy(login.isPending, t('ui.signingIn'))}>
           {t('login.submit')}
         </Button>
-      </StackedForm>
+      </Stack>
       <PendingDeletionDialog
         purgeAfter={purgeAfter}
         onRestored={() => void navigate(next, { replace: true })}
@@ -133,11 +209,15 @@ export function LoginPage() {
           setPurgeAfter(null);
           setProblem('restoreExpired');
         }}
+        onFailed={() => {
+          setPurgeAfter(null);
+          setProblem('generic');
+        }}
         onExit={() => {
           setPurgeAfter(null);
-          setProblem('deletionKept');
+          toast(t('restore.kept'), { tone: 'info' });
         }}
       />
-    </AuthTemplate>
+    </AuthPage>
   );
 }

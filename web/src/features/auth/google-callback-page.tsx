@@ -1,19 +1,17 @@
-import { AppLink } from '@/shared/ui/molecules/app-link';
-import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { AuthLoading, Banner, Button, FormField, Link, Stack, toast } from '@mikairo/ui';
+import { RefreshCw, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link as RouterLink, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { env } from '@/app/env/env';
 import { isApiError } from '@/shared/api/problem';
 import { safeNext } from '@/shared/lib/safe-next';
-import { Button } from '@/shared/ui/atoms/button';
-import { Banner } from '@/shared/ui/molecules/banner';
-import { TextField } from '@/shared/ui/molecules/text-field';
-import { AuthTemplate } from '@/shared/ui/templates/auth-template';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { AuthPage } from '@/features/auth/auth-page';
 import { ConsentFields } from '@/features/auth/consent-fields';
+import { busy, fieldProps, NAME_MAX_LENGTH, useFieldCopy } from '@/features/auth/field-copy';
+import { LanguageSwitch } from '@/features/auth/language-switch';
 import { PendingDeletionDialog } from '@/features/auth/pending-deletion-dialog';
 import {
   consentParams,
@@ -23,42 +21,67 @@ import {
 import { useAuthSession, useProviderSignup } from '@/features/auth/use-auth';
 import { usePendingRestore } from '@/features/auth/use-restore';
 
-/** Google matched an account pending deletion: offer to cancel it (owner decision, 10-11-2026). */
+function Loading() {
+  const { t } = useTranslation(['auth', 'common']);
+  return <AuthLoading label={t('ui.signingIn')} mainId="main" productName={env.appName} />;
+}
+
+/** Google matched an account pending deletion: the same offer as the email sign in (flow 05). */
 function GooglePendingDeletion({ next }: { next: string }) {
   const { t } = useTranslation('auth');
   const navigate = useNavigate();
   const pending = usePendingRestore(true);
-  const [closed, setClosed] = useState(false);
-  const [expired, setExpired] = useState(false);
+  const [state, setState] = useState<'open' | 'expired' | 'failed'>('open');
 
-  if (pending.isPending) return <PageSkeleton />;
+  if (pending.isPending) return <Loading />;
   const purgeAfter = pending.data?.purge_after ?? null;
+  const ended = pending.isError || state !== 'open';
   return (
-    <AuthTemplate title={t('login.title')}>
-      {expired || pending.isError ? (
-        <Banner variant="warning">{t('restore.expired')}</Banner>
-      ) : null}
-      {closed ? <Banner variant="info">{t('restore.kept')}</Banner> : null}
-      <AppLink to="/login" variant="center">
-        {t('google.backToLogin')}
-      </AppLink>
+    <AuthPage
+      title={t('login.title')}
+      subtitle={t('restore.endedSubtitle')}
+      banner={
+        ended ? (
+          <Banner
+            tone={state === 'failed' ? 'error' : 'warning'}
+            title={t(
+              state === 'failed' ? 'ui.bannerTitles.generic' : 'ui.bannerTitles.restoreExpired',
+            )}
+            dismissLabel={t('ui.dismiss')}
+            action={
+              <Link asChild variant="standalone">
+                <RouterLink to="/login">{t('google.backToLogin')}</RouterLink>
+              </Link>
+            }
+          >
+            {t(state === 'failed' ? 'errors.generic' : 'restore.expired')}
+          </Banner>
+        ) : undefined
+      }
+      footer={<LanguageSwitch />}
+    >
       <PendingDeletionDialog
-        purgeAfter={closed || expired ? null : purgeAfter}
+        purgeAfter={ended ? null : purgeAfter}
         onRestored={() => void navigate(next, { replace: true })}
-        onExpired={() => setExpired(true)}
-        onExit={() => setClosed(true)}
+        onExpired={() => setState('expired')}
+        onFailed={() => setState('failed')}
+        onExit={() => {
+          toast(t('restore.kept'), { tone: 'info' });
+          void navigate('/login', { replace: true });
+        }}
       />
-    </AuthTemplate>
+    </AuthPage>
   );
 }
 
 /**
- * Google returns here. A known account goes on to `next`; a new one is in the
- * `provider_signup` flow and completes its name and the same consents as the
- * email signup before it exists (composed from the register form pieces).
+ * Google returns here (flow 01, journey C). A known account goes on to `next`; a new one is in the
+ * `provider_signup` flow and gives its name and the same consents as the email sign up before it
+ * exists; an error or a cancel goes back to sign in with a message.
  */
 export function GoogleCallbackPage() {
   const { t } = useTranslation('auth');
+  const copy = useFieldCopy();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
@@ -73,10 +96,6 @@ export function GoogleCallbackPage() {
     defaultValues: { display_name: '' },
   });
   const { errors } = form.formState;
-  const consentsGiven = useWatch({
-    control: form.control,
-    name: ['terms', 'sensitive_data_consent'],
-  }).every(Boolean);
   const authenticated = session.data?.authenticated === true;
 
   useEffect(() => {
@@ -92,66 +111,87 @@ export function GoogleCallbackPage() {
         void navigate('/verify-email', { replace: true });
       else setFailed(true);
     } catch (error) {
+      let mapped = false;
       if (isApiError(error)) {
         for (const [field, list] of Object.entries(error.fieldErrors)) {
-          if (field === 'display_name') form.setError(field, { message: list[0]?.message });
-          const consent = consentParams[field];
-          if (consent) form.setError(consent, { message: list[0]?.message });
+          const target = field === 'display_name' ? field : consentParams[field];
+          if (target) {
+            form.setError(target, { message: list[0]?.message });
+            mapped = true;
+          }
         }
       }
-      setFailed(true);
+      if (!mapped) setFailed(true);
     }
   });
 
   if (pendingDeletion) return <GooglePendingDeletion next={next} />;
-  if (session.isPending || (authenticated && !providerError)) return <PageSkeleton />;
-
-  if (providerError || session.data?.pendingFlow !== 'provider_signup') {
-    return (
-      <AuthTemplate title={t('login.title')}>
-        <Banner variant="error">{t('google.failed')}</Banner>
-        <AppLink to="/login" variant="center">
-          {t('google.backToLogin')}
-        </AppLink>
-      </AuthTemplate>
-    );
-  }
+  if (session.isPending || (authenticated && !providerError)) return <Loading />;
+  if (providerError || session.data?.pendingFlow !== 'provider_signup')
+    return <Navigate to="/login" replace state={{ googleFailed: true }} />;
 
   return (
-    <AuthTemplate
+    <AuthPage
       title={t('google.title')}
       subtitle={t('google.subtitle', { appName: env.appName })}
+      banner={
+        failed ? (
+          <Banner
+            tone="error"
+            title={t('ui.bannerTitles.generic')}
+            dismissLabel={t('ui.dismiss')}
+            action={
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={RefreshCw}
+                onClick={() => void onSubmit()}
+              >
+                {t('ui.tryAgain')}
+              </Button>
+            }
+            onDismiss={() => setFailed(false)}
+          >
+            {t('google.failed')}
+          </Banner>
+        ) : undefined
+      }
+      footer={<LanguageSwitch />}
     >
-      {failed && !Object.keys(errors).length ? (
-        <Banner variant="error">{t('google.failed')}</Banner>
-      ) : null}
-      <StackedForm onSubmit={(event) => void onSubmit(event)}>
-        <TextField
+      <Stack
+        as="form"
+        gap={4}
+        noValidate
+        aria-label={t('google.title')}
+        onSubmit={(event) => void onSubmit(event)}
+      >
+        <FormField
           label={t('register.name')}
+          helper={t('register.nameHelper')}
+          placeholder={t('register.namePlaceholder')}
           autoComplete="name"
-          error={
-            errors.display_name?.message
-              ? t(`errors.${errors.display_name.message}`, errors.display_name.message)
-              : undefined
-          }
-          {...form.register('display_name')}
+          required
+          maxLength={NAME_MAX_LENGTH}
+          counterLabel={copy.counterLabel}
+          errorMessages={{ valueMissing: t('errors.nameRequired') }}
+          error={copy.message(errors.display_name?.message)}
+          {...fieldProps(form.register('display_name'))}
         />
         <ConsentFields
           terms={form.register('terms')}
           sensitive={form.register('sensitive_data_consent')}
-          termsError={Boolean(errors.terms)}
-          sensitiveError={Boolean(errors.sensitive_data_consent)}
+          termsError={copy.message(errors.terms?.message)}
+          sensitiveError={copy.message(errors.sensitive_data_consent?.message)}
         />
         <Button
           type="submit"
-          size={48}
+          icon={UserPlus}
           fullWidth
-          disabled={!consentsGiven}
-          loading={signup.isPending}
+          {...busy(signup.isPending, t('ui.creatingAccount'))}
         >
           {t('google.submit')}
         </Button>
-      </StackedForm>
-    </AuthTemplate>
+      </Stack>
+    </AuthPage>
   );
 }

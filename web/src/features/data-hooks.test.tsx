@@ -87,6 +87,7 @@ describe('auth hooks (allauth)', () => {
       display_name: 'Ana',
       email: 'a@b.co',
       password: 'habitos2026',
+      repeat: 'habitos2026',
       terms: true,
       sensitive_data_consent: true,
     });

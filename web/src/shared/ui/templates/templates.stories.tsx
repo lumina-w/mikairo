@@ -1,13 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@/shared/ui/atoms/button';
-import { TextField } from '@/shared/ui/molecules/text-field';
 import { HabitCard } from '@/shared/ui/organisms/habit-card';
 import { habitFixtures } from '@/shared/ui/organisms/fixtures';
 import { BottomNav } from '@/shared/ui/organisms/bottom-nav';
 import { HeaderBar } from '@/shared/ui/organisms/header-bar';
 import { SideNav } from '@/shared/ui/organisms/side-nav';
 import { AppShellTemplate } from '@/shared/ui/templates/app-shell-template';
-import { AuthTemplate } from '@/shared/ui/templates/auth-template';
 import { ErrorPage } from '@/shared/ui/templates/error-page';
 import { OnboardingTemplate } from '@/shared/ui/templates/onboarding-template';
 import { Page } from '@/shared/ui/templates/page';
@@ -58,17 +56,6 @@ export const Shell: Story = {
         </div>
       </Page>
     </AppShellTemplate>
-  ),
-};
-
-export const Auth: Story = {
-  render: () => (
-    <AuthTemplate title="Hola de nuevo" subtitle="Entra para seguir con tus hábitos de hoy.">
-      <TextField label="Correo" type="email" />
-      <Button size={48} fullWidth>
-        Iniciar sesión
-      </Button>
-    </AuthTemplate>
   ),
 };
 

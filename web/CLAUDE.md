@@ -56,9 +56,13 @@ truth.
 - **No visual design invented here.** Only tokens of the handoff (no colors,
   sizes or spacing written by hand). States the handoff lacks are composed
   from existing components and tokens.
-- **Atomic design.** `src/shared/ui/` is split into `atoms`, `molecules`,
-  `organisms` and `templates`; pages live in `src/features/<module>/`. A level
-  only imports from the levels below it.
+- **Library components only.** Screens are built from `@mikairo/ui` (the
+  `ui` workspace package, imported from its `dist/`; its tokens, theme and
+  base styles are loaded in `src/app/styles/app.css`). A missing component is
+  asked of the `ui` component, never made here. The auth screens already use
+  it; `src/shared/ui/` (atoms, molecules, organisms, templates) holds the
+  local components the other screens still use until they move over, and
+  gets nothing new. Pages live in `src/features/<module>/`.
 - **Contract first.** No endpoint, field or enum outside `api/openapi.yaml`.
   A missing field is reported as a contract change, never worked around with
   fixed data. `src/shared/api/schema.gen.ts` and `src/mocks/examples.gen.json`
