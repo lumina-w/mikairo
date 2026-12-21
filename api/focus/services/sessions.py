@@ -285,20 +285,6 @@ def session_values(habit: Habit, start: date, end: date) -> dict[date, int]:
     return {day: value // 60 for day, value in seconds.items()}
 
 
-def minutes_by_source(
-    habit_ids: list[Any], start: datetime, end: datetime
-) -> dict[Any, dict[str, int]]:
-    """Timer and manual minutes per habit for sessions that started in [start, end)."""
-    out: dict[Any, dict[str, int]] = {}
-    for session in FocusSession.objects.live().filter(
-        habit_id__in=habit_ids, ended_at__isnull=False, started_at__gte=start, started_at__lt=end
-    ):
-        bucket = out.setdefault(session.habit_id, {"timer": 0, "manual": 0, "sessions": 0})
-        bucket[session.source] += session.focused_seconds // 60
-        bucket["sessions"] += 1
-    return out
-
-
 def export_sessions(user: Any) -> list[dict[str, Any]]:
     return [
         {

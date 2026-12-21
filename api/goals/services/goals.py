@@ -40,8 +40,6 @@ PARENT_HORIZON: dict[str, str] = {
     GoalHorizon.MONTHLY: GoalHorizon.QUARTERLY,
 }
 LOCKABLE = (GoalHorizon.MONTHLY, GoalHorizon.QUARTERLY)
-METRIC_FIXED = ("kind", "process_source", "habit", "unit", "currency", "direction")
-METRIC_VALUES = ("start_value", "minimum", "target")
 
 
 def _not_found() -> ApiError:

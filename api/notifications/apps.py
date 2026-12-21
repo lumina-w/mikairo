@@ -35,7 +35,7 @@ class NotificationsConfig(AppConfig):
         registry.register_exporter("milestones", receivers.export_milestones)
 
 
-def _tombstone(sender, instance, **kwargs) -> None:
+def _tombstone(sender, instance, origin=None, **kwargs) -> None:
     from tracking.services.sync import record_tombstone
 
-    record_tombstone(instance.user_id, "notification", instance.id)
+    record_tombstone(instance.user_id, "notification", instance.id, origin)

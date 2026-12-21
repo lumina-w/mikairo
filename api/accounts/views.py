@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 
 from django.http import FileResponse
 from django.middleware.csrf import get_token
@@ -125,6 +126,11 @@ class OnboardingAnswersView(APIView):
 
 class MeView(APIView):
     delete_has_body = True  # DELETE /me takes the confirmation body
+
+    def get_throttles(self) -> list[Any]:
+        # Only the deletion is scoped: GET and PATCH /me keep the general user limit.
+        self.throttle_scope = "account_delete" if self.request.method == "DELETE" else None
+        return super().get_throttles()
 
     @extend_schema(operation_id="getMe", tags=["account"], responses={200: UserSerializer})
     def get(self, request: Request) -> Response:

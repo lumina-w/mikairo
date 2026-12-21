@@ -8,7 +8,7 @@ info:
   version: 1.0.0-contract
   summary: 'MVP REST API of Mikairo: the contract `api` implements and `web` consumes.'
   description: |-
-    Contract-first specification of the Mikairo MVP API (single source of truth). Conventions: `README.md`; readable reference: `endpoints.md`.
+    Contract-first specification of the Mikairo MVP API (single source of truth). Conventions: `api/docs/reference/conventions.md`; readable reference: `api/docs/reference/endpoints.md`.
 
     - Base path `/api/v1/`, JSON, snake_case, UUID ids, RFC 3339 UTC instants, `YYYY-MM-DD` local dates.
     - Session cookie (`httpOnly`, `Secure`, `SameSite=Lax`) plus `X-CSRFToken` on unsafe methods.
@@ -832,6 +832,7 @@ paths:
       x-error-codes:
       - reauthentication_required
       - confirmation_mismatch
+      - rate_limited
   /me/onboarding-answers:
     get:
       tags:
@@ -1803,11 +1804,15 @@ paths:
                   reminders_count: 1
                   created_at: '2026-11-01T12:10:00Z'
                   updated_at: '2026-11-09T14:30:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
+      x-error-codes:
+      - validation_error
     post:
       tags:
       - habits
@@ -3540,6 +3545,8 @@ paths:
                 $ref: '#/components/schemas/AuthorizationUrl'
               example:
                 authorization_url: https://accounts.google.com/o/oauth2/v2/auth?client_id=...&scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcalendar.readonly&state=...&code_challenge=...&code_challenge_method=S256
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '409':
@@ -3548,6 +3555,7 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: calendar_connect
       x-error-codes:
+      - validation_error
       - calendar_already_connected
   /integrations/google-calendar/callback:
     get:
@@ -3831,11 +3839,15 @@ paths:
                     end_at: '2026-11-11T16:00:00Z'
                   linked_habits:
                   - 5b4c3d2e-1f0a-4987-a654-32fedcba9876
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
+      x-error-codes:
+      - validation_error
   /calendar/events:
     get:
       tags:
@@ -5302,12 +5314,7 @@ paths:
       x-error-codes:
       - validation_error
       - not_found
-      - focus_calendar_not_connected
-      - focus_habit_not_linked
-      - focus_calendar_link_broken
-      - focus_unit_not_time
       - focus_seconds_exceed_duration
-      - focus_session_running
       - stale_update
       - sensitive_consent_required
     delete:
@@ -5411,6 +5418,8 @@ paths:
                   status: confirmed
                   linked_habits:
                   - 5b4c3d2e-1f0a-4987-a654-32fedcba9876
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '404':
@@ -5421,6 +5430,7 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - validation_error
       - not_found
       - focus_habit_not_linked
   /habits/{id}/backlog:
@@ -6276,6 +6286,7 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
       x-error-codes:
+      - validation_error
       - invalid_cursor
   /notifications/{id}/read:
     post:
@@ -6433,6 +6444,7 @@ paths:
       x-throttle-scope: user
       x-error-codes:
       - validation_error
+      - invalid_cursor
   /reports/{horizon}/current:
     get:
       tags:
@@ -6927,11 +6939,15 @@ paths:
                   achieved_at: '2026-11-09T05:05:11Z'
                   seen_at: null
                   message: 7 days in a row. Keep going!
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '429':
           $ref: '#/components/responses/TooManyRequests'
       x-throttle-scope: user
+      x-error-codes:
+      - validation_error
   /milestones/{id}/seen:
     post:
       tags:

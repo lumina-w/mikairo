@@ -7,7 +7,14 @@ from core.enums import Moment
 from core.time import local_midnight
 from habits.schedule import DAY
 from habits.serializers import HabitConfigSerializer, quantity_field
-from tracking.models import HabitLog, LogSource, PeriodResult, StopwatchRun, StopwatchStatus
+from tracking.models import (
+    STOPWATCH_MAX_MINUTES,
+    HabitLog,
+    LogSource,
+    PeriodResult,
+    StopwatchRun,
+    StopwatchStatus,
+)
 
 FREEZE_WINDOW_SETTING = "STREAK_FREEZE_WINDOW_HOURS"
 
@@ -188,7 +195,9 @@ class StopwatchRunSerializer(serializers.ModelSerializer):
     paused_seconds = serializers.IntegerField(min_value=0)
     stopped_at = serializers.DateTimeField(allow_null=True)
     measured_minutes = serializers.IntegerField(min_value=1, allow_null=True)
-    confirmed_minutes = serializers.IntegerField(min_value=1, max_value=1440, allow_null=True)
+    confirmed_minutes = serializers.IntegerField(
+        min_value=1, max_value=STOPWATCH_MAX_MINUTES, allow_null=True
+    )
     log = serializers.UUIDField(source="log_id", allow_null=True)
 
     class Meta:
@@ -232,7 +241,7 @@ class StopwatchRunUpdateSerializer(serializers.Serializer):
 class StopwatchStopSerializer(serializers.Serializer):
     stopped_at = serializers.DateTimeField()
     paused_seconds = serializers.IntegerField(min_value=0)
-    confirmed_minutes = serializers.IntegerField(min_value=1, max_value=1440)
+    confirmed_minutes = serializers.IntegerField(min_value=1, max_value=STOPWATCH_MAX_MINUTES)
     log_id = serializers.UUIDField()
     value = quantity_field(allow_null=True, required=False)
     moment = serializers.ChoiceField(choices=Moment.choices, allow_null=True, required=False)
@@ -251,7 +260,7 @@ class StopwatchRunSyncSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=StopwatchStatus.choices)
     stopped_at = serializers.DateTimeField(allow_null=True, required=False)
     confirmed_minutes = serializers.IntegerField(
-        min_value=1, max_value=1440, allow_null=True, required=False
+        min_value=1, max_value=STOPWATCH_MAX_MINUTES, allow_null=True, required=False
     )
     log_id = serializers.UUIDField(allow_null=True, required=False)
     value = quantity_field(allow_null=True, required=False)

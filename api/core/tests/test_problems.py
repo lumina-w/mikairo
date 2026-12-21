@@ -72,3 +72,18 @@ def test_no_stack_trace_on_server_error(auth_client, monkeypatch):
     assert response.status_code == 500
     assert response.json()["code"] == "server_error"
     assert "secret" not in response.content.decode()
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/v1/logs",
+        "/api/v1/focus/sessions",
+        "/api/v1/wallet/transactions",
+        "/api/v1/notifications",
+        "/api/v1/reports",
+    ],
+)
+def test_a_malformed_cursor_is_a_400_invalid_cursor(auth_client, path):
+    response = auth_client.get(path, {"cursor": "not-a-cursor"})
+    assert response.status_code == 400 and response.json()["code"] == "invalid_cursor"

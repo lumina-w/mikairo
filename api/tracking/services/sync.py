@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import BooleanField, ExpressionWrapper, Value
 from django.utils import timezone
@@ -16,6 +17,7 @@ from rest_framework import serializers
 from core.consent import ensure_sensitive_consent
 from core.errors import ApiError, ErrorCode
 from core.models import SyncTombstone, committed_change_seq, lock_change_seq, next_change_seq
+from core.time import local_today
 from tracking.models import HabitLog
 from tracking.services.logs import clamp_updated_at, create_log, delete_log, update_log
 
@@ -27,8 +29,11 @@ APPLIED, DUPLICATE, CONFLICT, REJECTED = "applied", "duplicate", "conflict", "re
 # ------------------------------------------------------------------ tombstones
 
 
-def record_tombstone(user_id: Any, entity: str, object_id: Any) -> None:
-    if user_id is None:
+def record_tombstone(user_id: Any, entity: str, object_id: Any, origin: Any = None) -> None:
+    """`origin` is the object whose delete cascaded here (Django's `post_delete`
+    argument). When it is the account itself no device will pull again, and the
+    tombstone would point at a user row the same transaction removes."""
+    if user_id is None or isinstance(origin, get_user_model()):
         return
     SyncTombstone.objects.create(
         user_id=user_id, entity=entity, object_id=object_id, change_seq=next_change_seq()
@@ -442,7 +447,9 @@ def pull(user: Any, cursor: str | None, limit: int) -> dict[str, Any]:
     # A full page continues after its last row; otherwise everything up to the
     # watermark has been seen, gaps included.
     last = page[-1]["change_seq"] if has_more else max(watermark, after, 0)
+    # The habit's horizon is the one in force today, as GET /habits gives it.
+    context = {"today": local_today(user)}
     for change in page:
         row, serializer = change.pop("row"), change.pop("serializer")
-        change["data"] = serializer(row).data if row is not None else None
+        change["data"] = serializer(row, context=context).data if row is not None else None
     return {"changes": page, "next_cursor": encode_cursor(last), "has_more": has_more}

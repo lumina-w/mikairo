@@ -190,6 +190,23 @@ class TestDeleteMe:
         assert AuditLog.objects.filter(user=user, action=AuditAction.ACCOUNT_DELETE).exists()
         assert "deleted" in mail.outbox[-1].subject.lower()
 
+    def test_only_the_deletion_is_rate_limited(self, user, monkeypatch):
+        from core.throttling import ScopedThrottle
+
+        monkeypatch.setattr(
+            ScopedThrottle,
+            "THROTTLE_RATES",
+            {**ScopedThrottle.THROTTLE_RATES, "account_delete": "1/hour"},
+        )
+        client = _reauthenticated_client(user)
+        wrong = {"confirm_email": "someone@else.test"}
+        assert (
+            client.delete("/api/v1/me", wrong, content_type="application/json").status_code == 400
+        )
+        response = client.delete("/api/v1/me", wrong, content_type="application/json")
+        assert response.status_code == 429 and response.json()["code"] == "rate_limited"
+        assert client.get("/api/v1/me").status_code == 200
+
     def test_purge_removes_the_account_and_keeps_anonymized_audit(self, user):
         client = _reauthenticated_client(user)
         client.delete("/api/v1/me", {"confirm_email": user.email}, content_type="application/json")
@@ -258,3 +275,27 @@ class TestOnboardingAndAlerts:
 
         row = export_profile(user)[0]
         assert {"onboarding_completed_at", "notify_focus_phase_end", "notify_reports"} <= set(row)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_purge_commits_for_an_account_with_hard_deleted_rows():
+    """Cascaded reminders and notifications write tombstones on delete; the purge
+    must still commit (deferred foreign keys are checked at commit, not here)."""
+    from datetime import time
+
+    from accounts.tests.factories import UserFactory
+    from core.enums import NotificationType
+    from core.models import SyncTombstone
+    from habits.models import Reminder
+    from notifications.models import Notification
+    from tracking.tests.helpers import TODAY, make_habit
+
+    user = UserFactory()
+    habit = make_habit(user, TODAY)
+    Reminder.objects.create(user=user, habit=habit, local_time=time(8, 0))
+    Notification.objects.create(user=user, type=NotificationType.MILESTONE)
+    User.objects.filter(id=user.id).update(purge_after=timezone.now() - timedelta(days=1))
+
+    assert purge_due_accounts() == 1
+    assert not User.objects.filter(id=user.id).exists()
+    assert not SyncTombstone.objects.filter(user_id=user.id).exists()

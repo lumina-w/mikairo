@@ -10,7 +10,7 @@ class TrackingConfig(AppConfig):
 
         from core import registry
         from focus.models import FocusPreset
-        from habits.models import Reminder
+        from habits.models import HabitHorizon, Reminder
         from tracking.models import PeriodResult
         from tracking.services.export import (
             export_logs,
@@ -20,8 +20,8 @@ class TrackingConfig(AppConfig):
         from tracking.services.sync import record_tombstone
 
         def tombstone(entity: str):
-            def receiver(sender, instance, **kwargs):
-                record_tombstone(instance.user_id, entity, instance.id)
+            def receiver(sender, instance, origin=None, **kwargs):
+                record_tombstone(instance.user_id, entity, instance.id, origin)
 
             return receiver
 
@@ -29,6 +29,7 @@ class TrackingConfig(AppConfig):
             (Reminder, "reminder"),
             (FocusPreset, "focus_preset"),
             (PeriodResult, "period_result"),
+            (HabitHorizon, "habit_horizon"),
         ):
             post_delete.connect(
                 tombstone(entity), sender=model, weak=False, dispatch_uid=f"tomb-{entity}"

@@ -76,10 +76,15 @@ def purge_due_accounts(now: Any = None) -> int:
     users = get_user_model().objects.filter(purge_after__isnull=False, purge_after__lte=now)
     count = 0
     for user in users:
-        for purger in registry.purgers():
-            purger(user)
-        with transaction.atomic():
-            user.delete()
+        try:
+            for purger in registry.purgers():
+                purger(user)
+            with transaction.atomic():
+                user.delete()
+        except Exception:
+            # One failing account must not hold back the ones after it; it is retried tomorrow.
+            logger.exception("account_purge_failed", extra={"user_id": str(user.id)})
+            continue
         count += 1
     if count:
         logger.info("accounts_purged", extra={"count": count})

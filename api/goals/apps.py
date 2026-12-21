@@ -37,7 +37,7 @@ def _on_user_evaluated(sender: Any, user: Any, now: Any, **kwargs: Any) -> None:
     close_due_goals(user, now)
 
 
-def _reading_deleted(sender: Any, instance: Any, **kwargs: Any) -> None:
+def _reading_deleted(sender: Any, instance: Any, origin: Any = None, **kwargs: Any) -> None:
     from tracking.services.sync import record_tombstone
 
-    record_tombstone(instance.user_id, "metric_reading", instance.id)
+    record_tombstone(instance.user_id, "metric_reading", instance.id, origin)

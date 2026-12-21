@@ -156,8 +156,9 @@ class IdempotencyRecord(models.Model):
 
 
 class SyncTombstone(models.Model):
-    """Hard deletes of pulled rows (`Reminder`, `FocusPreset`, `PeriodResult`), so
-    `GET /sync/pull` can send `op = delete`. Purged after `TOMBSTONE_RETENTION_DAYS`."""
+    """Hard deletes of pulled rows (`Reminder`, `FocusPreset`, `PeriodResult`,
+    `HabitHorizon`, `Notification`, `MetricReading`), so `GET /sync/pull` can send
+    `op = delete`. Purged after `TOMBSTONE_RETENTION_DAYS`."""
 
     id = models.BigAutoField(primary_key=True)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")

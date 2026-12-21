@@ -114,6 +114,8 @@ class StopwatchStatus(models.TextChoices):
 
 
 OPEN_STOPWATCH = (StopwatchStatus.RUNNING, StopwatchStatus.PAUSED)
+# A run confirms at most one day of minutes (R28).
+STOPWATCH_MAX_MINUTES = 1440
 
 
 class StopwatchRun(ChangeSeqModel):

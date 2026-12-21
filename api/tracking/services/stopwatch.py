@@ -16,8 +16,6 @@ from habits.services.rules import Errors
 from tracking.models import OPEN_STOPWATCH, HabitLog, LogSource, StopwatchRun, StopwatchStatus
 from tracking.services.logs import CLOCK_SKEW, create_log, ensure_open, habit_of, not_found
 
-MAX_MINUTES = 1440
-
 
 def is_timed(habit: Habit) -> bool:
     """A free habit whose unit or extra unit is minutes."""

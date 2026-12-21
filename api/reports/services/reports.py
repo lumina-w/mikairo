@@ -23,19 +23,22 @@ def generate(user: Any, horizon: str, start: date, now: datetime | None = None) 
     if not payload["habits"]:
         Report.objects.filter(user=user, horizon=horizon, period_start=start).delete()
         return None
-    report, created = Report.objects.update_or_create(
-        user=user,
-        horizon=horizon,
-        period_start=start,
-        defaults={
-            "period_end": end,
-            "week_number": week_number(start, end) if horizon == WEEK else None,
-            "payload": payload,
-            "generated_at": now or timezone.now(),
-        },
-    )
-    if created:
-        on_report_ready(user.id, horizon, start)
+    # One transaction: a failed notice rolls the new report back, so the retry
+    # creates it again and notifies instead of finding it already there.
+    with transaction.atomic():
+        report, created = Report.objects.update_or_create(
+            user=user,
+            horizon=horizon,
+            period_start=start,
+            defaults={
+                "period_end": end,
+                "week_number": week_number(start, end) if horizon == WEEK else None,
+                "payload": payload,
+                "generated_at": now or timezone.now(),
+            },
+        )
+        if created:
+            on_report_ready(user.id, horizon, start)
     return report
 
 

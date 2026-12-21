@@ -206,6 +206,21 @@ def test_pull_snapshot_cursor_and_tombstones(auth_client, user, other_user, wate
     assert all(c["data"] is None for c in changes if c["op"] == "delete")
 
 
+def test_a_removed_future_horizon_is_pulled_as_a_delete(auth_client, user, water):
+    """Relinking a habit before its goal starts removes the future horizon (flow 13)."""
+    from habits.services.habits import _replace_horizons, open_horizon
+
+    future = local_today(user) + timedelta(days=40)
+    open_horizon(water, future)
+    horizon = water.horizons.get(start_date=future)
+    cursor = auth_client.get(PULL).json()["next_cursor"]
+    _replace_horizons(water, future)
+    changes = auth_client.get(PULL, {"cursor": cursor}).json()["changes"]
+    assert ("habit_horizon", "delete", str(horizon.id)) in [
+        (c["entity"], c["op"], c["id"]) for c in changes
+    ]
+
+
 def test_pull_pages(auth_client, user, water):
     first = auth_client.get(PULL, {"limit": 1}).json()
     assert len(first["changes"]) == 1 and first["has_more"] is True
