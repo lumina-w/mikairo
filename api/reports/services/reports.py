@@ -58,6 +58,13 @@ def preview(user: Any, horizon: str, now: datetime | None = None) -> Report:
     )
 
 
+def mark_read(report: Report) -> Report:
+    if report.read_at is None:
+        report.read_at = timezone.now()
+        report.save(update_fields=["read_at", "updated_at"])
+    return report
+
+
 def enqueue(user_id: Any, horizon: str, start: date) -> None:
     """Queue `generate_report` once the current transaction commits, so the
     task reads the period results that triggered it."""

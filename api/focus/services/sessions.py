@@ -149,6 +149,10 @@ def create_session(
                 updated_at=updated_at,
             )
     except IntegrityError as exc:
+        # A concurrent retry of the same id lost the race: answer it as a replay.
+        replay = FocusSession.objects.filter(id=data["id"], user=user).first()
+        if replay is not None:
+            return replay, False, None
         raise ApiError(
             409, "focus_session_running", _("Finish your running session first.")
         ) from exc

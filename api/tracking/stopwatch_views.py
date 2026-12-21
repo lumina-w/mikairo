@@ -86,11 +86,12 @@ class StopwatchStopView(APIView):
     )
     @requires_sensitive_consent
     def post(self, request: Request, id: str) -> Response:
-        serializer = StopwatchStopSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
         with transaction.atomic():
             lock_change_seq()
-            run = stop_run(run_of(request.user, id, lock=True), serializer.validated_data)
+            run = run_of(request.user, id, lock=True)
+            serializer = StopwatchStopSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            run = stop_run(run, serializer.validated_data)
         return Response(StopwatchRunSerializer(run).data)
 
 

@@ -1,5 +1,6 @@
 from typing import Any
 
+from django.db import transaction
 from django.db.models import F, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -12,6 +13,7 @@ from rest_framework.views import APIView
 
 from core.concurrency import ensure_not_stale
 from core.consent import requires_sensitive_consent
+from core.models import lock_change_seq
 from core.pagination import StandardCursorPagination
 from core.schema import IF_UNMODIFIED_SINCE
 from core.time import local_midnight
@@ -166,11 +168,12 @@ class FocusSessionListView(generics.ListAPIView):
 
 
 class FocusSessionDetailView(APIView):
-    def _session(self, request: Request, id: str) -> FocusSession:
+    def _session(self, request: Request, id: str, lock: bool = False) -> FocusSession:
         user: Any = request.user
-        return get_object_or_404(
-            FocusSession.objects.live(), id=id, user=user, habit__deleted_at__isnull=True
-        )
+        rows = FocusSession.objects.live()
+        if lock:
+            rows = rows.select_for_update(of=("self",))
+        return get_object_or_404(rows, id=id, user=user, habit__deleted_at__isnull=True)
 
     @extend_schema(
         operation_id="updateFocusSession",
@@ -181,16 +184,22 @@ class FocusSessionDetailView(APIView):
     )
     @requires_sensitive_consent
     def patch(self, request: Request, id: str) -> Response:
-        session = self._session(request, id)
         data = FocusSessionUpdateSerializer(data=request.data, partial=True)
         data.is_valid(raise_exception=True)
-        ensure_not_stale(request, session, FocusSessionSerializer(session).data)
         values = {k: v for k, v in data.validated_data.items() if k != "updated_at"}
-        return Response(FocusSessionSerializer(update_session(session, values)).data)
+        # The staleness check and the write share one row lock (no lost update).
+        with transaction.atomic():
+            lock_change_seq()
+            session = self._session(request, id, lock=True)
+            ensure_not_stale(request, session, FocusSessionSerializer(session).data)
+            session = update_session(session, values)
+        return Response(FocusSessionSerializer(session).data)
 
     @extend_schema(operation_id="deleteFocusSession", tags=["focus"], responses={204: None})
     def delete(self, request: Request, id: str) -> Response:
-        delete_session(self._session(request, id))
+        with transaction.atomic():
+            lock_change_seq()
+            delete_session(self._session(request, id, lock=True))
         return Response(status=204)
 
 
@@ -245,6 +254,7 @@ class BacklogStageListView(APIView):
     )
     @requires_sensitive_consent
     def post(self, request: Request, id: str) -> Response:
+        backlog.backlog_habit(request.user, id)  # 404 before the body is read
         data = BacklogStageInputSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         return _backlog_response(backlog.add_stage(request.user, id, data.validated_data), 201)
@@ -259,6 +269,7 @@ class BacklogStageDetailView(APIView):
     )
     @requires_sensitive_consent
     def patch(self, request: Request, id: str) -> Response:
+        backlog.stage_for(request.user, id)
         data = BacklogStageInputSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         return _backlog_response(backlog.rename_stage(request.user, id, data.validated_data))
@@ -279,6 +290,7 @@ class BacklogItemListView(APIView):
     )
     @requires_sensitive_consent
     def post(self, request: Request, id: str) -> Response:
+        backlog.backlog_habit(request.user, id)
         data = BacklogItemInputSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         return _backlog_response(backlog.add_item(request.user, id, data.validated_data), 201)
@@ -293,6 +305,7 @@ class BacklogItemDetailView(APIView):
     )
     @requires_sensitive_consent
     def patch(self, request: Request, id: str) -> Response:
+        backlog.item_for(request.user, id)
         data = BacklogItemUpdateSerializer(data=request.data, partial=True)
         data.is_valid(raise_exception=True)
         return _backlog_response(backlog.update_item(request.user, id, data.validated_data))
@@ -313,6 +326,7 @@ class BacklogOrderView(APIView):
     )
     @requires_sensitive_consent
     def put(self, request: Request, id: str) -> Response:
+        backlog.backlog_habit(request.user, id)
         data = BacklogOrderSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         return _backlog_response(backlog.reorder(request.user, id, data.validated_data))

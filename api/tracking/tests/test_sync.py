@@ -261,3 +261,19 @@ def test_purge_task_is_scheduled_daily():
 
     entry = settings.CELERY_BEAT_SCHEDULE["purge-tombstones"]
     assert entry["task"] == "tracking.tasks.purge_tombstones" and task() == 0
+
+
+def test_pull_habits_costs_the_same_queries_for_one_or_many(auth_client, user, water):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    def pull_queries():
+        with CaptureQueriesContext(connection) as ctx:
+            assert auth_client.get(PULL, {"limit": 500}).status_code == 200
+        return len(ctx.captured_queries)
+
+    pull_queries()  # warms the per-process caches (content types, settings)
+    one = pull_queries()
+    for offset in range(4):
+        make_habit(user, local_today(user) - timedelta(days=offset), minimum=10)
+    assert pull_queries() == one

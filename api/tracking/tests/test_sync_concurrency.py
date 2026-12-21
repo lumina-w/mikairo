@@ -116,3 +116,44 @@ def test_watermark_and_cursor_never_pass_committed_values():
     page = pull(user, None, 500)
     assert decode_cursor(page["next_cursor"]) == watermark
     assert all(c["change_seq"] <= watermark for c in page["changes"])
+
+
+def test_a_concurrent_retry_of_a_log_is_a_replay():
+    """Two requests with one client id: the second waits on the lock, then replays."""
+    from core.models import lock_change_seq
+    from tracking.services.logs import create_log, habit_of
+
+    user = UserFactory()
+    habit = make_habit(user, local_today(user) - timedelta(days=2))
+    log_id = uuid.uuid4()
+    now = datetime.now(UTC)
+    data = {
+        "id": log_id,
+        "habit": habit.id,
+        "local_date": local_today(user),
+        "value": 1,
+        "source": "manual",
+        "client_created_at": now,
+    }
+    holding = threading.Event()
+    release = threading.Event()
+    results: dict = {}
+
+    def first_request():
+        with transaction.atomic():
+            lock_change_seq()
+            habit_of(user, habit.id, lock=True)
+            log = new_log(habit, local_today(user))
+            HabitLog.objects.filter(id=log.id).update(id=log_id)
+            holding.set()
+            assert release.wait(10)
+        return log_id
+
+    first = run(first_request, results, "first")
+    assert holding.wait(10)
+    retry = run(lambda: create_log(user, data), results, "retry")
+    release.set()
+    first.join(10)
+    retry.join(10)
+    log, created = results["retry"]
+    assert log.id == log_id and created is False

@@ -1,5 +1,7 @@
 from typing import Any
 
+from django.db import transaction
+from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
@@ -8,6 +10,7 @@ from rest_framework.response import Response
 
 from core.concurrency import ensure_not_stale
 from core.consent import requires_sensitive_consent
+from core.models import lock_change_seq
 from core.pagination import StandardCursorPagination
 from core.schema import IF_UNMODIFIED_SINCE
 from tracking.models import HabitLog
@@ -78,6 +81,12 @@ class LogDetailView(generics.GenericAPIView):
         user: Any = self.request.user
         return HabitLog.objects.live().filter(user=user, habit__deleted_at__isnull=True)
 
+    def _locked(self, id: str) -> HabitLog:
+        """The log under a row lock, after the writer lock (ADR 0013 lock order)."""
+        lock_change_seq()
+        rows = self.get_queryset().select_for_update(of=("self",))
+        return get_object_or_404(rows, id=id)
+
     @extend_schema(
         operation_id="updateLog",
         tags=["logs"],
@@ -87,15 +96,19 @@ class LogDetailView(generics.GenericAPIView):
     )
     @requires_sensitive_consent
     def patch(self, request: Request, id: str) -> Response:
-        log = self.get_object()
         serializer = HabitLogUpdateSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        ensure_not_stale(request, log, HabitLogSerializer(log).data)
-        return Response(HabitLogSerializer(update_log(log, serializer.validated_data)).data)
+        # The staleness check and the write share one row lock (no lost update).
+        with transaction.atomic():
+            log = self._locked(id)
+            ensure_not_stale(request, log, HabitLogSerializer(log).data)
+            log = update_log(log, serializer.validated_data)
+        return Response(HabitLogSerializer(log).data)
 
     @extend_schema(operation_id="deleteLog", tags=["logs"], responses={204: None})
     def delete(self, request: Request, id: str) -> Response:
-        delete_log(self.get_object())
+        with transaction.atomic():
+            delete_log(self._locked(id))
         return Response(status=204)
 
 

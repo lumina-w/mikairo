@@ -7,12 +7,11 @@ from core.time import local_today
 from habits.models import Habit, HabitConfigVersion, HabitHorizon
 
 
-def habits_for(user: Any) -> QuerySet[Habit]:
+def with_details(qs: QuerySet[Habit], user: Any) -> QuerySet[Habit]:
+    """Prefetches every HabitSerializer reads, so a list costs a fixed number of queries."""
     today = local_today(user)
     return (
-        Habit.objects.live()
-        .filter(user=user)
-        .select_related("user")
+        qs.select_related("user")
         .annotate(reminders_total=Count("reminders"))
         .prefetch_related(
             Prefetch(
@@ -29,7 +28,12 @@ def habits_for(user: Any) -> QuerySet[Habit]:
             ),
             Prefetch("streaks", to_attr="all_streaks"),
         )
-        .order_by("sort_order", "created_at", "id")
+    )
+
+
+def habits_for(user: Any) -> QuerySet[Habit]:
+    return with_details(Habit.objects.live().filter(user=user), user).order_by(
+        "sort_order", "created_at", "id"
     )
 
 

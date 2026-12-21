@@ -7,7 +7,6 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from django.conf import settings
-from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.db.models import BooleanField, ExpressionWrapper, Value
 from django.utils import timezone
@@ -16,7 +15,13 @@ from rest_framework import serializers
 
 from core.consent import ensure_sensitive_consent
 from core.errors import ApiError, ErrorCode
-from core.models import SyncTombstone, committed_change_seq, lock_change_seq, next_change_seq
+from core.models import (
+    SyncTombstone,
+    committed_change_seq,
+    is_account_delete,
+    lock_change_seq,
+    next_change_seq,
+)
 from core.time import local_today
 from tracking.models import HabitLog
 from tracking.services.logs import clamp_updated_at, create_log, delete_log, update_log
@@ -33,7 +38,7 @@ def record_tombstone(user_id: Any, entity: str, object_id: Any, origin: Any = No
     """`origin` is the object whose delete cascaded here (Django's `post_delete`
     argument). When it is the account itself no device will pull again, and the
     tombstone would point at a user row the same transaction removes."""
-    if user_id is None or isinstance(origin, get_user_model()):
+    if user_id is None or is_account_delete(origin):
         return
     SyncTombstone.objects.create(
         user_id=user_id, entity=entity, object_id=object_id, change_seq=next_change_seq()
@@ -310,6 +315,7 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
         MetricReadingSerializer,
     )
     from habits.models import Habit, HabitHorizon, Reminder
+    from habits.selectors.habits import with_details
     from habits.serializers import HabitHorizonSyncSerializer, HabitSerializer, ReminderSerializer
     from notifications.models import Notification
     from notifications.serializers import MilestoneSerializer, NotificationSerializer
@@ -352,7 +358,7 @@ def _sources(user: Any) -> list[tuple[str, Any, Any, Any]]:
         ),
         (
             "habit",
-            Habit.objects.filter(user=user).select_related("user"),
+            with_details(Habit.objects.filter(user=user), user),
             deleted_at,
             HabitSerializer,
         ),

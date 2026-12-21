@@ -2,7 +2,6 @@ from datetime import date
 from typing import Any
 
 from django.shortcuts import get_object_or_404
-from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -16,7 +15,7 @@ from core.pagination import StandardCursorPagination
 from reports.models import Report, ReportHorizon
 from reports.serializers import ReportFilterSerializer, ReportListItemSerializer, ReportSerializer
 from reports.services.builder import is_period_start
-from reports.services.reports import preview
+from reports.services.reports import mark_read, preview
 
 HORIZON = OpenApiParameter("horizon", str, OpenApiParameter.PATH, enum=ReportHorizon.values)
 PERIOD_START = OpenApiParameter("period_start", OpenApiTypes.DATE, OpenApiParameter.PATH)
@@ -98,7 +97,4 @@ class ReportReadView(APIView):
     )
     def post(self, request: Request, horizon: str, period_start: date) -> Response:
         report = _report(request, horizon, period_start)
-        if report.read_at is None:
-            report.read_at = timezone.now()
-            report.save(update_fields=["read_at", "updated_at"])
-        return Response(ReportSerializer(report).data)
+        return Response(ReportSerializer(mark_read(report)).data)

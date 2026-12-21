@@ -569,3 +569,7 @@ def update_reminder(reminder: Reminder, data: dict[str, Any]) -> Reminder:
             setattr(reminder, field, data[field])
     reminder.save()
     return reminder
+
+
+def delete_reminder(reminder: Reminder) -> None:
+    reminder.delete()

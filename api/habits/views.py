@@ -28,6 +28,7 @@ from habits.services.habits import (
     create_habit,
     create_reminder,
     delete_habit,
+    delete_reminder,
     unarchive_habit,
     update_habit,
     update_reminder,
@@ -224,5 +225,5 @@ class ReminderDetailView(generics.GenericAPIView):
 
     @extend_schema(operation_id="deleteReminder", tags=["habits"], responses={204: None})
     def delete(self, request: Request, id: str) -> Response:
-        self.get_object().delete()
+        delete_reminder(self.get_object())
         return Response(status=204)

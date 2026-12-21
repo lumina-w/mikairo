@@ -80,6 +80,16 @@ def update_with_change_seq(queryset: Any, **fields: Any) -> int:
         return int(queryset.update(change_seq=NextChangeSeq(), **fields))
 
 
+def is_account_delete(origin: Any) -> bool:
+    """True when `origin`, the `origin` argument of Django's delete signals, is a
+    user or a queryset of users: the whole account goes, so no device pulls again."""
+    from django.contrib.auth import get_user_model
+
+    user_model = get_user_model()
+    model = getattr(origin, "model", None)
+    return isinstance(origin, user_model) or (model is user_model)
+
+
 class ChangeSeqModel(models.Model):
     """Rows pulled by GET /sync/pull: every write takes the next `change_seq`.
 

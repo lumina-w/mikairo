@@ -334,3 +334,32 @@ def test_sync_push_rejects_a_new_session_on_an_archived_habit(auth_client, linke
         "rejected",
         "habit_archived",
     )
+
+
+def test_a_removed_preset_or_block_reaches_devices(auth_client, user, linked):
+    """SET_NULL alone skips change_seq: the sessions are pulled again without the link."""
+    habit, series = linked
+    now = datetime.now(UTC)
+    preset = FocusPreset.objects.create(
+        user=user, name="Deep", work_minutes=50, break_minutes=10, cycles=2
+    )
+    block = CalendarEventInstance.objects.create(
+        user=user, series=series, external_id="b", start_at=now, end_at=now + timedelta(hours=1)
+    )
+    session = FocusSession.objects.create(
+        user=user,
+        habit=habit,
+        config=CONFIG,
+        started_at=now,
+        status="in_progress",
+        preset=preset,
+        event_instance=block,
+        updated_at=now,
+    )
+    cursor = auth_client.get("/api/v1/sync/pull").json()["next_cursor"]
+    preset.delete()
+    block.delete()
+    changes = auth_client.get("/api/v1/sync/pull", {"cursor": cursor}).json()["changes"]
+    pulled = [c["data"] for c in changes if c["entity"] == "focus_session"]
+    assert pulled and pulled[-1]["id"] == str(session.id)
+    assert pulled[-1]["preset"] is None and pulled[-1]["event_instance"] is None

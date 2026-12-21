@@ -392,3 +392,16 @@ def test_r12_sources_count_the_events_of_this_week(auth_client, user):
     listing = auth_client.get("/api/v1/integrations/calendar/sources").json()["results"]
     counts = {row["name"]: row["events_this_week"] for row in listing}
     assert counts == {"Work": 3, "Hidden": 0}
+
+
+def test_an_all_day_event_starts_at_the_users_local_midnight(user):
+    from datetime import date
+
+    from core.time import local_midnight
+    from integrations.services.sync import _instant
+
+    user.timezone = "America/Bogota"
+    starts, all_day = _instant(user, {"date": "2026-12-21"})
+    assert all_day is True
+    assert starts == local_midnight(user, date(2026, 12, 21))
+    assert starts == datetime(2026, 12, 21, 5, 0, tzinfo=UTC)

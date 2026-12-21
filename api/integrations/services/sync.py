@@ -1,7 +1,7 @@
 """Incremental calendar sync (docs/architecture/calendar-integration.md, R14)."""
 
 import logging
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from django.conf import settings
@@ -9,6 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
+from core.time import local_midnight
 from integrations.models import (
     CalendarConnection,
     CalendarEventInstance,
@@ -35,14 +36,15 @@ def window(now: datetime | None = None) -> tuple[datetime, datetime]:
     )
 
 
-def _instant(value: dict[str, Any]) -> tuple[datetime | None, bool]:
+def _instant(user: Any, value: dict[str, Any]) -> tuple[datetime | None, bool]:
     if value.get("dateTime"):
         return parse_datetime(value["dateTime"]), False
     if value.get("date"):
         day = parse_date(value["date"])
         if day is None:
             return None, True
-        return datetime.combine(day, datetime.min.time(), tzinfo=UTC), True
+        # An all-day event covers the user's local day, not the UTC one.
+        return local_midnight(user, day), True
     return None, False
 
 
@@ -65,8 +67,8 @@ def apply_events(
             if not event.get("recurringEventId"):
                 CalendarEventInstance.objects.filter(series=series).delete()
             continue
-        starts, all_day = _instant(event.get("start", {}))
-        ends, _all = _instant(event.get("end", {}))
+        starts, all_day = _instant(source.user, event.get("start", {}))
+        ends, _all = _instant(source.user, event.get("end", {}))
         if starts is None or ends is None:
             continue
         title = (event.get("summary") or "")[:500]

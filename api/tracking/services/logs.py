@@ -97,17 +97,26 @@ def validate_log(
     return values
 
 
+def _replay(user: Any, log_id: Any) -> HabitLog | None:
+    existing = HabitLog.objects.filter(id=log_id).first()
+    if existing is not None and existing.user_id != user.id:
+        raise not_found()
+    return existing
+
+
 def create_log(user: Any, data: dict[str, Any]) -> tuple[HabitLog, bool]:
     """Idempotent by the client id: a replay returns the stored row (R13)."""
-    existing = HabitLog.objects.filter(id=data["id"]).first()
+    existing = _replay(user, data["id"])
     if existing is not None:
-        if existing.user_id != user.id:
-            raise not_found()
         return existing, False
     with transaction.atomic():
         lock_change_seq()  # before the row lock (ADR 0013, lock order)
         # The habit row lock serializes the one-log-a-day check (flow 08).
         habit = habit_of(user, data["habit"], lock=True)
+        # A concurrent retry of the same id waited on that lock: it is a replay.
+        existing = _replay(user, data["id"])
+        if existing is not None:
+            return existing, False
         values = validate_log(habit, data)
         updated_at, _skew = clamp_updated_at(data.get("updated_at"))
         log = HabitLog.objects.create(
