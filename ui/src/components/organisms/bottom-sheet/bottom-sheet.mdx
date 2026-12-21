@@ -1,0 +1,282 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as BottomSheetStories from './bottom-sheet.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={BottomSheetStories} />
+
+# BottomSheet
+
+## Overview
+
+**Status:** `beta`
+
+A bottom sheet holds a short task that keeps the person where they are, such as logging a session by hand or picking from a list. Below 768 px it rises from the bottom edge of the screen with a handle; from 768 px it is a modal centred on the screen. It covers the page with the scrim, keeps the focus inside and closes with its X, Escape or a swipe down on the handle.
+
+BottomSheet renders two other components of the library: a [Text](?path=/docs/atoms-text--docs) title and description, and a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that closes it. Its content and its actions, such as [Buttons](?path=/docs/atoms-button--docs), come from the product. It is built on the Radix dialog primitive.
+
+## When to use
+
+- **A short task over the current screen:** a form of a few fields, a list of choices or a detail the person reads and closes.
+- **A question before a change to the person's data:** Use a [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs).
+- **A task with many steps or a long form:** Give it its own page.
+- **A message about what happened:** Use a [Toast](?path=/docs/molecules-toast--docs) or a [Banner](?path=/docs/molecules-banner--docs).
+
+## Anatomy
+
+1. **Scrim:** `scrim` over the whole screen; a click on it does nothing, so a half-filled form is never lost.
+2. **Card:** `surface-elevated` with the `lg` shadow. Below 768 px it spans the width, sits on the bottom edge with the sheet corner on top only and has 20 px of padding on the sides and 32 px at the bottom; from 768 px it is up to 480 px wide, centred, with the sheet corner all round and 24 px of padding. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
+3. **Handle:** a 36 by 4 px bar in `border` at the top, below 768 px only; dragging it down closes the sheet. It is only seen.
+4. **Title:** a [Text](?path=/docs/atoms-text--docs) `h2` in the `heading-3` style, the dialog's name.
+5. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X at the end of the title row, named by `closeLabel`.
+6. **Description:** an optional [Text](?path=/docs/atoms-text--docs) paragraph in the `body-sm` style in `fg-muted`, the dialog's description.
+7. **Content:** what the product passes; it scrolls when the card reaches its height limit.
+8. **Footer:** optional actions in a row of equal widths under the content, which does not scroll.
+
+<ThemePreview of={BottomSheetStories.Playground} />
+
+## Variants
+
+### With actions
+
+A `footer` with the actions, such as Cancel and Save.
+
+**When to use:** a form whose changes are saved with an action.
+
+**When not to use:** a list whose choice takes effect on a tap; leave the footer out.
+
+<ThemePreview of={BottomSheetStories.Playground} />
+
+### Without actions
+
+No `footer`: the content acts on its own, and the X closes the sheet.
+
+**When to use:** a list of choices, such as the order of the habits, or a detail to read.
+
+**When not to use:** a form that has to be saved; add the actions.
+
+<ThemePreview of={BottomSheetStories.WithoutFooter} />
+
+## Sizes
+
+BottomSheet takes its layout from the screen. Its height follows its content, up to the screen less 48 px below 768 px and less 96 px from 768 px; past that the content scrolls.
+
+<table>
+  <thead>
+    <tr>
+      <th>Layout</th>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sheet, below 768 px</td>
+      <td>The full width, on the bottom edge, with the handle.</td>
+      <td>Phones.</td>
+      <ThemePreview of={BottomSheetStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Modal, from 768 px</td>
+      <td>
+        Up to 480 px wide, the screen less 16 px on each side below that, centred, without the
+        handle.
+      </td>
+      <td>Tablets and desktops.</td>
+      <ThemePreview of={BottomSheetStories.Modal} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Open</td>
+      <td>
+        <code>open</code> is true: the scrim fades in and the card rises 16 px into place in 250 ms.
+      </td>
+      <ThemePreview of={BottomSheetStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Scrolling</td>
+      <td>The content is taller than the card: it scrolls between the title row and the footer.</td>
+      <ThemePreview of={BottomSheetStories.LongContent} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+While the handle is held and moved down, below 768 px, the card follows the pointer: released 80 px or more down, the sheet closes; released earlier, it goes back into place. Closed, nothing renders, and the focus goes back to the control that opened the sheet. The product owns `open`: the X, Escape and the swipe call `onClose`, and the product sets `open` to false. BottomSheet has no disabled or loading state of its own; an action of the footer that is saving shows it, such as a [Button](?path=/docs/atoms-button--docs) with `loading`. With reduced motion the card fades in without rising.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Scrim', token: '--mk-color-scrim' },
+    { part: 'Card', token: '--mk-color-surface-elevated' },
+    { part: 'Corner', token: '--mk-radius-sheet' },
+    { part: 'Shadow', token: '--mk-shadow-lg' },
+    { part: 'Padding, sheet', token: '--mk-space-5' },
+    { part: 'Padding bottom, sheet', token: '--mk-space-8' },
+    { part: 'Padding, modal', token: '--mk-space-6' },
+    { part: 'Height limit', token: '--mk-space-12' },
+    { part: 'Handle', token: '--mk-color-border' },
+    { part: 'Title', token: '--mk-text-style-heading-3' },
+    { part: 'Description', token: '--mk-color-fg-muted' },
+    { part: 'Close', token: '--mk-size-tap' },
+    { part: 'Gap between actions', token: '--mk-space-3' },
+    { part: 'Layer', token: '--mk-z-index-sheet' },
+    { part: 'Layout switch', token: '--mk-breakpoint-md' },
+    { part: 'Scrim enter', token: '--mk-motion-duration-micro' },
+    { part: 'Sheet enter', token: '--mk-motion-duration-sheet' },
+    { part: 'Modal enter', token: '--mk-motion-duration-base' },
+    { part: 'Enter', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={BottomSheetStories} />
+
+`title`, `closeLabel`, `open` and `onClose` are required. `description` adds one sentence under the title. `footer` takes the actions, each child at an equal width. `inline` renders the card in place for documentation previews only, as the phone sheet or the modal.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `dialog` with `aria-modal="true"`, named by its title and described by its description when it has one. Verified by `src/components/organisms/bottom-sheet/bottom-sheet.test.tsx`.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the title, the X, the description, the content, then the actions. Verified by `src/components/organisms/bottom-sheet/bottom-sheet.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The card stays apart from the page under forced colors, where the shadow disappears: it gains a `CanvasText` border. Verified by `e2e/components.a11y.spec.ts`.
+- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the sheet, and Escape or the X closes it. Verified by `src/components/organisms/bottom-sheet/bottom-sheet.test.tsx`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the sheet itself, so its name is read first and Tab reaches the X, then the content; it returns to the control that opened the sheet. Verified by `src/components/organisms/bottom-sheet/bottom-sheet.test.tsx`.
+- [2.5.1 Pointer Gestures](https://www.w3.org/TR/WCAG22/#pointer-gestures). A path-based gesture has a single-pointer alternative. The swipe down on the handle has the X, a single tap. Verified by `src/components/organisms/bottom-sheet/bottom-sheet.test.tsx`.
+- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). Dragging has a single-pointer alternative without dragging: the X. Verified by `src/components/organisms/bottom-sheet/bottom-sheet.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. The X is named by `closeLabel`; the handle is hidden from assistive technology. Verified by `src/components/organisms/bottom-sheet/bottom-sheet.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the X, the content and the actions, cycling inside the sheet.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Runs the focused control; on the X it closes the sheet.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the sheet.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+
+## Content
+
+- **Title:** what the sheet holds, in a few words (Log a session, Sort habits).
+- **Description:** one sentence only when it adds something the title does not say (It is marked as manual in your history).
+- **Actions:** at most two, a verb each (Cancel, Save); the action that saves sits at the end.
+- **Close:** `closeLabel` names the X, such as Close.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Keep the task short enough for one sheet.
+        <PracticeExample>
+          <code>
+            {'<BottomSheet title="Log a session" footer={actions}>{fields}</BottomSheet>'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put a flow of several steps in a sheet.
+        <PracticeExample>
+          <code>{'<BottomSheet title="Create a habit"><Stepper steps={5} /></BottomSheet>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the actions as the footer, so they stay in view.
+        <PracticeExample>
+          <code>
+            {
+              'footer={<><Button variant="ghost">Cancel</Button><Button icon={Check}>Save</Button></>}'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the actions at the end of a content that scrolls.
+        <PracticeExample>
+          <code>
+            {'<BottomSheet title="Log a session">{fields}<Button>Save</Button></BottomSheet>'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Close it from the product's state in <code>onClose</code>.
+        <PracticeExample>
+          <code>
+            {'<BottomSheet open={open} onClose={() => setOpen(false)} title="Sort habits" />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Ask before a change to the person's data in a sheet.
+        <PracticeExample>
+          <code>
+            {'<BottomSheet title="Delete this habit?" footer={<Button>Delete</Button>} />'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the X in the product's language.
+        <PracticeExample>
+          <code>{'<BottomSheet closeLabel={t("close")} title={t("logSession")} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Rely on the swipe as the only way to close it.
+        <PracticeExample>
+          <code>{'<BottomSheet closeLabel="" title="Sort habits" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
