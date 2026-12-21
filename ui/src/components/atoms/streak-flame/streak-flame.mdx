@@ -10,7 +10,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A streak flame shows how many days in a row a habit has met its minimum: a flame and the number of days. The flame grows in steps as the streak gets longer, at 7, 30 and 90 days, so a long streak reads as an achievement at a glance, and it is unlit, in a grey outline with a 0, when there is no streak. It is an image named by the `label` the product passes, such as "14 day streak", so a screen reader says the streak in words.
+A streak flame shows how many periods in a row a habit has met its minimum: a flame and the number of days, weeks or months, by the habit's frequency. The flame grows in steps as the streak gets longer, at 7, 30 and 90 days (4, 12 and 26 weeks; 3, 6 and 12 months, the first milestones of each unit), so a long streak reads as an achievement at a glance, and it is unlit, in a grey outline with a 0, when there is no streak. It is an image named by the `label` the product passes, such as "14 day streak", so a screen reader says the streak in words.
 
 StreakFlame uses no other component of the library: it draws the Lucide `Flame` glyph itself, since two of its steps (14 px, `icon-streak-sm`, and 26 px, `icon-streak-lg`) fall outside the sizes of the [Icon](?path=/docs/atoms-icon--docs) scale. It is built for the habit card, aligned to the right of the title, and the habit detail, which no screen shows yet; no other component of the library renders it.
 
@@ -25,7 +25,7 @@ StreakFlame uses no other component of the library: it draws the Lucide `Flame` 
 
 1. **Box:** an inline `span` with `role="img"`, named by `label`, with the `full` radius and 4 px between the flame and the number. From 7 days it sits on the `streak-subtle` fill.
 2. **Flame:** the Lucide `Flame` glyph, decorative, in `streak` (or `fg-subtle` when unlit), sized by the step.
-3. **Number:** the streak in days, formatted with `Intl.NumberFormat` in `locale`, semibold and tabular, in `streak-text` (or `fg-subtle` when unlit).
+3. **Number:** the streak in its `unit`, formatted with `Intl.NumberFormat` in `locale`, semibold and tabular, in `streak-text` (or `fg-subtle` when unlit).
 
 <ThemePreview of={StreakFlameStories.Playground} />
 
@@ -55,9 +55,21 @@ From 7 days the flame and the number sit on the `streak-subtle` pill, which grow
 
 <ThemePreview of={StreakFlameStories.Month} />
 
+### Weeks and months
+
+A weekly or biweekly habit counts its streak in weeks, and a monthly or quarterly one in months, with `unit`. The steps are the same; they come at the first milestones of that unit: the pill at 4 weeks or 3 months, the next step at 12 weeks or 6 months, the largest at 26 weeks or 12 months.
+
+**When to use:** whenever the habit is not daily; the product sets `unit` from the habit's frequency and says the unit in `label`.
+
+**When not to use:** to convert a streak to days; a weekly habit's streak is in weeks.
+
+<ThemePreview of={StreakFlameStories.Weeks} />
+
+<ThemePreview of={StreakFlameStories.Months} />
+
 ## Sizes
 
-The step follows `count`; StreakFlame takes no `size` prop.
+The step follows `count` and `unit`; StreakFlame takes no `size` prop. The table gives the days; weeks reach the same rows at 1 to 3, 4 to 11, 12 to 25 and 26 and more, months at 1 and 2, 3 to 5, 6 to 11 and 12 and more.
 
 <table>
   <thead>
@@ -192,7 +204,7 @@ StreakFlame is not interactive: it has no hover, focus, pressed or disabled look
 
 <PropsTable of={StreakFlameStories} />
 
-`count` is the streak in days; the product computes it, since only it knows which days count. `label` names the streak in the product's language, with the number, such as "14 day streak", and `locale` formats the visible number. `grow` plays the entrance once, when the streak has just grown. StreakFlame takes no `className`, `size` or `onClick`: its step follows the count, and the flame is never a control.
+`count` is the streak in its `unit`, `days` unless the habit is weekly, biweekly (`weeks`), monthly or quarterly (`months`); the product reads both from the habit, since only it knows which periods count. `label` names the streak in the product's language, with the number, such as "14 day streak", and `locale` formats the visible number. `grow` plays the entrance once, when the streak has just grown. StreakFlame takes no `className`, `size` or `onClick`: its step follows the count, and the flame is never a control.
 
 ## Accessibility
 
@@ -206,7 +218,7 @@ StreakFlame takes no keyboard input: it is not focusable, and a screen reader re
 
 ## Content
 
-- **Label:** the streak with its number and unit, in the product's language: "14 day streak", "Racha: 14 días". With no streak, say so: "No streak".
+- **Label:** the streak with its number and unit, in the product's language: "14 day streak", "13 week streak", "Racha: 14 días". With no streak, say so: "No streak".
 - **Locale:** the locale of the product's language, so the number groups as the person reads it.
 
 ## Do and don't

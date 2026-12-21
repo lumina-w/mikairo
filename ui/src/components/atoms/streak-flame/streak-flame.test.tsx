@@ -1,6 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { StreakFlame, type StreakFlameTier } from '@/components/atoms/streak-flame';
+import {
+  StreakFlame,
+  type StreakFlameTier,
+  type StreakFlameUnit,
+} from '@/components/atoms/streak-flame';
 
 describe('StreakFlame', () => {
   it('is an image named by its label, with a decorative flame and the visible number', () => {
@@ -37,6 +41,30 @@ describe('StreakFlame', () => {
     expect(flame).toHaveAttribute('data-tier', tier);
     expect(flame.querySelector('svg')?.getAttribute('class')).toContain(icon);
     expect(flame.lastElementChild?.className).toBe(number);
+  });
+
+  it.each<[StreakFlameUnit, number, StreakFlameTier]>([
+    ['weeks', 1, '1'],
+    ['weeks', 3, '1'],
+    ['weeks', 4, '7'],
+    ['weeks', 12, '30'],
+    ['weeks', 25, '30'],
+    ['weeks', 26, '90'],
+    ['months', 2, '1'],
+    ['months', 3, '7'],
+    ['months', 6, '30'],
+    ['months', 12, '90'],
+  ])('grows a streak in %s at its own thresholds: %i reaches the %s step', (unit, count, tier) => {
+    render(<StreakFlame count={count} label={`${count} ${unit}`} unit={unit} />);
+    const flame = screen.getByRole('img');
+    expect(flame).toHaveAttribute('data-tier', tier);
+    expect(flame).toHaveAttribute('data-unit', unit);
+    expect(flame).toHaveTextContent(new RegExp(`^${count}$`));
+  });
+
+  it('counts days by default', () => {
+    render(<StreakFlame count={12} label="12 day streak" />);
+    expect(screen.getByRole('img')).toHaveAttribute('data-unit', 'days');
   });
 
   it('is unlit at 0: subtle colour and no fill', () => {

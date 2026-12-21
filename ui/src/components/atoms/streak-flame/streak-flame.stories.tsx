@@ -19,6 +19,14 @@ export const Starting: Story = { tags: ['!dev'], args: { count: 3, label: '3 day
 export const Week: Story = { tags: ['!dev'], args: { count: 12, label: '12 day streak' } };
 export const Month: Story = { tags: ['!dev'], args: { count: 45, label: '45 day streak' } };
 export const Season: Story = { tags: ['!dev'], args: { count: 120, label: '120 day streak' } };
+export const Weeks: Story = {
+  tags: ['!dev'],
+  args: { count: 13, label: '13 week streak', unit: 'weeks' },
+};
+export const Months: Story = {
+  tags: ['!dev'],
+  args: { count: 4, label: '4 month streak', unit: 'months' },
+};
 export const Grow: Story = {
   tags: ['!dev'],
   args: { count: 15, grow: true, label: '15 day streak' },
