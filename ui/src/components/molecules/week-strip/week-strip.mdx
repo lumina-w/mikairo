@@ -1,0 +1,248 @@
+import * as WeekStripStories from './week-strip.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={WeekStripStories} />
+
+# WeekStrip
+
+## Overview
+
+**Status:** `beta`
+
+A week strip shows the days of the current week on Today, from the `week_days` of `GET /today`: in the aside on wide screens. Each day is the weekday over its date in [Text](?path=/docs/atoms-text--docs), in a ring that fills with the share of what was due and met. The ring turns green once all was met, and a day with nothing scheduled is dashed. Today is marked, and a day with an address is a link to its detail.
+
+## When to use
+
+- **The week at a glance on Today:** seven days, or fewer in a week whose first day changed.
+- **One habit's days in its card:** Use the [DayDot](?path=/docs/atoms-daydot--docs).
+- **Choosing a date:** Use the [Calendar](?path=/docs/molecules-calendar--docs).
+
+## Anatomy
+
+1. **Weekday:** the short weekday in the `caption` style and `fg-muted`.
+2. **Ring:** the `track` circle, filled in `action` by the share met, in `success` once complete.
+3. **Date:** the day of the month in the `label` style, tabular figures.
+4. **Today:** an `action-subtle` disc and `action-text` figures, `aria-current="date"`.
+5. **Unscheduled day:** a dashed `border` circle with no ring.
+
+<ThemePreview of={WeekStripStories.Playground} />
+
+## Variants
+
+### Linked days
+
+Each day is a link to its detail (`href` or `link`).
+
+**When to use:** Today, where a day opens `/calendar/:date`.
+
+**When not to use:** for a future day the product cannot open; leave its address out.
+
+<ThemePreview of={WeekStripStories.Playground} />
+
+### Static days
+
+The days without addresses: each is an image named by its label.
+
+**When to use:** a summary that leads nowhere, such as a shared preview.
+
+**When not to use:** on Today, where the days lead to their detail.
+
+<ThemePreview of={WeekStripStories.Static} />
+
+### Transition week
+
+Fewer than seven days, when the person's first day of the week changed.
+
+**When to use:** pass the days the API sends; never pad the week.
+
+**When not to use:** to hide days in the past.
+
+<ThemePreview of={WeekStripStories.TransitionWeek} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>One size: 36 px rings in equal columns, each day at least 44 px high.</td>
+      <td>The Today aside and narrow columns, from a 320 px phone.</td>
+      <ThemePreview of={WeekStripStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Complete</td>
+      <td>Everything due was met: a full green ring.</td>
+      <ThemePreview of={WeekStripStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Partial</td>
+      <td>
+        Part was met: the ring filled to the share in <code>action</code>.
+      </td>
+      <ThemePreview of={WeekStripStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Nothing scheduled</td>
+      <td>
+        <code>due</code> is 0: a dashed circle.
+      </td>
+      <ThemePreview of={WeekStripStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover and focus</td>
+      <td>
+        A linked day under the pointer: <code>surface-sunken</code>; with the keyboard, the focus
+        ring.
+      </td>
+      <ThemePreview of={WeekStripStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Ring track', token: '--mk-color-track' },
+    { part: 'Ring, partial', token: '--mk-color-action' },
+    { part: 'Ring, complete', token: '--mk-color-success' },
+    { part: 'Today', token: '--mk-color-action-subtle' },
+    { part: 'Today figures', token: '--mk-color-action-text' },
+    { part: 'Unscheduled day', token: '--mk-color-border' },
+    { part: 'Weekday', token: '--mk-color-fg-muted' },
+    { part: 'Ring size', token: '--mk-size-control-sm' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={WeekStripStories} />
+
+Pass `week_days` as they come, with `today` from the Today `date`. Inside a router, pass `link` with the router's link and its `to`, so the app navigates without a reload.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. Each day is named by `label`, with the result in words; the ring and the figures are hidden. Verified by `src/components/molecules/week-strip/week-strip.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The strip is an ordered list named by `label`, and today carries `aria-current="date"`. Verified by `src/components/molecules/week-strip/week-strip.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Each linked day is a column at least 44 px high.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Moves from one linked day to the next.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the day.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Weekday:** one or two letters, from the person's locale: M, Tu.
+- **Label:** the day and its result: Tuesday 16: 3 of 4 met; Saturday 19: nothing scheduled.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say the result in the label.
+        <PracticeExample>
+          <code>{"label: 'Tuesday 16: 3 of 4 met'"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name the day alone.
+        <PracticeExample>
+          <code>{"label: 'Tuesday 16'"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the days the API sends.
+        <PracticeExample>
+          <code>{'days={today.week_days.map(toDay)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pad a transition week to seven.
+        <PracticeExample>
+          <code>{'days={[...missing, ...days]}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark today with the API's date.
+        <PracticeExample>
+          <code>{'today={today.date}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Take today from the device clock.
+        <PracticeExample>
+          <code>{'today={new Date().toISOString().slice(0, 10)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the router's link in an app.
+        <PracticeExample>
+          <code>{'link: <Link to={`/calendar/${date}`} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wrap the strip in a link.
+        <PracticeExample>
+          <code>{'<Link to="/calendar"><WeekStrip … /></Link>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
