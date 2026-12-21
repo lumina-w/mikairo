@@ -1,0 +1,272 @@
+import * as PeriodResultRowStories from './period-result-row.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={PeriodResultRowStories} />
+
+# PeriodResultRow
+
+## Overview
+
+**Status:** `beta`
+
+A period result row is one evaluated period of a habit in its history, from `GET /habits/{id}/results`: a day, a week, a month or a longer horizon. The period and its total sit at the start in [Text](?path=/docs/atoms-text--docs), with the compliance of a longer horizon after the total. The result follows in a [StatusPill](?path=/docs/atoms-statuspill--docs), with a second pill when a freeze kept the streak, and the streak after the period in a [StreakFlame](?path=/docs/atoms-streakflame--docs). The row is text, with no controls.
+
+## When to use
+
+- **The results of a habit:** its history, newest period first.
+- **One log of a habit:** Use the [LogRow](?path=/docs/molecules-logrow--docs).
+- **A habit in a report:** Use the [HabitResultRow](?path=/docs/molecules-habitresultrow--docs).
+
+## Anatomy
+
+1. **Period:** the dates of the period in the `label` style.
+2. **Total and compliance:** the total with its unit and, for a longer horizon, the compliance, in the `caption` style and `fg-muted`.
+3. **Result pill:** the state in words, with its icon and tone.
+4. **Freeze pill (optional):** a shield in the info tone when a freeze kept the streak.
+5. **Streak (optional):** the flame and the streak after the period.
+
+<ThemePreview of={PeriodResultRowStories.Playground} />
+
+## Variants
+
+### Day at target
+
+A trophy in gold: the day reached the target (`target`).
+
+**When to use:** a day at or above the target, or at or under it for a habit to quit.
+
+**When not to use:** for a longer period; it ends in `approved_target`.
+
+<ThemePreview of={PeriodResultRowStories.Playground} />
+
+### Day partial
+
+A check in a circle in green: the day passed the minimum without the target (`partial`).
+
+**When to use:** a day between the minimum and the target.
+
+**When not to use:** to show the day as failed; a partial day counts as met.
+
+<ThemePreview of={PeriodResultRowStories.Partial} />
+
+### Day at the minimum
+
+A check in green: the day met the minimum, or stayed at the limit of a habit to quit (`minimum`).
+
+**When to use:** a day exactly at the minimum or the limit.
+
+**When not to use:** for a longer period; it ends in `approved`.
+
+<ThemePreview of={PeriodResultRowStories.Minimum} />
+
+### Failed
+
+A cross in danger: the period missed the minimum (`failed`).
+
+**When to use:** a day below the minimum, or above the limit of a habit to quit, and a longer period that was not approved.
+
+**When not to use:** for a day a freeze protected; add the freeze pill.
+
+<ThemePreview of={PeriodResultRowStories.Failed} />
+
+### Frozen
+
+The result and a freeze pill: a freeze kept the streak through the period (`protected_by_freeze`).
+
+**When to use:** whenever the API marks the period as protected.
+
+**When not to use:** to replace the result; the period still failed.
+
+<ThemePreview of={PeriodResultRowStories.Frozen} />
+
+### Longer horizon
+
+The compliance after the total, and the result `approved` or `approved_target`.
+
+**When to use:** a week, a fortnight, a month or a quarter, primary or not.
+
+**When not to use:** for a day; a day has no compliance.
+
+<ThemePreview of={PeriodResultRowStories.Week} />
+<ThemePreview of={PeriodResultRowStories.WeekAtTarget} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        One size: a row as wide as its list; the pills wrap under the period when it is narrow.
+      </td>
+      <td>Every history, from a 320 px phone.</td>
+      <ThemePreview of={PeriodResultRowStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Met</td>
+      <td>
+        <code>minimum</code>, <code>partial</code>, <code>approved</code>: a green pill.
+      </td>
+      <ThemePreview of={PeriodResultRowStories.Partial} layout="cells" />
+    </tr>
+    <tr>
+      <td>At target</td>
+      <td>
+        <code>target</code>, <code>approved_target</code>: a gold pill with a trophy.
+      </td>
+      <ThemePreview of={PeriodResultRowStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Failed</td>
+      <td>
+        <code>failed</code>: a danger pill and, with no freeze, an unlit flame.
+      </td>
+      <ThemePreview of={PeriodResultRowStories.Failed} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Protected (<code>protectedByFreeze</code>)
+      </td>
+      <td>A freeze kept the streak: the freeze pill after the result.</td>
+      <ThemePreview of={PeriodResultRowStories.Frozen} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Total and compliance', token: '--mk-color-fg-muted' },
+    { part: 'Divider', token: '--mk-color-border' },
+    { part: 'Padding', token: '--mk-space-4' },
+  ]}
+/>
+
+The pills and the flame keep their own tokens; see their pages.
+
+## Props
+
+<PropsTable of={PeriodResultRowStories} />
+
+The product formats `period`, `total` and `compliance` in the person's locale, and passes `as="li"` with `divider` inside a `ul` of periods. `streak.unit` follows the habit's frequency, as in the StreakFlame.
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The result is in words in its pill, and the icon repeats it. Verified by `src/components/molecules/period-result-row/period-result-row.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The flame is an image named by `streak.label`, with the number in words. Verified by `src/components/molecules/period-result-row/period-result-row.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. A history is a `ul` of `li` rows, read in order. Verified by `src/components/molecules/period-result-row/period-result-row.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>None</td>
+      <td>The row is text and takes no focus; a screen reader reads it in order.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Period:** a day by its weekday and date, a longer period by its first and last dates: Mon 8 Dec; 1 to 7 Dec.
+- **Compliance:** the occurrences met against the due ones, then the percentage: 4 of 5 days · 80 %.
+- **Result:** one or two words: Target, Partial, Minimum, Failed, Approved, Approved at target.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the API's state as it comes.
+        <PracticeExample>
+          <code>{'state={result.state}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Work out the state from the total.
+        <PracticeExample>
+          <code>{"state={total >= target ? 'target' : 'failed'}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Add the freeze pill to a protected period.
+        <PracticeExample>
+          <code>{'protectedByFreeze freezeLabel="Freeze used"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a protected failure as met.
+        <PracticeExample>
+          <code>{"state={protected ? 'minimum' : state}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give the compliance of a longer horizon.
+        <PracticeExample>
+          <code>{'compliance="4 of 5 days · 80 %"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Give a compliance to a day.
+        <PracticeExample>
+          <code>{'compliance="100 %"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the streak with the period.
+        <PracticeExample>
+          <code>{"label: '12 day streak after this day'"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the number unnamed.
+        <PracticeExample>
+          <code>{"label: '12'"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
