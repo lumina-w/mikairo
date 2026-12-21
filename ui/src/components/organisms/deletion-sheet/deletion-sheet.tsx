@@ -20,6 +20,7 @@ export type DeletionSheetDeleteProps =
       deletingReason?: never;
     }
   | {
+      /** Blocks Delete until the person confirms; it then needs `deleteDisabledReason`. */
       deleteDisabled: true;
       /** Why the account cannot be deleted yet, such as "Type your email to confirm". */
       deleteDisabledReason: string;

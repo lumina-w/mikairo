@@ -50,4 +50,4 @@ export const Week: Story = {
     </ul>
   ),
 };
-export const WeekMedium: Story = { ...Week, args: { size: 'md' } };
+export const WeekMedium: Story = { ...Week, tags: ['!dev'], args: { size: 'md' } };

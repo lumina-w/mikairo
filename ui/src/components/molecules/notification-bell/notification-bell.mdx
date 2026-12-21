@@ -27,7 +27,7 @@ NotificationBell renders two other components of the library: an [Icon](?path=/d
 1. **Target:** a 44 px square link (`size-tap`) with the `control` radius, transparent at rest.
 2. **Icon:** the Bell glyph at 20 px (`icon-md`) in `fg-muted`, only seen.
 3. **Badge:** a [CountBadge](?path=/docs/atoms-countbadge--docs) of the unread count, placed 8 px in from the top end corner of the target, over the corner of the icon, only seen; it leaves at 0.
-4. **Name:** `label` as the link's `aria-label`, with the count in it, read in place of the icon and the badge.
+4. **Name:** `label`, with the count in it, as text inside the link: the CountBadge's hidden text, or a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text without unread notices. It is never an `aria-label`, so the name always contains what the badge shows.
 
 <ThemePreview of={NotificationBellStories.Playground} />
 
@@ -164,7 +164,7 @@ NotificationBell has no disabled state: the Notifications page opens offline too
 - [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. `label` says where it leads and how many notices wait there. Verified by `src/components/molecules/notification-bell/notification-bell.test.tsx`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The bell is 44 by 44. Verified by `src/components/molecules/notification-bell/notification-bell.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. `aria-label` names the link and `aria-current="page"` says it is the open page. Verified by `src/components/molecules/notification-bell/notification-bell.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. `label`, as hidden text inside the link, names it and `aria-current="page"` says it is the open page. Verified by `src/components/molecules/notification-bell/notification-bell.test.tsx`.
 
 <table>
   <thead>

@@ -1,6 +1,6 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import { type PointerEvent, type ReactNode, useId, useRef, useState } from 'react';
+import { type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
 import { cn } from '@/lib/cn';
@@ -109,6 +109,24 @@ export function BottomSheet({
     </div>
   );
 
+  // A body that scrolls with nothing focusable inside takes the focus itself, so a keyboard can
+  // scroll it; a body with a field or a button keeps the first focus on that control.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [scrollable, setScrollable] = useState(false);
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body) return;
+    const check = () =>
+      setScrollable(
+        body.scrollHeight > body.clientHeight &&
+          !body.querySelector('a[href], button, input, select, textarea, [tabindex]'),
+      );
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(body);
+    return () => observer.disconnect();
+  });
+
   const content = (
     <>
       {handle}
@@ -126,7 +144,14 @@ export function BottomSheet({
         {lead &&
           (inline ? lead : <RadixDialog.Description asChild>{lead}</RadixDialog.Description>)}
       </div>
-      <div data-part="body" className="-mx-5 min-h-0 flex-1 overflow-y-auto px-5">
+      <div
+        ref={bodyRef}
+        data-part="body"
+        // A scroll container a keyboard must reach to scroll (axe scrollable-region-focusable).
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={scrollable ? 0 : undefined}
+        className="-mx-5 min-h-0 flex-1 overflow-y-auto px-5 focus-visible:outline-(length:--mk-border-width-focus) focus-visible:-outline-offset-(--mk-border-width-focus) focus-visible:outline-action focus-visible:outline-solid"
+      >
         {children}
       </div>
       {footer && <div className="flex gap-3 *:flex-1">{footer}</div>}

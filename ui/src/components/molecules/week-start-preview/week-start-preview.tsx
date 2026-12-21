@@ -88,28 +88,28 @@ export function WeekStartPreview({
       </div>
       <dl className="flex flex-col gap-3">
         {weeks.map(([part, week]) => (
-          <div key={part} className="flex items-start gap-3">
-            <span
-              aria-hidden="true"
-              className={cn('mt-1 size-3 shrink-0 rounded-full', swatchClasses[part])}
-            />
-            <div className="flex min-w-0 flex-col">
-              <dt>
-                <Text as="span" variant="label">
-                  {week.label}
-                </Text>
-              </dt>
-              <dd>
-                <Text as="span" variant="bodySm">
-                  {week.range}
-                </Text>
-              </dd>
-              <dd>
-                <Text as="span" variant="caption" tone="muted">
-                  {week.length}
-                </Text>
-              </dd>
-            </div>
+          // A dl takes only dt and dd inside each div, so the swatch sits in the term and the
+          // details are indented past it.
+          <div key={part} className="flex min-w-0 flex-col">
+            <dt className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className={cn('size-3 shrink-0 rounded-full', swatchClasses[part])}
+              />
+              <Text as="span" variant="label">
+                {week.label}
+              </Text>
+            </dt>
+            <dd className="ms-6">
+              <Text as="span" variant="bodySm">
+                {week.range}
+              </Text>
+            </dd>
+            <dd className="ms-6">
+              <Text as="span" variant="caption" tone="muted">
+                {week.length}
+              </Text>
+            </dd>
           </div>
         ))}
       </dl>

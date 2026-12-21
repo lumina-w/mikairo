@@ -237,7 +237,7 @@ test('shows text and numeric sizes in tables at their actual size', async ({ pag
   await page.goto('/iframe.html?id=foundations-typography--docs&viewMode=docs');
   const tables = page.locator('.sbdocs-content table');
   for (const [index, count] of [
-    [1, 11],
+    [1, 12],
     [2, 3],
   ] as const) {
     const table = tables.nth(index);

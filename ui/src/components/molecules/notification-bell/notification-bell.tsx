@@ -2,6 +2,7 @@ import { Slot } from '@radix-ui/react-slot';
 import { Bell } from 'lucide-react';
 import { cloneElement, isValidElement, type ReactElement } from 'react';
 import { CountBadge } from '@/components/atoms/count-badge/count-badge';
+import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { Icon } from '@/components/atoms/icon/icon';
 import { cn } from '@/lib/cn';
 
@@ -57,15 +58,18 @@ export function NotificationBell({
   const content = (
     <>
       <Icon icon={Bell} />
-      {count >= 1 && (
+      {/* The name is text inside the link, never an aria-label, so it never contradicts the
+          visible count: the CountBadge says it, and without unread notices a hidden text does. */}
+      {count >= 1 ? (
         <span data-part="badge" className="absolute end-2 top-2 inline-flex">
           <CountBadge count={count} label={label} locale={locale} />
         </span>
+      ) : (
+        <VisuallyHidden>{label}</VisuallyHidden>
       )}
     </>
   );
   const shared = {
-    'aria-label': label,
     'aria-current': current ? ('page' as const) : undefined,
     className: cn(
       'relative inline-flex size-tap shrink-0 cursor-pointer items-center justify-center rounded-control transition-control active:scale-[0.94]',

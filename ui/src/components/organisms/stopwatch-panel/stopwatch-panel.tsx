@@ -25,6 +25,7 @@ export interface StopwatchProgress {
 export type StopwatchStartProps =
   | { startDisabled?: false; startDisabledReason?: never }
   | {
+      /** Blocks Start; it then needs `startDisabledReason`. */
       startDisabled: true;
       /** Why the run cannot start, shown in a tooltip, such as "Another stopwatch is running". */
       startDisabledReason: string;

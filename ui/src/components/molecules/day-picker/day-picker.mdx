@@ -23,7 +23,7 @@ A day picker chooses weekdays in one row of seven round buttons, such as the day
 
 1. **Label:** `label` in the `label` text style, 8 px above the row; with `labelHidden` it stays only as the name of the group.
 2. **Group:** a `group` labelled by the label and described by the error, the seven days 4 px apart.
-3. **Day:** a native button (a radio in the single mode), a circle 44 px across (`control-md`), its letter in 13 px (`font-size-caption`) at the semibold weight, hidden from screen readers; its name is the full day name. Pressed, it fills with `action` and the letter turns `on-action`; not pressed, it has a 1 px `border-control` line on `surface`.
+3. **Day:** a native button (a radio in the single mode), a circle 44 px across (`control-md`), its letter in 13 px (`font-size-caption`) at the semibold weight, hidden from screen readers; its name is the full day name, in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text inside the button, so the name never contradicts the visible letter. Pressed, it fills with `action` and the letter turns `on-action`; not pressed, it has a 1 px `border-control` line on `surface`.
 4. **Error (optional):** a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) in the error tone, 8 px under the row.
 
 <ThemePreview of={DayPickerStories.Playground} />
@@ -80,7 +80,7 @@ Without `dayLabels`, the letters are the narrow weekdays of `locale`, uppercased
 
 ## Sizes
 
-DayPicker has one size: seven circles 44 px across, 4 px apart, 332 px in all. In a narrower column the circles shrink together and stay round, so the row never wraps or scrolls: at a 320 px screen with 16 px margins each circle is about 37 px, above the 24 by 24 px minimum target.
+DayPicker has one size: seven circles 44 px across, 4 px apart, 332 px in all. In a narrower column the circles shrink together and stay round, never below 24 px, so the row never wraps: at a 320 px screen with 16 px margins each circle is about 37 px, above the 24 by 24 px minimum target.
 
 ## States
 

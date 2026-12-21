@@ -10,6 +10,7 @@ import {
 export type EditFieldSaveProps =
   | { saveDisabled?: false; saveDisabledReason?: never; saving?: false; savingReason?: never }
   | {
+      /** Blocks Save, such as while offline; it then needs `saveDisabledReason`. */
       saveDisabled: true;
       /** Why the change cannot be saved, such as "You are offline". */
       saveDisabledReason: string;

@@ -265,6 +265,7 @@ export function Stepper({
       role="group"
       aria-label={ariaLabel}
       aria-labelledby={labelledBy}
+      aria-disabled={disabled || undefined}
       className={cn(
         'inline-flex items-center rounded-control border border-border-control bg-surface transition-control',
         'has-[input:focus-visible]:outline-(length:--mk-border-width-focus) has-[input:focus-visible]:outline-offset-(--mk-offset-focus) has-[input:focus-visible]:outline-action has-[input:focus-visible]:outline-solid',

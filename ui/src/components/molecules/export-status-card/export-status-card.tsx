@@ -14,6 +14,7 @@ export type ExportStatusCardHeadingLevel = 2 | 3;
 export type ExportStatusCardDisabledProps =
   | { exportDisabled?: false; exportDisabledReason?: never }
   | {
+      /** Blocks the export button, such as while offline; it then needs `exportDisabledReason`. */
       exportDisabled: true;
       /** Why the export cannot start, such as "You are offline. Connect to export." */
       exportDisabledReason: string;

@@ -16,6 +16,7 @@ export const STOPWATCH_MAX_MINUTES = 1440;
 export type StopwatchStopSaveProps =
   | { saveDisabled?: false; saveDisabledReason?: never; saving?: false; savingReason?: never }
   | {
+      /** Blocks Save, such as when the run was closed elsewhere; it then needs `saveDisabledReason`. */
       saveDisabled: true;
       /** Why the log cannot be saved, such as "The run was closed on another device". */
       saveDisabledReason: string;

@@ -19,13 +19,17 @@ const labels: DayPickerDayLabels = [
   { letter: 'D', name: 'Domingo' },
 ];
 
+// The name is the hidden full day name; the letter beside it is aria-hidden.
 const names = () =>
-  screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'));
+  screen
+    .getAllByRole('button')
+    .map((button) => button.querySelector('span:not([aria-hidden])')?.textContent ?? null);
 
 describe('DayPicker', () => {
   it('renders on the server as a named group of seven toggle buttons', () => {
     const html = renderToStaticMarkup(<DayPicker label="Días" dayLabels={labels} />);
-    expect(html).toContain('aria-label="Lunes"');
+    expect(html).toContain('>Lunes</span>');
+    expect(html).not.toContain('aria-label="Lunes"');
     render(<DayPicker label="Días" dayLabels={labels} defaultValue={[1]} />);
     const group = screen.getByRole('group', { name: 'Días' });
     expect(group).toHaveAttribute('data-selection-mode', 'multiple');
@@ -48,9 +52,11 @@ describe('DayPicker', () => {
 
   it('uppercases the narrow weekdays a locale gives in lowercase', () => {
     render(<DayPicker label="Días" locale="es-CO" />);
-    const letters = screen.getAllByRole('button').map((button) => button.textContent);
+    const letters = screen
+      .getAllByRole('button')
+      .map((button) => button.querySelector('[aria-hidden]')?.textContent ?? '');
     expect(letters.join('')).toBe(letters.join('').toLocaleUpperCase('es-CO'));
-    expect(screen.getAllByRole('button')[0]).toHaveTextContent(
+    expect(letters[0]).toBe(
       new Intl.DateTimeFormat('es-CO', { weekday: 'narrow', timeZone: 'UTC' })
         .format(Date.UTC(2024, 0, 1))
         .toLocaleUpperCase('es-CO'),
@@ -222,7 +228,12 @@ describe('DayPicker', () => {
     render(<DayPicker label="Días" dayLabels={labels} defaultValue={[1]} />);
     const monday = screen.getByRole('button', { name: 'Lunes' });
     const tuesday = screen.getByRole('button', { name: 'Martes' });
-    expect(monday).toHaveClass('basis-(--mk-size-control-md)', 'aspect-square', 'rounded-full');
+    expect(monday).toHaveClass(
+      'w-(--mk-size-control-md)',
+      'min-w-6',
+      'aspect-square',
+      'rounded-full',
+    );
     expect(monday).toHaveClass('bg-action', 'text-on-action');
     expect(tuesday).toHaveClass('border-border-control', 'bg-surface');
   });

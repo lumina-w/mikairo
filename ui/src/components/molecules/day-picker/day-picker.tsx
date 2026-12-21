@@ -96,9 +96,10 @@ function intlLabels(locale?: string): DayPickerDayLabels {
   }) as unknown as DayPickerDayLabels;
 }
 
-// 44 px circles that shrink together, keeping their shape, when the column is narrower.
+// 44 px circles that shrink together, keeping their shape, when the column is narrower, never
+// below the 24 px minimum target. A width, not a flex basis, so a shrink-to-fit parent counts it.
 const circle =
-  'inline-flex aspect-square min-w-0 shrink basis-(--mk-size-control-md) cursor-pointer items-center justify-center rounded-full border text-caption font-(weight:--mk-font-weight-semibold) transition-control focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-offset-(--mk-offset-focus) focus-visible:outline-action focus-visible:outline-solid';
+  'inline-flex aspect-square w-(--mk-size-control-md) min-w-6 shrink cursor-pointer items-center justify-center rounded-full border text-caption font-(weight:--mk-font-weight-semibold) transition-control focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-offset-(--mk-offset-focus) focus-visible:outline-action focus-visible:outline-solid';
 
 const circleState = (pressed: boolean) =>
   pressed
@@ -161,11 +162,11 @@ export function DayPicker(props: DayPickerProps) {
               <RadioGroup.Item
                 key={day}
                 value={String(day)}
-                aria-label={name}
                 data-value={day}
                 className={cn(circle, circleState(selected.includes(day)))}
               >
                 <span aria-hidden="true">{letter}</span>
+                <VisuallyHidden>{name}</VisuallyHidden>
               </RadioGroup.Item>
             );
           })}
@@ -186,12 +187,12 @@ export function DayPicker(props: DayPickerProps) {
                 key={day}
                 type="button"
                 aria-pressed={pressed}
-                aria-label={name}
                 data-value={day}
                 onClick={() => press(day)}
                 className={cn(circle, circleState(pressed))}
               >
                 <span aria-hidden="true">{letter}</span>
+                <VisuallyHidden>{name}</VisuallyHidden>
               </button>
             );
           })}
