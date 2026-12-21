@@ -37,7 +37,7 @@ export function Skeleton({ className, height, shape = 'line', width }: SkeletonP
       aria-hidden="true"
       data-shape={shape}
       style={style}
-      className={cn('block animate-skeleton bg-skeleton', shapeClasses[shape], className)}
+      className={cn('block bg-skeleton', shapeClasses[shape], className)}
     />
   );
 }

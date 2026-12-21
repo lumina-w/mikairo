@@ -16,7 +16,7 @@ Motion communicates changes in state and hierarchy through shared duration and e
 - **Linear:** use for a continuous uniform progression or rotation.
 - **Micro:** use for short tactile feedback and subtle UI transitions.
 - **Sheet:** use for movement of a large floating surface.
-- **Skeleton and sync:** the two loops. `skeleton` is the pulse of the Skeleton placeholder and `sync` the rotation of the Spinner, for any operation in progress. Both stop under reduced motion, so the state also needs a static status, such as the Spinner's `label`; the loop ends when the operation ends and the component is removed.
+- **Loading bar and sync:** the two loops. `loading-bar` is the thin bar that crosses the top of a SkeletonRegion and `sync` the rotation of the Spinner, for any operation in progress. Both stop under reduced motion, so the state also needs a static status, such as the region's or the Spinner's `label`; the loop ends when the operation ends and the component is removed. The skeleton blocks themselves never move.
 - **Standard:** use for state transitions that settle into their destination.
 - Delay, duration and easing must communicate state. Do not delay access to functionality merely to complete an effect.
 
@@ -35,7 +35,7 @@ The bars share a timeline from zero to the longest duration, so their lengths sh
     micro: 'Tactile feedback',
     base: 'Ordinary state changes',
     sheet: 'Large surface transitions',
-    skeleton: 'Loading placeholder cycle',
+    loadingBar: 'Loading bar sweep',
     sync: 'Spinner rotation',
   }}
 />
@@ -53,7 +53,7 @@ Each graph plots progress against elapsed time. A straight line maintains consta
 
 ### Animations
 
-Each animation of the theme combines a keyframe set with the duration and easing roles above. The Reduced motion column shows what replaces it when reduced motion is requested. Today `fade-in` (Tooltip, Popover, Banner, FieldMessage, PasswordRequirements and the ConfirmDialog overlay), `dialog-in` (ConfirmDialog), `toast-in` (Toast), `skeleton` (Skeleton) and `sync` (Spinner) are in use; `check-pop`, `coin-rise`, `flame-grow`, `milestone-disc` and `sheet-in` wait for their components.
+Each animation of the theme combines a keyframe set with the duration and easing roles above. The Reduced motion column shows what replaces it when reduced motion is requested. Today `fade-in` (Tooltip, Popover, Banner, FieldMessage, PasswordRequirements and the ConfirmDialog overlay), `dialog-in` (ConfirmDialog), `toast-in` (Toast), `loading-in` and `loading-bar` (SkeletonRegion) and `sync` (Spinner) are in use; `check-pop`, `coin-rise`, `flame-grow`, `milestone-disc` and `sheet-in` wait for their components.
 
 <AnimationTable
   uses={{
@@ -64,7 +64,8 @@ Each animation of the theme combines a keyframe set with the duration and easing
     'flame-grow': 'Streak flame growing',
     'milestone-disc': 'Milestone badge entrance',
     'sheet-in': 'Sheet entrance',
-    skeleton: 'Loading placeholder',
+    'loading-bar': 'Loading bar of a SkeletonRegion',
+    'loading-in': 'SkeletonRegion entrance after the loading delay',
     sync: 'Spinner rotation',
     'toast-in': 'Toast entrance',
   }}
@@ -78,16 +79,19 @@ How long content stays before it leaves on its own. A timing is not motion: it k
   group="timing"
   values={tokens.timing}
   preview="duration"
-  uses={{ toastDwell: 'Time a toast stays before it dismisses itself' }}
+  uses={{
+    loadingDelay: 'Wait before a SkeletonRegion appears, so a fast load shows no skeleton',
+    toastDwell: 'Time a toast stays before it dismisses itself',
+  }}
 />
 
 ## Modes and preferences
 
-Dark mode and forced colors retain the motion scale. The generated duration variables become `0ms` in reduced-motion mode; the timing variables keep their value. The theme additionally replaces every entrance animation with an opacity fade of `motion-reduced-fade` (150 ms), the one value reduced motion keeps because a fade is not movement, and stops the skeleton and sync loops (the Reduced motion column above). Transitions (hover, press, exits) read the zeroed durations, so they become instant. Consumers must respect reduced motion and use static feedback for nonessential movement. See [Installation](?path=/docs/guides-installation--docs) for theme configuration.
+Dark mode and forced colors retain the motion scale. The generated duration variables become `0ms` in reduced-motion mode; the timing variables keep their value. The theme additionally replaces every entrance animation with an opacity fade of `motion-reduced-fade` (150 ms), the one value reduced motion keeps because a fade is not movement, and stops the loading bar and sync loops (the Reduced motion column above). Transitions (hover, press, exits) read the zeroed durations, so they become instant. Consumers must respect reduced motion and use static feedback for nonessential movement. See [Installation](?path=/docs/guides-installation--docs) for theme configuration.
 
 ## Accessibility
 
-- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). When nonessential automatically moving content lasts more than five seconds alongside other content, give the user a way to pause, stop or hide it. In the product the only loops are `skeleton` (Skeleton) and `sync` (Spinner), which run while their operation is active and stop under reduced motion; on this page each table of looping previews has one pause button. The page control is verified by `e2e/foundations.a11y.spec.ts`. That the loop ends with the operation is not verified: neither component knows the operation, so the screen that shows one removes it when the work ends.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). When nonessential automatically moving content lasts more than five seconds alongside other content, give the user a way to pause, stop or hide it. In the product the only loops are `loading-bar` (SkeletonRegion) and `sync` (Spinner), which run while their operation is active and stop under reduced motion; on this page each table of looping previews has one pause button. The page control is verified by `e2e/foundations.a11y.spec.ts`. That the loop ends with the operation is not verified: neither component knows the operation, so the screen that shows one removes it when the work ends.
 - [2.3.1 Three Flashes or Below Threshold](https://www.w3.org/TR/WCAG22/#three-flashes-or-below-threshold). Keep flashing effects within the criterion's limit. No animation flashes: each one moves, scales or fades once, or pulses slower than once a second. Verified by review of the Animations table; no automated test.
 - [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). AAA, required by the corporate design-system standard. Nonessential interaction animation must be disableable: every duration becomes `0ms` under reduced motion, and entrances keep only the `motion-reduced-fade` opacity fade. Verified by `tests/foundations.test.ts`.
 
@@ -106,7 +110,7 @@ Dark mode and forced colors retain the motion scale. The generated duration vari
 </div>
 ```
 
-The durations already become `0ms` under reduced motion, so a transition built on them needs no media query. Add a `motion-reduce:` override only to remove movement itself, such as a translate on exit. Use the CSS variables for custom transitions inside the library rather than hard-coded timing values, and use Spinner and Skeleton instead of `animate-sync` and `animate-skeleton` directly.
+The durations already become `0ms` under reduced motion, so a transition built on them needs no media query. Add a `motion-reduce:` override only to remove movement itself, such as a translate on exit. Use the CSS variables for custom transitions inside the library rather than hard-coded timing values, and use Spinner and SkeletonRegion instead of `animate-sync`, `animate-loading-in` and `animate-loading-bar` directly.
 
 Code that waits for a transition to end reads the duration at run time instead of hard-coding it, and falls back to the reduced fade when the duration is `0ms`, as Input, Toast and Banner do:
 

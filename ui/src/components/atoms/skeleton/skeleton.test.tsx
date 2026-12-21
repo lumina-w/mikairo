@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { Skeleton } from '@/components/atoms/skeleton';
 
 describe('Skeleton', () => {
-  it('renders a hidden, pulsing line by default', () => {
+  it('renders a hidden, still line by default', () => {
     const html = renderToStaticMarkup(<Skeleton />);
     expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain('animate-skeleton');
+    expect(html).not.toMatch(/animate-/);
     expect(html).toContain('data-shape="line"');
   });
 

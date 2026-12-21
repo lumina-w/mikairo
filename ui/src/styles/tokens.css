@@ -275,7 +275,7 @@
   --mk-motion-duration-micro: 150ms;
   --mk-motion-duration-base: 200ms;
   --mk-motion-duration-sheet: 250ms;
-  --mk-motion-duration-skeleton: 1200ms;
+  --mk-motion-duration-loading-bar: 1400ms;
   --mk-motion-duration-sync: 1400ms;
   --mk-motion-reduced-fade: 150ms;
   --mk-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -296,6 +296,7 @@
   --mk-layout-section-spacing-min: 64px;
   --mk-layout-section-spacing-max: 112px;
   --mk-timing-toast-dwell: 3200ms;
+  --mk-timing-loading-delay: 400ms;
   --mk-z-index-header: 10;
   --mk-z-index-mini-timer: 20;
   --mk-z-index-sheet: 30;
@@ -533,7 +534,7 @@
     --mk-motion-duration-micro: 0ms;
     --mk-motion-duration-base: 0ms;
     --mk-motion-duration-sheet: 0ms;
-    --mk-motion-duration-skeleton: 0ms;
+    --mk-motion-duration-loading-bar: 0ms;
     --mk-motion-duration-sync: 0ms;
   }
 }

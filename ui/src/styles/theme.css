@@ -174,7 +174,10 @@
   --animate-fade-in: fade-in var(--mk-motion-duration-micro) linear;
   --animate-milestone-disc: milestone-disc var(--mk-motion-duration-sheet)
     var(--mk-motion-easing-standard);
-  --animate-skeleton: skeleton-pulse var(--mk-motion-duration-skeleton) ease-in-out infinite;
+  /* The loading bar of a SkeletonRegion; the region itself fades in after the loading delay. */
+  --animate-loading-bar: loading-bar var(--mk-motion-duration-loading-bar) ease-in-out infinite;
+  --animate-loading-in: fade-in var(--mk-motion-duration-micro) linear
+    var(--mk-timing-loading-delay) both;
   --animate-sync: spin var(--mk-motion-duration-sync) linear infinite;
 
   @keyframes check-pop {
@@ -254,13 +257,12 @@
       opacity: 1;
     }
   }
-  @keyframes skeleton-pulse {
-    0%,
-    100% {
-      opacity: 1;
+  @keyframes loading-bar {
+    from {
+      transform: translateX(-100%);
     }
-    50% {
-      opacity: 0.6;
+    to {
+      transform: translateX(250%);
     }
   }
   @keyframes spin {
@@ -428,8 +430,12 @@
     animation: fade-in var(--mk-motion-reduced-fade) linear;
   }
   .animate-sync,
-  .animate-skeleton {
+  .animate-loading-bar {
     animation: none;
+  }
+  /* The delay is not motion: the region still waits, then appears with the reduced fade. */
+  .animate-loading-in {
+    animation: fade-in var(--mk-motion-reduced-fade) linear var(--mk-timing-loading-delay) both;
   }
   html[data-theme-ready] body {
     transition: none;

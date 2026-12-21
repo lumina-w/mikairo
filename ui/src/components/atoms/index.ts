@@ -20,6 +20,7 @@ export type {
 export { CategoryDot, categoryColors } from '@/components/atoms/category-dot';
 export type {
   CategoryColor,
+  CategoryDotColorProps,
   CategoryDotProps,
   CategoryDotSize,
 } from '@/components/atoms/category-dot';
@@ -130,7 +131,11 @@ export type { StatusControlProps, StatusControlStatus } from '@/components/atoms
 export { StatusPill } from '@/components/atoms/status-pill';
 export type { StatusPillProps, StatusPillTone } from '@/components/atoms/status-pill';
 export { StreakFlame } from '@/components/atoms/streak-flame';
-export type { StreakFlameProps, StreakFlameTier } from '@/components/atoms/streak-flame';
+export type {
+  StreakFlameProps,
+  StreakFlameTier,
+  StreakFlameUnit,
+} from '@/components/atoms/streak-flame';
 export { Switch } from '@/components/atoms/switch';
 export type { SwitchDisabledProps, SwitchProps } from '@/components/atoms/switch';
 export { Tab } from '@/components/atoms/tab';

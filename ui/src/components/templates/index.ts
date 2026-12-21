@@ -12,3 +12,12 @@ export type {
   OnboardingProgress,
   OnboardingTemplateProps,
 } from '@/components/templates/onboarding-template';
+export { PageLoading } from '@/components/templates/page-loading';
+export type { PageLoadingProps } from '@/components/templates/page-loading';
+export { SteppedFormTemplate } from '@/components/templates/stepped-form-template';
+export type {
+  SteppedFormBack,
+  SteppedFormClose,
+  SteppedFormProgress,
+  SteppedFormTemplateProps,
+} from '@/components/templates/stepped-form-template';
