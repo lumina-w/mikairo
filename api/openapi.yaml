@@ -7135,7 +7135,7 @@ components:
             status: 401
             code: authentication_required
     Forbidden:
-      description: 'Authenticated but not allowed. Codes: `permission_denied`, `email_not_verified`, `preset_not_editable`.'
+      description: 'Authenticated but not allowed. Codes: `permission_denied`, `preset_not_editable`.'
       content:
         application/problem+json:
           schema:
@@ -7212,7 +7212,7 @@ components:
         `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`,
         `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`,
         `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken`,
-        `habit_archived`, `export_not_ready`, `month_day_confirmation_required`, `stopwatch_not_allowed`,
+        `habit_archived`, `month_day_confirmation_required`, `stopwatch_not_allowed`,
         `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`), `focus_no_block` (with `next_block_start`),
         `plan_limit_reached` (with `limit`).'
       content:
@@ -7577,9 +7577,7 @@ components:
       - calendar_series_taken
       - confirmation_mismatch
       - day_already_logged
-      - email_not_verified
       - export_expired
-      - export_not_ready
       - focus_calendar_link_broken
       - focus_calendar_not_connected
       - focus_habit_not_linked

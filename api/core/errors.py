@@ -23,7 +23,6 @@ class ErrorCode:
     AUTHENTICATION_REQUIRED = "authentication_required"
     REAUTHENTICATION_REQUIRED = "reauthentication_required"
     PERMISSION_DENIED = "permission_denied"
-    EMAIL_NOT_VERIFIED = "email_not_verified"
     NOT_FOUND = "not_found"
     METHOD_NOT_ALLOWED = "method_not_allowed"
     NOT_ACCEPTABLE = "not_acceptable"
@@ -86,7 +85,6 @@ TITLES: dict[str, Any] = {
     ErrorCode.AUTHENTICATION_REQUIRED: _("Authentication required"),
     ErrorCode.REAUTHENTICATION_REQUIRED: _("Recent authentication required"),
     ErrorCode.PERMISSION_DENIED: _("Permission denied"),
-    ErrorCode.EMAIL_NOT_VERIFIED: _("Email not verified"),
     ErrorCode.NOT_FOUND: _("Not found"),
     ErrorCode.METHOD_NOT_ALLOWED: _("Method not allowed"),
     ErrorCode.NOT_ACCEPTABLE: _("Not acceptable"),
@@ -116,7 +114,6 @@ TITLES: dict[str, Any] = {
     "period_not_failed": _("The period was not failed"),
     "period_already_protected": _("The period is already protected"),
     "sync_cursor_expired": _("Sync cursor expired"),
-    "export_not_ready": _("Export not ready"),
     ErrorCode.DAY_ALREADY_LOGGED: _("Already logged"),
     ErrorCode.HABIT_ARCHIVED: _("The habit is archived"),
     ErrorCode.HABIT_TITLE_TAKEN: _("That habit already exists"),

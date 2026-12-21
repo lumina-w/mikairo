@@ -21,8 +21,8 @@ summarized in `api/docs/security.md` and `web/docs/architecture.md`.
   Google-only accounts setting their first one).
 - **SR-4 Session cookies.** `httpOnly`, `Secure`, `SameSite=Lax`, scoped to
   `APP_DOMAIN` (host-only cookie); session id rotated on login; idle timeout 30 days with
-  sliding renewal (`SESSION_COOKIE_AGE`); absolute lifetime 180 days, not
-  enforced yet (open: no absolute expiry is coded). No authentication token is ever
+  sliding renewal (`SESSION_COOKIE_AGE`); absolute lifetime 180 days from login
+  (`SESSION_ABSOLUTE_AGE`, `core.middleware.AbsoluteSessionMiddleware`). No authentication token is ever
   readable by JavaScript.
 - **SR-5 CSRF.** Django CSRF middleware on every unsafe method; token
   delivered by `GET /api/v1/auth/csrf` and sent in the `X-CSRFToken` header;
@@ -78,8 +78,8 @@ summarized in `api/docs/security.md` and `web/docs/architecture.md`.
   `logout`, `password_change`, `password_reset`, `calendar_connect`,
   `calendar_disconnect`, `data_export`, `account_delete`, `account_restore`.
   Each with actor, action, timestamp, HMAC-hashed IP and user agent. No
-  content payloads. Retention 1 year, not automated yet (open: no cleaner
-  purges `AuditLog`). Admin access is logged by Django's admin
+  content payloads. Retention 1 year (`AUDIT_LOG_RETENTION_DAYS`), purged by the daily
+  `cleanup_expired` cleaner `core.audit.purge_old_audit_logs`. Admin access is logged by Django's admin
   log.
 
 ## Data protection

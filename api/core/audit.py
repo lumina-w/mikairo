@@ -3,10 +3,12 @@
 import hashlib
 import hmac
 import logging
+from datetime import timedelta
 from typing import Any
 
 from django.conf import settings
 from django.http import HttpRequest
+from django.utils import timezone
 
 from core.models import AuditAction, AuditLog
 
@@ -48,3 +50,9 @@ def record(
         )
     except Exception:
         logger.exception("audit_write_failed", extra={"action": str(action)})
+
+
+def purge_old_audit_logs() -> int:
+    """Daily cleaner: audit rows past their one year retention (SR-13)."""
+    limit = timezone.now() - timedelta(days=settings.AUDIT_LOG_RETENTION_DAYS)
+    return int(AuditLog.objects.filter(created_at__lt=limit).delete()[0])

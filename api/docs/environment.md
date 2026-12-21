@@ -30,7 +30,8 @@ production.
 | `SECURE_SSL_REDIRECT` | C | Default true in production; the proxy terminates TLS |
 | `SECURE_HSTS_SECONDS` | C | Default one year |
 | `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` | C | Forced true in production |
-| `SESSION_COOKIE_AGE` | C | Session lifetime in seconds (SR-4) |
+| `SESSION_COOKIE_AGE` | C | Idle session lifetime in seconds, sliding (SR-4) |
+| `SESSION_ABSOLUTE_AGE` | C | Absolute session lifetime from login in seconds, default 180 days (SR-4) |
 | `LOG_LEVEL` | C | Logging level |
 
 ## Database and cache
@@ -117,6 +118,7 @@ A local Lúmina OS (luminaw-os-back) pulls this stack's internal APIs with ficti
 |---|---|---|
 | `SYNC_MAX_OPERATIONS` | constant | Operations per push, 500; fixed by the contract (`maxItems`), not read from the environment |
 | `TOMBSTONE_RETENTION_DAYS` | C | Retention of soft deletes, default 90 |
+| `AUDIT_LOG_RETENTION_DAYS` | C | Retention of `AuditLog` rows, default 365 (SR-13) |
 | `EXPORT_STORAGE_PATH` | C | Directory for export archives (outside the web root) |
 | `EXPORT_LINK_TTL_HOURS` | C | Lifetime of an export download link, default 72 |
 | `ACCOUNT_DELETION_GRACE_DAYS` | C | Grace period before deletion runs, default 7 |
