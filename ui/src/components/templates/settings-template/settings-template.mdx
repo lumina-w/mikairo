@@ -126,5 +126,33 @@ The sub-navigation comes before the content in the reading and Tab order. Below 
         </PracticeExample>
       </td>
     </tr>
+    <tr>
+      <td>
+        Name the navigation with <code>navLabel</code>.
+        <PracticeExample>
+          <code>{'<SettingsTemplate navLabel="Settings sections" nav={nav} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a second navigation landmark unnamed.
+        <PracticeExample>
+          <code>{'<SettingsTemplate navLabel="" nav={nav} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Wrap the template in a <code>PageTemplate</code> that holds the h1.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Settings"><SettingsTemplate … /></PageTemplate>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use the template as the whole page, with no title.
+        <PracticeExample>
+          <code>{'<SettingsTemplate … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
   </tbody>
 </table>

@@ -167,5 +167,33 @@ ListSection takes no keyboard input: the rows inside it hold the controls, in th
         </PracticeExample>
       </td>
     </tr>
+    <tr>
+      <td>
+        Put a notice about the whole section in <code>banner</code>.
+        <PracticeExample>
+          <code>{'<ListSection banner={<Banner … />} title="Preferences" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the notice between two rows.
+        <PracticeExample>
+          <code>{'<ListRow … /><Banner … /><ListRow … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Explain the section in one short <code>footer</code> line.
+        <PracticeExample>
+          <code>{'<ListSection footer="Sessions end after 180 days." />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the explanation as a row without a control.
+        <PracticeExample>
+          <code>{'<ListRow title="Sessions end after 180 days." />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
   </tbody>
 </table>

@@ -176,5 +176,33 @@ The heading takes the focus by script only (`tabIndex={-1}`): Tab never stops on
         </PracticeExample>
       </td>
     </tr>
+    <tr>
+      <td>
+        Name the browser tab with <code>documentTitle</code>.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Week" documentTitle={`Week, ${appName}`} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave every page with the same tab title.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Week" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put the page actions in <code>actions</code>, next to the title.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Habits" actions={<Button … />} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the main action at the end of the content.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Habits">{list}<Button … /></PageTemplate>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
   </tbody>
 </table>
