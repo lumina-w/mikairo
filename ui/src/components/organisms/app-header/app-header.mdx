@@ -1,0 +1,264 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as AppHeaderStories from './app-header.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={AppHeaderStories} />
+
+# AppHeader
+
+## Overview
+
+**Status:** `beta`
+
+The app header is the top bar of every page of the AppShell. At the start it says the current week and its dates; at the end it holds the sync state, the notification bell and the coins, in that order. Below 768 px it shows the product's mark and stacks the two lines; from 768 px it sits on `surface` with a bottom border and puts the lines on one baseline; from 1024 px it also holds the MiniTimer of a running session or stopwatch.
+
+AppHeader renders a [Logo](?path=/docs/atoms-logo--docs). The controls at the end come from the product: a [SyncIndicator](?path=/docs/molecules-syncindicator--docs), a [NotificationBell](?path=/docs/molecules-notificationbell--docs) and a [CoinCounter](?path=/docs/molecules-coincounter--docs). It is a `header`, the `banner` landmark of the page.
+
+## When to use
+
+- **The top of every page of the AppShell:** one per page, placed by the AppShell.
+- **The title of the page:** Use a [Text](?path=/docs/atoms-text--docs) `h1` in the content.
+- **The pages before sign-in:** Use the [AuthTemplate](?path=/docs/templates-authtemplate--docs), which has its own header.
+- **The navigation:** Use the [BottomNav](?path=/docs/organisms-bottomnav--docs) or the [SideNav](?path=/docs/organisms-sidenav--docs).
+
+## Anatomy
+
+1. **Bar:** 56 px on `header-bg` with a blur below 768 px; 64 px on `surface` with a 1 px `border` at the bottom from 768 px.
+2. **Mark:** the [Logo](?path=/docs/atoms-logo--docs) isotype, named by `productName`, below 768 px only.
+3. **Week:** `heading` at 14 px `semibold` in `fg`; `subheading` at 12 px `medium` in `fg-muted`, under it below 768 px and on the same baseline from 768 px. Each truncates on one line.
+4. **Timer:** the optional MiniTimer, from 1024 px only, before the controls.
+5. **Controls:** what the product passes, 4 px apart: the [SyncIndicator](?path=/docs/molecules-syncindicator--docs), the [NotificationBell](?path=/docs/molecules-notificationbell--docs) and the [CoinCounter](?path=/docs/molecules-coincounter--docs).
+
+<ThemePreview of={AppHeaderStories.Playground} />
+
+## Variants
+
+### Mobile
+
+56 px with the mark and the two lines stacked.
+
+**When to use:** below 768 px; `responsive` picks it.
+
+**When not to use:** a preview of the desktop bar; set `desktop`.
+
+<ThemePreview of={AppHeaderStories.Playground} />
+
+### Desktop
+
+64 px on `surface` with a bottom border, the two lines on one baseline and room for the timer.
+
+**When to use:** from 768 px; `responsive` picks it.
+
+**When not to use:** a phone; the bar is too tall and the mark is missing.
+
+<ThemePreview of={AppHeaderStories.Desktop} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Layout</th>
+      <th>Size token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Mobile</td>
+      <td>
+        <code>size-header</code> (56 px)
+      </td>
+      <td>Below 768 px.</td>
+      <ThemePreview of={AppHeaderStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Desktop</td>
+      <td>
+        <code>size-header-desktop</code> (64 px)
+      </td>
+      <td>From 768 px.</td>
+      <ThemePreview of={AppHeaderStories.Desktop} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Synced</td>
+      <td>
+        Everything is saved: the SyncIndicator draws nothing, so the bell and the coins remain.
+      </td>
+      <ThemePreview of={AppHeaderStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Offline</td>
+      <td>The SyncIndicator shows the offline state with the pending count.</td>
+      <ThemePreview of={AppHeaderStories.Offline} layout="cells" />
+    </tr>
+    <tr>
+      <td>Nothing unread</td>
+      <td>The bell has no badge.</td>
+      <ThemePreview of={AppHeaderStories.NothingUnread} layout="cells" />
+    </tr>
+    <tr>
+      <td>Without dates</td>
+      <td>
+        No <code>subheading</code>: the week alone.
+      </td>
+      <ThemePreview of={AppHeaderStories.WithoutDates} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The states of the controls belong to them (see [SyncIndicator](?path=/docs/molecules-syncindicator--docs), [NotificationBell](?path=/docs/molecules-notificationbell--docs) and [CoinCounter](?path=/docs/molecules-coincounter--docs)). AppHeader has no interactive state of its own.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Bar, mobile', token: '--mk-size-header' },
+    { part: 'Bar, mobile', token: '--mk-color-header-bg' },
+    { part: 'Bar, desktop', token: '--mk-size-header-desktop' },
+    { part: 'Bar, desktop', token: '--mk-color-surface' },
+    { part: 'Bottom border', token: '--mk-color-border' },
+    { part: 'Bottom border', token: '--mk-border-width-default' },
+    { part: 'Sides, mobile', token: '--mk-space-4' },
+    { part: 'Sides, desktop', token: '--mk-space-6' },
+    { part: 'Layout switch', token: '--mk-breakpoint-md' },
+    { part: 'Timer switch', token: '--mk-breakpoint-lg' },
+    { part: 'Week', token: '--mk-font-size-sm' },
+    { part: 'Week', token: '--mk-font-weight-semibold' },
+    { part: 'Week', token: '--mk-color-fg' },
+    { part: 'Dates', token: '--mk-font-size-xs' },
+    { part: 'Dates', token: '--mk-font-weight-medium' },
+    { part: 'Dates', token: '--mk-color-fg-muted' },
+    { part: 'Gap between controls', token: '--mk-space-1' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={AppHeaderStories} />
+
+`heading` is the week and `subheading` its dates. `productName` names the mark, from `APP_NAME`. `children` are the controls at the end, in order. `timer` takes the MiniTimer of a running session. `layout` is `responsive` by default. `className` places the bar, such as `sticky top-0`.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The mark is an image named by `productName`. Verified by `src/components/organisms/app-header/app-header.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `header`, the `banner` landmark, with the week as text. Verified by `src/components/organisms/app-header/app-header.test.tsx`.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the week, the timer, then the controls. Verified by `src/components/organisms/app-header/app-header.test.tsx`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. `fg` and `fg-muted` on `header-bg` and `surface` in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two directions. The lines truncate and the timer leaves below 1024 px, so the bar fits a 320 px screen. Verified by `src/components/organisms/app-header/app-header.test.tsx`.
+
+AppHeader takes no keyboard input of its own. Tab reaches the timer and then each control, in order; their keys are in their own pages.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the timer and the controls, in order.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Heading:** the current week, such as "Week 51".
+- **Subheading:** its dates in the person's locale, such as "15 to 21 December".
+- **Product name:** from `APP_NAME`, never written by hand.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Keep the controls in their order.
+        <PracticeExample>
+          <code>
+            {
+              '<AppHeader ...><SyncIndicator ... /><NotificationBell ... /><CoinCounter ... /></AppHeader>'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Add actions of the page to the header.
+        <PracticeExample>
+          <code>{'<AppHeader ...><Button icon={Plus}>New habit</Button></AppHeader>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put the page title in the content as an <code>h1</code>.
+        <PracticeExample>
+          <code>{'<Text as="h1" variant="heading1">Today</Text>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the page title in the header.
+        <PracticeExample>
+          <code>{'<AppHeader heading="Today" ... />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the running session's MiniTimer as <code>timer</code>.
+        <PracticeExample>
+          <code>{'<AppHeader timer={running && <MiniTimer ... />} ... />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the timer among the controls.
+        <PracticeExample>
+          <code>{'<AppHeader ...><MiniTimer ... /><CoinCounter ... /></AppHeader>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the product name from <code>APP_NAME</code>.
+        <PracticeExample>
+          <code>{'<AppHeader productName={config.appName} ... />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the product name by hand.
+        <PracticeExample>
+          <code>{'<AppHeader productName="My app" ... />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
