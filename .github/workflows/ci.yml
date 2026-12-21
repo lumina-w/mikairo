@@ -54,7 +54,7 @@ jobs:
               - 'deploy/**'
             web:
               - 'web/**'
-              - 'ui/docs/design/**'
+              - 'ui/**'
             ui:
               - 'ui/**'
             page:
@@ -200,8 +200,9 @@ jobs:
           docker run --rm --user 0 -e CI=true \
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
             --add-host app.mikairo.localhost:127.0.0.1 \
-            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/web/node_modules -w /app/web \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/ui/node_modules -v /app/web/node_modules -w /app/web \
             "mikairo-web-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm --filter @mikairo/ui run build
             pnpm run api:check
             pnpm run lint
             pnpm run format:check
@@ -242,8 +243,9 @@ jobs:
           docker run --rm --user 0 -e CI=true \
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
             --add-host app.mikairo.localhost:127.0.0.1 \
-            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/web/node_modules -w /app/web \
+            -v "$GITHUB_WORKSPACE:/app" -v /app/node_modules -v /app/ui/node_modules -v /app/web/node_modules -w /app/web \
             "mikairo-web-dev:${{ github.sha }}" bash -euo pipefail -c '
+            pnpm --filter @mikairo/ui run build
             pnpm run test:e2e
           '
       - uses: actions/upload-artifact@v7
