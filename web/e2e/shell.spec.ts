@@ -53,12 +53,11 @@ test.describe('360 px', () => {
       '/week',
       '/calendar',
       '/sessions',
-      '/dashboard',
+      '/reports',
       '/archive',
       '/shop',
       '/categories',
       '/habits/new',
-      '/report/2026-11-02',
       '/settings',
       '/settings/sync',
     ]) {

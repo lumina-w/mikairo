@@ -4,7 +4,9 @@ test.describe('shop and streak freeze', () => {
   test('buys a freeze and applies it to a missed period (R19)', async ({ page }) => {
     await page.goto('/shop');
     await expect(page.getByRole('heading', { level: 1, name: 'Tienda de monedas' })).toBeVisible();
-    await expect(page.getByText('+5 al cerrar un periodo con el mínimo')).toBeVisible();
+    await expect(
+      page.getByText('+2 cuando un hábito diario cierra el día con el mínimo'),
+    ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Periodos que puedes proteger' })).toBeVisible();
     await expectAccessible(page);
 

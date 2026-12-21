@@ -18,8 +18,8 @@ test.describe('settings', () => {
 
   test('saves the device alerts on the account', async ({ page }) => {
     await page.goto('/settings/notifications');
-    await expect(page.getByText('Lunes, 9:00')).toBeVisible();
-    const report = page.getByRole('switch', { name: 'Reporte semanal' });
+    await expect(page.getByText('Primer día de cada semana, mes y trimestre, 9:00')).toBeVisible();
+    const report = page.getByRole('switch', { name: 'Reportes', exact: true });
     await expect(report).toHaveAttribute('aria-checked', 'true');
     await report.click();
     // The server copy of PATCH /me (the mock echoes it) keeps the switch off.

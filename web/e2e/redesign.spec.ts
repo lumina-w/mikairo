@@ -1,7 +1,7 @@
 import { expect, expectAccessible, test } from '@e2e/fixtures';
 
 test.describe('habit screens during the rules redesign', () => {
-  for (const route of ['/today', '/habits/new', '/categories', '/archive']) {
+  for (const route of ['/today', '/habits/new', '/categories', '/archive', '/reports']) {
     test(`${route} says the screen is being redesigned`, async ({ page }) => {
       await page.goto(route);
       await expect(
