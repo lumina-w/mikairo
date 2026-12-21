@@ -14,7 +14,7 @@ A scale field asks one question answered with a number, such as how much experie
 
 It is built from these library components:
 
-- [Segment](?path=/docs/atoms-segment--docs): one `tile` per number, a radio of the Radix radio group the fieldset is.
+- [Segment](?path=/docs/atoms-segment--docs): one `tile` per number, a radio of the Radix radio group the fieldset is. A disabled one keeps its focus and opens a [Tooltip](?path=/docs/atoms-tooltip--docs) with its reason.
 - [Text](?path=/docs/atoms-text--docs): the visible legend in the `label` style, and both anchors in the `caption` style, `muted`.
 - [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the legend when `legendHidden` is set, kept as the name of the group.
 - [FieldMessage](?path=/docs/molecules-fieldmessage--docs): the `hint` under the legend and the `error` under the anchors.
@@ -133,8 +133,8 @@ ScaleField has one size: the grid is at most 320 px wide, and each tile is a squ
         Disabled (<code>disabled</code>)
       </td>
       <td>
-        The scale cannot change now: every tile is dimmed and out of the tab order; a chosen one
-        keeps its fill.
+        The scale cannot change now: every tile is dimmed but keeps its focus, its tooltip gives the{' '}
+        <code>disabledReason</code>, and a chosen one keeps its fill.
       </td>
       <ThemePreview of={ScaleFieldStories.Disabled} layout="cells" />
     </tr>
@@ -157,9 +157,9 @@ ScaleField has one size: the grid is at most 320 px wide, and each tile is a squ
 
 ## Props
 
-<PropsTable of={ScaleFieldStories} />
+<PropsTable of={ScaleFieldStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
 
-The scale is controlled: pass `value` and update it from `onValueChange`, which reports a number; leave `value` out until the person chooses. `name` sends the chosen number with a form, and `required` marks the radio group with `aria-required`. `labels.minAnchor` and `labels.maxAnchor` say what the ends mean, shown under the grid and added after the number in the names of the first and last tiles (1, No experience). `labels.valueLabel` names every tile, and its text must start with the number; without it the number alone names the tile. The scale never checks the answer: the product sets `error`.
+The scale is controlled: pass `value` and update it from `onValueChange`, which reports a number; leave `value` out until the person chooses. `name` sends the chosen number with a form, and `required` marks the radio group with `aria-required`. `labels.minAnchor` and `labels.maxAnchor` say what the ends mean, shown under the grid and added after the number in the names of the first and last tiles (1, No experience). `labels.valueLabel` names every tile, and its text must start with the number; without it the number alone names the tile. `disabled` blocks every tile and requires `disabledReason`. The scale never checks the answer: the product sets `error`.
 
 ## Accessibility
 
@@ -169,7 +169,7 @@ The scale is controlled: pass `value` and update it from `onValueChange`, which 
 - [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. Every tile's name starts with its number. Verified by `src/components/molecules/scale-field/scale-field.test.tsx`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every tile is at least 44 by 44 px. Verified by `src/components/atoms/segment/segment.test.tsx`.
 - [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. The error marks the radio group invalid, describes it and is announced. Verified by `src/components/molecules/scale-field/scale-field.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The radio group is named by its legend, hidden or not, and each tile is a radio that exposes `aria-checked`. Verified by `src/components/molecules/scale-field/scale-field.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The radio group is named by its legend, hidden or not, and each tile is a radio that exposes `aria-checked`; a disabled tile is `aria-disabled` and described by its reason. Verified by `src/components/molecules/scale-field/scale-field.test.tsx`.
 
 <table>
   <thead>
@@ -190,20 +190,27 @@ The scale is controlled: pass `value` and update it from `onValueChange`, which 
         <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>
       </td>
       <td>
-        Move to the previous or next number in reading order and select it, wrapping at the ends.
+        Move to the previous or next number in reading order and select it, wrapping at the ends; a
+        disabled tile takes the focus but not the selection.
       </td>
     </tr>
     <tr>
       <td>
         <kbd>Home</kbd> <kbd>End</kbd>
       </td>
-      <td>Move to the lowest or highest number and select it.</td>
+      <td>Move to the lowest or highest number and select it, unless the scale is disabled.</td>
     </tr>
     <tr>
       <td>
         <kbd>Space</kbd>
       </td>
-      <td>Selects the focused tile.</td>
+      <td>Selects the focused tile, unless it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>On a disabled tile, closes the tooltip with its reason.</td>
     </tr>
   </tbody>
 </table>

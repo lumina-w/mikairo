@@ -49,6 +49,13 @@ describe('CheckboxField', () => {
     expect(screen.queryByText('Read them first')).toBeNull();
   });
 
+  it('puts the message right under the label text, its first line centred on the box', () => {
+    render(<CheckboxField helper="Sent once a week">Weekly summary</CheckboxField>);
+    const label = screen.getByText('Weekly summary');
+    expect(label.parentElement).toContainElement(screen.getByText('Sent once a week'));
+    expect(label.className).toContain('pt-[calc((var(--mk-size-tap)-1lh)/2)]');
+  });
+
   it('describes the checkbox with the helper', () => {
     render(<CheckboxField helper="For 30 days">Remember this device</CheckboxField>);
     expect(

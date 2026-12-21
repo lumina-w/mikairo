@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A segment is one option of a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), or, in its `tile` variant, one square of a scale, such as the 1 to 10 of onboarding. It is a radio of the Radix radio group around it: a segment rises with a border, a shadow and a semibold label once selected, and a tile fills with `action` and a semibold number, so the choice never rests on colour alone.
 
-Segment uses no other component of the library; it is a Radix radio group item, so it only works inside a radio group. The [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) renders the default segments: the SegmentedControl draws the sunken track, holds the radio group with its name, its value and its keyboard, sets the track height with its `size`, and turns each of its `options` into one Segment (`label` as the children, `value`, `ariaLabel` as `aria-label`, and `lang`). The [ScaleField](?path=/docs/molecules-scalefield--docs) lays tiles out in a grid, with its question and its anchors; the product uses it and does not build that grid by hand. The previews on this page draw the track around a single segment, and a five-column grid around a single tile.
+A disabled segment is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus; Segment uses no other component of the library. It is a Radix radio group item, so it only works inside a radio group. The [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) renders the default segments: the SegmentedControl draws the sunken track, holds the radio group with its name, its value and its keyboard, sets the track height with its `size`, and turns each of its `options` into one Segment (`label` as the children, `value`, `ariaLabel` as `aria-label`, and `lang`). The [ScaleField](?path=/docs/molecules-scalefield--docs) lays tiles out in a grid, with its question and its anchors; the product uses it and does not build that grid by hand. The previews on this page draw the track around a single segment, and a five-column grid around a single tile.
 
 ## When to use
 
@@ -27,6 +27,7 @@ Segment uses no other component of the library; it is a Radix radio group item, 
 2. **Label:** the `children`, on one line, in the `control` style, `fg-muted` at rest and `fg` once hovered or selected.
 3. **Hit area:** a 44 px high area centred on the segment, whatever the track height.
 4. **Focus outline:** the base focus outline of the library, 2 px of `action`, 2 px outside the edge.
+5. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the segment with the `disabledReason`, linked to it through `aria-describedby`.
 
 <ThemePreview of={SegmentStories.Playground} />
 
@@ -148,8 +149,8 @@ Segment has no `size` prop: it fills the height of its track, which the Segmente
         Disabled (<code>disabled</code>)
       </td>
       <td>
-        An option that cannot be chosen now: dimmed with the <code>disabled</code> opacity, the
-        cursor says it is not allowed, and the arrow keys skip it.
+        An option that cannot be chosen now: dimmed with the <code>disabled</code> opacity, still
+        focusable, the cursor says it is not allowed, and its tooltip says why.
       </td>
       <ThemePreview of={SegmentStories.Disabled} layout="cells" />
     </tr>
@@ -182,7 +183,9 @@ Segment has no `size` prop: it fills the height of its track, which the Segmente
     </tr>
     <tr>
       <td>Tile, disabled</td>
-      <td>A number that cannot be chosen now: dimmed, and the arrow keys skip it.</td>
+      <td>
+        A number that cannot be chosen now: dimmed, still focusable, and its tooltip says why.
+      </td>
       <ThemePreview of={SegmentStories.TileDisabled} layout="cells" />
     </tr>
   </tbody>
@@ -220,9 +223,9 @@ The change between states is a `micro` transition with the `standard` easing.
 
 ## Props
 
-<PropsTable of={SegmentStories} />
+<PropsTable of={SegmentStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
 
-Every prop comes from one option of the SegmentedControl. `value` must be unique in the group: it is what the group reports to `onValueChange` and to a form, and what a controlled `value` selects. `aria-label` gives a short label, such as ES, a fuller name that starts with that label (Español), and `lang` marks the label and that name as written in another language. `variant` picks a segment of a track or a tile of a scale. `disabled` keeps an option out of reach, such as a number that does not apply yet. Segment takes no `className`: its look and its place come from the SegmentedControl or the scale.
+Every prop comes from one option of the SegmentedControl. `value` must be unique in the group: it is what the group reports to `onValueChange` and to a form, and what a controlled `value` selects. `aria-label` gives a short label, such as ES, a fuller name that starts with that label (Español), and `lang` marks the label and that name as written in another language. `variant` picks a segment of a track or a tile of a scale. `disabled` does not set the native attribute: the segment sets `aria-disabled`, keeps its focus and ignores the click and the arrow keys. A disabled segment requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows, such as a number that does not apply yet. Segment takes no `className`: its look and its place come from the SegmentedControl or the scale.
 
 ## Accessibility
 
@@ -232,7 +235,7 @@ Every prop comes from one option of the SegmentedControl. `value` must be unique
 - [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. An `aria-label` starts with the visible label (ES, Español; 1, I have never kept one). Not yet verified by a test: the segment cannot check the text the product passes; a test of the language switch in the product would verify it.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every segment is at least 44 px wide and has a 44 px high hit area, and every tile is at least 44 by 44 px. Verified by `src/components/atoms/segment/segment.test.tsx`.
 - [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. A segment that names a language carries its own `lang`. Verified by `src/components/atoms/segment/segment.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A segment is a radio named by its label or `aria-label`, and exposes `aria-checked`. Verified by `src/components/atoms/segment/segment.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A segment is a radio named by its label or `aria-label`, and exposes `aria-checked` and `aria-disabled`; the tooltip describes a disabled segment. Verified by `src/components/atoms/segment/segment.test.tsx`.
 
 The keys belong to the radio group of the [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs): one tab stop for the whole control, and the arrow keys move the selection.
 
@@ -255,15 +258,21 @@ The keys belong to the radio group of the [SegmentedControl](?path=/docs/molecul
         <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd>
       </td>
       <td>
-        Move the focus to the previous or next segment and select it, wrapping at the ends and
-        skipping a disabled one.
+        Move the focus to the previous or next segment and select it, wrapping at the ends; a
+        disabled segment takes the focus but not the selection.
       </td>
     </tr>
     <tr>
       <td>
         <kbd>Space</kbd>
       </td>
-      <td>Selects the focused segment.</td>
+      <td>Selects the focused segment, unless it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>On a disabled segment, closes the tooltip with its reason.</td>
     </tr>
   </tbody>
 </table>

@@ -76,13 +76,18 @@ describe('Segment', () => {
     expect(screen.getByRole('radio', { name: '1, I have never kept one' })).toHaveTextContent('1');
   });
 
-  it('skips a disabled option with the arrow keys', async () => {
+  it('keeps a disabled option focusable, unselected and described by its reason', async () => {
     render(
       <RadioGroup.Root aria-label="Experience" defaultValue="1">
         <Segment value="1" variant="tile">
           1
         </Segment>
-        <Segment value="2" variant="tile" disabled>
+        <Segment
+          value="2"
+          variant="tile"
+          disabled
+          disabledReason="Answer the previous question first"
+        >
           2
         </Segment>
         <Segment value="3" variant="tile">
@@ -91,12 +96,17 @@ describe('Segment', () => {
       </RadioGroup.Root>,
     );
     const two = screen.getByRole('radio', { name: '2' });
-    expect(two).toBeDisabled();
-    expect(two.className).toContain('disabled:opacity-(--mk-opacity-disabled)');
+    expect(two).not.toBeDisabled();
+    expect(two).toHaveAttribute('aria-disabled', 'true');
+    expect(two).toHaveAccessibleDescription('Answer the previous question first');
+    expect(two.className).toContain('opacity-(--mk-opacity-disabled)');
     await userEvent.tab();
     await userEvent.keyboard('{ArrowRight>}');
-    await waitFor(() => expect(screen.getByRole('radio', { name: '3' })).toHaveFocus());
+    await waitFor(() => expect(two).toHaveFocus());
     await userEvent.keyboard('{/ArrowRight}');
-    expect(screen.getByRole('radio', { name: '3' })).toBeChecked();
+    expect(two).not.toBeChecked();
+    expect(screen.getByRole('radio', { name: '1' })).toBeChecked();
+    await userEvent.click(two);
+    expect(two).not.toBeChecked();
   });
 });

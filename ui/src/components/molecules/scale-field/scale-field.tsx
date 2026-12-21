@@ -1,6 +1,6 @@
 import * as RadioGroup from '@radix-ui/react-radio-group';
 import { useId } from 'react';
-import { Segment } from '@/components/atoms/segment/segment';
+import { Segment, type SegmentDisabledProps } from '@/components/atoms/segment/segment';
 import { Text } from '@/components/atoms/text/text';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { FieldMessage } from '@/components/molecules/field-message/field-message';
@@ -20,13 +20,26 @@ export interface ScaleFieldLabels {
 
 export type ScaleFieldColumns = 3 | 4 | 5;
 
-export interface ScaleFieldProps {
+/** A disabled scale keeps every tile focusable and inert, and says why in each tooltip. */
+export type ScaleFieldDisabledProps =
+  | {
+      /** Blocks the whole scale: the tiles stay focusable but inert. It then needs `disabledReason`. */
+      disabled?: false;
+      /** Why the scale is disabled, shown in the tooltip of each tile. */
+      disabledReason?: never;
+    }
+  | {
+      /** Blocks the whole scale: the tiles stay focusable but inert. It then needs `disabledReason`. */
+      disabled: true;
+      /** Why the scale is disabled, shown in the tooltip of each tile. */
+      disabledReason: string;
+    };
+
+export type ScaleFieldProps = ScaleFieldDisabledProps & {
   /** Extra classes for layout, such as width or margin; never to restyle the component. */
   className?: string;
   /** The tiles in each row of the grid; they wrap in reading order. */
   columns?: ScaleFieldColumns;
-  /** Blocks the whole scale: dimmed, and out of the tab order. */
-  disabled?: boolean;
   /** The error, which marks the scale invalid, describes it and is announced. */
   error?: string;
   /** A hint under the legend that describes the scale. */
@@ -49,7 +62,7 @@ export interface ScaleFieldProps {
   required?: boolean;
   /** The selected number; none while it is left out. */
   value?: number;
-}
+};
 
 const columnClasses: Record<ScaleFieldColumns, string> = {
   3: 'grid-cols-3',
@@ -67,6 +80,7 @@ export function ScaleField({
   className,
   columns = 5,
   disabled = false,
+  disabledReason,
   error,
   hint,
   labels,
@@ -86,6 +100,9 @@ export function ScaleField({
   const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
   const numbers = Array.from({ length: max - min + 1 }, (_, index) => min + index);
   const valueLabel = labels.valueLabel ?? String;
+  const disabledProps: SegmentDisabledProps = disabled
+    ? { disabled: true, disabledReason: disabledReason as string }
+    : {};
 
   const nameOf = (number: number) => {
     if (number === min) return `${valueLabel(number)}, ${labels.minAnchor}`;
@@ -99,7 +116,6 @@ export function ScaleField({
       name={name}
       value={value === undefined ? '' : String(value)}
       onValueChange={(selected) => onValueChange(Number(selected))}
-      disabled={disabled}
       required={required}
       aria-labelledby={legendId}
       aria-describedby={describedBy}
@@ -128,6 +144,7 @@ export function ScaleField({
             {numbers.map((number) => (
               <Segment
                 key={number}
+                {...disabledProps}
                 variant="tile"
                 value={String(number)}
                 aria-label={nameOf(number)}

@@ -70,10 +70,17 @@ describe('SelectField', () => {
     );
   });
 
-  it('moves past disabled options, jumps with Home and End, and chooses with Enter', async () => {
+  it('stops on a disabled option without choosing it, jumps with Home and End, and chooses with Enter', async () => {
     const { combobox, onValueChange } = renderDays();
     combobox.focus();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    const saturday = screen.getByRole('option', { name: /Saturday/ });
+    expect(combobox).toHaveAttribute('aria-activedescendant', saturday.id);
+    expect(document.querySelector('[data-side]')).toHaveTextContent('Not available yet');
+    await userEvent.keyboard('{Enter}');
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(combobox).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{ArrowDown}');
     expect(combobox).toHaveAttribute(
       'aria-activedescendant',
       screen.getByRole('option', { name: 'Sunday' }).id,

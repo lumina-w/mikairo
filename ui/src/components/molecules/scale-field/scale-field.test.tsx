@@ -12,13 +12,15 @@ const base: ScaleFieldProps = {
   onValueChange: () => {},
 };
 
-function Controlled({ onValueChange, ...props }: Partial<ScaleFieldProps>) {
-  const [value, setValue] = useState(props.value);
+function Controlled({
+  onValueChange,
+  value: initial,
+}: Pick<Partial<ScaleFieldProps>, 'onValueChange' | 'value'>) {
+  const [value, setValue] = useState(initial);
   return (
     <>
       <ScaleField
         {...base}
-        {...props}
         value={value}
         onValueChange={(next) => {
           setValue(next);
@@ -110,12 +112,24 @@ describe('ScaleField', () => {
     expect(group()).not.toHaveAttribute('aria-describedby');
   });
 
-  it('blocks every tile when disabled', async () => {
+  it('keeps every tile focusable but inert when disabled, and says why', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
-    render(<ScaleField {...base} disabled onValueChange={onValueChange} />);
-    for (const tile of screen.getAllByRole('radio')) expect(tile).toBeDisabled();
+    render(
+      <ScaleField
+        {...base}
+        disabled
+        disabledReason="Fixed once your plan is ready"
+        onValueChange={onValueChange}
+      />,
+    );
+    for (const tile of screen.getAllByRole('radio')) {
+      expect(tile).not.toBeDisabled();
+      expect(tile).toHaveAttribute('aria-disabled', 'true');
+      expect(tile).toHaveAccessibleDescription('Fixed once your plan is ready');
+    }
     await user.click(screen.getByRole('radio', { name: '3' }));
+    await user.keyboard('{End}');
     expect(onValueChange).not.toHaveBeenCalled();
   });
 

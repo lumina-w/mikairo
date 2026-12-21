@@ -87,7 +87,7 @@ describe('RadioCardGroup', () => {
       expect(radio).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('keeps a disabled card focusable, unchosen and says why on it', async () => {
+  it('keeps a disabled card focusable, unchosen and says why only in its tooltip', async () => {
     render(
       <RadioCardGroup
         legend="What do you want to do?"
@@ -101,7 +101,7 @@ describe('RadioCardGroup', () => {
     const both = screen.getByRole('radio', { name: 'Both' });
     expect(both).toHaveAttribute('aria-disabled', 'true');
     expect(both).toHaveAccessibleDescription('Not available yet');
-    expect(screen.getByText('Not available yet', { selector: 'p' })).toBeVisible();
+    expect(screen.queryByText('Not available yet', { selector: 'p' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByText('Both'));
     expect(both).not.toBeChecked();
     expect(screen.getByRole('radio', { name: 'Build habits' })).toBeChecked();

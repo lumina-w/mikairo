@@ -90,6 +90,26 @@ describe('Option', () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
+  it('shows the disabled reason only in a tooltip, open while the keyboard is on the row', () => {
+    const { rerender } = render(
+      inListbox(
+        <Option id="sat" value="saturday" disabled disabledReason="Not available yet">
+          Saturday
+        </Option>,
+      ),
+    );
+    expect(document.querySelector('[data-side]')).toBeNull();
+    rerender(
+      inListbox(
+        <Option id="sat" value="saturday" disabled disabledReason="Not available yet" active>
+          Saturday
+        </Option>,
+      ),
+    );
+    expect(document.querySelector('[data-side]')).toHaveTextContent('Not available yet');
+    expect(screen.getByRole('option')).toHaveClass('bg-surface-sunken');
+  });
+
   it('draws a decorative icon and sets the height of each size', () => {
     const { rerender } = render(
       inListbox(

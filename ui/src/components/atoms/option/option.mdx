@@ -28,6 +28,7 @@ Option draws its leading glyph and its check mark with the [Icon](?path=/docs/at
 3. **Label:** the `children`, in the `body` style, on one line, cut with an ellipsis when too long; it starts the option's name.
 4. **Description (optional):** a second line in the `caption` style and `fg-muted`, read after the label as part of the option's name.
 5. **Check mark:** a 20 px check in `action-text` at the end, only on the chosen option; its place is kept on every row so the labels line up.
+6. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) over the label that says why the option cannot be chosen, open while the pointer is over the label or the keyboard is on the row.
 
 <ThemePreview of={OptionStories.Playground} />
 
@@ -134,8 +135,9 @@ Both sizes grow with a description, so it never clips.
       </td>
       <td>
         An option that cannot be chosen now: the label in <code>fg-subtle</code>, the icon dimmed
-        with the <code>disabled</code> opacity, the reason under it, <code>aria-disabled</code>, no
-        hover or active fill, and clicks are ignored.
+        with the <code>disabled</code> opacity, <code>aria-disabled</code>, no hover fill, and
+        clicks are ignored. Its reason shows only in the tooltip; under the keyboard the row takes
+        the <code>surface-sunken</code> fill and opens the tooltip.
       </td>
       <ThemePreview of={OptionStories.Disabled} layout="cells" />
     </tr>
@@ -163,7 +165,8 @@ The change between states is a `micro` transition with the `standard` easing.
     { part: 'Description and icon', token: '--mk-color-fg-muted' },
     { part: 'Check mark', token: '--mk-color-action-text' },
     { part: 'Icon and check mark', token: '--mk-size-icon-md' },
-    { part: 'Disabled label, reason and icon', token: '--mk-color-fg-subtle' },
+    { part: 'Disabled label and icon', token: '--mk-color-fg-subtle' },
+    { part: 'Disabled and active fill', token: '--mk-color-surface-sunken' },
     { part: 'Disabled icon', token: '--mk-opacity-disabled' },
     { part: 'Transition', token: '--mk-motion-duration-micro' },
     { part: 'Transition', token: '--mk-motion-easing-standard' },
@@ -174,13 +177,13 @@ The change between states is a `micro` transition with the `standard` easing.
 
 <PropsTable of={OptionStories} />
 
-`id` is required: the listbox names the active row with `aria-activedescendant`. `value` is what `onSelect` reports on a click; the keys belong to the listbox, which reads the active option's value itself. `disabled` keeps the option in the list and requires `disabledReason`, shown under the label and read as part of its name. `lang` sets the language of a label written in another language, such as Español in an English page. Other `div` attributes, such as `onPointerMove` to move the active row with the pointer, pass to the row.
+`id` is required: the listbox names the active row with `aria-activedescendant`. `value` is what `onSelect` reports on a click; the keys belong to the listbox, which reads the active option's value itself. `disabled` keeps the option in the list and requires `disabledReason`, shown in a tooltip while the pointer is over the label or the option is `active`, and read as part of its name. `lang` sets the language of a label written in another language, such as Español in an English page. Other `div` attributes, such as `onPointerMove` to move the active row with the pointer, pass to the row.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label, the description and the disabled reason are text of the option, read together as its name. Verified by `src/components/atoms/option/option.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label, the description and the hidden copy of the disabled reason are text of the option, read together as its name. Verified by `src/components/atoms/option/option.test.tsx`.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The chosen option shows a check mark and a semibold label. Verified by `src/components/atoms/option/option.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The label, the description and the disabled reason, on every fill and in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The label, the description and the tooltip, on every fill and in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
 - [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. The option is named by all its visible text. Verified by `src/components/atoms/option/option.test.tsx` and the axe run of every story in `e2e/components.a11y.spec.ts`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every option is at least 44 px high and as wide as the list. Verified by `src/components/atoms/option/option.test.tsx`.
 - [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. `lang` marks a language name written in its own language. Verified by `src/components/atoms/option/option.test.tsx`.

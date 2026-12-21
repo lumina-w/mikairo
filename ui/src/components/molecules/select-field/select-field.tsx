@@ -260,18 +260,20 @@ export function SelectField({
     setOpen(false);
   };
 
+  // The keys also stop on a disabled option, so its tooltip can say why, as a disabled control
+  // keeps its focus; Enter does not choose it.
   const move = (key: string) => {
-    if (enabled.length === 0) return;
-    const position = enabled.findIndex((option) => option.value === active);
+    if (ordered.length === 0) return;
+    const position = ordered.findIndex((option) => option.value === active);
     const targets: Record<string, number> = {
-      ArrowDown: position < 0 ? 0 : Math.min(enabled.length - 1, position + 1),
+      ArrowDown: position < 0 ? 0 : Math.min(ordered.length - 1, position + 1),
       ArrowUp: position < 0 ? 0 : Math.max(0, position - 1),
       Home: 0,
-      End: enabled.length - 1,
-      PageDown: Math.min(enabled.length - 1, Math.max(position, 0) + 10),
+      End: ordered.length - 1,
+      PageDown: Math.min(ordered.length - 1, Math.max(position, 0) + 10),
       PageUp: Math.max(0, position - 10),
     };
-    setActive(enabled[targets[key] ?? 0]?.value);
+    setActive(ordered[targets[key] ?? 0]?.value);
   };
 
   // Typing letters jumps to the next option that starts with them, as a native select does.

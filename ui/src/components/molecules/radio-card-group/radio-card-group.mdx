@@ -19,7 +19,7 @@ It is built from these library components:
 - [Card](?path=/docs/atoms-card--docs): each answer, `default` until chosen and `selected` once its radio is checked. The group adds the hover border and the focus outline of the card.
 - [Radio](?path=/docs/atoms-radio--docs): the circle of each card, named by the card's title and described by its description. A disabled one keeps its focus and opens a [Tooltip](?path=/docs/atoms-tooltip--docs) with its reason.
 - [Label](?path=/docs/atoms-label--docs): the title, pointing at the radio, stretched over the whole card so a click anywhere on it checks the radio.
-- [Text](?path=/docs/atoms-text--docs): the legend, the title, the description and the reason of a disabled card.
+- [Text](?path=/docs/atoms-text--docs): the legend, the title and the description.
 - [Icon](?path=/docs/atoms-icon--docs): the optional decorative icon before the title.
 - [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the legend when `legendHidden` keeps it for assistive technology only.
 - [FieldMessage](?path=/docs/molecules-fieldmessage--docs): the hint and the error under the cards.
@@ -190,7 +190,7 @@ Every card keeps the 44 px hit area of its Radio, and the whole card takes the c
       </td>
       <td>
         One answer cannot be chosen now: its card stays focusable, its title softens and its{' '}
-        <code>disabledReason</code> shows on the card and in the radio's tooltip.
+        <code>disabledReason</code> shows only in the radio's tooltip, on hover and on focus.
       </td>
       <ThemePreview of={RadioCardGroupStories.OptionDisabled} layout="cells" />
     </tr>

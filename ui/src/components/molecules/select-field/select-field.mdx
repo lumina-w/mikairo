@@ -143,7 +143,10 @@ SelectField has one size: its control is 44 px high (`control-md`), as tall as a
     </tr>
     <tr>
       <td>Disabled option</td>
-      <td>An option that cannot be chosen now stays listed, with its reason; the keys skip it.</td>
+      <td>
+        An option that cannot be chosen now stays listed; the keys stop on it without choosing it,
+        and its reason shows only in its tooltip.
+      </td>
       <ThemePreview of={SelectFieldStories.DisabledOption} layout="cells" />
     </tr>
     <tr>
@@ -210,7 +213,7 @@ The list's panel, its rows and the filter keep the tokens of the [Popover](?path
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label names the control and the list, the hint and the error describe the control in that order, and each group is a `group` named by its heading. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The chosen option shows a check mark and a semibold label; an error comes with its icon and words. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The label, the value, the placeholder, the options and the messages, in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Enter, Space and the arrow keys open the list; the arrow keys, Home and End move; typed letters jump; Enter chooses; Escape and Tab close. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Every key is in the table below; a disabled option takes the keyboard so its tooltip can say why. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. The control is one tab stop; the focus returns to it when the list closes. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Keyboard focus is visible. The control shows a 2 px `action` outline. Verified by the focus test of `e2e/components.a11y.spec.ts`, which tabs into the playground's control and reads the outline width, colour and offset.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The control and every option are 44 px high. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
@@ -218,6 +221,80 @@ The list's panel, its rows and the filter keep the tokens of the [Popover](?path
 - [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided. A visible label always, and the hint as the control's description. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
 - [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The control is a `combobox` with `aria-expanded`, `aria-controls`, `aria-haspopup="listbox"`, `aria-activedescendant` and the chosen value as its text. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
 - [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without focus. The number of filter matches is announced in a polite status. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the control; with the list open, closes it without choosing.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the list; on an open list, chooses the active option, unless it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>
+        Opens the list; on an open list without a filter, chooses the active option, unless it is
+        disabled.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↓</kbd> <kbd>↑</kbd>
+      </td>
+      <td>
+        Opens the list; on an open list, moves to the next or previous option, stopping on a
+        disabled one to open its tooltip.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Home</kbd> <kbd>End</kbd>
+      </td>
+      <td>
+        Opens the list on the first or last option; on an open list, moves to the first or last
+        option. In the filter they move the caret.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>PageDown</kbd> <kbd>PageUp</kbd>
+      </td>
+      <td>On an open list, moves ten options down or up.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Any character</kbd>
+      </td>
+      <td>
+        Without a filter, opens the list and moves to the next option that starts with the typed
+        characters.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>
+        Closes the list and keeps the focus on the control; on a disabled control, closes the
+        tooltip with its reason.
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 The list renders every option, which stays fast with about 400 options, such as the timezones; only the filter narrows it.
 

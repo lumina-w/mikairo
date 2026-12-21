@@ -53,7 +53,10 @@ export const Invalid: Story = {
   tags: ['!dev'],
   args: { required: true, error: 'Choose a number from 1 to 10 to go on.' },
 };
-export const Disabled: Story = { tags: ['!dev'], args: { value: 4, disabled: true } };
+export const Disabled: Story = {
+  tags: ['!dev'],
+  args: { value: 4, disabled: true, disabledReason: 'Fixed once your plan is ready' },
+};
 export const LegendHidden: Story = { tags: ['!dev'], args: { legendHidden: true } };
 export const Hover: Story = {
   tags: ['!dev'],

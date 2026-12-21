@@ -19,7 +19,7 @@ It is built from these library components:
 
 - [Checkbox](?path=/docs/atoms-checkbox--docs): the box and its 44 px hit area. Every native checkbox prop the field does not use (`name`, `checked`, `defaultChecked`, `onChange`) goes to it, and it draws the [Tooltip](?path=/docs/atoms-tooltip--docs) with `disabledReason` when the field is disabled.
 - [Label](?path=/docs/atoms-label--docs): the text beside the box, pointing at it with `htmlFor`, softened to `fg-subtle` when disabled.
-- [FieldMessage](?path=/docs/molecules-fieldmessage--docs): the helper, or the error in its place, aligned with the label.
+- [FieldMessage](?path=/docs/molecules-fieldmessage--docs): the helper, or the error in its place, right under the label text.
 - [Link](?path=/docs/atoms-link--docs): not built in, but the one component the label may hold, passed in `children`, such as the terms and the privacy policy.
 
 ## When to use
@@ -32,8 +32,8 @@ It is built from these library components:
 ## Anatomy
 
 1. **Checkbox:** a Checkbox, the 22 px box inside its 44 px hit area.
-2. **Label:** a Label beside the box, centred on its hit area; it may hold Links and wraps under itself, never under the box.
-3. **Message (optional):** a FieldMessage with the helper, or the error in its place, indented by the hit area so it lines up with the label. With neither `helper` nor `error`, nothing renders under the label.
+2. **Label:** a Label beside the box, its first line centred on the box's hit area; it may hold Links and wraps under itself, never under the box.
+3. **Message (optional):** a FieldMessage with the helper, or the error in its place, 4 px under the label text and lined up with it. With neither `helper` nor `error`, nothing renders under the label.
 
 <ThemePreview of={CheckboxFieldStories.Playground} />
 
@@ -82,7 +82,7 @@ A plain label with a hint under it.
 
 ## Sizes
 
-CheckboxField has one size: the 44 px hit area of the Checkbox, with the label centred on it.
+CheckboxField has one size: the 44 px hit area of the Checkbox, with the first line of the label centred on it.
 
 ## States
 
@@ -170,7 +170,7 @@ CheckboxField has one size: the 44 px hit area of the Checkbox, with the label c
 <ComponentTokens
   rows={[
     { part: 'Gap', token: '--mk-space-1' },
-    { part: 'Hit area and message indent', token: '--mk-size-tap' },
+    { part: 'Hit area, and the label offset that centres it', token: '--mk-size-tap' },
     { part: 'Error', token: '--mk-color-danger-text' },
     { part: 'Label (disabled)', token: '--mk-color-fg-subtle' },
   ]}

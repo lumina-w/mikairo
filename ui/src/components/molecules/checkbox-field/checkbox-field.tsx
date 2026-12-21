@@ -65,43 +65,47 @@ export function CheckboxField({
     ? { disabled: true, disabledReason: disabledReason as string }
     : {};
   return (
-    <div className={cn('flex flex-col gap-1', className)}>
-      <div className="flex items-start">
-        <Checkbox
-          {...props}
-          {...disabledProps}
-          id={controlId}
+    <div className={cn('flex items-start', className)}>
+      <Checkbox
+        {...props}
+        {...disabledProps}
+        id={controlId}
+        required={required}
+        aria-describedby={message ? messageId : undefined}
+        invalid={showsError}
+        onChange={(event) => {
+          if (event.currentTarget.checked) setMissing(false);
+          onChange?.(event);
+        }}
+        // Submitting with the box empty fires `invalid`: the field shows its own message, not the
+        // browser's bubble.
+        onInvalid={(event) => {
+          event.preventDefault();
+          setMissing(true);
+          onInvalid?.(event);
+        }}
+      />
+      {/* The padding centres the label's first line on the 44 px box, and the message follows the
+          label text right under it. */}
+      <div className="flex min-w-0 flex-col gap-1">
+        <Label
+          htmlFor={controlId}
+          disabled={disabled}
           required={required}
-          aria-describedby={message ? messageId : undefined}
-          invalid={showsError}
-          onChange={(event) => {
-            if (event.currentTarget.checked) setMissing(false);
-            onChange?.(event);
-          }}
-          // Submitting with the box empty fires `invalid`: the field shows its own message, not the
-          // browser's bubble.
-          onInvalid={(event) => {
-            event.preventDefault();
-            setMissing(true);
-            onInvalid?.(event);
-          }}
-        />
-        <span className="flex min-h-tap items-center">
-          <Label htmlFor={controlId} disabled={disabled} required={required} className="block">
-            {children}
-          </Label>
-        </span>
-      </div>
-      {message && (
-        <FieldMessage
-          key={showsError ? 'error' : 'helper'}
-          id={messageId}
-          tone={showsError ? 'error' : 'helper'}
-          className="ps-tap"
+          className="block pt-[calc((var(--mk-size-tap)-1lh)/2)]"
         >
-          {message}
-        </FieldMessage>
-      )}
+          {children}
+        </Label>
+        {message && (
+          <FieldMessage
+            key={showsError ? 'error' : 'helper'}
+            id={messageId}
+            tone={showsError ? 'error' : 'helper'}
+          >
+            {message}
+          </FieldMessage>
+        )}
+      </div>
     </div>
   );
 }

@@ -25,18 +25,18 @@ export type RadioCardOption = RadioDisabledProps & {
   value: string;
 };
 
-/** A disabled group keeps every radio focusable and says why on each card. */
+/** A disabled group keeps every radio focusable and says why in each radio's tooltip. */
 export type RadioCardGroupDisabledProps =
   | {
       /** Disables every card; it then needs `disabledReason`. */
       disabled?: false;
-      /** Why the group is disabled, shown on every card. */
+      /** Why the group is disabled, shown in the tooltip of every radio. */
       disabledReason?: never;
     }
   | {
       /** Disables every card; it then needs `disabledReason`. */
       disabled: true;
-      /** Why the group is disabled, shown on every card. */
+      /** Why the group is disabled, shown in the tooltip of every radio. */
       disabledReason: string;
     };
 
@@ -189,12 +189,6 @@ export function RadioCardGroup({
                   {option.description && (
                     <Text id={descriptionId} variant="bodySm" tone="muted">
                       {option.description}
-                    </Text>
-                  )}
-                  {optionDisabled && reason && (
-                    // The radio's tooltip already reads the reason; this line shows it on the card.
-                    <Text variant="caption" tone="muted" aria-hidden="true">
-                      {reason}
                     </Text>
                   )}
                 </div>
