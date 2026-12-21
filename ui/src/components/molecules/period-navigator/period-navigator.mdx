@@ -17,7 +17,7 @@ It is built from these library components:
 - [IconButton](?path=/docs/atoms-iconbutton--docs): the previous and next buttons, `secondary`, with `ChevronLeft` and `ChevronRight` (mirrored in a right-to-left page), named by `previousLabel` and `nextLabel`; a disabled one shows its reason in the [Tooltip](?path=/docs/atoms-tooltip--docs) of the IconButton.
 - [Text](?path=/docs/atoms-text--docs): the label in `label` at the `semibold` weight, and the description in `caption` and `muted`.
 - [Button](?path=/docs/atoms-button--docs): the button back to the current period, `ghost` at `sm`, with `currentLabel` as its text.
-- [CountBadge](?path=/docs/atoms-countbadge--docs): the unread dot over the top end corner of the previous or next button, with `previousUnreadLabel` or `nextUnreadLabel` as its label.
+- [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the words of the unread dot over the top end corner of the previous or next button, `previousUnreadLabel` or `nextUnreadLabel`.
 
 ## When to use
 
@@ -32,7 +32,7 @@ It is built from these library components:
 2. **Previous button:** an [IconButton](?path=/docs/atoms-iconbutton--docs) `secondary`, 44 px, with `ChevronLeft`, named by `previousLabel`.
 3. **Period:** the `label` in [Text](?path=/docs/atoms-text--docs) `label` at the `semibold` weight, with the optional `description` under it in `caption` and `muted`, centred, at least 132 px wide so the buttons do not move while the label changes. It is a polite live region read as one block.
 4. **Next button:** an [IconButton](?path=/docs/atoms-iconbutton--docs) `secondary` with `ChevronRight`, named by `nextLabel`.
-5. **Unread dot (optional):** a [CountBadge](?path=/docs/atoms-countbadge--docs) dot, 8 px, 4 px out from the top end corner of the previous or next button. Its label describes the button; the dot itself is hidden from assistive technology.
+5. **Unread dot (optional):** an 8 px dot (`indicator-dot`) in `action` with a `surface` ring, 4 px out from the top end corner of the previous or next button. Its label describes the button; the dot itself is hidden from assistive technology.
 6. **Current button (optional):** a [Button](?path=/docs/atoms-button--docs) `ghost` at `sm` with `currentLabel`, 8 px after the next button.
 
 <ThemePreview of={PeriodNavigatorStories.Playground} />

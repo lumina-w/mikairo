@@ -13,9 +13,9 @@ import {
   Unlink,
 } from 'lucide-react';
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
-import { CountBadge } from '@/components/atoms/count-badge/count-badge';
 import { Icon } from '@/components/atoms/icon/icon';
 import { Text } from '@/components/atoms/text/text';
+import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { cn } from '@/lib/cn';
 
 export type NoticeRowElement = 'div' | 'li';
@@ -193,7 +193,14 @@ export function NoticeRow(props: NoticeRowProps) {
       {unread && unreadLabel && (
         <>
           {' '}
-          <CountBadge label={unreadLabel} />
+          <span className="inline-flex flex-none">
+            <span
+              aria-hidden="true"
+              data-part="dot"
+              className="size-(--mk-size-indicator-dot) rounded-full bg-action shadow-(--mk-shadow-marker)"
+            />
+            <VisuallyHidden>{unreadLabel}</VisuallyHidden>
+          </span>
         </>
       )}
       {linked && <Icon icon={ChevronRight} tone="subtle" className="rtl:-scale-x-100" />}

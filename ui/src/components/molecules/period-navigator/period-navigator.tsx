@@ -1,9 +1,9 @@
 import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react';
 import { type Ref, useEffect, useId, useRef } from 'react';
 import { Button } from '@/components/atoms/button/button';
-import { CountBadge } from '@/components/atoms/count-badge/count-badge';
 import { IconButton } from '@/components/atoms/icon-button/icon-button';
 import { Text } from '@/components/atoms/text/text';
+import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { cn } from '@/lib/cn';
 
 /** The button back to the period that holds today; both texts come together or not at all. */
@@ -98,7 +98,12 @@ function EdgeButton({ disabledReason, icon, label, onPress, ref, unreadLabel }: 
           aria-hidden="true"
           className="pointer-events-none absolute -end-1 -top-1 inline-flex"
         >
-          <CountBadge label={unreadLabel} />
+          <span
+            aria-hidden="true"
+            data-part="dot"
+            className="size-(--mk-size-indicator-dot) rounded-full bg-action shadow-(--mk-shadow-marker)"
+          />
+          <VisuallyHidden>{unreadLabel}</VisuallyHidden>
         </span>
       )}
     </span>

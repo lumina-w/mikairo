@@ -13,7 +13,6 @@ describe('CountBadge', () => {
     expect(count).toHaveAttribute('aria-hidden', 'true');
     const label = screen.getByText('3 unread notifications');
     expect(label.className).toContain('sr-only');
-    expect(container.firstElementChild).toHaveAttribute('data-variant', 'count');
     expect(container.firstElementChild).toHaveTextContent('33 unread notifications');
   });
 
@@ -24,17 +23,6 @@ describe('CountBadge', () => {
       </button>,
     );
     expect(screen.getByRole('button', { name: 'Notifications 12 unread' })).toBeInTheDocument();
-  });
-
-  it('is a dot when no count is given, hidden from assistive technology', () => {
-    const { container } = render(<CountBadge label="New notices" />);
-    const dot = part(container, 'dot');
-    expect(dot).toHaveAttribute('aria-hidden', 'true');
-    expect(dot?.className).toContain('size-(--mk-size-indicator-dot)');
-    expect(dot).toBeEmptyDOMElement();
-    expect(part(container, 'count')).toBeNull();
-    expect(container.firstElementChild).toHaveAttribute('data-variant', 'dot');
-    expect(screen.getByText('New notices')).toBeInTheDocument();
   });
 
   it('caps the number at 9 by default with a plus sign', () => {

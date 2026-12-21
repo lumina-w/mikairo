@@ -26,7 +26,6 @@ type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
 
-export const Dot: Story = { tags: ['!dev'], args: { count: undefined, label: 'New notices' } };
 export const Overflow: Story = {
   tags: ['!dev'],
   args: { count: 12, label: '12 unread notifications' },
@@ -40,8 +39,3 @@ export const Locale: Story = {
   args: { count: 1500, max: 9999, locale: 'de-DE', label: '1500 unread notifications' },
 };
 export const OnBell: Story = { tags: ['!dev'], decorators: [onBell] };
-export const DotOnBell: Story = {
-  tags: ['!dev'],
-  args: { count: undefined, label: 'New notices' },
-  decorators: [onBell],
-};

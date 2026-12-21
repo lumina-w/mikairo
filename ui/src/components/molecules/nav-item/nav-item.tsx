@@ -19,8 +19,8 @@ export const NavItemLayoutProvider = NavItemLayoutContext.Provider;
 
 /** Unread items behind a destination, shown as a CountBadge. */
 export interface NavItemBadge {
-  /** The count; left out, the badge is a dot. Under 1 it shows nothing. */
-  count?: number;
+  /** The count of unread items; under 1 it shows nothing. */
+  count: number;
   /** The count in words, in the product's language, such as "3 unread notifications". */
   label: string;
 }

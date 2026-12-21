@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A notice row shows one notice on the Notifications page (flow 18): an icon by its `type`, what happened, an optional detail and when it was written (`created_at`), and a dot while it is unread (`read_at` is null). A notice leads to what it is about, such as the habit, the goal, the report or the calendar settings; opening it runs `onOpen` so the product marks it read. A notice whose habit or goal was deleted keeps its row, without a link. Notices are information: reading one changes no habit, goal, coin or streak.
 
-NoticeRow renders three other components of the library: a decorative [Icon](?path=/docs/atoms-icon--docs) by type and a chevron Icon on a link, a [Text](?path=/docs/atoms-text--docs) title and time line, and a dot [CountBadge](?path=/docs/atoms-countbadge--docs) while it is unread.
+NoticeRow renders three other components of the library: a decorative [Icon](?path=/docs/atoms-icon--docs) by type and a chevron Icon on a link, a [Text](?path=/docs/atoms-text--docs) title and time line, and a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span with the words of the unread dot.
 
 ## When to use
 
@@ -26,7 +26,7 @@ NoticeRow renders three other components of the library: a decorative [Icon](?pa
 1. **Icon:** a decorative tile of 36 px with the `control` corner and an [Icon](?path=/docs/atoms-icon--docs) of the `icon-sm` size, by `type`: a flame on `streak-subtle` for `milestone`, a chart on `info-subtle` for `report_ready`, a download on `info-subtle` for `export_ready`, a flag on `success-subtle` for `goal_closed`, a falling line on `warning-subtle` for `goal_progress`, a calendar check on `success-subtle` for `habit_horizon_closed`, a gauge on `action-subtle` for `limit_proposal`, a crossed calendar on `danger-subtle` for `calendar_sync_error` and a broken link on `warning-subtle` for `calendar_link_broken`.
 2. **Title:** a [Text](?path=/docs/atoms-text--docs) with what happened; the `label` style while unread and the `body-sm` style once read. A long title wraps.
 3. **Time line:** a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-muted`: the optional `detail`, a middle dot hidden from assistive technology, and the date and time in a `time` element, formatted with `Intl.DateTimeFormat` in `locale` and `timeZone` as the short month, the day, the hour and the minutes. On a static row it ends with `targetDeletedLabel` in `fg-subtle`.
-4. **Unread dot:** a dot [CountBadge](?path=/docs/atoms-countbadge--docs) while `unread`, read to assistive technology as `unreadLabel`.
+4. **Unread dot:** an 8 px dot (`indicator-dot`) in `action` with a `surface` ring (`shadow-marker`) while `unread`. It is hidden from assistive technology, which reads `unreadLabel` from a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span instead.
 5. **Chevron:** a subtle [Icon](?path=/docs/atoms-icon--docs), only when the row is a link; it flips in right-to-left languages.
 
 <ThemePreview of={NoticeRowStories.Playground} />
@@ -172,6 +172,9 @@ The hover fill eases in with the control transition; with reduced motion it chan
     { part: 'Time line', token: '--mk-text-style-caption' },
     { part: 'Time line', token: '--mk-color-fg-muted' },
     { part: 'Deleted reason', token: '--mk-color-fg-subtle' },
+    { part: 'Unread dot', token: '--mk-size-indicator-dot' },
+    { part: 'Unread dot', token: '--mk-color-action' },
+    { part: 'Unread dot ring', token: '--mk-shadow-marker' },
     { part: 'Height', token: '--mk-size-tap' },
     { part: 'Padding', token: '--mk-space-2-5' },
     { part: 'Side padding', token: '--mk-inset-control' },
