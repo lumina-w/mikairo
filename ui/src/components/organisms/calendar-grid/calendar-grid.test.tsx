@@ -85,10 +85,12 @@ describe('CalendarGrid', () => {
     const full = screen.getByRole('button', { name: '2026-10-01 100%' });
     expect(full).toHaveAttribute('data-level', '4');
     expect(full).toHaveClass('bg-heatmap-4');
-    expect(full).toHaveTextContent('1100%');
+    expect(within(full).getByText('1')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(full).getByText('100%')).toHaveAttribute('aria-hidden', 'true');
     const unscheduled = screen.getByRole('button', { name: '2026-10-04 none' });
     expect(unscheduled).toHaveClass('border-dashed');
-    expect(unscheduled).toHaveTextContent(/^4$/);
+    expect(within(unscheduled).getByText('4')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(unscheduled).queryByText(/%/)).not.toBeInTheDocument();
   });
 
   it('keeps one tab stop on the selected day, else today', () => {

@@ -82,10 +82,26 @@ export const ErrorState: Story = {
 };
 
 export const SyncedLabel: Story = { tags: ['!dev'], args: { showLabel: true } };
-export const SyncingLabel: Story = { ...Syncing, args: { ...Syncing.args, showLabel: true } };
-export const PendingLabel: Story = { ...Pending, args: { ...Pending.args, showLabel: true } };
-export const OfflineLabel: Story = { ...Offline, args: { ...Offline.args, showLabel: true } };
-export const ErrorLabel: Story = { ...ErrorState, args: { ...ErrorState.args, showLabel: true } };
+export const SyncingLabel: Story = {
+  ...Syncing,
+  tags: ['!dev'],
+  args: { ...Syncing.args, showLabel: true },
+};
+export const PendingLabel: Story = {
+  ...Pending,
+  tags: ['!dev'],
+  args: { ...Pending.args, showLabel: true },
+};
+export const OfflineLabel: Story = {
+  ...Offline,
+  tags: ['!dev'],
+  args: { ...Offline.args, showLabel: true },
+};
+export const ErrorLabel: Story = {
+  ...ErrorState,
+  tags: ['!dev'],
+  args: { ...ErrorState.args, showLabel: true },
+};
 
 export const Hover: Story = {
   tags: ['!dev'],
@@ -96,5 +112,13 @@ export const Focus: Story = {
   parameters: { pseudo: { focusVisible: ['button'] } },
 };
 export const OpenSynced: Story = { tags: ['!dev'], args: { open: true } };
-export const OpenError: Story = { ...ErrorState, args: { ...ErrorState.args, open: true } };
-export const OpenOffline: Story = { ...Offline, args: { ...Offline.args, open: true } };
+export const OpenError: Story = {
+  ...ErrorState,
+  tags: ['!dev'],
+  args: { ...ErrorState.args, open: true },
+};
+export const OpenOffline: Story = {
+  ...Offline,
+  tags: ['!dev'],
+  args: { ...Offline.args, open: true },
+};

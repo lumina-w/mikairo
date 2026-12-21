@@ -192,7 +192,7 @@ Each level has its own text color, `on-heatmap-0` to `on-heatmap-4`, which keeps
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrows, Home, End, Page Up and Page Down move between days and months, and Enter or Space open a day. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
 - [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focusable components receive focus in an order that preserves meaning. The grid is one tab stop, on the selected day, else today, else the first day, and after a month change the focus lands on the same day. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Each day is at least 44 px wide and 48 px high. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each day is named by `dayLabel`, today has `aria-current="date"` and the open day's cell `aria-selected="true"`. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each day is named by `dayLabel` through visually hidden text, which keeps the visible day number inside the name, today has `aria-current="date"` and the open day's cell `aria-selected="true"`. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
 
 <table>
   <thead>

@@ -2,6 +2,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/atoms/button';
 import { Card } from '@/components/atoms/card';
+import { VisuallyHidden } from '@/components/atoms/visually-hidden';
 import { cn } from '@/lib/cn';
 
 /** The heat level of a day, from `heatLevel(pct)`: 0 for no log, then 1-39, 40-69, 70-99, 100 %. */
@@ -318,12 +319,6 @@ export function CalendarGrid({
                         data-level={summary?.level}
                         data-focus-target={isActive || undefined}
                         tabIndex={isActive ? 0 : -1}
-                        aria-label={dayLabel({
-                          date,
-                          selected: isSelected,
-                          summary,
-                          today: isToday,
-                        })}
                         aria-current={isToday ? 'date' : undefined}
                         onKeyDown={onKeyDown}
                         onFocus={() => setFocused(date)}
@@ -359,6 +354,10 @@ export function CalendarGrid({
                             {percent.format(summary.pct / 100)}
                           </span>
                         )}
+                        {/* Named by content, not aria-label, so the visible day number stays part of the name. */}
+                        <VisuallyHidden>
+                          {dayLabel({ date, selected: isSelected, summary, today: isToday })}
+                        </VisuallyHidden>
                       </button>
                     </td>
                   );

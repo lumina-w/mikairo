@@ -173,7 +173,7 @@ const kebab = (name: string) =>
   name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`).replaceAll('_', '-');
 
 function tokenVariable(group: string, name: string): string {
-  const suffix = group === 'color' ? name : kebab(name);
+  const suffix = kebab(name);
   const variable =
     group === 'layout' && name.startsWith('container')
       ? `--mk-container-${kebab(name.slice('container'.length)).replace(/^-/, '')}`

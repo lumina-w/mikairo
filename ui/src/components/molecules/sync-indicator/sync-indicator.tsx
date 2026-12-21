@@ -186,7 +186,7 @@ export function SyncIndicator({
           trigger={
             <button
               type="button"
-              aria-label={showLabel && !offline ? undefined : label}
+              aria-label={offline || showLabel ? undefined : label}
               className={cn(
                 'inline-flex min-h-tap min-w-tap shrink-0 cursor-pointer items-center justify-center gap-inline rounded-control px-3 text-style-label transition-control hover:bg-surface-sunken active:bg-surface-sunken',
                 textTones[state],
@@ -209,6 +209,8 @@ export function SyncIndicator({
                   {count}
                 </span>
               )}
+              {/* Offline shows a word and a count, so it is named by content to keep them in the name. */}
+              {offline && <VisuallyHidden>{label}</VisuallyHidden>}
             </button>
           }
           className="w-72 max-w-full"

@@ -206,7 +206,7 @@ export function WeekTable({
   );
 
   return (
-    <Card padding="sm" className={className}>
+    <Card padding="sm" className={cn('w-full min-w-0', className)}>
       <div
         role="region"
         aria-labelledby={captionId}
