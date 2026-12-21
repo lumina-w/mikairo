@@ -1,0 +1,277 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as ExportStatusCardStories from './export-status-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={ExportStatusCardStories} />
+
+# ExportStatusCard
+
+## Overview
+
+**Status:** `beta`
+
+The export status card is the export of the person's data in Settings › Privacy. It offers the export, says while the archive is prepared, links to the archive once it is ready and offers to try again when it failed. Only one export runs at a time, so a pending card offers nothing.
+
+ExportStatusCard renders five other components of the library: a [Card](?path=/docs/atoms-card--docs) that holds it, a [Text](?path=/docs/atoms-text--docs) title and detail, a [StatusPill](?path=/docs/atoms-statuspill--docs) with the state, a secondary [Button](?path=/docs/atoms-button--docs) that exports or tries again, and a standalone [Link](?path=/docs/atoms-link--docs) that downloads the archive.
+
+## When to use
+
+- **The export of the person's data:** in Settings › Privacy, after the policy row.
+- **An answer of the profile with an action to change it:** Use a [SummaryCard](?path=/docs/molecules-summarycard--docs).
+- **A message that the archive is ready, on another screen:** Use a [Toast](?path=/docs/molecules-toast--docs) or the notice of the notifications page.
+
+## Anatomy
+
+1. **Card:** a flat [Card](?path=/docs/atoms-card--docs) with 16 px of padding, the `section` landmark named by its title.
+2. **Title:** a [Text](?path=/docs/atoms-text--docs) `h3` in the `title` style, or `h2` with `headingLevel`.
+3. **State:** a [StatusPill](?path=/docs/atoms-statuspill--docs) at the end of the title row: Preparing in `info` with an hourglass, Ready in `success` with a check, Failed in `danger` with an alert. No pill before the first export.
+4. **Detail:** one or two sentences in the `body-sm` style in `fg-muted` that say what the state means, such as the size and the expiry of the archive.
+5. **Action:** a secondary [Button](?path=/docs/atoms-button--docs) with a download icon to export, or with a refresh icon to try again; a standalone [Link](?path=/docs/atoms-link--docs) to download the ready archive.
+
+The title row and the detail form a polite live region, so the change of state is announced.
+
+<ThemePreview of={ExportStatusCardStories.Playground} />
+
+## Variants
+
+### Idle
+
+No archive yet, or the last one expired: the card offers the export.
+
+**When to use:** before the first export, and after the link of the last one expired.
+
+**When not to use:** while an export is pending; it shows the pending state.
+
+<ThemePreview of={ExportStatusCardStories.Playground} />
+
+### Pending
+
+The archive is being prepared: the pill says so and the card offers nothing, since a new request would answer the same export.
+
+**When to use:** from the request until the archive is ready or fails.
+
+**When not to use:** once it is ready; link to it.
+
+<ThemePreview of={ExportStatusCardStories.Pending} />
+
+### Ready
+
+The archive is ready: the detail gives its size and when the link expires, and the link downloads it.
+
+**When to use:** for the 72 hours the link works.
+
+**When not to use:** after the link expired; offer the export again.
+
+<ThemePreview of={ExportStatusCardStories.Ready} />
+
+### Failed
+
+The archive could not be made: the card says the data is safe and offers to try again.
+
+**When to use:** when the export ended in an error or was replaced after an hour.
+
+**When not to use:** a network error of the request itself; show it with a Toast.
+
+<ThemePreview of={ExportStatusCardStories.Failed} />
+
+## Sizes
+
+ExportStatusCard takes the width of its container; its height follows the detail.
+
+<table>
+  <thead>
+    <tr>
+      <th>Width</th>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Container</td>
+      <td>
+        The width of the settings column; the pill moves under the title when the row is short.
+      </td>
+      <td>Every screen.</td>
+      <ThemePreview of={ExportStatusCardStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Offline</td>
+      <td>
+        <code>exportDisabled</code> is true: the button stays focusable, ignores presses and gives
+        its reason in a Tooltip.
+      </td>
+      <ThemePreview of={ExportStatusCardStories.Offline} layout="cells" />
+    </tr>
+    <tr>
+      <td>Pending</td>
+      <td>The archive is being prepared; there is no action to block.</td>
+      <ThemePreview of={ExportStatusCardStories.Pending} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The button and the link show their own hover and focus states. The card itself has no state beyond its export status.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Title', token: '--mk-text-style-title' },
+    { part: 'Detail', token: '--mk-color-fg-muted' },
+    { part: 'Gap between parts', token: '--mk-space-3' },
+    { part: 'Gap under the title', token: '--mk-space-1' },
+  ]}
+/>
+
+The card, the pill, the button and the link keep their own tokens; see their pages.
+
+## Props
+
+<PropsTable
+  of={ExportStatusCardStories}
+  requiredWhen={{
+    exportDisabledReason: 'When exportDisabled is true',
+    exportLabel: 'When status is idle or failed',
+    onExport: 'When status is idle or failed',
+    statusLabel: 'When status is pending, ready or failed',
+    downloadLabel: 'When status is ready',
+    href: 'When status is ready',
+  }}
+/>
+
+`title`, `status` and `detail` are required. Each state takes its own props: `exportLabel` and `onExport` when idle or failed, `statusLabel` when pending, ready or failed, `href` and `downloadLabel` when ready. `exportDisabled` blocks the export with its reason. `headingLevel` sets the title's level.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its title, a heading of the level the page needs. Verified by `src/components/molecules/export-status-card/export-status-card.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Color is not the only visual means of conveying information. The state is written in the pill, with its icon. Verified by `src/components/molecules/export-status-card/export-status-card.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked export button is `aria-disabled` and described by its reason. Verified by `src/components/molecules/export-status-card/export-status-card.test.tsx`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages can be read without receiving focus. The state and its detail are a `status` region, so Ready is announced while the person is elsewhere on the page. Verified by `src/components/molecules/export-status-card/export-status-card.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves to the button or the link of the state.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Exports, tries again or downloads the archive.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>On the button, exports or tries again.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** what the card holds, such as Your data.
+- **Pill:** one word per state (Preparing, Ready, Failed).
+- **Detail:** what the archive holds before the first export; how the person hears it is ready while pending; the size and the expiry with the date and time once ready; that the data is safe after a failure.
+- **Actions:** Export my data, Try again, Download the archive.
+- **Language:** every text comes in through props, translated and formatted by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say when the link expires once it is ready.
+        <PracticeExample>
+          <code>{'detail="ZIP, 2.4 MB. The link works until 24 December, 18:00."'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the link without its expiry.
+        <PracticeExample>
+          <code>{'detail="Your archive is ready."'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the pending state while the archive is prepared.
+        <PracticeExample>
+          <code>{'<ExportStatusCard status="pending" statusLabel="Preparing" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Offer the export again while one is pending.
+        <PracticeExample>
+          <code>{'<ExportStatusCard status="idle" exportLabel="Export again" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Block the export offline, with its reason.
+        <PracticeExample>
+          <code>
+            {
+              '<ExportStatusCard exportDisabled exportDisabledReason="You are offline. Connect to export." />'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the card offline.
+        <PracticeExample>
+          <code>{'{online && <ExportStatusCard />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say the data is safe after a failure.
+        <PracticeExample>
+          <code>{'detail="We could not prepare your archive. Your data is safe; try again."'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the error code.
+        <PracticeExample>
+          <code>{'detail="Error 500: export_failed"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
