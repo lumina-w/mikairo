@@ -57,6 +57,13 @@ export type {
   HabitPickerListSearchProps,
   HabitPickerListSelectionProps,
 } from '@/components/organisms/habit-picker-list';
+export { HorizonCard } from '@/components/organisms/horizon-card';
+export type {
+  HorizonCardCompliance,
+  HorizonCardHeadingLevel,
+  HorizonCardProps,
+  HorizonCardResult,
+} from '@/components/organisms/horizon-card';
 export { MiniTimer } from '@/components/organisms/mini-timer';
 export type {
   MiniTimerLayout,

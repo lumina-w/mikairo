@@ -73,6 +73,14 @@ export type {
 } from '@/components/molecules/form-field';
 export { HabitCardSkeleton } from '@/components/molecules/habit-card-skeleton';
 export type { HabitCardSkeletonProps } from '@/components/molecules/habit-card-skeleton';
+export { HabitRow } from '@/components/molecules/habit-row';
+export type {
+  HabitRowArchivedProps,
+  HabitRowKind,
+  HabitRowLinkProps,
+  HabitRowProps,
+  HabitRowStreak,
+} from '@/components/molecules/habit-row';
 export { KpiCard } from '@/components/molecules/kpi-card';
 export type {
   KpiCardDeltaTone,
@@ -108,6 +116,10 @@ export type {
   ListSectionHeadingLevel,
   ListSectionProps,
 } from '@/components/molecules/list-section';
+export { LoadMore } from '@/components/molecules/load-more';
+export type { LoadMoreProps } from '@/components/molecules/load-more';
+export { LogRow } from '@/components/molecules/log-row';
+export type { LogRowProps, LogRowSource } from '@/components/molecules/log-row';
 export { MonthDayPicker } from '@/components/molecules/month-day-picker';
 export type { MonthDay, MonthDayPickerProps } from '@/components/molecules/month-day-picker';
 export { NavItem, NavItemLayoutProvider } from '@/components/molecules/nav-item';
@@ -147,6 +159,13 @@ export type {
   PeriodNavigatorCurrentProps,
   PeriodNavigatorProps,
 } from '@/components/molecules/period-navigator';
+export { PeriodResultRow } from '@/components/molecules/period-result-row';
+export type {
+  PeriodResultRowFreezeProps,
+  PeriodResultRowProps,
+  PeriodResultRowStreak,
+  PeriodResultState,
+} from '@/components/molecules/period-result-row';
 export { ProviderButton } from '@/components/molecules/provider-button';
 export type {
   ProviderButtonProps,
