@@ -1,0 +1,250 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as GroupResultCardStories from './group-result-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={GroupResultCardStories} />
+
+# GroupResultCard
+
+## Overview
+
+**Status:** `beta`
+
+A group result card shows how a group of habits did in a report period, on the Reports screen (`/reports`): the summary of all habits, or of the group the current filters form. Its result follows R29: approved when the met occurrences reach 90 % of the due ones, approved at target when the target occurrences do, failed otherwise; the API computes it and the card shows it in a pill. Under it, a grid of six figures: the compliance percentage, the average of the habits' percentages (information only), the habits approved, the best streak, the freezes used and the coins earned. A group pays no coins and changes no habit, goal or streak, so the card has no actions and takes no focus.
+
+GroupResultCard renders four other components of the library: a [Card](?path=/docs/atoms-card--docs) as its surface, a [StatusPill](?path=/docs/atoms-statuspill--docs) for the result, [Text](?path=/docs/atoms-text--docs) for the title and the description, and six [KpiCards](?path=/docs/molecules-kpicard--docs) for the figures.
+
+## When to use
+
+- **The summary of a report:** the group result of the current filter, at the top of a weekly, monthly or quarterly report.
+- **One habit in a report:** Use a [HabitResultRow](?path=/docs/molecules-habitresultrow--docs).
+- **Comparing several groups:** Use a [BarList](?path=/docs/organisms-barlist--docs) with one row per group.
+- **One figure on its own:** Use a single [KpiCard](?path=/docs/molecules-kpicard--docs).
+
+## Anatomy
+
+1. **Result:** a [StatusPill](?path=/docs/atoms-statuspill--docs) with `resultLabel`: `success` with a check for `approved`, `gold` with a trophy for `approved_target` and `warning` with an alert for `failed`.
+2. **Title and description:** `title` as a heading (`h2`, or `h3` with `headingLevel={3}`) in the `heading-3` style that names the card, and an optional `description` in `fg-muted`.
+3. **Figures:** six [KpiCards](?path=/docs/molecules-kpicard--docs), each with its label and an optional detail line: compliance and average as percentages, habits approved, best streak in days, freezes used and coins earned on the `coins` surface. Figures are formatted with `Intl.NumberFormat` in `locale`.
+4. **Content:** optional `children` under the figures, such as a note on habits not evaluated.
+
+<ThemePreview of={GroupResultCardStories.Playground} />
+
+## Variants
+
+### Approved
+
+`result="approved"`: the met occurrences reached 90 % of the due ones. The pill is `success`.
+
+**When to use:** a group that met its required occurrences without reaching the target in all of them.
+
+**When not to use:** a group whose target occurrences also reached 90 %; use `approved_target`.
+
+<ThemePreview of={GroupResultCardStories.Playground} />
+<ThemePreview of={GroupResultCardStories.ApprovedFiltered} />
+
+### Approved at target
+
+`result="approved_target"`: the target occurrences reached 90 % of the due ones. The pill is `gold` with a trophy.
+
+**When to use:** the best result of a group.
+
+**When not to use:** a group approved only by its minimums.
+
+<ThemePreview of={GroupResultCardStories.ApprovedAtTarget} />
+<ThemePreview of={GroupResultCardStories.ApprovedAtTargetQuarter} />
+
+### Failed
+
+`result="failed"`: the met occurrences stayed below 90 % of the due ones. The pill is `warning`, never `danger`: a group result changes nothing.
+
+**When to use:** a group under its required occurrences.
+
+**When not to use:** a group with no habits evaluated; show an [EmptyState](?path=/docs/molecules-emptystate--docs) for the filter instead.
+
+<ThemePreview of={GroupResultCardStories.Failed} />
+<ThemePreview of={GroupResultCardStories.FailedQuit} />
+
+## Sizes
+
+GroupResultCard has one size: the full width of its container, with 16 px of padding and 16 px between its parts. The figures are a grid of two columns with 12 px between them, and of three columns once the card's content is 512 px wide or more (a container query, so the card reflows wherever it is placed).
+
+<ThemePreview of={GroupResultCardStories.Playground} />
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Approved</td>
+      <td>
+        <code>result="approved"</code>: the pill is <code>success</code>.
+      </td>
+      <ThemePreview of={GroupResultCardStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Approved at target</td>
+      <td>
+        <code>result="approved_target"</code>: the pill is <code>gold</code>.
+      </td>
+      <ThemePreview of={GroupResultCardStories.ApprovedAtTarget} layout="cells" />
+    </tr>
+    <tr>
+      <td>Failed</td>
+      <td>
+        <code>result="failed"</code>: the pill is <code>warning</code>; negative coins show with
+        their sign.
+      </td>
+      <ThemePreview of={GroupResultCardStories.FailedQuit} layout="cells" />
+    </tr>
+    <tr>
+      <td>Not evaluated</td>
+      <td>
+        A habit whose frequency is longer than the report stays out of the group: the product says
+        so in <code>habitsDetail</code> and in <code>children</code>.
+      </td>
+      <ThemePreview of={GroupResultCardStories.NotEvaluated} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The card is static: it has no hover, focus or pressed state and no motion; only controls the product passes in `children` take the focus. A negative or missing figure reads as 0, except the coins, which keep their sign.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Card', token: '--mk-color-surface' },
+    { part: 'Card and figure borders', token: '--mk-color-border' },
+    { part: 'Card and figure radius', token: '--mk-radius-card' },
+    { part: 'Padding and gap between parts', token: '--mk-space-4' },
+    { part: 'Gap between figures', token: '--mk-space-3' },
+    { part: 'Title', token: '--mk-text-style-heading-3' },
+    { part: 'Description and figure labels', token: '--mk-color-fg-muted' },
+    { part: 'Figure values', token: '--mk-font-size-kpi' },
+    { part: 'Compliance and habits icons', token: '--mk-color-action-text' },
+    { part: 'Streak icon', token: '--mk-color-streak-text' },
+    { part: 'Freezes and coins icons', token: '--mk-color-reward-text' },
+    { part: 'Coins figure', token: '--mk-color-reward-subtle' },
+    { part: 'Approved pill', token: '--mk-color-success-subtle' },
+    { part: 'Approved at target pill', token: '--mk-color-reward-subtle' },
+    { part: 'Failed pill', token: '--mk-color-warning-subtle' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={GroupResultCardStories} />
+
+`title`, `result`, `resultLabel`, `locale` and every figure with its label are required: `compliancePct` and `complianceLabel`, `averagePct` and `averageLabel`, `habitsApproved` and `habitsLabel`, `bestStreak` and `bestStreakLabel`, `freezesUsed` and `freezesLabel`, `coins` and `coinsLabel`. Percentages go from 0 to 100, as the API's `compliance_pct` and `average_pct`. The counts the figures do not show (`due`, `met`, `required`, `at_target`, `habits`, `habits_not_evaluated`) reach the person through the detail lines the product writes.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its title heading, and each figure keeps its label next to its value. Verified by `src/components/organisms/group-result-card/group-result-card.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The result is in words in the pill, with its own icon. Verified by `src/components/organisms/group-result-card/group-result-card.test.tsx`.
+- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings and labels describe topic or purpose. The title names the group and each figure its measure. Verified by `src/components/organisms/group-result-card/group-result-card.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Skips the card's text and moves to any control the product passes in <code>children</code>.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the group in a few words (All habits, Health, build).
+- **Description:** the period or the filters (Week 46, Nov 9 to 15).
+- **Result:** one to three words (Approved, Approved at target, Failed).
+- **Figures:** a noun for each (Compliance, Average, Habits approved, Best streak, Freezes used, Coins earned).
+- **Details:** the counts behind a figure (27 of 30 due, 27 required; Of 6, 1 not evaluated).
+- **Language:** every string comes in through props, translated by the product; figures are formatted with `locale`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the result the API or the R29 module computed.
+        <PracticeExample>
+          <code>{'result={group.result}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Derive the result from the average percentage.
+        <PracticeExample>
+          <code>{"result={group.average_pct >= 90 ? 'approved' : 'failed'}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say the average is information only.
+        <PracticeExample>
+          <code>{"averageDetail={t('informationOnly')}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Present the average as the group's result.
+        <PracticeExample>
+          <code>{"averageLabel={t('result')}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put the occurrences behind the compliance in its detail.
+        <PracticeExample>
+          <code>{"complianceDetail={t('metOfDue', { met, due, required })}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave out how many occurrences were required.
+        <PracticeExample>
+          <code>{'complianceDetail={undefined}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the group by its filters.
+        <PracticeExample>
+          <code>{'title="Health, build"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Add a button to claim the group's coins.
+        <PracticeExample>
+          <code>{'<Button>Claim 120 coins</Button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

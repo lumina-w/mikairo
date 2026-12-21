@@ -1,0 +1,304 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as BacklogPickerSheetStories from './backlog-picker-sheet.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={BacklogPickerSheetStories} />
+
+# BacklogPickerSheet
+
+## Overview
+
+**Status:** `beta`
+
+A backlog picker sheet adds items of a calendar habit's backlog to the plan of a focus session, from the session setup or while the session runs. It lists the habit's pending items that are not in the plan yet, grouped by stage in the backlog's order, each with a checkbox, and counts the plan live against its limit. A plan holds 20 items at most (`BACKLOG_PICKER_PLAN_LIMIT`, the API's `plan_limit_reached`): once the items already planned and the ones picked reach it, the items not picked stay focusable but inert and say why. Add hands the ids picked to the product, in the backlog's order, and the product puts them in the plan. Picking works offline; the optional field at the end writes a new item into the backlog and the plan, which needs the network.
+
+BacklogPickerSheet renders five other components of the library: a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) as its shell, a [Text](?path=/docs/atoms-text--docs) count and stage names, one [CheckboxField](?path=/docs/molecules-checkboxfield--docs) per item, an [InlineTextField](?path=/docs/molecules-inlinetextfield--docs) for the new item, and two [Buttons](?path=/docs/atoms-button--docs), Cancel and Add. A blocked item, field or Add button takes the disabled props of the [Checkbox](?path=/docs/atoms-checkbox--docs), the [Input](?path=/docs/atoms-input--docs) and the Button: it stays focusable and says why in a tooltip.
+
+## When to use
+
+- **Adding items to a session plan:** from the plan editor of the session setup, or from "Add from the backlog" under a running timer.
+- **Ordering or removing the items of the plan:** Use the handle and the remove button of each [PlanItemRow](?path=/docs/molecules-planitemrow--docs).
+- **Editing the backlog itself:** Use the habit's Plan tab, with a [BacklogItemRow](?path=/docs/molecules-backlogitemrow--docs) per item.
+- **Picking one option from a short list:** Use a [SelectField](?path=/docs/molecules-selectfield--docs).
+
+## Anatomy
+
+1. **Shell:** a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with its title, close X and optional `description`, such as the habit's name.
+2. **Count:** a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-muted`, `countLabel(count, limit)` with the items planned plus the ones picked, announced politely as it changes.
+3. **Stages:** one `fieldset` per group with items, named by its title in the `label` style; a group with no items is left out.
+4. **Items:** one [CheckboxField](?path=/docs/molecules-checkboxfield--docs) per item, named by its title. Once the plan is full, the ones not picked are blocked with `limitReason` in a tooltip.
+5. **New item:** with `newItemField`, an [InlineTextField](?path=/docs/molecules-inlinetextfield--docs) at the end that hands the trimmed title to `onCreateItem` on Enter, empties itself and keeps the focus.
+6. **Actions:** a ghost Cancel [Button](?path=/docs/atoms-button--docs) and a primary Add Button with a plus icon, named by `addLabel(count)`, in the sheet's footer.
+
+<ThemePreview of={BacklogPickerSheetStories.Playground} />
+
+## Variants
+
+### Pick only
+
+The pending items and their checkboxes, with no field to write a new one.
+
+**When to use:** a plan built from the backlog as it is.
+
+**When not to use:** a running session where the person may think of a new item; pass `newItemField`.
+
+<ThemePreview of={BacklogPickerSheetStories.Playground} />
+<ThemePreview of={BacklogPickerSheetStories.Picked} />
+
+### With a new item
+
+`newItemField` and `onCreateItem`: a field at the end writes a new item. The product writes it with the session (`POST /habits/{id}/backlog/items` with `session`), so it joins the backlog and this plan.
+
+**When to use:** a running session, where the person finds work the backlog does not have yet.
+
+**When not to use:** a habit whose backlog cannot change, such as an archived one.
+
+<ThemePreview of={BacklogPickerSheetStories.WithNewItem} />
+<ThemePreview of={BacklogPickerSheetStories.WithNewItemPicked} />
+
+## Sizes
+
+BacklogPickerSheet takes its layout from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs): a sheet on the bottom edge below 768 px and a modal up to 480 px wide from 768 px. Its content fills the width of the card with 16 px between the count, the stages and the field, and 4 px between items; it scrolls when the backlog is long, while the actions stay in view.
+
+<table>
+  <thead>
+    <tr>
+      <th>Layout</th>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sheet, below 768 px</td>
+      <td>The full width, on the bottom edge, with the handle.</td>
+      <td>Phones.</td>
+      <ThemePreview of={BacklogPickerSheetStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Modal, from 768 px</td>
+      <td>Up to 480 px wide, centred, without the handle.</td>
+      <td>Tablets and desktops.</td>
+      <ThemePreview of={BacklogPickerSheetStories.Modal} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Nothing picked</td>
+      <td>
+        The sheet opens with no item picked: Add dims, stays focusable and shows{' '}
+        <code>addDisabledReason</code> in a tooltip.
+      </td>
+      <ThemePreview of={BacklogPickerSheetStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Picked</td>
+      <td>
+        Items are ticked: the count adds them and Add names how many it adds. A sheet that owns its
+        picks starts again from <code>defaultValue</code> each time it opens.
+      </td>
+      <ThemePreview of={BacklogPickerSheetStories.Picked} layout="cells" />
+    </tr>
+    <tr>
+      <td>Plan full</td>
+      <td>
+        The items planned and picked reach <code>limit</code>: the items not picked and the new item
+        field dim, stay focusable and show <code>limitReason</code>; unticking one frees them.
+      </td>
+      <ThemePreview of={BacklogPickerSheetStories.Full} layout="cells" />
+    </tr>
+    <tr>
+      <td>Offline</td>
+      <td>
+        <code>newItemDisabled</code>: the new item field dims, stays focusable and shows{' '}
+        <code>newItemDisabledReason</code>; picking still works.
+      </td>
+      <ThemePreview of={BacklogPickerSheetStories.Offline} layout="cells" />
+    </tr>
+    <tr>
+      <td>New item refused</td>
+      <td>
+        <code>newItemField.error</code>, such as the API refusing the title: the field shows the
+        message in the danger colour and announces it.
+      </td>
+      <ThemePreview of={BacklogPickerSheetStories.NewItemError} layout="cells" />
+    </tr>
+    <tr>
+      <td>Empty</td>
+      <td>
+        No group has a pending item left: <code>emptyLabel</code> takes the place of the stages.
+      </td>
+      <ThemePreview of={BacklogPickerSheetStories.Empty} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The product owns `open`: Cancel, the X, Escape and the swipe call `onClose`, and nothing is added. The picks are the sheet's own unless the product passes `value` with `onValueChange`. Motion and reduced motion are the [BottomSheet](?path=/docs/organisms-bottomsheet--docs)'s.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Scrim', token: '--mk-color-scrim' },
+    { part: 'Card', token: '--mk-color-surface-elevated' },
+    { part: 'Corner', token: '--mk-radius-sheet' },
+    { part: 'Shadow', token: '--mk-shadow-lg' },
+    { part: 'Title', token: '--mk-text-style-heading-3' },
+    { part: 'Count and empty line', token: '--mk-color-fg-muted' },
+    { part: 'Count', token: '--mk-text-style-caption' },
+    { part: 'Stage name', token: '--mk-text-style-label' },
+    { part: 'Gap between sections', token: '--mk-space-4' },
+    { part: 'Gap between items', token: '--mk-space-1' },
+    { part: 'Checkbox', token: '--mk-color-border-control' },
+    { part: 'Checkbox checked and Add', token: '--mk-color-action' },
+    { part: 'Item hit area', token: '--mk-size-tap' },
+    { part: 'Gap between actions', token: '--mk-space-3' },
+    { part: 'Blocked item, field and Add', token: '--mk-opacity-disabled' },
+    { part: 'Layer', token: '--mk-z-index-sheet' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={BacklogPickerSheetStories} />
+
+`open`, `title`, `closeLabel`, `cancelLabel`, `addLabel`, `addDisabledReason`, `countLabel`, `emptyLabel`, `limitReason`, `groups`, `plannedCount`, `onAdd` and `onClose` are required. `newItemField` and `onCreateItem` go together, and `newItemDisabled` needs `newItemDisabledReason`. `limit` is 20 by default (`BACKLOG_PICKER_PLAN_LIMIT`, exported with the component). `inline` renders the card in place for documentation previews only.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a `dialog` with `aria-modal="true"` named by its title; each stage is a `fieldset` named by its title, and each checkbox by its item. Verified by `src/components/organisms/backlog-picker-sheet/backlog-picker-sheet.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Space ticks an item, Enter in the field writes a new one, and Escape closes the sheet. Verified by `src/components/organisms/backlog-picker-sheet/backlog-picker-sheet.test.tsx`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. The focus starts on the panel and goes back to the control that opened the sheet when it closes. Verified by `src/components/organisms/bottom-sheet/bottom-sheet.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Each checkbox has a 44 px hit area and its title adds to it. Verified by `e2e/components.a11y.spec.ts`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked item, field or Add button stays focusable with `aria-disabled` and its reason as its description. Verified by `src/components/organisms/backlog-picker-sheet/backlog-picker-sheet.test.tsx`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without focus. The count is a polite live region, so ticking an item announces the new count. Verified by `src/components/organisms/backlog-picker-sheet/backlog-picker-sheet.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the X, the items, the field and the actions, cycling inside the sheet.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>On an item, picks it or leaves it, unless the plan is full.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>In the new item field, writes the item; on a button, runs it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Esc</kbd>
+      </td>
+      <td>In the new item field, empties it; elsewhere, closes the sheet without adding.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** what the sheet does (Add from the backlog).
+- **Count:** the plan against its limit (5 of 20 in the plan).
+- **Add:** a verb with the number picked, in the person's plural rules (Add 1 item, Add 3 items).
+- **Stage names:** the stage titles as written, and a word for items with no stage (No stage).
+- **Reasons:** what blocks the action (Pick at least one item, A plan holds 20 items at most, Connect to write a new item).
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Count every item already in the plan, moved ones included.
+        <PracticeExample>
+          <code>{'<BacklogPickerSheet plannedCount={plan.length} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Count only the items added by hand, so the plan passes 20.
+        <PracticeExample>
+          <code>{'<BacklogPickerSheet plannedCount={plan.filter((i) => !i.moved).length} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        List only pending items that are not in the plan yet.
+        <PracticeExample>
+          <code>{'items={pending.filter((i) => !planIds.has(i.id))}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        List done items or items already planned, which the API rejects.
+        <PracticeExample>
+          <code>{'items={backlog.items}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offline, keep the new item field with the reason.
+        <PracticeExample>
+          <code>
+            {'<BacklogPickerSheet newItemDisabled newItemDisabledReason={t("connect")} />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Block the whole sheet offline, when picking works.
+        <PracticeExample>
+          <code>{'{online && <BacklogPickerSheet />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the API's <code>plan_limit_reached</code> text as the limit reason.
+        <PracticeExample>
+          <code>{'limitReason={t("errors.plan_limit_reached")}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the person to find the limit when the push is rejected.
+        <PracticeExample>
+          <code>{'limit={Infinity}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

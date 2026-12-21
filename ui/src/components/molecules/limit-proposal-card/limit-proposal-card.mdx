@@ -1,0 +1,233 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as LimitProposalCardStories from './limit-proposal-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={LimitProposalCardStories} />
+
+# LimitProposalCard
+
+## Overview
+
+**Status:** `beta`
+
+A limit proposal card offers a lower limit for a quit habit after an approved week (flow 18, the `limit_proposal` notice): the week (`period_start`), the limit in force (`current_limit`) and the proposed one (`proposed_limit`), and two actions. Accepting opens the habit's limit field prefilled, and the new limit applies from the next period; the other action leaves the limit as it is, and the product marks the notice read.
+
+LimitProposalCard renders four other components of the library: a [Card](?path=/docs/atoms-card--docs) as a named `section`, a decorative gauge and arrow [Icon](?path=/docs/atoms-icon--docs), a [Text](?path=/docs/atoms-text--docs) title, week line and description, and two [Buttons](?path=/docs/atoms-button--docs).
+
+## When to use
+
+- **An open limit proposal of a quit habit:** on the Notifications page or the habit's detail, one card per proposal.
+- **The proposal in the list of notices:** Use a [NoticeRow](?path=/docs/molecules-noticerow--docs) of type `limit_proposal` that opens the habit.
+- **A change of the limit the person starts:** Use the habit's form.
+
+## Anatomy
+
+1. **Card:** a [Card](?path=/docs/atoms-card--docs) `section` on `surface` with the `card` corner, a `border` line and 16 px of padding, named by its title.
+2. **Icon:** a decorative tile of 36 px with the `control` corner on `action-subtle`, with a gauge [Icon](?path=/docs/atoms-icon--docs) of the `icon-sm` size in `action-text`.
+3. **Title:** a [Text](?path=/docs/atoms-text--docs) heading in the `label` style, an `h3` by default.
+4. **Week:** a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-muted`: `periodLabel` with the first day of the week, formatted with `Intl.DateTimeFormat` in `locale` as the short month and the day, in a `time` element.
+5. **Limits:** two description lists, each a term in the `caption` style and a value in the `title` style with tabular figures: the limit in force in `fg-muted`, a subtle arrow [Icon](?path=/docs/atoms-icon--docs) hidden from assistive technology that flips in right-to-left languages, and the proposed limit in `action-text`. Each number goes through `Intl.NumberFormat` in `locale` and then `formatLimit`.
+6. **Description:** an optional [Text](?path=/docs/atoms-text--docs) paragraph in the `body-sm` style in `fg-muted`.
+7. **Actions:** a ghost [Button](?path=/docs/atoms-button--docs) with `dismissLabel` and a primary Button with a check and `acceptLabel`, at the end of the card, the main action last.
+
+<ThemePreview of={LimitProposalCardStories.Playground} />
+
+## Variants
+
+### Proposal
+
+One look for every proposal; the unit of the limit comes from `formatLimit`, such as a count of cigarettes or minutes of social media.
+
+**When to use:** every open proposal, whatever the unit of the habit.
+
+**When not to use:** a limit that is not lower than the current one; the API never proposes it.
+
+<ThemePreview of={LimitProposalCardStories.Playground} />
+<ThemePreview of={LimitProposalCardStories.Minutes} />
+
+## Sizes
+
+LimitProposalCard has one size: the full width of its container, with 16 px between its parts. The limits and the actions wrap onto more lines in a narrow column, and the card grows with them. The actions are at least 44 px high.
+
+<ThemePreview of={LimitProposalCardStories.Spanish} />
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Open</td>
+      <td>The proposal waits for the person: both actions work.</td>
+      <ThemePreview of={LimitProposalCardStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Without description</td>
+      <td>
+        No <code>description</code>: the actions follow the limits.
+      </td>
+      <ThemePreview of={LimitProposalCardStories.WithoutDescription} layout="cells" />
+    </tr>
+    <tr>
+      <td>Accept blocked</td>
+      <td>
+        <code>acceptDisabledReason</code> is set, such as while offline: the main action stays
+        focusable and shows the reason in a tooltip; the other action still works.
+      </td>
+      <ThemePreview of={LimitProposalCardStories.AcceptBlocked} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>An action has keyboard focus: the shared focus outline.</td>
+      <ThemePreview of={LimitProposalCardStories.AcceptFocus} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The card has no motion of its own; the buttons keep their press feedback, which reduced motion limits to colour.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Card', token: '--mk-color-surface' },
+    { part: 'Card border', token: '--mk-color-border' },
+    { part: 'Card corner', token: '--mk-radius-card' },
+    { part: 'Card padding', token: '--mk-inset-card' },
+    { part: 'Gap between parts', token: '--mk-space-4' },
+    { part: 'Icon tile', token: '--mk-size-control-sm' },
+    { part: 'Icon tile', token: '--mk-color-action-subtle' },
+    { part: 'Icon', token: '--mk-color-action-text' },
+    { part: 'Title', token: '--mk-text-style-label' },
+    { part: 'Week, terms', token: '--mk-text-style-caption' },
+    { part: 'Week, terms, current limit', token: '--mk-color-fg-muted' },
+    { part: 'Limits', token: '--mk-text-style-title' },
+    { part: 'Proposed limit', token: '--mk-color-action-text' },
+    { part: 'Arrow', token: '--mk-color-fg-subtle' },
+    { part: 'Description', token: '--mk-text-style-body-sm' },
+    { part: 'Gap between actions', token: '--mk-space-3' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={LimitProposalCardStories} />
+
+`currentLimit`, `proposedLimit` and `periodStart` come from the notice's payload, with `currentLabel`, `proposedLabel` and `periodLabel` for their words and `formatLimit` for the unit. `acceptLabel` with `onAccept` opens the habit's limit, `dismissLabel` with `onDismiss` leaves it, and `acceptDisabledReason` blocks accepting. `locale` formats the numbers and the date.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its heading, each limit is a term with its definition, the week is a `time` element, and the icon and the arrow are hidden. Verified by `src/components/molecules/limit-proposal-card/limit-proposal-card.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each limit is named by its term, not by its colour. Verified by `src/components/molecules/limit-proposal-card/limit-proposal-card.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Both actions are native buttons. Verified by `src/components/molecules/limit-proposal-card/limit-proposal-card.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The actions are at least 44 px high. Verified by `src/components/molecules/limit-proposal-card/limit-proposal-card.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked accept keeps its name, is `aria-disabled` and reads its reason as its description. Verified by `src/components/molecules/limit-proposal-card/limit-proposal-card.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the two actions, the blocked one included.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Runs the focused action; a blocked accept does nothing.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** a question in a few words with the habit's name, such as "Lower the limit of Smoking?".
+- **Week:** a short line around the date, such as "Week of Dec 14 approved".
+- **Limits:** the terms "Current limit" and "Proposed", and the unit through `formatLimit`, plural by the value.
+- **Actions:** a verb with the new value, such as "Lower to 3", and a way to leave it, such as "Not now".
+- **Language:** every label comes in through props, translated by the product; the numbers and the date follow `locale`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the payload numbers and let the card format them.
+        <PracticeExample>
+          <code>
+            {'currentLimit={payload.current_limit} proposedLimit={payload.proposed_limit}'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass numbers already turned into text.
+        <PracticeExample>
+          <code>{'currentLimit={`${payload.current_limit}`}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Open the habit's limit field prefilled on accept.
+        <PracticeExample>
+          <code>{'onAccept={() => openLimit(habit, payload.proposed_limit)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Lower the limit at once on accept.
+        <PracticeExample>
+          <code>{'onAccept={() => patchHabit({ minimum: proposed })}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why accepting is blocked.
+        <PracticeExample>
+          <code>{'acceptDisabledReason={offline ? t("backOnline") : undefined}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the card while offline.
+        <PracticeExample>
+          <code>{'{online && <LimitProposalCard ... />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put the unit in `formatLimit`, plural by the value.
+        <PracticeExample>
+          <code>{'formatLimit={(text, n) => t("cigarettes", { count: n, text })}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the unit in the terms.
+        <PracticeExample>
+          <code>{'currentLabel="Current limit (cigarettes)"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

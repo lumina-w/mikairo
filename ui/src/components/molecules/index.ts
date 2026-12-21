@@ -1,3 +1,22 @@
+export { BacklogItemRow } from '@/components/molecules/backlog-item-row';
+export type {
+  BacklogItemRowActionsProps,
+  BacklogItemRowDoneAtProps,
+  BacklogItemRowEditProps,
+  BacklogItemRowElement,
+  BacklogItemRowMove,
+  BacklogItemRowProps,
+  BacklogItemRowRenameField,
+  BacklogItemRowRenameProps,
+} from '@/components/molecules/backlog-item-row';
+export { BacklogSummaryRow } from '@/components/molecules/backlog-summary-row';
+export type {
+  BacklogSummaryRowElement,
+  BacklogSummaryRowLevel,
+  BacklogSummaryRowLinkProps,
+  BacklogSummaryRowProgress,
+  BacklogSummaryRowProps,
+} from '@/components/molecules/backlog-summary-row';
 export { Banner } from '@/components/molecules/banner';
 export type { BannerProps, BannerTone } from '@/components/molecules/banner';
 export { Breadcrumb } from '@/components/molecules/breadcrumb';
@@ -39,6 +58,8 @@ export type {
   DayPickerSingleProps,
   DayPickerWeekday,
 } from '@/components/molecules/day-picker';
+export { Disclosure } from '@/components/molecules/disclosure';
+export type { DisclosureHeadingLevel, DisclosureProps } from '@/components/molecules/disclosure';
 export { EmptyState } from '@/components/molecules/empty-state';
 export type {
   EmptyStateHeadingLevel,
@@ -71,8 +92,25 @@ export type {
   FormFieldTypeProps,
   FormFieldValidity,
 } from '@/components/molecules/form-field';
+export { GoalPaceRow } from '@/components/molecules/goal-pace-row';
+export type {
+  GoalPaceRowElement,
+  GoalPaceRowLabels,
+  GoalPaceRowProps,
+  GoalPaceRowStatus,
+} from '@/components/molecules/goal-pace-row';
 export { HabitCardSkeleton } from '@/components/molecules/habit-card-skeleton';
 export type { HabitCardSkeletonProps } from '@/components/molecules/habit-card-skeleton';
+export { HabitResultRow } from '@/components/molecules/habit-result-row';
+export type {
+  HabitResultRowElement,
+  HabitResultRowFigures,
+  HabitResultRowFreezeProps,
+  HabitResultRowLabels,
+  HabitResultRowProps,
+  HabitResultRowResult,
+  HabitResultRowResultProps,
+} from '@/components/molecules/habit-result-row';
 export { HabitRow } from '@/components/molecules/habit-row';
 export type {
   HabitRowArchivedProps,
@@ -81,6 +119,11 @@ export type {
   HabitRowProps,
   HabitRowStreak,
 } from '@/components/molecules/habit-row';
+export { InlineTextField } from '@/components/molecules/inline-text-field';
+export type {
+  InlineTextFieldMode,
+  InlineTextFieldProps,
+} from '@/components/molecules/inline-text-field';
 export { KpiCard } from '@/components/molecules/kpi-card';
 export type {
   KpiCardDeltaTone,
@@ -103,6 +146,11 @@ export type {
   LanguageSwitchLanguage,
   LanguageSwitchProps,
 } from '@/components/molecules/language-switch';
+export { LimitProposalCard } from '@/components/molecules/limit-proposal-card';
+export type {
+  LimitProposalCardHeadingLevel,
+  LimitProposalCardProps,
+} from '@/components/molecules/limit-proposal-card';
 export { ListRow } from '@/components/molecules/list-row';
 export type {
   ListRowControl,
@@ -120,6 +168,23 @@ export { LoadMore } from '@/components/molecules/load-more';
 export type { LoadMoreProps } from '@/components/molecules/load-more';
 export { LogRow } from '@/components/molecules/log-row';
 export type { LogRowProps, LogRowSource } from '@/components/molecules/log-row';
+export { Menu } from '@/components/molecules/menu';
+export type {
+  MenuItem,
+  MenuItemDisabledProps,
+  MenuItemTone,
+  MenuProps,
+} from '@/components/molecules/menu';
+export { MetricRow } from '@/components/molecules/metric-row';
+export type {
+  MetricRowAddProps,
+  MetricRowElement,
+  MetricRowLabels,
+  MetricRowProps,
+  MetricRowReached,
+  MetricRowReachedProps,
+  MetricRowValueProps,
+} from '@/components/molecules/metric-row';
 export { MonthDayPicker } from '@/components/molecules/month-day-picker';
 export type { MonthDay, MonthDayPickerProps } from '@/components/molecules/month-day-picker';
 export { NavItem, NavItemLayoutProvider } from '@/components/molecules/nav-item';
@@ -129,6 +194,14 @@ export type {
   NavItemProps,
   NavItemTargetProps,
 } from '@/components/molecules/nav-item';
+export { NoticeRow } from '@/components/molecules/notice-row';
+export type {
+  NoticeRowElement,
+  NoticeRowLinkProps,
+  NoticeRowProps,
+  NoticeRowReadProps,
+  NoticeRowType,
+} from '@/components/molecules/notice-row';
 export { NotificationBell } from '@/components/molecules/notification-bell';
 export type {
   NotificationBellLinkProps,
@@ -166,6 +239,23 @@ export type {
   PeriodResultRowStreak,
   PeriodResultState,
 } from '@/components/molecules/period-result-row';
+export { PlanCountsRow } from '@/components/molecules/plan-counts-row';
+export type {
+  PlanCountsRowCounts,
+  PlanCountsRowElement,
+  PlanCountsRowLabels,
+  PlanCountsRowProps,
+} from '@/components/molecules/plan-counts-row';
+export { PlanItemRow } from '@/components/molecules/plan-item-row';
+export type {
+  PlanItemRowElement,
+  PlanItemRowMove,
+  PlanItemRowMovedProps,
+  PlanItemRowProps,
+  PlanItemRowReadOnlyProps,
+  PlanItemRowRemove,
+  PlanItemRowVariant,
+} from '@/components/molecules/plan-item-row';
 export { ProviderButton } from '@/components/molecules/provider-button';
 export type {
   ProviderButtonProps,
@@ -179,6 +269,13 @@ export type {
   RadioCardGroupSize,
   RadioCardOption,
 } from '@/components/molecules/radio-card-group';
+export { ReadingRow } from '@/components/molecules/reading-row';
+export type {
+  ReadingRowDeleteStateProps,
+  ReadingRowElement,
+  ReadingRowKindProps,
+  ReadingRowProps,
+} from '@/components/molecules/reading-row';
 export { ScaleField } from '@/components/molecules/scale-field';
 export type {
   ScaleFieldColumns,
@@ -206,8 +303,34 @@ export type {
 } from '@/components/molecules/select-field';
 export { SeriesRow } from '@/components/molecules/series-row';
 export type { SeriesRowProps } from '@/components/molecules/series-row';
+export { SessionRow } from '@/components/molecules/session-row';
+export type {
+  SessionRowElement,
+  SessionRowLinkProps,
+  SessionRowProps,
+  SessionRowStatus,
+} from '@/components/molecules/session-row';
 export { SkeletonRegion } from '@/components/molecules/skeleton-region';
 export type { SkeletonRegionProps } from '@/components/molecules/skeleton-region';
+export { StageHeading } from '@/components/molecules/stage-heading';
+export type {
+  StageHeadingActionsProps,
+  StageHeadingCollapseProps,
+  StageHeadingCountProps,
+  StageHeadingDisabledProps,
+  StageHeadingLevel,
+  StageHeadingMove,
+  StageHeadingProps,
+  StageHeadingRenameField,
+  StageHeadingRenameProps,
+} from '@/components/molecules/stage-heading';
+export { StartableHabitRow } from '@/components/molecules/startable-habit-row';
+export type {
+  StartableHabitRowElement,
+  StartableHabitRowProps,
+  StartableHabitRowState,
+  StartableHabitRowStateProps,
+} from '@/components/molecules/startable-habit-row';
 export { Stepper } from '@/components/molecules/stepper';
 export type {
   StepperDisabledProps,

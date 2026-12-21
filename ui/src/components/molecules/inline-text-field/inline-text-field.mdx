@@ -1,0 +1,263 @@
+import * as InlineTextFieldStories from './inline-text-field.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={InlineTextFieldStories} />
+
+# InlineTextField
+
+## Overview
+
+**Status:** `beta`
+
+An inline text field is one line of text that submits with Enter and cancels with Escape, with no submit button: it adds several items in a row to a list, or renames one in place, such as the items and the stages of a backlog. It is an [Input](?path=/docs/atoms-input--docs) named by `label`, with a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) under it for the hint or the error and a character counter in [Text](?path=/docs/atoms-text--docs), read as a sentence through a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text.
+
+It takes the length limits from the product, such as 1 to 120 characters for a backlog item and 1 to 80 for a stage: `maxLength` stops the typing at the limit, and a text shorter than `minLength` once trimmed is refused with `tooShortMessage`.
+
+## When to use
+
+- **Adding several short items in a row:** the field empties after each Enter and keeps the focus, so the next item follows at once.
+- **Renaming a title where it shows:** the title turns into the field with its text selected, and Enter saves it.
+- **A form with several fields or a submit button:** Use a [FormField](?path=/docs/molecules-formfield--docs) in a form.
+- **Searching a list:** Use a [SearchField](?path=/docs/molecules-searchfield--docs).
+
+## Anatomy
+
+1. **Field:** an [Input](?path=/docs/atoms-input--docs) at `md` (`control-md` high), on `surface` with the `border-control` line and the `control` radius, named by `label` through `aria-label`; the `placeholder` in `fg-subtle`.
+2. **Message (optional):** a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) 4 px under the field: the `helper` in `fg-muted`, or the error, which replaces it.
+3. **Counter:** the length and `maxLength`, such as 0/120, at the end of the line in the `caption` style and `fg-muted`. The visible numbers are hidden from assistive technology, which reads `counterLabel` instead; the field is described by the message and the counter.
+
+<ThemePreview of={InlineTextFieldStories.Playground} />
+
+## Variants
+
+### Add
+
+The default (`mode="add"`): Enter submits the trimmed text and empties the field, which keeps the focus; Escape empties it. The keyboard of a phone shows an Enter key.
+
+**When to use:** the field at the end of a list, to add one item after another.
+
+**When not to use:** changing a title that exists; use `rename`.
+
+<ThemePreview of={InlineTextFieldStories.Playground} />
+
+### Rename
+
+`mode="rename"`: the field takes the focus and selects its text when it mounts, without scrolling the page; Enter submits the trimmed text and keeps it in the field. The keyboard of a phone shows a Done key.
+
+**When to use:** a title the person chose to edit, such as from the Rename item of a [Menu](?path=/docs/molecules-menu--docs); the product shows the field in place of the title and the title again on `onSubmit` or `onCancel`.
+
+**When not to use:** a field shown on its own when the screen opens; it would take the focus from the rest of the page.
+
+<ThemePreview of={InlineTextFieldStories.Rename} />
+
+## Sizes
+
+InlineTextField has one size: the field is `control-md` (44 px) high and as wide as its container, and the message and the counter share the line under it.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Empty</td>
+      <td>
+        No text yet: the <code>placeholder</code> shows and the counter reads 0.
+      </td>
+      <ThemePreview of={InlineTextFieldStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Filled</td>
+      <td>The field holds text: the counter follows its length.</td>
+      <ThemePreview of={InlineTextFieldStories.Filled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over the field: its line turns <code>fg-subtle</code>.
+      </td>
+      <ThemePreview of={InlineTextFieldStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>The field has the focus: the focus outline around it.</td>
+      <ThemePreview of={InlineTextFieldStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Error (<code>error</code>)
+      </td>
+      <td>
+        The product refuses the text, such as a backlog at its limit, or Enter was pressed with a
+        text shorter than <code>minLength</code>, which shows <code>tooShortMessage</code>: the{' '}
+        <code>danger</code> line and the message with its alert icon, announced. Typing clears{' '}
+        <code>tooShortMessage</code>; the product clears <code>error</code>.
+      </td>
+      <ThemePreview of={InlineTextFieldStories.WithError} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled (<code>disabled</code>)
+      </td>
+      <td>
+        Editing cannot happen now, such as while offline: dimmed on <code>surface-sunken</code>. It
+        stays focusable, takes no text, submits nothing on Enter, and shows{' '}
+        <code>disabledReason</code> in a tooltip on hover and on focus.
+      </td>
+      <ThemePreview of={InlineTextFieldStories.Disabled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Field', token: '--mk-color-surface' },
+    { part: 'Field', token: '--mk-color-border-control' },
+    { part: 'Field', token: '--mk-radius-control' },
+    { part: 'Field height', token: '--mk-size-control-md' },
+    { part: 'Field padding', token: '--mk-space-3' },
+    { part: 'Text', token: '--mk-text-style-body' },
+    { part: 'Text', token: '--mk-color-fg' },
+    { part: 'Placeholder and hover line', token: '--mk-color-fg-subtle' },
+    { part: 'Error line', token: '--mk-color-danger' },
+    { part: 'Error message', token: '--mk-color-danger-text' },
+    { part: 'Helper and counter', token: '--mk-color-fg-muted' },
+    { part: 'Counter', token: '--mk-text-style-caption' },
+    { part: 'Message gap', token: '--mk-space-1' },
+    { part: 'Disabled field', token: '--mk-color-surface-sunken' },
+    { part: 'Disabled field', token: '--mk-opacity-disabled' },
+    { part: 'Focus outline', token: '--mk-color-action' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={InlineTextFieldStories} />
+
+- **Text:** leave it to the field, starting from `defaultValue`, or own it with `value` and `onValueChange` together. In `add` mode an owned value is emptied through `onValueChange('')` after a submit and on Escape.
+- **Submit:** `onSubmit` runs on Enter with the trimmed text, only when its length is at least `minLength` (1 by default). Enter is ignored while an input method is composing a character, and while the field is disabled.
+- **Cancel:** Escape runs `onCancel`, after `add` mode empties the field. The field stops Escape there, so a sheet or a dialog around it stays open.
+- **Limits:** `maxLength` is the native limit of the input, so the text never passes it; `minLength` counts the trimmed text.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The field is described by its message and its counter through `aria-describedby`. Verified by `src/components/molecules/inline-text-field/inline-text-field.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Enter submits and Escape cancels, with no button to reach. Verified by `src/components/molecules/inline-text-field/inline-text-field.test.tsx`.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A refused text shows its reason under the field, marks the field `aria-invalid` and is announced as an alert. Verified by `src/components/molecules/inline-text-field/inline-text-field.test.tsx`.
+- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided when content requires user input. The field is named by `label`, the `helper` says how to submit and cancel, and the counter shows the limit. Verified by `src/components/molecules/inline-text-field/inline-text-field.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The field exposes `label` as its name, and a disabled field exposes `aria-disabled` and is described by its reason. Verified by `src/components/molecules/inline-text-field/inline-text-field.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>
+        Submits the trimmed text; in <code>add</code> mode, empties the field for the next one.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>
+        Cancels: in <code>add</code> mode, empties the field; then runs <code>onCancel</code>.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** what the field holds, such as New item, New stage or Rename Buy running shoes; it is read, not shown, so it names the object.
+- **Placeholder:** a short example of the text, such as Add an item; never the only name of the field.
+- **Helper:** how to finish, such as Enter adds it, Esc cancels.
+- **Counter label:** a sentence with both numbers, such as 15 of 120 characters.
+- **Messages:** `tooShortMessage` says what is missing, such as Write at least one character; `error` says why the product refused the text and, if it can, what to do.
+- **Language:** every text comes in through props, translated by the product; the field adds none.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Take the limits from the API rules.
+        <PracticeExample>
+          <code>{'maxLength={120} minLength={1}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Let the field take more than the API accepts.
+        <PracticeExample>
+          <code>{'maxLength={500}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say how to finish in the helper.
+        <PracticeExample>
+          <code>{'helper="Enter adds it, Esc cancels"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the person guessing that Enter submits.
+        <PracticeExample>
+          <code>{'helper={undefined}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the object being renamed.
+        <PracticeExample>
+          <code>{'label="Rename Buy running shoes"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use the placeholder as the only name.
+        <PracticeExample>
+          <code>{'label="" placeholder="Rename"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the field and show why the product refused the text.
+        <PracticeExample>
+          <code>{"error={t('backlog_limit_reached')}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Close the field when the text is refused, with no word on why.
+        <PracticeExample>
+          <code>{'onSubmit={() => setEditing(false)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

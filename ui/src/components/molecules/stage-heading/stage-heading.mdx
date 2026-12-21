@@ -1,0 +1,298 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as StageHeadingStories from './stage-heading.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={StageHeadingStories} />
+
+# StageHeading
+
+## Overview
+
+**Status:** `beta`
+
+A stage heading names one stage of a calendar habit's backlog, on the Plan tab of the habit: the stage's title and how many pending items it holds, a toggle that folds its items away, a drag handle that moves the stage among the others, and a menu with its actions, such as Rename, Move up, Move down and Delete. Rename swaps the title for a field in place.
+
+StageHeading renders five other components of the library: the [DragHandle](?path=/docs/atoms-draghandle--docs) that moves the stage, an [Icon](?path=/docs/atoms-icon--docs) chevron on the toggle, a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that opens the [Menu](?path=/docs/molecules-menu--docs), a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) count in words, and the [InlineTextField](?path=/docs/molecules-inlinetextfield--docs) that renames it.
+
+## When to use
+
+- **A stage of a backlog:** one heading above the pending items of the stage, with the items in a list right under it.
+- **The done items of the backlog:** Use a [Disclosure](?path=/docs/molecules-disclosure--docs) labelled "Done".
+- **One item of the backlog:** Use a [BacklogItemRow](?path=/docs/molecules-backlogitemrow--docs).
+- **A calendar habit on a goal's Plan tab:** Use a [BacklogSummaryRow](?path=/docs/molecules-backlogsummaryrow--docs).
+
+## Anatomy
+
+1. **Drag handle:** an optional [DragHandle](?path=/docs/atoms-draghandle--docs) at the start, named by `move.label`; a pointer drags the stage and the up and down arrow keys move it one place.
+2. **Heading:** an `h3` by default (`level` changes it) in the `title` style, so each stage shows in the page's outline.
+3. **Toggle:** with `controls`, `expanded` and `onExpandedChange`, the heading holds a button that shows and hides the element whose `id` is `controls`; a chevron [Icon](?path=/docs/atoms-icon--docs) points right when the stage is folded and down when it is open.
+4. **Title:** `title`, on one line, cut with an ellipsis when it does not fit.
+5. **Count:** an optional `count` in the `body-sm` style in `fg-muted` with tabular figures, formatted with `Intl.NumberFormat` in `locale`; assistive technology reads `countLabel` with the formatted number instead, through [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs).
+6. **Menu:** an optional ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with the ellipsis icon at the end, named by `actionsLabel`, that opens a [Menu](?path=/docs/molecules-menu--docs) of `actions`.
+
+<ThemePreview of={StageHeadingStories.Playground} />
+
+## Variants
+
+### Collapsible
+
+`controls`, `expanded` and `onExpandedChange` make the heading a toggle for the stage's items. The product owns the state and hides the items it names.
+
+**When to use:** a backlog with long stages, so a person can fold away the ones they are not working on.
+
+**When not to use:** a stage of one or two items, where folding saves nothing.
+
+<ThemePreview of={StageHeadingStories.Playground} />
+<ThemePreview of={StageHeadingStories.Collapsed} />
+
+### Static
+
+Without `controls`, the heading is plain text and the items always show. The count is optional.
+
+**When to use:** a short backlog, or a list the product never folds.
+
+**When not to use:** a long backlog, where folding helps a person find a stage.
+
+<ThemePreview of={StageHeadingStories.Static} />
+<ThemePreview of={StageHeadingStories.StaticNoCount} />
+
+### Read only
+
+Without `move` and `actions`, the heading has no handle and no menu, as on an archived habit, whose backlog cannot change. It can still fold.
+
+**When to use:** the backlog of an archived habit.
+
+**When not to use:** offline; use `disabled` instead, so the controls stay in place and say why they do nothing.
+
+<ThemePreview of={StageHeadingStories.ReadOnly} />
+<ThemePreview of={StageHeadingStories.ReadOnlyCollapsed} />
+
+## Sizes
+
+StageHeading has one size: the full width of its container and 44 px high, with 4 px between the handle, the heading and the menu. The toggle takes the whole width left between them, with 8 px of padding at each side and 8 px between the chevron, the title and the count. The handle and the menu button are 44 by 44 px. A long title is cut with an ellipsis; renaming shows the field at the full width.
+
+<ThemePreview of={StageHeadingStories.LongTitle} />
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Open</td>
+      <td>
+        <code>expanded</code>: the chevron points down and the toggle exposes{' '}
+        <code>aria-expanded="true"</code>.
+      </td>
+      <ThemePreview of={StageHeadingStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Folded</td>
+      <td>
+        <code>expanded</code> is <code>false</code>: the chevron points right, the toggle exposes{' '}
+        <code>aria-expanded="false"</code> and the product hides the items.
+      </td>
+      <ThemePreview of={StageHeadingStories.Collapsed} layout="cells" />
+    </tr>
+    <tr>
+      <td>Toggle hover</td>
+      <td>
+        A pointer is over the toggle: it fills with <code>surface-sunken</code>.
+      </td>
+      <ThemePreview of={StageHeadingStories.ToggleHover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Toggle focus</td>
+      <td>The toggle has keyboard focus: the shared focus outline appears around it.</td>
+      <ThemePreview of={StageHeadingStories.ToggleFocus} layout="cells" />
+    </tr>
+    <tr>
+      <td>Renaming</td>
+      <td>
+        <code>renaming</code>: an InlineTextField replaces the whole heading, takes the focus with
+        the title selected, saves with Enter through <code>onRename</code> and cancels with Escape
+        through <code>onRenameCancel</code>.
+      </td>
+      <ThemePreview of={StageHeadingStories.Renaming} layout="cells" />
+    </tr>
+    <tr>
+      <td>Renaming refused</td>
+      <td>
+        <code>renameField.error</code>, such as the API refusing the title: the field shows the
+        message in the danger colour and announces it.
+      </td>
+      <ThemePreview of={StageHeadingStories.RenamingError} layout="cells" />
+    </tr>
+    <tr>
+      <td>Disabled</td>
+      <td>
+        <code>disabled</code>, such as offline: the handle and the menu button dim, stay focusable,
+        ignore presses and show <code>disabledReason</code> in a tooltip. The toggle still works.
+      </td>
+      <ThemePreview of={StageHeadingStories.Disabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Read only</td>
+      <td>
+        No <code>move</code> and no <code>actions</code>, such as on an archived habit: only the
+        title, the count and the toggle remain.
+      </td>
+      <ThemePreview of={StageHeadingStories.ReadOnly} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Title', token: '--mk-text-style-title' },
+    { part: 'Title', token: '--mk-color-fg' },
+    { part: 'Count', token: '--mk-text-style-body-sm' },
+    { part: 'Count, chevron, handle and menu icons', token: '--mk-color-fg-muted' },
+    { part: 'Height, handle and menu button', token: '--mk-size-tap' },
+    { part: 'Chevron', token: '--mk-size-icon-md' },
+    { part: 'Gap', token: '--mk-space-1' },
+    { part: 'Toggle padding and gap', token: '--mk-space-2' },
+    { part: 'Toggle radius', token: '--mk-radius-control' },
+    { part: 'Toggle hover', token: '--mk-color-surface-sunken' },
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={StageHeadingStories} />
+
+`title` is the only required prop. `controls`, `expanded` and `onExpandedChange` go together; so do `count` and `countLabel`, and `actions` and `actionsLabel`. `disabled` needs `disabledReason`. `renaming` needs `renameField`, `onRename` and `onRenameCancel`; `renameField.maxLength` is 80 by default, as the API takes.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The stage title is a heading of `level`, and the toggle names the items it shows and hides with `aria-controls`. Verified by `src/components/molecules/stage-heading/stage-heading.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. The arrow keys on the handle move the stage, so dragging is never the only way, and Enter or Space folds the stage and opens the menu. Verified by `src/components/molecules/stage-heading/stage-heading.test.tsx`.
+- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). Dragging has a single-pointer alternative. The menu offers Move up and Move down when the product puts them in `actions`. Verified by `src/components/molecules/stage-heading/stage-heading.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The handle, the toggle and the menu button are 44 px high. Verified by `e2e/components.a11y.spec.ts`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The toggle is named by the title and the count in words and exposes `aria-expanded`; a disabled handle or menu button is `aria-disabled` and described by its reason. Verified by `src/components/molecules/stage-heading/stage-heading.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Moves the focus to the handle, the toggle and the menu button in turn, disabled ones
+        included.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↑</kbd> or <kbd>↓</kbd>
+      </td>
+      <td>On the handle, moves the stage one place up or down, unless it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>On the toggle, folds or unfolds the stage; on the menu button, opens the menu.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Esc</kbd>
+      </td>
+      <td>While renaming, saves the title or cancels the rename.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the stage's name as the person wrote it, 1 to 80 characters (Research).
+- **Count in words:** the number and what it counts (3 pending items).
+- **Handle and menu names:** a verb or a noun with the stage in it (Move Research, Actions for Research), so each stage's controls have their own names.
+- **Actions:** short verbs (Rename, Move up, Move down, Delete), with Delete last in the `danger` tone.
+- **Disabled reason:** what blocks the edit and how to clear it (Connect to edit the backlog).
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the handle and the menu with the stage.
+        <PracticeExample>
+          <code>{'actionsLabel={t("actionsFor", { stage: stage.title })}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Give every stage's menu the same name.
+        <PracticeExample>
+          <code>{'actionsLabel="Actions"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offline, keep the controls with the reason.
+        <PracticeExample>
+          <code>{'<StageHeading disabled disabledReason={t("connectToEdit")} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Drop the handle and the menu offline, so the person cannot tell why.
+        <PracticeExample>
+          <code>{'<StageHeading move={online ? move : undefined} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Point <code>controls</code> at the list of the stage's items.
+        <PracticeExample>
+          <code>{'<StageHeading controls={listId} /><ul id={listId} hidden={!open} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Fold the stage without naming what folds.
+        <PracticeExample>
+          <code>{'<StageHeading controls="" expanded={open} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer Move up and Move down in the menu next to the handle.
+        <PracticeExample>
+          <code>{'actions={[rename, moveUp, moveDown, remove]}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave dragging as the only way to order the stages.
+        <PracticeExample>
+          <code>{'actions={[rename, remove]}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

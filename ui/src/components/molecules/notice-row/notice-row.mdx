@@ -1,0 +1,283 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as NoticeRowStories from './notice-row.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={NoticeRowStories} />
+
+# NoticeRow
+
+## Overview
+
+**Status:** `beta`
+
+A notice row shows one notice on the Notifications page (flow 18): an icon by its `type`, what happened, an optional detail and when it was written (`created_at`), and a dot while it is unread (`read_at` is null). A notice leads to what it is about, such as the habit, the goal, the report or the calendar settings; opening it runs `onOpen` so the product marks it read. A notice whose habit or goal was deleted keeps its row, without a link. Notices are information: reading one changes no habit, goal, coin or streak.
+
+NoticeRow renders three other components of the library: a decorative [Icon](?path=/docs/atoms-icon--docs) by type and a chevron Icon on a link, a [Text](?path=/docs/atoms-text--docs) title and time line, and a dot [CountBadge](?path=/docs/atoms-countbadge--docs) while it is unread.
+
+## When to use
+
+- **The Notifications page:** one row per notice, newest first, inside a `ul`.
+- **The unread count in the header:** Use the [NotificationBell](?path=/docs/molecules-notificationbell--docs).
+- **A limit proposal to accept on the spot:** Use the [LimitProposalCard](?path=/docs/molecules-limitproposalcard--docs).
+- **A message about something that just happened in the open screen:** Use a [Toast](?path=/docs/molecules-toast--docs).
+
+## Anatomy
+
+1. **Icon:** a decorative tile of 36 px with the `control` corner and an [Icon](?path=/docs/atoms-icon--docs) of the `icon-sm` size, by `type`: a flame on `streak-subtle` for `milestone`, a chart on `info-subtle` for `report_ready`, a download on `info-subtle` for `export_ready`, a flag on `success-subtle` for `goal_closed`, a falling line on `warning-subtle` for `goal_progress`, a calendar check on `success-subtle` for `habit_horizon_closed`, a gauge on `action-subtle` for `limit_proposal`, a crossed calendar on `danger-subtle` for `calendar_sync_error` and a broken link on `warning-subtle` for `calendar_link_broken`.
+2. **Title:** a [Text](?path=/docs/atoms-text--docs) with what happened; the `label` style while unread and the `body-sm` style once read. A long title wraps.
+3. **Time line:** a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-muted`: the optional `detail`, a middle dot hidden from assistive technology, and the date and time in a `time` element, formatted with `Intl.DateTimeFormat` in `locale` and `timeZone` as the short month, the day, the hour and the minutes. On a static row it ends with `targetDeletedLabel` in `fg-subtle`.
+4. **Unread dot:** a dot [CountBadge](?path=/docs/atoms-countbadge--docs) while `unread`, read to assistive technology as `unreadLabel`.
+5. **Chevron:** a subtle [Icon](?path=/docs/atoms-icon--docs), only when the row is a link; it flips in right-to-left languages.
+
+<ThemePreview of={NoticeRowStories.Playground} />
+
+## Variants
+
+### Link
+
+`href`, or a router link with `asChild`: the whole row is the link to what the notice is about, with a chevron and the `surface-sunken` hover. Opening it runs `onOpen` first.
+
+**When to use:** every notice whose habit, goal, report or settings still exist.
+
+**When not to use:** a notice whose habit or goal was deleted; leave the link out.
+
+<ThemePreview of={NoticeRowStories.Playground} />
+<ThemePreview of={NoticeRowStories.Read} />
+
+### Static
+
+No `href` and no `asChild`: the row is read only, and `targetDeletedLabel` says why it has no link.
+
+**When to use:** a notice whose habit or goal was deleted.
+
+**When not to use:** a notice that can open; a static row hides where it leads.
+
+<ThemePreview of={NoticeRowStories.TargetDeleted} />
+<ThemePreview of={NoticeRowStories.TargetDeletedUnread} />
+
+### Types
+
+The nine `type` values of the API, each with its icon and colour. The words come from the product.
+
+**When to use:** pass the `type` the API sends.
+
+**When not to use:** to stress a notice; the type sets the icon, not the urgency.
+
+<ThemePreview of={NoticeRowStories.AllTypes} />
+<ThemePreview of={NoticeRowStories.Inbox} />
+
+## Sizes
+
+NoticeRow has one size: the full width of its container and at least 44 px high, with 10 px above and below, 14 px of inner padding at the sides and 12 px between the icon, the text and the end. A long title wraps and the row grows with it.
+
+<ThemePreview of={NoticeRowStories.LongTitle} />
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Unread</td>
+      <td>
+        <code>unread</code> is true: the title in the <code>label</code> style and a dot at the end.
+      </td>
+      <ThemePreview of={NoticeRowStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Read</td>
+      <td>
+        The notice was opened or marked read: the title in the <code>body-sm</code> style and no
+        dot.
+      </td>
+      <ThemePreview of={NoticeRowStories.Read} layout="cells" />
+    </tr>
+    <tr>
+      <td>Target deleted</td>
+      <td>
+        Its habit or goal was deleted: no link, no chevron and <code>targetDeletedLabel</code> after
+        the time.
+      </td>
+      <ThemePreview of={NoticeRowStories.TargetDeleted} layout="cells" />
+    </tr>
+    <tr>
+      <td>Link hover</td>
+      <td>
+        A pointer is over a linked row: it fills with <code>surface-sunken</code>.
+      </td>
+      <ThemePreview of={NoticeRowStories.LinkHover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Link focus</td>
+      <td>A linked row has keyboard focus: the shared focus outline is drawn inside its edges.</td>
+      <ThemePreview of={NoticeRowStories.LinkFocus} layout="cells" />
+    </tr>
+    <tr>
+      <td>In a list</td>
+      <td>
+        <code>as="li"</code> with <code>divider</code> inside a <code>ul</code>: a{' '}
+        <code>border</code> line separates each row from the one above.
+      </td>
+      <ThemePreview of={NoticeRowStories.Inbox} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The hover fill eases in with the control transition; with reduced motion it changes at once. A read mark made offline is the product's: it stores it on the device and the row shows it read at once.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Icon tile', token: '--mk-size-control-sm' },
+    { part: 'Icon tile corner', token: '--mk-radius-control' },
+    { part: 'Icon', token: '--mk-size-icon-sm' },
+    { part: 'Milestone', token: '--mk-color-streak-subtle' },
+    { part: 'Milestone', token: '--mk-color-streak-text' },
+    { part: 'Report, export', token: '--mk-color-info-subtle' },
+    { part: 'Report, export', token: '--mk-color-info-text' },
+    { part: 'Goal closed, horizon closed', token: '--mk-color-success-subtle' },
+    { part: 'Goal closed, horizon closed', token: '--mk-color-success-text' },
+    { part: 'Goal progress, link broken', token: '--mk-color-warning-subtle' },
+    { part: 'Goal progress, link broken', token: '--mk-color-warning-text' },
+    { part: 'Limit proposal', token: '--mk-color-action-subtle' },
+    { part: 'Limit proposal', token: '--mk-color-action-text' },
+    { part: 'Sync error', token: '--mk-color-danger-subtle' },
+    { part: 'Sync error', token: '--mk-color-danger-text' },
+    { part: 'Title, unread', token: '--mk-text-style-label' },
+    { part: 'Title, read', token: '--mk-text-style-body-sm' },
+    { part: 'Time line', token: '--mk-text-style-caption' },
+    { part: 'Time line', token: '--mk-color-fg-muted' },
+    { part: 'Deleted reason', token: '--mk-color-fg-subtle' },
+    { part: 'Height', token: '--mk-size-tap' },
+    { part: 'Padding', token: '--mk-space-2-5' },
+    { part: 'Side padding', token: '--mk-inset-control' },
+    { part: 'Gap', token: '--mk-gap-stack' },
+    { part: 'Chevron', token: '--mk-color-fg-subtle' },
+    { part: 'Link hover', token: '--mk-color-surface-sunken' },
+    { part: 'Divider', token: '--mk-color-border' },
+  ]}
+/>
+
+## Props
+
+<PropsTable
+  of={NoticeRowStories}
+  requiredWhen={{ children: 'When asChild is true', unreadLabel: 'When unread is true' }}
+/>
+
+`type`, `title`, `createdAt` and `locale` are required. `unread` comes from `read_at`, with `unreadLabel` for its dot. `href` or `asChild` makes the row a link and `onOpen` marks it read; without them `targetDeletedLabel` says why it has no link. `locale` and `timeZone` format the date and time.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The time is a `time` element with its ISO 8601 value, the icon and the middle dot are hidden, and rows in a list are list items. Verified by `src/components/molecules/notice-row/notice-row.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The unread state also changes the title weight and adds a dot named in words, and the type is said by the title. Verified by `src/components/molecules/notice-row/notice-row.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. A linked row is a native link, and Enter runs `onOpen` as a click does. Verified by `src/components/molecules/notice-row/notice-row.test.tsx`.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. A linked row is named by its title, its detail, its time and, while unread, `unreadLabel`. Verified by `src/components/molecules/notice-row/notice-row.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A linked row is at least 44 px high and spans the full width. Verified by `src/components/molecules/notice-row/notice-row.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves to a linked row; a static row is skipped.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the notice of a linked row and runs `onOpen`.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** what happened, in one sentence rendered by the product from the type and its payload, such as "7 days in a row of Water" or "Your weekly report is ready".
+- **Detail:** the habit, the goal or the period, such as "Week of Dec 14"; leave it out when the title already says it.
+- **Deleted reason:** a short sentence, such as "The habit was deleted".
+- **Language:** every label comes in through props, translated by the product; the payload holds ids and codes only. The date and time follow `locale` and `timeZone`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Mark the notice read when it opens.
+        <PracticeExample>
+          <code>{'onOpen={() => markRead(notice.id)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Mark every notice read when the page loads.
+        <PracticeExample>
+          <code>{'useEffect(() => markAllRead(), [])'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Drop the link when the habit or goal was deleted.
+        <PracticeExample>
+          <code>{'href={habit ? url(habit) : undefined}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Link a notice to a habit that no longer exists.
+        <PracticeExample>
+          <code>{'href={`/habits/${payload.habit_id}`}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass `read_at` as the unread state.
+        <PracticeExample>
+          <code>{'unread={notice.read_at === null}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show an unread dot with no words.
+        <PracticeExample>
+          <code>{'unread unreadLabel=""'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Render a router link with `asChild`.
+        <PracticeExample>
+          <code>{'<NoticeRow asChild ...><Link to={target} /></NoticeRow>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wrap the row in a link.
+        <PracticeExample>
+          <code>{'<Link to={target}><NoticeRow ... /></Link>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

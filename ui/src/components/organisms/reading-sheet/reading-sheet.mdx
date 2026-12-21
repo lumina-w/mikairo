@@ -1,0 +1,295 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as ReadingSheetStories from './reading-sheet.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={ReadingSheetStories} />
+
+# ReadingSheet
+
+## Overview
+
+**Status:** `beta`
+
+A reading sheet records one value of an outcome metric, from "Add value" on a [MetricRow](?path=/docs/molecules-metricrow--docs): the value in the metric's unit, the day and an optional note. The day goes from the goal's first counted day to its deadline and is never after today; it starts on the latest day allowed. There is one value per metric and day, so a value on a day that already has one replaces it. Save checks the three fields and hands the reading to the product, which writes it with `POST /goal-metrics/{id}/readings` and closes the sheet.
+
+ReadingSheet renders four other components of the library: a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) as its shell, a [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) for the value, two [FormFields](?path=/docs/molecules-formfield--docs) for the day, with the library's [Calendar](?path=/docs/molecules-calendar--docs), and the note, and two [Buttons](?path=/docs/atoms-button--docs), Cancel and Save. The product may pass a [Banner](?path=/docs/molecules-banner--docs) over the fields.
+
+## When to use
+
+- **Recording a value of an outcome metric:** a weight, a sum saved or a time, for today or an earlier day of the goal.
+- **A metric the app computes from habits:** Nothing to record; the API answers `metric_not_outcome`.
+- **Logging a habit:** Use the habit's own log, not a reading.
+- **Deleting a reading:** Use the delete button of its [ReadingRow](?path=/docs/molecules-readingrow--docs).
+
+## Anatomy
+
+1. **Shell:** a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with its title, close X and optional `description`, such as the metric's minimum and target.
+2. **Banner:** an optional `banner` over the fields, such as a [Banner](?path=/docs/molecules-banner--docs) for a goal that closed (`goal_not_open`).
+3. **Value:** a required [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) from 0 (up to `valueField.max` when there is one) with the metric's unit at its end.
+4. **Day:** a required `date` [FormField](?path=/docs/molecules-formfield--docs) limited from `firstDay` to the earlier of `deadline` and `today`, which opens the library's [Calendar](?path=/docs/molecules-calendar--docs) in `locale`.
+5. **Note:** an optional multiline [FormField](?path=/docs/molecules-formfield--docs) of two rows, up to 280 characters, with its counter.
+6. **Actions:** a ghost Cancel [Button](?path=/docs/atoms-button--docs) and a primary Save Button with a check icon, in the sheet's footer, so they stay in view.
+
+<ThemePreview of={ReadingSheetStories.Playground} />
+
+## Variants
+
+### Empty
+
+The value starts empty and the day on the latest day allowed: the usual way in, from "Add value".
+
+**When to use:** a new value, such as this morning's weight.
+
+**When not to use:** changing the value of a day that has one; start from that value.
+
+<ThemePreview of={ReadingSheetStories.Playground} />
+<ThemePreview of={ReadingSheetStories.Percentage} />
+
+### Prefilled
+
+`defaultValue`, `defaultDate` and `defaultNote` fill the fields, such as with the value of the day the person picked in the history. Saving it replaces that day's value.
+
+**When to use:** correcting the value of a day.
+
+**When not to use:** a new value; an old number in the field gets saved by mistake.
+
+<ThemePreview of={ReadingSheetStories.Filled} />
+<ThemePreview of={ReadingSheetStories.FilledPercentage} />
+
+## Sizes
+
+ReadingSheet takes its layout from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs): a sheet on the bottom edge below 768 px and a modal up to 480 px wide from 768 px. Its fields fill the width of the card with 16 px between them.
+
+<table>
+  <thead>
+    <tr>
+      <th>Layout</th>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sheet, below 768 px</td>
+      <td>The full width, on the bottom edge, with the handle.</td>
+      <td>Phones.</td>
+      <ThemePreview of={ReadingSheetStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Modal, from 768 px</td>
+      <td>Up to 480 px wide, centred, without the handle.</td>
+      <td>Tablets and desktops.</td>
+      <ThemePreview of={ReadingSheetStories.Modal} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Open</td>
+      <td>
+        <code>open</code> is true: the sheet starts again from its defaults each time it opens.
+      </td>
+      <ThemePreview of={ReadingSheetStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Field error</td>
+      <td>
+        Save found a field that fails, which shows its message from <code>errorMessages</code> and
+        takes the focus, or the server answered <code>validation_error</code> and{' '}
+        <code>errors</code> puts its message under that field.
+      </td>
+      <ThemePreview of={ReadingSheetStories.ServerErrors} layout="cells" />
+    </tr>
+    <tr>
+      <td>Save disabled</td>
+      <td>
+        <code>saveDisabled</code>, such as offline, since readings are online only: Save dims, stays
+        focusable and shows <code>saveDisabledReason</code> in a tooltip on hover and on focus.
+      </td>
+      <ThemePreview of={ReadingSheetStories.SaveDisabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Saving</td>
+      <td>
+        <code>saving</code>: a spinner takes the place of the check, Save is busy and ignores
+        presses, and <code>savingReason</code> says what is running.
+      </td>
+      <ThemePreview of={ReadingSheetStories.Saving} layout="cells" />
+    </tr>
+    <tr>
+      <td>Goal closed</td>
+      <td>
+        The API answered <code>goal_not_open</code>: the product passes a <code>banner</code> that
+        says it and blocks Save with its reason.
+      </td>
+      <ThemePreview of={ReadingSheetStories.GoalClosed} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The product owns `open`: Cancel, the X, Escape and the swipe call `onClose`, and nothing is saved. The fields keep their own state unless the product passes `value`, `date` and `note` with their `on...Change` callbacks. Motion and reduced motion are the [BottomSheet](?path=/docs/organisms-bottomsheet--docs)'s.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Scrim', token: '--mk-color-scrim' },
+    { part: 'Card', token: '--mk-color-surface-elevated' },
+    { part: 'Corner', token: '--mk-radius-sheet' },
+    { part: 'Shadow', token: '--mk-shadow-lg' },
+    { part: 'Title', token: '--mk-text-style-heading-3' },
+    { part: 'Description', token: '--mk-color-fg-muted' },
+    { part: 'Gap between fields', token: '--mk-space-4' },
+    { part: 'Padding under the fields', token: '--mk-space-1' },
+    { part: 'Field', token: '--mk-color-border-control' },
+    { part: 'Field height', token: '--mk-size-control-md' },
+    { part: 'Save', token: '--mk-color-action' },
+    { part: 'Gap between actions', token: '--mk-space-3' },
+    { part: 'Save disabled', token: '--mk-opacity-disabled' },
+    { part: 'Layer', token: '--mk-z-index-sheet' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={ReadingSheetStories} />
+
+`open`, `title`, `closeLabel`, `cancelLabel`, `saveLabel`, `locale`, `firstDay`, `deadline`, `today`, `valueField`, `dateField`, `noteField`, `onClose` and `onSave` are required. `saveDisabled` needs `saveDisabledReason`, and `saving` needs `savingReason`. `inline` renders the card in place for documentation previews only. `READING_NOTE_MAX_LENGTH` (280) is exported with the component.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a `dialog` with `aria-modal="true"`, named by its title and described by its description; each field is named by its label, and the value also by its unit. Verified by `src/components/organisms/reading-sheet/reading-sheet.test.tsx`.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the banner, the value, the day, the note, then the actions. Verified by `src/components/organisms/reading-sheet/reading-sheet.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Enter in the value or the day saves, Enter in the note starts a new line, and Escape closes. Verified by `src/components/organisms/reading-sheet/reading-sheet.test.tsx`.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A field that fails shows its message under it, read as its description, and takes the focus. Verified by `src/components/organisms/reading-sheet/reading-sheet.test.tsx`.
+- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided. Each field has a visible label and a helper that says what it expects. Verified by `src/components/organisms/reading-sheet/reading-sheet.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked Save stays focusable with `aria-disabled` and its reason as its description, and is `aria-busy` while saving. Verified by `src/components/organisms/reading-sheet/reading-sheet.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the X, the fields and the actions, cycling inside the sheet.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>In the value or the day, saves; in the note, starts a new line; on a button, runs it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Alt</kbd>+<kbd>Down</kbd>
+      </td>
+      <td>In the day, opens the calendar.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the sheet without saving.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+
+## Content
+
+- **Title:** the action and the metric (Add a value to Weight).
+- **Description:** the minimum and the target, in one sentence (Minimum 75 kg, target 70 kg).
+- **Helpers:** what each field expects (Your weight that morning; One value per day: a new one replaces that day's).
+- **Errors:** what to do, not what went wrong (Pick a day from Dec 1 to today).
+- **Actions:** Cancel and Save.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass today in the person's time zone.
+        <PracticeExample>
+          <code>{'<ReadingSheet today={todayIn(user.timezone)} firstDay={goal.first_day} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Take today from the server's clock.
+        <PracticeExample>
+          <code>{'<ReadingSheet today={new Date().toISOString().slice(0, 10)} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Block Save offline, with its reason.
+        <PracticeExample>
+          <code>{'<ReadingSheet saveDisabled={offline} saveDisabledReason={t("offline")} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Queue a reading offline as if it were saved.
+        <PracticeExample>
+          <code>{'<ReadingSheet onSave={(reading) => outbox.push(reading)} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put the server's field errors under their fields.
+        <PracticeExample>
+          <code>{'<ReadingSheet errors={{ date: problem.errors.local_date }} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Close the sheet and show a field error in a toast.
+        <PracticeExample>
+          <code>{'onError={() => { setOpen(false); toast(t("invalidDay")); }}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Open it from "Add value" of an outcome metric.
+        <PracticeExample>
+          <code>{'<MetricRow onAddValue={() => setOpen(true)} addValueLabel="Add value" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Open it for a process metric.
+        <PracticeExample>
+          <code>{'<ReadingSheet open={metric.kind === "process"} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

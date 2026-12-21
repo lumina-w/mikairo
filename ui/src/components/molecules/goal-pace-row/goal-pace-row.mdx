@@ -1,0 +1,269 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as GoalPaceRowStories from './goal-pace-row.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={GoalPaceRowStories} />
+
+# GoalPaceRow
+
+## Overview
+
+**Status:** `beta`
+
+A goal pace row shows one goal in the Goals section of a report: its title and horizon, its status in words and a bar of its progress with the pace it should have reached marked on it, at the period's end or today in the preview of an open period. Under the bar it writes both percentages, so the person reads whether the goal is ahead of or behind its pace.
+
+GoalPaceRow renders four other components of the library: a [Text](?path=/docs/atoms-text--docs) title and horizon, an optional [CategoryDot](?path=/docs/atoms-categorydot--docs), a [StatusPill](?path=/docs/atoms-statuspill--docs) for the status and a small [ProgressBar](?path=/docs/atoms-progressbar--docs) with its pace marker.
+
+## When to use
+
+- **The goals of a report:** one row per goal of the period and of the shorter horizons inside it, in a list.
+- **The metrics of one goal:** Use a [MetricRow](?path=/docs/molecules-metricrow--docs) on the goal detail.
+- **A goal to open and act on:** Use the goal's own card in the list of goals; a report row is read only.
+- **One percentage without a pace:** Use a [KpiCard](?path=/docs/molecules-kpicard--docs).
+
+## Anatomy
+
+1. **Category dot:** an optional [CategoryDot](?path=/docs/atoms-categorydot--docs) in the goal's category colour, aligned with the first line of the title.
+2. **Title:** a [Text](?path=/docs/atoms-text--docs) in the `label` style that wraps onto more lines; it also names the bar.
+3. **Horizon:** `horizonLabel` under the title in the `caption` style in `fg-muted`, such as "Monthly goal".
+4. **Status:** a [StatusPill](?path=/docs/atoms-statuspill--docs) at the end of the first line: `neutral` with a dot when active, `success` with a check when approved, `danger` with a cross when failed, and `neutral` with a box when archived or with a calendar when rescheduled, with `statusLabel` as its words.
+5. **Bar:** a [ProgressBar](?path=/docs/atoms-progressbar--docs) 4 px high filled to `progress` out of 100, with the pace marker in `action` where `expected` falls.
+6. **Figures:** a description list in the `caption` style: the progress and the expected pace, each name in `fg-muted` and each percentage in `fg` with tabular figures, formatted with `Intl.NumberFormat` in `locale`.
+
+<ThemePreview of={GoalPaceRowStories.Playground} />
+
+## Variants
+
+### Active
+
+The goal is still open, so the bar shows how far it has come against the pace it should have reached. Ahead of or on its pace, the bar fills in `action`; behind it, in `warning`.
+
+**When to use:** a goal with `status` `active`, in a closed report or in the preview of the open period.
+
+**When not to use:** a goal that already closed; its status says how it ended.
+
+<ThemePreview of={GoalPaceRowStories.Playground} />
+<ThemePreview of={GoalPaceRowStories.Behind} />
+<ThemePreview of={GoalPaceRowStories.Weekly} />
+
+### Closed
+
+The goal ended inside the period, so its status says how. An approved goal fills in `success` and a failed one in `warning`; an archived or rescheduled goal no longer counts, so its bar dims.
+
+**When to use:** a goal with `status` `approved`, `failed`, `archived` or `rescheduled`.
+
+**When not to use:** a goal still open.
+
+<ThemePreview of={GoalPaceRowStories.Approved} />
+<ThemePreview of={GoalPaceRowStories.Failed} />
+
+## Sizes
+
+GoalPaceRow has one size: the full width of its container, with 12 px above and below and 12 px between its lines. The title wraps and the figures wrap onto more lines. The row has no controls, so it has no tap targets. A goal of a shorter horizon inside the period can be indented with `className`, such as a start margin.
+
+<ThemePreview of={GoalPaceRowStories.Weekly} />
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>On pace</td>
+      <td>
+        <code>status</code> is <code>active</code> and <code>progress</code> is not below{' '}
+        <code>expected</code>: the bar fills in <code>action</code>.
+      </td>
+      <ThemePreview of={GoalPaceRowStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Behind pace</td>
+      <td>
+        <code>status</code> is <code>active</code> and <code>progress</code> is below{' '}
+        <code>expected</code>: the bar fills in <code>warning</code> and the row carries{' '}
+        <code>data-behind</code>.
+      </td>
+      <ThemePreview of={GoalPaceRowStories.Behind} layout="cells" />
+    </tr>
+    <tr>
+      <td>Approved</td>
+      <td>
+        <code>status</code> is <code>approved</code>: a <code>success</code> pill with a check and a{' '}
+        <code>success</code> bar.
+      </td>
+      <ThemePreview of={GoalPaceRowStories.Approved} layout="cells" />
+    </tr>
+    <tr>
+      <td>Failed</td>
+      <td>
+        <code>status</code> is <code>failed</code>: a <code>danger</code> pill with a cross and a{' '}
+        <code>warning</code> bar.
+      </td>
+      <ThemePreview of={GoalPaceRowStories.Failed} layout="cells" />
+    </tr>
+    <tr>
+      <td>Archived</td>
+      <td>
+        <code>status</code> is <code>archived</code>: a <code>neutral</code> pill with a box and a
+        dimmed bar.
+      </td>
+      <ThemePreview of={GoalPaceRowStories.Archived} layout="cells" />
+    </tr>
+    <tr>
+      <td>Rescheduled</td>
+      <td>
+        <code>status</code> is <code>rescheduled</code>: a <code>neutral</code> pill with a calendar
+        and a dimmed bar.
+      </td>
+      <ThemePreview of={GoalPaceRowStories.Rescheduled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The bar's fill moves to a new value with the `base` duration; under reduced motion the duration is 0, so the fill jumps to its new width. Whether the goal is behind its pace is read from the two percentages under the bar and from `progressText`; the bar's colour only repeats it. The row has no hover, focus or disabled state, since nothing in it is a control.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Title', token: '--mk-text-style-label' },
+    { part: 'Horizon, figures', token: '--mk-text-style-caption' },
+    { part: 'Horizon, figure names', token: '--mk-color-fg-muted' },
+    { part: 'Figure values', token: '--mk-color-fg' },
+    { part: 'Dot alignment', token: '--mk-text-style-label-line-height' },
+    { part: 'Padding, gap between lines', token: '--mk-space-3' },
+    { part: 'Gap in a line', token: '--mk-gap-stack' },
+    { part: 'Gap between figures', token: '--mk-space-4' },
+    { part: 'Gap after the dot', token: '--mk-space-2' },
+    { part: 'Divider', token: '--mk-color-border' },
+    { part: 'Track', token: '--mk-color-track' },
+    { part: 'Track height', token: '--mk-size-progress-track-sm' },
+    { part: 'Pace marker', token: '--mk-color-action' },
+    { part: 'Marker size', token: '--mk-size-progress-marker-width' },
+    { part: 'Fill motion', token: '--mk-motion-duration-base' },
+    { part: 'Fill, on pace', token: '--mk-color-action' },
+    { part: 'Fill, behind pace or failed', token: '--mk-color-warning' },
+    { part: 'Fill, approved', token: '--mk-color-success' },
+    { part: 'Status, approved', token: '--mk-color-success-subtle' },
+    { part: 'Status, failed', token: '--mk-color-danger-subtle' },
+    { part: 'Status, active, archived, rescheduled', token: '--mk-color-surface-sunken' },
+    { part: 'Archived, rescheduled', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={GoalPaceRowStories} />
+
+`title`, `horizonLabel`, `locale`, `status`, `statusLabel`, `progress`, `expected`, `labels` and `progressText` are required. `progress` and `expected` are percentages from 0 to 100, as the API's `progress_pct` and `expected_pct`; a value outside that range is drawn at the nearest end. `progressText` builds the bar's value in words from both formatted percentages.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The progress and the expected pace are a description list of names and values, and the bar is a `progressbar` named by the title. Verified by `src/components/molecules/goal-pace-row/goal-pace-row.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The status is said in words in the pill, and being behind the pace is read from the two percentages; the colours only repeat them. Verified by `src/components/molecules/goal-pace-row/goal-pace-row.test.tsx`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The pill uses the `-text` colour of its tone on its `-subtle` background. Verified by `e2e/components.a11y.spec.ts`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar is named by the title and gives its value and the expected pace in words with `progressText`, such as "30%, expected 55%". Verified by `src/components/molecules/goal-pace-row/goal-pace-row.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Passes over the row: nothing in it is focusable, and a screen reader reads it in order.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the goal's title as the person wrote it (Run a 10 km race).
+- **Horizon:** the goal's horizon in two words (Weekly goal, Monthly goal, Quarterly goal).
+- **Status:** one word (Active, Approved, Failed, Archived, Rescheduled).
+- **Figure names:** one word each (Progress, Expected).
+- **Progress in words:** both percentages and what the second one is (30%, expected 55%).
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the expected pace the report computed.
+        <PracticeExample>
+          <code>{'<GoalPaceRow progress={goal.progress_pct} expected={goal.expected_pct} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the pace out and show the progress alone.
+        <PracticeExample>
+          <code>{'<ProgressBar value={goal.progress_pct} max={100} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say the expected pace in the bar's words.
+        <PracticeExample>
+          <code>{'progressText={(p, e) => t("paceText", { p, e })}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the words to the progress only.
+        <PracticeExample>
+          <code>{'progressText={(p) => p}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the status the API sent, with its words.
+        <PracticeExample>
+          <code>{'<GoalPaceRow status="rescheduled" statusLabel={t("rescheduled")} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide closed goals of the period from the report.
+        <PracticeExample>
+          <code>{'goals.filter((goal) => goal.status === "active")'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Indent a shorter goal with a start margin.
+        <PracticeExample>
+          <code>{'<GoalPaceRow className="ms-6" horizonLabel={t("weeklyGoal")} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the horizon into the title.
+        <PracticeExample>
+          <code>{'<GoalPaceRow title="Run 15 km (weekly)" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

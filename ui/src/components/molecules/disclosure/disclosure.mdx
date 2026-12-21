@@ -1,0 +1,238 @@
+import * as DisclosureStories from './disclosure.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={DisclosureStories} />
+
+# Disclosure
+
+## Overview
+
+**Status:** `beta`
+
+A disclosure is a button that shows and hides a group of content below it, such as the collapsed Done group of a backlog: the items already done stay out of the way until the person opens the group. It follows the ARIA disclosure pattern: the button exposes `aria-expanded` and controls a region labelled by the button. A chevron [Icon](?path=/docs/atoms-icon--docs) turns over when the group is open. The hidden content stays mounted, so whatever it holds, such as a field or a checkbox, keeps its state.
+
+What the group holds comes from the product through `children`, such as the done rows of a backlog; the previews on this page use a list of [Text](?path=/docs/atoms-text--docs).
+
+## When to use
+
+- **A secondary group the person opens now and then:** the done items of a backlog, the stages of a long backlog.
+- **Content that would push the main list down:** keep the main list first and the rest one click away.
+- **Switching between panels of one place:** Use [Tabs](?path=/docs/molecules-tabs--docs).
+- **Content the person must see to finish the task, such as an error or a required field:** Put it on the page, never behind a disclosure.
+
+## Anatomy
+
+1. **Button:** a full-width button at least `control-md` high, with the `control` radius, 8 px of side padding and the `label` text style in `fg`; `surface-sunken` under the pointer. With `headingLevel` it sits inside a heading of that level.
+2. **Label:** the `label`, cut with an ellipsis when it does not fit.
+3. **Count (optional):** `count` after the label, in `fg-muted`, formatted with `locale`.
+4. **Chevron:** the `ChevronDown` [Icon](?path=/docs/atoms-icon--docs) at `md` in `fg-muted` at the end of the button, hidden from assistive technology; it points up while the group is open.
+5. **Region:** a `region` labelled by the button, 8 px below it, that holds `children`; hidden while the group is closed, and it fades in when the group opens.
+
+<ThemePreview of={DisclosureStories.Playground} />
+
+## Variants
+
+### With a count
+
+The label is followed by how many things the group holds, such as the done items.
+
+**When to use:** a group of items the person counts at a glance, such as Done 3.
+
+**When not to use:** a group whose size means nothing, such as a block of settings.
+
+<ThemePreview of={DisclosureStories.Playground} />
+
+### Without a count
+
+Only the label and the chevron.
+
+**When to use:** a group of mixed content, or one whose size the person does not need.
+
+**When not to use:** a list of items, where the count tells the person what waits inside.
+
+<ThemePreview of={DisclosureStories.WithoutCount} />
+
+## Sizes
+
+Disclosure has one size: the button is at least `control-md` high and as wide as its container, and the region takes the height of its content.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Collapsed (<code>aria-expanded="false"</code>)
+      </td>
+      <td>
+        The default: only the button shows, with the chevron pointing down. The region is hidden but
+        stays mounted.
+      </td>
+      <ThemePreview of={DisclosureStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Expanded (<code>aria-expanded="true"</code>)
+      </td>
+      <td>
+        The person clicked or pressed the button, or <code>open</code> or <code>defaultOpen</code>{' '}
+        is true: the region fades in below and the chevron points up.
+      </td>
+      <ThemePreview of={DisclosureStories.Open} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over the button: its fill turns <code>surface-sunken</code>.
+      </td>
+      <ThemePreview of={DisclosureStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>The button has keyboard focus: the focus outline.</td>
+      <ThemePreview of={DisclosureStories.Focus} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Button height', token: '--mk-size-control-md' },
+    { part: 'Button', token: '--mk-radius-control' },
+    { part: 'Button padding', token: '--mk-space-2' },
+    { part: 'Label', token: '--mk-text-style-label' },
+    { part: 'Label', token: '--mk-color-fg' },
+    { part: 'Count and chevron', token: '--mk-color-fg-muted' },
+    { part: 'Button hover', token: '--mk-color-surface-sunken' },
+    { part: 'Focus outline', token: '--mk-color-action' },
+    { part: 'Region gap', token: '--mk-space-2' },
+    { part: 'Fill change and region fade', token: '--mk-motion-duration-micro' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={DisclosureStories} />
+
+- **Open state:** leave it to the disclosure, or own it with `open` and `onOpenChange` together; `onOpenChange` runs with the new state on every click, Enter or Space. `defaultOpen` opens an uncontrolled group on the first render.
+- **Count:** a whole number; a decimal is cut to its whole part and a value that is not a finite number shows nothing.
+- **Heading:** `headingLevel` wraps the button in a heading, so the group shows in the outline of the page; pick the level that follows the heading above it.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The button controls the region through `aria-controls`, the region is labelled by the button, and with `headingLevel` the button sits in a heading. Verified by `src/components/molecules/disclosure/disclosure.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The button is a native button: Enter and Space show and hide the region. Verified by `src/components/molecules/disclosure/disclosure.test.tsx`.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion triggered by interaction can be disabled. The chevron turns over with no movement, and under reduced motion the region keeps only a short fade.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The button is at least `control-md` (44 px) high and as wide as its container.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button is named by the label and the count, such as Done 3, and exposes `aria-expanded`. Verified by `src/components/molecules/disclosure/disclosure.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves the focus to the button, then into the region when it is open.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Shows or hides the region.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/).
+
+## Content
+
+- **Label:** one or two words naming the group, sentence case, no final period: Done, Older stages.
+- **Count:** the number of things inside, never a sentence; the product passes the number, the disclosure formats it.
+- **Language:** every text comes in through props, translated by the product; the disclosure adds none.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Collapse the done items under a short label with their count.
+        <PracticeExample>
+          <code>{'<Disclosure label="Done" count={3}>…</Disclosure>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the count inside the label as text.
+        <PracticeExample>
+          <code>{'<Disclosure label="Done (3 items)">…</Disclosure>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the pending items on the page and the done ones behind the disclosure.
+        <PracticeExample>
+          <code>{'pending rows, then <Disclosure label="Done">'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the pending items, which the person came to see.
+        <PracticeExample>
+          <code>{'<Disclosure label="Pending">…</Disclosure>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give the group a heading level that follows the page outline.
+        <PracticeExample>
+          <code>{'<h2>Plan</h2> + <Disclosure headingLevel={3} …>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Skip levels in the outline.
+        <PracticeExample>
+          <code>{'<h2>Plan</h2> + <Disclosure headingLevel={5} …>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep an error where the person sees it.
+        <PracticeExample>
+          <code>{'<Banner tone="error" … /> above the list'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put an error the person must fix inside a closed group.
+        <PracticeExample>
+          <code>{'<Disclosure label="Details"><FieldMessage tone="error" /></Disclosure>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

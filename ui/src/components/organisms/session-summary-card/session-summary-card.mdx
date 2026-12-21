@@ -1,0 +1,257 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as SessionSummaryCardStories from './session-summary-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={SessionSummaryCardStories} />
+
+# SessionSummaryCard
+
+## Overview
+
+**Status:** `beta`
+
+A session summary card shows what a focus session left once it closed, on the summary screen (`/sessions/:id/summary`): how it closed, the minutes focused and the work cycles finished, the plan's progress (items done over items planned, or no plan), the items left pending, which move to the habit's next session, and the person's note. Plan progress never changes the habit's state, coins or streaks: time is the only condition, so the minutes come first. The product passes the actions, such as going back to Today or editing the note, and may put the habit's progress in its period between the figures and the plan.
+
+SessionSummaryCard renders six other components of the library: a [Card](?path=/docs/atoms-card--docs) as its surface, a [StatusPill](?path=/docs/atoms-statuspill--docs) for how it closed, [Text](?path=/docs/atoms-text--docs) for its headings and lines, two [KpiCards](?path=/docs/molecules-kpicard--docs) for the minutes and the cycles, a [ProgressBar](?path=/docs/atoms-progressbar--docs) for the plan, and an [Icon](?path=/docs/atoms-icon--docs) before each pending item.
+
+## When to use
+
+- **The end of a focus session:** right after it closes, completed or finished early, and when the person opens a past session from the history.
+- **A session in the day's history:** Use a [SessionRow](?path=/docs/molecules-sessionrow--docs), which links to this summary.
+- **The session still running:** Use the [FocusTimer](?path=/docs/organisms-focustimer--docs) with the plan under it.
+- **Totals of many sessions:** Use the reports, with a [KpiCard](?path=/docs/molecules-kpicard--docs) per figure.
+
+## Anatomy
+
+1. **Status:** a [StatusPill](?path=/docs/atoms-statuspill--docs), `success` with a check for `completed` and `neutral` with a square for `interrupted`, with `statusLabel`.
+2. **Title and description:** `title` as a heading (`h2`, or `h3` with `headingLevel={3}`) in the `heading-3` style that names the card, and an optional `description` in `fg-muted`.
+3. **Figures:** two [KpiCards](?path=/docs/molecules-kpicard--docs) side by side: `focusedSeconds` in whole minutes, formatted with `Intl.NumberFormat` in `locale`, and `cyclesCompleted`, each with an optional detail line.
+4. **Content:** optional `children`, such as the habit's progress in its period.
+5. **Plan:** a heading `planLabel` with `planValueText(done, planned)` beside it and a [ProgressBar](?path=/docs/atoms-progressbar--docs), `action` while items are left and `success` once all are done; with no plan, `noPlanLabel` and no bar.
+6. **Pending:** with `pendingItems`, a heading `pendingLabel`, an optional `pendingDescription` and a list of titles, each after a decorative [Icon](?path=/docs/atoms-icon--docs).
+7. **Note:** with a `note`, a heading `noteLabel` and the note, trimmed, keeping its line breaks.
+8. **Actions:** optional `actions`, stacked at the end.
+
+<ThemePreview of={SessionSummaryCardStories.Playground} />
+
+## Variants
+
+### Completed
+
+`status="completed"`: the session's cycles or its block ended. The pill is `success`.
+
+**When to use:** a session that ran to its end.
+
+**When not to use:** a session the person finished early; use `interrupted`.
+
+<ThemePreview of={SessionSummaryCardStories.Playground} />
+<ThemePreview of={SessionSummaryCardStories.AllDone} />
+
+### Interrupted
+
+`status="interrupted"`: the person pressed Finish before the end. The pill is `neutral`, never a warning: the focused time still counts.
+
+**When to use:** a session closed early.
+
+**When not to use:** a session that reached its end.
+
+<ThemePreview of={SessionSummaryCardStories.Interrupted} />
+<ThemePreview of={SessionSummaryCardStories.InterruptedNoPlan} />
+
+## Sizes
+
+SessionSummaryCard has one size: the full width of its container, with 24 px of padding and 20 px between its parts. The two figures share the width in two columns with 12 px between them, and each section after them has a `border` line above with 16 px over it. Pending titles wrap.
+
+<ThemePreview of={SessionSummaryCardStories.Playground} />
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Items pending</td>
+      <td>
+        Part of the plan is done: the bar fills in <code>action</code> and the pending items are
+        listed.
+      </td>
+      <ThemePreview of={SessionSummaryCardStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Plan done</td>
+      <td>
+        Every item is done: the bar fills in <code>success</code> and no pending list shows.
+      </td>
+      <ThemePreview of={SessionSummaryCardStories.AllDone} layout="cells" />
+    </tr>
+    <tr>
+      <td>No plan</td>
+      <td>
+        <code>plan</code> is <code>null</code> (or has no items): <code>noPlanLabel</code> takes the
+        place of the progress and no bar shows.
+      </td>
+      <ThemePreview of={SessionSummaryCardStories.NoPlan} layout="cells" />
+    </tr>
+    <tr>
+      <td>With a note</td>
+      <td>
+        <code>note</code> is not blank: the note shows under its heading.
+      </td>
+      <ThemePreview of={SessionSummaryCardStories.WithNote} layout="cells" />
+    </tr>
+    <tr>
+      <td>With content and actions</td>
+      <td>
+        The product passes the habit's progress as <code>children</code> and its buttons as{' '}
+        <code>actions</code>.
+      </td>
+      <ThemePreview of={SessionSummaryCardStories.WithContentAndActions} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The card is static: only the controls the product passes in `actions` or `children` take the focus. The bar's fill keeps the [ProgressBar](?path=/docs/atoms-progressbar--docs)'s transition, which reduced motion turns off.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Card', token: '--mk-color-surface' },
+    { part: 'Card and section lines', token: '--mk-color-border' },
+    { part: 'Card', token: '--mk-radius-card' },
+    { part: 'Padding', token: '--mk-space-6' },
+    { part: 'Gap between parts', token: '--mk-space-5' },
+    { part: 'Gap between figures', token: '--mk-space-3' },
+    { part: 'Section padding', token: '--mk-space-4' },
+    { part: 'Title', token: '--mk-text-style-heading-3' },
+    { part: 'Section headings', token: '--mk-text-style-label' },
+    { part: 'Description, progress and pending icons', token: '--mk-color-fg-muted' },
+    { part: 'Figure values', token: '--mk-font-size-kpi' },
+    { part: 'Figure icons', token: '--mk-color-action-text' },
+    { part: 'Plan track', token: '--mk-color-track' },
+    { part: 'Plan fill', token: '--mk-color-action' },
+    { part: 'Plan fill, all done', token: '--mk-color-success' },
+    { part: 'Completed pill', token: '--mk-color-success-subtle' },
+    { part: 'Interrupted pill', token: '--mk-color-surface-sunken' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SessionSummaryCardStories} />
+
+`title`, `status`, `statusLabel`, `locale`, `focusedSeconds`, `focusedLabel`, `cyclesCompleted`, `cyclesLabel`, `plan`, `planLabel`, `planValueText`, `noPlanLabel`, `pendingLabel` and `noteLabel` are required. `plan` takes the session's `done_items` and `planned_items`; a done count over the planned one is shown as all done. `focusedSeconds` shows in whole minutes, and a negative or missing value as 0.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its title, its parts have headings one level down, and the pending items are a list named by their heading. Verified by `src/components/organisms/session-summary-card/session-summary-card.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The status is in words in the pill, and the plan's progress is in words beside the bar. Verified by `src/components/organisms/session-summary-card/session-summary-card.test.tsx`.
+- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings and labels describe topic or purpose. The title says what happened and each section has its heading. Verified by `src/components/organisms/session-summary-card/session-summary-card.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The plan bar is a `progressbar` named by `planLabel`, with its count and `planValueText` as its value. Verified by `src/components/organisms/session-summary-card/session-summary-card.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Skips the card's text and moves to the controls the product passes in <code>children</code>{' '}
+        and <code>actions</code>.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** what happened, in a few words (Session completed, Session finished).
+- **Status:** one or two words (Completed, Finished early).
+- **Figures:** a noun for each (Focus minutes, Cycles), and a detail line with the plan of cycles (Of 2, 50/10).
+- **Plan progress:** the counts in words (3 of 5 done), and a short line with no plan (No plan).
+- **Pending:** a heading and where the items go (Pending, They move to your next session).
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the seconds as the API sends them.
+        <PracticeExample>
+          <code>{'focusedSeconds={session.focused_seconds}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Round the minutes before passing them.
+        <PracticeExample>
+          <code>{'focusedSeconds={Math.round(session.focused_seconds / 60)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass <code>null</code> for a session without a plan.
+        <PracticeExample>
+          <code>{'plan={session.planned_items ? counts : null}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show an empty plan as a progress of zero.
+        <PracticeExample>
+          <code>{'plan={{ done: 0, planned: 1 }}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show a session finished early as <code>interrupted</code>, in neutral words.
+        <PracticeExample>
+          <code>
+            {'<SessionSummaryCard status="interrupted" statusLabel={t("finishedEarly")} />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Present a closed session as a failure.
+        <PracticeExample>
+          <code>{'statusLabel="Failed"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say where the pending items go.
+        <PracticeExample>
+          <code>{'pendingDescription={t("movesToNextSession")}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Call the pending items lost or failed.
+        <PracticeExample>
+          <code>{'pendingLabel="Not done"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

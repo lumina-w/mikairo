@@ -1,0 +1,287 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as MilestoneDialogStories from './milestone-dialog.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={MilestoneDialogStories} />
+
+# MilestoneDialog
+
+## Overview
+
+**Status:** `beta`
+
+A milestone dialog celebrates one milestone of a habit's streak (flow 18): 7 days in a row of a daily habit, 4 weeks of a weekly one, 3 months of a monthly one, or a clean run of a habit to quit. It shows what was reached (`habit_title` with the `threshold` and `threshold_unit`), the `message` the API serves translated, the coins and the next milestone. The product queues the unseen milestones and shows one at a time; closing the dialog or its action marks it seen (`seen_at`). A consolidated habit adds a note on the Archive and a second action.
+
+MilestoneDialog renders four other components of the library: a [Dialog](?path=/docs/organisms-dialog--docs) with its title, X and actions, a decorative [Icon](?path=/docs/atoms-icon--docs) in the disc and in the note, a [Text](?path=/docs/atoms-text--docs) kicker, next line, note and queue line, and a [CoinAmount](?path=/docs/atoms-coinamount--docs) with the coins earned.
+
+## When to use
+
+- **An unseen milestone:** on the next app open or right after the log that reached it, one dialog per milestone, in order.
+- **A habit that became routine:** the `consolidated` variant, with the Archive note.
+- **The list of past milestones and other notices:** Use a [NoticeRow](?path=/docs/molecules-noticerow--docs) on the Notifications page.
+- **A small confirmation after a log:** Use a [Toast](?path=/docs/molecules-toast--docs).
+
+## Anatomy
+
+1. **Dialog:** a [Dialog](?path=/docs/organisms-dialog--docs) of the `sm` size: the scrim, the card, the title with the X named by `closeLabel`, and the footer.
+2. **Title:** what was reached, with the habit's name, the dialog's name; an `h2` by default.
+3. **Message:** the API's `message`, the dialog's description.
+4. **Art:** hidden from assistive technology: a halo, a ring and a disc of twice the `icon-hero` size with an Icon of the `icon-hero` size, and three small sparks in `streak`, `reward` and `action`. The disc and the icon change by variant.
+5. **Kicker:** a [Text](?path=/docs/atoms-text--docs) in the `eyebrow` style with the kind and size of the milestone, in the variant's text colour.
+6. **Pills:** a [CoinAmount](?path=/docs/atoms-coinamount--docs) on `reward-subtle` when `coins` is set, and the `next` line in the `caption` style in `fg-muted` on `surface-sunken`, both 36 px high and fully rounded.
+7. **Note:** only when consolidated: a box on `surface` with a `border` line and the `card` corner, an Archive Icon on `success-subtle`, then `noteTitle` in bold and `note` in the `caption` style.
+8. **Queue:** a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-subtle`, from `queue.label`, only when more than one milestone waits.
+9. **Actions:** one primary action with an arrow, or, when consolidated, a primary action with an Archive icon and a ghost one.
+
+<ThemePreview of={MilestoneDialogStories.Playground} />
+
+## Variants
+
+### Build
+
+The default: a streak of a habit to build, a flame on a `streak` disc over a `streak-subtle` halo, the kicker in `streak-text`, and one action.
+
+**When to use:** every milestone of a habit to build, in days, weeks or months.
+
+**When not to use:** a habit to quit; use `quit`.
+
+<ThemePreview of={MilestoneDialogStories.Playground} />
+<ThemePreview of={MilestoneDialogStories.BuildWeeks} />
+
+### Quit
+
+A clean run of a habit to quit: a check on a `success` disc over a `success-subtle` halo, the kicker in `success-text`, and one action.
+
+**When to use:** every milestone of a habit to quit.
+
+**When not to use:** a habit that became routine; use `consolidated`.
+
+<ThemePreview of={MilestoneDialogStories.Quit} />
+<ThemePreview of={MilestoneDialogStories.QuitMonths} />
+
+### Consolidated
+
+A habit that became routine and moves to the Archive: a sprout on an `achievement` disc over a `success-subtle` halo, the Archive note, a primary action to open the Archive and a ghost one to keep it in Today.
+
+**When to use:** the habit was consolidated and leaves Today.
+
+**When not to use:** a milestone that changes nothing in Today; use `build` or `quit`.
+
+<ThemePreview of={MilestoneDialogStories.Consolidated} />
+<ThemePreview of={MilestoneDialogStories.ConsolidatedWithoutCoins} />
+
+## Sizes
+
+MilestoneDialog has one size: a Dialog of the `sm` size, up to 360 px wide and as wide as the screen less 16 px on each side below that. The art is 208 px square; a long title wraps, and the content scrolls when the card reaches its height limit.
+
+<ThemePreview of={MilestoneDialogStories.Spanish} />
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Open</td>
+      <td>
+        <code>open</code> is true: the card enters as a Dialog does, the disc scales up from 60% and
+        fades in over <code>motion-duration-sheet</code>, the sparks fade in, and the focus lands on
+        the card.
+      </td>
+      <ThemePreview of={MilestoneDialogStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Without coins or next</td>
+      <td>
+        No <code>coins</code> and no <code>next</code>: the pills row is left out.
+      </td>
+      <ThemePreview of={MilestoneDialogStories.WithoutExtras} layout="cells" />
+    </tr>
+    <tr>
+      <td>Queued</td>
+      <td>
+        <code>queue.total</code> is above 1: the queue line says which milestone this is.
+      </td>
+      <ThemePreview of={MilestoneDialogStories.Queued} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+Closed, nothing renders, and the focus goes back to the control that had it. The product owns `open`: the X and Escape call `onClose`, the action calls its own handler, and the product marks the milestone seen and opens the next one. With reduced motion the disc, the sparks and the card only fade in. There is no sound and no confetti.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Card', token: '--mk-size-dialog-sm' },
+    { part: 'Disc', token: '--mk-size-icon-hero' },
+    { part: 'Art', token: '--mk-space-12' },
+    { part: 'Build disc, ring', token: '--mk-color-streak' },
+    { part: 'Build icon', token: '--mk-color-on-streak' },
+    { part: 'Build halo', token: '--mk-color-streak-subtle' },
+    { part: 'Build kicker', token: '--mk-color-streak-text' },
+    { part: 'Quit disc, ring', token: '--mk-color-success' },
+    { part: 'Quit icon', token: '--mk-color-on-success' },
+    { part: 'Quit and consolidated halo', token: '--mk-color-success-subtle' },
+    { part: 'Quit and consolidated kicker', token: '--mk-color-success-text' },
+    { part: 'Consolidated disc, ring', token: '--mk-color-achievement' },
+    { part: 'Consolidated icon', token: '--mk-color-on-achievement' },
+    { part: 'Sparks', token: '--mk-color-reward' },
+    { part: 'Sparks', token: '--mk-color-action' },
+    { part: 'Kicker', token: '--mk-text-style-eyebrow' },
+    { part: 'Pills', token: '--mk-size-control-sm' },
+    { part: 'Coins pill', token: '--mk-color-reward-subtle' },
+    { part: 'Next pill', token: '--mk-color-surface-sunken' },
+    { part: 'Note', token: '--mk-color-surface' },
+    { part: 'Note border', token: '--mk-color-border' },
+    { part: 'Note corner', token: '--mk-radius-card' },
+    { part: 'Queue', token: '--mk-color-fg-subtle' },
+    { part: 'Disc enter', token: '--mk-motion-duration-sheet' },
+    { part: 'Enter', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+The art has no token of its own: the disc is twice `size-icon-hero` (112 px) and the art adds twice `space-12` around it (208 px).
+
+## Props
+
+<PropsTable
+  of={MilestoneDialogStories}
+  requiredWhen={{
+    archiveLabel: 'When variant is consolidated',
+    keepLabel: 'When variant is consolidated',
+    note: 'When variant is consolidated',
+    noteTitle: 'When variant is consolidated',
+    onArchive: 'When variant is consolidated',
+    onKeep: 'When variant is consolidated',
+    continueLabel: 'When variant is build or quit',
+    onContinue: 'When variant is build or quit',
+  }}
+/>
+
+`title`, `message`, `kicker`, `closeLabel`, `locale`, `open` and `onClose` are required. A `build` or `quit` milestone takes `continueLabel` and `onContinue`; a `consolidated` one takes `noteTitle`, `note`, `archiveLabel`, `onArchive`, `keepLabel` and `onKeep`. `coins`, `next` and `queue` are optional. `inline` renders the card in place for documentation previews only.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `dialog` with `aria-modal="true"`, named by its title and described by the message; the title is a heading, and the art is hidden. Verified by `src/components/organisms/milestone-dialog/milestone-dialog.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The kind of milestone is said by the kicker and the title, not by the colour of the disc. Verified by `src/components/organisms/milestone-dialog/milestone-dialog.test.tsx`.
+- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it. Verified by `src/components/organisms/milestone-dialog/milestone-dialog.test.tsx`.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. With reduced motion the disc, the sparks and the card only fade in. Verified by `src/components/organisms/milestone-dialog/milestone-dialog.test.tsx`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the dialog itself, so its name and message are read first, then Tab reaches the X and the actions; it returns to the control that had it. Verified by `src/components/organisms/milestone-dialog/milestone-dialog.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The X and the actions are at least 44 px high. Verified by `src/components/organisms/milestone-dialog/milestone-dialog.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the X and the actions, cycling inside the dialog.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Runs the focused action; on the X it closes the dialog.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the dialog.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+
+## Content
+
+- **Title:** what was reached, with the habit's name, such as "7 days in a row of Water" or "30 days without Smoking".
+- **Message:** the API's `message` as it comes, such as "7 days in a row. Keep going!".
+- **Kicker:** the kind and size in a few words, such as "Milestone · 4 weeks" or "Consolidated habit", with the unit from `threshold_unit`.
+- **Next:** the next threshold of the same unit, such as "Next milestone: 14 days".
+- **Actions:** a verb, such as "Keep going"; when consolidated, "See it in the Archive" and "Keep logging it in Today".
+- **Language:** every label comes in through props, translated by the product; the coins and the queue numbers follow `locale`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Show one milestone at a time, the next after the first is seen.
+        <PracticeExample>
+          <code>{'<MilestoneDialog {...toProps(queue[0])} open={queue.length > 0} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Open one dialog per milestone at once.
+        <PracticeExample>
+          <code>{'{unseen.map((m) => <MilestoneDialog key={m.id} open />)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark it seen on close and on the action.
+        <PracticeExample>
+          <code>{'onClose={() => markSeen(m.id)} onContinue={() => markSeen(m.id)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the X without marking it seen.
+        <PracticeExample>
+          <code>{'onClose={() => setOpen(false)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the API's message as it comes.
+        <PracticeExample>
+          <code>{'message={milestone.message}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Build the message from the threshold in the client.
+        <PracticeExample>
+          <code>{'message={`${m.threshold} days in a row`}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pick `quit` for a habit to quit.
+        <PracticeExample>
+          <code>{'variant={habit.kind === "negative" ? "quit" : "build"}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a flame for a clean run of a habit to quit.
+        <PracticeExample>
+          <code>{'<MilestoneDialog variant="build" title="30 days without Smoking" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
