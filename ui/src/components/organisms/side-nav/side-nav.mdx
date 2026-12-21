@@ -1,0 +1,261 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as SideNavStories from './side-nav.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={SideNavStories} />
+
+# SideNav
+
+## Overview
+
+**Status:** `beta`
+
+The side navigation is how the person moves between the pages of the app from 768 px: a column on the start edge with the logo, the main destinations and, after a divider, the secondary ones. Between 768 and 1023 px it is a 72 px rail of icons; from 1024 px a 240 px sidebar with labels. The destinations come from the product: Today, Goals, Habits, Sessions, Stopwatch, Calendar and Reports, then Shop and Settings.
+
+SideNav renders a [Logo](?path=/docs/atoms-logo--docs), the [NavItems](?path=/docs/molecules-navitem--docs) it is given in their row or rail layout, and a [Divider](?path=/docs/atoms-divider--docs) before the secondary items. It is a `nav` landmark, placed by the product in the AppShell.
+
+## When to use
+
+- **The main navigation from 768 px:** one per app, on every page of the AppShell.
+- **The navigation below 768 px:** Use a [BottomNav](?path=/docs/organisms-bottomnav--docs).
+- **Views of the same page:** Use [Tabs](?path=/docs/molecules-tabs--docs).
+- **A list of things to open inside a page:** Use [ListRows](?path=/docs/molecules-listrow--docs).
+
+## Anatomy
+
+1. **Column:** `surface` with a 1 px `border` on the end edge, as tall as the product makes it; 240 px wide as a sidebar, 72 px as a rail.
+2. **Logo:** a 44 px row with the [Logo](?path=/docs/atoms-logo--docs), the mark and the product name as a sidebar, the mark alone as a rail, named by `productName`.
+3. **Main items:** a list of [NavItems](?path=/docs/molecules-navitem--docs), 4 px apart: rows as a sidebar, icons as a rail.
+4. **Divider:** a [Divider](?path=/docs/atoms-divider--docs) before the secondary items, only when there are some.
+5. **Secondary items:** a second list, such as Shop and Settings.
+
+<ThemePreview of={SideNavStories.Playground} />
+
+## Variants
+
+### Sidebar
+
+240 px with the wordmark and the labels.
+
+**When to use:** from 1024 px, where the labels fit beside the content.
+
+**When not to use:** between 768 and 1023 px; the rail leaves the content its room.
+
+<ThemePreview of={SideNavStories.Playground} />
+
+### Rail
+
+72 px with the mark and the icons; each item keeps its label for assistive technology.
+
+**When to use:** between 768 and 1023 px.
+
+**When not to use:** where the labels fit; a visible label is always clearer.
+
+<ThemePreview of={SideNavStories.Rail} />
+
+### Responsive
+
+The default: the rail below 1024 px and the sidebar from 1024 px, switched by the screen width alone, so the AppShell renders one SideNav for both.
+
+**When to use:** the AppShell, from 768 px.
+
+**When not to use:** a preview of one layout; set `rail` or `sidebar`.
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Layout</th>
+      <th>Size token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sidebar</td>
+      <td>
+        <code>size-sidebar</code> (240 px)
+      </td>
+      <td>From 1024 px.</td>
+      <ThemePreview of={SideNavStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Rail</td>
+      <td>
+        <code>size-rail</code> (72 px)
+      </td>
+      <td>From 768 to 1023 px.</td>
+      <ThemePreview of={SideNavStories.Rail} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A page is open</td>
+      <td>
+        Its item is current: the <code>action-subtle</code> fill and the label in{' '}
+        <code>action-text</code>.
+      </td>
+      <ThemePreview of={SideNavStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Without secondary items</td>
+      <td>
+        No <code>secondary</code>: no divider and one list.
+      </td>
+      <ThemePreview of={SideNavStories.WithoutSecondary} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+SideNav has no disabled or loading state: every destination opens, offline too. Its items carry hover, focus and pressed (see [NavItem](?path=/docs/molecules-navitem--docs)).
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Sidebar', token: '--mk-size-sidebar' },
+    { part: 'Rail', token: '--mk-size-rail' },
+    { part: 'Layout switch', token: '--mk-breakpoint-lg' },
+    { part: 'Column', token: '--mk-color-surface' },
+    { part: 'End border', token: '--mk-color-border' },
+    { part: 'End border', token: '--mk-border-width-default' },
+    { part: 'Padding', token: '--mk-space-2' },
+    { part: 'Padding', token: '--mk-space-4' },
+    { part: 'Gap between items', token: '--mk-space-1' },
+    { part: 'Logo row', token: '--mk-size-tap' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SideNavStories} />
+
+`label` names the landmark and `productName` the logo, from `APP_NAME`. `children` are the main NavItems and `secondary` the ones after the divider; SideNav gives them the row or rail layout. `layout` is `responsive` by default. `className` places the column, such as `sticky top-0 h-dvh`.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The logo is an image named by `productName`, and each icon of the rail keeps its label in the code. Verified by `src/components/organisms/side-nav/side-nav.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `nav` landmark named by `label`, with one list of main items and one of secondary items. Verified by `src/components/organisms/side-nav/side-nav.test.tsx`.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two directions. Below 1024 px the column shrinks to the rail, and below 768 px the AppShell swaps it for the [BottomNav](?path=/docs/organisms-bottomnav--docs). Verified by `src/components/organisms/side-nav/side-nav.test.tsx`.
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A landmark lets assistive technology jump over the navigation; the [SkipLink](?path=/docs/atoms-skiplink--docs) of the AppShell does it from a keyboard. Verified by `src/components/organisms/side-nav/side-nav.test.tsx`.
+- [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the person's location is available. The current item carries `aria-current="page"`. Verified by `src/components/organisms/side-nav/side-nav.test.tsx`.
+- [3.2.3 Consistent Navigation](https://www.w3.org/TR/WCAG22/#consistent-navigation). Navigation repeated on several pages keeps its order. The product passes the same items in the same order on every page. Not yet verified by a test: the order is the product's.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the items, main ones first.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the focused destination.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Main items:** the pages of the app in a fixed order (Today, Goals, Habits, Sessions, Stopwatch, Calendar, Reports).
+- **Secondary items:** what the person opens now and then (Shop, Settings).
+- **Labels:** the same word as in the [BottomNav](?path=/docs/organisms-bottomnav--docs) for the same destination.
+- **Product name:** from `APP_NAME`, never written by hand.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Let one responsive SideNav cover 768 px and up.
+        <PracticeExample>
+          <code>{'<SideNav label="Main" productName={appName}>{items}</SideNav>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Render a rail and a sidebar and hide one.
+        <PracticeExample>
+          <code>
+            {
+              '<SideNav className="lg:hidden" layout="rail" ... /><SideNav className="hidden lg:flex" ... />'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put Shop and Settings after the divider.
+        <PracticeExample>
+          <code>{'<SideNav secondary={<>{shop}{settings}</>} ...>{main}</SideNav>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Mix the secondary items into the main list.
+        <PracticeExample>
+          <code>{'<SideNav ...>{today}{settings}{goals}</SideNav>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the product name from <code>APP_NAME</code>.
+        <PracticeExample>
+          <code>{'<SideNav productName={config.appName} ... />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the product name by hand.
+        <PracticeExample>
+          <code>{'<SideNav productName="My app" ... />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the same items in the same order on every page.
+        <PracticeExample>
+          <code>{'<SideNav label="Main" productName={appName}>{mainItems}</SideNav>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the side navigation below 768 px.
+        <PracticeExample>
+          <code>{'<SideNav className="flex" ... /> /* on a phone */'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

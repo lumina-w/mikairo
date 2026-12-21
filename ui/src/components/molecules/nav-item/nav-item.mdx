@@ -1,0 +1,349 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as NavItemStories from './nav-item.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={NavItemStories} />
+
+# NavItem
+
+## Overview
+
+**Status:** `beta`
+
+A navigation item is one destination of the app's navigation: a link to a page, marked while that page is open, or the More button of the bottom bar, which opens a panel with the rest. It takes its look from where it sits: a pill over a small label in the [BottomNav](?path=/docs/organisms-bottomnav--docs), a row in the [SideNav](?path=/docs/organisms-sidenav--docs), or the icon alone in the rail.
+
+NavItem renders two other components of the library: an [Icon](?path=/docs/atoms-icon--docs) and, when the destination has unread items, a [CountBadge](?path=/docs/atoms-countbadge--docs). With `asChild` it renders the product's router link, such as a React Router `Link`, instead of its own `a`.
+
+## When to use
+
+- **A destination of the app's navigation:** inside a [BottomNav](?path=/docs/organisms-bottomnav--docs) or a [SideNav](?path=/docs/organisms-sidenav--docs).
+- **The More entry of the bottom bar:** with `onClick` and `expanded`, it opens the panel of the other destinations.
+- **A link inside the content of a page:** Use a [Link](?path=/docs/atoms-link--docs).
+- **A row of a list that opens a detail:** Use a [ListRow](?path=/docs/molecules-listrow--docs).
+- **Views of the same page:** Use [Tabs](?path=/docs/molecules-tabs--docs).
+
+## Anatomy
+
+1. **Target:** the link or the button, at least 44 px high.
+2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at 20 px (`icon-md`), only seen.
+3. **Pill (bar only):** a 56 by 30 px pill with the `full` radius behind the icon, filled in `action-subtle` while current.
+4. **Label:** the name of the destination; 11 px under the pill in the bar, 14 px beside the icon in the row, kept for assistive technology only in the rail.
+5. **Badge:** an optional [CountBadge](?path=/docs/atoms-countbadge--docs) over the corner of the icon in the bar and the rail, at the end of the row; its label joins the name.
+
+<ThemePreview of={NavItemStories.Playground} />
+
+## Variants
+
+### Row
+
+The icon and the label in a row, 44 px high with the `control` radius, for the sidebar from 1024 px.
+
+**When to use:** the [SideNav](?path=/docs/organisms-sidenav--docs) with labels.
+
+**When not to use:** the bottom bar; use the bar.
+
+<ThemePreview of={NavItemStories.Playground} />
+
+### Bar
+
+The icon in a pill over an 11 px label, as tall as the bar and as wide as its column.
+
+**When to use:** the [BottomNav](?path=/docs/organisms-bottomnav--docs) below 768 px.
+
+**When not to use:** a sidebar; use the row or the rail.
+
+<ThemePreview of={NavItemStories.Bar} />
+
+### Rail
+
+The icon alone in a 56 by 44 px target; the label stays in the code for assistive technology.
+
+**When to use:** the [SideNav](?path=/docs/organisms-sidenav--docs) between 768 and 1023 px. `responsive` gives the rail below 1024 px and the row from 1024 px.
+
+**When not to use:** anywhere the label fits; a visible label is always clearer.
+
+<ThemePreview of={NavItemStories.Rail} />
+
+### More
+
+With `onClick` and `expanded`, the item is a button that opens a panel, such as the [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with the rest of the destinations.
+
+**When to use:** the fifth column of the bottom bar.
+
+**When not to use:** a destination that is a page; give it `href`.
+
+<ThemePreview of={NavItemStories.More} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Layout</th>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Row</td>
+      <td>
+        <code>size-tap</code> (44 px) high, the width of the sidebar
+      </td>
+      <td>The sidebar from 1024 px.</td>
+      <ThemePreview of={NavItemStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Bar</td>
+      <td>At least 44 px high, the width of its column; pill 56 by 30 px</td>
+      <td>The bottom bar below 768 px.</td>
+      <ThemePreview of={NavItemStories.Bar} layout="cells" />
+    </tr>
+    <tr>
+      <td>Rail</td>
+      <td>56 by 44 px</td>
+      <td>The rail from 768 to 1023 px.</td>
+      <ThemePreview of={NavItemStories.Rail} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>
+        Another page is open: the icon and the label in <code>fg-muted</code>, at the{' '}
+        <code>medium</code> weight.
+      </td>
+      <ThemePreview of={NavItemStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over it: the <code>surface-sunken</code> fill, on the pill in the bar, and the
+        text in <code>fg</code>.
+      </td>
+      <ThemePreview of={NavItemStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>
+        It has keyboard focus: the 2 px focus outline in <code>action</code> appears.
+      </td>
+      <ThemePreview of={NavItemStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>Active</td>
+      <td>
+        It is being pressed: it shrinks to 97% and grows back on release. With reduced motion only
+        the colour changes.
+      </td>
+      <ThemePreview of={NavItemStories.Active} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Current (<code>aria-current="page"</code>)
+      </td>
+      <td>
+        Its page is open: the <code>action-subtle</code> fill, on the pill in the bar, and the text
+        in <code>action-text</code> at the <code>semibold</code> weight. The More button takes it
+        with <code>aria-current="true"</code> while one of its pages is open.
+      </td>
+      <ThemePreview of={NavItemStories.Current} layout="cells" />
+    </tr>
+    <tr>
+      <td>Current, bar</td>
+      <td>The same state in the bottom bar.</td>
+      <ThemePreview of={NavItemStories.BarCurrent} layout="cells" />
+    </tr>
+    <tr>
+      <td>Current, rail</td>
+      <td>The same state in the rail.</td>
+      <ThemePreview of={NavItemStories.RailCurrent} layout="cells" />
+    </tr>
+    <tr>
+      <td>With badge</td>
+      <td>
+        <code>badge</code> is set: a CountBadge of the unread items.
+      </td>
+      <ThemePreview of={NavItemStories.WithBadge} layout="cells" />
+    </tr>
+    <tr>
+      <td>With badge, bar</td>
+      <td>The badge over the corner of the icon in the bottom bar.</td>
+      <ThemePreview of={NavItemStories.BarWithBadge} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+NavItem has no disabled state: every destination opens, offline too.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Target', token: '--mk-size-tap' },
+    { part: 'Row and rail', token: '--mk-radius-control' },
+    { part: 'Pill', token: '--mk-radius-full' },
+    { part: 'Icon', token: '--mk-size-icon-md' },
+    { part: 'Rest', token: '--mk-color-fg-muted' },
+    { part: 'Hover', token: '--mk-color-surface-sunken' },
+    { part: 'Hover', token: '--mk-color-fg' },
+    { part: 'Current', token: '--mk-color-action-subtle' },
+    { part: 'Current', token: '--mk-color-action-text' },
+    { part: 'Label, row', token: '--mk-font-size-sm' },
+    { part: 'Label, bar', token: '--mk-font-size-2xs' },
+    { part: 'Label', token: '--mk-font-weight-medium' },
+    { part: 'Label, current', token: '--mk-font-weight-semibold' },
+    { part: 'Motion', token: '--mk-motion-duration-micro' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={NavItemStories} />
+
+`icon` and `label` are required. The target is one of three: `href`, `asChild` with the router link as the only child, or `onClick` with `expanded` for the More button. `current` marks the open page. `badge` adds a CountBadge, with its `label` in words. `layout` overrides the one the [BottomNav](?path=/docs/organisms-bottomnav--docs) or [SideNav](?path=/docs/organisms-sidenav--docs) gives through `NavItemLayoutProvider`.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The icon is hidden and the label names the item, also in the rail, where it is only in the code. Verified by `src/components/molecules/nav-item/nav-item.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Information conveyed through presentation is available in text. The current item carries `aria-current`, and the badge's label joins the name after the label, such as "Sessions 3 sessions waiting". Verified by `src/components/molecules/nav-item/nav-item.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The current item also has a fill and a heavier label. Verified by `src/components/molecules/nav-item/nav-item.test.tsx`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. `fg-muted` on `surface`, and `action-text` on `action-subtle`, in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. A destination is a native link and More a native button. Verified by `src/components/molecules/nav-item/nav-item.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every layout is at least 44 px high. Verified by `src/components/molecules/nav-item/nav-item.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name, role and state. More is a button with `aria-haspopup="dialog"` and `aria-expanded`. Verified by `src/components/molecules/nav-item/nav-item.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the item.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the destination, or the panel of More.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Opens the panel of More; on a link it scrolls the page, as on every link.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** the name of the destination in one word where possible (Today, Goals, Sessions, Reports, More), the same word in the bar and the sidebar.
+- **Icon:** the same glyph for a destination everywhere it appears.
+- **Badge label:** the count and what it counts (3 sessions waiting).
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the destination in one word.
+        <PracticeExample>
+          <code>{'<NavItem href="/today" icon={CalendarCheck} label="Today" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Describe the page in the label.
+        <PracticeExample>
+          <code>
+            {'<NavItem href="/today" icon={CalendarCheck} label="Your habits for today" />'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark the open page with <code>current</code>.
+        <PracticeExample>
+          <code>
+            {
+              '<NavItem current={path === "/today"} href="/today" icon={CalendarCheck} label="Today" />'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Mark it with a colour of your own.
+        <PracticeExample>
+          <code>
+            {'<NavItem className="text-action" href="/today" icon={CalendarCheck} label="Today" />'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the router link with <code>asChild</code>.
+        <PracticeExample>
+          <code>
+            {'<NavItem asChild icon={Target} label="Goals"><Link to="/goals" /></NavItem>'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wrap the item in a router link.
+        <PracticeExample>
+          <code>
+            {'<Link to="/goals"><NavItem href="/goals" icon={Target} label="Goals" /></Link>'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Open the rest of the destinations from More.
+        <PracticeExample>
+          <code>
+            {'<NavItem expanded={open} icon={Ellipsis} label="More" onClick={openMore} />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Squeeze a sixth column into the bar.
+        <PracticeExample>
+          <code>{'<BottomNav label="Main">{sixItems}</BottomNav>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

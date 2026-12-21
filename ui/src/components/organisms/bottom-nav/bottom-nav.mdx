@@ -1,0 +1,241 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as BottomNavStories from './bottom-nav.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={BottomNavStories} />
+
+# BottomNav
+
+## Overview
+
+**Status:** `beta`
+
+The bottom navigation is how the person moves between the main pages of the app below 768 px: a bar on the bottom edge with up to five destinations in equal columns. Four are pages and the fifth, More, opens a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with the rest. The destinations and their order come from the product: Today, Goals, Sessions and Reports, then More with Habits, Stopwatch, Calendar, Shop and Settings.
+
+BottomNav renders the [NavItems](?path=/docs/molecules-navitem--docs) it is given in their bar layout. It is a `nav` landmark with a list, placed by the product at the bottom of the AppShell.
+
+## When to use
+
+- **The main navigation below 768 px:** one per app, on every page of the AppShell.
+- **The navigation from 768 px:** Use a [SideNav](?path=/docs/organisms-sidenav--docs).
+- **Views of the same page:** Use [Tabs](?path=/docs/molecules-tabs--docs) or a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
+- **Actions on the current page:** Use [Buttons](?path=/docs/atoms-button--docs).
+
+## Anatomy
+
+1. **Bar:** `surface` with a 1 px `border` on top, the full width, 84 px high with the safe area of the device under the items.
+2. **Columns:** up to five list items of equal width.
+3. **Items:** [NavItems](?path=/docs/molecules-navitem--docs) in their bar layout: an icon in a pill over an 11 px label, the current one filled in `action-subtle`.
+4. **More:** the last item, a button that opens the rest of the destinations.
+
+<ThemePreview of={BottomNavStories.Playground} />
+
+## Variants
+
+BottomNav has one look; its items carry the states (see [NavItem](?path=/docs/molecules-navitem--docs)).
+
+<ThemePreview of={BottomNavStories.Playground} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Width</th>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>360 px</td>
+      <td>
+        <code>size-bottom-nav</code> (84 px) high; five columns of 70 px
+      </td>
+      <td>A common phone.</td>
+      <ThemePreview of={BottomNavStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>320 px</td>
+      <td>Five columns of 62 px; each label stays on one line</td>
+      <td>The narrowest phone.</td>
+      <ThemePreview of={BottomNavStories.Narrow} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A page of the bar is open</td>
+      <td>
+        Its item is current: the pill filled in <code>action-subtle</code> and the label in{' '}
+        <code>action-text</code>.
+      </td>
+      <ThemePreview of={BottomNavStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>A page of More is open</td>
+      <td>More is current, so the person still sees where they are.</td>
+      <ThemePreview of={BottomNavStories.MoreCurrent} layout="cells" />
+    </tr>
+    <tr>
+      <td>More is open</td>
+      <td>
+        Its sheet is open: More has <code>aria-expanded="true"</code> and the sheet covers the bar.
+      </td>
+      <ThemePreview of={BottomNavStories.MoreOpen} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+BottomNav has no disabled or loading state: every destination opens, offline too.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Bar', token: '--mk-size-bottom-nav' },
+    { part: 'Bar', token: '--mk-color-surface' },
+    { part: 'Top border', token: '--mk-color-border' },
+    { part: 'Top border', token: '--mk-border-width-default' },
+    { part: 'Sides', token: '--mk-space-1' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={BottomNavStories} />
+
+`label` names the landmark, such as "Main". `children` are the NavItems, at most five; BottomNav gives them the bar layout. `className` places the bar, such as `fixed inset-x-0 bottom-0`.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `nav` landmark named by `label`, with a list of its items. Verified by `src/components/organisms/bottom-nav/bottom-nav.test.tsx`.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order, from the start edge. Verified by `src/components/organisms/bottom-nav/bottom-nav.test.tsx`.
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A landmark lets assistive technology jump over the navigation; the [SkipLink](?path=/docs/atoms-skiplink--docs) of the AppShell does it from a keyboard. Verified by `src/components/organisms/bottom-nav/bottom-nav.test.tsx`.
+- [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the person's location is available. The current item carries `aria-current="page"`, and More is current while one of its pages is open. Verified by `src/components/molecules/nav-item/nav-item.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Each item is at least 44 px high and its column wide. Verified by `src/components/molecules/nav-item/nav-item.test.tsx`.
+- [3.2.3 Consistent Navigation](https://www.w3.org/TR/WCAG22/#consistent-navigation). Navigation repeated on several pages keeps its order. The product passes the same items in the same order on every page. Not yet verified by a test: the order is the product's.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the items, in order.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the focused destination, or the sheet of More.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Destinations:** the four pages used most (Today, Goals, Sessions, Reports), then More.
+- **Labels:** one word each, so it stays on one line in a 62 px column.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Keep five columns at most, the last one More.
+        <PracticeExample>
+          <code>
+            {
+              '<BottomNav label="Main">{four}<NavItem label="More" onClick={openMore} expanded={open} icon={Ellipsis} /></BottomNav>'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Add a sixth destination to the bar.
+        <PracticeExample>
+          <code>{'<BottomNav label="Main">{sixItems}</BottomNav>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark More while one of its pages is open.
+        <PracticeExample>
+          <code>
+            {
+              '<NavItem current={inMore} label="More" onClick={openMore} expanded={open} icon={Ellipsis} />'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the bar with nothing current on a page of More.
+        <PracticeExample>
+          <code>
+            {'<NavItem label="More" onClick={openMore} expanded={open} icon={Ellipsis} />'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the landmark.
+        <PracticeExample>
+          <code>{'<BottomNav label={t("mainNavigation")}>{items}</BottomNav>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put actions of the page in the bar.
+        <PracticeExample>
+          <code>
+            {'<BottomNav label="Main"><Button icon={Plus}>New habit</Button></BottomNav>'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the same items in the same order on every page.
+        <PracticeExample>
+          <code>{'<BottomNav label="Main">{mainItems}</BottomNav>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the bar from 768 px.
+        <PracticeExample>
+          <code>{'<BottomNav className="md:flex" label="Main">{items}</BottomNav>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
