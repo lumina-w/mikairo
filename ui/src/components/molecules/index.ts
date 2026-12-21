@@ -214,3 +214,9 @@ export type {
   ToasterPlacement,
   ToasterProps,
 } from '@/components/molecules/toast';
+export { WeekStartPreview } from '@/components/molecules/week-start-preview';
+export type {
+  WeekStartPreviewDay,
+  WeekStartPreviewProps,
+  WeekStartPreviewWeek,
+} from '@/components/molecules/week-start-preview';

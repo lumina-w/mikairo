@@ -1,0 +1,245 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as WalletBalanceCardStories from './wallet-balance-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={WalletBalanceCardStories} />
+
+# WalletBalanceCard
+
+## Overview
+
+**Status:** `beta`
+
+WalletBalanceCard opens the Shop with the person's coin balance: a title, the coin and the balance in large tabular figures on the gold `reward-subtle` fill, then how coins are earned and, when the product needs them, actions. It only shows the balance; it never changes it and is never interactive itself.
+
+WalletBalanceCard renders one other component of the library: a [Text](?path=/docs/atoms-text--docs) title in the `label` style. The ways to earn and the actions come from the product, such as static [Chips](?path=/docs/atoms-chip--docs) and a [Button](?path=/docs/atoms-button--docs).
+
+## When to use
+
+- **The balance at the top of the Shop:** the coins the person holds before buying a freeze or a horizon.
+- **The balance in the header of every screen:** Use a [CoinCounter](?path=/docs/molecules-coincounter--docs), the small pill.
+- **Coins earned or spent in a row of the activity:** Use a [CoinAmount](?path=/docs/atoms-coinamount--docs), which carries the sign.
+- **Coins earned in a period on the dashboard:** Use a [KpiCard](?path=/docs/molecules-kpicard--docs) with the `coins` variant.
+
+## Anatomy
+
+1. **Card:** a `section` on `reward-subtle` with the sheet corner and 20 px of padding, named by its title. It has no border or shadow.
+2. **Title:** a [Text](?path=/docs/atoms-text--docs) in the `label` style in `reward-text`, an `h2` by default.
+3. **Coin:** the coin image, 32 px, only seen.
+4. **Balance:** the number in the `4xl` size, semibold, in tabular figures with the `kpi` tracking, formatted with `locale`. With the coin it is an image named by `balanceLabel`.
+5. **Ways to earn:** optional content of the product, such as static [Chips](?path=/docs/atoms-chip--docs), in a row that wraps with 6 px between items.
+6. **Actions:** optional controls of the product, such as a [Button](?path=/docs/atoms-button--docs), in a row that wraps with 12 px between them.
+
+<ThemePreview of={WalletBalanceCardStories.Playground} />
+
+## Variants
+
+### With ways to earn
+
+`waysToEarn` lists how coins are earned under the balance, as the Shop shows them.
+
+**When to use:** the Shop, so the person sees how to get more coins.
+
+**When not to use:** a screen that already explains the coins next to the card; leave it out.
+
+<ThemePreview of={WalletBalanceCardStories.Playground} />
+
+### Balance only
+
+No `waysToEarn` and no `actions`: the title and the balance.
+
+**When to use:** a compact place, such as the top of a purchase flow.
+
+**When not to use:** the Shop's first view; the person needs to know how coins are earned.
+
+<ThemePreview of={WalletBalanceCardStories.BalanceOnly} />
+
+### With an action
+
+`actions` adds controls under the ways to earn, such as a Button to the activity.
+
+**When to use:** a step the balance leads to that the screen does not already offer.
+
+**When not to use:** the buy actions of the freeze or a horizon; they belong to their own cards.
+
+<ThemePreview of={WalletBalanceCardStories.WithAction} />
+
+## Sizes
+
+WalletBalanceCard has one size: it fills the width its layout gives it and never sets a width of its own, so the product passes a grid span in `className` when it needs one. Its height follows its content: the ways to earn and the actions wrap onto more lines on a narrow screen, and a balance too long for one line breaks between its digits.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>
+        The balance with the ways to earn. The card is never interactive: it has no hover, focus,
+        pressed or disabled look; only the actions the product passes have them.
+      </td>
+      <ThemePreview of={WalletBalanceCardStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Zero</td>
+      <td>
+        The person holds no coins: the card shows 0, in the same colours, so it never reads as an
+        error.
+      </td>
+      <ThemePreview of={WalletBalanceCardStories.Zero} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Another locale (<code>locale</code>)
+      </td>
+      <td>
+        The balance is formatted for the locale the product passes, here <code>es-CO</code>, with
+        its own group separator. A fraction is dropped.
+      </td>
+      <ThemePreview of={WalletBalanceCardStories.Spanish} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The card shows the balance it receives; the product updates it after a purchase or a reward, and announces the change with a [Toast](?path=/docs/molecules-toast--docs).
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Card', token: '--mk-color-reward-subtle' },
+    { part: 'Corner', token: '--mk-radius-sheet' },
+    { part: 'Padding', token: '--mk-space-5' },
+    { part: 'Gap between parts', token: '--mk-space-3' },
+    { part: 'Title', token: '--mk-text-style-label' },
+    { part: 'Title', token: '--mk-color-reward-text' },
+    { part: 'Coin', token: '--mk-size-icon-coin-lg' },
+    { part: 'Balance', token: '--mk-color-fg' },
+    { part: 'Balance', token: '--mk-font-size-5xl' },
+    { part: 'Balance', token: '--mk-line-height-4xl' },
+    { part: 'Balance', token: '--mk-font-weight-semibold' },
+    { part: 'Balance', token: '--mk-letter-spacing-kpi' },
+    { part: 'Gap between ways to earn', token: '--mk-space-1' },
+  ]}
+/>
+
+The gap between the ways to earn, 6 px, is a step and a half of `space-1`. The coin is the library's coin image, the same one CoinCounter and CoinAmount show, and carries its own gold. The balance is `font-size-5xl` (44 px) next to a `size-icon-coin-lg` (36 px) coin, as the design draws them.
+
+## Props
+
+<PropsTable of={WalletBalanceCardStories} />
+
+`title`, `balance`, `balanceLabel` and `locale` are required. `waysToEarn` and `actions` are slots for the product's own content. `headingLevel` sets the level of the title, and `className` places the card in a layout.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). The coin and the figures form one image named by `balanceLabel`, which says the number and the unit in words; the coin alone has an empty `alt`. Verified by `src/components/organisms/wallet-balance-card/wallet-balance-card.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its title, a heading of the level the product picks. Verified by `src/components/organisms/wallet-balance-card/wallet-balance-card.test.tsx`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). The title in `reward-text` and the balance in `fg` keep at least 4.5:1 on `reward-subtle` in both themes. Verified by `e2e/components.a11y.spec.ts`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The card takes no focus; Tab goes straight to the actions the product passes, in their visual order. Verified by `src/components/organisms/wallet-balance-card/wallet-balance-card.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Passes the card and reaches the actions the product passes, if any.</td>
+    </tr>
+  </tbody>
+</table>
+
+It has no interactive pattern of its own; it is a labelled section with a heading, as the WAI-ARIA Authoring Practices [landmark regions](https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/) describe.
+
+## Content
+
+- **Title:** one word for what the card shows (Balance).
+- **Balance label:** the number and the unit, in words for a screen reader (120 coins).
+- **Ways to earn:** short items, each the coins and what earns them (+2 minimum, +10 session).
+- **Actions:** a verb each (See activity); never the purchases, which belong to their own cards.
+- **Language:** every label comes in through props, translated by the product; the number follows `locale`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say the number and the unit in the balance label.
+        <PracticeExample>
+          <code>
+            {'<WalletBalanceCard balance={120} balanceLabel={t("coins", { count: 120 })} />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the unit out of the balance label.
+        <PracticeExample>
+          <code>{'<WalletBalanceCard balance={120} balanceLabel="120" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the number and let the card format it.
+        <PracticeExample>
+          <code>{'<WalletBalanceCard balance={wallet.balance} locale={user.locale} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Format the balance before passing it.
+        <PracticeExample>
+          <code>{'<WalletBalanceCard balance={Number(balance.toFixed(2))} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        List the ways to earn as short static Chips.
+        <PracticeExample>
+          <code>{'waysToEarn={ways.map((way) => <Chip kind="static">{way}</Chip>)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put a buy action in the balance card.
+        <PracticeExample>
+          <code>{'actions={<Button icon={ShoppingCart}>Buy a freeze</Button>}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use it once, at the top of the Shop.
+        <PracticeExample>
+          <code>{'<WalletBalanceCard title={t("balance")} headingLevel="h2" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use it for the balance in the header.
+        <PracticeExample>
+          <code>{'<AppHeader coins={<WalletBalanceCard balance={120} />} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

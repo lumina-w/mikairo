@@ -1,0 +1,284 @@
+import * as WeekTableStories from './week-table.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={WeekTableStories} />
+
+# WeekTable
+
+## Overview
+
+**Status:** `beta`
+
+The WeekTable is the grid of the week screen (`/week`): one row per habit and one column per day, so the person sees at a glance which days met each habit. The habits to build come first, then a separator with its title and the habits to quit. Each day cell holds a [StatusControl](?path=/docs/atoms-statuscontrol--docs), a dashed ring for a scheduled day still to come, an empty cell for a day the habit is not scheduled, or content the product renders itself. Each row starts with a [CategoryDot](?path=/docs/atoms-categorydot--docs) and the habit name and ends with its met/scheduled counter; the footer gives the share of each day and of the whole week. It is a real `<table>` inside a [Card](?path=/docs/atoms-card--docs): on a narrow screen it scrolls sideways and the habit names stay in place. The week navigation is not part of it: the page composes a [PeriodNavigator](?path=/docs/molecules-periodnavigator--docs) above it.
+
+## When to use
+
+- **The week of every habit at once:** the week screen, with the days the product has closed and the days still to come.
+- **A past week:** the same table, with the dates of that week from `weekOf`.
+- **One habit over time:** Use the habit detail and its heatmap; the WeekTable compares habits, not weeks.
+- **Today's habits to log:** Use the habit cards of the Today screen; the table is a summary, not the place to log amounts.
+
+## Anatomy
+
+1. **Card:** a [Card](?path=/docs/atoms-card--docs) with the `sm` padding (12 px) around a scroll region named by the caption; the region takes the focus so a keyboard can scroll it.
+2. **Caption:** `caption`, read and not shown, which names the table and its scroll region.
+3. **Day headers:** the narrow day name in `fg-muted` over the day number, from `weekOf`, `weekStartDay` and `locale`; the full date is read. Today's header is filled with `action-subtle`.
+4. **Habit header:** a [CategoryDot](?path=/docs/atoms-categorydot--docs) and the name, cut with an ellipsis past 96 px (240 px from the `md` breakpoint), fixed on the left while the table scrolls.
+5. **Day cell:** a [StatusControl](?path=/docs/atoms-statuscontrol--docs), a dashed 44 px ring in `border` for a scheduled day still to come, an empty 44 px cell for an unscheduled day (each reads its `label` through [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs)), or the product's own content.
+6. **Counter:** `met/scheduled` in `success-text` once every scheduled day is met, otherwise in `fg`; `labels.counter` is read in its place.
+7. **Quit separator:** a row with `labels.quit` and a top border, shown only when there are habits to quit.
+8. **Footer:** `labels.day`, the share of each day and, in the corner, the share of the week, in bold.
+
+<ThemePreview of={WeekTableStories.Playground} />
+
+## Variants
+
+### Current week
+
+Today is highlighted; the closed days show their status, today's cells are buttons that log the habit and the scheduled days to come are dashed rings.
+
+**When to use:** the week screen on the current week.
+
+**When not to use:** a week already closed; pass that week's statuses without buttons.
+
+<ThemePreview of={WeekTableStories.Playground} />
+
+### Past week
+
+Every scheduled day shows its final status and the footer gives the share of each day; no column is today.
+
+**When to use:** the week screen after the person moves back one or more weeks.
+
+**When not to use:** to compare months; use the calendar.
+
+<ThemePreview of={WeekTableStories.PastWeek} />
+
+### Habits to build only
+
+With no habit to quit, the separator and its title are left out.
+
+**When to use:** a person whose habits are all to build.
+
+**When not to use:** never pass an empty quit section on purpose; the table hides it by itself.
+
+<ThemePreview of={WeekTableStories.BuildOnly} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Width</th>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Container</td>
+      <td>
+        Full width; the day cells are <code>size-tap</code> (44 px)
+      </td>
+      <td>Tablet and desktop, where the whole week fits.</td>
+      <ThemePreview of={WeekTableStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>320 px</td>
+      <td>The table keeps its width and scrolls sideways; the habit names stay on the left</td>
+      <td>The narrowest phone.</td>
+      <ThemePreview of={WeekTableStories.Narrow} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Today and empty day share</td>
+      <td>
+        <code>today</code> falls in the week: its header is filled with <code>action-subtle</code>,
+        in <code>action-text</code>, and carries <code>aria-current="date"</code>. A day with
+        nothing counted yet shows <code>labels.noneScheduled</code> in <code>fg-subtle</code>.
+      </td>
+      <ThemePreview of={WeekTableStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Scheduled and unscheduled days</td>
+      <td>
+        A scheduled day still to come is a dashed ring in <code>border</code>; a day the habit is
+        not scheduled is an empty cell. Each reads its <code>label</code> in its place.
+      </td>
+      <ThemePreview of={WeekTableStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over a pending status button: its ring darkens to <code>fg-subtle</code>.
+      </td>
+      <ThemePreview of={WeekTableStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>
+        A status button or the scroll region has keyboard focus: the shared <code>action</code>{' '}
+        outline.
+      </td>
+      <ThemePreview of={WeekTableStories.Focus} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The WeekTable has no loading or disabled state of its own: the page shows a skeleton until the week arrives.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Card', token: '--mk-color-surface' },
+    { part: 'Card border, separators and scheduled ring', token: '--mk-color-border' },
+    { part: 'Card corner', token: '--mk-radius-card' },
+    { part: 'Card padding', token: '--mk-space-3' },
+    { part: 'Today header', token: '--mk-color-action-subtle' },
+    { part: 'Today header text', token: '--mk-color-action-text' },
+    { part: 'Day name and section titles', token: '--mk-color-fg-muted' },
+    { part: 'Counter met', token: '--mk-color-success-text' },
+    { part: 'Empty day share', token: '--mk-color-fg-subtle' },
+    { part: 'Day cell and scheduled ring', token: '--mk-size-tap' },
+    { part: 'Focus outline', token: '--mk-color-action' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={WeekTableStories} />
+
+A row's `cells` follow the column order, from `weekStartDay`. A cell is `{ type: 'status', ...StatusControlProps }`, `{ type: 'scheduled', label }` for a day still to come, `{ type: 'unscheduled', label }` or `{ type: 'custom', content }`, such as the relapse mark of a habit to quit. The table never computes the counters or the shares: `met`, `scheduled`, `dayPercents` and `totalPercent` come from the product, which applies the business rules.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `<table>` with a caption, a column header for each day and a row header for each habit, so each cell is read with its habit and its day. Verified by `src/components/organisms/week-table/week-table.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each status has its own icon and name, a scheduled day to come is a dashed ring and an unscheduled day an empty cell, each with a label, and a met counter also shows its numbers. Verified by `src/components/organisms/week-table/week-table.test.tsx`.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. A data table is the exception the criterion allows: it scrolls sideways inside its card while the page does not, and the habit names stay in view.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The scroll region takes the focus so the arrow keys scroll it, and each status button runs on Enter and Space. Verified by `src/components/organisms/week-table/week-table.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Each status button is 44 px. Verified by `src/components/organisms/week-table/week-table.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each StatusControl has its `label`, and a toggle its `aria-pressed`; today's header has `aria-current="date"`. Verified by `src/components/organisms/week-table/week-table.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves to the scroll region, then to each status button in reading order.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>←</kbd> <kbd>→</kbd>
+      </td>
+      <td>With the scroll region focused, scroll the table sideways.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>Run the focused status button.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Caption:** what the table shows and which week, such as Completion by habit and day, week 46.
+- **Cell labels:** the habit, the day and the status, such as Reading, Monday 9: minimum met; a button names its action, such as Reading done.
+- **Counter label:** the counter in words, such as 5 of 7 met.
+- **Section and footer:** short titles, sentence case: Habits to quit, Day, Total.
+- **Empty share:** a short text for a day with nothing counted yet, such as n/a.
+- **Language:** every text comes in through props, translated by the product; dates and numbers follow `locale`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Mark the days a habit is not scheduled.
+        <PracticeExample>
+          <code>{"{ type: 'unscheduled', label: 'Workout, Tuesday 10: not scheduled' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show an unscheduled day as missed.
+        <PracticeExample>
+          <code>{"{ type: 'status', status: 'missed', … }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name each cell with the habit, the day and the status.
+        <PracticeExample>
+          <code>{"label: 'Reading, Monday 9: minimum met'"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name a cell with the status alone.
+        <PracticeExample>
+          <code>{"label: 'Met'"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Compute the counters and shares in the product, with the business rules.
+        <PracticeExample>
+          <code>{'met={5} scheduled={7}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Count future days as missed in the counter.
+        <PracticeExample>
+          <code>{'met={1} scheduled={7} on a Monday'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Compose the week navigation above the table.
+        <PracticeExample>
+          <code>{'<PeriodNavigator … /> <WeekTable … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put navigation buttons inside a cell.
+        <PracticeExample>
+          <code>{"{ type: 'custom', content: <Button>Next week</Button> }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

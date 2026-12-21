@@ -1,0 +1,256 @@
+import * as RadixDialog from '@radix-ui/react-dialog';
+import { type LucideIcon, X } from 'lucide-react';
+import { type ReactNode, useId, useRef } from 'react';
+import { Button } from '@/components/atoms/button/button';
+import { IconButton } from '@/components/atoms/icon-button/icon-button';
+import { Text } from '@/components/atoms/text/text';
+import { cn } from '@/lib/cn';
+
+export type DialogHeadingLevel = 'h1' | 'h2' | 'h3';
+export type DialogSize = 'sm' | 'md' | 'lg';
+
+/** The look of an action: the filled and outlined ones lead with an icon, the ghost one never does. */
+export type DialogActionLook =
+  | {
+      /** The Lucide icon before the label. */
+      icon: LucideIcon;
+      /** `primary` for the main action, `secondary` for another choice, `danger` to destroy. */
+      variant: 'danger' | 'primary' | 'secondary';
+    }
+  | {
+      icon?: never;
+      /** `ghost` for the action that keeps things as they are, such as Cancel. */
+      variant: 'ghost';
+    };
+
+/** One action of the footer, rendered as a Button. */
+export type DialogAction = DialogActionLook & {
+  /** Its label, a verb passed by the product in its language, such as "Save" or "Cancel". */
+  label: string;
+  /**
+   * Shows a spinner on this action and blocks the other actions, the X and Escape with this
+   * reason until it ends, such as "Saving the category".
+   */
+  loadingReason?: string;
+  /** Runs when the person picks it; the product then closes the dialog or keeps it open. */
+  onSelect: () => void;
+};
+
+/** One, two or three actions, from the main one down: the first is the main action. */
+export type DialogActions =
+  | readonly [DialogAction]
+  | readonly [DialogAction, DialogAction]
+  | readonly [DialogAction, DialogAction, DialogAction];
+
+export interface DialogProps {
+  /**
+   * The actions of the footer, from the main one down. Two share one row with the main action on
+   * the right; three stack with the main action on top. Without them the X closes the dialog.
+   */
+  actions?: DialogActions;
+  /** The content: a short form, a list of choices or a detail. It scrolls when it is too tall. */
+  children: ReactNode;
+  /**
+   * Blocks closing with this reason while it is set: the X and every action are disabled and show
+   * it, and Escape does nothing, such as while the content saves on its own.
+   */
+  closeDisabledReason?: string;
+  /** The accessible name of the close button, an X with no visible text, such as "Close". */
+  closeLabel: string;
+  /** One sentence under the title that says what the dialog is for; it describes the dialog. */
+  description?: string;
+  /**
+   * The level of the title in the page outline: `h1` for a route shown as a dialog, `h2` for a
+   * dialog opened from a screen, `h3` inside a section that already has an `h2`.
+   */
+  headingLevel?: DialogHeadingLevel;
+  /**
+   * Renders the card in place, always open, with no scrim and without taking the focus. Only for
+   * documentation previews, where several dialogs show on one page.
+   */
+  inline?: boolean;
+  /** Runs when the person closes it: the X or Escape. */
+  onClose: () => void;
+  /** Whether the dialog is shown; the product owns this state. */
+  open: boolean;
+  /** The widest the card gets: `sm` 360 px, `md` 480 px, `lg` 640 px. */
+  size?: DialogSize;
+  /** What the dialog holds, in a few words, such as "Move its habits"; the dialog's name. */
+  title: string;
+}
+
+const sizeClasses: Record<DialogSize, string> = {
+  lg: 'max-w-(--mk-size-dialog-lg)',
+  md: 'max-w-(--mk-size-dialog-md)',
+  sm: 'max-w-(--mk-size-dialog-sm)',
+};
+
+const cardClasses =
+  'flex flex-col gap-5 rounded-sheet bg-surface-elevated p-6 text-fg shadow-lg outline-none forced-colors:border forced-colors:border-[CanvasText]';
+
+/** The props that disable a control and say why, or none while nothing blocks it. */
+function blockedProps(reason: string | undefined) {
+  return reason === undefined ? {} : { disabled: true as const, disabledReason: reason };
+}
+
+function ActionButton({ action, blocked }: { action: DialogAction; blocked: string | undefined }) {
+  const look: DialogActionLook =
+    action.variant === 'ghost'
+      ? { variant: 'ghost' }
+      : { icon: action.icon, variant: action.variant };
+  if (action.loadingReason !== undefined)
+    return (
+      <Button {...look} fullWidth loading loadingReason={action.loadingReason}>
+        {action.label}
+      </Button>
+    );
+  return (
+    <Button {...look} fullWidth onClick={action.onSelect} {...blockedProps(blocked)}>
+      {action.label}
+    </Button>
+  );
+}
+
+/**
+ * A general modal dialog over the screen, built on the Radix dialog primitive: a desktop route
+ * shown as an overlay or a content dialog such as moving the habits of a deleted category. It
+ * covers the screen with the scrim, keeps the focus inside, starts it on the card and closes with
+ * its X or Escape, unless the product blocks it; a click on the scrim does nothing. For a question
+ * before a change to the person's data, use ConfirmDialog. It renders where it is placed, fixed
+ * above the page, so put it at the level of the screen.
+ */
+export function Dialog({
+  actions,
+  children,
+  closeDisabledReason,
+  closeLabel,
+  description,
+  headingLevel = 'h2',
+  inline = false,
+  onClose,
+  open,
+  size = 'md',
+  title,
+}: DialogProps) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+  const descriptionId = useId();
+  const blocked =
+    actions?.find((action) => action.loadingReason !== undefined)?.loadingReason ??
+    closeDisabledReason;
+
+  const heading = (
+    <Text
+      as={headingLevel}
+      {...(inline ? { id: titleId } : {})}
+      variant="heading3"
+      className="min-w-0 grow"
+    >
+      {title}
+    </Text>
+  );
+  const lead = description ? (
+    <Text as="p" {...(inline ? { id: descriptionId } : {})} variant="bodySm" tone="muted">
+      {description}
+    </Text>
+  ) : null;
+
+  const footer = actions ? (
+    actions.length === 3 ? (
+      // Stacked, the actions read from the top: the main action, the other choice, then the last.
+      <div data-part="footer" data-layout="stacked" className="flex flex-col gap-3">
+        {actions.map((action) => (
+          <ActionButton key={action.label} action={action} blocked={blocked} />
+        ))}
+      </div>
+    ) : (
+      // One action fills the row; two share it, the main action on the right.
+      <div data-part="footer" data-layout="row" className="flex gap-3 *:flex-1">
+        {[...actions].reverse().map((action) => (
+          <ActionButton key={action.label} action={action} blocked={blocked} />
+        ))}
+      </div>
+    )
+  ) : null;
+
+  const content = (
+    <>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-start gap-3">
+          {inline ? heading : <RadixDialog.Title asChild>{heading}</RadixDialog.Title>}
+          <IconButton
+            variant="ghost"
+            icon={X}
+            aria-label={closeLabel}
+            className="-my-3 -me-3"
+            onClick={onClose}
+            {...blockedProps(blocked)}
+          />
+        </div>
+        {lead &&
+          (inline ? lead : <RadixDialog.Description asChild>{lead}</RadixDialog.Description>)}
+      </div>
+      <div data-part="body" className="-mx-6 min-h-0 flex-1 overflow-y-auto px-6">
+        {children}
+      </div>
+      {footer}
+    </>
+  );
+
+  if (inline) {
+    return (
+      <div
+        role="dialog"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
+        data-size={size}
+        className={cn(cardClasses, 'w-full', sizeClasses[size])}
+      >
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <RadixDialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && blocked === undefined) onClose();
+      }}
+    >
+      <RadixDialog.Overlay
+        data-part="scrim"
+        className="fixed inset-0 z-(--mk-z-index-modal) animate-fade-in bg-scrim"
+      />
+      <RadixDialog.Content
+        ref={contentRef}
+        aria-modal="true"
+        data-size={size}
+        {...(description ? {} : { 'aria-describedby': undefined })}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          returnFocusRef.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          contentRef.current?.focus();
+        }}
+        // The product opens it from its own control, not a Radix trigger, so the focus goes back there.
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          returnFocusRef.current?.focus();
+        }}
+        onEscapeKeyDown={(event) => {
+          if (blocked !== undefined) event.preventDefault();
+        }}
+        onPointerDownOutside={(event) => event.preventDefault()}
+        className={cn(
+          cardClasses,
+          sizeClasses[size],
+          'fixed top-1/2 left-1/2 z-(--mk-z-index-modal) max-h-[calc(100dvh-2*var(--mk-space-12))] w-[calc(100%-2*var(--mk-space-4))] -translate-x-1/2 -translate-y-1/2 animate-dialog-in',
+        )}
+      >
+        {content}
+      </RadixDialog.Content>
+    </RadixDialog.Root>
+  );
+}

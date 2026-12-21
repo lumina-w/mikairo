@@ -1,0 +1,298 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as DialogStories from './dialog.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={DialogStories} />
+
+# Dialog
+
+## Overview
+
+**Status:** `beta`
+
+A dialog holds content over the current screen: a route that opens as an overlay on a desktop, such as the detail of a day, or a content dialog, such as moving the habits of a deleted category, deleting a habit with "Archive instead", closing a goal or a proposal of new limits. It covers the page with the scrim, keeps the focus inside and closes with its X or Escape, unless the product blocks it while something saves.
+
+Dialog renders three other components of the library: a [Text](?path=/docs/atoms-text--docs) title and description, a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that closes it and up to three [Buttons](?path=/docs/atoms-button--docs) for its actions. Its content comes from the product. It is built on the Radix dialog primitive.
+
+## When to use
+
+- **Content over the current screen on a desktop:** a route marked as a modal, a form of a few fields, a list of choices or a detail.
+- **A choice the person makes before a change, with content of its own:** such as the category the habits of a deleted one move to.
+- **A plain yes or no before a change to the person's data:** Use a [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs), an alert dialog.
+- **A short task on a phone:** Use a [BottomSheet](?path=/docs/organisms-bottomsheet--docs), which rises from the bottom edge.
+- **A message about what happened:** Use a [Toast](?path=/docs/molecules-toast--docs) or a [Banner](?path=/docs/molecules-banner--docs).
+
+## Anatomy
+
+1. **Scrim:** `scrim` over the whole screen; a click on it does nothing, so a half-filled form is never lost.
+2. **Card:** `surface-elevated` with the `lg` shadow, the sheet corner and 24 px of padding, centred on the screen and as wide as the screen less 16 px on each side, up to the width of its size. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
+3. **Title:** a [Text](?path=/docs/atoms-text--docs) in the `heading-3` style, an `h2` by default, the dialog's name.
+4. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X at the end of the title row, named by `closeLabel`.
+5. **Description:** an optional [Text](?path=/docs/atoms-text--docs) paragraph in the `body-sm` style in `fg-muted`, the dialog's description.
+6. **Content:** what the product passes; it scrolls when the card reaches its height limit.
+7. **Footer:** up to three [Buttons](?path=/docs/atoms-button--docs) under the content, which does not scroll.
+
+<ThemePreview of={DialogStories.Playground} />
+
+## Variants
+
+### Two actions
+
+The main action and the one that keeps things as they are share one row in equal widths, the main action on the right. One action fills the row alone.
+
+**When to use:** a form or a choice that is saved with an action.
+
+**When not to use:** a third way out, such as "Archive instead"; pass three actions.
+
+<ThemePreview of={DialogStories.Playground} />
+
+### Three actions
+
+Three actions always stack in full widths, from the top: the main action, the other choice, then the action that keeps things as they are.
+
+**When to use:** a change with an alternative, such as deleting a habit or archiving it instead.
+
+**When not to use:** two actions; they share one row.
+
+<ThemePreview of={DialogStories.ThreeActions} />
+
+### Without actions
+
+No `actions`: the content acts on its own or is only read, and the X closes the dialog.
+
+**When to use:** a detail to read or a list whose choice takes effect on a tap.
+
+**When not to use:** a form that has to be saved; add the actions.
+
+<ThemePreview of={DialogStories.WithoutActions} />
+
+## Sizes
+
+`size` caps the width of the card; below the cap it is as wide as the screen less 16 px on each side. Its height follows its content, up to the screen less 48 px above and below; past that the content scrolls. The previews are as wide as their column, so a card narrower than its cap fills it.
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Width</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>Up to 360 px.</td>
+      <td>A short choice or a single field.</td>
+      <ThemePreview of={DialogStories.Small} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>md</code>, the default
+      </td>
+      <td>Up to 480 px.</td>
+      <td>Most dialogs: a form of a few fields or a list of choices.</td>
+      <ThemePreview of={DialogStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>Up to 640 px.</td>
+      <td>A route shown as a dialog on a desktop, such as a detail with several sections.</td>
+      <ThemePreview of={DialogStories.Large} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Open</td>
+      <td>
+        <code>open</code> is true: the scrim fades in over <code>motion-duration-micro</code>, the
+        card scales up from 98% and fades in over <code>motion-duration-base</code>, and the focus
+        lands on the card.
+      </td>
+      <ThemePreview of={DialogStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Loading (<code>loadingReason</code> of an action)
+      </td>
+      <td>
+        That action shows a spinner and its reason in a tooltip; the other actions and the X are
+        disabled with the same reason, and Escape does nothing, until it ends.
+      </td>
+      <ThemePreview of={DialogStories.Loading} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+`closeDisabledReason` blocks closing the same way when the content saves on its own: the X and every action are disabled with that reason and Escape does nothing. Closed, nothing renders, and the focus goes back to the control that opened the dialog. The product owns `open`: the X and Escape call `onClose`, and the product sets `open` to false. With reduced motion the card only fades in.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Scrim', token: '--mk-color-scrim' },
+    { part: 'Card', token: '--mk-color-surface-elevated' },
+    { part: 'Corner', token: '--mk-radius-sheet' },
+    { part: 'Shadow', token: '--mk-shadow-lg' },
+    { part: 'Padding', token: '--mk-space-6' },
+    { part: 'Width, sm', token: '--mk-size-dialog-sm' },
+    { part: 'Width, md', token: '--mk-size-dialog-md' },
+    { part: 'Width, lg', token: '--mk-size-dialog-lg' },
+    { part: 'Margin to the screen', token: '--mk-space-4' },
+    { part: 'Height limit', token: '--mk-space-12' },
+    { part: 'Title', token: '--mk-text-style-heading-3' },
+    { part: 'Description', token: '--mk-color-fg-muted' },
+    { part: 'Close', token: '--mk-size-tap' },
+    { part: 'Gap between actions', token: '--mk-space-3' },
+    { part: 'Layer', token: '--mk-z-index-modal' },
+    { part: 'Scrim enter', token: '--mk-motion-duration-micro' },
+    { part: 'Card enter', token: '--mk-motion-duration-base' },
+    { part: 'Enter', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+The widths of the sizes, 360, 480 and 640 px, are the `size-dialog-sm`, `size-dialog-md` and `size-dialog-lg` tokens.
+
+## Props
+
+<PropsTable of={DialogStories} />
+
+`title`, `closeLabel`, `open`, `onClose` and `children` are required. `actions` takes one to three actions from the main one down, each with a `label`, an `onSelect`, a `variant` and, except on `ghost`, an `icon`. `inline` renders the card in place for documentation previews only.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `dialog` with `aria-modal="true"`, named by its title and described by its description when it has one; the title is a heading of the level the product picks. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the title, the X, the description, the content, then the actions. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The card stays apart from the page under forced colors, where the shadow disappears: it gains a `CanvasText` border. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
+- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it once nothing is saving. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the dialog itself, so its name is read first and Tab reaches the X, then the content and the actions; it returns to the control that opened the dialog. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The X and the actions are at least 44 px high. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The X is named by `closeLabel`; a disabled X or action keeps its name and reads its reason as its description. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the X, the content and the actions, cycling inside the dialog.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Runs the focused control; on the X it closes the dialog.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the dialog, unless an action is loading or closing is blocked.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+
+## Content
+
+- **Title:** what the dialog holds, in a few words (Move its habits, Delete Reading?).
+- **Description:** one sentence only when it adds something the title does not say (Its 32 logs are deleted with it).
+- **Actions:** at most three, a verb each (Move habits, Archive instead, Cancel), the main action first in `actions`.
+- **Close:** `closeLabel` names the X, such as Close.
+- **Language:** every label comes in through props, translated by the product; numbers and dates in the content are formatted by the product for its locale.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the actions from the main one down.
+        <PracticeExample>
+          <code>
+            {'actions={[{ variant: "primary", icon: Check, label: "Move habits" }, cancel]}'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the actions at the end of a content that scrolls.
+        <PracticeExample>
+          <code>{'<Dialog title="Move its habits">{fields}<Button>Save</Button></Dialog>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer the alternative as a third action.
+        <PracticeExample>
+          <code>{'actions={[remove, archiveInstead, cancel]}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Ask a plain yes or no in a Dialog.
+        <PracticeExample>
+          <code>{'<Dialog title="Sign out?" actions={[signOut, cancel]}>{null}</Dialog>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep it open while the main action saves.
+        <PracticeExample>
+          <code>{'{ ...save, loadingReason: t("moving") }'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Close it from a click on the scrim.
+        <PracticeExample>
+          <code>{'<div onClick={() => setOpen(false)}><Dialog open={open} /></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the X in the product's language.
+        <PracticeExample>
+          <code>{'<Dialog closeLabel={t("close")} title={t("moveHabits")} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the X without a name.
+        <PracticeExample>
+          <code>{'<Dialog closeLabel="" title="Move its habits" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

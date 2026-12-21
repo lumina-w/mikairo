@@ -59,6 +59,11 @@
   --mk-color-heatmap-2: #82C9C4;
   --mk-color-heatmap-3: #34A19C;
   --mk-color-heatmap-4: #0E7C7B;
+  --mk-color-on-heatmap-0: #475467;
+  --mk-color-on-heatmap-1: #101828;
+  --mk-color-on-heatmap-2: #101828;
+  --mk-color-on-heatmap-3: #101828;
+  --mk-color-on-heatmap-4: #FFFFFF;
   --mk-color-white: #FFFFFF;
   --mk-color-category-blue: #2E90FA;
   --mk-color-category-indigo: #6172F3;
@@ -101,6 +106,8 @@
   --mk-line-height-3xl: 38px;
   --mk-font-size-4xl: 36px;
   --mk-line-height-4xl: 44px;
+  --mk-font-size-5xl: 44px;
+  --mk-line-height-5xl: 52px;
   --mk-font-size-kpi: 28px;
   --mk-line-height-kpi: 34px;
   --mk-font-size-timer-desktop: 88px;
@@ -245,6 +252,10 @@
   --mk-size-feature-tile-sm: 28px;
   --mk-size-empty-state-body: 300px;
   --mk-size-empty-state-body-sm: 280px;
+  --mk-size-dialog-sm: 360px;
+  --mk-size-dialog-md: 480px;
+  --mk-size-dialog-lg: 640px;
+  --mk-size-icon-coin-lg: 36px;
   --mk-border-width-default: 1px;
   --mk-border-width-emphasis: 1.5px;
   --mk-border-width-focus: 2px;
@@ -346,6 +357,11 @@
   --k-heat-2: var(--mk-color-heatmap-2);
   --k-heat-3: var(--mk-color-heatmap-3);
   --k-heat-4: var(--mk-color-heatmap-4);
+  --k-on-heatmap-0: var(--mk-color-on-heatmap-0);
+  --k-on-heatmap-1: var(--mk-color-on-heatmap-1);
+  --k-on-heatmap-2: var(--mk-color-on-heatmap-2);
+  --k-on-heatmap-3: var(--mk-color-on-heatmap-3);
+  --k-on-heatmap-4: var(--mk-color-on-heatmap-4);
   --k-font-display: var(--mk-font-family-display);
   --k-font-sans: var(--mk-font-family-sans);
   --k-font-mono: var(--mk-font-family-mono);
@@ -425,6 +441,11 @@
   --mk-color-heatmap-2: #17676A;
   --mk-color-heatmap-3: #1F9692;
   --mk-color-heatmap-4: #43CCC6;
+  --mk-color-on-heatmap-0: #98A2B3;
+  --mk-color-on-heatmap-1: #F2F4F7;
+  --mk-color-on-heatmap-2: #F2F4F7;
+  --mk-color-on-heatmap-3: #06201F;
+  --mk-color-on-heatmap-4: #06201F;
   --mk-shadow-sm: 0 1px 2px #00000047;
   --mk-shadow-md: 0 4px 12px -2px #00000057, 0 2px 4px -2px #00000033;
   --mk-shadow-lg: 0 20px 32px -8px #00000066;
@@ -493,6 +514,11 @@
   --mk-color-heatmap-2: #17676A;
   --mk-color-heatmap-3: #1F9692;
   --mk-color-heatmap-4: #43CCC6;
+  --mk-color-on-heatmap-0: #98A2B3;
+  --mk-color-on-heatmap-1: #F2F4F7;
+  --mk-color-on-heatmap-2: #F2F4F7;
+  --mk-color-on-heatmap-3: #06201F;
+  --mk-color-on-heatmap-4: #06201F;
   --mk-shadow-sm: 0 1px 2px #00000047;
   --mk-shadow-md: 0 4px 12px -2px #00000057, 0 2px 4px -2px #00000033;
   --mk-shadow-lg: 0 20px 32px -8px #00000066;

@@ -1,0 +1,329 @@
+import * as CalendarGridStories from './calendar-grid.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={CalendarGridStories} />
+
+# CalendarGrid
+
+## Overview
+
+**Status:** `beta`
+
+The CalendarGrid is the month of the calendar screen (`/calendar`): every day of the month is a button painted by its heat level, with its number and the share of its scheduled habits met, and it opens that day's detail. The days of the neighbouring months leave their cells in the first and last week empty. The grid sits in a [Card](?path=/docs/atoms-card--docs) with the `sm` padding. A legend of the five heat levels sits below, with a slot at its end for the page's "View as list" button, and `view="list"` shows the same days as a text table of [Button](?path=/docs/atoms-button--docs) dates and shares. It follows the WAI-ARIA grid pattern: one tab stop, and the arrow keys move between days. It never changes the month by itself: the page composes a [PeriodNavigator](?path=/docs/molecules-periodnavigator--docs) above it, and Page Up and Page Down ask the page for the month through `onMonthChange`.
+
+## When to use
+
+- **The month at a glance:** the calendar screen, one summary per day from the product's `DaySummary`.
+- **The same month without colour:** the list view, for a person who prefers text or reads with a screen reader.
+- **Choosing a date in a form:** Use the [Calendar](?path=/docs/molecules-calendar--docs) molecule; the CalendarGrid opens a day, it does not set a value.
+- **Months or years of history:** Use the heatmap of the dashboard or the habit detail.
+
+## Anatomy
+
+1. **Card:** a [Card](?path=/docs/atoms-card--docs) with the `sm` padding (12 px) around the table; the table scrolls sideways inside it when it does not fit.
+2. **Weekday headers:** the narrow day name in `fg-muted`, from `weekStartDay` and `locale`; the full name is the header's `abbr`.
+3. **Day button:** the day number over its share, in a `control` corner; filled with the `heatmap` token of its level. A day with nothing scheduled is a dashed `border` box with its number alone, and a day with no summary yet shows its number on no fill.
+4. **Today:** its number underlined, with `aria-current="date"`.
+5. **Selected day:** the day whose detail is open, with a 2 px `fg` ring 2 px off the day.
+6. **Neighbouring days:** the cells of the previous and next month, left empty so the first day sits under its weekday.
+7. **Legend:** 0 %, the five level swatches and 100 %, in `fg-muted` and hidden from assistive technology, as each day names its share; then `legendAction`, such as the page's "View as list" button.
+
+<ThemePreview of={CalendarGridStories.Playground} />
+
+## Variants
+
+### Current month
+
+Today is underlined, the days so far have their heat and share, and the days to come show their number alone.
+
+**When to use:** the calendar screen on the current month.
+
+**When not to use:** a month with no habit yet; show the empty state of the page instead.
+
+<ThemePreview of={CalendarGridStories.Playground} />
+
+### Past month with a day open
+
+Every day has its summary, and the day whose detail is open is ringed.
+
+**When to use:** after the person moves back a month, or while the day detail is open beside the grid.
+
+**When not to use:** to show a choice in a form; the ring marks the open detail, not a value.
+
+<ThemePreview of={CalendarGridStories.PastMonth} />
+
+### List
+
+`view="list"` shows the days with a summary as a table in the same Card: the full date, a button that opens the day, and its share, or `labels.unscheduled`. `legendAction`, such as View as grid, sits below the table.
+
+**When to use:** when the person asks for the list, through the button the page passes in `legendAction`.
+
+**When not to use:** as the only view of the month; the grid is the default.
+
+<ThemePreview of={CalendarGridStories.List} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Width</th>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Container</td>
+      <td>
+        Days at least <code>control-lg</code> (48 px) high with the number and the share centred;
+        from the <code>md</code> breakpoint 96 px high, at the top left. 4 px between days, 8 px
+        from <code>md</code>
+      </td>
+      <td>Phones, tablets and desktop: the grid takes the width it is given.</td>
+      <ThemePreview of={CalendarGridStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>320 px</td>
+      <td>
+        Each day keeps <code>size-tap</code> (44 px) wide; the grid scrolls sideways when it does
+        not fit
+      </td>
+      <td>The narrowest phone.</td>
+      <ThemePreview of={CalendarGridStories.Narrow} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Today and days to come</td>
+      <td>
+        <code>today</code> is in the month: its number is underlined. A day with no summary shows
+        its number on no fill.
+      </td>
+      <ThemePreview of={CalendarGridStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Selected and nothing scheduled</td>
+      <td>
+        <code>selectedDate</code> is ringed in <code>fg</code> and its cell is{' '}
+        <code>aria-selected</code>. A day whose <code>pct</code> is <code>null</code> is a dashed
+        box.
+      </td>
+      <ThemePreview of={CalendarGridStories.PastMonth} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over a day with no summary: it fills with <code>action-subtle</code>. A painted
+        day keeps its heat.
+      </td>
+      <ThemePreview of={CalendarGridStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>
+        A day has keyboard focus: the shared <code>action</code> outline.
+      </td>
+      <ThemePreview of={CalendarGridStories.Focus} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The CalendarGrid has no loading or disabled state of its own: the page shows a skeleton until the month arrives.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Level 0, no log', token: '--mk-color-heatmap-0' },
+    { part: 'Level 1, 1 to 39 %', token: '--mk-color-heatmap-1' },
+    { part: 'Level 2, 40 to 69 %', token: '--mk-color-heatmap-2' },
+    { part: 'Level 3, 70 to 99 %', token: '--mk-color-heatmap-3' },
+    { part: 'Level 4, 100 %', token: '--mk-color-heatmap-4' },
+    { part: 'Weekday names', token: '--mk-color-fg-muted' },
+    { part: 'Selected ring', token: '--mk-color-fg' },
+    { part: 'Text on level 0', token: '--mk-color-on-heatmap-0' },
+    { part: 'Text on level 1', token: '--mk-color-on-heatmap-1' },
+    { part: 'Text on level 2', token: '--mk-color-on-heatmap-2' },
+    { part: 'Text on level 3', token: '--mk-color-on-heatmap-3' },
+    { part: 'Text on level 4', token: '--mk-color-on-heatmap-4' },
+    { part: 'Nothing scheduled', token: '--mk-color-border' },
+    { part: 'Card', token: '--mk-color-surface' },
+    { part: 'Card border', token: '--mk-color-border' },
+    { part: 'Card corner', token: '--mk-radius-card' },
+    { part: 'Card padding', token: '--mk-space-3' },
+    { part: 'Hover', token: '--mk-color-action-subtle' },
+    { part: 'Day corner', token: '--mk-radius-control' },
+    { part: 'Day height', token: '--mk-size-control-lg' },
+    { part: 'Day width', token: '--mk-size-tap' },
+    { part: 'Focus outline', token: '--mk-color-action' },
+  ]}
+/>
+
+Each level has its own text color, `on-heatmap-0` to `on-heatmap-4`, which keeps 4.5:1 on its fill in both themes.
+
+## Props
+
+<PropsTable of={CalendarGridStories} />
+
+`days` holds the product's `DaySummary` of each day: `date`, `pct` (`null` when nothing was scheduled) and `level`, which the product computes with `heatLevel(pct)`. A day left out has no data yet. The grid never changes `month` itself: `onMonthChange` gets the month to show, the page passes it back in `month`, and the focus lands on the same day number, the last day of a shorter month at most.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The grid is a table with the `grid` role, named by `aria-label`, with a column header for each weekday, and the list view is a table with a caption and headers. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each painted day shows its share as text, a day with nothing scheduled is dashed, and `view="list"` gives the month with no colour at all. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The day number and share take an ink chosen for each level, in both themes.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrows, Home, End, Page Up and Page Down move between days and months, and Enter or Space open a day. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focusable components receive focus in an order that preserves meaning. The grid is one tab stop, on the selected day, else today, else the first day, and after a month change the focus lands on the same day. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Each day is at least 44 px wide and 48 px high. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each day is named by `dayLabel`, today has `aria-current="date"` and the open day's cell `aria-selected="true"`. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves into the grid, to its one focusable day, then out of it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>←</kbd> <kbd>→</kbd>
+      </td>
+      <td>Move to the previous or next day; past the edge of the month, ask for that month.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↑</kbd> <kbd>↓</kbd>
+      </td>
+      <td>Move to the same weekday of the previous or next week.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Home</kbd> <kbd>End</kbd>
+      </td>
+      <td>Move to the first or last day of the week, inside the month.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Control</kbd> + <kbd>Home</kbd> <kbd>End</kbd>
+      </td>
+      <td>Move to the first or last day of the month.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Page Up</kbd> <kbd>Page Down</kbd>
+      </td>
+      <td>
+        Ask for the previous or next month through <code>onMonthChange</code>; nothing without it.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>
+        Open the focused day: <code>onSelectDay</code> runs.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Grid name:** the month and year, such as October 2026, through `aria-label`.
+- **Day label:** the date, its share and its state, such as 27 October: 71 % met, selected; a day with no data says so, such as 30 October: no data yet.
+- **List headers:** one or two words, sentence case: Date, Completion; the empty text says why, such as Nothing scheduled.
+- **Legend action:** the page's button, such as View as list or View as grid.
+- **Language:** every text comes in through props, translated by the product; dates and shares follow `locale`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name each day with its date and its share.
+        <PracticeExample>
+          <code>{"dayLabel={(day) => '27 October: 71 % met'}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name a day with its number alone.
+        <PracticeExample>
+          <code>{"dayLabel={(day) => '27'}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Change the month in the page from the callback.
+        <PracticeExample>
+          <code>{'onMonthChange={(month) => navigate(`/calendar/${month}`)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the month fixed while Page Up and Page Down promise a move.
+        <PracticeExample>
+          <code>{'onMonthChange={() => undefined}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer the list view next to the legend.
+        <PracticeExample>
+          <code>{'legendAction={<Button variant="ghost">View as list</Button>}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the heat colours as the only way to read the month.
+        <PracticeExample>
+          <code>{'legendAction={undefined} and no list'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark a day with nothing scheduled with a null share.
+        <PracticeExample>
+          <code>{"{ date: '2026-10-04', pct: null, level: 0 }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a day with nothing scheduled as 0 %.
+        <PracticeExample>
+          <code>{"{ date: '2026-10-04', pct: 0, level: 0 }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

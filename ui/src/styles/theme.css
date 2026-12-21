@@ -29,6 +29,8 @@
   --text-3xl--line-height: var(--mk-line-height-3xl);
   --text-4xl: var(--mk-font-size-4xl);
   --text-4xl--line-height: var(--mk-line-height-4xl);
+  --text-5xl: var(--mk-font-size-5xl);
+  --text-5xl--line-height: var(--mk-line-height-5xl);
   --text-timer: var(--mk-font-size-timer-mobile);
   --text-timer--line-height: var(--mk-line-height-timer-mobile);
   --text-timer--letter-spacing: var(--mk-letter-spacing-timer);
@@ -112,6 +114,11 @@
   --color-heatmap-2: var(--mk-color-heatmap-2);
   --color-heatmap-3: var(--mk-color-heatmap-3);
   --color-heatmap-4: var(--mk-color-heatmap-4);
+  --color-on-heatmap-0: var(--mk-color-on-heatmap-0);
+  --color-on-heatmap-1: var(--mk-color-on-heatmap-1);
+  --color-on-heatmap-2: var(--mk-color-on-heatmap-2);
+  --color-on-heatmap-3: var(--mk-color-on-heatmap-3);
+  --color-on-heatmap-4: var(--mk-color-on-heatmap-4);
   --color-info: var(--mk-color-info);
   --color-info-subtle: var(--mk-color-info-subtle);
   --color-info-text: var(--mk-color-info-text);
