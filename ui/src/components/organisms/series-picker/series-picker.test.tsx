@@ -1,0 +1,116 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ComponentProps } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { SeriesPicker } from '@/components/organisms/series-picker';
+
+const series = [
+  {
+    calendarName: 'Work',
+    title: 'Deep work block',
+    value: 'deep-work',
+    recurrence: 'Every weekday',
+  },
+  { calendarName: 'Personal', title: 'Guitar practice', value: 'guitar' },
+  {
+    calendarName: 'Personal',
+    disabled: true as const,
+    disabledReason: 'Read 20 pages already uses this series.',
+    title: 'Reading before bed',
+    value: 'reading',
+  },
+];
+
+const base: ComponentProps<typeof SeriesPicker> = {
+  empty: {
+    action: <a href="#settings">Open calendar settings</a>,
+    description: 'Your connected calendars have no events to link.',
+    title: 'No series in your calendars',
+  },
+  legend: 'Calendar series',
+  series,
+};
+
+describe('SeriesPicker', () => {
+  it('is a group named by its legend with one radio per series', () => {
+    render(<SeriesPicker {...base} />);
+    expect(screen.getByRole('group', { name: 'Calendar series' })).toBeInTheDocument();
+    const radios = within(screen.getByRole('radiogroup', { name: 'Calendar series' })).getAllByRole(
+      'radio',
+    );
+    expect(radios.map((radio) => radio.getAttribute('value'))).toEqual([
+      'deep-work',
+      'guitar',
+      'reading',
+    ]);
+  });
+
+  it('reports the chosen series and moves with the arrow keys from one tab stop', async () => {
+    const onValueChange = vi.fn();
+    render(<SeriesPicker {...base} defaultValue="deep-work" onValueChange={onValueChange} />);
+    await userEvent.tab();
+    expect(screen.getByRole('radio', { name: 'Deep work block' })).toHaveFocus();
+    // Radix checks the radio on the focus that a held arrow key moves.
+    await userEvent.keyboard('{ArrowDown>}');
+    await waitFor(() =>
+      expect(screen.getByRole('radio', { name: 'Guitar practice' })).toHaveFocus(),
+    );
+    await userEvent.keyboard('{/ArrowDown}');
+    expect(onValueChange).toHaveBeenLastCalledWith('guitar');
+    expect(screen.getByRole('radio', { name: 'Guitar practice' })).toBeChecked();
+  });
+
+  it('never chooses a series another habit holds', async () => {
+    const onValueChange = vi.fn();
+    render(<SeriesPicker {...base} onValueChange={onValueChange} />);
+    await userEvent.click(screen.getByRole('radio', { name: 'Reading before bed' }));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('radio', { name: 'Reading before bed' })).not.toBeChecked();
+  });
+
+  it('follows value when controlled', () => {
+    const { rerender } = render(<SeriesPicker {...base} value="deep-work" />);
+    expect(screen.getByRole('radio', { name: 'Deep work block' })).toBeChecked();
+    rerender(<SeriesPicker {...base} value="guitar" />);
+    expect(screen.getByRole('radio', { name: 'Guitar practice' })).toBeChecked();
+  });
+
+  it('describes the list with its hint and error, marks it invalid and announces the error', () => {
+    render(
+      <SeriesPicker
+        {...base}
+        required
+        hint="Each series can belong to one active habit."
+        error="Choose the series this habit follows."
+      />,
+    );
+    const group = screen.getByRole('radiogroup', { name: 'Calendar series' });
+    expect(group).toHaveAccessibleDescription(
+      'Each series can belong to one active habit. Choose the series this habit follows.',
+    );
+    expect(group).toHaveAttribute('aria-invalid', 'true');
+    expect(group).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose the series this habit follows.');
+  });
+
+  it('draws three busy skeleton rows while loading', () => {
+    const { container } = render(<SeriesPicker {...base} loading />);
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    const busy = container.querySelector('[aria-busy="true"]');
+    expect(busy?.children).toHaveLength(3);
+  });
+
+  it('shows the empty state with its action when there are no series', () => {
+    render(<SeriesPicker {...base} series={[]} />);
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'No series in your calendars' }),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Open calendar settings' })).toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+  });
+
+  it('hides the legend on screen and keeps it as the name', () => {
+    render(<SeriesPicker {...base} legendHidden />);
+    expect(screen.getByRole('radiogroup', { name: 'Calendar series' })).toBeInTheDocument();
+  });
+});
