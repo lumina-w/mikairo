@@ -3,6 +3,7 @@ import { CoinCounter } from '@/components/molecules/coin-counter';
 import { NotificationBell } from '@/components/molecules/notification-bell';
 import { SyncIndicator } from '@/components/molecules/sync-indicator';
 import { AppHeader } from '@/components/organisms/app-header';
+import { MiniTimer } from '@/components/organisms/mini-timer';
 
 function controls({ unread = 3, offline = false } = {}) {
   return (
@@ -76,3 +77,33 @@ export const Desktop: Story = {
 export const Offline: Story = { tags: ['!dev'], args: { children: controls({ offline: true }) } };
 export const NothingUnread: Story = { tags: ['!dev'], args: { children: controls({ unread: 0 }) } };
 export const WithoutDates: Story = { tags: ['!dev'], args: { subheading: undefined } };
+export const DesktopWithTimer: Story = {
+  tags: ['!dev'],
+  args: {
+    layout: 'desktop',
+    timer: (
+      <MiniTimer
+        href="#session"
+        layout="header"
+        habit="Read"
+        phase="focus"
+        phaseLabel="Focus"
+        time={1085}
+        timeLabel="18 minutes 5 seconds left"
+        rounding="ceil"
+        locale="en"
+        pauseLabel="Pause"
+        resumeLabel="Resume"
+        onPause={() => undefined}
+        onResume={() => undefined}
+      />
+    ),
+  },
+  decorators: [
+    (Story) => (
+      <div className="w-240">
+        <Story />
+      </div>
+    ),
+  ],
+};

@@ -26,7 +26,7 @@ AppHeader renders a [Logo](?path=/docs/atoms-logo--docs). The controls at the en
 1. **Bar:** 56 px on `header-bg` with a blur below 768 px; 64 px on `surface` with a 1 px `border` at the bottom from 768 px.
 2. **Mark:** the [Logo](?path=/docs/atoms-logo--docs) isotype, named by `productName`, below 768 px only.
 3. **Week:** `heading` at 14 px `semibold` in `fg`; `subheading` at 12 px `medium` in `fg-muted`, under it below 768 px and on the same baseline from 768 px. Each truncates on one line.
-4. **Timer:** the optional MiniTimer, from 1024 px only, before the controls.
+4. **Timer:** the optional [MiniTimer](?path=/docs/organisms-minitimer--docs) in its `header` layout, from 1024 px only, before the controls.
 5. **Controls:** what the product passes, 4 px apart: the [SyncIndicator](?path=/docs/molecules-syncindicator--docs), the [NotificationBell](?path=/docs/molecules-notificationbell--docs) and the [CoinCounter](?path=/docs/molecules-coincounter--docs).
 
 <ThemePreview of={AppHeaderStories.Playground} />
@@ -120,6 +120,13 @@ AppHeader renders a [Logo](?path=/docs/atoms-logo--docs). The controls at the en
         No <code>subheading</code>: the week alone.
       </td>
       <ThemePreview of={AppHeaderStories.WithoutDates} layout="cells" />
+    </tr>
+    <tr>
+      <td>Timer running</td>
+      <td>
+        From 1024 px a session or a stopwatch runs: the MiniTimer pill sits before the controls.
+      </td>
+      <ThemePreview of={AppHeaderStories.DesktopWithTimer} layout="cells" />
     </tr>
   </tbody>
 </table>

@@ -18,16 +18,18 @@ import { NavItem } from '@/components/molecules/nav-item';
 import { NotificationBell } from '@/components/molecules/notification-bell';
 import { AppHeader, type AppHeaderLayout } from '@/components/organisms/app-header';
 import { BottomNav } from '@/components/organisms/bottom-nav';
+import { MiniTimer, type MiniTimerLayout } from '@/components/organisms/mini-timer';
 import { SideNav } from '@/components/organisms/side-nav';
 import { AppShell } from '@/components/templates/app-shell';
 
-function header(layout: AppHeaderLayout) {
+function header(layout: AppHeaderLayout, withTimer = false) {
   return (
     <AppHeader
       heading="Week 51"
       subheading="15 to 21 December"
       productName="Mi Kairo"
       layout={layout}
+      timer={withTimer ? timer('header') : undefined}
     >
       <NotificationBell
         href="#notifications"
@@ -88,13 +90,27 @@ const content = (
   </div>
 );
 
-const miniTimer = (
-  <Card elevation="raised" padding="sm">
-    <Text as="p" variant="bodySm">
-      Read · 12:05
-    </Text>
-  </Card>
-);
+function timer(layout: MiniTimerLayout) {
+  return (
+    <MiniTimer
+      href="#session"
+      layout={layout}
+      habit="Read"
+      phase="focus"
+      phaseLabel={layout === 'header' ? 'Focus' : 'Focus · cycle 2 of 4'}
+      time={1085}
+      timeLabel="18 minutes 5 seconds left"
+      rounding="ceil"
+      locale="en"
+      pauseLabel="Pause"
+      resumeLabel="Resume"
+      onPause={() => undefined}
+      onResume={() => undefined}
+    />
+  );
+}
+
+const miniTimer = timer('floating');
 
 // The transform makes the frame the containing block of the fixed bars, so they stay inside it.
 const phone: Decorator = (Story) => (
@@ -143,5 +159,10 @@ export const WithMiniTimer: Story = { tags: ['!dev'], args: { miniTimer } };
 export const Desktop: Story = {
   tags: ['!dev'],
   args: { layout: 'desktop', header: header('desktop') },
+  decorators: [desktop],
+};
+export const DesktopWithTimer: Story = {
+  tags: ['!dev'],
+  args: { layout: 'desktop', header: header('desktop', true) },
   decorators: [desktop],
 };
