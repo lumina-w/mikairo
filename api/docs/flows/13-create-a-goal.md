@@ -6,10 +6,10 @@ Status: approved by the owner on 18-12-2026. API built on 18-12-2026 (the
 The user sets a SMART goal for a week, a month or a quarter, places it in a
 life area, measures it with metrics, splits it into sub-goals and links the
 habits that feed it. Following the goal during its period and closing it
-are flow 14. Rules: R21, R24 and R26 of `/docs/product/business-rules.md`,
-item 17 of `/docs/product/mvp-scope.md`, ADR 0019 sections 6 and 8, ADR 0020
-sections 5 to 7, the goal entities of `/docs/data-model/redesign.md` and the
-Goals screen of `/docs/product/navigation.md`.
+are flow 14. Rules: R21, R24 and R26 of `api/docs/product/business-rules.md`,
+item 17 of `api/docs/product/mvp-scope.md`, ADR 0019 sections 6 and 8, ADR 0020
+sections 5 to 7, the goal entities of `api/docs/data-model/redesign.md` and the
+Goals screen of `api/docs/product/navigation.md`.
 
 ## Contents
 
@@ -86,7 +86,7 @@ events, which belongs to the focus session flow (16).
 
 ## API
 
-Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
+Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 ### Operations
 

@@ -7,9 +7,9 @@ row and the repurchase wait for their `@mikairo/ui` components.
 How the user earns and spends coins: habit coins by frequency and result,
 the horizon bonus, streak freezes with the rules of ADR 0019 section 6, the
 repurchase of a locked goal horizon, and the Shop screen that shows it all.
-Rules: R18 and R19 of `/docs/product/business-rules.md`, ADR 0019 section 6,
-item 14 of `/docs/product/mvp-scope.md` and the `CoinTransaction` and
-`StreakFreeze` entities of `/docs/data-model/redesign.md`. Goal coins and
+Rules: R18 and R19 of `api/docs/product/business-rules.md`, ADR 0019 section 6,
+item 14 of `api/docs/product/mvp-scope.md` and the `CoinTransaction` and
+`StreakFreeze` entities of `api/docs/data-model/redesign.md`. Goal coins and
 the lock come from flow 14; period results and horizons from flow 10.
 
 ## Contents
@@ -126,7 +126,7 @@ notice of flow 18 carries `bonus` (`freeze`, `coins` or null).
 
 ## API
 
-Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
+Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 ### Operations
 

@@ -1,15 +1,15 @@
 # MVP scope
 
-Last updated: 18-12-2026
+Last updated: 20-12-2026
 
 The MVP is the only scope under construction. Each item below has acceptance
 criteria; an item is done when every criterion holds, is covered by tests
-(`/docs/quality/testing-strategy.md`) and meets the definition of done
-(`/docs/quality/definition-of-done.md`). Anything not listed here is out of the
-MVP and lives only in `/docs/roadmap.md`.
+(`api/docs/quality/testing-strategy.md`) and meets the definition of done
+(`api/docs/quality/definition-of-done.md`). Anything not listed here is out of the
+MVP and lives only in `api/docs/product/roadmap.md`.
 
 Rules referenced here are detailed in `business-rules.md`. Entities are in
-`/docs/data-model/erd.md`. The app starts with the fixed life-area tree and
+`api/docs/data-model/erd.md`. The app starts with the fixed life-area tree and
 no habits or goals. Items 2, 3, 5, 6, 8, 11, 14 and 17 follow ADR 0019
 (owner decision, 17-12-2026), and items 1 to 4, 7, 8, 11, 12, 17 and 18
 follow ADR 0020 (owner decisions, 18-12-2026); the ADRs win where a rule
@@ -39,7 +39,7 @@ Acceptance criteria:
 - Every API call that reads or writes user data is scoped to the
   authenticated user; a request for another user's object by id answers 404.
 - Sessions use `httpOnly` cookies with CSRF protection
-  (`/docs/security/security-requirements.md`).
+  (`api/docs/security/security-requirements.md`).
 - Onboarding: every step but the calendar is mandatory; a user under 18 is
   refused (rule R31); the answers stay editable in Settings › Profile, where
   editing changes nothing created and only recomputes suggestions.
@@ -70,7 +70,7 @@ Acceptance criteria:
 
 ## 3. Habits
 
-- No limit on count. Positive (build) or negative (quit), set by the
+- At most 100 live habits (archived included, `habit_limit_reached`). Positive (build) or negative (quit), set by the
   subcategory. Title (3 to 60 characters, no digits), optional description
   (up to 280), mandatory subcategory, optional label, optional goal. Link
   type `calendar` or `free`. One evaluated unit from the subcategory's
@@ -120,7 +120,7 @@ Acceptance criteria:
   is accepted once and never duplicated (rule R13).
 - Two devices editing the same log keep the version with the latest
   `updated_at`; the losing version is recorded in the sync report, not lost
-  silently (`/docs/architecture/offline-sync.md`).
+  silently (`api/docs/architecture/offline-sync.md`).
 - Report figures recompute after each successful sync.
 
 ## 5. Compliance rules
@@ -190,7 +190,7 @@ Acceptance criteria: rule R12; localized dates (es, en).
 - The connector layer is designed so Microsoft Calendar and Google Fit can be
   added in Phase 2 without changing the core.
 
-Acceptance criteria: `/docs/architecture/calendar-integration.md`; minimal scopes
+Acceptance criteria: `api/docs/architecture/calendar-integration.md`; minimal scopes
 (`calendar.readonly` plus `openid email` when used for sign-in); a `410 Gone`
 from Google triggers a full resync; disconnecting revokes the token and deletes
 the cached events; rule R14 for orphaned blocks.
@@ -198,7 +198,7 @@ the cached events; rule R14 for orphaned blocks.
 ## 11. Sessions module (pomodoro)
 
 - Requires a connected calendar.
-- Choosing a habit linked to a calendar series, measured in minutes or hours,
+- Choosing a habit linked to a calendar series, measured in minutes,
   is mandatory, validated on the client and the server. Free habits never
   have sessions.
 - Read-only presets 25/5 and 50/10 plus custom ones (work, break, cycles,
@@ -210,8 +210,8 @@ the cached events; rule R14 for orphaned blocks.
   background and offline mode.
 - The habit's time is the sum of its sessions. Example: minimum 2 h, target
   4 h; two sessions of 1 h 15 min meet the minimum.
-- If a calendar block of the habit's series is in progress, the server
-  suggests it and the session is associated with it.
+- A session starts only from 5 minutes before a block of the habit's series
+  until it ends; the server attaches it to that block.
 - Local notification with sound and vibration at the end of work and of break,
   when the user keeps the focus alert on (synced account preference).
   iOS limitations documented: the PWA must be installed and background alerts
@@ -222,7 +222,7 @@ the cached events; rule R14 for orphaned blocks.
   habit's backlog; unfinished items come first in the next session, marked
   moved (rule R27). Free habits use the stopwatch (item 18).
 
-Acceptance criteria: `/docs/architecture/sessions-module.md`, rules R15 to R17.
+Acceptance criteria: `api/docs/architecture/sessions-module.md`, rules R15 to R17.
 
 ## 12. Views (functional description only, no visual design)
 
@@ -231,13 +231,14 @@ wins over the list below where they differ (Habits absorbs Categories and
 Archive, Calendar absorbs Week, Reports replaces Dashboard).
 
 - Today: active habits due today in priority order (linked blocks in
-  progress first; archived habits never appear), quick check-in with the
-  check-in labels and quick add values, relapse button for negative habits,
+  progress first; archived habits never appear), logging by unit (yes or
+  no, a quantity or a serving), the stopwatch on free Time habits, relapse
+  button for negative habits,
   the days of the current week (`week_days` of `GET /today`).
 - Week: the week header, each day's compliance per habit, a link to the
   week's report once generated.
-- Monthly calendar: compliance of each day (met, partial, missed, clean,
-  relapse, frozen).
+- Monthly calendar: compliance of each day (met, partial, missed, relapse,
+  protected, pending).
 - Sessions: start a session for a linked habit, running timer, history of the
   day.
 - Reports (flow 17, replaces the Dashboard): weekly, monthly and quarterly
@@ -276,7 +277,11 @@ app, and importing them (CSV or `.xlsx`) is a Phase 2 item of
   streak but not the coins.
 
 Acceptance criteria: ADR 0019 section 6; every coin movement is a
-`CoinTransaction`; amounts live in server configuration, not in code.
+`CoinTransaction`; habit coin amounts and the freeze price live in server
+configuration (`COINS_MINIMUM`, `COINS_PARTIAL`, `COINS_TARGET`,
+`STREAK_FREEZE_PRICE`); the frequency multipliers are a setting not read from
+the environment, and the goal amounts and sub-goal share are constants of
+`goals/services/closing.py`.
 
 ## 15. Privacy
 
@@ -286,7 +291,7 @@ Acceptance criteria: ADR 0019 section 6; every coin movement is a
 - Privacy policy aligned with Colombian Law 1581 of 2012 (Habeas Data) and
   prepared for GDPR.
 
-Acceptance criteria: `/docs/privacy/privacy-requirements.md`; export is a
+Acceptance criteria: `api/docs/privacy/privacy-requirements.md`; export is a
 downloadable archive (JSON plus CSV) produced by a background job; deletion
 requires a recent reauthentication and typing the account email, revokes
 calendar tokens at once and removes the user's data within
@@ -302,10 +307,10 @@ confirmation before withdrawing, and withdrawing deletes no data.
 Not an end-user feature: the company's back-office, Lúmina OS, reads account
 and activity facts of Mikairo through the internal API of the Lúmina W
 Internal Product Integration Standard (LW-STD-IPI 1.0.0). Added by the owner
-on 01-12-2026; design in `/docs/adr/0015-internal-commercial-integration-with-lumina-os.md`.
+on 01-12-2026; design in `api/docs/adr/0015-internal-commercial-integration-with-lumina-os.md`.
 
 - Internal read-only namespace `/internal/commercial/v1/` with the `accounts`,
-  `events` and `activity` capabilities (`/docs/api/internal-commercial.md`).
+  `events` and `activity` capabilities (`api/docs/reference/internal-commercial.md`).
 - Account lifecycle events recorded at the source, including the purge.
 - Daily activity aggregates (registered, new and active users, feature
   adoption), counts only.
@@ -318,7 +323,7 @@ cancelled deletion and purge produces exactly one event in the same
 transaction as the change; the purge leaves only a tombstone; the namespace
 answers `404` while `INTERNAL_COMMERCIAL_API_ENABLED` is off, and it is not
 enabled in production before the privacy policy names the new purpose
-(`/docs/privacy/privacy-requirements.md`).
+(`api/docs/privacy/privacy-requirements.md`).
 
 ## 17. Goals and plans
 
@@ -355,5 +360,5 @@ nearest minute (at least 1) and logged on the day it started.
 
 ## Out of the MVP
 
-Phase 2, Phase 3+ and the backlog are only in `/docs/roadmap.md`. Nothing there
+Phase 2, Phase 3+ and the backlog are only in `api/docs/product/roadmap.md`. Nothing there
 is designed, estimated or started before every item above is done.

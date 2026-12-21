@@ -1,6 +1,6 @@
 # Security requirements
 
-Last updated: 01-12-2026
+Last updated: 20-12-2026
 
 Reference: OWASP Application Security Verification Standard (ASVS) level 2.
 Each requirement has an identifier `SR-n` referenced by the threat model and,
@@ -15,13 +15,14 @@ summarized in `api/docs/security.md` and `web/docs/architecture.md`.
 - **SR-2 No client-supplied ownership.** `user` is never read from a request
   body or URL. Serializers whitelist writable fields; server-computed fields
   are read-only.
-- **SR-3 Passwords.** Minimum 12 characters, checked against a breached
-  password list and Django's validators; hashed with Argon2id; no composition
+- **SR-3 Passwords.** Minimum 12 characters, checked against Django's
+  common password list and its other validators; hashed with Argon2id; no composition
   rules beyond length; password change requires the current password (not for
   Google-only accounts setting their first one).
 - **SR-4 Session cookies.** `httpOnly`, `Secure`, `SameSite=Lax`, scoped to
   `APP_DOMAIN` (host-only cookie); session id rotated on login; idle timeout 30 days with
-  sliding renewal; absolute lifetime 180 days. No authentication token is ever
+  sliding renewal (`SESSION_COOKIE_AGE`); absolute lifetime 180 days, not
+  enforced yet (open: no absolute expiry is coded). No authentication token is ever
   readable by JavaScript.
 - **SR-5 CSRF.** Django CSRF middleware on every unsafe method; token
   delivered by `GET /api/v1/auth/csrf` and sent in the `X-CSRFToken` header;
@@ -32,7 +33,7 @@ summarized in `api/docs/security.md` and `web/docs/architecture.md`.
   (verification); the response never reveals whether the email exists.
 - **SR-7 Rate limiting.** Per IP and per account on login, registration,
   recovery, verification resend and Google sign-in; per user on sync push and
-  pull, manual calendar sync, export and import. Limits are configuration,
+  pull, manual calendar sync, export, account deletion and restore. Limits are configuration,
   answered with `429` and `Retry-After`. The client address is the one the
   proxy sees: behind Cloudflare (`DNS_PROVIDER`), the visitor's address from
   `CF-Connecting-IP` only on connections from Cloudflare's published ranges;
@@ -77,7 +78,8 @@ summarized in `api/docs/security.md` and `web/docs/architecture.md`.
   `logout`, `password_change`, `password_reset`, `calendar_connect`,
   `calendar_disconnect`, `data_export`, `account_delete`, `account_restore`.
   Each with actor, action, timestamp, HMAC-hashed IP and user agent. No
-  content payloads. Retained 1 year. Admin access is logged by Django's admin
+  content payloads. Retention 1 year, not automated yet (open: no cleaner
+  purges `AuditLog`). Admin access is logged by Django's admin
   log.
 
 ## Data protection
@@ -85,7 +87,7 @@ summarized in `api/docs/security.md` and `web/docs/architecture.md`.
 - **SR-15 Classification.** Habit titles, descriptions, notes, relapse flags,
   calendar event titles and emails are personal data; habit data that reveals
   health is sensitive data. Both are handled per
-  `/docs/privacy/privacy-requirements.md`.
+  `api/docs/privacy/privacy-requirements.md`.
 - **SR-16 Export and deletion.** Export produces a complete archive within 24
   hours, downloadable by the authenticated owner for 72 hours
   (`GET /me/exports/{id}`), CSV cells neutralized against formula injection;
@@ -111,15 +113,15 @@ summarized in `api/docs/security.md` and `web/docs/architecture.md`.
   types and bounds (value >= 0, decimals, enums, string lengths, array sizes,
   dates within plausible ranges, `Decimal` quantities).
 - **SR-19 Errors.** RFC 9457 problem details; no stack traces or internal
-  identifiers in production responses (`/docs/api/README.md`).
+  identifiers in production responses (`api/docs/reference/conventions.md`).
 
 ## Supply chain and CI
 
 - **SR-20 Dependencies.** Pinned dependencies with lockfiles; `pip-audit`
   (blocking), `pnpm audit` at high severity (blocking), CodeQL
-  (informational), through the shared workflows of `lumina-w/agents`.
-  Dependency updates are opened by hand (Dependabot was removed on
-  2026-12-06).
+  (informational), through the shared workflows of
+  `lumina-w/engineering-standards`. Renovate opens the dependency PRs (shared
+  baseline `configs/renovate`).
 - **SR-21 Secrets in repositories.** gitleaks on every PR and push; GitHub
   secret scanning and push protection enabled; `.env.example` with names and
   descriptions only.
@@ -143,7 +145,7 @@ summarized in `api/docs/security.md` and `web/docs/architecture.md`.
 ## Internal commercial API
 
 Requirements of the namespace Lúmina OS reads
-(`/docs/api/internal-commercial.md`, ADR 0015). They implement the mandatory
+(`api/docs/reference/internal-commercial.md`, ADR 0015). They implement the mandatory
 security requirements of LW-STD-IPI 1.0.0 (section 5 of the standard in
 `@lumina-w/dev-standards`).
 
@@ -187,6 +189,5 @@ security requirements of LW-STD-IPI 1.0.0 (section 5 of the standard in
 ## Verification
 
 Each `SR` maps to at least one of: an automated test, a CI check, a
-configuration review item in `/docs/quality/definition-of-done.md`, or a manual
-checklist item before release. The mapping table is created when the build
-phase starts and lives in `api/docs/security.md`.
+configuration review item in `api/docs/quality/definition-of-done.md`, or a manual
+checklist item before release. The mapping lives in `api/docs/security.md`.

@@ -1,6 +1,6 @@
 # API
 
-Last updated: 10-11-2026
+Last updated: 20-12-2026
 
 The API contract of Mikairo is `api/openapi.yaml`, the single source of truth
 (ADR 0012, contract first; ADR 0018 moved it from `mikairo-docs` into the
@@ -65,17 +65,22 @@ every environment (`stg` included, never on a landing):
 - Views declare their schema with `extend_schema` (operation id from the
   contract, request and response serializers, header parameters from
   `core/schema.py`).
-- Every operation of the contract is implemented (97, plus the allauth
+- Every operation of the contract is implemented (106, plus the 18 allauth
   headless endpoints). CI runs the contract test with
   `CONTRACT_REQUIRE_COMPLETE=1`, so a missing or changed operation fails the
   build.
-- Where each group lives: `core` (`/health`, `/meta/enums`, `/auth/csrf`),
-  `accounts` (`/me`, export, `/auth/restore`), `categories`, `habits` (habits, reminders),
-  `tracking` (logs, stats, history, `/today`, `/week`, `/calendar/*`,
-  `/sync/*`), `integrations` (`/integrations/*`, `/calendar/series`,
-  `/calendar/events`), `focus` (`/focus/*`), `gamification` (`/wallet`,
-  `/store/*`, `/habits/{id}/streak-freeze`), `notifications`
-  (`/notifications`, `/milestones`), `reports` (`/reports*`).
+- Where each group lives: `core` (`/health`, `/meta/enums`, `/schema/`,
+  `/docs/`, `/redoc/`), `accounts` (`/auth/csrf`, `/auth/restore`, `/me*`),
+  `categories` (`/life-areas*`, `/subcategories*`, `/labels*`), `habits`
+  (habits, reminders), `goals` (`/goals*`, `/goal-metrics/*`,
+  `/metric-readings/*`), `tracking` (logs, stats, history,
+  `/stopwatch-runs*`, `/today`, `/week`, `/calendar/month`,
+  `/calendar/days/*`, `/sync/*`), `integrations` (`/integrations/*`,
+  `/calendar/series`, `/calendar/events`), `focus` (`/focus/*`,
+  `/habits/{id}/backlog*`, `/backlog-stages/*`, `/backlog-items/*`),
+  `gamification` (`/wallet*`, `/store/*`, `/habits/{id}/streak-freeze`),
+  `notifications` (`/notifications*`, `/milestones*`), `reports`
+  (`/reports*`), `catalog` (`/public/*`, its own contract).
 
 ## Cancelling an account deletion
 
@@ -116,11 +121,12 @@ redesign (ADR 0019, ADR 0020, flows 06 to 10).
   (`api/docs/adr/0013-serialized-change-seq-for-sync-pull.md`), so a
   slow writer is never skipped.
 - `GET /sync/pull` reads every pulled table by `change_seq` and merges them.
-  Soft deletes (own `Subcategory`, `Label`, `Habit`, `HabitLog`,
-  `FocusSession`) are sent as
-  `op = delete`; hard deletes (`Reminder`, user `FocusPreset`,
-  `PeriodResult`) leave a `core.SyncTombstone` row written by a `post_delete`
-  signal. The cursor is opaque (sequence value and issue time); one older
+  Soft deletes (own `Subcategory`, `Label`, `Goal`, `GoalMetric`, `Habit`,
+  `HabitLog`, `FocusSession`, `BacklogStage`, `BacklogItem`,
+  `SessionPlanItem`) are sent as `op = delete`; hard deletes (`Reminder`,
+  user `FocusPreset`, `PeriodResult`, `HabitHorizon`, `MetricReading`,
+  `Notification`) leave a `core.SyncTombstone` row written by a
+  `post_delete` signal, except when the whole account is deleted. The cursor is opaque (sequence value and issue time); one older
   than `TOMBSTONE_RETENTION_DAYS` answers `410 sync_cursor_expired`.
 - `POST /sync/push` validates each item with the same services as REST and
   keeps the device `updated_at` (clamped at 24 h ahead) for last-write-wins.

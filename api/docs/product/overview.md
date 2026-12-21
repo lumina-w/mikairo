@@ -1,6 +1,6 @@
 # Product overview
 
-Last updated: 09-11-2026
+Last updated: 20-12-2026
 
 ## Vision
 
@@ -8,7 +8,7 @@ Mikairo helps a person build the
 habits they want and quit the ones they do not, with honest measurement
 instead of streak theater. It connects what the person planned (calendar
 blocks), what they actually did (habit logs and focus sessions) and how that
-adds up over time (dashboard, weekly report, milestones).
+adds up over time (reports of each week, month and quarter, milestones).
 
 ## Problem
 
@@ -43,14 +43,14 @@ there is no sharing between users in the MVP.
    habits count clean days since the last relapse.
 2. **Planned versus real.** Habits can be linked to calendar blocks (read-only
    Google Calendar integration). Focus sessions attach to the block in
-   progress, and the dashboard compares planned hours with logged hours,
-   separating session time from manual time.
+   progress, and the reports compare scheduled minutes with focused
+   minutes.
 3. **Works offline.** Logging habits and running focus sessions never needs a
    connection. Changes queue locally and sync when the device is back online,
    idempotently.
-4. **Finishes things.** After 30 consecutive compliant periods the habit moves
-   to the Archive: it is learned, it leaves the daily list, and its history
-   stays.
+4. **Finishes things.** When a horizon closes approved, the app offers to
+   archive the habit; it never archives by itself. An archived habit leaves
+   the daily list and its history stays.
 5. **Gentle gamification.** Coins for compliance and a purchasable streak
    freeze. No leaderboards, no social pressure.
 6. **Bilingual from day one.** Spanish and English in the app, the emails and
@@ -64,7 +64,7 @@ there is no sharing between users in the MVP.
 - Not a task manager (projects and tasks are Phase 2).
 - Not a paid-tier product yet (plans and limits are Phase 3+).
 
-Everything outside the MVP is listed, and only listed, in `/docs/roadmap.md`.
+Everything outside the MVP is listed, and only listed, in `api/docs/product/roadmap.md`.
 
 ## How the pieces fit
 
@@ -72,23 +72,23 @@ Everything outside the MVP is listed, and only listed, in `/docs/roadmap.md`.
 flowchart LR
     Calendar[Google Calendar<br/>read-only] -->|blocks| Habit
     Habit -->|minimum / target| Compliance[Compliance rules]
-    Session[Focus session] -->|focus minutes| HabitLog
+    Session[Focus session] -->|focus minutes| Compliance
     Manual[Manual log] --> HabitLog
     HabitLog --> Compliance
-    Compliance --> Streak[Streaks, archive, milestones]
+    Compliance --> Streak[Streaks, archive offer, milestones]
     Compliance --> Coins[Coins and streak freeze]
-    Compliance --> Dashboard[Dashboard and weekly report]
+    Compliance --> Reports[Reports]
 ```
 
 ## Success criteria for the MVP
 
 - A new user can register, set their timezone and week start, connect Google
-  Calendar, create categories and habits, log offline and see
+  Calendar, create habits in the life-area tree, log offline and see
   the data synced on another device.
 - Every rule in `business-rules.md` is implemented and tested, including the
   edge cases.
-- The weekly report, the week header, the milestones and the automatic archive
-  behave exactly as specified, in the user's timezone.
+- The reports, the week header, the milestones and the archive offer behave
+  exactly as specified, in the user's timezone.
 - The threat model mitigations marked "MVP" in
-  `/docs/security/threat-model.md` are in place.
+  `api/docs/security/threat-model.md` are in place.
 - Export and account deletion work end to end.

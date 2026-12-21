@@ -7,9 +7,9 @@ dropped); the revision's API built on 20-12-2026.
 
 The user places a habit in the life area tree, names it, sets how it is
 measured, how often it is due and its horizon. Rules: R21 to R26 of
-`/docs/product/business-rules.md`, ADR 0019 sections 2, 3 and 5, ADR 0020
-sections 2 to 6, the model in `/docs/data-model/redesign.md` and the content
-in `/docs/product/life-area-tree.md`.
+`api/docs/product/business-rules.md`, ADR 0019 sections 2, 3 and 5, ADR 0020
+sections 2 to 6, the model in `api/docs/data-model/redesign.md` and the content
+in `api/docs/product/life-area-tree.md`.
 
 Calendar habits count minutes, hold a calendar series and need an open goal
 of their branch (flow 13).
@@ -79,7 +79,7 @@ for COP); `yes_no` is 0 or 1.
 | 1 | `PATCH /subcategories/{id}`, `DELETE /subcategories/{id}` | Rename or delete one of the user's own (flow 07 uses them too) |
 | 1 | `GET /labels`, `POST /labels` | List and create labels |
 | 1 | `PATCH /labels/{id}`, `DELETE /labels/{id}` | Rename or delete a label |
-| 3 | `GET /integrations/calendar/series` | As today |
+| 3 | `GET /calendar/series` | As today |
 | 2 to 7 | `POST /habits` | Creates the habit, its first configuration version, its first horizon and its reminders |
 
 ### Data of `POST /habits`

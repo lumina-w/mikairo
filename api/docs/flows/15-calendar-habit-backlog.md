@@ -9,10 +9,10 @@ will work on, optionally grouped into stages. The user builds and orders it,
 marks items done, and sees it from the habit and from its goal, where it
 also feeds the goal's plan progress metric. Picking items for one focus
 session and ticking them during it is flow 16. Rules: R27 and R30 of
-`/docs/product/business-rules.md`, ADR 0020 sections 8 and 12 (which replace
+`api/docs/product/business-rules.md`, ADR 0020 sections 8 and 12 (which replace
 the goal-level plan of ADR 0019 section 9), the backlog entities of
-`/docs/data-model/redesign.md` and the Habit and Goal details of
-`/docs/product/navigation.md`.
+`api/docs/data-model/redesign.md` and the Habit and Goal details of
+`api/docs/product/navigation.md`.
 
 ## Contents
 
@@ -66,7 +66,7 @@ the habit, the goal and the session (flow 16) read it offline.
 
 ## API
 
-Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
+Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 ### Operations
 

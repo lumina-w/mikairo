@@ -1,28 +1,18 @@
 # Data model redesign (ADR 0019 and ADR 0020)
 
-Status: approved by the owner on 18-12-2026. Implemented so far: the tree
-(`LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label`),
-seeded from `categories/data/life_area_tree.json` (served by
-`GET /life-areas` and `GET /life-areas/tree`), the "Otro" subcategory and
-label endpoints, `User.birth_date` and `OnboardingAnswers` (flow 03), and
-the habit core of flows 06, 07, 08 and 10 (18-12-2026): `Habit`,
-`HabitConfigVersion`, `HabitHorizon`, `HabitStreak`, `HabitLog` and
-`PeriodResult` as `erd.md` describes them, with `Category` dropped. The
-habit core differs from this target where `erd.md` says so: `Habit.current_streak` and `best_streak` stay as a cache of
-the own horizon's streak; `PeriodResult` keeps `protected_by_freeze` and
-adds `is_primary`, `met_minimum` and `met_target`; `Milestone` keeps
-`threshold_days`; `HabitPause` became `HabitArchivedRange` (the archive
-freezes a habit, ADR 0019 section 5). The goals of flow 13 (18-12-2026) are built as `erd.md`
-describes them: `Goal`, `GoalMetric` (adds `start_value`, `sort_order` and
-`deleted_at`), `MetricReading`, `GoalLock`, `Habit.goal_id` and
-`HabitHorizon.goal_id`, with the horizon result `dropped`. `ScheduleMove` is deferred. The rest
-lands with its flow.
-
-The target model for goals, the life-area tree, horizons, labels, units,
-session plans and the stopwatch. `erd.md` keeps describing the code as it is;
-when this redesign lands, its content moves into `erd.md` and this file is
-deleted. The app is not in production: no user data migrates and the
-development database is rebuilt (ADR 0019).
+Status: approved by the owner on 18-12-2026 and built (last checked
+20-12-2026). `erd.md` is the source of truth for the model as it is; this
+file keeps the design record. Everything here is in the code except
+`ScheduleMove` and `User.default_currency`, which are not built. Where the
+code differs from this target, `erd.md` wins: `Habit.current_streak` and
+`best_streak` stay as a cache of the own horizon's streak; `PeriodResult`
+keeps `protected_by_freeze` and adds `is_primary`, `met_minimum`,
+`met_target` and `coins`; `Milestone` uses `threshold` and `threshold_unit`;
+`HabitPause` became `HabitArchivedRange` (the archive freezes a habit, ADR
+0019 section 5); `GoalMetric` adds `start_value`, `sort_order` and
+`deleted_at`; the horizon result adds `dropped`. The app is not in
+production: no user data migrated and the development database was rebuilt
+(ADR 0019).
 
 The conventions of `erd.md` stay: UUID primary keys, `created_at` and
 `updated_at`, `user_id` on every user-data row (SR-1), UTC instants,
@@ -41,7 +31,6 @@ deletes. One convention changes: **quantities are integers in a base unit**
 - [Goals](#goals)
 - [Backlog, sessions and stopwatch](#backlog-sessions-and-stopwatch)
 - [Gamification, notifications and reports](#gamification-notifications-and-reports)
-- [Import](#import)
 - [Apps](#apps)
 - [Indexes](#indexes)
 
@@ -52,7 +41,7 @@ deletes. One convention changes: **quantities are integers in a base unit**
 | New | `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label`, `OnboardingAnswers`, `HabitHorizon`, `HabitStreak`, `HabitArchivedRange` (replaces `HabitPause`), `ScheduleMove`, `Goal`, `GoalMetric`, `MetricReading`, `GoalLock`, `BacklogStage`, `BacklogItem`, `SessionPlanItem`, `StopwatchRun`, `Report` |
 | Changed | `User`, `Habit`, `HabitConfigVersion`, `HabitLog`, `PeriodResult`, `Milestone`, `FocusSession`, `CoinTransaction`, `StreakFreeze`, `Notification` |
 | Removed | `ImportJob` (the CSV import left the MVP on 18-12-2026), `Category`, `HabitPause` (replaced by `HabitArchivedRange`), `WeeklyReport` (replaced by `Report`) |
-| Removed fields | `Habit.category_id`, `keep_logging`, `checkins_per_day`, `checkin_labels`, `quick_adds`, `archived_reason`, `consecutive_met_periods`, `consolidation_from`; `HabitLog.checkin_index`, `negative_status`; `FocusSession.source` (no manual sessions) |
+| Removed fields | `Habit.category_id`, `keep_logging`, `checkins_per_day`, `checkin_labels`, `quick_adds`, `archived_reason`, `consecutive_met_periods`, `consolidation_from`; `HabitLog.checkin_index`, `negative_status` |
 
 Calendar entities (`CalendarConnection`, `CalendarSource`,
 `CalendarEventSeries`, `CalendarEventInstance`), `FocusPreset`, `Reminder`,
@@ -104,7 +93,7 @@ erDiagram
 
 ### LifeArea, LifeCategory
 
-Factory rows, loaded by a data migration from `/docs/product/life-area-tree.md`,
+Factory rows, loaded by a data migration (`categories/migrations/0004_seed_life_area_tree.py`) from `categories/data/life_area_tree.json`,
 read-only for every user.
 
 | Field | Type | Notes |
@@ -274,8 +263,8 @@ Streaks per horizon (ADR 0019 section 4).
 | `current`, `best` | integer | In units of the horizon |
 | `started_on` | date, nullable | First day of the current streak |
 
-Unique on `(habit_id, horizon)`. Replaces `Habit.current_streak` and
-`best_streak`.
+Unique on `(habit_id, horizon)`. `Habit.current_streak` and `best_streak`
+stay as a cache of the own horizon's streak.
 
 ### ScheduleMove (new)
 
@@ -305,8 +294,7 @@ Unchanged; `moments` reminders are rows with the moment's local time.
 | `value` | bigint | Base unit; `1` for `yes_no`; a serving tap adds `serving` |
 | `extra_value` | bigint, nullable | In `Habit.extra_unit`; never evaluated (R25) |
 | `moment` | enum `morning`, `afternoon`, `evening`, nullable | |
-| `source` | enum `manual`, `serving`, `stopwatch`, `import` | |
-| `stopwatch_run_id` | FK StopwatchRun, nullable | |
+| `source` | enum `manual`, `serving`, `stopwatch` | The link to a run is `StopwatchRun.log` |
 | `note` | string, max 280, nullable | |
 | `client_created_at`, `updated_at` | datetime | R13 |
 | `is_deleted` | boolean | |
@@ -329,7 +317,10 @@ One row per habit, horizon and period, stored failed or not.
 | `total_value` | bigint | |
 | `due_occurrences`, `met_occurrences`, `target_occurrences` | integer | Above the day |
 | `compliance_pct` | numeric(5,2) | |
-| `frozen` | boolean | A streak freeze covered the day |
+| `protected_by_freeze` | boolean | A streak freeze covered the day |
+| `is_primary` | boolean | The horizon of the habit's own frequency |
+| `met_minimum`, `met_target` | boolean | |
+| `coins` | integer, nullable | Coins the period deserved when last settled (flow 19) |
 | `streak_after` | integer | |
 | `evaluated_at` | datetime | |
 | `change_seq` | bigint | |
@@ -409,15 +400,16 @@ Outcome metrics only: `metric_id`, `user_id`, `local_date`, `value` bigint,
 |---|---|---|
 | `id`, `user_id`, `habit_id` | | Calendar habits only |
 | `stage_id` | FK BacklogStage, nullable | `BacklogItem` only |
-| `title` | string, max 120 | |
-| `sort_order` | integer | |
+| `title` | string, max 80 (stage) or 120 (item) | |
+| `position` | integer | |
 | `done_at` | datetime, nullable | `BacklogItem` only |
 | `deleted_at` | datetime, nullable | |
 | `change_seq` | bigint | |
 
 ### FocusSession (changed)
 
-`source` goes away (only the timer exists). New caches:
+`source` stays, always `timer` (manual sessions were removed by flow 16).
+New caches:
 `planned_items`, `done_items` (integer) and `plan_progress_pct`
 (numeric(5,2), null with no items) (R27).
 
@@ -493,8 +485,8 @@ Unique on `(user_id, horizon, period_start)`.
 |---|---|
 | `categories` | `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label` (the tree replaces `Category`) |
 | `accounts` | `User` fields, `OnboardingAnswers` |
-| `habits` | `Habit`, `HabitConfigVersion`, `HabitHorizon`, `ScheduleMove`, `Reminder` |
-| `tracking` | `HabitLog`, `PeriodResult`, `HabitStreak`, `Milestone`, `StopwatchRun` |
+| `habits` | `Habit`, `HabitConfigVersion`, `HabitHorizon`, `HabitStreak`, `HabitArchivedRange`, `Reminder` (`ScheduleMove` not built) |
+| `tracking` | `HabitLog`, `PeriodResult`, `Milestone`, `StopwatchRun` |
 | `goals` (new) | `Goal`, `GoalMetric`, `MetricReading` |
 | `focus` | `FocusPreset`, `FocusSession`, `BacklogStage`, `BacklogItem`, `SessionPlanItem` |
 | `gamification` | `CoinTransaction`, `StreakFreeze`, `GoalLock` |
@@ -510,7 +502,7 @@ Unique on `(user_id, horizon, period_start)`.
   null; `Habit (calendar_series_id)` unique where `status = 'active'` (built on
   18-12-2026, flow 12).
 - `PeriodResult (habit_id, horizon, period_start)` unique;
-  `(user_id, horizon, period_end)`.
+  `(user_id, period_end)`.
 - `Goal (user_id, horizon, period_start)` unique where `subgoal_of_id` and
   `deleted_at` are null.
 - `StopwatchRun (user_id)` unique where `status in ('running', 'paused')`.

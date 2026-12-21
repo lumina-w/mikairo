@@ -1,10 +1,10 @@
 # Offline sync protocol
 
-Last updated: 19-12-2026
+Last updated: 20-12-2026
 
 How the PWA and the API keep the user's data consistent across devices with
 intermittent connectivity. Implements rule R13 of
-`/docs/product/business-rules.md`. Endpoint shapes: `/docs/api/openapi.yaml`
+`api/docs/product/business-rules.md`. Endpoint shapes: `api/openapi.yaml`
 (`pushSync`, `pullSync`).
 
 ## Principles
@@ -23,7 +23,7 @@ intermittent connectivity. Implements rule R13 of
    every insert, update and soft delete. Writers of pulled rows are
    serialized so sequence values commit in order, and a pull never returns
    or passes a value above the committed watermark
-   (`/docs/adr/0013-serialized-change-seq-for-sync-pull.md`).
+   (`api/docs/adr/0013-serialized-change-seq-for-sync-pull.md`).
 
 ## What syncs how
 
@@ -36,7 +36,7 @@ intermittent connectivity. Implements rule R13 of
 | Own `Subcategory`, `Label`, `Habit`, `HabitHorizon`, `Reminder`, `FocusPreset` | no, edited online through REST | yes | The UI says when an edit needs the connection; the factory tree is read through `GET /life-areas/tree` |
 | `PeriodResult`, `Milestone`, `Notification` | no | yes | Server-generated |
 | `CalendarEventInstance`, `Report`, wallet | no | no | Read through their REST endpoints and cached by the client |
-| Streak freeze purchase and application, import | no | no | Online only |
+| Streak freeze purchase and application | no | no | Online only |
 
 ## Endpoints
 
@@ -49,7 +49,7 @@ intermittent connectivity. Implements rule R13 of
   `{ "changes": [ { "entity", "id", "op": "upsert" | "delete", "change_seq", "data" } ], "next_cursor", "has_more" }`.
   Without a cursor it returns a full snapshot (live rows only). Deletions are
   tombstones kept `TOMBSTONE_RETENTION_DAYS` (90): soft deletes on the row
-  itself, hard deletes as `SyncTombstone` rows (`/docs/data-model/erd.md`). The
+  itself, hard deletes as `SyncTombstone` rows (`api/docs/data-model/erd.md`). The
   cursor is opaque and carries the last `change_seq` and its issue time; a
   cursor stops at the committed watermark (ADR 0013), so a slow transaction
   that commits later is never skipped. A cursor issued more than
@@ -129,4 +129,4 @@ flowchart TD
   owned by another user answers `not_found` and never reveals ownership.
 - Payload size and operation count are capped; the client splits large
   outboxes.
-- Threats and mitigations: `/docs/security/threat-model.md` (offline sync).
+- Threats and mitigations: `api/docs/security/threat-model.md` (offline sync).

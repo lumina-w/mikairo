@@ -1,17 +1,18 @@
 # Testing strategy
 
-Last updated: 09-11-2026
+Last updated: 20-12-2026
 
 What is tested, where, and what gates a merge. Business rules are referenced
-by their identifiers (`/docs/product/business-rules.md`), security requirements
-by `SR-n` (`/docs/security/security-requirements.md`).
+by their identifiers (`api/docs/product/business-rules.md`), security requirements
+by `SR-n` (`api/docs/security/security-requirements.md`).
 
 ## Principles
 
 - Every business rule has at least one automated test named after it
   (`test_r3_positive_habit_met_at_minimum`), on the server and, where the
-  client computes it offline, on the client too, with shared fixtures
-  (`api/docs/quality/fixtures/`: JSON cases consumed by both test suites).
+  client computes it offline, on the client too. Shared JSON fixtures
+  consumed by both suites (`api/docs/quality/fixtures/`) are planned and not
+  created yet.
   The habit rules redesign (ADR 0020) retired the old R3 and R4 cases; the
   new ones come with the client mirror of flows 08 and 10.
 - Every endpoint has an authentication test (401 without a session) and an
@@ -24,18 +25,18 @@ by `SR-n` (`/docs/security/security-requirements.md`).
 
 | Layer | Tool | Scope |
 |---|---|---|
-| Unit | pytest, pytest-django | Services (rules R1 to R20), selectors, period math across timezones and DST, week numbering (R12), focus time computation (R16), coin grants and freezes (R18, R19) |
-| API | pytest + DRF test client | Every endpoint of `/docs/api/openapi.yaml`: status codes, problem details (RFC 9457), pagination, rate limit headers, CSRF enforcement, isolation (SR-1), field whitelists (SR-2) |
+| Unit | pytest, pytest-django | Services (rules R1 to R31), selectors, period math across timezones and DST, week numbering (R12), focus time computation (R16), coin grants and freezes (R18, R19) |
+| API | pytest + DRF test client | Every endpoint of `api/openapi.yaml`: status codes, problem details (RFC 9457), pagination, rate limit headers, CSRF enforcement, isolation (SR-1), field whitelists (SR-2) |
 | Sync | pytest | Push and pull with replay, conflicts, clock skew, tombstones, batch limits (R13) |
 | Integrations | pytest with a fake provider | OAuth state and PKCE, token encryption round trip and rotation, incremental sync, `410` resync, orphan flagging (R14), disconnect cleanup |
 | Jobs | pytest with Celery eager mode | Period evaluation idempotency, timezone buckets, report generation, deletion job, purges |
-| Contract | schemathesis or an equivalent against the OpenAPI document | Generated requests must match documented responses |
-| i18n | `makemessages` check | No untranslated `es` or `en` strings |
-| Static | ruff, black, `manage.py check`, `makemigrations --check` | CI gate |
-| Security | pip-audit (blocking), bandit (informational), gitleaks, CodeQL | CI gate through `lumina-w/agents` |
+| Contract | `core/tests/test_contract.py` (`api/core/contract.py`) | The drf-spectacular schema compared with `api/openapi.yaml`, strict in CI (`CONTRACT_REQUIRE_COMPLETE=1`) |
+| i18n | `pnpm --filter api run i18n` (manual, no CI check) | No untranslated `es` or `en` strings |
+| Static | ruff, black, mypy, `manage.py check`, `makemigrations --check` | CI gate |
+| Security | pip-audit (blocking), bandit (blocking), gitleaks, CodeQL | CI gate through the `lumina-w/engineering-standards` shared workflows |
 
-Coverage target for `services.py` modules: 90 percent lines; the rest is not
-gated by a number.
+Coverage gate: 85 percent on `*/services/*` and `*/selectors/*`
+(`pnpm --filter api run test:coverage`); the rest is not gated by a number.
 
 ## Frontend (`web`)
 

@@ -6,8 +6,8 @@ wait for their `@mikairo/ui` components (Today shows the redesign notice).
 
 The user sees the habits due or loggable today and logs them, online or
 offline. Rules: R1, R3, R10, R12, R13, R16, R25 of
-`/docs/product/business-rules.md`, ADR 0019 sections 2 to 4 and the
-protocol in `/docs/architecture/offline-sync.md`.
+`api/docs/product/business-rules.md`, ADR 0019 sections 2 to 4 and the
+protocol in `api/docs/architecture/offline-sync.md`.
 
 ## Contents
 
@@ -49,7 +49,7 @@ All paths are under `/api/v1/`, session authentication, scope `user`
 | 2 | `POST /logs` | Idempotent by the client `id` (replay answers `200`) |
 | 4 | `PATCH /logs/{id}`, `DELETE /logs/{id}` | `If-Unmodified-Since`; delete is a tombstone |
 | 4 | `GET /logs?from=&to=&habit=` | Cursor, at most 366 days |
-| 5 | `POST /sync/push`, `GET /sync/pull` | Logs and sessions only; per item answers |
+| 5 | `POST /sync/push`, `GET /sync/pull` | Logs, sessions, stopwatch runs, session plan items and metric readings; per item answers |
 
 ### Data of `POST /logs`
 
@@ -59,7 +59,7 @@ All paths are under `/api/v1/`, session authentication, scope `user`
 | `habit` | Yes | An active habit of the user |
 | `local_date` | Yes | From the habit's start to tomorrow |
 | `value` | Yes | Base unit, >= 0; 0 or 1 for yes or no |
-| `source` | Yes | `manual`, `serving` (exactly one serving), `stopwatch`, `import` |
+| `source` | Yes | `manual`, `serving` (exactly one serving), `stopwatch` |
 | `extra_value` | No | Only when the habit has an extra unit |
 | `moment` | No | One of the habit's moments |
 | `note` | No | Up to 280 characters |
@@ -106,5 +106,5 @@ strip, banners. Requested once the owner approves.
 ## Owner decisions (approved on 18-12-2026)
 
 - A day with no log of a quit habit counts as at the target once it closes.
-- Quit days at the target earn both the minimum and the target coins.
+- Quit days at the target pay the target coins (R18, flow 19).
 - Only active habits are logged; the Archive takes no logs.

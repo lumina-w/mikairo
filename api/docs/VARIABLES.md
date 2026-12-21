@@ -4,7 +4,7 @@ Single place for product-wide values. Every other document in the Mikairo
 repository uses the variable names below instead of hardcoding a value, so a
 decision changes one line here and nothing else.
 
-Last updated: 10-11-2026
+Last updated: 20-12-2026
 
 ## Product and company
 
@@ -36,7 +36,7 @@ Last updated: 10-11-2026
 | `REVERSE_PROXY` | Nginx | Final (09-11-2026) | ADR 0007. |
 | `VPS_LAYOUT` | One Hostinger VPS for staging and production | Final (09-11-2026) | Two Docker Compose projects, `kairo-stg` and `kairo-prod`, on the same VPS. |
 | `VPS_REGION` | TBD | Open | Hostinger data center region. Needed for the privacy policy (international transfers). |
-| `DNS_PROVIDER` | Cloudflare | Final (10-11-2026) | DNS of the app subdomains. `STAGING_APP_DOMAIN` is proxied with Origin Rules to the staging ports 8080 and 8443 (`deployment/vps-hostinger.md`). |
+| `DNS_PROVIDER` | Cloudflare | Final (10-11-2026) | DNS of the app subdomains. `STAGING_APP_DOMAIN` is proxied with Origin Rules to the staging ports 8080 and 8443 (`deploy/docs/vps-hostinger.md`). |
 
 ## Gamification parameters
 

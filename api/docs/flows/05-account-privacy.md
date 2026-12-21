@@ -7,10 +7,10 @@ recommended); API built on 19-12-2026. The privacy screens wait for their
 How the user exercises their privacy rights in the app: export their data,
 withdraw or give again the sensitive data consent, accept a new privacy
 policy, and delete the account or cancel that deletion. Rules: item 15 of
-`/docs/product/mvp-scope.md`, `/docs/privacy/privacy-requirements.md`,
-SR-8 and SR-16 of `/docs/security/security-requirements.md`, R14 (the
+`api/docs/product/mvp-scope.md`, `api/docs/privacy/privacy-requirements.md`,
+SR-8 and SR-16 of `api/docs/security/security-requirements.md`, R14 (the
 calendar after a restore) and the privacy section of
-`/docs/product/navigation.md`. Signing up with the consents is flow 01; the
+`api/docs/product/navigation.md`. Signing up with the consents is flow 01; the
 restore step at sign-in is built (`/auth/restore`).
 
 ## Contents
@@ -62,7 +62,7 @@ restore step at sign-in is built (`/auth/restore`).
 
 - `POST /me/export` queues the job and answers the export; while one is
   pending, a new request answers that one (no second job).
-- The archive is a ZIP with `export.json` and one CSV per section
+- The archive is a ZIP with `data.json` and one CSV per section
   (formula-neutralized cells), kept `EXPORT_LINK_TTL_HOURS` (72) and
   deleted after.
 - Sections after this flow: everything listed above. Tokens, password
@@ -102,7 +102,7 @@ at sign-in keeps its screen and rules.
 
 ## API
 
-Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
+Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 ### Operations
 

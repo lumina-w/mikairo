@@ -6,11 +6,11 @@ the unit-aware cards wait for their `@mikairo/ui` components.
 
 How the app celebrates streaks and tells the user what happened while they
 were away: milestones by frequency, the in-app notices and the device alerts.
-Rules: R9, R11, R18 and R30 of `/docs/product/business-rules.md`, ADR 0019
+Rules: R9, R11, R18 and R30 of `api/docs/product/business-rules.md`, ADR 0019
 section 5 (horizons, limit proposals), ADR 0020 sections 11 (milestones by
 frequency) and 12 (reminders stay local), section 7 of
-`/docs/product/mvp-scope.md` and the `Milestone` and `Notification` entities
-of `/docs/data-model/redesign.md`. Milestones come from the evaluation of
+`api/docs/product/mvp-scope.md` and the `Milestone` and `Notification` entities
+of `api/docs/data-model/redesign.md`. Milestones come from the evaluation of
 flow 10; goal and report notices from flows 14 and 17.
 
 ## Contents
@@ -115,7 +115,7 @@ ordinary reminder. No contract change.
 
 ## API
 
-Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
+Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 ### Operations
 

@@ -1,11 +1,11 @@
 # Backend modules
 
-Last updated: 01-12-2026
+Last updated: 20-12-2026
 
 Django apps of `api`, their responsibilities and the rules they own.
 App names are final; the per-component view (layout, tooling) is in
 `api/docs/architecture.md`. Decision record:
-`/docs/adr/0012-contract-first-backend-baseline.md`.
+`api/docs/adr/0012-contract-first-backend-baseline.md`.
 
 ## Layering
 
@@ -14,7 +14,7 @@ Each app follows the same layout:
 - `models.py`: persistence and simple invariants (constraints, choices).
 - `serializers.py`: input validation and output shape only; explicit
   `fields`, server-computed fields read-only.
-- `services/`: business rules (`/docs/product/business-rules.md`), the only
+- `services/`: business rules (`api/docs/product/business-rules.md`), the only
   layer that writes more than one model in a transaction. One module per use
   case when it helps (`services/evaluation.py`, `services/streaks.py`).
 - `selectors/`: read-side queries that are more than a filtered queryset
@@ -52,11 +52,13 @@ flowchart TB
     reports --> tracking
     reports --> gamification
     commercial --> core
+    catalog --> core
+    catalog --> commercial
 ```
 
 | App | Responsibility | Owns (entities) | Rules |
 |---|---|---|---|
-| `core` | Base model (UUID pk, timestamps, `change_seq`), owner-scoped querysets, reusable permission classes, RFC 9457 exception handler and error codes, pagination classes, throttle scopes, `Idempotency-Key` handling, MultiFernet helpers, structured logging filters, audit service, `/health` and `/meta/enums` | `AuditLog`, `IdempotencyRecord` | `/docs/api/README.md` |
+| `core` | Base model (UUID pk, timestamps, `change_seq`), owner-scoped querysets, reusable permission classes, RFC 9457 exception handler and error codes, pagination classes, throttle scopes, `Idempotency-Key` handling, MultiFernet helpers, structured logging filters, audit service, `/health` and `/meta/enums` | `AuditLog`, `IdempotencyRecord`, `SyncTombstone` | `api/docs/reference/conventions.md` |
 | `accounts` | Custom `User` (email login), allauth headless adapters and signup form (consent fields), `/me`, export, account deletion and purge, `/auth/csrf` | `User`, `DataExport` | R1, R12, privacy |
 | `categories` | The life area tree, the user's own subcategories and labels (ADR 0020) | `LifeArea`, `LifeCategory`, `Subcategory`, `UnitSuggestion`, `Label` | |
 | `habits` | Habits, configuration versions, implementation horizons, streaks, reminders, archive and unarchive (archived ranges), validations, due slots (`schedule.py`), stats and history selectors | `Habit`, `HabitConfigVersion`, `HabitHorizon`, `HabitStreak`, `HabitArchivedRange`, `Reminder` | R2, R6, R7, R8, R14, R26 |
@@ -68,6 +70,7 @@ flowchart TB
 | `notifications` | In-app notifications; reminders are exposed by `habits` and fired by the client | `Notification` | |
 | `reports` | Weekly, monthly and quarterly reports (flow 17): the builder (habit lines, R29 groups, heatmap, goals, coins, breakdown), generation after a period closes and rebuilds on late changes, the live preview of the open period | `Report` | R11, R17, R29 |
 | `commercial` | Internal commercial API for Lúmina OS (`/internal/commercial/v1/`): service assertion authentication, scopes, account and activity selectors across users (counts and allowlisted fields only), the outbox writer fed by `pre_save`, `post_save` and `post_delete` signals on `User`, daily activity snapshot. Its activity selectors (`commercial/selectors/activity.py`) count rows of the habit, log and focus models directly, returning counts only | `CommercialEvent`, `CommercialTombstone`, `ActivityDaily`, `InternalAccessLog` | ADR 0015, SR-27 to SR-30 |
+| `catalog` | Public product catalog (`/api/v1/public/*`), the internal Lúmina OS management API (`/internal/catalog/v1/`, off unless `INTERNAL_CATALOG_API_ENABLED`), the technical profile that `/internal/commercial/v1/profile` is built from (ADR 0017), debounced rebuild webhooks; no user data | `ProductProfile`, `ProductTechnicalProfile`, `CatalogFeature`, `CatalogPlan`, `CatalogPlanPrice`, `CatalogPlanFeature`, `CatalogFaq`, `CatalogIdempotencyRecord`, `CatalogChangeLog` | ADR 0016, ADR 0017 |
 
 Why sync lives in `tracking`: it only writes logs and sessions and needs the
 evaluation services right after applying them; `focus` exposes a service the
@@ -78,11 +81,11 @@ sync service calls for sessions.
 - **Authentication**: django-allauth headless (`browser` client), email and
   Google, mandatory email verification, session cookies `httpOnly`, `Secure`,
   `SameSite=Lax`, CSRF; Argon2id password hashing
-  (`/docs/adr/0010-session-auth-httponly-cookies.md`).
+  (`api/docs/adr/0010-session-auth-httponly-cookies.md`).
 - **Contract**: drf-spectacular generates the schema; a test compares it with
-  `/docs/api/openapi.yaml` (allauth paths excluded).
+  `api/openapi.yaml` (allauth paths excluded).
 - **Errors**: RFC 9457 with a stable `code` everywhere except allauth
-  (`/docs/api/README.md`).
+  (`api/docs/reference/conventions.md`).
 - **Translations**: Django `gettext` for every server-generated string; the
   locale comes from the account or `Accept-Language`.
 - **Secrets at rest**: OAuth tokens encrypted with `MultiFernet`
@@ -94,7 +97,7 @@ sync service calls for sessions.
 - **Internal commercial API**: the only cross-user read path of the API. Its
   views never use `OwnerScopedMixin` or the session authentication, and the
   public views never use its authentication class
-  (`/docs/adr/0015-internal-commercial-integration-with-lumina-os.md`).
+  (`api/docs/adr/0015-internal-commercial-integration-with-lumina-os.md`).
 - **Admin**: Django Admin at `ADMIN_URL_PATH`, `is_staff` only, network
   restricted by the proxy, CSP headers; it shows only what support needs.
 

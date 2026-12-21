@@ -7,10 +7,10 @@ start screens wait for their `@mikairo/ui` components.
 How the user reviews and changes their profile and preferences after the
 onboarding: personal details, password, onboarding answers and starting
 point, language, theme, timezone, week start day and signed-in devices.
-Rules: R1, R12 and R31 of `/docs/product/business-rules.md`, items 1 and 12
-of `/docs/product/mvp-scope.md`, SR-3 and SR-8 of
-`/docs/security/security-requirements.md`, `/docs/product/onboarding.md`
-("Answers after onboarding") and `/docs/product/navigation.md` ("Settings
+Rules: R1, R12 and R31 of `api/docs/product/business-rules.md`, items 1 and 12
+of `api/docs/product/mvp-scope.md`, SR-3 and SR-8 of
+`api/docs/security/security-requirements.md`, `api/docs/product/onboarding.md`
+("Answers after onboarding") and `api/docs/product/navigation.md` ("Settings
 and profile"). Other Settings screens have their own flows: the calendar
 (flow 12), focus presets (flow 16), notices and device alerts (flow 18), the
 app, install and sync (flow 20), and export, consent and account deletion
@@ -125,7 +125,7 @@ Saturday.
 
 ## API
 
-Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
+Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 ### Operations
 

@@ -1,6 +1,6 @@
 # API conventions
 
-Last updated: 10-11-2026
+Last updated: 20-12-2026
 
 Conventions of the Mikairo REST API. The API is **contract-first**:
 `api/openapi.yaml` (OpenAPI 3.1, at the repository root's `api/` folder) is
@@ -59,12 +59,14 @@ first.
 
 - JSON (`application/json; charset=utf-8`) with snake_case names, except:
   export download (`application/zip`) and errors (`application/problem+json`).
-- Ids: UUID strings on every model. `HabitLog` and `FocusSession` accept the
-  UUID generated on the client.
+- Ids: UUID strings on every model. `HabitLog`, `FocusSession` and
+  `StopwatchRun` accept the UUID generated on the client.
 - Instants: RFC 3339 in UTC (`2026-11-09T14:30:00Z`). Local days
   (`local_date`, `from`, `to`, `period_start`): `YYYY-MM-DD`, interpreted in
   the user's timezone.
-- Quantities: JSON numbers with at most two decimals, parsed as `Decimal`.
+- Quantities: JSON integers in the base unit of their unit (ADR 0019
+  section 2). Percentages (`compliance_pct`, `progress_pct`) are numbers with
+  at most two decimals.
 - Enums: stable lowercase codes (`GET /meta/enums`); the frontend translates
   labels. Weekday lists use ISO numbers `1..7` (`1 = Monday`);
   `week_start_day` uses `0..6` (`0 = Monday`).
@@ -86,8 +88,9 @@ first.
 - **Cursor** for large lists: logs, focus sessions, coin transactions,
   notifications, reports. Query `cursor` (opaque) and `limit` (1 to 200, default 50).
   Response `{ "next": url|null, "previous": url|null, "results": [] }`
-  (DRF `CursorPagination`). Ordering is fixed per endpoint.
-- **Page number** for small lists: categories, habits, reminders, history,
+  (DRF `CursorPagination`). Ordering is fixed per endpoint. A malformed
+  cursor answers `400 invalid_cursor`.
+- **Page number** for small lists: labels, habits, reminders, history,
   presets, calendar sources and series, milestones. Query
   `page` and `page_size` (1 to 100, default 50). Response
   `{ "count", "next", "previous", "results" }`.
@@ -135,8 +138,8 @@ documented per endpoint; there is no free `ordering` parameter.
 - `429 rate_limited` with `Retry-After` (seconds).
 - Scopes (defaults, configuration not code, `API_RATE_LIMITS`): `anon`
   60/min per IP, `user` 600/min, `sync` 60/min, `calendar_sync` 1/min,
-  `calendar_connect` 10/hour, `export` 2/day, `import` 10/hour, `purchase`
-  20/hour, `account_delete` 3/hour, `account_restore` 20/hour per IP. Allauth (`ACCOUNT_RATE_LIMITS`): `login`
+  `calendar_connect` 10/hour, `export` 2/day, `purchase`
+  20/hour, `account_delete` 3/hour (`DELETE /me` only), `account_restore` 20/hour per IP. Allauth (`ACCOUNT_RATE_LIMITS`): `login`
   30/min per IP, `login_failed` 10/min per IP and 5 per 5 min per account
   with progressive lockout, `signup` 20/hour per IP, `confirm_email` 1 per 3
   min per address, `reset_password` 20/min per IP and 1 per 20 s per address.
@@ -157,7 +160,9 @@ documented per endpoint; there is no free `ordering` parameter.
 
 ## Concurrency
 
-- Every `PATCH` accepts `If-Unmodified-Since` (HTTP-date) or the resource's
+- Every `PATCH` except `/me/onboarding-answers`, `/subcategories/{id}`,
+  `/integrations/calendar/sources/{id}`, `/backlog-stages/{id}` and
+  `/backlog-items/{id}` accepts `If-Unmodified-Since` (HTTP-date) or the resource's
   `updated_at` in the body. If the server copy is newer, it answers
   `409 stale_update` with `current`. Sync applies last-write-wins instead
   (R13).
@@ -166,7 +171,7 @@ documented per endpoint; there is no free `ordering` parameter.
 
 `Accept-Language` for anonymous requests; the account `locale` once
 authenticated. Translated: problem `title`, `detail` and field messages,
-milestone messages, import row messages, emails. Everything else is a code.
+milestone messages, emails. Everything else is a code.
 
 ## Security headers and CORS
 

@@ -66,7 +66,7 @@ Requests through `SUPPORT_EMAIL` (`contact@luminaw.co` for now) are answered wit
 1. Registration shows the privacy policy and terms (both languages) with a
    required checkbox; the policy version is stored with the consent. The
    version the server accepts is `PRIVACY_POLICY_VERSION`
-   (`/docs/VARIABLES.md`), served to the PWA by `GET /meta/enums`.
+   (`api/docs/VARIABLES.md`), served to the PWA by `GET /meta/enums`.
 2. A separate, explicit checkbox authorizes processing of **sensitive data**
    (habits that may reveal health). The law makes this authorization optional
    for the user, but the account is not created without it: the signup and
@@ -115,12 +115,12 @@ Owner decision of 10-11-2026.
 - **Salir** keeps the deletion scheduled and leaves the user signed out.
 - After `purge_after` the account no longer exists: no restore is offered and
   the purge job deletes it.
-- Security of the restore step: `/docs/security/security-requirements.md`
-  (SR-16) and `/docs/security/threat-model.md`.
+- Security of the restore step: `api/docs/security/security-requirements.md`
+  (SR-16) and `api/docs/security/threat-model.md`.
 
 ## Security measures (summary)
 
-Detailed in `/docs/security/security-requirements.md`: encryption in transit and
+Detailed in `api/docs/security/security-requirements.md`: encryption in transit and
 of backups, OAuth tokens encrypted at rest, per-user isolation, audit trail,
 minimal calendar cache, log scrubbing, access restricted to the controller's
 staff by need.
@@ -128,7 +128,7 @@ staff by need.
 ## International transfers
 
 - Hosting: Hostinger VPS, data center location chosen at provisioning
-  (document it in `/docs/deployment/vps-hostinger.md` once decided; prefer a
+  (document it in `deploy/docs/vps-hostinger.md` once decided; prefer a
   jurisdiction with an adequate level of protection or sign standard clauses).
 - Brevo (EU-based) and Google (global): covered by their terms; listed in the
   policy as transfers.

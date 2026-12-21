@@ -2,11 +2,11 @@
 
 Status: approved by the owner on 18-12-2026. Built in
 the API with flows 06, 07 and 08 in the habit core block; it has no screen
-of its own (Today, Week, Calendar, Dashboard and the reports read it).
+of its own (Today, Calendar, the habit detail and the reports read it).
 
 The server judges every closed period of every habit, keeps the streaks,
 pays coins, closes horizons and grants milestones. Rules: R3 to R6, R8, R9,
-R18 and R19 of `/docs/product/business-rules.md` and ADR 0019 sections 3
+R18 and R19 of `api/docs/product/business-rules.md` and ADR 0019 sections 3
 to 5. Code: `tracking/services/evaluation.py`, `tracking/scoring.py`,
 `habits/schedule.py`.
 
@@ -59,8 +59,8 @@ a biweekly period is anchored on the habit's first week.
 
 Kept per streak horizon (day, week, month, quarter) in `HabitStreak`; a
 biweekly period adds two weeks. A met period adds to the streak; a failed
-one resets it; a day protected by a freeze neither adds nor resets it. The open period adds once met and
-never breaks it. The habit caches the streak of its own horizon.
+one resets it; a day protected by a freeze neither adds nor resets it. The open period of a build habit
+adds once met; no open period breaks it. The habit caches the streak of its own horizon.
 
 ## Coins and freezes
 
@@ -74,7 +74,8 @@ never breaks it. The habit caches the streak of its own horizon.
 
 ## Implementation horizon
 
-Every habit has a horizon of 7, 30 or 90 days (`HabitHorizon`). When it
+Every habit has a horizon of 7, 30 or 90 days, or the rest of its goal's
+period when linked to a goal (flow 13) (`HabitHorizon`). When it
 ends, it closes on the 90% rule over its due occurrences. Approved: the app
 offers to archive the habit. Failed or approved, an active habit opens the
 next horizon at once.

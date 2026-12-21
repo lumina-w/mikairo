@@ -9,10 +9,10 @@ it during a block of the habit's calendar series, picks the backlog items
 the session will work on (its plan), ticks them while the timer runs and
 closes it; the time counts toward the habit and the plan is kept as a
 reference. Rules: R15, R16, R17, R27 and R30 of
-`/docs/product/business-rules.md`, ADR 0019 section 7 and ADR 0020 sections
+`api/docs/product/business-rules.md`, ADR 0019 section 7 and ADR 0020 sections
 8 and 12, the `FocusSession` and `SessionPlanItem` entities of
-`/docs/data-model/redesign.md` and the Sessions item of
-`/docs/product/navigation.md`. The backlog itself is flow 15.
+`api/docs/data-model/redesign.md` and the Sessions item of
+`api/docs/product/navigation.md`. The backlog itself is flow 15.
 
 ## Contents
 
@@ -72,7 +72,7 @@ time is the only condition (R16, R27).
 
 ## API
 
-Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
+Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 ### Operations
 

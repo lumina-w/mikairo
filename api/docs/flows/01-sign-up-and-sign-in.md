@@ -3,9 +3,9 @@
 Status: approved by the owner on 18-12-2026.
 
 Email or Google sign up, email verification, email or Google sign in and
-sign out. Rules: `/docs/product/mvp-scope.md` §1,
-`/docs/security/security-requirements.md` (SR-3 to SR-8, SR-10, SR-13) and
-`/docs/privacy/privacy-requirements.md`. What happens after the first sign
+sign out. Rules: `api/docs/product/mvp-scope.md` §1,
+`api/docs/security/security-requirements.md` (SR-3 to SR-8, SR-10, SR-13) and
+`api/docs/privacy/privacy-requirements.md`. What happens after the first sign
 in is flow 03 (onboarding). Password recovery is flow 02.
 
 ## Contents

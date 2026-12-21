@@ -6,9 +6,9 @@ Status: approved by the owner on 18-12-2026. API built on 18-12-2026
 
 The user times a free habit that uses Time, pauses and resumes it, and on
 stop confirms the minutes, which become a normal log. Rules: R13, R25, R28
-and R30 of `/docs/product/business-rules.md`, item 18 of
-`/docs/product/mvp-scope.md`, ADR 0020 and `StopwatchRun` in
-`/docs/data-model/redesign.md`.
+and R30 of `api/docs/product/business-rules.md`, item 18 of
+`api/docs/product/mvp-scope.md`, ADR 0020 and `StopwatchRun` in
+`api/docs/data-model/redesign.md`.
 
 ## Contents
 

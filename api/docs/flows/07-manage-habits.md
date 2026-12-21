@@ -6,8 +6,8 @@ wait for their `@mikairo/ui` components.
 
 The user lists, edits, archives, unarchives and deletes habits, and manages
 their reminders. Rules: R6, R7, R8, R14, R21 to R26 of
-`/docs/product/business-rules.md`, ADR 0019 sections 3 and 5, ADR 0020
-sections 2 to 6 and the model in `/docs/data-model/erd.md`.
+`api/docs/product/business-rules.md`, ADR 0019 sections 3 and 5, ADR 0020
+sections 2 to 6 and the model in `api/docs/data-model/erd.md`.
 
 ## Contents
 
@@ -22,11 +22,11 @@ sections 2 to 6 and the model in `/docs/data-model/erd.md`.
    category, subcategory, label, link type or title search.
 2. **Edit.** Title, description, label, extra unit, moments, horizon
    length, end of the recurrence, reminders and, for a calendar habit, its
-   series apply at once. Rule fields (minimum, target, serving, frequency,
+   series apply at once. Rule fields (minimum, target, frequency,
    weekdays, times per week, monthly form, month days) apply from the next
    period (R6), and the habit shows the pending change. Subcategory, kind,
-   unit, currency, link type and repeatable never change (R26): the user
-   creates another habit instead.
+   unit, currency, link type, repeatable and serving never change (R26):
+   the user creates another habit instead.
 3. **Limits.** A quit habit never raises its limit or its target. A build
    habit can raise them at any time; lowering either waits for the next
    horizon.

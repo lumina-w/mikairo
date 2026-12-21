@@ -1,6 +1,6 @@
 # User flows
 
-Last updated: 19-12-2026
+Last updated: 20-12-2026
 
 One file per user flow, each with the functional definition of its API and
 web parts: what the user does, in which order, which data is required or
@@ -10,7 +10,7 @@ built only with `@mikairo/ui` components; each file lists the components its
 screens need.
 
 Each flow is implemented backend first: contract (`api/openapi.yaml` and
-`/docs/reference/endpoints.md`), then the API with its tests, then the web
+`api/docs/reference/endpoints.md`), then the API with its tests, then the web
 types and mocks, then the screens once their components exist in `ui/`.
 
 | # | Flow | File | Status |

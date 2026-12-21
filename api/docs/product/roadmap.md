@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 17-12-2026
+Last updated: 20-12-2026
 
 > **No Phase 2 work starts until every MVP item is complete.**
 
@@ -24,11 +24,12 @@ delivery.
 
 ## MVP
 
-Status: build phase. The backend side of product items 1 to 15 is built and
-merged into `mikairo-back` `dev` (every contract operation served). The PWA
-side is built and merged into `mikairo-front` `dev` on the visual design of
-`design/`. The landing is built in `mikairo-page` `dev`. Product items stay
-open until confirmed against `quality/definition-of-done.md`.
+Status: build phase, one monorepo (ADR 0018). The `api` side of product
+items 1 to 18 is built (every contract operation served; flow by flow detail
+in `api/docs/roadmap.md`). The `web` side was built on the visual design of
+`design/` and is being redone flow by flow on `@mikairo/ui`. The landing is
+built in `page`. Product items stay open until confirmed against
+`quality/definition-of-done.md`.
 
 ### Foundations
 
@@ -47,7 +48,8 @@ open until confirmed against `quality/definition-of-done.md`.
       vite-plugin-pwa, Dexie schema, react-i18next, CI caller
       (`shared-ci-vite-react.yml`). Built in mikairo-front PR 2 with its own
       `ci.yml` (lint, types, tests, build, budget, audit, gitleaks, e2e);
-      the shared caller is not used yet
+      the shared caller is not used yet (now the `web` jobs of the root
+      `ci.yml`)
 - [ ] `page`: landing, localized routes, external waitlist form and
       WhatsApp contact built; legal review, remaining CI checks and Vercel
       project pending (see `page/docs/roadmap.md`)
@@ -55,43 +57,45 @@ open until confirmed against `quality/definition-of-done.md`.
       Spanish and English and merged into `dev`; waits for
       the Vercel project, the `DOCS_DOMAIN` record and the screenshots
 - [ ] Deployment: VPS Compose project for `stg`, proxy with TLS, backups
-      (`deployment/vps-hostinger.md`). The scripts, the backup and restore
-      tests and the CD workflows are in `mikairo-back` `dev` (10-11-2026); the
+      (`deploy/docs/vps-hostinger.md`). The scripts, the backup and restore
+      tests and the CD workflows are in `deploy/` and `.github/workflows/` (10-11-2026); the
       item waits for the VPS, the Cloudflare rules and the GitHub
       environments with the deploy secrets
-
-- [ ] Internal commercial integration with Lúmina OS (product item 16, ADR
-      0015, pilot of LW-STD-IPI 1.0.0): design approved 01-12-2026;
-      `api` implementation, Cloudflare Access rule and privacy
-      policy update pending
 
 ### Product items (numbering follows `product/mvp-scope.md`)
 
 - [ ] 1. Accounts: email + password with verification and recovery through
       Brevo, Google sign-in, timezone, week start day, per-user isolation
-- [ ] 2. Categories
+- [ ] 2. Life areas: the fixed tree, "Otro" subcategories, labels (R21 to R24)
 - [ ] 3. Habits: types, link modes, units, minimum and target, frequencies,
       multiple logs, reminders (local notifications), archive status
 - [ ] 4. Offline logging: Dexie tables, outbox, `/sync/` push and pull,
       client-UUID idempotency, last-write-wins, sync report
 - [ ] 5. Compliance rules R1 to R6
-- [ ] 6. Automatic archive (R8)
+- [ ] 6. Archive proposal (R8)
 - [ ] 7. Milestones (R9)
-- [ ] 8. Weekly report (R11)
+- [ ] 8. Reports of each week, month and quarter (R11, R29)
 - [ ] 9. Week header (R12)
 - [ ] 10. Google Calendar integration: OAuth, encrypted tokens, calendar
       selection, incremental sync every 15 minutes, manual sync, orphan
       handling (R14), connector interface
 - [ ] 11. Sessions module: presets, state machine, timestamp-based timer,
-      focus minutes into logs (R15 to R17), local notifications, iOS notes
-- [ ] 12. Views: Today, Week, Monthly calendar, Sessions, Dashboard (filters,
-      indicators, bars, donut, line, heatmap, planned vs logged, focus
-      minutes), Archive, Settings
+      focus minutes summed per habit (R15 to R17), session plans (R27),
+      local notifications, iOS notes
+- [ ] 12. Views (`product/navigation.md`): Today, Goals, Habits (with the
+      archive), Sessions, Stopwatch, Calendar (week and month), Reports,
+      Settings
 - [x] 13. CSV import: removed from the MVP on 18-12-2026 (see Phase 2)
 - [ ] 14. Gamification: coins (R18), streak freeze (R19), configurable
       parameters
 - [ ] 15. Privacy: export, account deletion, privacy policy (Law 1581, GDPR
       ready), Habeas Data authorization, terms, in both languages
+- [ ] 16. Internal commercial integration with Lúmina OS (ADR 0015, pilot
+      of LW-STD-IPI): `api` built (`commercial` app); Cloudflare Access rule
+      and privacy policy update pending
+- [ ] 17. Goals and plans: SMART goals, metrics, horizons, backlogs (ADR
+      0019, ADR 0020)
+- [ ] 18. Stopwatch (R28)
 
 ### Quality and release
 

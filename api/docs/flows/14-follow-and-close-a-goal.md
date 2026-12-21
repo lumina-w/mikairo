@@ -9,9 +9,9 @@ the goal shows its progress against the expected pace. After the deadline
 the goal closes approved or failed, pays or deducts coins, and offers to
 archive it (approved) or to reschedule it (failed). Creating a goal is
 flow 13; repurchasing a locked horizon is flow 19. Rules: R18, R26 and R30
-of `/docs/product/business-rules.md`, item 17 of `/docs/product/mvp-scope.md`,
+of `api/docs/product/business-rules.md`, item 17 of `api/docs/product/mvp-scope.md`,
 ADR 0019 sections 6 and 8, ADR 0020 sections 7 and 8, and the Goal detail
-of `/docs/product/navigation.md`.
+of `api/docs/product/navigation.md`.
 
 ## Contents
 
@@ -66,7 +66,7 @@ of `/docs/product/navigation.md`.
 
 ## API
 
-Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
+Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 ### Operations
 
@@ -189,8 +189,9 @@ for each user:
      unlink or change goal (`habit_feeds_metric`), so a metric never loses
      its source halfway. Before that, unlinking still clears the metric's
      habit, as flow 13 does.
-   - A plan progress metric (backlogs, flow 15) cannot be created until
-     flow 15 exists; today it would always read 0 and fail the goal.
+   - A plan progress metric reads the backlogs of the goal's calendar
+     habits (flow 15): items done in the counted days over the items
+     counted; it needs a calendar habit linked to the goal.
 4. **Readings.** One value per metric and day, the same day replaces it,
    any day from the first counted day to the deadline, so a forgotten
    value can be entered late. The current value is the value of the latest

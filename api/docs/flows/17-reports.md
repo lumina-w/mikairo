@@ -7,10 +7,10 @@ recommended); API built on 19-12-2026. The Reports screen waits for its
 Reports tell the user how a week, a month or a quarter went: habits, branches
 of the tree, goals, focus time and session plans, with any filter of the
 tree evaluated as a group. Reports replace the Dashboard. Rules: R11, R17,
-R25, R27 and R29 of `/docs/product/business-rules.md`, ADR 0019 (reports
-section) and ADR 0020 section 10, section 8 of `/docs/product/mvp-scope.md`,
-the `Report` entity of `/docs/data-model/redesign.md` and the Reports item
-of `/docs/product/navigation.md`. Period results come from flow 10.
+R25, R27 and R29 of `api/docs/product/business-rules.md`, ADR 0019 (reports
+section) and ADR 0020 section 10, section 8 of `api/docs/product/mvp-scope.md`,
+the `Report` entity of `api/docs/data-model/redesign.md` and the Reports item
+of `api/docs/product/navigation.md`. Period results come from flow 10.
 
 ## Contents
 
@@ -84,7 +84,7 @@ next to it.
 
 ## API
 
-Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
+Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 ### Operations
 

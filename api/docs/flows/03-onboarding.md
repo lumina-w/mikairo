@@ -1,14 +1,14 @@
 # Flow 03. Onboarding
 
 Status: approved, 18-12-2026. API built; web pending its components. Built from the definition the owner closed in
-`/docs/product/onboarding.md`; that file keeps the reasons and the starting
+`api/docs/product/onboarding.md`; that file keeps the reasons and the starting
 point rules.
 
 What a new account goes through after its first sign in (flow 01): personal
 details, a password for Google accounts, preferences, six profiling
 questions, the starting point, the first habit and the optional calendar.
-Rules: `/docs/product/mvp-scope.md` §1, R31 in
-`/docs/product/business-rules.md` and `/docs/privacy/privacy-requirements.md`.
+Rules: `api/docs/product/mvp-scope.md` §1, R31 in
+`api/docs/product/business-rules.md` and `api/docs/privacy/privacy-requirements.md`.
 
 ## Contents
 

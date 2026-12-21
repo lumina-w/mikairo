@@ -1,23 +1,23 @@
 # Business rules
 
-Last updated: 18-12-2026
+Last updated: 20-12-2026
 
 > **Being rewritten (ADR 0019, 17-12-2026, and ADR 0020, 18-12-2026).** The
 > owner moved goals, the fixed life-area tree, evaluation horizons and
 > calendar plans into the MVP, then fixed the tree content, labels, units,
-> session plans and the stopwatch. Where R2, R5, R9, R11, R13 and R15 to
-> R19 below differ from
-> `/docs/adr/0019-goals-life-areas-and-horizons-in-the-mvp.md` or
-> `/docs/adr/0020-tree-content-labels-units-and-session-plans.md`, the ADRs
-> win until these rules are rewritten with the data model and the contract.
-> R3, R4, R6, R8, R20 and R21 to R31 already follow them, and since
-> 18-12-2026 the code of the habit core (flows 06, 07, 08 and 10) does too.
+> session plans and the stopwatch. Where R2, R5, R13 and R15 to R17 below
+> differ from
+> `api/docs/adr/0019-goals-life-areas-and-horizons-in-the-mvp.md` or
+> `api/docs/adr/0020-tree-content-labels-units-and-session-plans.md`, the ADRs
+> win until these rules are rewritten. R3, R4, R6, R8, R9, R11, R18, R19, R20
+> and R21 to R31 already follow them (R9, R11, R18 and R19 were rewritten
+> with flows 17, 18 and 19 on 19-12-2026).
 
 Every rule has an identifier (`R1`, `R2`, ...) that other documents and tests
 reference: a test that covers a rule carries its id in its name
 (`test_r3_...`). Rules are implemented in the `services/` packages of
-`api` (`/docs/architecture/backend-modules.md`), never in views or
-serializers. Field names are the ones of `/docs/data-model/erd.md`. All
+`api` (`api/docs/architecture/backend-modules.md`), never in views or
+serializers. Field names are the ones of `api/docs/data-model/erd.md`. All
 computations happen in the user's timezone unless a rule says otherwise.
 
 ## Time and periods
@@ -29,7 +29,7 @@ computations happen in the user's timezone unless a rule says otherwise.
 - A `HabitLog` stores the `local_date` (`YYYY-MM-DD`) it belongs to, chosen on
   the device with the account timezone. The server accepts `local_date` up to
   one day after the user's current local date (devices ahead of midnight) and
-  any past date after the habit's creation date.
+  any past date from the habit's start date (`start_date`).
 
 Edge cases:
 
@@ -56,7 +56,7 @@ Edge cases:
 - Weekly: seven days starting on the user's `week_start_day`.
 - Monthly: the calendar month in the user's timezone.
 - A period closes at the user's local midnight after its last day. The
-  hourly evaluation job (`/docs/architecture/background-jobs.md`) evaluates every
+  hourly evaluation job (`api/docs/architecture/background-jobs.md`) evaluates every
   closed, not yet evaluated period.
 
 ## Compliance
@@ -80,9 +80,11 @@ Rewritten on 18-12-2026 with the habit core (ADR 0019 sections 3 and 4).
   reached each level, capped at the times it requires.
 - Every frequency is judged on several horizons (flow 10); the first, its
   own, pays coins, takes freezes and drives milestones.
-- Day status shown by the views: `met`, `partial`, `missed` (a closed due
-  day below the minimum), `pending` (today or later), `not_due`, `protected`
-  (R19).
+- Day status shown by the views (`DayStatus`): `failed`, `minimum`,
+  `partial` or `target` for the due days of day-specific forms; `pending`
+  for today until it reaches a state, and for later days; `not_due`;
+  `protected` (R19); `logged` or `empty` for the days of counted forms
+  (weekly X times, quarterly).
 
 Example: water, minimum 2000 ml, target 3000 ml, daily. Logs of 500, 700 and
 900 ml sum 2100 ml: `partial`, approved at the minimum.
@@ -124,7 +126,8 @@ Edge cases:
   `met_minimum` or `protected_by_freeze`, counted in the habit's frequency
   unit (days, weeks or months). `not_due` days are skipped, not counted.
 - The current period never breaks the streak while it is open; views show it
-  as in progress and add it to the streak once it is met.
+  as in progress and, for a build habit, add it to the streak once it is
+  met; a quit habit's open period never adds.
 - Periods that touch a day the habit was archived are not evaluated (R8):
   they are skipped, like `not_due` days, so the streak is paused, not
   broken.
@@ -271,7 +274,7 @@ and the "keep logging" switch are gone.
   `not_found` (never reveals ownership).
 - An `updated_at` more than 24 hours in the future is replaced by the server
   time and the item is flagged `clock_skew`.
-- Protocol detail in `/docs/architecture/offline-sync.md`.
+- Protocol detail in `api/docs/architecture/offline-sync.md`.
 
 Edge cases:
 
@@ -331,7 +334,7 @@ Edge cases:
 - Sessions are timed only: manual sessions no longer exist (flow 16,
   decision 1). Those recorded before keep `source = manual` and keep
   counting.
-- The time of a calendar-linked habit measured in minutes or hours is the sum
+- The time of a calendar-linked habit measured in minutes is the sum
   of its sessions; `HabitLog`s are refused on it
   (`422 habit_tracked_by_sessions`).
 - **Session across midnight**: its focused seconds are attributed to each
@@ -354,12 +357,12 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
 
 ### R18. Coins
 
-- Settings (server configuration, `/docs/VARIABLES.md`): `COINS_MINIMUM` (2),
+- Settings (server configuration, `api/docs/VARIABLES.md`): `COINS_MINIMUM` (2),
   `COINS_PARTIAL` (4) and `COINS_TARGET` (6) are the daily amounts; weekly,
   biweekly, monthly and quarterly periods multiply them by 3, 6, 12 and 36
   (flow 19). A failed period deducts twice the minimum of its frequency.
 - A period of the habit's own frequency pays by its level: a day by its
-  state (`minimum`, `partial`, `target`, R2); a longer period `target` when
+  state (`minimum`, `partial`, `target`, R3); a longer period `target` when
   `approved_target`, `partial` when approved with at least half of the
   needed occurrences at the target, else `minimum`. Reasons
   `habit_minimum`, `habit_partial`, `habit_target`, `habit_failed`.
@@ -413,8 +416,7 @@ focused minutes give 2.5 h: `met_minimum`, not `met_target`.
   `freeze_limit_reached`.
 - A frozen day counts as met for its week and month, keeps the day streak
   alive without adding to it (no streak or milestone day), still deducts its
-  coins, counts as failed for the implementation horizon and does not
-  count toward R8.
+  coins and counts as failed for the implementation horizon.
 
 ## Import
 
@@ -429,7 +431,7 @@ import is a Phase 2 item of `roadmap.md`.
 ### R21. The tree
 
 - Every habit and goal sits in the fixed tree of
-  `/docs/product/life-area-tree.md`: 8 areas, 27 categories and 138 factory
+  `api/docs/product/life-area-tree.md`: 8 areas, 27 categories and 138 factory
   subcategories, each with one polarity and its allowed units. That file is
   part of these rules.
 - A habit sits in a subcategory (factory or "Otro"), never higher. Its kind
@@ -465,8 +467,10 @@ import is a Phase 2 item of `roadmap.md`.
 
 - **Name key** of labels, "Otro" subcategories and habit titles: lowercase,
   accents and diaeresis stripped (ñ stays distinct from n), trimmed, inner
-  spaces collapsed to one. Digits and special characters are refused with
-  `name_invalid_characters`, never dropped silently.
+  spaces collapsed to one. For labels and "Otro" subcategories, digits and
+  special characters are refused with `name_invalid_characters`, never
+  dropped silently. A habit title's key ignores punctuation; digits in a
+  title are refused with `title_has_digits`.
 - The display name keeps the user's casing, trimmed and with single spaces.
 - A custom name is stored in the language it was created in, with an
   optional name in the other language; without it the original is shown in
@@ -564,8 +568,8 @@ import is a Phase 2 item of `roadmap.md`.
 
 - Goals, labels, "Otro" subcategories and backlogs are created and edited
   online, like habits; the interface says so when offline.
-- Logs, stopwatch logs and ticking the items of a session plan work offline
-  through the outbox (R13).
+- Logs, focus sessions, stopwatch runs, ticked session plan items and
+  outcome metric readings work offline through the outbox (R13).
 - Reminders, moments of the day and the stopwatch use local notifications.
 
 ## Accounts
@@ -575,4 +579,4 @@ import is a Phase 2 item of `roadmap.md`.
 - The birth date is mandatory during onboarding and the user must be 18 or
   older, computed in the user's timezone. A younger date is refused with
   `age_below_minimum` and is not stored. Detail in
-  `/docs/product/onboarding.md`.
+  `api/docs/product/onboarding.md`.

@@ -8,9 +8,9 @@ wait for their `@mikairo/ui` components.
 The user connects one Google account read-only, chooses which of its
 calendars count, keeps them in sync and can disconnect at any time. Linked
 calendar habits survive every change of the connection, as R14 promises.
-Rules: R14 and R15 of `/docs/product/business-rules.md`, item 10 of
-`/docs/product/mvp-scope.md`, `/docs/architecture/calendar-integration.md`
-and the calendar entities of `/docs/data-model/erd.md` (unchanged by the
+Rules: R14 and R15 of `api/docs/product/business-rules.md`, item 10 of
+`api/docs/product/mvp-scope.md`, `api/docs/architecture/calendar-integration.md`
+and the calendar entities of `api/docs/data-model/erd.md` (unchanged by the
 redesign).
 
 ## Contents

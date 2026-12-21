@@ -3,8 +3,8 @@
 Status: approved by the owner on 18-12-2026.
 
 A signed-out user who forgot the password asks for a link and sets a new
-one. Rules: `/docs/product/mvp-scope.md` §1 and
-`/docs/security/security-requirements.md` (SR-3, SR-6, SR-7, SR-8, SR-13).
+one. Rules: `api/docs/product/mvp-scope.md` §1 and
+`api/docs/security/security-requirements.md` (SR-3, SR-6, SR-7, SR-8, SR-13).
 Changing the password while signed in is flow 04.
 
 ## Contents

@@ -8,9 +8,9 @@ listed in `web/docs/roadmap.md`.
 How the user installs the app, keeps it up to date and uses it with no
 connection: what is readable and writable offline, how pending changes and
 conflicts are shown, and what happens to local data on sign-out, account
-switch and session expiry. Rules: R13 of `/docs/product/business-rules.md`,
-item 4 of `/docs/product/mvp-scope.md`, ADR 0003 and ADR 0013, the protocol
-in `/docs/architecture/offline-sync.md` and, on the web side,
+switch and session expiry. Rules: R13 of `api/docs/product/business-rules.md`,
+item 4 of `api/docs/product/mvp-scope.md`, ADR 0003 and ADR 0013, the protocol
+in `api/docs/architecture/offline-sync.md` and, on the web side,
 `web/docs/pwa.md` and `web/docs/offline.md`.
 
 ## Contents
@@ -135,7 +135,7 @@ to load this screen") instead of an empty state.
 
 ## API
 
-Contract first: `api/openapi.yaml` and `/docs/reference/endpoints.md`.
+Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 
 ### Operations
 
