@@ -49,6 +49,7 @@ import {
   type DeviceProgress,
   type StepId,
 } from '@/features/onboarding/steps';
+import { type ChoiceField, choiceSteps } from '@/features/onboarding/choice-steps';
 import {
   type OnboardingAnswers,
   type OnboardingAnswersUpdate,
@@ -349,27 +350,6 @@ export function PreferencesStep({ user }: StepProps) {
     </StepFrame>
   );
 }
-
-type ChoiceField = 'intent' | 'main_obstacle' | 'daily_minutes' | 'current_tracking';
-
-const choiceSteps: Record<
-  ChoiceField,
-  { step: StepId; copy: string; options: readonly string[]; withDescription?: boolean }
-> = {
-  intent: {
-    step: 'intent',
-    copy: 'intent',
-    options: ['build', 'quit', 'both'],
-    withDescription: true,
-  },
-  main_obstacle: {
-    step: 'obstacle',
-    copy: 'obstacle',
-    options: ['time', 'motivation', 'forgetting', 'consistency'],
-  },
-  daily_minutes: { step: 'time', copy: 'time', options: ['5', '15', '30', '60_plus'] },
-  current_tracking: { step: 'tracking', copy: 'tracking', options: ['none', 'paper', 'other_app'] },
-};
 
 /** Steps 4, 7, 8 and 9: one answer out of a few option cards. */
 export function ChoiceStep({ answers, field, user }: StepProps & { field: ChoiceField }) {

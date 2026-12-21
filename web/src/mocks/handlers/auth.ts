@@ -47,7 +47,51 @@ const fieldError = (status: number, code: string, message: string, param?: strin
   errors: [{ code, message, ...(param ? { param } : {}) }],
 });
 
+/** The open sessions of the signed-in account; the first one is this device. */
+let sessions = [
+  {
+    id: 1,
+    user_agent: 'Firefox on Linux',
+    is_current: true,
+    created_at: 1766300000,
+    last_seen_at: 1766330000,
+  },
+  {
+    id: 2,
+    user_agent: 'Safari on iPhone',
+    is_current: false,
+    created_at: 1766000000,
+    last_seen_at: 1766320000,
+  },
+  {
+    id: 3,
+    user_agent: 'Chrome on Windows',
+    is_current: false,
+    created_at: 1765000000,
+    last_seen_at: 1766100000,
+  },
+];
+
 export const authHandlers = [
+  http.get('/auth/browser/v1/auth/sessions', () =>
+    HttpResponse.json({ status: 200, data: sessions }),
+  ),
+  http.delete('/auth/browser/v1/auth/sessions', async ({ request }) => {
+    const body = (await (request as Request).json()) as { sessions?: number[] };
+    sessions = sessions.filter((session) => !body.sessions?.includes(session.id));
+    return HttpResponse.json({ status: 200, data: sessions });
+  }),
+  // "wrong" as the current password fails; a change keeps this session and ends the others (SR-8).
+  http.post('/auth/browser/v1/account/password/change', async ({ request }) => {
+    const body = (await (request as Request).json()) as { current_password?: string };
+    if (body.current_password === 'wrong')
+      return HttpResponse.json(
+        fieldError(400, 'incorrect_password', 'Incorrect password.', 'current_password'),
+        { status: 400 },
+      );
+    sessions = sessions.filter((session) => session.is_current);
+    return HttpResponse.json(authenticated());
+  }),
   http.get('/auth/restore', () => {
     if (!mockSession.restore) return HttpResponse.json(unavailable(), { status: 410 });
     return HttpResponse.json({ purge_after: purgeAfter() });

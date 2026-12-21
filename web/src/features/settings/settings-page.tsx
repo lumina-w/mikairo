@@ -1,8 +1,15 @@
-import { Note } from '@/shared/ui/atoms/note';
-import { StatusText } from '@/shared/ui/atoms/status-text';
-import { Stack } from '@/shared/ui/atoms/stack';
-import { PanelSection } from '@/shared/ui/molecules/panel-section';
-import { ControlGroup } from '@/shared/ui/molecules/control-group';
+import {
+  Button,
+  ConfirmDialog,
+  ListRow,
+  ListSection,
+  NavItem,
+  PageLoading,
+  PageTemplate,
+  SettingsTemplate,
+  Stack,
+  Text,
+} from '@mikairo/ui';
 import {
   Bell,
   BookOpen,
@@ -13,34 +20,26 @@ import {
   Mail,
   MonitorSmartphone,
   RefreshCw,
+  Settings,
   Smartphone,
   Timer,
   Trash2,
-  User,
 } from 'lucide-react';
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Route, Routes, useNavigate } from 'react-router';
+import { Link, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { env } from '@/app/env/env';
-import { useMe, useUpdateMe } from '@/features/account/use-me';
+import { shouldFocusHeading } from '@/app/routing/route-focus';
+import { useMe } from '@/features/account/use-me';
 import { useLogout } from '@/features/auth/use-auth';
 import { useCalendarIntegration } from '@/features/integrations/use-calendar';
+import { SettingsCalendar } from '@/features/settings/settings-calendar';
+import { PreferencesSection } from '@/features/settings/settings-preferences';
+import { AnswersSection, ProfileSection } from '@/features/settings/settings-profile';
+import { useInstallPrompt } from '@/features/settings/use-install-prompt';
 import { usePublicProduct } from '@/shared/api/catalog';
 import { useOnline } from '@/shared/hooks/use-online';
-import { deviceTimeZone } from '@/shared/lib/dates';
 import { useSyncStore } from '@/shared/offline/sync-store';
-import { Button } from '@/shared/ui/atoms/button';
-import { Banner } from '@/shared/ui/molecules/banner';
-import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
-import { ExternalListRow } from '@/shared/ui/molecules/external-list-row';
-import { SegmentedControl } from '@/shared/ui/molecules/segmented-control';
-import { SelectField } from '@/shared/ui/molecules/select-field';
-import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
-import { Page } from '@/shared/ui/templates/page';
-import { PageLoader } from '@/app/layout/page-loader';
-import { SettingsTemplate } from '@/shared/ui/templates/settings-template';
-import { SettingsCalendar } from '@/features/settings/settings-calendar';
-import { useInstallPrompt } from '@/features/settings/use-install-prompt';
 
 const SettingsNotifications = lazy(() =>
   import('@/features/settings/settings-notifications').then((m) => ({
@@ -60,179 +59,238 @@ const SettingsSync = lazy(() =>
   import('@/features/settings/settings-sync').then((m) => ({ default: m.SettingsSync })),
 );
 
-function iconOf(Icon: typeof User) {
-  return <Icon size={18} strokeWidth={1.75} aria-hidden="true" />;
-}
-
-/** Settings index (15a, 15h): profile, preferences, calendar, notifications and focus, data and privacy, app. */
+/** Settings index (15a, 15h, flow 04): profile, answers, preferences, then the other sections. */
 function SettingsIndex() {
-  const { t } = useTranslation(['settings', 'common', 'onboarding', 'auth']);
+  const { t } = useTranslation(['settings', 'common', 'auth']);
   const navigate = useNavigate();
   const online = useOnline();
   const me = useMe();
-  const update = useUpdateMe();
   const logout = useLogout();
   const calendar = useCalendarIntegration({ enabled: online });
   const product = usePublicProduct();
   const pending = useSyncStore((state) => state.pendingCount);
   const install = useInstallPrompt();
   const [confirmLogout, setConfirmLogout] = useState(false);
-  const zones = useMemo(() => {
-    const detected = deviceTimeZone();
-    const all =
-      typeof Intl.supportedValuesOf === 'function'
-        ? Intl.supportedValuesOf('timeZone')
-        : [detected];
-    const current = me.data?.timezone ?? detected;
-    return [current, ...all.filter((zone) => zone !== current)].map((zone) => ({
-      value: zone,
-      label: zone.replaceAll('_', ' '),
-    }));
-  }, [me.data?.timezone]);
 
-  if (!me.data) return <PageLoader />;
+  if (!me.data) return <PageLoading label={t('title')} />;
   const user = me.data;
-  const save = (patch: Parameters<typeof update.mutate>[0]) => update.mutate(patch);
+  const supportEmail = product.data?.support_email || env.supportEmail;
+  const newWindow = t('common:a11y.newWindow');
 
   return (
-    <Stack gap="6">
-      <ListSection title={t('sections.profile')}>
-        <ListRow icon={iconOf(User)} title={user.display_name} subtitle={user.email} />
-      </ListSection>
-      <PanelSection id="prefs" title={t('sections.preferences')}>
-        {!online ? <Banner variant="offline">{t('common:onlineOnly')}</Banner> : null}
-        <SelectField
-          label={t('preferences.timezone')}
-          value={user.timezone}
-          disabled={!online}
-          options={zones}
-          onChange={(event) => save({ timezone: event.target.value })}
-        />
-        <ControlGroup label={t('preferences.weekStart')}>
-          <SegmentedControl
-            label={t('preferences.weekStart')}
-            value={String(user.week_start_day)}
-            onChange={(value) => save({ week_start_day: Number(value) })}
-            options={[
-              { value: '0', label: t('onboarding:step1.monday') },
-              { value: '6', label: t('onboarding:step1.sunday') },
-              { value: '5', label: t('onboarding:step1.saturday') },
-            ]}
-          />
-        </ControlGroup>
-      </PanelSection>
+    <Stack gap={6}>
+      <ProfileSection user={user} />
+      <AnswersSection user={user} />
+      <PreferencesSection user={user} />
       <ListSection title={t('sections.calendar')}>
         <ListRow
-          icon={iconOf(CalendarDays)}
+          as="li"
+          divider
+          icon={CalendarDays}
           title={t('calendar.title')}
           value={calendar.data?.connected ? t('calendar.connected') : t('calendar.notConnected')}
-          to="/settings/calendar"
-        />
+          control="chevron"
+          asChild
+        >
+          <Link to="/settings/calendar" />
+        </ListRow>
       </ListSection>
       <ListSection title={t('sections.notificationsAndFocus')}>
         <ListRow
-          icon={iconOf(Bell)}
+          as="li"
+          divider
+          icon={Bell}
           title={t('notifications.browserPermission')}
-          to="/settings/notifications"
-        />
-        <ListRow icon={iconOf(Timer)} title={t('focus.title')} to="/settings/focus" />
+          control="chevron"
+          asChild
+        >
+          <Link to="/settings/notifications" />
+        </ListRow>
+        <ListRow as="li" divider icon={Timer} title={t('focus.title')} control="chevron" asChild>
+          <Link to="/settings/focus" />
+        </ListRow>
       </ListSection>
       <ListSection title={t('sections.dataPrivacy')}>
-        <ListRow icon={iconOf(Download)} title={t('privacy.export')} to="/settings/privacy" />
-        <ListRow icon={iconOf(RefreshCw)} title={t('nav.sync')} to="/settings/sync" />
         <ListRow
-          icon={iconOf(MonitorSmartphone)}
+          as="li"
+          divider
+          icon={Download}
+          title={t('privacy.export')}
+          control="chevron"
+          asChild
+        >
+          <Link to="/settings/privacy" />
+        </ListRow>
+        <ListRow as="li" divider icon={RefreshCw} title={t('nav.sync')} control="chevron" asChild>
+          <Link to="/settings/sync" />
+        </ListRow>
+        <ListRow
+          as="li"
+          divider
+          icon={MonitorSmartphone}
           title={t('nav.sessions')}
-          to="/settings/sessions"
-        />
+          control="chevron"
+          asChild
+        >
+          <Link to="/settings/sessions" />
+        </ListRow>
         {env.privacyPolicyUrl ? (
-          <ExternalListRow
-            href={env.privacyPolicyUrl}
-            icon={iconOf(Lock)}
+          <ListRow
+            as="li"
+            divider
+            icon={Lock}
             title={t('privacy.policy')}
-            newWindowLabel={t('common:a11y.newWindow')}
+            control="external"
+            href={env.privacyPolicyUrl}
+            externalLabel={newWindow}
           />
         ) : null}
         <ListRow
-          icon={iconOf(Trash2)}
+          as="li"
+          divider
+          icon={Trash2}
           title={t('privacy.deleteAccount')}
-          danger
-          to="/settings/privacy#delete"
-        />
+          control="chevron"
+          asChild
+        >
+          <Link to="/settings/privacy#delete" />
+        </ListRow>
       </ListSection>
-      <ListSection title={t('sections.app')}>
-        <ListRow
-          icon={iconOf(Smartphone)}
-          title={t('app.install', { appName: env.appName })}
-          subtitle={t('app.installHelp')}
-          trailing={
-            install.installed ? (
-              <StatusText>{t('app.installed')}</StatusText>
-            ) : (
-              <Button size={40} disabled={!install.canPrompt} onClick={() => void install.prompt()}>
-                {t('app.installBtn')}
-              </Button>
-            )
-          }
-        />
-        {install.ios && !install.installed ? (
-          <Note variant="footnote">{t('app.iosHelp')}</Note>
-        ) : null}
+      <ListSection
+        title={t('sections.app')}
+        footer={install.ios && !install.installed ? t('app.iosHelp') : undefined}
+      >
+        {install.installed ? (
+          <ListRow
+            as="li"
+            divider
+            icon={Smartphone}
+            title={t('app.install', { appName: env.appName })}
+            description={t('app.installed')}
+          />
+        ) : (
+          <ListRow
+            as="li"
+            divider
+            icon={Smartphone}
+            title={t('app.install', { appName: env.appName })}
+            description={t('app.installHelp')}
+            control="button"
+            action={
+              install.canPrompt ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={Smartphone}
+                  onClick={() => void install.prompt()}
+                >
+                  {t('app.installBtn')}
+                </Button>
+              ) : (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={Smartphone}
+                  disabled
+                  disabledReason={t('edit.installUnavailable')}
+                >
+                  {t('app.installBtn')}
+                </Button>
+              )
+            }
+          />
+        )}
         {product.data?.docs_url ? (
-          <ExternalListRow
-            href={product.data.docs_url}
-            icon={iconOf(BookOpen)}
+          <ListRow
+            as="li"
+            divider
+            icon={BookOpen}
             title={t('app.docs')}
-            newWindowLabel={t('common:a11y.newWindow')}
+            control="external"
+            href={product.data.docs_url}
+            externalLabel={newWindow}
           />
         ) : null}
-        {product.data?.support_email || env.supportEmail ? (
-          <ExternalListRow
-            href={`mailto:${product.data?.support_email || env.supportEmail}`}
-            icon={iconOf(Mail)}
+        {supportEmail ? (
+          <ListRow
+            as="li"
+            divider
+            icon={Mail}
             title={t('app.support')}
-            newWindowLabel={t('common:a11y.newWindow')}
+            control="external"
+            href={`mailto:${supportEmail}`}
+            externalLabel={newWindow}
           />
         ) : null}
-        <ListRow title={t('app.version')} value={`${__APP_VERSION__} · MVP`} />
+        <ListRow as="li" divider title={t('app.version')} value={`${__APP_VERSION__} · MVP`} />
       </ListSection>
-      <Button variant="secondary" icon={iconOf(LogOut)} onClick={() => setConfirmLogout(true)}>
+      <Button variant="secondary" icon={LogOut} onClick={() => setConfirmLogout(true)}>
         {t('profile.signOut')}
       </Button>
       <ConfirmDialog
         open={confirmLogout}
-        destructive={pending > 0}
+        tone={pending > 0 ? 'destructive' : 'default'}
+        icon={LogOut}
+        confirmIcon={LogOut}
         title={t('auth:logout.title')}
-        body={
-          pending > 0 ? t('auth:logout.bodyPending', { count: pending }) : t('auth:logout.body')
-        }
         confirmLabel={t('auth:logout.confirm')}
+        cancelLabel={t('edit.cancel')}
+        closeLabel={t('edit.close')}
         loading={logout.isPending}
+        loadingReason={t('edit.signingOut')}
         onCancel={() => setConfirmLogout(false)}
         onConfirm={() =>
           void logout.mutateAsync().finally(() => void navigate('/login', { replace: true }))
         }
-      />
+      >
+        <Text as="p" variant="body">
+          {pending > 0 ? t('auth:logout.bodyPending', { count: pending }) : t('auth:logout.body')}
+        </Text>
+      </ConfirmDialog>
     </Stack>
   );
 }
 
-/** Settings with sub-pages; desktop shows a 220 px sub-nav. */
+const pages = [
+  { to: '/settings', key: 'general', icon: Settings },
+  { to: '/settings/calendar', key: 'calendar', icon: CalendarDays },
+  { to: '/settings/notifications', key: 'notifications', icon: Bell },
+  { to: '/settings/focus', key: 'focus', icon: Timer },
+  { to: '/settings/privacy', key: 'privacy', icon: Lock },
+  { to: '/settings/sessions', key: 'sessions', icon: MonitorSmartphone },
+  { to: '/settings/sync', key: 'sync', icon: RefreshCw },
+] as const;
+
+/** Settings with sub-pages; from 1024 px a 220 px sub-navigation sits beside them. */
 export function SettingsPage() {
-  const { t } = useTranslation('settings');
-  const nav = [
-    { to: '/settings', label: t('nav.general'), end: true },
-    { to: '/settings/calendar', label: t('sections.calendar') },
-    { to: '/settings/notifications', label: t('sections.notifications') },
-    { to: '/settings/focus', label: t('sections.focus') },
-    { to: '/settings/privacy', label: t('sections.privacy') },
-    { to: '/settings/sessions', label: t('nav.sessions') },
-    { to: '/settings/sync', label: t('nav.sync') },
-  ];
+  const { t } = useTranslation(['settings', 'common']);
+  const { pathname } = useLocation();
+  const label = (key: (typeof pages)[number]['key']) =>
+    key === 'general' || key === 'sessions' || key === 'sync'
+      ? t(`nav.${key}`)
+      : t(`sections.${key}`);
+  const title = t('title');
   return (
-    <Page title={t('title')}>
-      <SettingsTemplate nav={nav} navLabel={t('title')}>
-        <Suspense fallback={<PageLoader />}>
+    <PageTemplate
+      title={title}
+      documentTitle={t('common:pageTitle', { page: title })}
+      focusTitle={shouldFocusHeading()}
+    >
+      <SettingsTemplate
+        navLabel={title}
+        nav={pages.map((page) => (
+          <NavItem
+            key={page.key}
+            icon={page.icon}
+            label={label(page.key)}
+            current={pathname.replace(/\/$/, '') === page.to}
+            asChild
+          >
+            <Link to={page.to} />
+          </NavItem>
+        ))}
+      >
+        <Suspense fallback={<PageLoading label={title} />}>
           <Routes>
             <Route index element={<SettingsIndex />} />
             <Route path="calendar" element={<SettingsCalendar />} />
@@ -244,6 +302,6 @@ export function SettingsPage() {
           </Routes>
         </Suspense>
       </SettingsTemplate>
-    </Page>
+    </PageTemplate>
   );
 }
