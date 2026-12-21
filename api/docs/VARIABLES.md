@@ -4,14 +4,14 @@ Single place for product-wide values. Every other document in the Mikairo
 repository uses the variable names below instead of hardcoding a value, so a
 decision changes one line here and nothing else.
 
-Last updated: 20-12-2026
+Last updated: 21-12-2026
 
 ## Product and company
 
 | Variable | Value | Status | Notes |
 |---|---|---|---|
-| `PRODUCT_NAME` | Mikairo | Final (09-11-2026) | Name shown to users. In code it comes from one setting, `APP_NAME` (see below). |
-| `PRODUCT_SLUG` | `kairo` | Final | Repository names, package names, Docker Compose project and service prefixes. |
+| `PRODUCT_NAME` | Mi Kairo | Final (21-12-2026, owner) | Name shown to users, two words. In code it comes from one setting, `APP_NAME` (see below). |
+| `PRODUCT_SLUG` | `mikairo` | Final | Technical name, one word: repository names, package names, Docker Compose project and service prefixes. |
 | `COMPANY_NAME` | Lúmina W | Final | Owner of the product. The legal entity name used in `LICENSE` is "Lúmina W S.A.S". |
 | `GITHUB_ORG` | `lumina-w` | Final | GitHub organization of the TerraCore repositories and the Mikairo repository. |
 | `DOCS_REPO` | `mikairo` | Final | Documentation lives in the single repository `GITHUB_ORG/mikairo`: internal documents next to each component (`api/docs/`, `web/docs/`, `ui/docs/`, `deploy/docs/`), public guide site in `docs/`. |
@@ -27,7 +27,7 @@ Last updated: 20-12-2026
 | `STAGING_SITE_DOMAIN` | `www-stg.mikairo.co` | Final (02-12-2026) | Staging landing (Vercel preview built from `stg`). |
 | `SUPPORT_EMAIL` | `contact@luminaw.co` | Final for now (09-11-2026) | Support, privacy and security mailbox until a product mailbox exists. |
 | `CONTACT_WHATSAPP` | `573108283088` | Final | Lúmina W WhatsApp, digits only with the country code, no `+`. Same number the Lúmina W landing (`luminaw-page`) links to. |
-| `WHATSAPP_DEFAULT_MESSAGE` | es: "Quiero saber más sobre Mikairo"; en: "I want to know more about Mikairo" | Final | Prefilled text of the landing's WhatsApp link (`https://wa.me/<CONTACT_WHATSAPP>?text=<message>`), built from `PRODUCT_NAME`. |
+| `WHATSAPP_DEFAULT_MESSAGE` | es: "Quiero saber más sobre Mi Kairo"; en: "I want to know more about Mi Kairo" | Final | Prefilled text of the landing's WhatsApp link (`https://wa.me/<CONTACT_WHATSAPP>?text=<message>`), built from `PRODUCT_NAME`. |
 
 ## Infrastructure
 
@@ -93,7 +93,7 @@ manifests and metadata never drift:
   `src/utils/constants.ts`, fed by `PUBLIC_APP_NAME`; MDX prose uses
   `<AppName />` and frontmatter the `{app}` placeholder.
 
-No component, template, email, guide page or test hardcodes the string "Mikairo".
+No component, template, email, guide page or test hardcodes the string "Mi Kairo".
 
 ## Open values
 
