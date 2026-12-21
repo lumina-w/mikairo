@@ -18,7 +18,7 @@ AppShell renders a [SkipLink](?path=/docs/atoms-skiplink--docs) and the `main` l
 
 - **Every page after sign-in:** Today, Goals, Habits, Sessions, Stopwatch, Calendar, Reports, Shop, Settings and their details.
 - **The pages before sign-in:** Use the [AuthTemplate](?path=/docs/templates-authtemplate--docs).
-- **The loading of the session before the first page:** Use [AuthLoading](?path=/docs/templates-authloading--docs).
+- **The loading of the session before the first page:** Use [PageLoading](?path=/docs/templates-pageloading--docs) with `mainId`.
 
 ## Anatomy
 
@@ -73,10 +73,20 @@ The side navigation beside the header and the content, without the bottom naviga
       <td>Below 768 px.</td>
       <ThemePreview of={AppShellStories.Playground} layout="cells" />
     </tr>
+  </tbody>
+</table>
+
+**Desktop, from 768 px:** the side navigation, 72 or 240 px, and the content up to 1440 px. The preview draws it 960 px wide at half scale.
+
+<table>
+  <thead>
     <tr>
-      <td>Desktop</td>
-      <td>The side navigation, 72 or 240 px, and the content up to 1440 px.</td>
-      <td>From 768 px.</td>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
       <ThemePreview of={AppShellStories.Desktop} layout="cells" />
     </tr>
   </tbody>
@@ -107,9 +117,20 @@ The side navigation beside the header and the content, without the bottom naviga
       </td>
       <ThemePreview of={AppShellStories.WithMiniTimer} layout="cells" />
     </tr>
+  </tbody>
+</table>
+
+**Timer running, desktop:** from 1024 px the MiniTimer is a pill in the AppHeader, before the controls.
+
+<table>
+  <thead>
     <tr>
-      <td>Timer running, desktop</td>
-      <td>From 1024 px the MiniTimer is a pill in the AppHeader, before the controls.</td>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
       <ThemePreview of={AppShellStories.DesktopWithTimer} layout="cells" />
     </tr>
   </tbody>

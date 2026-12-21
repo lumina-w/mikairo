@@ -14,9 +14,9 @@ import { ListSection } from '@/components/molecules/list-section';
 import { NavItem } from '@/components/molecules/nav-item';
 import { SettingsTemplate } from '@/components/templates/settings-template';
 
-/** A desktop content column, wide enough for the sub-navigation. */
+/** A desktop content column, wide enough for the sub-navigation, shown at half scale in the docs. */
 const desktop: Decorator = (Story) => (
-  <div className="w-full min-w-256">
+  <div data-desktop-preview="" className="w-240">
     <Story />
   </div>
 );

@@ -114,12 +114,15 @@ const miniTimer = timer('floating');
 
 // The transform makes the frame the containing block of the fixed bars, so they stay inside it.
 const phone: Decorator = (Story) => (
-  <div className="relative h-160 w-90 translate-x-0 overflow-auto border border-border">
+  <div className="relative h-160 w-90 translate-x-0 overflow-hidden border border-border">
     <Story />
   </div>
 );
 const desktop: Decorator = (Story) => (
-  <div className="relative h-160 w-240 translate-x-0 overflow-auto border border-border">
+  <div
+    data-desktop-preview=""
+    className="relative h-160 w-240 translate-x-0 overflow-hidden border border-border"
+  >
     <Story />
   </div>
 );

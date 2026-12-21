@@ -60,9 +60,25 @@ SessionSummaryCard renders six other components of the library: a [Card](?path=/
 
 ## Sizes
 
-SessionSummaryCard has one size: the full width of its container, with 24 px of padding and 20 px between its parts. The two figures share the width in two columns with 12 px between them, and each section after them has a `border` line above with 16 px over it. Pending titles wrap.
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>One size</td>
+      <td>The full width of its container.</td>
+      <ThemePreview of={SessionSummaryCardStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
-<ThemePreview of={SessionSummaryCardStories.Playground} />
+SessionSummaryCard has one size: the full width of its container, with 24 px of padding and 20 px between its parts. The two figures share the width in two columns with 12 px between them, and each section after them has a `border` line above with 16 px over it. Pending titles wrap.
 
 ## States
 

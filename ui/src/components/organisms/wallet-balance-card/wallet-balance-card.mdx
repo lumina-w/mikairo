@@ -66,6 +66,24 @@ No `waysToEarn` and no `actions`: the title and the balance.
 
 ## Sizes
 
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>One size</td>
+      <td>The width its layout gives it.</td>
+      <ThemePreview of={WalletBalanceCardStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
 WalletBalanceCard has one size: it fills the width its layout gives it and never sets a width of its own, so the product passes a grid span in `className` when it needs one. Its height follows its content: the ways to earn and the actions wrap onto more lines on a narrow screen, and a balance too long for one line breaks between its digits.
 
 ## States

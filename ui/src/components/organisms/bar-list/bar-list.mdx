@@ -58,9 +58,25 @@ Items with `level` (`0` an area, `1` a category, `2` a subcategory), indented 16
 
 ## Sizes
 
-BarList has one size: the full width of its container, with 12 px between rows and 6 px between a row's text and its bar. The name takes the free width and ends in an ellipsis; the value never wraps.
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>One size</td>
+      <td>The full width of its container.</td>
+      <ThemePreview of={BarListStories.LongNames} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
-<ThemePreview of={BarListStories.LongNames} />
+BarList has one size: the full width of its container, with 12 px between rows and 6 px between a row's text and its bar. The name takes the free width and ends in an ellipsis; the value never wraps.
 
 ## States
 

@@ -68,7 +68,7 @@ export const Desktop: Story = {
   args: { layout: 'desktop' },
   decorators: [
     (Story) => (
-      <div className="w-180">
+      <div data-desktop-preview="" className="w-180">
         <Story />
       </div>
     ),
@@ -101,7 +101,7 @@ export const DesktopWithTimer: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="w-240">
+      <div data-desktop-preview="" className="w-240">
         <Story />
       </div>
     ),

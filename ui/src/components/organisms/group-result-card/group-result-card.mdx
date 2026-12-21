@@ -67,9 +67,25 @@ GroupResultCard renders four other components of the library: a [Card](?path=/do
 
 ## Sizes
 
-GroupResultCard has one size: the full width of its container, with 16 px of padding and 16 px between its parts. The figures are a grid of two columns with 12 px between them, and of three columns once the card's content is 512 px wide or more (a container query, so the card reflows wherever it is placed).
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>One size</td>
+      <td>The full width of its container; three figure columns from 512 px.</td>
+      <ThemePreview of={GroupResultCardStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
-<ThemePreview of={GroupResultCardStories.Playground} />
+GroupResultCard has one size: the full width of its container, with 16 px of padding and 16 px between its parts. The figures are a grid of two columns with 12 px between them, and of three columns once the card's content is 512 px wide or more (a container query, so the card reflows wherever it is placed).
 
 ## States
 
