@@ -22,6 +22,8 @@ export type RadioDisabledProps =
     };
 
 export type RadioProps = RadioDisabledProps & {
+  /** The id of visible text that describes the radio, such as the description of an option card. */
+  'aria-describedby'?: string;
   /** The radio's name when no visible label points at it with `htmlFor`. */
   'aria-label'?: string;
   /** Ties the radio to a visible label (`<Label htmlFor={id}>`), which then names it. */
@@ -38,6 +40,7 @@ export type RadioProps = RadioDisabledProps & {
  * the arrow keys, the single tab stop and the name of the set.
  */
 export function Radio({
+  'aria-describedby': describedBy,
   'aria-label': ariaLabel,
   disabled = false,
   disabledReason,
@@ -53,7 +56,9 @@ export function Radio({
       id={id}
       aria-label={ariaLabel}
       aria-disabled={disabled || undefined}
-      aria-describedby={withReason ? tooltipId : undefined}
+      aria-describedby={
+        [describedBy, withReason ? tooltipId : undefined].filter(Boolean).join(' ') || undefined
+      }
       aria-invalid={invalid || undefined}
       // Radix skips its own selection when the click is prevented, also for the click it fires
       // when an arrow key reaches the radio, so a disabled radio keeps its focus but not the choice.

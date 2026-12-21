@@ -12,12 +12,12 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A segment is one option of a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), or, in its `tile` variant, one square of a scale, such as the 1 to 10 of onboarding. It is a radio of the Radix radio group around it: a segment rises with a border, a shadow and a semibold label once selected, and a tile fills with `action` and a semibold number, so the choice never rests on colour alone.
 
-Segment uses no other component of the library; it is a Radix radio group item, so it only works inside a radio group. The [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) renders the default segments: the SegmentedControl draws the sunken track, holds the radio group with its name, its value and its keyboard, sets the track height with its `size`, and turns each of its `options` into one Segment (`label` as the children, `value`, `ariaLabel` as `aria-label`, and `lang`). The scale that lays tiles out in a grid, with its question and its anchors, is a molecule that is not built yet; until it exists the product does not use tiles, and does not build that grid by hand. The previews on this page draw the track around a single segment, and a five-column grid around a single tile.
+Segment uses no other component of the library; it is a Radix radio group item, so it only works inside a radio group. The [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) renders the default segments: the SegmentedControl draws the sunken track, holds the radio group with its name, its value and its keyboard, sets the track height with its `size`, and turns each of its `options` into one Segment (`label` as the children, `value`, `ariaLabel` as `aria-label`, and `lang`). The [ScaleField](?path=/docs/molecules-scalefield--docs) lays tiles out in a grid, with its question and its anchors; the product uses it and does not build that grid by hand. The previews on this page draw the track around a single segment, and a five-column grid around a single tile.
 
 ## When to use
 
 - **An option inside a SegmentedControl:** the SegmentedControl renders one segment per option; a product does not place segments on its own.
-- **A number on a scale:** the `tile` variant, one per number, rendered by the scale molecule once it exists.
+- **A number on a scale:** the `tile` variant, one per number, rendered by the [ScaleField](?path=/docs/molecules-scalefield--docs).
 - **A choice outside a SegmentedControl or a scale:** Use a [Radio](?path=/docs/atoms-radio--docs) for one answer among a few, a [CheckboxField](?path=/docs/molecules-checkboxfield--docs) for a yes or no, or a [FormField](?path=/docs/molecules-formfield--docs) for a typed value.
 - **A day or a time:** Use [CalendarCell](?path=/docs/atoms-calendarcell--docs) or [TimeOption](?path=/docs/atoms-timeoption--docs), rendered by the [Calendar](?path=/docs/molecules-calendar--docs) and the [TimeList](?path=/docs/molecules-timelist--docs).
 
@@ -286,7 +286,7 @@ The keys belong to the radio group of the [SegmentedControl](?path=/docs/molecul
   <tbody>
     <tr>
       <td>
-        Let the SegmentedControl render the segments, and the scale molecule the tiles.
+        Let the SegmentedControl render the segments, and the ScaleField the tiles.
         <PracticeExample>
           <code>{'<SegmentedControl aria-label="Period" options={periods} />'}</code>
         </PracticeExample>

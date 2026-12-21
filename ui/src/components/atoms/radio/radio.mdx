@@ -12,14 +12,14 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A radio is one answer of a question that takes exactly one, such as what the person wants to do with their habits in onboarding. It is a 20 px circle that shows an 8 px dot once checked, so the choice never rests on colour alone. It is a Radix radio group item, so it only works inside a Radix radio group, which gives the arrow keys, the single tab stop and the name of the question.
 
-A disabled radio is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus. A radio renders no text of its own: a [Label](?path=/docs/atoms-label--docs) points at its `id`, or it takes an `aria-label`. The option cards of onboarding will place it inside a [Card](?path=/docs/atoms-card--docs) with its label. The product does not use Radio on its own: the group that names the question and holds the radios is a molecule that is not built yet, and until it exists the product does not build that group by hand.
+A disabled radio is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus. A radio renders no text of its own: a [Label](?path=/docs/atoms-label--docs) points at its `id`, or it takes an `aria-label`. The [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs) places it inside a [Card](?path=/docs/atoms-card--docs) with its title, and passes `aria-describedby` so the card's description describes it. The product does not use Radio on its own, and does not build a radio group by hand: it uses the RadioCardGroup, which names the question and holds the radios.
 
 ## When to use
 
 - **One answer among a few, all visible:** a radio for each answer, inside one named group.
 - **Two to four short options in a bar:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
 - **Several answers at once:** Use a [Checkbox](?path=/docs/atoms-checkbox--docs) for each.
-- **A long list of answers:** a listbox of [Option](?path=/docs/atoms-option--docs) rows, in a select molecule that is not built yet.
+- **A long list of answers:** a listbox of [Option](?path=/docs/atoms-option--docs) rows, in a [SelectField](?path=/docs/molecules-selectfield--docs).
 
 ## Anatomy
 

@@ -146,7 +146,7 @@ Checkbox has one size: a 22 px box (`size-5.5`, the size the request set; there 
 
 `disabled` does not set the native attribute: the checkbox sets `aria-disabled`, keeps its focus and ignores the toggle. A disabled checkbox requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows, added to any `aria-describedby` you pass.
 
-Every other attribute of a native checkbox (`id`, `name`, `value`, `checked`, `defaultChecked`, `onChange`, `required`, `aria-label`) reaches the `input`. `onClick` is not called while it is disabled. `className` goes on the hit area around it.
+Every other attribute of a native checkbox (`id`, `name`, `value`, `checked`, `defaultChecked`, `onChange`, `required`, `aria-label`) reaches the `input`. `onClick` and `onChange` are not called while it is disabled, so a controlled parent keeps its value. `className` goes on the hit area around it.
 
 ## Accessibility
 

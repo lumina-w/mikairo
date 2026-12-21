@@ -1,0 +1,282 @@
+import { Clock, TrendingUp } from 'lucide-react';
+import { SummaryCard } from '@/components/molecules/summary-card';
+import * as SummaryCardStories from './summary-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={SummaryCardStories} />
+
+# SummaryCard
+
+## Overview
+
+**Status:** `beta`
+
+A summary card sums up one answer the person gave, such as the level they chose in onboarding: an icon for the topic, the topic as a heading, the answer in bold, an optional line that explains it and an optional action to change it. It is static; the action is its only control.
+
+It is built from these library components:
+
+- [Card](?path=/docs/atoms-card--docs): the surface, a `section` named by its heading, or a list item.
+- [Icon](?path=/docs/atoms-icon--docs): the decorative glyph of the topic.
+- [Text](?path=/docs/atoms-text--docs): the heading, the answer and the detail.
+- [Skeleton](?path=/docs/atoms-skeleton--docs): the placeholders of the answer and the detail while they load.
+- [Link](?path=/docs/atoms-link--docs): the action when it leads to another page.
+- [Button](?path=/docs/atoms-button--docs): the action, as a ghost button, when it acts in place.
+
+## When to use
+
+- **A summary of answers before the person confirms them:** such as the end of onboarding.
+- **One figure on a dashboard that changes often:** Use a stat card.
+- **A choice the person makes now:** Use a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs).
+- **A message about the state of the screen:** Use a [Banner](?path=/docs/molecules-banner--docs).
+
+## Anatomy
+
+1. **Card:** the surface, a `section` named by the heading, or an `li` in a list.
+2. **Icon:** the decorative glyph of the topic, in `fg-muted`.
+3. **Heading:** what the card sums up, such as Your level, an `h3` by default.
+4. **Value:** the answer, in the `title` text style.
+5. **Detail (optional):** a line that explains the answer, in `fg-muted`.
+6. **Action (optional):** a standalone Link or a ghost Button that changes the answer.
+
+<ThemePreview of={SummaryCardStories.Playground} />
+
+## Variants
+
+### With a link
+
+The action leads to the page or step where the answer changes.
+
+**When to use:** changing the answer means going back to its step.
+
+**When not to use:** an answer that changes in place; use a button action.
+
+<ThemePreview of={SummaryCardStories.Playground} />
+
+<ComponentTokens rows={[{ part: 'Action', token: '--mk-color-action-text' }]} />
+
+### With a button
+
+The action opens something in place, such as a dialog.
+
+**When to use:** changing the answer without leaving the page.
+
+**When not to use:** an action that leads to another page; use a link.
+
+<ThemePreview of={SummaryCardStories.WithButton} />
+
+<ComponentTokens rows={[{ part: 'Action height', token: '--mk-size-control-sm' }]} />
+
+### Value only
+
+The heading and the answer, with no detail and no action.
+
+**When to use:** an answer that needs no explanation and is changed elsewhere.
+
+**When not to use:** an answer the person may want to change from the summary.
+
+<ThemePreview of={SummaryCardStories.ValueOnly} />
+
+<ComponentTokens rows={[{ part: 'Value', token: '--mk-text-style-title' }]} />
+
+### Sunken
+
+The card on `surface-sunken`.
+
+**When to use:** cards on a raised area, such as inside a dialog.
+
+**When not to use:** cards on the page background; use the default tone.
+
+<ThemePreview of={SummaryCardStories.Sunken} />
+
+<ComponentTokens rows={[{ part: 'Fill', token: '--mk-color-surface-sunken' }]} />
+
+## Sizes
+
+SummaryCard has one size: 16 px padding, the `label` style for the heading and the `title` style for the answer. It takes the width of its container.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Default</td>
+      <td>The answer is known and shown.</td>
+      <ThemePreview of={SummaryCardStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Loading (<code>loading</code>)
+      </td>
+      <td>
+        The answer is loading: skeletons take the place of the answer and the detail, the content is{' '}
+        <code>aria-busy</code> and the action is hidden until it loads.
+      </td>
+      <ThemePreview of={SummaryCardStories.Loading} layout="cells" />
+    </tr>
+    <tr>
+      <td>Action hover</td>
+      <td>A pointer is over the link: its underline grows from the left.</td>
+      <ThemePreview of={SummaryCardStories.LinkHover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Action focus</td>
+      <td>The action has keyboard focus: the focus outline goes around it.</td>
+      <ThemePreview of={SummaryCardStories.LinkFocus} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Radius', token: '--mk-radius-card' },
+    { part: 'Padding', token: '--mk-inset-card' },
+    { part: 'Heading', token: '--mk-text-style-label' },
+    { part: 'Heading and icon colour', token: '--mk-color-fg-muted' },
+    { part: 'Detail', token: '--mk-text-style-body-sm' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SummaryCardStories} requiredWhen={{ value: 'When loading is not true' }} />
+
+`action` takes a `label` and either `href`, which renders a standalone Link, or `onClick`, which renders a ghost Button. When several cards show the same label, such as Change, pass `ariaLabel` with the full name, starting with the label, such as Change: your level. `headingLevel` follows the outline of the page: `3` under the page's `h2`, `2` when the cards are its sections. While `loading`, `value` may be left out, and a `detail` set to any string, even an empty one, draws its skeleton too.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The topic is a heading of the level the page needs, and a `section` card is a region named by it. Verified by `src/components/molecules/summary-card/summary-card.test.tsx`.
+- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings and labels describe topic or purpose. The heading names the topic and `ariaLabel` gives a repeated action its full name. Verified by `src/components/molecules/summary-card/summary-card.test.tsx`.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible label. An action's `ariaLabel` starts with its visible label. Verified by `src/components/molecules/summary-card/summary-card.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The action is a link or a button with its name, and a loading card is `aria-busy`. Verified by `src/components/molecules/summary-card/summary-card.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the action; the rest of the card takes no focus.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Follows the link, or runs the button.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Runs the button.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Action:** a verb and the topic, such as Change level; never Edit alone when several cards show it.
+- **Detail:** one short line that explains the answer, such as Start with one habit.
+- **Heading:** the topic in the person's terms, such as Your level or Your daily time.
+- **Language:** every text comes in through props, translated by the product.
+- **Value:** the answer itself, short, such as Beginner or 30 minutes.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Put the answer in the value and the explanation in the detail.
+        <PracticeExample>
+          <SummaryCard
+            icon={TrendingUp}
+            title="Your level"
+            value="Beginner"
+            detail="Start with one habit"
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Write the answer and its explanation in one long value.
+        <PracticeExample>
+          <code>{'value="Beginner, so start with one habit and add more later"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give a repeated action its full name.
+        <PracticeExample>
+          <SummaryCard
+            icon={Clock}
+            title="Your daily time"
+            value="30 minutes"
+            action={{ label: 'Change', ariaLabel: 'Change: your daily time', href: '#time' }}
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat a bare Change on every card.
+        <PracticeExample>
+          <code>{"action={{ label: 'Change', href: '#time' }}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show skeletons while the answer loads.
+        <PracticeExample>
+          <SummaryCard loading icon={Clock} title="Your daily time" />
+        </PracticeExample>
+      </td>
+      <td>
+        Show a placeholder answer while it loads.
+        <PracticeExample>
+          <code>{'value="…"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give each card one action.
+        <PracticeExample>
+          <SummaryCard
+            icon={TrendingUp}
+            title="Your level"
+            value="Beginner"
+            action={{ label: 'Change level', href: '#level' }}
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Make the whole card a link.
+        <PracticeExample>
+          <code>{'<a href="#level"><SummaryCard … /></a>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

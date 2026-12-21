@@ -21,6 +21,15 @@ describe('Card', () => {
     expect(screen.getByRole('listitem')).toHaveTextContent('One');
   });
 
+  it('is a named region when a section points at its heading', () => {
+    render(
+      <Card as="section" aria-labelledby="level-title">
+        <h3 id="level-title">Your level</h3>
+      </Card>,
+    );
+    expect(screen.getByRole('region', { name: 'Your level' })).toBeInTheDocument();
+  });
+
   it('gives each tone its fill and border, and `selected` the action pair', () => {
     const { rerender } = render(<Card tone="sunken">Card</Card>);
     expect(screen.getByText('Card').className).toContain('bg-surface-sunken');

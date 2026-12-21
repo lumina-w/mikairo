@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 An option is one row of a listbox, such as a day of the week start or a timezone in the preferences of onboarding. It has a label, an optional description and leading icon, and a check mark once chosen. The focus stays on the listbox, which moves the active row with the arrow keys and points at it with `aria-activedescendant`, so an option is never tabbable.
 
-Option draws its leading glyph and its check mark with the [Icon](?path=/docs/atoms-icon--docs) atom. The select that opens the listbox, with its keys, is a molecule that is not built yet; until it exists the product does not use Option, and does not build a listbox by hand. The previews on this page draw a plain `listbox` around a single option. An hour or a minute of a time picker is a [TimeOption](?path=/docs/atoms-timeoption--docs), a pressed button with its own focus.
+Option draws its leading glyph and its check mark with the [Icon](?path=/docs/atoms-icon--docs) atom. The [SelectField](?path=/docs/molecules-selectfield--docs) opens the listbox, holds its keys and renders each option; the product uses it and does not build a listbox by hand. The previews on this page draw a plain `listbox` around a single option. An hour or a minute of a time picker is a [TimeOption](?path=/docs/atoms-timeoption--docs), a pressed button with its own focus.
 
 ## When to use
 

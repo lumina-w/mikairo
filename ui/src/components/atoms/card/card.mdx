@@ -12,14 +12,14 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A card is a surface that groups content that belongs together, such as the starting point at the end of onboarding: a box with the `card` radius, a 1 px border and an inner padding. It is static and has no slots: the product passes its content as children, usually [Text](?path=/docs/atoms-text--docs), as the previews on this page do.
 
-Card uses no other component of the library. The option cards of onboarding will wrap it with a [Radio](?path=/docs/atoms-radio--docs) and their own hover and focus, using its `selected` tone once chosen; that radio card group is a molecule that is not built yet, and until it exists the product does not build option cards by hand.
+Card uses no other component of the library. The [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs) wraps it with a [Radio](?path=/docs/atoms-radio--docs) and adds its hover border and focus outline, using its `selected` tone once chosen; the [SummaryCard](?path=/docs/molecules-summarycard--docs) uses it as a `section` named by its heading through `aria-labelledby`. The product does not build option cards by hand.
 
 ## When to use
 
 - **Content that belongs together:** a summary, an item of a list, an option card's surface.
 - **A message about the state of the screen:** Use a [Banner](?path=/docs/molecules-banner--docs).
 - **Spacing between pieces of a form:** Use a [Stack](?path=/docs/atoms-stack--docs); a card is not a layout tool.
-- **A choice the person makes:** Use the card inside a radio card group, never a card with a click handler.
+- **A choice the person makes:** Use a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs), never a card with a click handler.
 
 ## Anatomy
 
@@ -133,7 +133,7 @@ Card is static: it has no hover, focus, pressed or disabled state. A card that t
       <td>
         Selected (<code>tone="selected"</code>)
       </td>
-      <td>Set by the option card molecule once its radio is checked.</td>
+      <td>Set by the RadioCardGroup once its radio is checked.</td>
       <ThemePreview of={CardStories.Selected} layout="cells" />
     </tr>
   </tbody>
@@ -162,7 +162,7 @@ Card is static: it has no hover, focus, pressed or disabled state. A card that t
 
 <PropsTable of={CardStories} />
 
-`as` picks the element for the meaning of the card's place: `li` inside a list, `section` or `article` for a landmark with a heading. `className` places the card in a layout, such as a width; it never changes the look. Card takes no `onClick` and no `role`: a card the person chooses is a radio card, a molecule.
+`as` picks the element for the meaning of the card's place: `li` inside a list, `section` or `article` for a landmark with a heading. `aria-labelledby` points at the card's heading, so a `section` becomes a named region. `className` places the card in a layout, such as a width; it never changes the look, except in the RadioCardGroup, which adds the hover border and the focus outline of a card the person chooses. Card takes no `onClick` and no `role`: a card the person chooses is part of a RadioCardGroup.
 
 ## Accessibility
 
@@ -235,7 +235,7 @@ Card takes no keyboard input: it is not focusable, and a screen reader reads its
     </tr>
     <tr>
       <td>
-        Leave the choice to the radio inside the card, in the radio card group molecule.
+        Leave the choice to the radio inside the card, in a RadioCardGroup.
         <PracticeExample>
           <code>{'<Card tone="selected"><Radio value="build" id="build" />…</Card>'}</code>
         </PracticeExample>

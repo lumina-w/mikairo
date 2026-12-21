@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Checkbox } from '@/components/atoms/checkbox';
 
 describe('Checkbox', () => {
@@ -46,6 +46,25 @@ describe('Checkbox', () => {
     expect(disabled).not.toBeChecked();
     await user.click(disabled);
     expect(disabled).not.toBeChecked();
+  });
+
+  it('does not report a change when a controlled box is disabled', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <Checkbox
+        aria-label="Reminders"
+        checked={false}
+        onChange={onChange}
+        disabled
+        disabledReason="You already chose three"
+      />,
+    );
+    const box = screen.getByRole('checkbox', { name: 'Reminders' });
+    await user.click(box);
+    await user.keyboard(' ');
+    expect(onChange).not.toHaveBeenCalled();
+    expect(box).not.toBeChecked();
   });
 
   it('draws a check mark when checked and keeps the danger border of an invalid box', () => {

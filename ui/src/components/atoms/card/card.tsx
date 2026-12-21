@@ -7,6 +7,8 @@ export type CardPadding = 'lg' | 'md' | 'sm';
 export type CardTone = 'default' | 'selected' | 'sunken';
 
 export interface CardProps {
+  /** The id of the heading that names the card, so a `section` becomes a named region. */
+  'aria-labelledby'?: string;
   /**
    * The element the card renders, for the meaning of its place: `section` or `article` for a
    * landmark of its own, `li` for an item of a list. Defaults to a plain `div`.
@@ -45,6 +47,7 @@ const tones: Record<CardTone, string> = {
  * and its hover, is a molecule.
  */
 export function Card({
+  'aria-labelledby': labelledBy,
   as: Element = 'div',
   children,
   className,
@@ -54,6 +57,7 @@ export function Card({
 }: CardProps) {
   return (
     <Element
+      aria-labelledby={labelledBy}
       data-tone={tone}
       className={cn(
         'block rounded-card border text-fg',

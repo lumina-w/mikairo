@@ -1,0 +1,387 @@
+import { Card } from '@/components/atoms/card';
+import { RadioCardGroup } from '@/components/molecules/radio-card-group';
+import * as RadioCardGroupStories from './radio-card-group.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={RadioCardGroupStories} />
+
+# RadioCardGroup
+
+## Overview
+
+**Status:** `beta`
+
+A radio card group asks one question and takes one answer, each answer a card the person chooses, such as what they want to do in onboarding. The whole card takes the click, the chosen card turns `selected`, and the group keeps one tab stop with the arrow keys of a radio group.
+
+It is built from these library components:
+
+- [Card](?path=/docs/atoms-card--docs): each answer, `default` until chosen and `selected` once its radio is checked. The group adds the hover border and the focus outline of the card.
+- [Radio](?path=/docs/atoms-radio--docs): the circle of each card, named by the card's title and described by its description. A disabled one keeps its focus and opens a [Tooltip](?path=/docs/atoms-tooltip--docs) with its reason.
+- [Label](?path=/docs/atoms-label--docs): the title, pointing at the radio, stretched over the whole card so a click anywhere on it checks the radio.
+- [Text](?path=/docs/atoms-text--docs): the legend, the title, the description and the reason of a disabled card.
+- [Icon](?path=/docs/atoms-icon--docs): the optional decorative icon before the title.
+- [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the legend when `legendHidden` keeps it for assistive technology only.
+- [FieldMessage](?path=/docs/molecules-fieldmessage--docs): the hint and the error under the cards.
+
+## When to use
+
+- **One answer among two to five, each worth a line of explanation:** such as what the person wants to do, or their experience.
+- **Two to four short answers in a bar:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
+- **A long list of answers:** Use a select field.
+- **Several answers at once:** Use a group of [CheckboxField](?path=/docs/molecules-checkboxfield--docs) boxes.
+
+## Anatomy
+
+1. **Legend:** the question, which names the group; hidden from the screen with `legendHidden` when the step's heading already asks it.
+2. **Card:** one per answer, a Card holding the rest; the whole card takes the click.
+3. **Radio:** the circle, with its dot once checked, so the choice never rests on colour alone.
+4. **Icon (optional):** a decorative glyph before the title.
+5. **Title:** the answer, which names the radio.
+6. **Description (optional):** a line under the title, which describes the radio.
+7. **Message (optional):** the hint and then the error, under the cards.
+
+<ThemePreview of={RadioCardGroupStories.Playground} />
+
+## Variants
+
+### With descriptions
+
+Each card has an icon, a title and a line that explains the answer.
+
+**When to use:** answers whose title alone does not say what follows, as in onboarding.
+
+**When not to use:** answers the title already explains; use plain cards.
+
+<ThemePreview of={RadioCardGroupStories.Selected} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Title', token: '--mk-text-style-title' },
+    { part: 'Description', token: '--mk-text-style-body-sm' },
+    { part: 'Icon', token: '--mk-size-icon-md' },
+  ]}
+/>
+
+### Plain
+
+Each card holds only its radio and its title.
+
+**When to use:** short answers that need no explanation.
+
+**When not to use:** two to four short answers that fit a bar; use a SegmentedControl.
+
+<ThemePreview of={RadioCardGroupStories.Plain} />
+
+<ComponentTokens rows={[{ part: 'Title', token: '--mk-text-style-title' }]} />
+
+### Two columns
+
+`columns={2}` lays the cards in two columns from the `md` breakpoint, and in one column below it.
+
+**When to use:** four or more short answers on a wide screen.
+
+**When not to use:** three answers or fewer, or long descriptions; one column reads better.
+
+<ThemePreview of={RadioCardGroupStories.TwoColumns} />
+
+<ComponentTokens rows={[{ part: 'Gap', token: '--mk-space-3' }]} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>md</code> (default)
+      </td>
+      <td>
+        A step with a few answers: 16 px padding and the <code>title</code> text style.
+      </td>
+      <ThemePreview of={RadioCardGroupStories.Selected} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>
+        A denser list in a form: 12 px padding and the <code>label</code> text style.
+      </td>
+      <ThemePreview of={RadioCardGroupStories.Small} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+Every card keeps the 44 px hit area of its Radio, and the whole card takes the click at every size.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>None chosen</td>
+      <td>
+        The person has not answered; every card is <code>default</code>.
+      </td>
+      <ThemePreview of={RadioCardGroupStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over a card that is not chosen: its border turns <code>fg-subtle</code>. A
+        disabled card does not change.
+      </td>
+      <ThemePreview of={RadioCardGroupStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>
+        A radio has keyboard focus: the focus outline goes around its whole card, in place of the
+        circle.
+      </td>
+      <ThemePreview of={RadioCardGroupStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Chosen (<code>value</code>, <code>defaultValue</code>)
+      </td>
+      <td>
+        The card turns <code>selected</code>, on <code>action-subtle</code> with an{' '}
+        <code>action</code> border, and its radio shows the dot.
+      </td>
+      <ThemePreview of={RadioCardGroupStories.Selected} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        With hint (<code>hint</code>)
+      </td>
+      <td>A note under the cards, read with the group.</td>
+      <ThemePreview of={RadioCardGroupStories.WithHint} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Error (<code>error</code>)
+      </td>
+      <td>
+        The product sets an error, such as a required question left empty: the radios turn danger,
+        the group is marked invalid and the error is announced.
+      </td>
+      <ThemePreview of={RadioCardGroupStories.Invalid} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled answer (<code>options[].disabled</code>)
+      </td>
+      <td>
+        One answer cannot be chosen now: its card stays focusable, its title softens and its{' '}
+        <code>disabledReason</code> shows on the card and in the radio's tooltip.
+      </td>
+      <ThemePreview of={RadioCardGroupStories.OptionDisabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled group (<code>disabled</code>)
+      </td>
+      <td>
+        The answer cannot change now, such as once a plan is ready: every card is disabled with the
+        group's <code>disabledReason</code>, and the chosen card keeps its tone.
+      </td>
+      <ThemePreview of={RadioCardGroupStories.Disabled} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Hidden legend (<code>legendHidden</code>)
+      </td>
+      <td>The step's heading already asks the question: the legend is read but not shown.</td>
+      <ThemePreview of={RadioCardGroupStories.LegendHidden} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Card radius', token: '--mk-radius-card' },
+    { part: 'Card padding (md)', token: '--mk-inset-card' },
+    { part: 'Hover border', token: '--mk-color-fg-subtle' },
+    { part: 'Chosen card', token: '--mk-color-action-subtle' },
+    { part: 'Focus outline', token: '--mk-color-action' },
+    { part: 'Hit area', token: '--mk-size-tap' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={RadioCardGroupStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+Pass `value` with `onValueChange` to own the answer, or `defaultValue` to leave it to the group. Each item of `options` takes `value`, `label`, and optionally `description`, `icon`, and `disabled` with its `disabledReason`. `required` sets `aria-required` and the native `required` of the hidden input a form sends; the product checks the answer and sets `error`. `hint` and `error` both show when both are set, the hint first, and both describe the group.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The group is a fieldset named by its legend, each radio is named by its title and described by its description, and the hint and the error describe the group. Verified by `src/components/molecules/radio-card-group/radio-card-group.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The chosen card also shows the radio's dot. Verified by `src/components/atoms/radio/radio.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. The group is one tab stop and the arrow keys move the answer. Verified by `src/components/molecules/radio-card-group/radio-card-group.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Keyboard focus is visible. The focus outline goes around the whole card. Verified by `e2e/components.a11y.spec.ts`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The whole card takes the click. Verified by `e2e/components.a11y.spec.ts`.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. The error marks the group and its radios invalid, describes the group and is announced. Verified by `src/components/molecules/radio-card-group/radio-card-group.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each radio exposes its name, its checked state and `aria-invalid`; a disabled one is `aria-disabled` and described by its reason. Verified by `src/components/molecules/radio-card-group/radio-card-group.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus into the group, to the chosen radio or the first one, and then out of it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Arrow keys</kbd>
+      </td>
+      <td>
+        Move focus to the next or previous card and choose it; a disabled card takes focus only.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Chooses the focused card, unless it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>On a disabled card, closes the tooltip with its reason.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Description:** one short line on what the answer leads to, without repeating the title.
+- **Error:** what to do, such as Choose what you want to do to continue.
+- **Language:** every text comes in through props, translated by the product.
+- **Legend:** the question, ending in a question mark, such as What do you want to do?
+- **Title:** the answer in two or three words, such as Build habits.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Ask the question in the legend.
+        <PracticeExample>
+          <RadioCardGroup
+            legend="What do you want to do?"
+            options={[
+              { value: 'build', label: 'Build habits' },
+              { value: 'quit', label: 'Quit habits' },
+            ]}
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the cards without a question.
+        <PracticeExample>
+          <code>{'<RadioCardGroup legend="" options={…} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep titles short and explain in the description.
+        <PracticeExample>
+          <RadioCardGroup
+            legend="What do you want to do?"
+            options={[
+              {
+                value: 'build',
+                label: 'Build habits',
+                description: 'Start routines that help you',
+              },
+            ]}
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Put the explanation in the title.
+        <PracticeExample>
+          <code>{"{ label: 'Build habits that move you forward every day' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say what to do when the question is left empty.
+        <PracticeExample>
+          <RadioCardGroup
+            legend="What do you want to do?"
+            error="Choose what you want to do to continue"
+            options={[{ value: 'build', label: 'Build habits' }]}
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Build option cards by hand from a Card and a radio.
+        <PracticeExample>
+          <Card tone="selected">Build habits</Card>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why an answer is not available.
+        <PracticeExample>
+          <RadioCardGroup
+            legend="What do you want to do?"
+            options={[
+              {
+                value: 'both',
+                label: 'Both',
+                disabled: true,
+                disabledReason: 'Available after your first week',
+              },
+            ]}
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Hide an answer without saying why.
+        <PracticeExample>
+          <code>{"options.filter((option) => option.value !== 'both')"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react';
-import { type ComponentProps, type MouseEvent, useId } from 'react';
+import { type ChangeEvent, type ComponentProps, type MouseEvent, useId } from 'react';
 import { Tooltip } from '@/components/atoms/tooltip/tooltip';
 import { cn } from '@/lib/cn';
 
@@ -34,6 +34,7 @@ export function Checkbox({
   disabled = false,
   disabledReason,
   invalid = false,
+  onChange,
   onClick,
   ...props
 }: CheckboxProps) {
@@ -59,10 +60,16 @@ export function Checkbox({
         )}
         onClick={(event: MouseEvent<HTMLInputElement>) => {
           if (disabled) {
-            event.preventDefault();
+            // A controlled box is put back by React from `checked`; cancelling its click as well
+            // leaves the browser's undo racing React's and the box drawn checked.
+            if (props.checked === undefined) event.preventDefault();
             return;
           }
           onClick?.(event);
+        }}
+        // A disabled box never reports a change, so a controlled parent keeps its value.
+        onChange={(event: ChangeEvent<HTMLInputElement>) => {
+          if (!disabled) onChange?.(event);
         }}
         {...props}
       />

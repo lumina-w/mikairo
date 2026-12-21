@@ -75,4 +75,27 @@ describe('Radio', () => {
     expect(both).not.toBeChecked();
     expect(screen.getByRole('radio', { name: 'Build habits' })).toBeChecked();
   });
+
+  it('adds the described text to the reason of a disabled radio', () => {
+    render(
+      <RadioGroup.Root aria-label="What do you want to do?">
+        <Radio value="build" aria-label="Build habits" aria-describedby="build-hint" />
+        <Radio
+          value="both"
+          aria-label="Both"
+          aria-describedby="both-hint"
+          disabled
+          disabledReason="Not available yet"
+        />
+        <span id="build-hint">Start new routines</span>
+        <span id="both-hint">Build and quit at once</span>
+      </RadioGroup.Root>,
+    );
+    expect(screen.getByRole('radio', { name: 'Build habits' })).toHaveAccessibleDescription(
+      'Start new routines',
+    );
+    expect(screen.getByRole('radio', { name: 'Both' })).toHaveAccessibleDescription(
+      'Build and quit at once Not available yet',
+    );
+  });
 });
