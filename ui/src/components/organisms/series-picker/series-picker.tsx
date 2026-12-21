@@ -6,6 +6,7 @@ import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidd
 import { EmptyState } from '@/components/molecules/empty-state/empty-state';
 import { FieldMessage } from '@/components/molecules/field-message/field-message';
 import { SeriesRow, type SeriesRowProps } from '@/components/molecules/series-row/series-row';
+import { SkeletonRegion } from '@/components/molecules/skeleton-region/skeleton-region';
 import { cn } from '@/lib/cn';
 
 /** One series of `GET /calendar/series`, as its SeriesRow shows it. */
@@ -36,8 +37,10 @@ export interface SeriesPickerProps {
   legend: string;
   /** Hides the legend on screen and keeps it for assistive technology, when a heading already asks it. */
   legendHidden?: boolean;
-  /** Draws three skeleton rows in place of the list while `GET /calendar/series` loads. */
+  /** Draws three skeleton rows in a SkeletonRegion in place of the list while `GET /calendar/series` loads. */
   loading?: boolean;
+  /** Said once to screen readers while the series load, such as "Loading series"; the legend by default. */
+  loadingLabel?: string;
   /** Called with the id of the series the person chooses. */
   onValueChange?: (value: string) => void;
   /** Marks the group required (`aria-required`); the product sets `error` when none is chosen. */
@@ -64,6 +67,7 @@ export function SeriesPicker({
   legend,
   legendHidden = false,
   loading = false,
+  loadingLabel,
   onValueChange,
   required = false,
   series,
@@ -80,23 +84,25 @@ export function SeriesPicker({
   let body: ReactNode;
   if (loading) {
     body = (
-      <div aria-busy="true" className={cn(frame, 'divide-y divide-border')}>
-        {[0, 1, 2].map((row) => (
-          <div key={row} className="flex items-start gap-3 px-4 py-3">
-            <span className="flex h-lh shrink-0 items-center text-style-label">
-              <Skeleton shape="circle" className="size-5" />
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="flex h-lh items-center text-style-label">
-                <Skeleton width="60%" />
+      <SkeletonRegion label={loadingLabel ?? legend}>
+        <div className={cn(frame, 'divide-y divide-border')}>
+          {[0, 1, 2].map((row) => (
+            <div key={row} className="flex items-start gap-3 px-4 py-3">
+              <span className="flex h-lh shrink-0 items-center text-style-label">
+                <Skeleton shape="circle" className="size-5" />
               </span>
-              <span className="flex h-lh items-center text-style-body-sm">
-                <Skeleton width="80%" />
-              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="flex h-lh items-center text-style-label">
+                  <Skeleton width="60%" />
+                </span>
+                <span className="flex h-lh items-center text-style-body-sm">
+                  <Skeleton width="80%" />
+                </span>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      </SkeletonRegion>
     );
   } else if (series.length === 0) {
     body = (

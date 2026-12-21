@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A tree picker places a habit in the life area tree, in step 1 of the create a habit form. It is a fieldset named by its legend, shown in a [Text](?path=/docs/atoms-text--docs) or kept for screen readers in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text, that shows one level at a time. The areas and the categories are [ListRow](?path=/docs/molecules-listrow--docs) buttons with a chevron; the subcategories of the open category are a radio group of rows, each a [Radio](?path=/docs/atoms-radio--docs) named by a [Label](?path=/docs/atoms-label--docs) and a [StatusPill](?path=/docs/atoms-statuspill--docs) with its polarity, factory ones first, then the person's own. A secondary [Button](?path=/docs/atoms-button--docs) "Other" after them asks the product to create a subcategory. Each inner level names itself in a heading with an [IconButton](?path=/docs/atoms-iconbutton--docs) that goes back. While `GET /life-areas/tree` loads it draws four [Skeleton](?path=/docs/atoms-skeleton--docs) rows. A hint and an error show under it in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs).
+A tree picker places a habit in the life area tree, in step 1 of the create a habit form. It is a fieldset named by its legend, shown in a [Text](?path=/docs/atoms-text--docs) or kept for screen readers in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text, that shows one level at a time. The areas and the categories are [ListRow](?path=/docs/molecules-listrow--docs) buttons with a chevron; the subcategories of the open category are a radio group of rows, each a [Radio](?path=/docs/atoms-radio--docs) named by a [Label](?path=/docs/atoms-label--docs) and a [StatusPill](?path=/docs/atoms-statuspill--docs) with its polarity, factory ones first, then the person's own. A secondary [Button](?path=/docs/atoms-button--docs) "Other" after them asks the product to create a subcategory. Each inner level names itself in a heading with an [IconButton](?path=/docs/atoms-iconbutton--docs) that goes back. While `GET /life-areas/tree` loads it draws four [Skeleton](?path=/docs/atoms-skeleton--docs) rows in a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs), which says `labels.loading`, or the legend, once. A hint and an error show under it in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs).
 
 ## When to use
 
@@ -125,7 +125,7 @@ The subcategories of the open category as radios, then Other. It opens here when
       <td>
         Loading (<code>loading</code>)
       </td>
-      <td>The tree is being fetched: four skeleton rows, busy.</td>
+      <td>The tree is being fetched: four still skeleton rows under the loading bar, busy.</td>
       <ThemePreview of={TreePickerStories.Loading} layout="cells" />
     </tr>
     <tr>

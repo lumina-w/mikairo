@@ -142,9 +142,12 @@ describe('TreePicker', () => {
     expect(group).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('draws busy skeleton rows while the tree loads', () => {
+  it('draws busy skeleton rows in a skeleton region while the tree loads', () => {
     const { container } = render(<TreePicker {...base} loading />);
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
-    expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent(base.legend);
+    expect(
+      container.querySelector('[data-slot="skeleton-region"] [aria-busy="true"]'),
+    ).not.toBeNull();
   });
 });

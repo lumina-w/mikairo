@@ -93,11 +93,12 @@ describe('SeriesPicker', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Choose the series this habit follows.');
   });
 
-  it('draws three busy skeleton rows while loading', () => {
-    const { container } = render(<SeriesPicker {...base} loading />);
+  it('draws three busy skeleton rows in a skeleton region while loading', () => {
+    const { container } = render(<SeriesPicker {...base} loading loadingLabel="Loading series" />);
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
-    const busy = container.querySelector('[aria-busy="true"]');
-    expect(busy?.children).toHaveLength(3);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading series');
+    const busy = container.querySelector('[data-slot="skeleton-region"] [aria-busy="true"]');
+    expect(busy?.firstElementChild?.children).toHaveLength(3);
   });
 
   it('shows the empty state with its action when there are no series', () => {

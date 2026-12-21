@@ -11,6 +11,7 @@ import { Text } from '@/components/atoms/text/text';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { FieldMessage } from '@/components/molecules/field-message/field-message';
 import { ListRow } from '@/components/molecules/list-row/list-row';
+import { SkeletonRegion } from '@/components/molecules/skeleton-region/skeleton-region';
 import { cn } from '@/lib/cn';
 
 /** Whether the habits of a subcategory build something (positive) or quit something (negative). */
@@ -66,6 +67,8 @@ export interface TreePickerLabels {
   backToCategories: string;
   /** The polarity of a subcategory that builds, such as "Build". */
   build: string;
+  /** Said once to screen readers while the tree loads, such as "Loading areas"; the legend by default. */
+  loading?: string;
   /** The button after the subcategories that creates one, such as "Other". */
   other: string;
   /** The polarity of a subcategory that quits, such as "Quit". */
@@ -103,7 +106,7 @@ export type TreePickerProps = TreePickerOtherProps & {
   legend: string;
   /** Hides the legend on screen and keeps it for assistive technology, when a heading already asks it. */
   legendHidden?: boolean;
-  /** Draws skeleton rows in place of the areas while `GET /life-areas/tree` loads. */
+  /** Draws skeleton rows in a SkeletonRegion in place of the areas while `GET /life-areas/tree` loads. */
   loading?: boolean;
   /** Runs with the key of the open category when the person asks for "Other". */
   onOther: (categoryKey: string) => void;
@@ -226,21 +229,23 @@ export function TreePicker({
   let body: ReactNode;
   if (loading) {
     body = (
-      <div aria-busy="true" className={cn(frame, 'divide-y divide-border')}>
-        {[0, 1, 2, 3].map((row) => (
-          <div
-            key={row}
-            className="flex min-h-tap flex-col justify-center gap-1 px-inset-control py-2.5"
-          >
-            <span className="flex h-lh items-center text-style-label">
-              <Skeleton width="40%" />
-            </span>
-            <span className="flex h-lh items-center text-style-caption">
-              <Skeleton width="70%" />
-            </span>
-          </div>
-        ))}
-      </div>
+      <SkeletonRegion label={labels.loading ?? legend}>
+        <div className={cn(frame, 'divide-y divide-border')}>
+          {[0, 1, 2, 3].map((row) => (
+            <div
+              key={row}
+              className="flex min-h-tap flex-col justify-center gap-1 px-inset-control py-2.5"
+            >
+              <span className="flex h-lh items-center text-style-label">
+                <Skeleton width="40%" />
+              </span>
+              <span className="flex h-lh items-center text-style-caption">
+                <Skeleton width="70%" />
+              </span>
+            </div>
+          ))}
+        </div>
+      </SkeletonRegion>
     );
   } else if (area && category) {
     const ordered = [
@@ -340,10 +345,7 @@ export function TreePicker({
   }
 
   return (
-    <fieldset
-      aria-busy={loading || undefined}
-      className={cn('m-0 flex min-w-0 flex-col gap-3 border-0 p-0', className)}
-    >
+    <fieldset className={cn('m-0 flex min-w-0 flex-col gap-3 border-0 p-0', className)}>
       <legend id={legendId} className="mb-1 p-0">
         {legendHidden ? (
           <VisuallyHidden>{legend}</VisuallyHidden>
