@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  AuthLoading,
   Banner,
   Button,
   FormField,
   Link,
+  PageLoading,
   PasswordRequirements,
   Stack,
   toast,
@@ -15,7 +15,6 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
-import { env } from '@/app/env/env';
 import { isApiError } from '@/shared/api/problem';
 // A signed-in result lands in the app shell, whose toasts still come from here.
 import { toast as appToast } from '@/shared/ui/organisms/toast-store';
@@ -53,7 +52,7 @@ export function ResetPasswordPage() {
   const password = useWatch({ control: form.control, name: 'password' });
 
   if (key !== '' && info.isPending)
-    return <AuthLoading label={t('ui.checkingLink')} mainId="main" productName={env.appName} />;
+    return <PageLoading label={t('ui.checkingLink')} mainId="main" />;
 
   const expired = key === '' || info.isError || keyRejected;
   const requestNew = (

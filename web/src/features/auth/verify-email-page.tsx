@@ -1,4 +1,4 @@
-import { AuthLoading, Banner, Button, Illustration, Link, Stack, toast } from '@mikairo/ui';
+import { Banner, Button, Illustration, Link, PageLoading, Stack, toast } from '@mikairo/ui';
 import { LogIn, Send } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,6 @@ import {
   useNavigate,
   useSearchParams,
 } from 'react-router';
-import { env } from '@/app/env/env';
 import { AuthPage } from '@/features/auth/auth-page';
 import { busy } from '@/features/auth/field-copy';
 import { LanguageSwitch } from '@/features/auth/language-switch';
@@ -60,7 +59,7 @@ function ConfirmKey({ verificationKey }: { verificationKey: string }) {
         <Illustration name="verify-email" />
       </AuthPage>
     );
-  return <AuthLoading label={t('verify.verifying')} mainId="main" productName={env.appName} />;
+  return <PageLoading label={t('verify.verifying')} mainId="main" />;
 }
 
 /** "Check your inbox" (flow 01, step A.3) with a 60 s resend cooldown and "use another email". */

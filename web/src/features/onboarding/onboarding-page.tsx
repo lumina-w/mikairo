@@ -1,8 +1,7 @@
-import { AuthLoading } from '@mikairo/ui';
+import { PageLoading } from '@mikairo/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useParams } from 'react-router';
-import { env } from '@/app/env/env';
 import { needsOnboarding, useMe } from '@/features/account/use-me';
 import {
   AreasStep,
@@ -39,7 +38,7 @@ export function OnboardingPage() {
 
   if (underage) return <UnderageScreen />;
   if (!me.data || !answers.data || hasHabit.data === undefined) {
-    return <AuthLoading label={t('loading')} mainId="main" productName={env.appName} />;
+    return <PageLoading label={t('loading')} mainId="main" />;
   }
   const user = me.data;
   if (!needsOnboarding(user)) return <Navigate to="/today" replace />;

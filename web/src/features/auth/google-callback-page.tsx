@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AuthLoading, Banner, Button, FormField, Link, Stack, toast } from '@mikairo/ui';
+import { Banner, Button, FormField, Link, PageLoading, Stack, toast } from '@mikairo/ui';
 import { RefreshCw, UserPlus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -23,7 +23,7 @@ import { usePendingRestore } from '@/features/auth/use-restore';
 
 function Loading() {
   const { t } = useTranslation(['auth', 'common']);
-  return <AuthLoading label={t('ui.signingIn')} mainId="main" productName={env.appName} />;
+  return <PageLoading label={t('ui.signingIn')} mainId="main" />;
 }
 
 /** Google matched an account pending deletion: the same offer as the email sign in (flow 05). */

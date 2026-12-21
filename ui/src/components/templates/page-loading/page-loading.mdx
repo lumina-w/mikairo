@@ -20,7 +20,7 @@ PageLoading is the loading state of a page of the app after signing in: the page
 
 - **A screen after signing in while its code or data loads:** the fallback of its lazy route inside the AppShell.
 - **The app before the AppShell renders:** with `mainId`, as the whole page.
-- **A screen before signing in (sign in, sign up, a verification link):** Use [AuthLoading](?path=/docs/templates-authloading--docs) instead, the logo with a spinner centred on the page; those screens have no page of cards to hold the place of.
+- **A screen before signing in that loads (a verification or a Google link, the onboarding):** with `mainId`, as the whole page. It is the only loader of a whole layout.
 - **A part of a page that loads:** Use a [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs) with [Skeleton](?path=/docs/atoms-skeleton--docs) shapes in that part's shape instead.
 - **An action that runs after a click:** Use the `loading` state of [Button](?path=/docs/atoms-button--docs) instead.
 
@@ -74,9 +74,27 @@ With `mainId`: the region inside its own `main` landmark, on `bg`, at least the 
 
 ## Sizes
 
-PageLoading has no size scale: it is as wide as the content column. `cards` sets how many habit cards stand for the content, from 1 to 5; match the number the page usually shows at first, such as one on a page with a single card:
+<table>
+  <thead>
+    <tr>
+      <th>Cards</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>1</code>
+      </td>
+      <td>A page that shows a single card at first.</td>
+      <ThemePreview of={PageLoadingStories.OneCard} layout="cells" />
+    </tr>
+  </tbody>
+</table>
 
-<ThemePreview of={PageLoadingStories.OneCard} />
+PageLoading has no size scale: it is as wide as the content column. `cards` sets how many habit cards stand for the content, from 1 to 5; match the number the page usually shows at first, such as one on a page with a single card.
 
 ## States
 
