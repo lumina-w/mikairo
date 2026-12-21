@@ -1,0 +1,92 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import { Tabs } from '@/components/molecules/tabs';
+
+const items = [
+  { value: 'account', label: 'Account', panel: <input aria-label="Name" /> },
+  { value: 'password', label: 'Password', panel: <input aria-label="Password" /> },
+  { value: 'permissions', label: 'Permissions', panel: <p>Consents</p> },
+];
+const base = { 'aria-label': 'Sign-up steps', invalidLabel: 'has errors', items };
+
+describe('Tabs', () => {
+  it('renders on the server with a named tab list and the first tab selected', () => {
+    const html = renderToStaticMarkup(<Tabs {...base} />);
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain('aria-label="Sign-up steps"');
+    render(<Tabs {...base} />);
+    expect(screen.getByRole('tab', { name: 'Account' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('keeps every panel mounted and shows only the selected one', async () => {
+    const user = userEvent.setup();
+    render(<Tabs {...base} />);
+    const name = screen.getByLabelText('Name');
+    await user.type(name, 'Ana');
+    await user.click(screen.getByRole('tab', { name: 'Password' }));
+    expect(screen.getByLabelText('Name')).toHaveValue('Ana');
+    expect(screen.getByLabelText('Name').closest('[role="tabpanel"]')).toHaveClass(
+      'data-[state=inactive]:hidden',
+    );
+    const active = screen
+      .getAllByRole('tabpanel')
+      .filter((panel) => panel.dataset.state === 'active');
+    expect(active).toHaveLength(1);
+    expect(active[0]).toHaveAccessibleName('Password');
+  });
+
+  it('moves with the arrow keys, Home and End, and reports the value', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Tabs {...base} onValueChange={onValueChange} />);
+    await user.tab();
+    expect(screen.getByRole('tab', { name: 'Account' })).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(onValueChange).toHaveBeenLastCalledWith('password');
+    await user.keyboard('{End}');
+    expect(onValueChange).toHaveBeenLastCalledWith('permissions');
+    await user.keyboard('{Home}');
+    expect(onValueChange).toHaveBeenLastCalledWith('account');
+  });
+
+  it('says in text that a tab holds an error, not by the icon alone', () => {
+    render(
+      <Tabs
+        {...base}
+        items={items.map((item) => (item.value === 'password' ? { ...item, invalid: true } : item))}
+      />,
+    );
+    expect(screen.getByRole('tab', { name: 'Password, has errors' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Account' })).toBeInTheDocument();
+  });
+
+  it('follows a controlled value and skips a disabled tab', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Tabs {...base} value="password" />);
+    expect(screen.getByRole('tab', { name: 'Password' })).toHaveAttribute('aria-selected', 'true');
+    rerender(<Tabs {...base} value="permissions" />);
+    expect(screen.getByRole('tab', { name: 'Permissions' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    rerender(
+      <Tabs
+        {...base}
+        items={items.map((item) =>
+          item.value === 'password' ? { ...item, disabled: true } : item,
+        )}
+      />,
+    );
+    expect(screen.getByRole('tab', { name: 'Password' })).toBeDisabled();
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Permissions' })).toHaveFocus();
+  });
+
+  it('fills the width with fullWidth and sizes the list', () => {
+    render(<Tabs {...base} fullWidth size="sm" />);
+    expect(screen.getByRole('tablist')).toHaveClass('w-full', 'h-control-sm');
+  });
+});

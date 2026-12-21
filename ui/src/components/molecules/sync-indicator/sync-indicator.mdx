@@ -1,0 +1,377 @@
+import { SyncIndicator } from '@/components/molecules/sync-indicator';
+import * as SyncIndicatorStories from './sync-indicator.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={SyncIndicatorStories} />
+
+# SyncIndicator
+
+## Overview
+
+**Status:** `beta`
+
+A sync indicator tells, in the header, whether the logs made on this device have reached the server. Each of its five states has its own icon and colour: synced, syncing, pending (online, with records still waiting to be sent), offline and error. As flow 20 (installable and offline app) asks, it draws nothing when everything is synced, unless the product sets `showWhenSynced`; offline, it shows the word "Offline" and the pending count next to its icon. It is a button that opens a panel with what the state means, the records still waiting, a Retry action when a sync can be tried again and a Review action that takes the person to the sync report. A polite live region announces each new state, so a screen reader hears it without moving the focus, even when the state turns synced and the button goes away. It is built from these library components:
+
+- [Icon](?path=/docs/atoms-icon--docs): the glyph of the state, hidden from assistive technology, coloured by the Icon `tone` of the state; it spins while syncing.
+- [Popover](?path=/docs/atoms-popover--docs): the panel the button opens, named by `panelTitle`, aligned to the end of the button.
+- [Text](?path=/docs/atoms-text--docs): the title of the panel in the `label` variant, its description in the `caption` variant and the empty text in the `bodySm` variant, each as a `p`.
+- [ListRow](?path=/docs/molecules-listrow--docs): each record still waiting, as a static row with a cloud-upload icon, its title and its description.
+- [Button](?path=/docs/atoms-button--docs): the actions of the panel, small: Retry, secondary with a refresh icon, and Review, ghost.
+- [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the `role="status"` region that holds the label for assistive technology.
+
+## When to use
+
+- **The sync status of the whole app:** once, in the header, next to the coin counter.
+- **A record of a card that has not synced yet:** Use a [StatusPill](?path=/docs/atoms-statuspill--docs) on the card instead.
+- **A failure that blocks the person:** Use a [Banner](?path=/docs/molecules-banner--docs) on the page as well, with its own Retry.
+- **The full sync report, with the last sync time and Sync now:** Settings › Sync, which the Review action of the panel opens.
+
+## Anatomy
+
+1. **Button:** 44 px high and at least 44 px wide, with no fill until hover, in the colour of the state; named by `label` when the label is not shown. It is not drawn in the `synced` state with no record waiting, unless `showWhenSynced`.
+2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at `icon-md`: cloud with a check (synced), arrows that spin (syncing), cloud with an up arrow (pending), cloud crossed out (offline) or a circle with an alert (error).
+3. **Label, offline word or count:** with `showLabel`, the `label` next to the icon; without it, in the `pending` state, the number of records waiting. The `offline` state always shows `offlineLabel` and, when records wait, their number.
+4. **Panel:** a [Popover](?path=/docs/atoms-popover--docs) with the title, the description, the records waiting as [ListRow](?path=/docs/molecules-listrow--docs) items or the empty text, then the actions: the Retry [Button](?path=/docs/atoms-button--docs) in the `pending` and `error` states, and the Review Button in the `pending`, `offline` and `error` states when the product passes `onReview`.
+
+<ThemePreview of={SyncIndicatorStories.Playground} />
+
+## Variants
+
+### Icon only
+
+The default: the 44 px icon alone, named by `label`. In the `pending` state the count of records waiting sits next to the icon, formatted for `locale`; the `offline` state adds its word before the count.
+
+**When to use:** the mobile and tablet header, where the room is short.
+
+**When not to use:** the desktop header, where the label fits; use `showLabel`.
+
+<ThemePreview of={SyncIndicatorStories.Playground} />
+
+<ThemePreview of={SyncIndicatorStories.Pending} />
+
+<ThemePreview of={SyncIndicatorStories.Offline} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Button', token: '--mk-size-tap' },
+    { part: 'Icon', token: '--mk-size-icon-md' },
+  ]}
+/>
+
+### With label
+
+`showLabel` shows the `label` next to the icon, in the `label` text style and the colour of the state; the label then names the button through its text. The `offline` state does not change with it: it already shows its word and the count, and stays named by `label`.
+
+**When to use:** the desktop header.
+
+**When not to use:** a narrow header, where the label would push the other controls; leave the icon alone.
+
+<ThemePreview of={SyncIndicatorStories.SyncedLabel} />
+
+<ThemePreview of={SyncIndicatorStories.PendingLabel} />
+
+<ThemePreview of={SyncIndicatorStories.OfflineLabel} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Label', token: '--mk-text-style-label' },
+    { part: 'Gap', token: '--mk-gap-inline' },
+  ]}
+/>
+
+## Sizes
+
+SyncIndicator has one size: 44 px high, at least 44 px wide with the icon alone, and as wide as its label with `showLabel` (or its offline word and count), with 12 px at the sides. When it draws nothing it takes no room. The panel is 288 px wide, never wider than the window, and scrolls when the list of records is longer than the room under the button.
+
+<ThemePreview of={SyncIndicatorStories.OpenError} />
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Synced (<code>synced</code>)
+      </td>
+      <td>
+        Nothing waits: the indicator draws nothing and only its live region stays, which announces
+        the change. An open panel stays until the person closes it. With <code>showWhenSynced</code>
+        , or while an item is still listed, the button shows a cloud with a check in{' '}
+        <code>fg-muted</code>.
+      </td>
+      <ThemePreview of={SyncIndicatorStories.SyncedLabel} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Syncing (<code>syncing</code>)
+      </td>
+      <td>
+        A request is in flight: the arrows in <code>info-text</code> turn once every 1.4 s (
+        <code>motion-duration-sync</code>), linear. Under reduced motion they stand still and the
+        label says it.
+      </td>
+      <ThemePreview of={SyncIndicatorStories.SyncingLabel} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Pending (<code>pending</code>)
+      </td>
+      <td>
+        Online with records still waiting to be sent: a cloud with an up arrow in{' '}
+        <code>warning-text</code>, with the count next to it when the label is hidden. The panel
+        offers Retry and Review.
+      </td>
+      <ThemePreview of={SyncIndicatorStories.Pending} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Offline (<code>offline</code>)
+      </td>
+      <td>
+        No connection: a crossed-out cloud in <code>warning-text</code>, then{' '}
+        <code>offlineLabel</code> and the count of records waiting, formatted for{' '}
+        <code>locale</code>. The panel offers Review and no Retry, since nothing can be sent.
+      </td>
+      <ThemePreview of={SyncIndicatorStories.Offline} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Error (<code>error</code>)
+      </td>
+      <td>
+        A record failed after its retries, or the sync report has something new: an alert in{' '}
+        <code>danger-text</code>. The panel offers Retry and Review.
+      </td>
+      <ThemePreview of={SyncIndicatorStories.ErrorLabel} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over the button: it fills with <code>surface-sunken</code>.
+      </td>
+      <ThemePreview of={SyncIndicatorStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>The button has keyboard focus: the focus outline appears around it.</td>
+      <ThemePreview of={SyncIndicatorStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Open (<code>aria-expanded="true"</code>)
+      </td>
+      <td>
+        The button was pressed: the panel lists what waits, or says that nothing does, and the focus
+        moves into it.
+      </td>
+      <ThemePreview of={SyncIndicatorStories.OpenSynced} layout="cells" />
+    </tr>
+    <tr>
+      <td>Open, offline</td>
+      <td>
+        The panel of the <code>offline</code> state: the records waiting and Review alone, which
+        runs <code>onReview</code>, such as to open Settings › Sync.
+      </td>
+      <ThemePreview of={SyncIndicatorStories.OpenOffline} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Button', token: '--mk-radius-control' },
+    { part: 'Button on hover', token: '--mk-color-surface-sunken' },
+    { part: 'Synced', token: '--mk-color-fg-muted' },
+    { part: 'Syncing', token: '--mk-color-info-text' },
+    { part: 'Pending and offline', token: '--mk-color-warning-text' },
+    { part: 'Error', token: '--mk-color-danger-text' },
+    { part: 'Spin', token: '--mk-motion-duration-sync' },
+    { part: 'Panel title', token: '--mk-text-style-label' },
+    { part: 'Panel description', token: '--mk-text-style-caption' },
+    { part: 'Panel gap', token: '--mk-gap-stack' },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SyncIndicatorStories} />
+
+`state` picks the icon and the colour; `label` says the same state in words and is required, because the icon alone never carries it. `label` names the button, shows next to the icon with `showLabel`, and fills the polite live region, which announces it when it changes. In the `synced` state with no item the indicator draws nothing but that live region; `showWhenSynced` keeps the button, for a screen that wants to confirm the sync. `state="offline"` requires `offlineLabel`, the short word shown next to its icon; the types reject the state without it. The panel is named and titled by `panelTitle`; `description` adds a sentence under the title. `items` lists the records waiting, each `{ id, title, description? }`; with none the panel shows `emptyLabel`. The Retry button, labelled `retryLabel`, shows only in the `pending` and `error` states and runs `onRetry`. The Review button shows in the `pending`, `offline` and `error` states when the product passes `onReview`, which then requires `reviewLabel`; flow 20 has it open Settings › Sync. `locale` formats the count of the `pending` and `offline` states. The panel opens on its own, or with `open` and `onOpenChange` when the product owns it, such as to close it after a retry; `onOpenAutoFocus` runs before the focus moves into it.
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each state has its own icon, and `label` says it in words. Verified by `src/components/molecules/sync-indicator/sync-indicator.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Enter opens the panel and moves the focus into it; Escape closes it and returns the focus to the button. Verified by `src/components/molecules/sync-indicator/sync-indicator.test.tsx`.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. The spin of the syncing icon stops under reduced motion. Verified by `tests/foundations.test.ts`.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The name of a control contains its visible text. In the `offline` state the button is named by `label`, which starts with the `offlineLabel` it shows, such as "Offline, 2 records pending". Not verified by a test: the product writes both texts.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The button is at least 44 by 44 px. Verified by `src/components/molecules/sync-indicator/sync-indicator.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button is named by `label`, has `aria-haspopup="dialog"` and `aria-expanded`, and the panel is a dialog named by `panelTitle`. Verified by `src/components/molecules/sync-indicator/sync-indicator.test.tsx`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. A `role="status"` region holds `label` and is read when it changes; it stays when the synced indicator draws nothing, so the change to synced is still announced. Verified by `src/components/molecules/sync-indicator/sync-indicator.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>On the button, opens the panel and moves the focus into it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves the focus between the controls of the open panel.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the panel and returns the focus to the button.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Description:** what the state means and what happens next, in one sentence, such as They sync when you are back online.
+- **Items:** what was logged, such as Water, +250 ml, and when, such as Logged at 9:12.
+- **Label:** the state in a few words, with the count when records wait, such as 2 records pending online or Offline, 2 records pending offline. Offline, it starts with `offlineLabel`.
+- **Language:** every text comes in through props, translated by the product; the count is formatted with `locale`.
+- **Offline word:** one or two words, such as Offline or Sin conexión; the count follows it.
+- **Retry:** one verb, such as Retry.
+- **Review:** one verb, such as Review; it opens the sync report in Settings › Sync.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Start the offline label with the word it shows, then the count.
+        <PracticeExample>
+          <SyncIndicator
+            state="offline"
+            offlineLabel="Offline"
+            label="Offline, 2 records pending"
+            items={[
+              { id: 'log-1', title: 'Water, +250 ml' },
+              { id: 'log-2', title: 'Stretching, afternoon' },
+            ]}
+            panelTitle="Sync"
+            emptyLabel="Everything is up to date."
+            retryLabel="Retry"
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Name the offline button with words it does not show.
+        <PracticeExample>
+          <SyncIndicator
+            state="offline"
+            offlineLabel="Offline"
+            label="Sync"
+            items={[
+              { id: 'log-1', title: 'Water, +250 ml' },
+              { id: 'log-2', title: 'Stretching, afternoon' },
+            ]}
+            panelTitle="Sync"
+            emptyLabel="Everything is up to date."
+            retryLabel="Retry"
+          />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Change <code>label</code> together with <code>state</code>.
+        <PracticeExample>
+          <SyncIndicator
+            state="error"
+            showLabel
+            label="Sync error"
+            panelTitle="Sync"
+            emptyLabel="Everything is up to date."
+            retryLabel="Retry"
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the label of an earlier state.
+        <PracticeExample>
+          <SyncIndicator
+            state="error"
+            showLabel
+            label="Synced"
+            panelTitle="Sync"
+            emptyLabel="Everything is up to date."
+            retryLabel="Retry"
+          />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show one indicator, in the header.
+        <PracticeExample>
+          <code>{'<header>… <SyncIndicator … /> <CoinCounter … /></header>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat the indicator on every card.
+        <PracticeExample>
+          <code>{'<HabitCard>… <SyncIndicator … /></HabitCard>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the label while syncing, so reduced motion still says it.
+        <PracticeExample>
+          <SyncIndicator
+            state="syncing"
+            label="Syncing"
+            panelTitle="Sync"
+            emptyLabel="Everything is up to date."
+            retryLabel="Retry"
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Rely on the spin alone to say a sync is running.
+        <PracticeExample>
+          <SyncIndicator
+            state="syncing"
+            label="Sync"
+            panelTitle="Sync"
+            emptyLabel="Everything is up to date."
+            retryLabel="Retry"
+          />
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

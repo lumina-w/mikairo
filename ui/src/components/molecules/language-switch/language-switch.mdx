@@ -1,0 +1,331 @@
+import { LanguageSwitch } from '@/components/molecules/language-switch';
+import * as LanguageSwitchStories from './language-switch.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={LanguageSwitchStories} />
+
+# LanguageSwitch
+
+## Overview
+
+**Status:** `beta`
+
+A language switch picks the language of the app between the two the product speaks, es and en. It appears on the auth screens, in the first step of onboarding and in settings, and the language applies at once. Each language is named in its own language and carries its own `lang`, so a screen reader speaks "Español" in Spanish and "English" in English. It is built from these library components:
+
+- [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs): the radio group with one option per language, its track, its sizes and its arrow keys.
+- [Text](?path=/docs/atoms-text--docs): the visible label above the switch, in the `label` variant as a `span`, which names the group through `aria-labelledby`.
+
+## When to use
+
+- **The language of the app:** on the auth screens, in onboarding and in settings.
+- **The language of a piece of content, such as a report:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) with options named for what they change.
+- **More than two languages:** Use a [SelectField](?path=/docs/molecules-selectfield--docs) with each name in its own language.
+- **A setting that saves only after a submit:** Use radio buttons in the form; the switch applies at once.
+
+## Anatomy
+
+1. **Label:** the name of the group, such as Language, in a [Text](?path=/docs/atoms-text--docs) of the `label` text style above the switch; hidden with `hideLabel`, when it only names the group.
+2. **Track:** the `surface-sunken` track of the [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
+3. **Language:** a radio per language, with its name or its code and its own `lang`.
+4. **Selected language:** raised with a border, a shadow and a semibold label.
+
+<ThemePreview of={LanguageSwitchStories.Playground} />
+
+## Variants
+
+### Names
+
+Each language shows its full name, written in that language: Español and English. The visible label names the group.
+
+**When to use:** onboarding and settings, where the switch has room and sits among other fields.
+
+**When not to use:** a header with no room for the names; use `code`.
+
+<ThemePreview of={LanguageSwitchStories.Playground} />
+
+<ThemePreview of={LanguageSwitchStories.English} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Label', token: '--mk-text-style-label' },
+    { part: 'Label gap', token: '--mk-gap-inline' },
+  ]}
+/>
+
+### Codes
+
+`display="code"` shows the short codes, ES and EN; each radio keeps the full name as its `aria-label`, and that name starts with the code, so a speech user can say what they see. With `hideLabel`, `label` names the group through `aria-label`.
+
+**When to use:** the header of the auth screens, next to the logo.
+
+**When not to use:** a form or a settings page, where the names fit; use `name`.
+
+<ThemePreview of={LanguageSwitchStories.Codes} />
+
+<ThemePreview of={LanguageSwitchStories.CodesEnglish} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Track', token: '--mk-size-control-sm' },
+    { part: 'Language', token: '--mk-size-tap' },
+  ]}
+/>
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>sm</code>
+      </td>
+      <td>
+        <code>control-sm</code>
+      </td>
+      <td>Headers, with the codes; each language keeps a 44 px hit area.</td>
+      <ThemePreview of={LanguageSwitchStories.Small} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>control-md</code>
+      </td>
+      <td>The default, in onboarding and settings.</td>
+      <ThemePreview of={LanguageSwitchStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+With `fullWidth` the switch takes the width of its container and the two languages share it equally, as in the onboarding form.
+
+<ThemePreview of={LanguageSwitchStories.FullWidth} />
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>The current language is selected and raised; the other is flat and muted.</td>
+      <ThemePreview of={LanguageSwitchStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over the other language: its name turns <code>fg</code> and the cursor turns
+        into a pointer.
+      </td>
+      <ThemePreview of={LanguageSwitchStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>The selected language has keyboard focus: the focus outline appears.</td>
+      <ThemePreview of={LanguageSwitchStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Selected (<code>value</code>, <code>onChange</code>)
+      </td>
+      <td>
+        The person chose the other language by click or arrow key: it rises and{' '}
+        <code>onChange</code> gets its <code>value</code>. A controlled switch shows it once the
+        product passes the new <code>value</code>.
+      </td>
+      <ThemePreview of={LanguageSwitchStories.English} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+LanguageSwitch has no disabled, error or loading state: both languages can always be chosen, and the choice applies at once.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Label', token: '--mk-color-fg' },
+    { part: 'Track', token: '--mk-color-surface-sunken' },
+    { part: 'Track', token: '--mk-radius-control' },
+    { part: 'Language', token: '--mk-text-style-control' },
+    { part: 'Language', token: '--mk-color-fg-muted' },
+    { part: 'Selected language', token: '--mk-color-surface' },
+    { part: 'Selected language', token: '--mk-color-border-control' },
+    { part: 'Selected label', token: '--mk-font-weight-semibold' },
+    { part: 'Hit area', token: '--mk-size-tap' },
+    { part: 'Transition', token: '--mk-motion-duration-micro' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={LanguageSwitchStories} />
+
+`languages` takes exactly two languages, each `{ value, name, code }`: `value` is a BCP 47 code such as `es`, what `onChange` gets and the `lang` of the option; `name` is the language written in that language; `code` is the short form shown with `display="code"`, and `name` must start with it. `label` always names the group: shown above the switch through `aria-labelledby`, or read through `aria-label` with `hideLabel`. Pass `value` and `onChange` to control the selection, or `defaultValue` to leave it to the switch. With `name`, a switch inside a form sends the selected language with it. `className` goes on the wrapper of the label and the switch, or on the switch itself with `hideLabel`.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The languages are radios inside a radio group named by its label. Verified by `src/components/molecules/language-switch/language-switch.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The selected language is raised with a border and a semibold label. Verified by `src/components/molecules/segmented-control/segmented-control.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Tab reaches the selected language and the arrow keys move the selection. Verified by `src/components/molecules/language-switch/language-switch.test.tsx`.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible label. With codes, each name (Español) starts with its code (ES). Verified by `src/components/molecules/language-switch/language-switch.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Each language has a hit area of at least 44 by 44 px, also at `sm`. Verified by `e2e/components.a11y.spec.ts`.
+- [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. Each language carries its own `lang`. Verified by `src/components/molecules/language-switch/language-switch.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The group is named by `label` and each language exposes `aria-checked`. Verified by `src/components/molecules/language-switch/language-switch.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the selected language, then out of the switch.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Arrow</kbd> keys
+      </td>
+      <td>Move the focus and the selection to the other language.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Selects the focused language when none is selected.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Codes:** two capital letters, ES and EN, only with `display="code"`.
+- **Label:** the word for language in the current language, such as Language or Idioma.
+- **Language:** the props come from the product, translated; only `name` stays in its own language, never translated.
+- **Names:** each language in its own language and spelling: Español, English.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name each language in its own language.
+        <PracticeExample>
+          <LanguageSwitch
+            label="Language"
+            defaultValue="en"
+            languages={[
+              { value: 'es', name: 'Español', code: 'ES' },
+              { value: 'en', name: 'English', code: 'EN' },
+            ]}
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Translate the names into the current language.
+        <PracticeExample>
+          <LanguageSwitch
+            label="Language"
+            defaultValue="en"
+            languages={[
+              { value: 'es', name: 'Spanish', code: 'ES' },
+              { value: 'en', name: 'English', code: 'EN' },
+            ]}
+          />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the codes in a header, with the label hidden.
+        <PracticeExample>
+          <LanguageSwitch
+            label="Language"
+            display="code"
+            hideLabel
+            size="sm"
+            defaultValue="es"
+            languages={[
+              { value: 'es', name: 'Español', code: 'ES' },
+              { value: 'en', name: 'English', code: 'EN' },
+            ]}
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Use codes that the names do not start with.
+        <PracticeExample>
+          <LanguageSwitch
+            label="Language"
+            display="code"
+            hideLabel
+            size="sm"
+            defaultValue="es"
+            languages={[
+              { value: 'es', name: 'Español', code: 'SP' },
+              { value: 'en', name: 'English', code: 'UK' },
+            ]}
+          />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Apply the language as soon as it is chosen.
+        <PracticeExample>
+          <code>{'<LanguageSwitch onChange={setLocale} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wait for a Save button to change the language.
+        <PracticeExample>
+          <code>{'<LanguageSwitch … /><Button>Save</Button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the BCP 47 code as the value.
+        <PracticeExample>
+          <code>{"{ value: 'es', name: 'Español', code: 'ES' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass a word as the value; it becomes the lang of the option.
+        <PracticeExample>
+          <code>{"{ value: 'spanish', name: 'Español', code: 'ES' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

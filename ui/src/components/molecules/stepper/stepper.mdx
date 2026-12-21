@@ -1,0 +1,390 @@
+import * as StepperStories from './stepper.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={StepperStories} />
+
+# Stepper
+
+## Overview
+
+**Status:** `beta`
+
+A stepper changes an amount one step at a time: a minus button, the value and a plus button in one bordered group. It logs a quantity on a habit card (250 ml of water) and sets a minimum or a goal in the habit forms (0.25 L, 5 min, 1 time). The value is an ARIA spin button: the arrow keys step it and the person can also type it, with the locale's decimal separator.
+
+It is built from these library components:
+
+- [IconButton](?path=/docs/atoms-iconbutton--docs): the minus and plus buttons, in the `field` variant, named by `labels.decrease` and `labels.increase`. At a limit, or when the Stepper is disabled, each one is inert and its [Tooltip](?path=/docs/atoms-tooltip--docs) gives the reason.
+- [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the polite live region that announces the value after a button press, and the `disabledReason` the value is described by.
+
+## When to use
+
+- **A small amount changed in fixed steps:** water in ml, a duration in minutes, a number of times.
+- **An amount the person may type:** the value is also a text field, so a far value takes one edit, not forty presses.
+- **A free number with a unit to pick:** Use [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) instead.
+- **A choice between a few fixed amounts:** Use [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) or quick-add [Chip](?path=/docs/atoms-chip--docs) buttons instead.
+
+## Anatomy
+
+1. **Group:** the bordered box with `role="group"`, named by the same `aria-label` or `aria-labelledby` as the value, `control-md` (44 px) high by default.
+2. **Minus button:** an IconButton (`field`, minus icon) named by `labels.decrease`; inert at `min`, with `labels.minimumReached` in its Tooltip.
+3. **Value:** a text input with `role="spinbutton"`, the number in the locale's digits and decimal separator, followed by the short `unit` when passed.
+4. **Plus button:** an IconButton (`field`, plus icon, in `action-text`) named by `labels.increase`; inert at `max`, with `labels.maximumReached` in its Tooltip.
+5. **Live region:** a VisuallyHidden polite region that reads the new value after a button press.
+
+<ThemePreview of={StepperStories.Playground} />
+
+## Variants
+
+Stepper has one look; `unit`, `step` and `decimals` change what the value shows.
+
+### With a unit
+
+The value followed by a short unit, such as 750 ml. The unit is drawn once, after the number, and read with it (`aria-valuetext` 750 ml).
+
+**When to use:** every amount with a unit: water, minutes, hours, litres.
+
+**When not to use:** a plain count; leave `unit` out.
+
+<ThemePreview of={StepperStories.Playground} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Value', token: '--mk-text-style-control' },
+    { part: 'Value', token: '--mk-font-weight-semibold' },
+    { part: 'Unit', token: '--mk-text-style-body-sm' },
+    { part: 'Unit', token: '--mk-color-fg-muted' },
+  ]}
+/>
+
+### Decimals
+
+A `step` with a fraction, such as 0.25 L. The value keeps the digits of `step` (or `decimals`), and the locale picks the separator: 1.5 in `en`, 1,5 in `es-CO`. A typed comma or point is read as the decimal separator in any locale, and the keyboard on a phone is the decimal one.
+
+**When to use:** litres and hours, in steps of 0.25.
+
+**When not to use:** whole units such as minutes or times; a whole `step` keeps the numeric keyboard.
+
+<ThemePreview of={StepperStories.Decimals} />
+
+<ThemePreview of={StepperStories.SpanishDecimals} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Value', token: '--mk-text-style-control' },
+    { part: 'Unit', token: '--mk-color-fg-muted' },
+  ]}
+/>
+
+### Without a unit
+
+Only the number, for a count whose unit the label already says, such as Times a day.
+
+**When to use:** a count of times or sessions.
+
+**When not to use:** an amount the person could read in two units; pass `unit`.
+
+<ThemePreview of={StepperStories.WithoutUnit} />
+
+<ComponentTokens rows={[{ part: 'Value', token: '--mk-text-style-control' }]} />
+
+### Full width
+
+With `className="w-full"` the group fills its cell and the value takes the space between the buttons.
+
+**When to use:** a Stepper in a form grid, next to fields of the same width.
+
+**When not to use:** on a habit card, where it sits at its own width next to the quick-add chips.
+
+<ThemePreview of={StepperStories.FullWidth} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Group', token: '--mk-color-surface' },
+    { part: 'Border', token: '--mk-color-border-control' },
+  ]}
+/>
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>control-md</code>
+      </td>
+      <td>The default (44 px), for the quantity row of a habit card.</td>
+      <ThemePreview of={StepperStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>
+        <code>control-lg</code>
+      </td>
+      <td>48 px, for the onboarding and habit forms, next to 48 px fields.</td>
+      <ThemePreview of={StepperStories.Large} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The buttons are 44 px square (`tap`) at both sizes; the value keeps its text style.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>The value sits between both buttons; both are active.</td>
+      <ThemePreview of={StepperStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over the group: its border turns <code>fg-subtle</code>; over the plus button,
+        its icon turns <code>action-hover</code>.
+      </td>
+      <ThemePreview of={StepperStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>
+        The value has keyboard focus: the focus outline goes around the whole group. Each button
+        draws its own outline when it has the focus.
+      </td>
+      <ThemePreview of={StepperStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>At minimum</td>
+      <td>
+        The value is <code>min</code>: the minus button fades and does nothing, stays focusable, and
+        its Tooltip gives <code>labels.minimumReached</code>.
+      </td>
+      <ThemePreview of={StepperStories.AtMinimum} layout="cells" />
+    </tr>
+    <tr>
+      <td>At maximum</td>
+      <td>
+        The value is <code>max</code>: the plus button fades the same way, with{' '}
+        <code>labels.maximumReached</code>.
+      </td>
+      <ThemePreview of={StepperStories.AtMaximum} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled (<code>disabled</code>)
+      </td>
+      <td>
+        The value cannot change now: the group sits on a sunken surface, the value and both buttons
+        fade, and every part stays focusable. Both Tooltips and the value's description give{' '}
+        <code>disabledReason</code>.
+      </td>
+      <ThemePreview of={StepperStories.Disabled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Group', token: '--mk-color-surface' },
+    { part: 'Border', token: '--mk-color-border-control' },
+    { part: 'Border (hover)', token: '--mk-color-fg-subtle' },
+    { part: 'Radius', token: '--mk-radius-control' },
+    { part: 'Height (md)', token: '--mk-size-control-md' },
+    { part: 'Height (lg)', token: '--mk-size-control-lg' },
+    { part: 'Minus icon', token: '--mk-color-fg-muted' },
+    { part: 'Plus icon', token: '--mk-color-action-text' },
+    { part: 'Plus icon (hover)', token: '--mk-color-action-hover' },
+    { part: 'Value', token: '--mk-color-fg' },
+    { part: 'Group (disabled)', token: '--mk-color-surface-sunken' },
+    { part: 'Faded parts (disabled)', token: '--mk-opacity-disabled' },
+    { part: 'Focus outline', token: '--mk-color-action' },
+    { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Focus outline', token: '--mk-offset-focus' },
+  ]}
+/>
+
+## Props
+
+<PropsTable
+  of={StepperStories}
+  requiredWhen={{
+    'aria-label': 'When there is no aria-labelledby or id',
+    'aria-labelledby': 'When there is no aria-label or id',
+    disabledReason: 'When disabled is true',
+    id: 'When there is no aria-label or aria-labelledby',
+  }}
+/>
+
+`labels` is `{ decrease, increase, minimumReached, maximumReached }`, every text translated by the product; the button names should carry the step, such as Add 250 ml. The value is uncontrolled with `defaultValue` (`min` by default), or controlled with `value` and `onValueChange`. `onValueChange` runs with each new value from a button, a key, or a typed value once it is committed with <kbd>Enter</kbd> or by leaving the field; a typed value is clamped to `min` and `max` and rounded to `decimals`, and text that is not a number is dropped. `name` sends the plain number (1.5, never 1,5) in a hidden input. `ref` reaches the spin button.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The buttons and the value sit in a named `group`, and the value carries `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. Verified by `src/components/molecules/stepper/stepper.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Tab reaches the minus button, the value and the plus button; the value follows the spin button keys of the ARIA Authoring Practices. Verified by `src/components/molecules/stepper/stepper.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Each button is 44 px square at both sizes. Verified by `src/components/atoms/icon-button/icon-button.test.tsx`.
+- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided when content requires user input. The value is named by `aria-label`, `aria-labelledby` or a Label pointing at its `id`, and each button by its label. Verified by `src/components/molecules/stepper/stepper.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The value is a named `spinbutton` with `aria-valuetext` (the formatted value and `unit`, or `valueText`), and a disabled Stepper sets `aria-disabled` and describes the value with `disabledReason`. Verified by `src/components/molecules/stepper/stepper.test.tsx`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving the focus. After a button press, a polite live region reads the new value; a key on the value leaves it empty, since the spin button announces its own value. Verified by `src/components/molecules/stepper/stepper.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Moves focus to the minus button, the value and the plus button, also when they are inert;
+        leaving the value commits a typed number.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↑</kbd>, <kbd>↓</kbd>
+      </td>
+      <td>
+        On the value, adds or subtracts one <code>step</code>, stopping at the limits.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Page Up</kbd>, <kbd>Page Down</kbd>
+      </td>
+      <td>On the value, adds or subtracts ten steps.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Home</kbd>, <kbd>End</kbd>
+      </td>
+      <td>
+        On the value, jumps to <code>min</code> or to <code>max</code>; <kbd>End</kbd> does nothing
+        without a <code>max</code>.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>On the value, commits a typed number; on a button, presses it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>On the value, drops a typed number that is not committed yet.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>On a button, presses it.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Button names:** a verb with the step and the unit (Add 250 ml, Subtract 250 ml), never an icon name such as Plus.
+- **Limit reasons:** say the limit, not the failure (2 L is the most you can log, not Invalid).
+- **Disabled reason:** why the value cannot change now (Logs of past weeks cannot change).
+- **Language:** every text comes in through props, translated by the product; numbers are formatted with `locale`.
+- **Unit:** the short form (ml, L, min, h), the same one the habit shows elsewhere.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Put the step in the button names.
+        <PracticeExample>
+          <code>{"labels={{ increase: t('add', { amount: '250 ml' }), … }}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name the buttons after their icons.
+        <PracticeExample>
+          <code>{"labels={{ increase: 'Plus', decrease: 'Minus', … }}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the person's locale, so the separator matches.
+        <PracticeExample>
+          <code>{'<Stepper step={0.25} locale="es-CO" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Format the value yourself into a string.
+        <PracticeExample>
+          <code>{"<Stepper value={'1,5'} … />"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Set the limits, so the buttons stop and say why.
+        <PracticeExample>
+          <code>{'<Stepper min={0} max={3000} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Reject an out-of-range value after the fact.
+        <PracticeExample>
+          <code>{'onValueChange={(v) => v > 3000 && showError()}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give the reason with a disabled Stepper.
+        <PracticeExample>
+          <code>{"<Stepper disabled disabledReason={t('pastWeek')} … />"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the Stepper of a past log without saying why.
+        <PracticeExample>
+          <code>{'{!locked && <Stepper … />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

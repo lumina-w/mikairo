@@ -1,0 +1,126 @@
+import { render, screen, within } from '@testing-library/react';
+import { BarChart3, Calendar, Timer } from 'lucide-react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import {
+  FeatureList,
+  type FeatureListDensity,
+  type FeatureListItem,
+  type FeatureListTone,
+} from '@/components/molecules/feature-list';
+
+const items: FeatureListItem[] = [
+  {
+    icon: Calendar,
+    tone: 'info',
+    title: 'Link habits to blocks',
+    description: 'Monday to Friday, 8:00 to 12:00.',
+  },
+  {
+    icon: Timer,
+    tone: 'streak',
+    title: 'Time it with focus sessions',
+    description: 'Minutes add up to the habit.',
+  },
+  { icon: BarChart3, title: 'Planned against logged', description: 'Hours planned and done.' },
+];
+
+describe('FeatureList', () => {
+  it('renders on the server as a list', () => {
+    const html = renderToStaticMarkup(<FeatureList items={items} />);
+    expect(html).toContain('<ul');
+    expect(html).toContain('Link habits to blocks');
+  });
+
+  it('is a named list with one item per point, in order', () => {
+    render(<FeatureList aria-label="What the calendar gives you" items={items} />);
+    const list = screen.getByRole('list', { name: 'What the calendar gives you' });
+    const points = within(list).getAllByRole('listitem');
+    expect(points).toHaveLength(3);
+    expect(points[0]).toHaveTextContent('Link habits to blocksMonday to Friday, 8:00 to 12:00.');
+    expect(points[2]).toHaveTextContent('Planned against logged');
+  });
+
+  it('hides every icon from assistive technology, since the words carry each point', () => {
+    const { container } = render(<FeatureList items={items} />);
+    const icons = container.querySelectorAll('svg');
+    expect(icons).toHaveLength(3);
+    for (const icon of icons) expect(icon).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByRole('img')).toBeNull();
+  });
+
+  it('shows the description in the muted text colour under a semibold title', () => {
+    render(<FeatureList items={items} />);
+    expect(screen.getByText('Link habits to blocks')).toHaveClass(
+      'font-(weight:--mk-font-weight-semibold)',
+    );
+    expect(screen.getByText('Monday to Friday, 8:00 to 12:00.')).toHaveClass('text-fg-muted');
+  });
+
+  it.each<[FeatureListTone, string]>([
+    ['action', 'bg-action-subtle'],
+    ['info', 'bg-info-subtle'],
+    ['reward', 'bg-reward-subtle'],
+    ['streak', 'bg-streak-subtle'],
+    ['success', 'bg-success-subtle'],
+  ])('tints the %s tile with %s', (tone, background) => {
+    const { container } = render(
+      <FeatureList items={[{ icon: Calendar, tone, title: 'Point', description: 'Why.' }]} />,
+    );
+    const tile = container.querySelector(`[data-tone="${tone}"]`);
+    expect(tile).toHaveClass(background, `text-${tone}-text`, 'rounded-control');
+  });
+
+  it('uses the action tile when an item has no tone', () => {
+    const { container } = render(
+      <FeatureList items={[{ icon: Calendar, title: 'Point', description: 'Why.' }]} />,
+    );
+    expect(container.querySelector('[data-tone="action"]')).toHaveClass('bg-action-subtle');
+  });
+
+  it.each<[FeatureListDensity, string, string, string, string]>([
+    [
+      'comfortable',
+      'size-control-sm',
+      'size-(--mk-size-icon-md)',
+      'text-style-body',
+      'gap-feature-list',
+    ],
+    [
+      'compact',
+      'size-(--mk-size-feature-tile-sm)',
+      'size-(--mk-size-icon-sm)',
+      'text-style-label',
+      'gap-stack',
+    ],
+  ])(
+    'sizes the %s density: tile %s, icon %s, title %s, gap %s',
+    (density, tile, icon, title, gap) => {
+      const { container } = render(<FeatureList density={density} items={items} />);
+      expect(screen.getByRole('list')).toHaveAttribute('data-density', density);
+      expect(screen.getByRole('list')).toHaveClass(gap);
+      expect(container.querySelector('[data-tone="info"]')).toHaveClass(tile);
+      expect(container.querySelector('svg')).toHaveClass(icon);
+      expect(screen.getByText('Link habits to blocks')).toHaveClass(title);
+      expect(screen.getByText('Monday to Friday, 8:00 to 12:00.')).toHaveClass(
+        'text-style-caption',
+      );
+    },
+  );
+
+  it('is comfortable by default', () => {
+    render(<FeatureList items={items} />);
+    expect(screen.getByRole('list')).toHaveAttribute('data-density', 'comfortable');
+  });
+
+  it('has no focusable element, since it is text and not a control', () => {
+    const { container } = render(<FeatureList items={items} />);
+    expect(container.querySelector('a, button, input, [tabindex]')).toBeNull();
+  });
+
+  it('passes the remaining attributes to the list', () => {
+    render(<FeatureList items={items} id="calendar-points" className="mt-4" />);
+    expect(screen.getByRole('list')).toHaveAttribute('id', 'calendar-points');
+    expect(screen.getByRole('list')).toHaveClass('mt-4');
+  });
+});

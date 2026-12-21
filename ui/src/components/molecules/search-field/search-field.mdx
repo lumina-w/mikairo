@@ -1,0 +1,298 @@
+import * as SearchFieldStories from './search-field.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={SearchFieldStories} />
+
+# SearchField
+
+## Overview
+
+**Status:** `beta`
+
+A search field narrows a list to what the person types: the habits of the habit list (flow 07) or the calendar series of the series picker (flow 12). It is a labelled field of type `search`, with a search icon at its start and, once there is text, a button that clears it. It reports every keystroke at once through `onValueChange`; it holds no timer, so the product debounces the request. An optional line under the field says how many results there are, in a polite live region, so a screen reader hears the count without leaving the field.
+
+It is built from these library components:
+
+- [Label](?path=/docs/atoms-label--docs): the visible name above the field, softened when `disabled`.
+- [Input](?path=/docs/atoms-input--docs): the control, with the [Tooltip](?path=/docs/atoms-tooltip--docs) that says why when it is disabled.
+- [Icon](?path=/docs/atoms-icon--docs): the `Search` glyph at `md`, decorative, in `fg-muted`, at the start of the field.
+- [IconButton](?path=/docs/atoms-iconbutton--docs): the clear button, `field` variant with an `X`, named by `clearLabel`.
+- [Text](?path=/docs/atoms-text--docs): the result line, in `caption` and `muted`, with `role="status"`.
+
+## When to use
+
+- **Narrowing a list on the page:** the habit list, the calendar series, any list long enough to scroll.
+- **A query the product sends to the API:** debounce `onValueChange` in the product, then send the text as `search`.
+- **A typed value the form saves:** Use a [FormField](?path=/docs/molecules-formfield--docs).
+- **Picking one item from a short, fixed list:** Use a [SelectField](?path=/docs/molecules-selectfield--docs).
+
+## Anatomy
+
+1. **Label:** a [Label](?path=/docs/atoms-label--docs) above the field, tied to it with `htmlFor`.
+2. **Field:** an [Input](?path=/docs/atoms-input--docs) of type `search`, `control-md` high by default, with its text starting after the icon. The browser's own clear button is hidden, so only the product's shows.
+3. **Search icon:** the `Search` [Icon](?path=/docs/atoms-icon--docs) at `md` (20 px), decorative, 12 px from the start edge, in `fg-muted`.
+4. **Clear button (when there is text):** an [IconButton](?path=/docs/atoms-iconbutton--docs) in the `field` variant at the end of the field, named by `clearLabel`.
+5. **Result line (optional):** `resultsLabel` in [Text](?path=/docs/atoms-text--docs) `caption`, `muted`, 4 px under the field. The live region is always in the page; while it is empty it takes no room.
+
+<ThemePreview of={SearchFieldStories.Playground} />
+
+## Variants
+
+### Empty
+
+The field before the person types: the placeholder shows and there is no clear button.
+
+**When to use:** the list shows every item and nothing has been searched yet.
+
+**When not to use:** to hold a filter the product set; filters go in chips, not in the search text.
+
+<ThemePreview of={SearchFieldStories.Playground} />
+
+### With a result count
+
+The field with text and `resultsLabel`, such as 3 habits found, or a sentence when nothing matches.
+
+**When to use:** once the product has the results of the text, so a screen reader hears how many there are.
+
+**When not to use:** while the request is still running; leave the previous count or no count until the results arrive.
+
+<ThemePreview of={SearchFieldStories.WithResults} />
+
+<ThemePreview of={SearchFieldStories.NoResults} />
+
+<ThemePreview of={SearchFieldStories.Calendar} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Search icon', token: '--mk-color-fg-muted' },
+    { part: 'Result line', token: '--mk-color-fg-muted' },
+  ]}
+/>
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>control-md</code>
+      </td>
+      <td>The default: above a list, in a panel or a sheet.</td>
+      <ThemePreview of={SearchFieldStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>
+        <code>control-lg</code>
+      </td>
+      <td>
+        Next to other <code>lg</code> controls, so the row keeps one height.
+      </td>
+      <ThemePreview of={SearchFieldStories.Large} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>Empty, with the placeholder and no clear button.</td>
+      <ThemePreview of={SearchFieldStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over the field: its border turns <code>fg-subtle</code>.
+      </td>
+      <ThemePreview of={SearchFieldStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>The field has keyboard focus: the focus outline is around the whole field.</td>
+      <ThemePreview of={SearchFieldStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>Filled</td>
+      <td>There is text: the clear button shows at the end of the field.</td>
+      <ThemePreview of={SearchFieldStories.Filled} layout="cells" />
+    </tr>
+    <tr>
+      <td>Clear hover</td>
+      <td>
+        A pointer is over the clear button: its icon turns <code>fg</code>.
+      </td>
+      <ThemePreview of={SearchFieldStories.ClearHover} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled (<code>disabled</code>)
+      </td>
+      <td>
+        Searching is not possible, such as offline: the field is dimmed, keeps its text, has no
+        clear button, stays focusable and shows <code>disabledReason</code> in a tooltip.
+      </td>
+      <ThemePreview of={SearchFieldStories.Disabled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Field height', token: '--mk-size-control-md' },
+    { part: 'Large field height', token: '--mk-size-control-lg' },
+    { part: 'Search icon', token: '--mk-size-icon-md' },
+    { part: 'Search icon', token: '--mk-color-fg-muted' },
+    { part: 'Clear button', token: '--mk-size-tap' },
+    { part: 'Result line', token: '--mk-color-fg-muted' },
+    { part: 'Gap between parts', token: '--mk-space-1' },
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SearchFieldStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+Without `value` the field keeps its own text, starting from `defaultValue`; with `value` the product owns it and updates it from `onValueChange`. The clear button and Escape both set the text to empty and call `onValueChange` with an empty string.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label names the field through `htmlFor`, and the result line describes it through `aria-describedby`. Verified by `src/components/molecules/search-field/search-field.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Escape clears the text, and the clear button is reached with Tab. Verified by `src/components/molecules/search-field/search-field.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The clear button is 44 by 44 px (`size-tap`).
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The field has the `searchbox` role from its type, and the clear button is named by `clearLabel`. A disabled field is `aria-disabled` and stays focusable, so its reason is read. Verified by `src/components/molecules/search-field/search-field.test.tsx`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving the focus. The result line is a `status` region that stays in the page, so each new count is read while the focus stays in the field. Verified by `src/components/molecules/search-field/search-field.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the field, then to the clear button when there is text.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Esc</kbd>
+      </td>
+      <td>Clears the text; on an empty field it does nothing, so a dialog around it can close.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>On the clear button: clear the text and move focus back to the field.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** what is searched, in sentence case, such as Search habits or Search events.
+- **Placeholder:** an example of a value, such as Reading; never the label again.
+- **Clear label:** the action of the button, such as Clear search.
+- **Result line:** the count in words with its noun, such as 3 habits found, formatted by the product with `Intl.PluralRules` and its locale; when nothing matches, say so and name the text.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Debounce the request in the product.
+        <PracticeExample>
+          <code>{'onValueChange={debouncedSearch}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Send a request on every keystroke.
+        <PracticeExample>
+          <code>{'onValueChange={(text) => fetch(`/habits?search=${text}`)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say the count in words once the results arrive.
+        <PracticeExample>
+          <code>{'resultsLabel="3 habits found"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass a bare number.
+        <PracticeExample>
+          <code>{'resultsLabel="3"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name what is searched in the label.
+        <PracticeExample>
+          <code>{'label="Search habits"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the label in the placeholder.
+        <PracticeExample>
+          <code>{'label="" placeholder="Search habits"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the clear button by its action.
+        <PracticeExample>
+          <code>{'clearLabel="Clear search"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name it by its icon.
+        <PracticeExample>
+          <code>{'clearLabel="X"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

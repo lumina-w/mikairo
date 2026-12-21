@@ -1,0 +1,231 @@
+import { StreakShieldSlots } from '@/components/molecules/streak-shield-slots';
+import * as StreakShieldSlotsStories from './streak-shield-slots.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={StreakShieldSlotsStories} />
+
+# StreakShieldSlots
+
+## Overview
+
+**Status:** `beta`
+
+A streak shield, the streak freeze of the coin shop, protects one failed day of a habit so its streak and its week stay alive; the person buys it with coins and holds at most three. Per flow 19 (Shop) and rule R19, the person applies a freeze themselves within 48 hours after a failed day closed, and only on an eligible daily habit: a habit due every day of the week, with at most one frozen day per habit and week, never two consecutive frozen days of a habit and one frozen day per date across habits. The component hardcodes none of these rules: the product applies them and passes the counts.
+
+StreakShieldSlots shows the shields of the person as a row of slots, one per shield they can hold (`max`): a gold slot for each shield owned, a slot with a check mark for each shield used in the period, and a dashed outline for each empty slot. The row is one image named by `label`, such as "1 of 3 shields", so the counts are said in words.
+
+StreakShieldSlots renders one other component of the library: an [Icon](?path=/docs/atoms-icon--docs) with the Lucide `ShieldCheck` glyph at the `xs` size, decorative, inside each used slot. It is built for the shield card of the coin shop, next to the line "You have 1 of 3", which no screen shows yet; no other component of the library renders it.
+
+## When to use
+
+- **How many shields the person holds out of the most they can hold:** on the shield card of the coin shop.
+- **A day a shield covered:** Use the `protected` status of a [StatusControl](?path=/docs/atoms-statuscontrol--docs) on that day.
+- **Telling the person a shield was spent:** Use a [Banner](?path=/docs/molecules-banner--docs) or a [Toast](?path=/docs/molecules-toast--docs) with the date and the streak kept.
+- **Progress towards a goal:** Use a [ProgressBar](?path=/docs/atoms-progressbar--docs); the slots count whole shields, not a share.
+
+## Anatomy
+
+1. **Row:** an inline `span` with `role="img"`, named by `label`, with its slots 4 px apart.
+2. **Slot:** one per shield the person can hold, 22 px square (`shield-slot`) with the `sm` radius (6 px), in one of three looks:
+   - **Filled:** a shield owned, a solid `reward` fill.
+   - **Used:** a shield spent in the period, a `reward-subtle` fill with a 1.5 px `reward-border` outline and a 12 px `ShieldCheck` [Icon](?path=/docs/atoms-icon--docs) in `reward-text`.
+   - **Empty:** a slot with no shield, a 1.5 px dashed `fg-subtle` outline.
+
+Owned slots come first, then used ones, then empty ones.
+
+<ThemePreview of={StreakShieldSlotsStories.Playground} />
+
+## Variants
+
+### Owned
+
+`owned` fills that many slots from the start of the row, up to `max`; the rest are empty. A fraction is rounded down and a negative count draws no gold slot.
+
+**When to use:** the shields the person holds now, from their account.
+
+**When not to use:** a price or a count of coins; use a [CoinCounter](?path=/docs/molecules-coincounter--docs).
+
+<ThemePreview of={StreakShieldSlotsStories.None} />
+
+<ThemePreview of={StreakShieldSlotsStories.Full} />
+
+<ComponentTokens rows={[{ part: 'Filled slot', token: '--mk-color-reward' }]} />
+
+### Used
+
+`used` draws that many slots after the owned ones with a check mark, so the person sees a shield did its job; it is clamped to the slots left after `owned`. It is 0 by default.
+
+**When to use:** freezes the person applied to a failed day in the current period, while the product still tells the person about it.
+
+**When not to use:** shields bought; a purchase adds to `owned`.
+
+<ThemePreview of={StreakShieldSlotsStories.OneUsed} />
+
+<ThemePreview of={StreakShieldSlotsStories.AllUsed} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Used slot', token: '--mk-color-reward-subtle' },
+    { part: 'Used slot', token: '--mk-color-reward-border' },
+    { part: 'Used slot', token: '--mk-border-width-emphasis' },
+    { part: 'Check mark', token: '--mk-color-reward-text' },
+    { part: 'Check mark', token: '--mk-size-icon-xs' },
+  ]}
+/>
+
+## Sizes
+
+StreakShieldSlots has one size: every slot is 22 px square (`shield-slot`) with 4 px between slots, so the shop's three slots take 74 px. The row grows by one slot per shield in `max`, and always draws at least one slot.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>
+        Some shields owned and the other slots empty. StreakShieldSlots is never interactive: it has
+        no hover, focus, pressed or disabled look.
+      </td>
+      <ThemePreview of={StreakShieldSlotsStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>No shields</td>
+      <td>
+        <code>owned</code> is 0: every slot is a dashed outline, waiting for a purchase.
+      </td>
+      <ThemePreview of={StreakShieldSlotsStories.None} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Full (<code>max</code>)
+      </td>
+      <td>
+        The person holds the most shields they can: every slot is gold. The shop then disables its
+        buy button and says why.
+      </td>
+      <ThemePreview of={StreakShieldSlotsStories.Full} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        A shield used (<code>used</code>)
+      </td>
+      <td>
+        The person applied a freeze to a failed day: its slot shows the check mark after the owned
+        ones.
+      </td>
+      <ThemePreview of={StreakShieldSlotsStories.OneUsed} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Gap between slots', token: '--mk-space-1' },
+    { part: 'Slot', token: '--mk-size-shield-slot' },
+    { part: 'Slot', token: '--mk-radius-sm' },
+    { part: 'Filled slot', token: '--mk-color-reward' },
+    { part: 'Empty slot', token: '--mk-color-fg-subtle' },
+    { part: 'Empty slot', token: '--mk-border-width-emphasis' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={StreakShieldSlotsStories} />
+
+`max` is the number of slots and `owned` the shields held now; `used` adds the shields spent in the period. The counts are clamped, so the row never draws more slots than `max`. `label` is the accessible name with the counts in words, written by the product in its language, such as "1 of 3 shields"; the slots are not read one by one. StreakShieldSlots takes no `className` or `onClick`: its look is fixed and it is not a control.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The row is `role="img"` named by `label`, which carries the counts; the check mark of a used slot is `aria-hidden`. Verified by `src/components/molecules/streak-shield-slots/streak-shield-slots.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each state has its own shape: a solid fill, a fill with a check mark, a dashed outline. Verified by `src/components/molecules/streak-shield-slots/streak-shield-slots.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphics needed to understand the content have 3:1 against what is next to them. The dashed `fg-subtle` outline and the `reward-text` check mark meet it; the `reward` fill stays under 3:1 on a light surface, so the row always sits next to the count in words, such as "You have 1 of 3". Not yet verified by a test: axe does not measure the contrast of graphics.
+
+StreakShieldSlots takes no keyboard input: it is not focusable, and a screen reader reads its `label` as one image.
+
+## Content
+
+- **Label:** the shields held and the most the person can hold, in the product's language: "1 of 3 shields", "2 de 3 protectores". Add the used ones when the row shows them: "1 of 3 shields, 1 used this week".
+- **Next to the row:** the same count in visible words, such as "You have 1 of 3", since a gold slot alone is light on a light surface.
+- **The freeze rule:** when the product explains freezes next to the row, it states the rule of flow 19 and R19, never a looser one: the person applies a freeze within 48 hours after a failed day closed, and only on an eligible daily habit (due every day of the week, one frozen day per habit and week, never two days in a row, one per date across habits). Never say a freeze is spent by itself or covers any habit. The text comes from the product; the component writes none.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say the counts in the label.
+        <PracticeExample>
+          <StreakShieldSlots label="2 of 3 shields" max={3} owned={2} />
+        </PracticeExample>
+      </td>
+      <td>
+        Name the row without its counts.
+        <PracticeExample>
+          <code>{'<StreakShieldSlots label="Shields" max={3} owned={2} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the count in words next to the row.
+        <PracticeExample>
+          <code>{'You have 1 of 3 <StreakShieldSlots label="1 of 3 shields" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the gold slots alone to say how many shields there are.
+        <PracticeExample>
+          <StreakShieldSlots label="1 of 3 shields" max={3} owned={1} />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark a freeze applied to a failed day as used.
+        <PracticeExample>
+          <StreakShieldSlots label="1 of 3 shields, 1 used this week" max={3} owned={1} used={1} />
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a spent shield in the owned count.
+        <PracticeExample>
+          <code>{'<StreakShieldSlots label="2 of 3 shields" max={3} owned={2} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Draw one slot per shield the person can hold.
+        <PracticeExample>
+          <code>{'<StreakShieldSlots max={3} owned={1} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Make a slot a button to buy a shield.
+        <PracticeExample>
+          <code>{'<button><StreakShieldSlots … /></button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

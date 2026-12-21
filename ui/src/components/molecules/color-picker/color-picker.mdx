@@ -1,0 +1,307 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as ColorPickerStories from './color-picker.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={ColorPickerStories} />
+
+# ColorPicker
+
+## Overview
+
+**Status:** `beta`
+
+A color picker sets the color of a category: the 12 category colors of the design palette, six per row, of which the person checks one. It is one radio group named by `label`, with a single tab stop, and the arrow keys move the focus and the choice. Each color is named by `colorLabels`, so a screen reader reads Blue or Teal, never a color alone. A checked color shows a ring of its own color and a white check.
+
+It is built from these library components:
+
+- [ColorSwatch](?path=/docs/atoms-colorswatch--docs): one radio swatch per color, a 28 px disc inside a 44 px round hit area.
+- [Text](?path=/docs/atoms-text--docs): the visible label in the `label` style.
+- [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the label when `labelHidden` is set, kept as the name of the group.
+
+The group is the Radix radio group, which gives the roles, the roving tab stop and the arrow keys.
+
+## When to use
+
+- **Picking the color of a category:** in the category form, with the label Color.
+- **Showing a color already chosen:** Use a static [ColorSwatch](?path=/docs/atoms-colorswatch--docs) with the color's name.
+- **One answer among a few options with words:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) or a group of [Radio](?path=/docs/atoms-radio--docs) buttons.
+
+## Anatomy
+
+1. **Label:** what is picked, in the `label` style, 4 px above the swatches; it names the group through `aria-labelledby`. With `labelHidden` it is read but not shown.
+2. **Radio group:** a `radiogroup` laid out as a grid of six columns, as wide as its swatches.
+3. **Swatches:** 12 radio [ColorSwatch](?path=/docs/atoms-colorswatch--docs) atoms in the palette order, blue to slate, each in a 44 px hit area, with no gap between the hit areas.
+
+<ThemePreview of={ColorPickerStories.Playground} />
+
+## Variants
+
+### Visible label
+
+The default: the label sits above the swatches.
+
+**When to use:** in a form, where every field shows its name.
+
+**When not to use:** under a heading that already says Color; hide the label.
+
+<table>
+  <thead>
+    <tr>
+      <th>Example</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>None chosen</td>
+      <ThemePreview of={ColorPickerStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Teal chosen</td>
+      <ThemePreview of={ColorPickerStories.Chosen} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+### Hidden label
+
+`labelHidden`: the label still names the group for assistive technology and is not shown.
+
+**When to use:** a sheet or a step whose heading already says what is picked.
+
+**When not to use:** in a form with other visible field labels; keep the label.
+
+<table>
+  <thead>
+    <tr>
+      <th>Example</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>None chosen</td>
+      <ThemePreview of={ColorPickerStories.LabelHidden} layout="cells" />
+    </tr>
+    <tr>
+      <td>Violet chosen</td>
+      <ThemePreview of={ColorPickerStories.LabelHiddenChosen} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Sizes
+
+ColorPicker has one size: two rows of six 44 px hit areas (`tap`), 264 px wide, each holding a 28 px disc.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>
+        No color is chosen yet: no <code>value</code> and no <code>defaultValue</code>.
+      </td>
+      <ThemePreview of={ColorPickerStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Hover</td>
+      <td>
+        A pointer is over a swatch: its hit area fills with <code>surface-sunken</code>.
+      </td>
+      <ThemePreview of={ColorPickerStories.Hover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus</td>
+      <td>
+        The group has keyboard focus: the focus outline rings the hit area of the checked swatch, or
+        of the first one when none is checked.
+      </td>
+      <ThemePreview of={ColorPickerStories.Focus} layout="cells" />
+    </tr>
+    <tr>
+      <td>Chosen</td>
+      <td>
+        One color is checked (<code>aria-checked="true"</code>): the ring of its color and the white
+        check.
+      </td>
+      <ThemePreview of={ColorPickerStories.Chosen} layout="cells" />
+    </tr>
+    <tr>
+      <td>Focus and chosen</td>
+      <td>The focus outline rings the hit area around the ring of the chosen color.</td>
+      <ThemePreview of={ColorPickerStories.FocusChosen} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The hover fill changes with a `micro` transition; the ring and the check appear at once, so there is no movement to reduce. A category always has a color to pick, so ColorPicker has no disabled state and no error.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Label', token: '--mk-text-style-label' },
+    { part: 'Label gap', token: '--mk-space-1' },
+    { part: 'Hit area', token: '--mk-size-tap' },
+    { part: 'Hit area on hover', token: '--mk-color-surface-sunken' },
+    { part: 'Disc', token: '--mk-size-color-swatch' },
+    { part: 'Ring', token: '--mk-border-width-strong' },
+    { part: 'Gap before the ring', token: '--mk-offset-selection' },
+    { part: 'Disc and ring, blue', token: '--mk-color-category-blue' },
+    { part: 'Disc and ring, indigo', token: '--mk-color-category-indigo' },
+    { part: 'Disc and ring, violet', token: '--mk-color-category-violet' },
+    { part: 'Disc and ring, fuchsia', token: '--mk-color-category-fuchsia' },
+    { part: 'Disc and ring, rose', token: '--mk-color-category-rose' },
+    { part: 'Disc and ring, orange', token: '--mk-color-category-orange' },
+    { part: 'Disc and ring, amber', token: '--mk-color-category-amber' },
+    { part: 'Disc and ring, lime', token: '--mk-color-category-lime' },
+    { part: 'Disc and ring, green', token: '--mk-color-category-green' },
+    { part: 'Disc and ring, teal', token: '--mk-color-category-teal' },
+    { part: 'Disc and ring, cyan', token: '--mk-color-category-cyan' },
+    { part: 'Disc and ring, slate', token: '--mk-color-category-slate' },
+    { part: 'Gap before the ring', token: '--mk-color-surface' },
+    { part: 'Check', token: '--mk-color-on-category' },
+    { part: 'Focus outline', token: '--mk-border-width-focus' },
+    { part: 'Focus outline', token: '--mk-offset-focus' },
+  ]}
+/>
+
+The swatches take every token from [ColorSwatch](?path=/docs/atoms-colorswatch--docs); the picker adds the label, the label gap and the grid.
+
+## Props
+
+<PropsTable of={ColorPickerStories} />
+
+`colorLabels` names all 12 colors, from `amber` to `violet`, in the product's language; TypeScript requires every one. The value is the name of a category color, such as `teal`: `onValueChange` reports it and a controlled `value` checks it. Without `value` the picker keeps its own choice, starting from `defaultValue`. With `name`, inside a form, the chosen color is sent under that name.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The swatches sit in one `radiogroup` named by the label through `aria-labelledby`, hidden or not. Verified by `src/components/molecules/color-picker/color-picker.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each swatch is named by its color, and the checked one shows a ring and a check. Verified by `src/components/molecules/color-picker/color-picker.test.tsx` and `src/components/atoms/color-swatch/color-swatch.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The group is one tab stop; the arrow keys move the focus and check, and Space checks the focused swatch. Verified by `src/components/molecules/color-picker/color-picker.test.tsx`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every swatch takes clicks over a 44 by 44 hit area. Verified by `src/components/molecules/color-picker/color-picker.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each swatch is a `radio` named by its color with `aria-checked`. Verified by `src/components/molecules/color-picker/color-picker.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus into the group, to the checked swatch or the first one, then out of it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>→</kbd> <kbd>↓</kbd>
+      </td>
+      <td>
+        Move the focus to the next color in the palette order and check it, wrapping at the end.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>←</kbd> <kbd>↑</kbd>
+      </td>
+      <td>Move the focus to the previous color and check it, wrapping at the start.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Checks the focused swatch.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** what is picked, one word in sentence case, no final period: Color.
+- **Color names:** one word each, sentence case, passed by the product in its language: Blue, Azul, Slate.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name every color in the product's language.
+        <PracticeExample>
+          <code>{'colorLabels={{ blue: t("Blue"), … }}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name the colors with codes.
+        <PracticeExample>
+          <code>{'colorLabels={{ blue: "#2E90FA", … }}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the label, or hide it under a heading that says it.
+        <PracticeExample>
+          <code>{'<ColorPicker label="Color" labelHidden … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the group with an empty name.
+        <PracticeExample>
+          <code>{'<ColorPicker label="" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Store the color by its palette name.
+        <PracticeExample>
+          <code>{'onValueChange={(color) => save({ color })}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Turn the choice into a raw color value.
+        <PracticeExample>
+          <code>{'save({ color: "#2E90FA" })'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the picker for the color of a category.
+        <PracticeExample>
+          <code>{'<ColorPicker label="Color" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Build a color group by hand from swatches.
+        <PracticeExample>
+          <code>{'<div>{colors.map((c) => <ColorSwatch … />)}</div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -1,0 +1,280 @@
+import * as TimeChipStories from './time-chip.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={TimeChipStories} />
+
+# TimeChip
+
+## Overview
+
+**Status:** `beta`
+
+A time chip shows one time of day in a list the person builds, such as the reminders of a habit in the create a habit form: a bell or clock [Icon](?path=/docs/atoms-icon--docs), the time in tabular digits and a remove [IconButton](?path=/docs/atoms-iconbutton--docs) named by `removeLabel`, such as Remove reminder 07:50. A time from the API (`HH:MM` or `HH:MM:SS`, 24 hours) is formatted with Intl in `locale` and `hourCycle`; any other text is shown as the product passes it. The `add` variant is the dashed button after the list that starts adding a time; disabled, it says why in a [Tooltip](?path=/docs/atoms-tooltip--docs).
+
+## When to use
+
+- **A short list of times:** the reminders of a habit, each removed on its own, with the add chip after them.
+- **A time the person can only remove:** to change it, the product removes it and adds the new one, or opens its own editor.
+- **One time to pick:** Use a [FormField](?path=/docs/molecules-formfield--docs) with a time input or a [TimeList](?path=/docs/molecules-timelist--docs).
+- **A filter or a setup choice that toggles:** Use a [Chip](?path=/docs/atoms-chip--docs).
+
+## Anatomy
+
+1. **Chip:** an inline `span`, 44 px high (`control-md`), with the `control` radius, a 1 px `border` line on `surface`, 12 px of padding at the start and 6 px at the end.
+2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at `sm` (16 px) in `fg-muted`, a bell or a clock, decorative.
+3. **Time:** 15 px (`font-size-md`) at the medium weight in `fg`, tabular digits, 8 px after the icon.
+4. **Remove button:** a ghost circle [IconButton](?path=/docs/atoms-iconbutton--docs) shrunk to 32 px (`--mk-size-icon-button-sm`) with the X glyph, named by `removeLabel`; its hit area stays 44 by 44 px and reaches the edges of the chip.
+
+<ThemePreview of={TimeChipStories.Playground} />
+
+## Variants
+
+### Time
+
+The default: a time with its icon and its remove button. `icon` picks the bell (the default) for a reminder or the clock for a time of day.
+
+**When to use:** each time of a list the person builds, one chip per time.
+
+**When not to use:** a time that cannot be removed; show it as [Text](?path=/docs/atoms-text--docs) with tabular digits.
+
+<ThemePreview of={TimeChipStories.Playground} />
+
+<ThemePreview of={TimeChipStories.Clock} />
+
+### Locale
+
+`locale` formats a time from the API with Intl, and `hourCycle` picks the 24 or the 12 hour clock, so `18:30` reads `18:30` with `h23` and `06:30 PM` in `en-US` with `h12`. Without `hourCycle` the locale picks its own clock, so `07:50:00` reads `07:50 AM` in `en-US`. The product passes `removeLabel` in the same format.
+
+**When to use:** always pass the locale of the person, so the times match the rest of the product.
+
+**When not to use:** a time the product has already formatted, such as with a weekday; pass it as text and leave `locale` out.
+
+<ThemePreview of={TimeChipStories.English} />
+
+<ThemePreview of={TimeChipStories.LocaleClock} />
+
+### Add
+
+The dashed `add` chip: a button with the plus glyph and `label` in `action-text`, after the list. It takes none of the time props.
+
+**When to use:** after the time chips, to start adding one; the product opens its own time picker.
+
+**When not to use:** as the only way to set a single time; use a time field.
+
+<ThemePreview of={TimeChipStories.Add} />
+
+<ThemePreview of={TimeChipStories.AddDisabled} />
+
+## Sizes
+
+TimeChip has one size: 44 px high in both variants, with a 16 px icon and a 32 px remove button (`icon-button-sm`), so it lines up with the 44 px controls of a form and every target is at least 44 by 44 px.
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>The time with its icon and its remove button.</td>
+      <ThemePreview of={TimeChipStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Remove hover</td>
+      <td>
+        A pointer is over the remove button: a <code>surface-sunken</code> circle and the X in{' '}
+        <code>fg</code>.
+      </td>
+      <ThemePreview of={TimeChipStories.RemoveHover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Remove focus</td>
+      <td>The remove button has keyboard focus: the shared focus outline around it.</td>
+      <ThemePreview of={TimeChipStories.RemoveFocus} layout="cells" />
+    </tr>
+    <tr>
+      <td>Add rest</td>
+      <td>The dashed add chip.</td>
+      <ThemePreview of={TimeChipStories.Add} layout="cells" />
+    </tr>
+    <tr>
+      <td>Add hover</td>
+      <td>
+        A pointer is over the add chip: the <code>action-subtle</code> fill.
+      </td>
+      <ThemePreview of={TimeChipStories.AddHover} layout="cells" />
+    </tr>
+    <tr>
+      <td>Add focus</td>
+      <td>The add chip has keyboard focus: the shared focus outline around it.</td>
+      <ThemePreview of={TimeChipStories.AddFocus} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Add disabled (<code>disabled</code>)
+      </td>
+      <td>
+        No time can be added, such as a full list: dimmed, still focusable, and{' '}
+        <code>disabledReason</code> in a tooltip and as its description.
+      </td>
+      <ThemePreview of={TimeChipStories.AddDisabled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Chip height', token: '--mk-size-control-md' },
+    { part: 'Chip', token: '--mk-radius-control' },
+    { part: 'Time chip', token: '--mk-color-surface' },
+    { part: 'Time chip line', token: '--mk-color-border' },
+    { part: 'Icon', token: '--mk-size-icon-sm' },
+    { part: 'Remove button', token: '--mk-size-icon-button-sm' },
+    { part: 'Icon', token: '--mk-color-fg-muted' },
+    { part: 'Time', token: '--mk-font-size-md' },
+    { part: 'Time', token: '--mk-font-weight-medium' },
+    { part: 'Time', token: '--mk-color-fg' },
+    { part: 'Add chip line', token: '--mk-color-border-control' },
+    { part: 'Add chip label', token: '--mk-color-action-text' },
+    { part: 'Add chip label', token: '--mk-font-size-sm' },
+    { part: 'Add chip label', token: '--mk-font-weight-semibold' },
+    { part: 'Add chip hover', token: '--mk-color-action-subtle' },
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+## Props
+
+<PropsTable
+  of={TimeChipStories}
+  requiredWhen={{
+    disabledReason: 'When disabled is true',
+    label: 'In the add variant',
+    onClick: 'In the add variant',
+    onRemove: 'In the time variant',
+    removeLabel: 'In the time variant',
+    time: 'In the time variant',
+  }}
+/>
+
+The two variants take different props: a time chip needs `time`, `removeLabel` and `onRemove`; an `add` chip needs `label` and `onClick`, and may be `disabled` with a `disabledReason`. TimeChip keeps no state: the product owns the list and drops a time when `onRemove` runs.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The bell, clock, X and plus glyphs are `aria-hidden`; the time is text and the remove button is named by `removeLabel`. Verified by `src/components/molecules/time-chip/time-chip.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The remove button and the add chip are native buttons, reached with Tab and pressed with Enter or Space. Verified by `src/components/molecules/time-chip/time-chip.test.tsx`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Any keyboard operable interface has a visible focus indicator. Both buttons show the shared focus outline, as the Remove focus and Add focus states show. Not yet verified by a test: the suite does not measure the outline.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The 32 px remove button keeps a 44 by 44 px hit area and the add chip is 44 px high. Verified by `src/components/molecules/time-chip/time-chip.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The remove button is named by `removeLabel` with the time in it, and a disabled add chip sets `aria-disabled` and is described by `disabledReason`. Verified by `src/components/molecules/time-chip/time-chip.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the next remove button, then to the add chip.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>Remove the time, or start adding one on the add chip.</td>
+    </tr>
+  </tbody>
+</table>
+
+After a remove, the button is gone with its chip. TimeChip does not move the focus itself: the product moves it to the next chip, the previous one or the add chip, so it is never lost.
+
+## Content
+
+- **Time:** the API `local_time`, formatted with `locale` and the person's `hourCycle`; the product never builds the digits itself.
+- **Remove label:** the action and the time, in the format the chip shows: Remove reminder 07:50.
+- **Add label:** a verb and a noun, sentence case, no final period: Add time.
+- **Disabled reason:** one short sentence that says why: A habit has up to 10 reminders.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Put the time in the remove label.
+        <PracticeExample>
+          <code>{'removeLabel="Remove reminder 07:50"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Give every remove button the same name.
+        <PracticeExample>
+          <code>{'removeLabel="Remove"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the API time and the locale.
+        <PracticeExample>
+          <code>{'time="18:30:00" locale="es-CO" hourCycle="h23"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Build the digits by hand.
+        <PracticeExample>
+          <code>{'time={`${hours}:${minutes}`}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why the add chip is disabled.
+        <PracticeExample>
+          <code>{'disabled disabledReason="A habit has up to 10 reminders"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the add chip once the list is full.
+        <PracticeExample>
+          <code>{'{reminders.length < 10 && <TimeChip variant="add" … />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the bell for a reminder and the clock for a time of day.
+        <PracticeExample>
+          <code>{'icon="clock"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a time chip as a toggle filter.
+        <PracticeExample>
+          <code>{'<TimeChip onClick={toggle} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

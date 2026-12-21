@@ -12,6 +12,44 @@ export type {
   CheckboxGroupOption,
   CheckboxGroupProps,
 } from '@/components/molecules/checkbox-group';
+export { ChipGroup } from '@/components/molecules/chip-group';
+export type {
+  ChipGroupDisabledProps,
+  ChipGroupMaxProps,
+  ChipGroupMultipleProps,
+  ChipGroupOption,
+  ChipGroupProps,
+  ChipGroupSelectionMode,
+  ChipGroupSingleProps,
+  ChipGroupSize,
+} from '@/components/molecules/chip-group';
+export { CoinCounter } from '@/components/molecules/coin-counter';
+export type { CoinCounterProps } from '@/components/molecules/coin-counter';
+export { ColorPicker } from '@/components/molecules/color-picker';
+export type { ColorPickerLabels, ColorPickerProps } from '@/components/molecules/color-picker';
+export { DayPicker } from '@/components/molecules/day-picker';
+export type {
+  DayPickerDayLabel,
+  DayPickerDayLabels,
+  DayPickerMultipleProps,
+  DayPickerProps,
+  DayPickerSelectionMode,
+  DayPickerSingleProps,
+  DayPickerWeekday,
+} from '@/components/molecules/day-picker';
+export { EmptyState } from '@/components/molecules/empty-state';
+export type {
+  EmptyStateHeadingLevel,
+  EmptyStateProps,
+  EmptyStateSize,
+} from '@/components/molecules/empty-state';
+export { FeatureList } from '@/components/molecules/feature-list';
+export type {
+  FeatureListDensity,
+  FeatureListItem,
+  FeatureListProps,
+  FeatureListTone,
+} from '@/components/molecules/feature-list';
 export { FieldMessage } from '@/components/molecules/field-message';
 export type { FieldMessageProps, FieldMessageTone } from '@/components/molecules/field-message';
 export { FormField } from '@/components/molecules/form-field';
@@ -23,14 +61,66 @@ export type {
   FormFieldTypeProps,
   FormFieldValidity,
 } from '@/components/molecules/form-field';
+export { KpiCard } from '@/components/molecules/kpi-card';
+export type {
+  KpiCardDeltaTone,
+  KpiCardIconTone,
+  KpiCardProps,
+  KpiCardVariant,
+} from '@/components/molecules/kpi-card';
 export { LabeledDivider } from '@/components/molecules/labeled-divider';
 export type { LabeledDividerProps } from '@/components/molecules/labeled-divider';
+export { LanguageSwitch } from '@/components/molecules/language-switch';
+export type {
+  LanguageSwitchDisplay,
+  LanguageSwitchLanguage,
+  LanguageSwitchProps,
+} from '@/components/molecules/language-switch';
+export { ListRow } from '@/components/molecules/list-row';
+export type {
+  ListRowControl,
+  ListRowControlProps,
+  ListRowElement,
+  ListRowLeadingProps,
+  ListRowProps,
+} from '@/components/molecules/list-row';
+export { NavItem, NavItemLayoutProvider } from '@/components/molecules/nav-item';
+export type {
+  NavItemBadge,
+  NavItemLayout,
+  NavItemProps,
+  NavItemTargetProps,
+} from '@/components/molecules/nav-item';
+export { NotificationBell } from '@/components/molecules/notification-bell';
+export type {
+  NotificationBellLinkProps,
+  NotificationBellProps,
+} from '@/components/molecules/notification-bell';
+export { NumberWithUnit } from '@/components/molecules/number-with-unit';
+export type {
+  NumberWithUnitOption,
+  NumberWithUnitProps,
+  NumberWithUnitUnitProps,
+  NumberWithUnitValidity,
+} from '@/components/molecules/number-with-unit';
 export { PasswordRequirements } from '@/components/molecules/password-requirements';
 export type {
   PasswordRequirement,
   PasswordRequirementStatus,
   PasswordRequirementsProps,
 } from '@/components/molecules/password-requirements';
+export { PeriodCounter } from '@/components/molecules/period-counter';
+export type {
+  PeriodCounterDay,
+  PeriodCounterPeriod,
+  PeriodCounterPeriodProps,
+  PeriodCounterProps,
+} from '@/components/molecules/period-counter';
+export { PeriodNavigator } from '@/components/molecules/period-navigator';
+export type {
+  PeriodNavigatorCurrentProps,
+  PeriodNavigatorProps,
+} from '@/components/molecules/period-navigator';
 export { ProviderButton } from '@/components/molecules/provider-button';
 export type {
   ProviderButtonProps,
@@ -47,17 +137,12 @@ export type {
 export { ScaleField } from '@/components/molecules/scale-field';
 export type {
   ScaleFieldColumns,
+  ScaleFieldDisabledProps,
   ScaleFieldLabels,
   ScaleFieldProps,
 } from '@/components/molecules/scale-field';
-export { SelectField } from '@/components/molecules/select-field';
-export type {
-  SelectFieldDisabledProps,
-  SelectFieldFilterProps,
-  SelectFieldLabels,
-  SelectFieldOption,
-  SelectFieldProps,
-} from '@/components/molecules/select-field';
+export { SearchField } from '@/components/molecules/search-field';
+export type { SearchFieldProps, SearchFieldSize } from '@/components/molecules/search-field';
 export { SegmentedControl } from '@/components/molecules/segmented-control';
 export type {
   SegmentedControlNameProps,
@@ -66,6 +151,27 @@ export type {
   SegmentedControlProps,
   SegmentedControlSize,
 } from '@/components/molecules/segmented-control';
+export { SelectField } from '@/components/molecules/select-field';
+export type {
+  SelectFieldDisabledProps,
+  SelectFieldFilterProps,
+  SelectFieldLabels,
+  SelectFieldOption,
+  SelectFieldProps,
+} from '@/components/molecules/select-field';
+export { Stepper } from '@/components/molecules/stepper';
+export type {
+  StepperDisabledProps,
+  StepperLabels,
+  StepperNameProps,
+  StepperProps,
+  StepperSize,
+} from '@/components/molecules/stepper';
+export { StreakShieldSlots } from '@/components/molecules/streak-shield-slots';
+export type {
+  StreakShieldSlotState,
+  StreakShieldSlotsProps,
+} from '@/components/molecules/streak-shield-slots';
 export { SummaryCard } from '@/components/molecules/summary-card';
 export type {
   SummaryCardAction,
@@ -75,6 +181,24 @@ export type {
   SummaryCardProps,
   SummaryCardTone,
 } from '@/components/molecules/summary-card';
+export { SyncIndicator } from '@/components/molecules/sync-indicator';
+export type {
+  SyncIndicatorItem,
+  SyncIndicatorProps,
+  SyncIndicatorState,
+} from '@/components/molecules/sync-indicator';
+export { Tabs } from '@/components/molecules/tabs';
+export type { TabsItem, TabsProps, TabsSize } from '@/components/molecules/tabs';
+export { TimeChip } from '@/components/molecules/time-chip';
+export type {
+  TimeChipAddDisabledProps,
+  TimeChipAddProps,
+  TimeChipHourCycle,
+  TimeChipIcon,
+  TimeChipProps,
+  TimeChipTimeProps,
+  TimeChipVariant,
+} from '@/components/molecules/time-chip';
 export { TimeList } from '@/components/molecules/time-list';
 export type {
   TimeListColumn,
