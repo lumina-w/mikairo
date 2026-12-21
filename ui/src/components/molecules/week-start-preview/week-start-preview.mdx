@@ -1,0 +1,230 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as WeekStartPreviewStories from './week-start-preview.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={WeekStartPreviewStories} />
+
+# WeekStartPreview
+
+## Overview
+
+**Status:** `beta`
+
+The week start preview shows what a change of the week start day does before it is saved. The current week becomes a transition week that ends the day before the new start day; then the new weeks begin. A strip of day letters draws the two weeks side by side, and a list under it says each week in words: its name, its dates and its length.
+
+WeekStartPreview renders two other components of the library: a [Card](?path=/docs/atoms-card--docs) that holds it and [Text](?path=/docs/atoms-text--docs) for the words. The product computes the weeks from the week start history and formats the dates in the person's language.
+
+## When to use
+
+- **Before saving a new week start day:** in the sheet of Settings › Preferences, over the Save button.
+- **A week already in the past:** Use the week header of the page that shows it.
+- **A change of a habit's schedule:** Use the summary of the habit form.
+
+## Anatomy
+
+1. **Card:** a flat [Card](?path=/docs/atoms-card--docs) with 16 px of padding.
+2. **Strip:** one 32 px cell per day with its letter, the transition week on `surface-sunken` in `fg-muted` and the first new week on `action-subtle` in `action-text`, 8 px between the two weeks. Each week takes room in proportion to its days. Today has a 2 px outline. The strip is only seen.
+3. **Swatch:** a 12 px dot that ties each line of the list to its part of the strip.
+4. **Week name:** the `label` text style, such as Transition week.
+5. **Dates:** the `body-sm` text style, such as Monday 14 to Friday 18 December.
+6. **Length:** the `caption` text style in `fg-muted`, such as 5 days.
+7. **Note:** an optional sentence in `body-sm` and `fg-muted` under the list.
+
+<ThemePreview of={WeekStartPreviewStories.Playground} />
+
+## Variants
+
+### Transition of several days
+
+The usual case: the new start day comes later in the current week.
+
+**When to use:** the new start day is after today.
+
+**When not to use:** the new start day is today; the transition week ended yesterday.
+
+<ThemePreview of={WeekStartPreviewStories.Playground} />
+
+### Starts today
+
+Today is the new start day: the transition week ended yesterday and the first new week starts today, with today marked in it.
+
+**When to use:** the person picks today's day of the week.
+
+**When not to use:** a start day later in the week.
+
+<ThemePreview of={WeekStartPreviewStories.StartsToday} />
+
+### One-day transition
+
+The transition week is a single day, the day before the new start day.
+
+**When to use:** the new start day is tomorrow and the current week started today.
+
+**When not to use:** a longer transition; the strip draws its days.
+
+<ThemePreview of={WeekStartPreviewStories.OneDayTransition} />
+
+## Sizes
+
+WeekStartPreview takes the width of its container. The cells share the width, so 13 days fit 288 px with letters still read; the height follows the list.
+
+<table>
+  <thead>
+    <tr>
+      <th>Width</th>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Container</td>
+      <td>The width of the sheet, up to 360 px in the previews; 32 px cells.</td>
+      <td>Every screen.</td>
+      <ThemePreview of={WeekStartPreviewStories.Playground} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>With note</td>
+      <td>The product adds a sentence about what keeps its results.</td>
+      <ThemePreview of={WeekStartPreviewStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Without note</td>
+      <td>
+        No <code>note</code>: the card ends with the list.
+      </td>
+      <ThemePreview of={WeekStartPreviewStories.WithoutNote} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+WeekStartPreview is a display: it has no hover, focus, disabled or loading state. It changes when the product passes new weeks, as the person picks another day.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Transition cells', token: '--mk-color-surface-sunken' },
+    { part: 'Transition letters', token: '--mk-color-fg-muted' },
+    { part: 'New week cells', token: '--mk-color-action-subtle' },
+    { part: 'New week letters', token: '--mk-color-action-text' },
+    { part: 'New week swatch', token: '--mk-color-action' },
+    { part: 'Transition swatch border', token: '--mk-color-border' },
+    { part: 'Cell corner', token: '--mk-radius-control' },
+    { part: 'Today outline', token: '--mk-border-width-emphasis' },
+    { part: 'Today colour', token: '--mk-color-fg' },
+    { part: 'Gap between weeks', token: '--mk-space-2' },
+    { part: 'Gap between lines', token: '--mk-space-3' },
+    { part: 'Gap between parts', token: '--mk-space-4' },
+    { part: 'Week name', token: '--mk-text-style-label' },
+    { part: 'Length', token: '--mk-text-style-caption' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={WeekStartPreviewStories} />
+
+`transition` and `firstWeek` are required, each with its `label`, `range`, `length` and `days`. A day has its `letter` and, for one day only, `today`. `note` adds a sentence under the list. `className` places the card.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is hidden. The strip and the swatches are hidden from assistive technology, since the list says the same in words. Verified by `src/components/molecules/week-start-preview/week-start-preview.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The list is a description list: each week name is a term, its dates and length are its details. Verified by `src/components/molecules/week-start-preview/week-start-preview.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Color is not the only visual means of conveying information. The two weeks are told apart by their names and dates, not only by the colour of their cells. Verified by `src/components/molecules/week-start-preview/week-start-preview.test.tsx`.
+
+WeekStartPreview takes no keyboard input: it holds no control.
+
+## Content
+
+- **Week names:** Transition week and First new week.
+- **Dates:** the weekday and the day of the first and last days, with the month once (Monday 14 to Friday 18 December); a one-day week says its day alone.
+- **Length:** the number of days, with "ended yesterday" or "from today" when that is the case.
+- **Note:** what does not change, such as the results of weeks that ended.
+- **Language:** every text comes in through props, translated and formatted by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Show it before Save, so the person sees when the new weeks begin.
+        <PracticeExample>
+          <code>{'<WeekStartPreview transition={transition} firstWeek={firstWeek} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show it after the change is saved.
+        <PracticeExample>
+          <code>{'onSaved={() => toast(<WeekStartPreview {...weeks} />)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Write the dates in full, so the list stands without the strip.
+        <PracticeExample>
+          <code>{'range: "Monday 14 to Friday 18 December"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the dates to the strip's letters.
+        <PracticeExample>
+          <code>{'range: ""'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Compute the weeks from the week start history of <code>/me</code>.
+        <PracticeExample>
+          <code>{'transition={transitionWeek(me.week_starts, day, today)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Assume the current week is seven days long.
+        <PracticeExample>
+          <code>{'transition={{ length: "7 days", days: sevenDays }}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark today once.
+        <PracticeExample>
+          <code>{'days: [{ letter: "W", today: true }]'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Mark several days as today.
+        <PracticeExample>
+          <code>{'days: [{ letter: "W", today: true }, { letter: "T", today: true }]'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
