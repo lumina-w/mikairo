@@ -103,6 +103,11 @@ export type {
   ListRowLeadingProps,
   ListRowProps,
 } from '@/components/molecules/list-row';
+export { ListSection } from '@/components/molecules/list-section';
+export type {
+  ListSectionHeadingLevel,
+  ListSectionProps,
+} from '@/components/molecules/list-section';
 export { MonthDayPicker } from '@/components/molecules/month-day-picker';
 export type { MonthDay, MonthDayPickerProps } from '@/components/molecules/month-day-picker';
 export { NavItem, NavItemLayoutProvider } from '@/components/molecules/nav-item';
