@@ -1,0 +1,219 @@
+import * as CalendarBlockCardStories from './calendar-block-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={CalendarBlockCardStories} />
+
+# CalendarBlockCard
+
+## Overview
+
+**Status:** `beta`
+
+A calendar block card shows one block of today's calendar linked to habits, from the `calendar_blocks` of `GET /today`. A [Card](?path=/docs/atoms-card--docs) holds the time range in the person's time zone in [Text](?path=/docs/atoms-text--docs), the title of the event with a [CategoryDot](?path=/docs/atoms-categorydot--docs) in its calendar's colour, and the habits the block feeds. A [StatusPill](?path=/docs/atoms-statuspill--docs) marks a block in progress, and the action the product passes, such as starting a focus session, sits at the end.
+
+## When to use
+
+- **Today's blocks:** the blocks of the series linked to habits, in the Today list and its aside.
+- **A habit that can start a session now:** Use the StartableHabitRow on the sessions screen.
+- **Choosing a series for a habit:** Use the [SeriesRow](?path=/docs/molecules-seriesrow--docs).
+
+## Anatomy
+
+1. **Time range:** start and end in the `label` style, tabular figures.
+2. **Live pill (optional):** while the block is in progress.
+3. **Title:** the event's title, after the dot of its calendar's colour.
+4. **Habits (optional):** the habits it feeds, in the `caption` style and `fg-muted`.
+5. **Action (optional):** at the end; under the text when narrow.
+
+<ThemePreview of={CalendarBlockCardStories.Playground} />
+
+## Variants
+
+### In progress
+
+The pill and the action to start a session (`live`).
+
+**When to use:** while `in_progress` is true, or the block starts within 5 minutes.
+
+**When not to use:** after the block ends; a session can no longer start.
+
+<ThemePreview of={CalendarBlockCardStories.Playground} />
+
+### Upcoming
+
+The time and the title, with no pill and no action.
+
+**When to use:** a block later today.
+
+**When not to use:** to offer a session that would be refused (`focus_no_block`).
+
+<ThemePreview of={CalendarBlockCardStories.Upcoming} />
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Wide: the action at the end of the row.</td>
+      <td>The Today list on wider screens.</td>
+      <ThemePreview of={CalendarBlockCardStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Narrow: the action wraps under the text.</td>
+      <td>Phones and the Today aside.</td>
+      <ThemePreview of={CalendarBlockCardStories.Narrow} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Live (<code>live</code>)
+      </td>
+      <td>The block is in progress: the pill and, when startable, the action.</td>
+      <ThemePreview of={CalendarBlockCardStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Upcoming</td>
+      <td>The block comes later today.</td>
+      <ThemePreview of={CalendarBlockCardStories.Upcoming} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Habits', token: '--mk-color-fg-muted' },
+    { part: 'Gap', token: '--mk-space-3' },
+  ]}
+/>
+
+The card, the dot, the pill and the action keep their own tokens; see their pages.
+
+## Props
+
+<PropsTable of={CalendarBlockCardStories} />
+
+`start` and `end` are the block's `start_at` and `end_at`; the card formats them with `Intl.DateTimeFormat` in `locale` and `timeZone`. The product joins the titles of the block's `habits` into `habits`.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. A list of blocks is a `ul` of `li` cards, read in time order. Verified by `src/components/molecules/calendar-block-card/calendar-block-card.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The block in progress says so in words in its pill; the calendar's colour only repeats the title. Verified by `src/components/molecules/calendar-block-card/calendar-block-card.test.tsx`.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px. The action wraps under the text when narrow.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Moves to the action; the card itself takes no focus.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the event's title as the calendar sends it.
+- **Habits:** the titles of the linked habits, joined by middle dots: Deep work · Write 500 words.
+- **Live:** one word: Now.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Pass the API's instants and the person's time zone.
+        <PracticeExample>
+          <code>{'start={block.start_at} timeZone={profile.timezone}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Format the times before passing them.
+        <PracticeExample>
+          <code>{"start={format(block.start_at, 'HH:mm')}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer the session only while the block is startable.
+        <PracticeExample>
+          <code>{'action={startable && <Button icon={Play} …>Start session</Button>}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Offer a session for a block hours away.
+        <PracticeExample>
+          <code>{'action={<Button icon={Play} …>Start session</Button>}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Paint the calendar's own colour.
+        <PracticeExample>
+          <code>{'calendarColor={source.color}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Paint a category colour for an event.
+        <PracticeExample>
+          <code>{"calendarColor={'teal'}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the habits the block feeds.
+        <PracticeExample>
+          <code>{"habits={titles.join(' · ')}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the person to guess them.
+        <PracticeExample>
+          <code>{'habits={undefined}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
