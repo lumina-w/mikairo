@@ -65,16 +65,27 @@ Shared tokens, Props, Accessibility, Content, Do and don't.
 - Anatomy holds exactly one ThemePreview, the `Playground` story.
 - Each Variants H3 has a ThemePreview.
 - Sizes and States are always a table with Light and Dark cells
-  (`layout="cells"`), even with one size or one state; a desktop layout is a
-  single-row table.
+  (`layout="cells"`), even with one size or one state. No preview sits
+  outside the table.
+- A desktop layout (templates, AppHeader) is drawn on the shared 1280 px
+  `DesktopFrame` (`src/foundations/desktop-frame.tsx`), scaled to the docs
+  column: one full-width column, light above dark, never side by side and
+  never scaled with `zoom`. In a table it is a row of its own
+  (`ThemePreview layout="desktop"`) under its text row; outside a table it is
+  a `DesktopPreview`.
 - Shared tokens lists real `--mk-*` tokens; Accessibility lists the WCAG
   criteria with how each is verified, and a Key and Action table.
 - Do and don't has four rows, each with a PracticeExample.
 - The page links every library component the source imports.
 - Inside a `<td>`, use `<code>`, not backticks.
 
-`tests/component-docs.test.ts` checks the Anatomy preview, the links and the
-Sizes and States tables.
+Every new component starts with `pnpm --filter @mikairo/ui run new:component
+<level> <name>`, which writes the folder with every H2 section and the Sizes
+and States tables in place. `tests/component-docs.test.ts` checks the section
+order, the Anatomy preview, the links, the Sizes and States tables and the
+desktop layouts, with the rules in `tests/docs-rules.ts` (proven against the
+bad pages of `tests/fixtures/`); the lefthook pre-commit runs them on every
+staged ui change.
 
 ## Stories
 
