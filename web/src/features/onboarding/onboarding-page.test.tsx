@@ -140,6 +140,96 @@ describe('onboarding page', () => {
     expect(account.answers().intent).toBe('build');
   });
 
+  it('offers the eight areas in two parts of four with one shared choice of up to three', async () => {
+    const names = [
+      'Salud',
+      'Relaciones',
+      'Trabajo',
+      'Educación',
+      'Dinero',
+      'Propósito',
+      'Ocio',
+      'Hogar',
+    ];
+    const keys = [
+      'health',
+      'relationships',
+      'work',
+      'education',
+      'money',
+      'purpose',
+      'leisure',
+      'home',
+    ];
+    const account = pendingAccount();
+    server.use(
+      http.get('/life-areas', () =>
+        HttpResponse.json(
+          keys.map((key, index) => ({
+            key: key as LifeAreaTree['key'],
+            name_es: names[index] ?? key,
+            name_en: key,
+            description_es: `Descripción de ${names[index] ?? key}`,
+            description_en: key,
+          })),
+        ),
+      ),
+    );
+    const { user } = renderAt('/welcome/intent');
+    await user.click(await screen.findByRole('radio', { name: /Crear hábitos/ }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(await screen.findByText(/· Parte 1 de 2$/)).toBeInTheDocument();
+    expect(await screen.findByRole('checkbox', { name: /Educación/ })).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Dinero/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: /Salud/ }));
+    await user.click(screen.getByRole('checkbox', { name: /Trabajo/ }));
+    expect(screen.getByText('2 de 3 elegidas')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    expect(screen.getByText(/· Parte 2 de 2$/)).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Salud/ })).not.toBeInTheDocument();
+    expect(screen.getByText('2 de 3 elegidas')).toBeInTheDocument();
+    await user.click(screen.getByRole('checkbox', { name: /Dinero/ }));
+    expect(screen.getByText('3 de 3 elegidas')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Ocio/ })).toHaveAttribute('aria-disabled', 'true');
+    expect(account.answers().focus_areas).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await waitFor(() =>
+      expect(screen.getByTestId('path')).toHaveTextContent('/welcome/experience'),
+    );
+    expect(account.answers().focus_areas).toEqual(['health', 'work', 'money']);
+  });
+
+  it('shows the starting plan in two parts before the first habit', async () => {
+    const answered: OnboardingAnswers = {
+      intent: 'build',
+      focus_areas: ['health'],
+      experience_level: 3,
+      main_obstacle: 'time',
+      daily_minutes: '15',
+      current_tracking: 'none',
+      updated_at: null,
+    };
+    pendingAccount();
+    server.use(http.get('/me/onboarding-answers', () => HttpResponse.json(answered)));
+    const { user } = renderAt('/welcome/plan');
+    expect(await screen.findByText(/· Parte 1 de 2$/)).toBeInTheDocument();
+    expect(screen.getByText('Tu nivel')).toBeInTheDocument();
+    expect(screen.getByText('Mínimo diario')).toBeInTheDocument();
+    expect(screen.queryByText('Tu enfoque')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(screen.getByText('Tu enfoque')).toBeInTheDocument();
+    expect(screen.getByText('Consejo')).toBeInTheDocument();
+    expect(screen.queryByText('Tu nivel')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Atrás' }));
+    expect(screen.getByText('Tu nivel')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+    await waitFor(() =>
+      expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit'),
+    );
+  });
+
   it('sends an account that finished the onboarding to Today', async () => {
     renderAt('/welcome/intent');
     expect(await screen.findByText('Today screen')).toBeInTheDocument();

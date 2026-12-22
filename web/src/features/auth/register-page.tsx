@@ -52,8 +52,8 @@ function stepsWithErrors(errors: FieldErrors<RegisterValues>): Step[] {
 }
 
 /**
- * Sign up (flow 01, journey A): Google, or the form split into three tabs so the page does not
- * scroll: name and email, the password with its live checklist and its repetition, and the two
+ * Sign up (flow 01, journey A): the form split into three tabs so the page does not scroll:
+ * Google or name and email, the password with its live checklist and its repetition, and the two
  * consents. A submit with errors marks their tabs and opens the first one; then the
  * check-your-inbox screen.
  */
@@ -145,8 +145,6 @@ export function RegisterPage() {
         aria-label={t('register.submit')}
         onSubmit={(event) => void onSubmit(event)}
       >
-        <GoogleButton next="/welcome" />
-        <LabeledDivider label={t('ui.or')} />
         <Tabs
           aria-label={t('register.tabs.label')}
           invalidLabel={t('ui.hasErrors')}
@@ -158,8 +156,11 @@ export function RegisterPage() {
               value: 'account',
               label: t('register.tabs.account'),
               invalid: invalidSteps.includes('account'),
+              // Google is how to sign up, so it is offered only where the account starts.
               panel: (
                 <Stack gap={4}>
+                  <GoogleButton next="/welcome" />
+                  <LabeledDivider label={t('ui.or')} />
                   <FormField
                     label={t('register.name')}
                     helper={t('register.nameHelper')}

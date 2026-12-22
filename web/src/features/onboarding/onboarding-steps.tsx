@@ -400,42 +400,60 @@ export function ChoiceStep({ answers, field, user }: StepProps & { field: Choice
   );
 }
 
-/** Step 5: one to three of the eight life areas. */
+const MAX_AREAS = 3;
+
+/** Step 5: one to three of the eight life areas, in two parts of four. */
 export function AreasStep({ answers, user }: StepProps) {
   const { t, i18n } = useTranslation('onboarding');
   const areas = useLifeAreas();
   const update = useUpdateAnswers();
   const goNext = useGoNext('areas', user);
   const [value, setValue] = useState<string[]>(answers.focus_areas ?? []);
+  const [part, setPart] = useState<1 | 2>(1);
   const title = t('areas.title');
+  // Eight areas with their descriptions do not fit one screen: four per part, one shared choice.
+  const all = areas.data ?? [];
+  const half = Math.ceil(all.length / 2);
+  const shown = part === 1 ? all.slice(0, half) : all.slice(half);
+  const shownKeys = new Set<string>(shown.map((area) => area.key));
+  const here = value.filter((key) => shownKeys.has(key));
+  const elsewhere = value.filter((key) => !shownKeys.has(key));
   return (
     <StepFrame
       step="areas"
       hasPassword={user.has_password}
       title={title}
       subtitle={t('areas.subtitle')}
-      valid={value.length > 0 && value.length <= 3}
+      subStep={{ current: part, total: 2 }}
+      onBack={part === 2 ? () => setPart(1) : undefined}
+      valid={part === 1 ? value.length <= MAX_AREAS : value.length > 0 && value.length <= MAX_AREAS}
       saving={update.isPending}
       failed={update.isError || areas.isError}
-      onContinue={() =>
+      onContinue={() => {
+        if (part === 1) {
+          setPart(2);
+          return;
+        }
         update.mutate(
           { focus_areas: value as OnboardingAnswersUpdate['focus_areas'] },
           { onSuccess: goNext },
-        )
-      }
+        );
+      }}
     >
       <CheckboxGroup
+        key={part}
         legend={title}
         legendHidden
         name="focus_areas"
-        max={3}
-        value={value}
-        onValueChange={setValue}
+        max={MAX_AREAS - elsewhere.length}
+        value={here}
+        onValueChange={(next) => setValue([...elsewhere, ...next])}
         labels={{
-          counter: (count, max) => t('areas.counter', { count, max }),
+          // The counter reads the choice of both parts, not only this one.
+          counter: () => t('areas.counter', { count: value.length, max: MAX_AREAS }),
           maxReached: t('areas.maxReached'),
         }}
-        options={(areas.data ?? []).map((area) => ({
+        options={shown.map((area) => ({
           value: area.key,
           label: localizedName(area, i18n.language),
           description: i18n.language.startsWith('en') ? area.description_en : area.description_es,
@@ -483,11 +501,12 @@ export function ExperienceStep({ answers, user }: StepProps) {
   );
 }
 
-/** Step 10: the starting point, computed on the device from the six answers. */
+/** Step 10: the starting point, computed on the device from the six answers, in two parts. */
 export function PlanStep({ answers, user }: StepProps) {
   const { t, i18n } = useTranslation('onboarding');
   const areas = useLifeAreas();
   const goNext = useGoNext('plan', user);
+  const [part, setPart] = useState<1 | 2>(1);
   const plan = startingPlan(answers);
   if (!plan) return null;
   const names = plan.areas
@@ -495,43 +514,55 @@ export function PlanStep({ answers, user }: StepProps) {
     .filter((area) => area !== undefined)
     .map((area) => localizedName(area, i18n.language));
   const list = new Intl.ListFormat(i18n.language, { type: 'conjunction' });
+  // Four cards do not fit one screen: where the person starts, then what to focus on.
   return (
     <StepFrame
       step="plan"
       hasPassword={user.has_password}
       title={t('plan.title')}
       subtitle={t('plan.subtitle')}
+      subStep={{ current: part, total: 2 }}
+      onBack={part === 2 ? () => setPart(1) : undefined}
       onContinue={() => {
+        if (part === 1) {
+          setPart(2);
+          return;
+        }
         markSeen(user, 'plan');
         goNext();
       }}
     >
-      <Stack gap={3}>
-        <SummaryCard
-          icon={Gauge}
-          title={t('plan.levelLabel')}
-          value={t(`plan.${plan.level}`)}
-          detail={t('plan.habits', { count: plan.habits })}
-        />
-        <SummaryCard
-          icon={Timer}
-          title={t('plan.minimumLabel')}
-          value={t('plan.minimum', plan.minimum)}
-          detail={t('plan.minimumDetail')}
-        />
-        <SummaryCard
-          icon={Target}
-          title={t('plan.focusLabel')}
-          value={t(`plan.${plan.intent}`)}
-          detail={names.length ? list.format(names) : undefined}
-        />
-        <SummaryCard
-          icon={Lightbulb}
-          title={t('plan.tipLabel')}
-          value={t(`plan.${plan.tip}`)}
-          detail={t(`plan.${plan.tip}Detail`)}
-        />
-      </Stack>
+      {part === 1 ? (
+        <Stack gap={3}>
+          <SummaryCard
+            icon={Gauge}
+            title={t('plan.levelLabel')}
+            value={t(`plan.${plan.level}`)}
+            detail={t('plan.habits', { count: plan.habits })}
+          />
+          <SummaryCard
+            icon={Timer}
+            title={t('plan.minimumLabel')}
+            value={t('plan.minimum', plan.minimum)}
+            detail={t('plan.minimumDetail')}
+          />
+        </Stack>
+      ) : (
+        <Stack gap={3}>
+          <SummaryCard
+            icon={Target}
+            title={t('plan.focusLabel')}
+            value={t(`plan.${plan.intent}`)}
+            detail={names.length ? list.format(names) : undefined}
+          />
+          <SummaryCard
+            icon={Lightbulb}
+            title={t('plan.tipLabel')}
+            value={t(`plan.${plan.tip}`)}
+            detail={t(`plan.${plan.tip}Detail`)}
+          />
+        </Stack>
+      )}
     </StepFrame>
   );
 }
