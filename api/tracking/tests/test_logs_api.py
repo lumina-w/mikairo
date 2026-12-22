@@ -306,3 +306,34 @@ def test_validation_messages_follow_the_account_locale(auth_client, user, water,
     user.save()
     response = auth_client.post(URL, payload(water, today))
     assert response.json()["errors"]["value"][0]["message"] == "Este campo es obligatorio."
+
+
+class TestStatsExtraValue:
+    def test_each_point_sums_the_extra_unit_of_its_logs(self, user, today):
+        from tracking.selectors.stats import habit_stats
+        from tracking.tasks import evaluate_user_periods
+        from tracking.tests.helpers import log
+
+        habit = make_habit(user, today - timedelta(days=2), extra_unit="minutes")
+        log(habit, today - timedelta(days=1), 1500, extra_value=20)
+        log(habit, today - timedelta(days=1), 100, extra_value=5)
+        log(habit, today, 1500, extra_value=7)
+        evaluate_user_periods(str(user.id))
+
+        def point(day):
+            series = habit_stats(habit, "week", day)["series"]
+            return next(p for p in series if p["period_start"] == day)
+
+        assert point(today - timedelta(days=1))["extra_value"] == 25
+        assert point(today)["extra_value"] == 7 and point(today)["is_open"]
+
+    def test_null_without_an_extra_unit(self, user, today):
+        from tracking.selectors.stats import habit_stats
+        from tracking.tests.helpers import log
+
+        habit = make_habit(user, today)
+        log(habit, today, 1500)
+
+        series = habit_stats(habit, "week", today)["series"]
+
+        assert series and all(p["extra_value"] is None for p in series)

@@ -139,6 +139,11 @@ class StatsPointSerializer(serializers.Serializer):
     met_target = serializers.BooleanField()
     protected_by_freeze = serializers.BooleanField()
     is_open = serializers.BooleanField()
+    extra_value = serializers.IntegerField(
+        allow_null=True,
+        min_value=0,
+        help_text="Sum of the logs' extra unit in the period; null when the habit has no extra unit.",
+    )
 
 
 class HabitStatsSerializer(serializers.Serializer):

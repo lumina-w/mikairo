@@ -9982,6 +9982,7 @@ components:
             - met_target
             - protected_by_freeze
             - is_open
+            - extra_value
             properties:
               period_start:
                 type: string
@@ -9998,6 +9999,12 @@ components:
                 type: boolean
               is_open:
                 type: boolean
+              extra_value:
+                type:
+                - integer
+                - 'null'
+                minimum: 0
+                description: Sum of the logs' extra unit in the period; null when the habit has no extra unit.
             additionalProperties: false
       additionalProperties: false
     HabitLog:

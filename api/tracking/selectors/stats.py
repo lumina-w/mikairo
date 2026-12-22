@@ -4,13 +4,13 @@ import calendar
 from datetime import date
 from typing import Any
 
-from django.db.models import QuerySet
+from django.db.models import QuerySet, Sum
 
 from core.periods import WeekRule, week_bounds
 from core.time import local_today
 from habits.models import Habit
 from habits.schedule import primary_horizon
-from tracking.models import PeriodResult
+from tracking.models import HabitLog, PeriodResult
 from tracking.services.evaluation import period_progress
 
 
@@ -74,6 +74,7 @@ def habit_stats(habit: Habit, period: str, anchor: date | None) -> dict[str, Any
             met += 1
             met_target += 1 if outcome.met_target else 0
 
+    _add_extra_values(habit, series)
     return {
         "habit": habit.id,
         "period": period,
@@ -91,6 +92,31 @@ def habit_stats(habit: Habit, period: str, anchor: date | None) -> dict[str, Any
         "best_streak": habit.best_streak,
         "series": series,
     }
+
+
+def _add_extra_values(habit: Habit, series: list[dict[str, Any]]) -> None:
+    """Sets each point's `extra_value`, the sum of its logs' extra unit (null without one)."""
+    if not habit.extra_unit or not series:
+        for point in series:
+            point["extra_value"] = None
+        return
+    sums = dict(
+        HabitLog.objects.live()
+        .filter(
+            habit=habit,
+            local_date__gte=min(p["period_start"] for p in series),
+            local_date__lte=max(p["period_end"] for p in series),
+            extra_value__isnull=False,
+        )
+        .values_list("local_date")
+        .annotate(total=Sum("extra_value"))
+    )
+    for point in series:
+        point["extra_value"] = sum(
+            total
+            for day, total in sums.items()
+            if point["period_start"] <= day <= point["period_end"]
+        )
 
 
 def history_for(habit: Habit, start: date | None, end: date | None) -> QuerySet[PeriodResult]:

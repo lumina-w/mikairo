@@ -50,7 +50,7 @@ All paths are under `/api/v1/`, session authentication, scope `user`.
 |---|---|---|
 | 1 | `GET /habits?status=&kind=&category=&area=&subcategory=&label=&link_type=&search=` | Paginated; ordered by `sort_order`, then creation |
 | 2 | `GET /habits/{id}`, `PATCH /habits/{id}` | `If-Unmodified-Since` for `stale_update`; the answer carries `scheduled_config` while a change waits |
-| 2 | `GET /habits/{id}/history`, `GET /habits/{id}/stats` | Closed results of every horizon; stats of a week, month or quarter |
+| 2 | `GET /habits/{id}/history`, `GET /habits/{id}/stats` | Closed results of every horizon; stats of a week, month or quarter, with the extra unit total per period for the Summary trend |
 | 2 | `GET`, `POST /habits/{id}/reminders`, `PATCH`, `DELETE /reminders/{id}` | Up to 10 per habit |
 | 4 | `POST /habits/{id}/archive` | Idempotent |
 | 5 | `POST /habits/{id}/unarchive` | Idempotent |

@@ -99,7 +99,7 @@ login is by email and password only.
 | DELETE | `/habits/{id}` | | Soft delete | `not_found` | |
 | POST | `/habits/{id}/archive` | | Freeze the habit: it leaves Today, refuses logs and sessions (`habit_archived`), is not evaluated and frees its calendar series; streaks are kept | `not_found` | R7 |
 | POST | `/habits/{id}/unarchive` | | Resume from the local day of the call; archived days are never evaluated; a calendar habit whose series another active habit took comes back unlinked and flagged | `not_found` | R7, R14 |
-| GET | `/habits/{id}/stats?period=week\|month\|quarter&anchor=` | none | Stats of a range | `validation_error` | R3 to R5 |
+| GET | `/habits/{id}/stats?period=week\|month\|quarter&anchor=` | none | Stats of a range; each point carries `extra_value`, the extra unit total (null without one) | `validation_error` | R3 to R5 |
 | GET | `/habits/{id}/history?from=&to=` | page | Closed `PeriodResult`s of every horizon, newest first | | R3, R6 |
 | GET | `/habits/{id}/reminders` | page | List reminders | | |
 | POST | `/habits/{id}/reminders` | | Add a reminder (max 10) | `validation_error` | |
