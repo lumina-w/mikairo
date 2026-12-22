@@ -182,10 +182,11 @@ No new error code.
   session.
 - Offline: everything here is read from the persisted `/me` and edited
   online only; the controls say so (flow 20).
-- Components from `@mikairo/ui`, proposed after this flow is approved:
-  profile row with value and chevron, edit sheet with one field, starting
-  point card, week start change preview, timezone mismatch notice, session
-  row with "This device".
+- Built on 21-12-2026 in `web/src/features/settings/` with `@mikairo/ui`:
+  PageTemplate and SettingsTemplate, ListSection and ListRow for every
+  row, EditFieldSheet for each edit, SummaryCard for the starting point and
+  a Banner for the timezone notice. Week views that accept a shorter
+  transition week come with the week screens.
 
 ## How it is built (19-12-2026)
 
