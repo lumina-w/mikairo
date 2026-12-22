@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -182,6 +182,48 @@ describe('onboarding page', () => {
       target: 3000,
       frequency: 'daily',
     });
+  });
+
+  it('asks how often first, then minimum and target of each day, then for how long', async () => {
+    const answered: OnboardingAnswers = {
+      intent: 'build',
+      focus_areas: ['health'],
+      experience_level: 3,
+      main_obstacle: 'time',
+      daily_minutes: '15',
+      current_tracking: 'none',
+      updated_at: null,
+    };
+    pendingAccount();
+    const user = example<User>('getMe');
+    localStorage.setItem(
+      `onboarding:${user.id}`,
+      JSON.stringify({ preferences: true, plan: true }),
+    );
+    server.use(
+      http.get('/me/onboarding-answers', () => HttpResponse.json(answered)),
+      http.get('/habits', () =>
+        HttpResponse.json({ count: 0, next: null, previous: null, results: [] }),
+      ),
+    );
+    const { user: actor } = renderAt('/welcome');
+    await actor.click(await screen.findByRole('button', { name: /Salud/ }));
+    await actor.click(screen.getByRole('button', { name: /Física/ }));
+    await actor.click(screen.getByText('Hidratación'));
+    const howOften = screen.getByText('Cada cuánto');
+    const eachDay = screen.getByRole('group', { name: 'En cada día' });
+    const forHowLong = screen.getByText('Por cuánto tiempo');
+    const follows = (a: Node, b: Node) =>
+      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(follows(howOften, eachDay)).toBe(true);
+    expect(follows(eachDay, forHowLong)).toBe(true);
+    expect(eachDay).toHaveAccessibleDescription(
+      'Un día cuenta cuando llegas al mínimo; el objetivo es el día completo.',
+    );
+    expect(within(eachDay).getByLabelText('Mínimo', { exact: false })).toBeInTheDocument();
+    expect(within(eachDay).getByLabelText('Objetivo', { exact: false })).toBeInTheDocument();
+    await actor.click(screen.getByRole('radio', { name: 'Semanal' }));
+    expect(screen.getByRole('spinbutton')).toHaveAttribute('aria-valuetext', '3 días a la semana');
   });
 
   it('offers only the chosen areas and shows the refusal of the API on the tree', async () => {

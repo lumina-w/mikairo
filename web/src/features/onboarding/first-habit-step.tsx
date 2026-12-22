@@ -298,44 +298,6 @@ export function FirstHabitStep({
                 />
               </Labeled>
             ) : null}
-            {unit === 'yes_no' ? null : (
-              <>
-                <NumberWithUnit
-                  label={t(quit ? 'firstHabit.limit' : 'firstHabit.minimum')}
-                  helper={t(quit ? 'firstHabit.limitHelper' : 'firstHabit.minimumHelper')}
-                  placeholder={t('firstHabit.numberPlaceholder')}
-                  unit={unitLabel(unit)}
-                  locale={locale}
-                  decimals={typedDecimals}
-                  min={0}
-                  required
-                  errorMessages={numberMessages}
-                  error={show('minimum') ? t('firstHabit.errors.minimum') : undefined}
-                  value={minimum}
-                  onValueChange={setMinimum}
-                  onBlur={() => setTouched(true)}
-                />
-                <NumberWithUnit
-                  label={t('firstHabit.target')}
-                  helper={t(quit ? 'firstHabit.targetHelperQuit' : 'firstHabit.targetHelper')}
-                  placeholder={t('firstHabit.numberPlaceholder')}
-                  unit={unitLabel(unit)}
-                  locale={locale}
-                  decimals={typedDecimals}
-                  min={0}
-                  required
-                  errorMessages={numberMessages}
-                  error={
-                    show('target')
-                      ? t(quit ? 'firstHabit.errors.targetQuit' : 'firstHabit.errors.target')
-                      : undefined
-                  }
-                  value={target}
-                  onValueChange={setTarget}
-                  onBlur={() => setTouched(true)}
-                />
-              </>
-            )}
             <Labeled id={`${ids}-frequency`} label={t('firstHabit.frequency')}>
               <SegmentedControl
                 aria-labelledby={`${ids}-frequency`}
@@ -375,8 +337,62 @@ export function FirstHabitStep({
                     maximumReached: t('firstHabit.timesMaximum'),
                   }}
                 />
+                <Text as="p" variant="bodySm" tone="muted">
+                  {t('firstHabit.weeklyHint')}
+                </Text>
               </Labeled>
             ) : null}
+            {unit === 'yes_no' ? null : (
+              <Stack
+                as="fieldset"
+                gap={4}
+                aria-labelledby={`${ids}-each-day`}
+                aria-describedby={`${ids}-each-day-hint`}
+              >
+                <Stack gap={1}>
+                  <Text as="p" id={`${ids}-each-day`} variant="label">
+                    {t('firstHabit.eachDay')}
+                  </Text>
+                  <Text as="p" id={`${ids}-each-day-hint`} variant="bodySm" tone="muted">
+                    {t(quit ? 'firstHabit.eachDayHintQuit' : 'firstHabit.eachDayHint')}
+                  </Text>
+                </Stack>
+                <NumberWithUnit
+                  label={t(quit ? 'firstHabit.limit' : 'firstHabit.minimum')}
+                  helper={t(quit ? 'firstHabit.limitHelper' : 'firstHabit.minimumHelper')}
+                  placeholder={t('firstHabit.numberPlaceholder')}
+                  unit={unitLabel(unit)}
+                  locale={locale}
+                  decimals={typedDecimals}
+                  min={0}
+                  required
+                  errorMessages={numberMessages}
+                  error={show('minimum') ? t('firstHabit.errors.minimum') : undefined}
+                  value={minimum}
+                  onValueChange={setMinimum}
+                  onBlur={() => setTouched(true)}
+                />
+                <NumberWithUnit
+                  label={t('firstHabit.target')}
+                  helper={t(quit ? 'firstHabit.targetHelperQuit' : 'firstHabit.targetHelper')}
+                  placeholder={t('firstHabit.numberPlaceholder')}
+                  unit={unitLabel(unit)}
+                  locale={locale}
+                  decimals={typedDecimals}
+                  min={0}
+                  required
+                  errorMessages={numberMessages}
+                  error={
+                    show('target')
+                      ? t(quit ? 'firstHabit.errors.targetQuit' : 'firstHabit.errors.target')
+                      : undefined
+                  }
+                  value={target}
+                  onValueChange={setTarget}
+                  onBlur={() => setTouched(true)}
+                />
+              </Stack>
+            )}
             <Labeled id={`${ids}-horizon`} label={t('firstHabit.horizon')}>
               <SegmentedControl
                 aria-labelledby={`${ids}-horizon`}
