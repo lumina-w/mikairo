@@ -18,12 +18,34 @@ describe('register tabs (W3: no page scroll at 360x640)', () => {
     const google = await screen.findByRole('button', { name: 'Continuar con Google' });
     const panel = google.closest('[role="tabpanel"]');
     expect(panel).toHaveAttribute('data-state', 'active');
-    expect(panel).toContainElement(screen.getByLabelText('Correo', { exact: false }));
+    expect(panel).toContainElement(screen.getByRole('textbox', { name: /^Nombre/ }));
+    expect(panel).not.toContainElement(screen.getByRole('textbox', { name: /^Correo/ }));
 
     await user.click(screen.getByRole('tab', { name: /^Contraseña/ }));
     expect(panel).toHaveAttribute('data-state', 'inactive');
     expect(screen.getAllByRole('button', { name: 'Continuar con Google' })).toHaveLength(1);
     expect(screen.getByRole('button', { name: 'Crear cuenta' })).toBeInTheDocument();
+  });
+});
+
+describe('register in four tabs (owner decision)', () => {
+  it('orders the tabs account, email, password and permissions', async () => {
+    renderUi(<RegisterPage />, { route: '/register' });
+    const tabs = await screen.findAllByRole('tab');
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      'Cuenta',
+      'Correo',
+      'Contraseña',
+      'Permisos',
+    ]);
+  });
+
+  it('opens the email tab when only the email is wrong', async () => {
+    const { user } = renderUi(<RegisterPage />, { route: '/register' });
+    await user.type(await screen.findByRole('textbox', { name: /^Nombre/ }), 'Ana');
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+    expect(screen.getByRole('tab', { name: /^Correo/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /^Cuenta/ })).toHaveAttribute('aria-selected', 'false');
   });
 });
 

@@ -37,11 +37,12 @@ import {
 } from '@/features/auth/schemas';
 import { useSignup } from '@/features/auth/use-auth';
 
-type Step = 'account' | 'password' | 'permissions';
+type Step = 'account' | 'email' | 'password' | 'permissions';
 
 /** The tab that holds each field, so a submit with errors opens the first tab to fix. */
 const stepFields: Record<Step, (keyof RegisterValues)[]> = {
-  account: ['display_name', 'email'],
+  account: ['display_name'],
+  email: ['email'],
   password: ['password', 'repeat'],
   permissions: ['terms', 'sensitive_data_consent'],
 };
@@ -52,9 +53,9 @@ function stepsWithErrors(errors: FieldErrors<RegisterValues>): Step[] {
 }
 
 /**
- * Sign up (flow 01, journey A): the form split into three tabs so the page does not scroll:
- * Google or name and email, the password with its live checklist and its repetition, and the two
- * consents. A submit with errors marks their tabs and opens the first one; then the
+ * Sign up (flow 01, journey A): the form split into four tabs so the page does not scroll:
+ * Google or the name, the email, the password with its live checklist and its repetition, and the
+ * two consents. A submit with errors marks their tabs and opens the first one; then the
  * check-your-inbox screen.
  */
 export function RegisterPage() {
@@ -172,18 +173,25 @@ export function RegisterPage() {
                     error={copy.message(errors.display_name?.message)}
                     {...fieldProps(form.register('display_name'))}
                   />
-                  <FormField
-                    type="email"
-                    label={t('login.email')}
-                    placeholder={t('ui.emailPlaceholder')}
-                    autoComplete="email"
-                    required
-                    maxLength={EMAIL_MAX_LENGTH}
-                    errorMessages={copy.emailMessages}
-                    error={copy.message(errors.email?.message)}
-                    {...fieldProps(form.register('email'))}
-                  />
                 </Stack>
+              ),
+            },
+            {
+              value: 'email',
+              label: t('register.tabs.email'),
+              invalid: invalidSteps.includes('email'),
+              panel: (
+                <FormField
+                  type="email"
+                  label={t('login.email')}
+                  placeholder={t('ui.emailPlaceholder')}
+                  autoComplete="email"
+                  required
+                  maxLength={EMAIL_MAX_LENGTH}
+                  errorMessages={copy.emailMessages}
+                  error={copy.message(errors.email?.message)}
+                  {...fieldProps(form.register('email'))}
+                />
               ),
             },
             {
