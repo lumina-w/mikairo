@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { docsPageProblems } from './docs-rules';
 
 const components = ['atoms', 'molecules', 'organisms', 'templates'].flatMap((level) =>
   readdirSync(join('src/components', level), { withFileTypes: true })
@@ -22,15 +23,10 @@ describe('component docs', () => {
     expect(meta).not.toMatch(/^\s{4}(variant|tone|size|shape|orientation):/m);
   });
 
-  // The owner's rule: Sizes and States are always a table with Light and Dark cells, even with one
-  // size or one state, so every page reads the same way.
-  it.each(components)('%s shows its sizes and states in tables', (base) => {
-    const docs = readFileSync(`${base}.mdx`, 'utf8');
-    for (const section of ['Sizes', 'States']) {
-      const body = new RegExp(`## ${section}\\n([\\s\\S]*?)\\n## `).exec(docs)?.[1] ?? '';
-      expect(body, `${section} of ${base}`).toContain('<table>');
-      expect(body, `${section} of ${base}`).toContain('layout="cells"');
-    }
+  // The owner's rules: the standard H2 sections in order, and Sizes and States always a table whose
+  // every preview is a row with Light and Dark cells, so every page reads the same way.
+  it.each(components)('%s follows the page structure and the table rule', (base) => {
+    expect(docsPageProblems(readFileSync(`${base}.mdx`, 'utf8'))).toEqual([]);
   });
 
   // Design System Documentation Standard, section 6, Completeness: a page names and links every

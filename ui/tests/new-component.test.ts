@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { componentFiles, levels } from '../scripts/new-component';
+import { docsPageProblems, section } from './docs-rules';
+
+// The scaffold writes a page that already follows the docs rules, at every level.
+describe('new:component', () => {
+  it.each(levels)('scaffolds a %s that follows the docs rules', (level) => {
+    const files = componentFiles(level, 'sample-thing');
+    expect(Object.keys(files).sort()).toEqual([
+      'index.ts',
+      'sample-thing.mdx',
+      'sample-thing.stories.tsx',
+      'sample-thing.test.tsx',
+      'sample-thing.tsx',
+    ]);
+    const docs = files['sample-thing.mdx'] ?? '';
+    expect(docsPageProblems(docs)).toEqual([]);
+    expect(section(docs, 'Anatomy')).toContain(
+      '<ThemePreview of={SampleThingStories.Playground} />',
+    );
+    expect(files['sample-thing.stories.tsx']).toContain('export const Playground: Story = {};');
+    expect(section(docs, "Do and don't").match(/<PracticeExample>/g)).toHaveLength(8);
+  });
+});

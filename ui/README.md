@@ -61,9 +61,11 @@ pnpm --filter @mikairo/ui run test:a11y
 
 `pnpm --filter @mikairo/ui run storybook` serves the catalog at `http://ui.mikairo.localhost:6007`; after `storybook:build`, `preview-storybook` serves the built catalog at `http://ui.mikairo.localhost:6009`, which `test:a11y` uses. The root `pnpm run lint`, `typecheck`, `test`, `build` and `format:check` run every component through Turborepo. CI runs the `ui / verify` job of `.github/workflows/ci.yml`.
 
+`pnpm --filter @mikairo/ui run new:component <atoms|molecules|organisms|templates> <kebab-name>` scaffolds a component folder (`name.tsx`, `index.ts`, stories, test and a Docs page with every H2 section and the Sizes and States tables in place); the component is then exported from its level's `index.ts` and every `TODO` replaced.
+
 ## Tests
 
-- Vitest: each component's `*.test.tsx`, and `tests/foundations.test.ts` for the tokens (contrast of every pair in `src/foundations/contrast-pairs.ts` in both modes, color role names and Tailwind utilities, control heights and touch target, layer order, reduced motion, components on semantic roles only), the brand files and the icon catalog; `tests/component-docs.test.ts` for every Docs page (one Playground preview in Anatomy, a link to every library component the source uses, Sizes and States as tables).
+- Vitest: each component's `*.test.tsx`, and `tests/foundations.test.ts` for the tokens (contrast of every pair in `src/foundations/contrast-pairs.ts` in both modes, color role names and Tailwind utilities, control heights and touch target, layer order, reduced motion, components on semantic roles only), the brand files and the icon catalog; `tests/component-docs.test.ts` for every Docs page (the H2 sections in order, one Playground preview in Anatomy, a link to every library component the source uses, Sizes and States as tables whose every preview is a row), with the rules in `tests/docs-rules.ts`, proven against the bad pages of `tests/fixtures/` by `tests/docs-rules.test.ts`; `tests/new-component.test.ts` checks that the scaffold writes a page that follows them.
 - Playwright (`e2e/`): every Foundations, Guides and component Docs page has its sections and passes axe; every component story passes axe in light and dark, shows a focus outline on keyboard focus, and every floating surface keeps a border under forced colors.
 
 ## References

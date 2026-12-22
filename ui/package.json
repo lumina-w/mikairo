@@ -51,7 +51,8 @@
     "test:e2e": "bash ../scripts/node-container.sh ui -- playwright test",
     "test:watch": "bash ../scripts/node-container.sh ui --tty -- vitest",
     "brand:build": "bash ../scripts/node-container.sh ui -- node scripts/generate-brands.mjs",
-    "brand:check": "bash ../scripts/node-container.sh ui -- node scripts/generate-brands.mjs --check"
+    "brand:check": "bash ../scripts/node-container.sh ui -- node scripts/generate-brands.mjs --check",
+    "new:component": "bash ../scripts/node-container.sh ui -- node scripts/new-component.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
