@@ -14,8 +14,8 @@ Spacing governs the distance between elements, available content width and share
 ## When to use which
 
 - **Control sizes:** `control-sm` (36 px) for compact controls, with the hit area extended to `tap`: the small Button and ProviderButton, SegmentedControl, CalendarCell and TimeOption. `control-md` (44 px), the default of Button, ProviderButton, Input, FormField and SegmentedControl, and the minimum height of Textarea. `control-lg` (48 px) for the large Button, ProviderButton, Input and FormField, and the block Skeleton. `tap` (44 px) is the shared minimum interactive target: IconButton, Checkbox, Link, Segment, Tab and the close of ConfirmDialog extend their hit area to it. A component that needs another height declares its own token (StatusPill, ProgressBar). The icon drawing may be smaller than its interactive target.
-- **Gap roles:** the space between siblings. `inline` separates items on one line (an icon and its label): Button, Banner, Toast and Logo use it. `stack` (items stacked in a list or form) and `section` (groups inside a page or card) have no component yet.
-- **Inset roles:** the padding inside an element. `card` is the padding of a card or list row: Banner uses it. `control` (14 px, a control's horizontal padding) and `sheet` (24 px, a dialog or bottom sheet) have no component yet: Input and Textarea use 12 px (`px-3`) and ConfirmDialog 24 px from the scale (`p-6`).
+- **Gap roles:** the space between siblings. `inline` separates items on one line (an icon and its label): Button, Logo, Banner, Toast and EmptyState use it. `stack` separates items stacked in a list, a row or a form: ListRow, HabitRow, NoticeRow and the other rows use it. `section` separates groups inside a page or card: CalendarDayDetail uses it.
+- **Inset roles:** the padding inside an element. `card` is the padding of a card: Card and Banner use it. `control` (14 px) is the horizontal padding of a row: ListRow, HabitRow, NoticeRow, SessionRow and TreePicker use it. `sheet` (24 px, a dialog or bottom sheet) has no component yet: Input and Textarea use 12 px (`px-3`) and ConfirmDialog 24 px from the scale (`p-6`).
 - **Offset roles:** the distance outside an element. `focus` separates the focus outline from the control: Checkbox, Input, Textarea, CalendarCell and Calendar use it.
 - **Container roles:** page sets the outer content width; content is the reading width; modal and onboarding constrain focused layouts. They have no Tailwind utility and no component uses them yet: take them with `var()` (see In code). Prefer the semantic container over a fixed ad hoc width.
 - **Gutter and sections:** use the page gutter roles for horizontal layout and section spacing for vertical section rhythm. These fluid expressions use container query units, so they need an inline-size query container. No component uses them yet.
@@ -33,8 +33,8 @@ Spacing governs the distance between elements, available content width and share
   preview="space"
   uses={{
     inline: 'Button, Banner, Toast, Logo',
-    stack: 'List or form items (no component yet)',
-    section: 'Groups inside a page or card (no component yet)',
+    stack: 'ListRow, HabitRow, NoticeRow and the other rows',
+    section: 'CalendarDayDetail',
   }}
 />
 
@@ -45,7 +45,7 @@ Spacing governs the distance between elements, available content width and share
   values={tokens.inset}
   preview="space"
   uses={{
-    control: "A control's horizontal padding (no component yet)",
+    control: 'ListRow, HabitRow, NoticeRow, SessionRow and TreePicker',
     card: 'Banner',
     sheet: 'Dialog or bottom sheet padding (no component yet)',
   }}
@@ -104,16 +104,16 @@ The gap, inset, offset, primitive spacing scale and shared control heights are f
     controlMd:
       'Default Button, ProviderButton, Input, FormField, SegmentedControl; Textarea minimum',
     controlLg: 'Large Button, ProviderButton, Input, FormField; block Skeleton',
-    header: 'Mobile header (no component yet)',
+    header: 'AppHeader; SettingsTemplate sticky offset',
     headerDesktop: 'Desktop header (no component yet)',
     bottomNav: 'Toaster offset above the bottom navigation',
-    miniTimer: 'Toaster offset above the focus mini timer',
-    sidebar: 'Desktop sidebar (no component yet)',
-    rail: 'Tablet navigation rail (no component yet)',
+    miniTimer: 'MiniTimer; Toaster and AppShell offsets above it',
+    sidebar: 'SideNav, expanded',
+    rail: 'SideNav, rail',
   }}
 />
 
-The icon-size scale is in [Iconography](?path=/docs/foundations-iconography--docs). Component sizes (StatusPill, ProgressBar, StatusControl, DayDot, StreakFlame, ProgressRing, ColorSwatch) are documented on their component pages. The switch, day status, indicator dot and status icon sizes in the token source have no component yet.
+The icon-size scale is in [Iconography](?path=/docs/foundations-iconography--docs). Component sizes (StatusPill, ProgressBar, StatusControl, DayDot, StreakFlame, ProgressRing, ColorSwatch) are documented on their component pages. The switch sizes are Switch's, and the indicator dot is CategoryDot's, CycleDots' and the unread dots of NoticeRow and PeriodNavigator. The day status and status icon sizes in the token source have no component yet.
 
 ### Scale
 

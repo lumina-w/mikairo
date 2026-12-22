@@ -13,10 +13,11 @@ Elevation describes surface separation and the relative order of content, floati
 
 - **Small:** subtle separation of a selected item inside a track: the selected [Segment](?path=/docs/atoms-segment--docs) and [Tab](?path=/docs/atoms-tab--docs).
 - **Float:** surfaces that float above the page: [Tooltip](?path=/docs/atoms-tooltip--docs), [Popover](?path=/docs/atoms-popover--docs) and [Toast](?path=/docs/molecules-toast--docs).
-- **Large:** dialogs: the card of [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs).
-- **Medium, focus and marker:** no component uses them yet. Medium is for a raised surface such as a card that lifts; focus and marker are halos (the focus ring color, and a surface-colored ring that separates a marker from what is under it), not depth. Focus in the library is drawn with an outline ([Shape](?path=/docs/foundations-shape--docs)).
+- **Large:** dialogs and sheets: the card of [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs), [Dialog](?path=/docs/organisms-dialog--docs) and [BottomSheet](?path=/docs/organisms-bottomsheet--docs).
+- **Marker:** a surface-colored ring that separates a marker from what is under it, not depth: [CountBadge](?path=/docs/atoms-countbadge--docs) and the unread dots of [NoticeRow](?path=/docs/molecules-noticerow--docs) and [PeriodNavigator](?path=/docs/molecules-periodnavigator--docs).
+- **Medium and focus:** no component uses them yet. Medium is for a raised surface such as a card that lifts; focus is a halo in the focus ring color. Focus in the library is drawn with an outline ([Shape](?path=/docs/foundations-shape--docs)).
 - **Opacity:** `disabled` dims a control that cannot be used, always together with the native `disabled` or `aria-disabled` state: Button, IconButton, Checkbox, Input, Textarea, Tab, ProgressBar, CalendarCell and TimeOption. Disabled controls are exempt from the contrast minimums of WCAG 1.4.3 and 1.4.11, so this is the only opacity role. The library has no blur: translucent surfaces (`header-bg`, `scrim`) use a color with transparency.
-- **Stacking:** the header is the lowest shared layer, then the compact floating controls, sheets and modals. Popovers (menus, selects, comboboxes) open above a modal because a modal can contain them; toasts sit above both so a notification raised while a modal is open stays visible, and tooltips are the top layer. A z-index only orders elements in the relevant stacking context. `modal` (ConfirmDialog), `popover` (Popover), `toast` (Toaster) and `tooltip` (Tooltip) are in use; `header`, `miniTimer` and `sheet` wait for the header, the focus mini timer and a sheet component.
+- **Stacking:** the header is the lowest shared layer, then the compact floating controls, sheets and modals. Popovers (menus, selects, comboboxes) open above a modal because a modal can contain them; toasts sit above both so a notification raised while a modal is open stays visible, and tooltips are the top layer. A z-index only orders elements in the relevant stacking context. `header` and `miniTimer` (AppShell), `sheet` (BottomSheet), `modal` (ConfirmDialog and Dialog), `popover` (Popover), `toast` (Toaster) and `tooltip` (Tooltip) are all in use.
 - **Forced colors:** shadows disappear and backgrounds take the system colors, so every floating surface draws a border there: Popover keeps its `border` line, and Tooltip, Toast and ConfirmDialog add a `CanvasText` border only under forced colors. See [Colors](?path=/docs/foundations-colors--docs) and [Shape](?path=/docs/foundations-shape--docs).
 
 ## Tokens
@@ -29,10 +30,10 @@ Elevation describes surface separation and the relative order of content, floati
   preview="layer"
   scale
   uses={{
-    header: 'Persistent header (no component yet)',
-    miniTimer: 'Compact floating focus session control (no component yet)',
-    sheet: 'Sheet overlay (no component yet)',
-    modal: 'ConfirmDialog',
+    header: 'AppShell header',
+    miniTimer: 'AppShell focus mini timer',
+    sheet: 'BottomSheet',
+    modal: 'ConfirmDialog and Dialog',
     popover: 'Popover, also inside a modal',
     toast: 'Toaster',
     tooltip: 'Tooltip',
@@ -49,10 +50,10 @@ Elevation describes surface separation and the relative order of content, floati
   uses={{
     sm: 'Selected Segment and Tab',
     md: 'Raised surface (no component yet)',
-    lg: 'ConfirmDialog card',
-    float: 'Tooltip, Popover and Toast',
+    lg: 'ConfirmDialog, Dialog and BottomSheet card',
+    float: 'Tooltip, Popover, Toast, MiniTimer and the Heatmap bubble',
     focus: 'Focus halo (no component yet)',
-    marker: 'Surface ring around a marker (no component yet)',
+    marker: 'CountBadge and the unread dots of NoticeRow and PeriodNavigator',
   }}
 />
 

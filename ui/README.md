@@ -1,6 +1,6 @@
 # Mi Kairo UI
 
-The `ui/` component of the Mi Kairo monorepo: the product design system package `@mikairo/ui`. It is the source of truth for Mi Kairo's design tokens, brand assets, fonts and reusable React components. Repository-wide rules (agent standard, git flow, commits, CI, CD, release, deploy) live in the root `CLAUDE.md` and `AGENTS.md`.
+The `ui/` component of the Mi Kairo monorepo: the product design system package `@mikairo/ui`. It is the source of truth for Mi Kairo's design tokens, brand assets, fonts and reusable React components. Repository-wide rules (agent standard, git flow, commits, CI, CD, release, deploy) live in the root `CLAUDE.md` and `AGENTS.md`; the rules of this component, including the Docs page standard, are in `CLAUDE.md` here.
 
 ## Scope
 
@@ -18,7 +18,7 @@ Web depends on it with `"@mikairo/ui": "workspace:*"` and imports components fro
 import { Button } from '@mikairo/ui';
 ```
 
-Page and docs take only the brand files during their builds. The entry points (`styles.css`, `tokens.css`, `theme.css`, `base.css`, `fonts.css`, `assets`, `brands/*`, `icons/*`, `illustrations/*`), the Tailwind setup and the Astro islands are described in Storybook's Installation guide. React and React DOM 19 are peer dependencies; `lucide-react`, `tailwind-merge` and the Radix primitives (alert dialog, popover, radio group, slot, tabs, tooltip) are dependencies.
+Page and docs take only the brand files during their builds. The entry points (`styles.css`, `tokens.css`, `theme.css`, `base.css`, `fonts.css`, `assets`, `brands/*`, `icons/*`, `illustrations/*`), the Tailwind setup and the Astro islands are described in Storybook's Installation guide. React and React DOM 19 are peer dependencies; `lucide-react`, `tailwind-merge` and the Radix primitives (alert dialog, dialog, popover, radio group, slot, switch, tabs, tooltip) are dependencies.
 
 ## Tokens
 
@@ -63,7 +63,7 @@ pnpm --filter @mikairo/ui run test:a11y
 
 ## Tests
 
-- Vitest: each component's `*.test.tsx`, and `tests/foundations.test.ts` for the tokens (contrast of every pair in `src/foundations/contrast-pairs.ts` in both modes, color role names and Tailwind utilities, control heights and touch target, layer order, reduced motion, components on semantic roles only), the brand files and the icon catalog.
+- Vitest: each component's `*.test.tsx`, and `tests/foundations.test.ts` for the tokens (contrast of every pair in `src/foundations/contrast-pairs.ts` in both modes, color role names and Tailwind utilities, control heights and touch target, layer order, reduced motion, components on semantic roles only), the brand files and the icon catalog; `tests/component-docs.test.ts` for every Docs page (one Playground preview in Anatomy, a link to every library component the source uses, Sizes and States as tables).
 - Playwright (`e2e/`): every Foundations, Guides and component Docs page has its sections and passes axe; every component story passes axe in light and dark, shows a focus outline on keyboard focus, and every floating surface keeps a border under forced colors.
 
 ## References

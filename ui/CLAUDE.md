@@ -1,0 +1,100 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in `ui/`, the `@mikairo/ui` design
+system package of the Mi Kairo monorepo by Lúmina W. Repository-wide rules
+(agent standard, git flow, commits, CI, CD, release, deploy) live in the root
+`CLAUDE.md` and `AGENTS.md` and are not repeated here; the root file wins
+where they overlap. Paths below are relative to `ui/`.
+
+## Status
+
+Build phase. The library holds the tokens, brand files, fonts and the
+components every Mi Kairo screen uses; `web` builds its screens only from
+them. The visual handoff in `docs/design/` is the first delivery, kept as
+received; `docs/design/decisions.md`, the product rules in `api/docs/` and
+the library itself win where they disagree.
+
+## Read before acting
+
+1. The root `CLAUDE.md`.
+2. `README.md` (scope, tokens, commands, tests).
+3. The flow the component serves, in `api/docs/flows/`, and the operations it
+   shows in `api/openapi.yaml`.
+4. The Docs page of every library component it uses, and of the component
+   closest to it: a new component copies their structure to the letter.
+5. `docs/roadmap.md` for pending work of the library.
+
+## Scope
+
+- Tokens (`src/tokens/tokens.json`, never the generated `src/styles/tokens.css`),
+  brand files, fonts, foundations and guides, and the components in
+  `src/components/{atoms,molecules,organisms,templates}`.
+- Never product or business logic, data fetching, routing or translations:
+  every text comes in through props, in the product's language.
+
+## Rules
+
+- **One folder per component** with `name.tsx`, `index.ts`,
+  `name.stories.tsx`, `name.mdx` and `name.test.tsx`. Built atoms first, then
+  molecules, organisms and templates, and only after the owner approves it.
+- **Imports** use the `@/` alias, never an absolute filesystem path. A
+  component imports other library components from their own folder
+  (`@/components/atoms/button/button`).
+- **Tokens only.** No colour, size or spacing written by hand: Tailwind
+  utilities on the theme or `var(--mk-*)`. Colour roles are named by purpose.
+- **Disabled** is `aria-disabled` on a control that stays focusable, with its
+  reason in a Tooltip (`disabledReason`), never as visible text.
+- **Focus** is the global 2 px `action` outline of `:focus-visible`; never
+  override its offset.
+- **Icons** are Lucide only, through the Icon atom or IconButton. Every icon a
+  component or its stories import is listed in both lists of
+  `src/foundations/blocks.tsx` (the import list and the IconCatalog);
+  `tests/foundations.test.ts` checks it. Primary and secondary Buttons carry
+  an icon; ghost Buttons never do.
+- **Loading** is the still blocks of SkeletonRegion with the bar after 400 ms;
+  PageLoading is the only whole-layout loader.
+- **Router links** come from the product: a `link` element rendered with
+  `cloneElement`, or `asChild` with the Radix Slot.
+
+## Docs pages
+
+Every `name.mdx` has these H2 sections, in order: Overview (with
+`**Status:** \`beta\``), When to use, Anatomy, Variants, Sizes, States,
+Shared tokens, Props, Accessibility, Content, Do and don't.
+
+- Anatomy holds exactly one ThemePreview, the `Playground` story.
+- Each Variants H3 has a ThemePreview.
+- Sizes and States are always a table with Light and Dark cells
+  (`layout="cells"`), even with one size or one state; a desktop layout is a
+  single-row table.
+- Shared tokens lists real `--mk-*` tokens; Accessibility lists the WCAG
+  criteria with how each is verified, and a Key and Action table.
+- Do and don't has four rows, each with a PracticeExample.
+- The page links every library component the source imports.
+- Inside a `<td>`, use `<code>`, not backticks.
+
+`tests/component-docs.test.ts` checks the Anatomy preview, the links and the
+Sizes and States tables.
+
+## Stories
+
+`export const Playground: Story = {};` is the only story listed in the
+sidebar; every other story carries `tags: ['!dev']` and is shown by the Docs
+page. No `play` functions. A component with union props takes a typed
+`Decorator` constant instead of an inline one.
+
+## Commands
+
+From the repository root (each runs in the `ui` service):
+`pnpm --filter @mikairo/ui run <lint|typecheck|test|build|format:check>`,
+or for one folder inside the container:
+`bash scripts/node-container.sh ui -- sh -c "npx vitest run <folder> tests/component-docs.test.ts"`.
+Playwright (`test:a11y`) and the Storybook build run in CI, not locally.
+Exports of a new component go into the level's `index.ts` in the same change.
+
+## Done criteria
+
+The root done criteria for `ui`: lint, format, typecheck, the full Vitest
+suite and the build green; the component's Docs page complete; and this
+file, `README.md` and `docs/roadmap.md` updated when the change makes them
+false.
