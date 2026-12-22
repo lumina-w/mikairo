@@ -163,7 +163,6 @@ export function RegisterPage() {
                   <LabeledDivider label={t('ui.or')} />
                   <FormField
                     label={t('register.name')}
-                    helper={t('register.nameHelper')}
                     placeholder={t('register.namePlaceholder')}
                     autoComplete="name"
                     required
@@ -176,7 +175,6 @@ export function RegisterPage() {
                   <FormField
                     type="email"
                     label={t('login.email')}
-                    helper={t('register.emailHelper')}
                     placeholder={t('ui.emailPlaceholder')}
                     autoComplete="email"
                     required
@@ -234,7 +232,6 @@ export function RegisterPage() {
                     type="password"
                     label={t('reset.repeat')}
                     revealLabel={t('login.showPassword')}
-                    helper={t('register.repeatHelper')}
                     placeholder={t('register.repeatPlaceholder')}
                     autoComplete="new-password"
                     required

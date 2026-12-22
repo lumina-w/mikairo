@@ -175,7 +175,6 @@ export function LoginPage() {
         <FormField
           type="email"
           label={t('login.email')}
-          helper={t('login.emailHelper')}
           placeholder={t('ui.emailPlaceholder')}
           autoComplete="email"
           required
@@ -188,7 +187,6 @@ export function LoginPage() {
           type="password"
           label={t('login.password')}
           revealLabel={t('login.showPassword')}
-          helper={t('login.passwordHelper')}
           placeholder={t('login.passwordPlaceholder')}
           autoComplete="current-password"
           required

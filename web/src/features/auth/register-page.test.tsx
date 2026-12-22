@@ -26,3 +26,20 @@ describe('register tabs (W3: no page scroll at 360x640)', () => {
     expect(screen.getByRole('button', { name: 'Crear cuenta' })).toBeInTheDocument();
   });
 });
+
+describe('register helpers', () => {
+  it('keeps a helper only where the label does not say it all', async () => {
+    renderUi(<RegisterPage />, { route: '/register' });
+    // The name keeps only its character counter.
+    expect(await screen.findByRole('textbox', { name: /^Nombre/ })).toHaveAccessibleDescription(
+      '0 de 80 caracteres',
+    );
+    expect(screen.getByRole('textbox', { name: /^Correo/ })).not.toHaveAccessibleDescription();
+    expect(
+      screen.getByLabelText(/^Repite/, { selector: 'input' }),
+    ).not.toHaveAccessibleDescription();
+    expect(screen.getByLabelText(/^Contraseña/, { selector: 'input' })).toHaveAccessibleDescription(
+      /Mínimo 12 caracteres, distinta de tu correo\./,
+    );
+  });
+});
