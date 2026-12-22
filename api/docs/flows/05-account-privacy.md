@@ -94,7 +94,7 @@ restore step at sign-in is built (`/auth/restore`).
 ## Account deletion and restore
 
 Unchanged rules (owner decision of 10-11-2026): recent reauthentication
-(password, or Google for Google-only accounts), the email typed,
+(password, or Google for Google-only accounts: a Google sign-in completed in the last `REAUTH_MAX_AGE_SECONDS`, since allauth's headless API has no provider reauthentication), the email typed,
 `DELETE /me` ends every session, revokes the calendar tokens and schedules
 the purge after `ACCOUNT_DELETION_GRACE_DAYS` (7), with an email. The sheet
 lists what is deleted and offers "Export first" (decision 6). The restore
@@ -111,7 +111,8 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
 | `GET /me` | Adds `privacy_policy_version` and `privacy_policy_current` |
 | `POST /me/privacy-acceptance` | New: `{version}`; must equal `PRIVACY_POLICY_VERSION` (`validation_error` otherwise); answers the user |
 | `POST /me/export` | A pending export answers that one (200) instead of a new job (202) |
-| `GET /me/exports/{id}` | Unchanged |
+| `GET /me/exports/latest` | New (22-12-2026): the newest export as JSON for the export card after a reload |
+| `GET /me/exports/{id}` | Unchanged: the archive download |
 | Habit, log, session, stopwatch, plan and reading writes; `POST /sync/push` | `422 sensitive_consent_required` while the consent is withdrawn (decision 4) |
 | `GET /notifications`, sync pull | New type `export_ready` (payload `export_id`, `expires_at`) |
 

@@ -68,9 +68,10 @@ login is by email and password only.
 | PATCH | `/me` | none | Name, locale, timezone, week start day (from the first such day on or after today, flow 04), theme, sensitive data consent, birth date, onboarding completion (`onboarding_completed`, refused while a step is missing), device alert preferences (`notify_focus_phase_end`, `notify_reports`) | `validation_error`, `stale_update`, `age_below_minimum`, `onboarding_incomplete` | R1, R12, R31 |
 | GET | `/me/onboarding-answers` | none | The six onboarding answers, null until answered | | |
 | PATCH | `/me/onboarding-answers` | none | Save answers, one or more per call (flow 03) | `validation_error` | |
-| DELETE | `/me` | none | Delete the account: recent reauthentication plus `confirm_email`; purge after the grace period; throttled by `account_delete` (3 per hour, `DELETE` only) | `reauthentication_required`, `confirmation_mismatch` | |
+| DELETE | `/me` | none | Delete the account: recent reauthentication (the password, or a Google sign-in for an account without one) plus `confirm_email`; purge after the grace period; throttled by `account_delete` (3 per hour, `DELETE` only) | `reauthentication_required`, `confirmation_mismatch` | |
 | POST | `/me/privacy-acceptance` | none | Accept the privacy policy in force (`version`, flow 05) | `validation_error` | |
 | POST | `/me/export` | none | Request an export (asynchronous, `Idempotency-Key`); `202` with a new job, `200` with the pending one; an `export_ready` notice when ready | `idempotency_key_required` | |
+| GET | `/me/exports/latest` | none | The newest export as JSON, any status (`ready` past `expires_at` reads `expired`), for the export card after a reload | `not_found` | |
 | GET | `/me/exports/{id}` | none | `202` status while pending, `200` ZIP when ready, `410` after 72 h | `not_found`, `export_expired` | |
 
 ## Categories

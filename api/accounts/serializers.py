@@ -1,12 +1,14 @@
 from datetime import date
 from typing import Any
 
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from accounts.models import (
     DataExport,
+    ExportStatus,
     Locale,
     OnboardingAnswers,
     OnboardingDailyMinutes,
@@ -161,6 +163,17 @@ class DataExportSerializer(serializers.ModelSerializer):
         model = DataExport
         fields = ["id", "status", "size_bytes", "created_at", "ready_at", "expires_at"]
         read_only_fields = fields
+
+    def to_representation(self, instance: DataExport) -> dict:
+        data = super().to_representation(instance)
+        # A ready archive past its link lifetime is gone, even before a job marks it.
+        if (
+            instance.status == ExportStatus.READY
+            and instance.expires_at
+            and instance.expires_at <= timezone.now()
+        ):
+            data["status"] = ExportStatus.EXPIRED
+        return data
 
 
 class CsrfTokenSerializer(serializers.Serializer):

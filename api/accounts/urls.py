@@ -7,6 +7,7 @@ from accounts.views import (
     CsrfView,
     ExportDetailView,
     ExportRequestView,
+    LatestExportView,
     MeView,
     OnboardingAnswersView,
     PrivacyAcceptanceView,
@@ -33,5 +34,6 @@ urlpatterns = [
         name="me-privacy-acceptance",
     ),
     path("me/export", ExportRequestView.as_view(), name="me-export"),
+    path("me/exports/latest", LatestExportView.as_view(), name="me-export-latest"),
     path("me/exports/<uuid:id>", ExportDetailView.as_view(), name="me-export-detail"),
 ]

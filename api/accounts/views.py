@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Any
 
-from django.http import FileResponse
+from django.http import FileResponse, Http404
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -15,6 +15,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import DataExport, ExportStatus
+from accounts.selectors.exports import latest_export
 from accounts.serializers import (
     AccountDeletionRequestSerializer,
     AccountDeletionSerializer,
@@ -196,6 +197,17 @@ class ExportRequestView(APIView):
         export, created = request_export(request.user, request)
         export.refresh_from_db()
         return Response(DataExportSerializer(export).data, status=202 if created else 200)
+
+
+class LatestExportView(APIView):
+    @extend_schema(
+        operation_id="getLatestExport", tags=["account"], responses={200: DataExportSerializer}
+    )
+    def get(self, request: Request) -> Response:
+        export = latest_export(request.user)
+        if export is None:
+            raise Http404
+        return Response(DataExportSerializer(export).data)
 
 
 class ExportDetailView(APIView):
