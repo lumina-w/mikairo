@@ -7,5 +7,8 @@
     "build": "Hábito a implementar",
     "created": "Listo. Ya tienes tu primer hábito.",
     "rulesHelp": "Recordatorios y calendario se configuran después, desde el hábito."
+  },
+  "progress": {
+    "part": "Parte {{current}} de {{total}}"
   }
 }

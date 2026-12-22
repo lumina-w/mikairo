@@ -15,10 +15,14 @@ export interface StepFrameProps {
   /** A failed save, shown with its retry. */
   failed?: boolean;
   hasPassword: boolean;
+  /** Replaces going to the previous step, such as going back to the previous part of a step. */
+  onBack?: () => void;
   /** Runs Continue; the step saves and moves on. */
   onContinue?: () => void;
   saving?: boolean;
   step: StepId;
+  /** The part of a step split in several screens, from 1. */
+  subStep?: { current: number; total: number };
   subtitle?: string;
   title: string;
   /** Whether the answer is complete, so Continue can run. */
@@ -36,9 +40,11 @@ export function StepFrame({
   children,
   failed = false,
   hasPassword,
+  onBack,
   onContinue,
   saving = false,
   step,
+  subStep,
   subtitle,
   title,
   valid = true,
@@ -91,11 +97,16 @@ export function StepFrame({
         total: STEP_IDS.length,
         label: t('progress.step', { current: index, total: STEP_IDS.length }),
         name: t('progress.name'),
+        ...(subStep && subStep.total > 1
+          ? { subStep: { ...subStep, label: t('progress.part', subStep) } }
+          : {}),
       }}
       back={
-        previous
-          ? { label: t('actions.back'), onBack: () => void navigate(`/welcome/${previous}`) }
-          : undefined
+        onBack
+          ? { label: t('actions.back'), onBack }
+          : previous
+            ? { label: t('actions.back'), onBack: () => void navigate(`/welcome/${previous}`) }
+            : undefined
       }
       onSubmit={onContinue ? submit : undefined}
       actions={

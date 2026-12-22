@@ -57,7 +57,14 @@ function Labeled({ id, label, children }: { id: string; label: string; children:
   );
 }
 
-/** Step 11: the first free habit, with the core of the flow 06 form (`POST /habits`). */
+/** The screens step 11 is split in, so none of them scrolls; a yes or no habit skips `eachDay`. */
+type Part = 'area' | 'name' | 'often' | 'eachDay' | 'horizon';
+const PARTS: readonly Part[] = ['area', 'name', 'often', 'eachDay', 'horizon'];
+
+/**
+ * Step 11: the first free habit, with the core of the flow 06 form (`POST /habits`), in parts:
+ * area, name and unit, how often, each day (minimum and target), for how long.
+ */
 export function FirstHabitStep({
   answers,
   hasHabit,
@@ -88,6 +95,7 @@ export function FirstHabitStep({
   const [titleError, setTitleError] = useState<string>();
   const [refusal, setRefusal] = useState<SubcategoryRefusal>();
   const [touched, setTouched] = useState(false);
+  const [part, setPart] = useState<Part>('area');
 
   const offered = useMemo(() => chosenTree(tree.data ?? [], answers), [tree.data, answers]);
 
@@ -151,6 +159,21 @@ export function FirstHabitStep({
   };
   const problems = draft ? draftProblems(draft) : [];
   const show = (problem: (typeof problems)[number]) => touched && problems.includes(problem);
+  const parts = unit === 'yes_no' ? PARTS.filter((value) => value !== 'eachDay') : PARTS;
+  const partIndex = Math.max(0, parts.indexOf(part));
+  const partProblems: Record<Part, boolean> = {
+    area: !subcategory,
+    name: problems.includes('title') || problems.includes('titleDigits'),
+    often: problems.includes('days'),
+    eachDay: problems.includes('minimum') || problems.includes('target'),
+    horizon: false,
+  };
+  const partValid = !partProblems[part];
+  const lastPart = partIndex === parts.length - 1;
+  const goTo = (next: Part) => {
+    setTouched(false);
+    setPart(next);
+  };
 
   const save = () => {
     if (!draft) return;
@@ -161,13 +184,20 @@ export function FirstHabitStep({
       onError: (error) => {
         if (!isApiError(error)) return;
         const refused = subcategoryRefusal(error.fieldErrors.subcategory?.[0]?.code);
-        if (error.status === 400 && refused) setRefusal(refused);
-        else if (error.code === 'title_has_digits')
+        // A refused answer sends the person back to the part where it is asked.
+        if (error.status === 400 && refused) {
+          setRefusal(refused);
+          setPart('area');
+        } else if (error.code === 'title_has_digits') {
           setTitleError(t('firstHabit.errors.titleDigits'));
-        else if (error.code === 'habit_title_taken')
+          setPart('name');
+        } else if (error.code === 'habit_title_taken') {
           setTitleError(t('firstHabit.errors.titleTaken'));
-        else if (error.status === 400 && error.fieldErrors.title?.[0])
+          setPart('name');
+        } else if (error.status === 400 && error.fieldErrors.title?.[0]) {
           setTitleError(error.fieldErrors.title[0].message);
+          setPart('name');
+        }
       },
     });
   };
@@ -182,6 +212,12 @@ export function FirstHabitStep({
     rangeOverflow: t('firstHabit.errors.number'),
   };
   const fieldFailed = titleError !== undefined || refusal !== undefined;
+  const next = () => {
+    const following = parts[partIndex + 1];
+    if (following) goTo(following);
+    else save();
+  };
+  const previous = parts[partIndex - 1];
 
   if (hasHabit)
     return (
@@ -209,34 +245,38 @@ export function FirstHabitStep({
       hasPassword={user.has_password}
       title={t('firstHabit.title')}
       subtitle={t('firstHabit.subtitle')}
-      valid={draft !== undefined && problems.length === 0}
+      subStep={{ current: partIndex + 1, total: parts.length }}
+      onBack={previous ? () => goTo(previous) : undefined}
+      valid={lastPart ? draft !== undefined && problems.length === 0 : partValid}
       saving={create.isPending}
       failed={(create.isError && !fieldFailed) || tree.isError}
-      onContinue={save}
+      onContinue={next}
     >
       <Stack gap={6}>
-        <TreePicker
-          legend={t('firstHabit.place')}
-          hint={t('firstHabit.placeHint')}
-          headingLevel={2}
-          areas={areas}
-          loading={tree.isPending}
-          value={subcategoryId}
-          onValueChange={pickSubcategory}
-          error={refusal ? t(`firstHabit.errors.${refusal}`) : undefined}
-          onOther={() => undefined}
-          otherDisabled
-          otherDisabledReason={t('firstHabit.otherLater')}
-          labels={{
-            backToAreas: t('firstHabit.tree.backToAreas'),
-            backToCategories: t('firstHabit.tree.backToCategories'),
-            build: t('firstHabit.tree.build'),
-            quit: t('firstHabit.tree.quit'),
-            other: t('firstHabit.tree.other'),
-            loading: t('firstHabit.tree.loading'),
-          }}
-        />
-        {subcategory ? (
+        {part === 'area' ? (
+          <TreePicker
+            legend={t('firstHabit.place')}
+            hint={t('firstHabit.placeHint')}
+            headingLevel={2}
+            areas={areas}
+            loading={tree.isPending}
+            value={subcategoryId}
+            onValueChange={pickSubcategory}
+            error={refusal ? t(`firstHabit.errors.${refusal}`) : undefined}
+            onOther={() => undefined}
+            otherDisabled
+            otherDisabledReason={t('firstHabit.otherLater')}
+            labels={{
+              backToAreas: t('firstHabit.tree.backToAreas'),
+              backToCategories: t('firstHabit.tree.backToCategories'),
+              build: t('firstHabit.tree.build'),
+              quit: t('firstHabit.tree.quit'),
+              other: t('firstHabit.tree.other'),
+              loading: t('firstHabit.tree.loading'),
+            }}
+          />
+        ) : null}
+        {subcategory && part === 'name' ? (
           <>
             <FormField
               label={t('firstHabit.name')}
@@ -298,6 +338,10 @@ export function FirstHabitStep({
                 />
               </Labeled>
             ) : null}
+          </>
+        ) : null}
+        {subcategory && part === 'often' ? (
+          <>
             <Labeled id={`${ids}-frequency`} label={t('firstHabit.frequency')}>
               <SegmentedControl
                 aria-labelledby={`${ids}-frequency`}
@@ -342,71 +386,73 @@ export function FirstHabitStep({
                 </Text>
               </Labeled>
             ) : null}
-            {unit === 'yes_no' ? null : (
-              <Stack
-                as="fieldset"
-                gap={4}
-                aria-labelledby={`${ids}-each-day`}
-                aria-describedby={`${ids}-each-day-hint`}
-              >
-                <Stack gap={1}>
-                  <Text as="p" id={`${ids}-each-day`} variant="label">
-                    {t('firstHabit.eachDay')}
-                  </Text>
-                  <Text as="p" id={`${ids}-each-day-hint`} variant="bodySm" tone="muted">
-                    {t(quit ? 'firstHabit.eachDayHintQuit' : 'firstHabit.eachDayHint')}
-                  </Text>
-                </Stack>
-                <NumberWithUnit
-                  label={t(quit ? 'firstHabit.limit' : 'firstHabit.minimum')}
-                  helper={t(quit ? 'firstHabit.limitHelper' : 'firstHabit.minimumHelper')}
-                  placeholder={t('firstHabit.numberPlaceholder')}
-                  unit={unitLabel(unit)}
-                  locale={locale}
-                  decimals={typedDecimals}
-                  min={0}
-                  required
-                  errorMessages={numberMessages}
-                  error={show('minimum') ? t('firstHabit.errors.minimum') : undefined}
-                  value={minimum}
-                  onValueChange={setMinimum}
-                  onBlur={() => setTouched(true)}
-                />
-                <NumberWithUnit
-                  label={t('firstHabit.target')}
-                  helper={t(quit ? 'firstHabit.targetHelperQuit' : 'firstHabit.targetHelper')}
-                  placeholder={t('firstHabit.numberPlaceholder')}
-                  unit={unitLabel(unit)}
-                  locale={locale}
-                  decimals={typedDecimals}
-                  min={0}
-                  required
-                  errorMessages={numberMessages}
-                  error={
-                    show('target')
-                      ? t(quit ? 'firstHabit.errors.targetQuit' : 'firstHabit.errors.target')
-                      : undefined
-                  }
-                  value={target}
-                  onValueChange={setTarget}
-                  onBlur={() => setTouched(true)}
-                />
-              </Stack>
-            )}
-            <Labeled id={`${ids}-horizon`} label={t('firstHabit.horizon')}>
-              <SegmentedControl
-                aria-labelledby={`${ids}-horizon`}
-                value={String(horizon)}
-                fullWidth
-                onValueChange={(value) => setHorizon(Number(value) as 7 | 30 | 90)}
-                options={[
-                  { value: '7', label: t('firstHabit.horizonDays', { count: 7 }) },
-                  { value: '30', label: t('firstHabit.horizonDays', { count: 30 }) },
-                  { value: '90', label: t('firstHabit.horizonDays', { count: 90 }) },
-                ]}
-              />
-            </Labeled>
           </>
+        ) : null}
+        {subcategory && part === 'eachDay' && unit !== 'yes_no' ? (
+          <Stack
+            as="fieldset"
+            gap={4}
+            aria-labelledby={`${ids}-each-day`}
+            aria-describedby={`${ids}-each-day-hint`}
+          >
+            <Stack gap={1}>
+              <Text as="p" id={`${ids}-each-day`} variant="label">
+                {t('firstHabit.eachDay')}
+              </Text>
+              <Text as="p" id={`${ids}-each-day-hint`} variant="bodySm" tone="muted">
+                {t(quit ? 'firstHabit.eachDayHintQuit' : 'firstHabit.eachDayHint')}
+              </Text>
+            </Stack>
+            <NumberWithUnit
+              label={t(quit ? 'firstHabit.limit' : 'firstHabit.minimum')}
+              helper={t(quit ? 'firstHabit.limitHelper' : 'firstHabit.minimumHelper')}
+              placeholder={t('firstHabit.numberPlaceholder')}
+              unit={unitLabel(unit)}
+              locale={locale}
+              decimals={typedDecimals}
+              min={0}
+              required
+              errorMessages={numberMessages}
+              error={show('minimum') ? t('firstHabit.errors.minimum') : undefined}
+              value={minimum}
+              onValueChange={setMinimum}
+              onBlur={() => setTouched(true)}
+            />
+            <NumberWithUnit
+              label={t('firstHabit.target')}
+              helper={t(quit ? 'firstHabit.targetHelperQuit' : 'firstHabit.targetHelper')}
+              placeholder={t('firstHabit.numberPlaceholder')}
+              unit={unitLabel(unit)}
+              locale={locale}
+              decimals={typedDecimals}
+              min={0}
+              required
+              errorMessages={numberMessages}
+              error={
+                show('target')
+                  ? t(quit ? 'firstHabit.errors.targetQuit' : 'firstHabit.errors.target')
+                  : undefined
+              }
+              value={target}
+              onValueChange={setTarget}
+              onBlur={() => setTouched(true)}
+            />
+          </Stack>
+        ) : null}
+        {subcategory && part === 'horizon' ? (
+          <Labeled id={`${ids}-horizon`} label={t('firstHabit.horizon')}>
+            <SegmentedControl
+              aria-labelledby={`${ids}-horizon`}
+              value={String(horizon)}
+              fullWidth
+              onValueChange={(value) => setHorizon(Number(value) as 7 | 30 | 90)}
+              options={[
+                { value: '7', label: t('firstHabit.horizonDays', { count: 7 }) },
+                { value: '30', label: t('firstHabit.horizonDays', { count: 30 }) },
+                { value: '90', label: t('firstHabit.horizonDays', { count: 90 }) },
+              ]}
+            />
+          </Labeled>
         ) : null}
       </Stack>
     </StepFrame>

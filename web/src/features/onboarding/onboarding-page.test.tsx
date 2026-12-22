@@ -54,6 +54,14 @@ function Where() {
   return <output data-testid="path">{location.pathname}</output>;
 }
 
+type Actor = ReturnType<typeof renderAt>['user'];
+
+/** Presses Continue on as many parts of the first habit as given. */
+async function continueParts(actor: Actor, count: number) {
+  for (let index = 0; index < count; index += 1)
+    await actor.click(screen.getByRole('button', { name: 'Continuar' }));
+}
+
 function renderAt(route: string) {
   return renderUi(
     <>
@@ -171,8 +179,9 @@ describe('onboarding page', () => {
     await actor.click(await screen.findByRole('button', { name: /Salud/ }));
     await actor.click(screen.getByRole('button', { name: /Física/ }));
     await actor.click(screen.getByText('Hidratación'));
+    await continueParts(actor, 1);
     await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
-    await actor.click(screen.getByRole('button', { name: 'Continuar' }));
+    await continueParts(actor, 4);
     await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'));
     expect(created).toMatchObject({
       title: 'Tomar agua',
@@ -184,7 +193,7 @@ describe('onboarding page', () => {
     });
   });
 
-  it('asks how often first, then minimum and target of each day, then for how long', async () => {
+  it('splits the first habit in parts: area, name, how often, each day, for how long', async () => {
     const answered: OnboardingAnswers = {
       intent: 'build',
       focus_areas: ['health'],
@@ -207,23 +216,46 @@ describe('onboarding page', () => {
       ),
     );
     const { user: actor } = renderAt('/welcome');
+    expect(await screen.findByText(/· Parte 1 de 5$/)).toBeInTheDocument();
+    const next = () => screen.getByRole('button', { name: 'Continuar' });
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
     await actor.click(await screen.findByRole('button', { name: /Salud/ }));
     await actor.click(screen.getByRole('button', { name: /Física/ }));
     await actor.click(screen.getByText('Hidratación'));
-    const howOften = screen.getByText('Cada cuánto');
+    expect(screen.queryByLabelText('Nombre', { exact: false })).not.toBeInTheDocument();
+    await continueParts(actor, 1);
+
+    expect(screen.getByText(/· Parte 2 de 5$/)).toBeInTheDocument();
+    expect(screen.queryByText('Cada cuánto')).not.toBeInTheDocument();
+    expect(next()).toHaveAttribute('aria-disabled', 'true');
+    await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
+    await continueParts(actor, 1);
+
+    expect(screen.getByText(/· Parte 3 de 5$/)).toBeInTheDocument();
+    expect(screen.getByText('Cada cuánto')).toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'En cada día' })).not.toBeInTheDocument();
+    await actor.click(screen.getByRole('radio', { name: 'Semanal' }));
+    expect(screen.getByRole('spinbutton')).toHaveAttribute('aria-valuetext', '3 días a la semana');
+    await continueParts(actor, 1);
+
+    expect(screen.getByText(/· Parte 4 de 5$/)).toBeInTheDocument();
     const eachDay = screen.getByRole('group', { name: 'En cada día' });
-    const forHowLong = screen.getByText('Por cuánto tiempo');
-    const follows = (a: Node, b: Node) =>
-      Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(follows(howOften, eachDay)).toBe(true);
-    expect(follows(eachDay, forHowLong)).toBe(true);
     expect(eachDay).toHaveAccessibleDescription(
       'Un día cuenta cuando llegas al mínimo; el objetivo es el día completo.',
     );
     expect(within(eachDay).getByLabelText('Mínimo', { exact: false })).toBeInTheDocument();
     expect(within(eachDay).getByLabelText('Objetivo', { exact: false })).toBeInTheDocument();
-    await actor.click(screen.getByRole('radio', { name: 'Semanal' }));
-    expect(screen.getByRole('spinbutton')).toHaveAttribute('aria-valuetext', '3 días a la semana');
+    await continueParts(actor, 1);
+
+    expect(screen.getByText(/· Parte 5 de 5$/)).toBeInTheDocument();
+    expect(screen.getByText('Por cuánto tiempo')).toBeInTheDocument();
+
+    // Back goes to the previous part and keeps the answers.
+    await actor.click(screen.getByRole('button', { name: 'Atrás' }));
+    await actor.click(screen.getByRole('button', { name: 'Atrás' }));
+    expect(screen.getByText(/· Parte 3 de 5$/)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Semanal' })).toBeChecked();
+    expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit');
   });
 
   it('offers only the chosen areas and shows the refusal of the API on the tree', async () => {
@@ -269,11 +301,14 @@ describe('onboarding page', () => {
     expect(screen.queryByRole('button', { name: /Dinero/ })).not.toBeInTheDocument();
     await actor.click(screen.getByRole('button', { name: /Física/ }));
     await actor.click(screen.getByText('Hidratación'));
+    await continueParts(actor, 1);
     await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
-    await actor.click(screen.getByRole('button', { name: 'Continuar' }));
+    await continueParts(actor, 4);
+    // The refusal sends the person back to the area part, where the answer is asked.
     expect(
       await screen.findByText('Elige una subcategoría de las áreas que escogiste.'),
     ).toBeInTheDocument();
+    expect(screen.getByText(/· Parte 1 de 5$/)).toBeInTheDocument();
     expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit');
   });
 

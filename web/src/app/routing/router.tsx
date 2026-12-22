@@ -93,6 +93,16 @@ export const routes: RouteObject[] = [
           {
             element: <RequireOnboarded />,
             children: [
+              // The habit form is a full-screen stepped form (SteppedFormTemplate) without the
+              // shell's bars, so the document never scrolls.
+              {
+                path: '/habits/new',
+                ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
+              },
+              {
+                path: '/habits/:id/edit',
+                ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
+              },
               {
                 ...page(() => import('@/app/layout/app-shell'), 'AppShell'),
                 children: [
@@ -114,14 +124,6 @@ export const routes: RouteObject[] = [
                       'calendar',
                       'week',
                     ]),
-                  },
-                  {
-                    path: '/habits/new',
-                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
-                  },
-                  {
-                    path: '/habits/:id/edit',
-                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
                   },
                   {
                     path: '/habits/:id',
