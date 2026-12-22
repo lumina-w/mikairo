@@ -23,6 +23,8 @@ export interface StepFrameProps {
   title: string;
   /** Whether the answer is complete, so Continue can run. */
   valid?: boolean;
+  /** Why Continue is disabled, when the step knows better than "answer the question". */
+  invalidReason?: string;
 }
 
 /**
@@ -40,6 +42,7 @@ export function StepFrame({
   subtitle,
   title,
   valid = true,
+  invalidReason,
 }: StepFrameProps) {
   const { t } = useTranslation(['onboarding', 'common']);
   const navigate = useNavigate();
@@ -105,7 +108,9 @@ export function StepFrame({
               ? busy(saving, t('actions.saving'))
               : {
                   disabled: true,
-                  disabledReason: online ? t('actions.answerFirst') : t('errors.offline'),
+                  disabledReason: online
+                    ? (invalidReason ?? t('actions.answerFirst'))
+                    : t('errors.offline'),
                 })}
           >
             {t('actions.continue')}

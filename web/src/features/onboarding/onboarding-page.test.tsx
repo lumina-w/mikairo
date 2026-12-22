@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { Route, Routes, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -91,6 +91,27 @@ describe('onboarding page', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Cuéntanos de ti' }),
     ).toBeInTheDocument();
+  });
+
+  it('keeps Continue disabled until the profile is complete and the age is allowed', async () => {
+    pendingAccount({ birth_date: null });
+    const { container } = renderAt('/welcome/profile');
+    const next = await screen.findByRole('button', { name: 'Continuar' });
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    const date = container.querySelector('input[type="date"]') as HTMLInputElement;
+    const year = new Date().getFullYear();
+    fireEvent.change(date, { target: { value: `${year - 10}-01-01` } });
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getAllByText('Debes tener 18 años o más para continuar.').length).toBeGreaterThan(
+      0,
+    );
+    fireEvent.change(date, { target: { value: `${year - 30}-01-01` } });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Continuar' })).not.toHaveAttribute(
+        'aria-disabled',
+        'true',
+      ),
+    );
   });
 
   it('skips the password step of an account that has one', async () => {

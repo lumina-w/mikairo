@@ -82,7 +82,8 @@
       "previousMonth": "Mes anterior",
       "previousYear": "Año anterior",
       "previousYears": "Años anteriores"
-    }
+    },
+    "underage": "Debes tener 18 años o más para continuar."
   },
   "password": {
     "title": "Crea tu contraseña",

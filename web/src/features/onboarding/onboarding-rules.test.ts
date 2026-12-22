@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ageOn, todayIn } from '@/features/onboarding/age';
+import { ageOn, latestAdultBirthDate, todayIn } from '@/features/onboarding/age';
 import { startingPlan } from '@/features/onboarding/starting-plan';
 import {
   firstIncompleteStep,
@@ -77,6 +77,9 @@ describe('the age', () => {
     expect(ageOn('2008-12-22', '2026-12-21')).toBe(17);
     expect(ageOn('2000-02-29', '2026-02-28')).toBe(25);
     expect(ageOn('not a date', '2026-12-21')).toBeNull();
+    expect(latestAdultBirthDate('2026-12-21')).toBe('2008-12-21');
+    expect(ageOn(latestAdultBirthDate('2026-12-21'), '2026-12-21')).toBe(18);
+    expect(latestAdultBirthDate('2028-02-29')).toBe('2010-02-28');
   });
 
   it('reads today in the account timezone', () => {

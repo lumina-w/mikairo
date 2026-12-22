@@ -39,7 +39,7 @@ import {
 import { useLogout } from '@/features/auth/use-auth';
 import { localizedName } from '@/features/categories/use-life-tree';
 import { useConnectGoogleCalendar } from '@/features/integrations/use-calendar';
-import { ageOn, MINIMUM_AGE, todayIn } from '@/features/onboarding/age';
+import { ageOn, latestAdultBirthDate, MINIMUM_AGE, todayIn } from '@/features/onboarding/age';
 import { startingPlan } from '@/features/onboarding/starting-plan';
 import { StepFrame } from '@/features/onboarding/step-frame';
 import {
@@ -100,8 +100,11 @@ export function ProfileStep({ user, onUnderage }: StepProps & { onUnderage: () =
   const [serverError, setServerError] = useState<{ name?: string; birth?: string }>({});
   const today = todayIn(user.timezone);
   const age = ageOn(birthDate, today);
+  const latestBirthDate = latestAdultBirthDate(today);
   const inRange = birthDate >= '1900-01-01' && birthDate <= today;
-  const valid = name.trim().length > 0 && age !== null && inRange;
+  const underage = age !== null && inRange && age < MINIMUM_AGE;
+  const valid =
+    name.trim().length > 0 && user.email.length > 0 && age !== null && inRange && !underage;
 
   const save = () => {
     setServerError({});
@@ -128,6 +131,15 @@ export function ProfileStep({ user, onUnderage }: StepProps & { onUnderage: () =
       title={t('profile.title')}
       subtitle={t('profile.subtitle')}
       valid={valid}
+      invalidReason={
+        underage
+          ? t('profile.underage')
+          : name.trim().length === 0
+            ? t('profile.nameRequired')
+            : birthDate === ''
+              ? t('profile.birthDateRequired')
+              : undefined
+      }
       saving={update.isPending}
       failed={failed}
       onContinue={save}
@@ -153,6 +165,7 @@ export function ProfileStep({ user, onUnderage }: StepProps & { onUnderage: () =
           placeholder={user.email}
           maxLength={EMAIL_MAX_LENGTH}
           errorMessages={copy.emailMessages}
+          required
           readOnly
           readOnlyReason={t('profile.emailReadOnly')}
           value={user.email}
@@ -175,13 +188,13 @@ export function ProfileStep({ user, onUnderage }: StepProps & { onUnderage: () =
           autoComplete="bday"
           required
           min="1900-01-01"
-          max={today}
+          max={latestBirthDate}
           errorMessages={{
             valueMissing: t('profile.birthDateRequired'),
             rangeUnderflow: t('profile.birthDateRange'),
-            rangeOverflow: t('profile.birthDateRange'),
+            rangeOverflow: t('profile.underage'),
           }}
-          error={serverError.birth}
+          error={serverError.birth ?? (underage ? t('profile.underage') : undefined)}
           value={birthDate}
           onChange={(event) => setBirthDate(event.target.value)}
         />

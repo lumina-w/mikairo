@@ -82,7 +82,8 @@
       "previousMonth": "Previous month",
       "previousYear": "Previous year",
       "previousYears": "Previous years"
-    }
+    },
+    "underage": "You must be 18 or older to continue."
   },
   "password": {
     "title": "Create your password",
