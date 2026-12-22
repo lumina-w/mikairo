@@ -27,7 +27,7 @@ AppShell renders the `main` landmark. It places the [SideNav](?path=/docs/organi
 3. **Content:** the `main` landmark, up to 1440 px wide and centred; 16 px of padding on the sides below 768 px, 24 px from 768 px and 40 px from 1024 px.
 4. **MiniTimer:** below 768 px, fixed 12 px from the sides and 8 px above the bottom navigation, while a session or a stopwatch runs.
 5. **Bottom navigation:** the [BottomNav](?path=/docs/organisms-bottomnav--docs), below 768 px, fixed to the bottom edge; the content ends above it.
-7. **Overlays:** the layers the product passes, over every page.
+6. **Overlays:** the layers the product passes, over every page.
 
 <ThemePreview of={AppShellStories.Playground} />
 
@@ -210,9 +210,7 @@ AppShell has no interactive state of its own. The content scrolls while the bars
         Pass the same bars on every page.
         <PracticeExample>
           <code>
-            {
-              '<AppShell header={header} sideNav={sideNav} bottomNav={bottomNav}>{page}</AppShell>'
-            }
+            {'<AppShell header={header} sideNav={sideNav} bottomNav={bottomNav}>{page}</AppShell>'}
           </code>
         </PracticeExample>
       </td>
