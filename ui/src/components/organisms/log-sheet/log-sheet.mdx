@@ -1,0 +1,315 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as LogSheetStories from './log-sheet.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={LogSheetStories} />
+
+# LogSheet
+
+## Overview
+
+**Status:** `beta`
+
+A log sheet logs a habit by hand, from the status control or "Log amount" of a [HabitCard](?path=/docs/organisms-habitcard--docs) (flow 08): the value in the habit's unit, an optional extra value in its extra unit, an optional moment of the day, the day and an optional note. The day starts on today and goes from the habit's first day to tomorrow. Save checks the fields and hands the log to the product, which adds the `id`, `source` (`manual`) and the timestamps, queues it for `POST /logs` and updates Today at once, online or not.
+
+LogSheet renders five other components of the library: a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) as its shell, one or two [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) fields for the value and the extra value, a [ChipGroup](?path=/docs/molecules-chipgroup--docs) for the moment, two [FormFields](?path=/docs/molecules-formfield--docs) for the day, with the library's [Calendar](?path=/docs/molecules-calendar--docs), and the note, and two [Buttons](?path=/docs/atoms-button--docs), Cancel and Save. The product may pass a [Banner](?path=/docs/molecules-banner--docs) over the fields.
+
+## When to use
+
+- **Logging an amount or a past day:** a number that is not the serving, a moment of the day, or a day other than today.
+- **One serving of a repeatable habit:** Use the serving Button of the [HabitCard](?path=/docs/organisms-habitcard--docs); one tap logs it.
+- **A yes or no habit done today:** Use the toggle of the [HabitCard](?path=/docs/organisms-habitcard--docs).
+- **A calendar habit:** Its time comes from focus sessions; the API answers `habit_tracked_by_sessions`.
+- **Timing a habit:** Use the stopwatch; its stop sheet writes the log.
+
+## Anatomy
+
+1. **Shell:** a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with its title, close X and optional `description`, such as the habit's minimum and target.
+2. **Banner:** an optional `banner` over the fields, such as a [Banner](?path=/docs/molecules-banner--docs) for `day_already_logged`, `habit_archived` or `habit_tracked_by_sessions`.
+3. **Value:** a required [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) from 0 (up to `valueField.max` when there is one) with the habit's unit at its end, and `valueField.decimals` for a unit such as kilometres.
+4. **Extra value (optional):** a second NumberWithUnit with the extra unit, not required, only with `extraField`.
+5. **Moment (optional):** a single [ChipGroup](?path=/docs/molecules-chipgroup--docs) of the habit's moments, its first chip (`noneLabel`) pressed while none is, only with `momentField`.
+6. **Day:** a required `date` [FormField](?path=/docs/molecules-formfield--docs) limited from `firstDay` to `lastDay`, which opens the library's [Calendar](?path=/docs/molecules-calendar--docs) in `locale`.
+7. **Note:** an optional multiline [FormField](?path=/docs/molecules-formfield--docs) of two rows, up to 280 characters, with its counter.
+8. **Actions:** a ghost Cancel [Button](?path=/docs/atoms-button--docs) and a primary Save Button with a check icon, in the sheet's footer, so they stay in view.
+
+<ThemePreview of={LogSheetStories.Playground} />
+
+## Variants
+
+### Value only
+
+The value, the day and the note: a habit with one unit and no moments.
+
+**When to use:** most habits, such as glasses of water or pages read.
+
+**When not to use:** a habit with moments or an extra unit; pass their fields.
+
+<ThemePreview of={LogSheetStories.Playground} />
+
+### With moments
+
+`momentField` adds the habit's moments of the day; the first chip leaves the log without one.
+
+**When to use:** a habit set up with moments, such as water in the morning, afternoon and evening.
+
+**When not to use:** a habit without `moments`; leave `momentField` out.
+
+<ThemePreview of={LogSheetStories.WithMoments} />
+
+### With an extra value
+
+`extraField` adds the extra unit, such as the time of a run measured in kilometres. It never changes the day's state, coins or streaks (R25).
+
+**When to use:** a habit with an `extra_unit`.
+
+**When not to use:** a second habit in disguise; the extra value is only reported.
+
+<ThemePreview of={LogSheetStories.WithExtraValue} />
+
+## Sizes
+
+LogSheet takes its layout from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs): a sheet on the bottom edge below 768 px and a modal up to 480 px wide from 768 px. Its fields fill the width of the card with 16 px between them.
+
+<table>
+  <thead>
+    <tr>
+      <th>Layout</th>
+      <th>Size</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sheet, below 768 px</td>
+      <td>The full width, on the bottom edge, with the handle.</td>
+      <td>Phones.</td>
+      <ThemePreview of={LogSheetStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Modal, from 768 px</td>
+      <td>Up to 480 px wide, centred, without the handle.</td>
+      <td>Tablets and desktops.</td>
+      <ThemePreview of={LogSheetStories.Modal} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Open</td>
+      <td>
+        <code>open</code> is true: the sheet starts again from its defaults each time it opens, on
+        today unless <code>defaultDate</code> says otherwise.
+      </td>
+      <ThemePreview of={LogSheetStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>Field error</td>
+      <td>
+        Save found a field that fails, which shows its message from <code>errorMessages</code> and
+        takes the focus, or the server answered <code>validation_error</code> and{' '}
+        <code>errors</code> puts its message under that field.
+      </td>
+      <ThemePreview of={LogSheetStories.ServerErrors} layout="cells" />
+    </tr>
+    <tr>
+      <td>Saving</td>
+      <td>
+        <code>saving</code>: a spinner takes the place of the check, Save is busy and ignores
+        presses, and <code>savingReason</code> says what is running.
+      </td>
+      <ThemePreview of={LogSheetStories.Saving} layout="cells" />
+    </tr>
+    <tr>
+      <td>Refused</td>
+      <td>
+        The API answered <code>day_already_logged</code>, <code>habit_archived</code> or{' '}
+        <code>habit_tracked_by_sessions</code>: the product passes a <code>banner</code> that says
+        it and blocks Save with <code>saveDisabled</code> and its reason, shown in a tooltip.
+      </td>
+      <ThemePreview of={LogSheetStories.AlreadyLogged} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+The product owns `open`: Cancel, the X, Escape and the swipe call `onClose`, and nothing is saved. The fields keep their own state, started from the `default...` props. Motion and reduced motion are the [BottomSheet](?path=/docs/organisms-bottomsheet--docs)'s.
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Scrim', token: '--mk-color-scrim' },
+    { part: 'Card', token: '--mk-color-surface-elevated' },
+    { part: 'Corner', token: '--mk-radius-sheet' },
+    { part: 'Shadow', token: '--mk-shadow-lg' },
+    { part: 'Title', token: '--mk-text-style-heading-3' },
+    { part: 'Description', token: '--mk-color-fg-muted' },
+    { part: 'Gap between fields', token: '--mk-space-4' },
+    { part: 'Padding under the fields', token: '--mk-space-1' },
+    { part: 'Field', token: '--mk-color-border-control' },
+    { part: 'Field height', token: '--mk-size-control-md' },
+    { part: 'Save', token: '--mk-color-action' },
+    { part: 'Gap between actions', token: '--mk-space-3' },
+    { part: 'Save disabled', token: '--mk-opacity-disabled' },
+    { part: 'Layer', token: '--mk-z-index-sheet' },
+  ]}
+/>
+
+The moment chips keep the [ChipGroup](?path=/docs/molecules-chipgroup--docs)'s tokens.
+
+## Props
+
+<PropsTable of={LogSheetStories} />
+
+`open`, `title`, `closeLabel`, `cancelLabel`, `saveLabel`, `locale`, `firstDay`, `lastDay`, `today`, `valueField`, `dateField`, `noteField`, `onClose` and `onSave` are required. `extraField` and `momentField` add their fields. `saveDisabled` needs `saveDisabledReason`, and `saving` needs `savingReason`. `inline` renders the card in place for documentation previews only. `LOG_NOTE_MAX_LENGTH` (280) is exported with the component. `onSave` returns the numbers as typed; the product turns them into the unit's base, such as kilometres into metres (R25).
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a `dialog` with `aria-modal="true"`, named by its title; each field is named by its label and the numbers also by their unit; the moments are a `group` named by their label. Verified by `src/components/organisms/log-sheet/log-sheet.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Enter in a number or the day saves, Enter in the note starts a new line, the moment chips are buttons, and Escape closes. Verified by `src/components/organisms/log-sheet/log-sheet.test.tsx`.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A field that fails shows its message under it, read as its description, and takes the focus. Verified by `src/components/organisms/log-sheet/log-sheet.test.tsx`.
+- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided. Each field has a visible label and a helper that says what it expects. Verified by `src/components/organisms/log-sheet/log-sheet.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The pressed moment is `aria-pressed`; a blocked Save stays focusable with `aria-disabled` and its reason as its description, and is `aria-busy` while saving. Verified by `src/components/organisms/log-sheet/log-sheet.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>
+        Moves between the X, the fields, the moment chips and the actions, cycling inside the sheet.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>
+        In a number or the day, saves; in the note, starts a new line; on a chip or a button, runs
+        it.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>On a moment chip, presses it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Alt</kbd>+<kbd>Down</kbd>
+      </td>
+      <td>In the day, opens the calendar.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the sheet without saving.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+
+## Content
+
+- **Title:** the action and the habit (Log Drink water).
+- **Description:** the minimum and the target, in one sentence (Minimum 1.5 L, target 2 L).
+- **Helpers:** what each field expects (How much you drank; The day the log counts for).
+- **Moments:** the habit's own words, with a first chip for none (Any time, Morning, Afternoon, Evening).
+- **Errors:** what to do, not what went wrong (Pick a day from Nov 2 to tomorrow).
+- **Actions:** Cancel and Save.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Queue the log and update Today at once, online or not.
+        <PracticeExample>
+          <code>{'<LogSheet onSave={(log) => { queueLog(habit, log); close(); }} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Block Save offline.
+        <PracticeExample>
+          <code>{'<LogSheet saveDisabled={offline} saveDisabledReason={t("offline")} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass today and tomorrow in the person's time zone.
+        <PracticeExample>
+          <code>
+            {'<LogSheet today={today} lastDay={addDays(today, 1)} firstDay={habit.start} />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Take today from the server's clock.
+        <PracticeExample>
+          <code>{'<LogSheet today={new Date().toISOString().slice(0, 10)} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Turn the numbers into the unit's base before sending.
+        <PracticeExample>
+          <code>{'value: Math.round(log.value * 1000) // km to m'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Send kilometres as typed.
+        <PracticeExample>
+          <code>{'value: log.value // 5.2 is not an integer'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer the moments only for a habit that has them.
+        <PracticeExample>
+          <code>{'momentField={habit.moments ? momentField : undefined}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Open it for a calendar habit.
+        <PracticeExample>
+          <code>{'<LogSheet open={habit.kind === "calendar"} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>
