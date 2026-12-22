@@ -42,6 +42,24 @@ describe('SettingsTemplate', () => {
     );
   });
 
+  it('hides the sub-navigation on a phone and shows it on a desktop', () => {
+    const { rerender } = render(
+      <SettingsTemplate layout="mobile" navLabel="Settings" nav={[]}>
+        <p>Profile</p>
+      </SettingsTemplate>,
+    );
+    const nav = () => screen.getByRole('navigation', { name: 'Settings', hidden: true });
+    expect(nav()).toHaveClass('hidden');
+    expect(nav()).not.toHaveClass('lg:block');
+    rerender(
+      <SettingsTemplate layout="desktop" navLabel="Settings" nav={[]}>
+        <p>Profile</p>
+      </SettingsTemplate>,
+    );
+    expect(nav()).toHaveClass('block');
+    expect(nav()).not.toHaveClass('hidden');
+  });
+
   it('renders the content beside the sub-navigation, up to 720 px wide', () => {
     const { container } = render(<Example />);
     const content = container.querySelector('[data-part="content"]');

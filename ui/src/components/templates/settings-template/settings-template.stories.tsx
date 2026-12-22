@@ -14,12 +14,20 @@ import { ListSection } from '@/components/molecules/list-section';
 import { NavItem } from '@/components/molecules/nav-item';
 import { SettingsTemplate } from '@/components/templates/settings-template';
 
-/** A desktop content column, wide enough for the sub-navigation, shown at half scale in the docs. */
-const desktop: Decorator = (Story) => (
-  <div data-desktop-preview="" className="w-240">
-    <Story />
-  </div>
-);
+/**
+ * A phone content column for the `mobile` layout; otherwise a desktop one, wide enough for the
+ * sub-navigation, shown at half scale in the docs.
+ */
+const frame: Decorator = (Story, { args }) =>
+  args.layout === 'mobile' ? (
+    <div className="w-90">
+      <Story />
+    </div>
+  ) : (
+    <div data-desktop-preview="" className="w-240">
+      <Story />
+    </div>
+  );
 
 const nav = [
   <NavItem key="general" icon={Settings} label="General" href="#general" current />,
@@ -47,10 +55,14 @@ const meta = {
     ),
   },
   argTypes: { children: { control: false }, nav: { control: false } },
-  decorators: [desktop],
+  decorators: [frame],
 } satisfies Meta<typeof SettingsTemplate>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const Mobile: Story = { tags: ['!dev'], args: { layout: 'mobile' } };
+
+export const Desktop: Story = { tags: ['!dev'], args: { layout: 'desktop' } };

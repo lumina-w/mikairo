@@ -39,6 +39,8 @@ SettingsTemplate has one variant. The screen width decides whether the sub-navig
       <th>Width</th>
       <th>Size</th>
       <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
     </tr>
   </thead>
   <tbody>
@@ -46,11 +48,13 @@ SettingsTemplate has one variant. The screen width decides whether the sub-navig
       <td>Below 1024 px</td>
       <td>The content alone, the full width of the column.</td>
       <td>Phones and tablets: the index lists the sub-pages.</td>
+      <ThemePreview of={SettingsTemplateStories.Mobile} layout="cells" />
     </tr>
     <tr>
       <td>From 1024 px</td>
       <td>A 220 px sub-navigation, 32 px of gap, then the content up to 720 px.</td>
       <td>Desktop.</td>
+      <ThemePreview of={SettingsTemplateStories.Desktop} layout="cells" />
     </tr>
   </tbody>
 </table>
@@ -88,7 +92,7 @@ SettingsTemplate is a layout: it has no state of its own. The NavItem of the cur
 
 <PropsTable of={SettingsTemplateStories} />
 
-`nav`, `navLabel` and `children` are required. `nav` takes the NavItems in order, the current one with `current`, each `asChild` with the router's link. `className` places the template.
+`nav`, `navLabel` and `children` are required. `nav` takes the NavItems in order, the current one with `current`, each `asChild` with the router's link. `layout` is `responsive` by default; `mobile` and `desktop` fix the look of one screen size. `className` places the template.
 
 ## Accessibility
 
