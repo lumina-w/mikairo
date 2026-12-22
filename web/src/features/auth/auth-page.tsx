@@ -1,11 +1,11 @@
-import { AuthTemplate, Toaster } from '@mikairo/ui';
+import { AuthTemplate } from '@mikairo/ui';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { env } from '@/app/env/env';
 
 /**
  * Every screen before signing in: the library's AuthTemplate with the product name, the tagline
- * and the tab title, plus the Toaster of these screens (the app shell has its own).
+ * and the tab title. Toasts go to the one Toaster of the app root.
  */
 export function AuthPage({
   banner,
@@ -35,7 +35,6 @@ export function AuthPage({
       >
         {children}
       </AuthTemplate>
-      <Toaster label={t('auth:ui.notifications')} dismissLabel={t('auth:ui.dismiss')} />
     </>
   );
 }

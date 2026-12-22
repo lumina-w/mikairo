@@ -2,8 +2,15 @@ import { TransactionAmount } from '@/shared/ui/atoms/transaction-amount';
 import { SplitLayout } from '@/shared/ui/templates/split-layout';
 import { Stack } from '@/shared/ui/atoms/stack';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Plus, Shield } from 'lucide-react';
-import { useState } from 'react';
+import { Plus, RotateCw, Shield } from 'lucide-react';
+import {
+  Banner as LibraryBanner,
+  Button as LibraryButton,
+  Link,
+  Stack as LibraryStack,
+  toast,
+} from '@mikairo/ui';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import { isApiError } from '@/shared/api/problem';
@@ -17,7 +24,6 @@ import { Banner } from '@/shared/ui/molecules/banner';
 import { ListMessage, ListRow, ListSection } from '@/shared/ui/molecules/list-row';
 import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { StreakShieldCard } from '@/shared/ui/organisms/streak-shield-card';
-import { toast } from '@/shared/ui/organisms/toast-store';
 import { Page } from '@/shared/ui/templates/page';
 import { PageLoader } from '@/app/layout/page-loader';
 import {
@@ -65,6 +71,12 @@ export function ShopPage() {
   const purchase = usePurchaseFreeze();
   const apply = useApplyFreeze();
   const [pending, setPending] = useState<FreezeOffer | null>(null);
+  const [failure, setFailure] = useState<{
+    action: 'buy' | 'apply';
+    error: unknown;
+    offer?: FreezeOffer;
+  } | null>(null);
+  const earnId = useId();
   const habitTitles = useLiveQuery(
     async () => new Map((await db.habits.toArray()).map((h) => [h.id, h.title])),
     [],
@@ -89,10 +101,12 @@ export function ShopPage() {
 
   const buy = () =>
     purchase.mutate(undefined, {
-      onSuccess: (result) =>
-        toast.success(t('shield.bought', { count: result.wallet.available_freezes })),
+      onSuccess: (result) => {
+        setFailure(null);
+        toast(t('shield.bought', { count: result.wallet.available_freezes }));
+      },
       onError: (error) => {
-        toast.error(t(errorKey(error)));
+        setFailure({ action: 'buy', error });
         // The wallet changed elsewhere (a purchase on another device): show the real count.
         if (isApiError(error) && error.code === 'freeze_limit_reached') void wallet.refetch();
       },
@@ -104,13 +118,16 @@ export function ShopPage() {
       { habitId: pending.period.habit, periodStart: pending.period.period_start },
       {
         onSuccess: (result) => {
-          toast.success(
-            t('shield.applied', { habit: pending.habitTitle, count: result.current_streak }),
-          );
+          setFailure(null);
+          toast(t('shield.applied', { habit: pending.habitTitle, count: result.current_streak }));
           setPending(null);
         },
         onError: (error) => {
-          toast.error(t(errorKey(error)));
+          setFailure({
+            action: 'apply',
+            error,
+            offer: pending,
+          });
           setPending(null);
         },
       },
@@ -148,18 +165,50 @@ export function ShopPage() {
       <SplitLayout variant="shop">
         <Stack gap="4">
           {!online ? <Banner variant="offline">{t('common:onlineOnly')}</Banner> : null}
-          <WalletBalanceCard
-            title={t('balance')}
-            balance={formatNumber(balance, locale, 0)}
-            earnTitle={t('earnTitle')}
-            rewards={[
-              t('earn.min', { coins: wallet.data.habit_coins.daily.minimum }),
-              t('earn.partial', { coins: wallet.data.habit_coins.daily.partial }),
-              t('earn.goal', { coins: wallet.data.habit_coins.daily.target }),
-              t('earn.failed', { coins: wallet.data.habit_coins.daily.failed }),
-              t('earn.longer'),
-            ]}
-          />
+          <LibraryStack id={earnId}>
+            <WalletBalanceCard
+              title={t('balance')}
+              balance={formatNumber(balance, locale, 0)}
+              earnTitle={t('earnTitle')}
+              rewards={[
+                t('earn.min', { coins: wallet.data.habit_coins.daily.minimum }),
+                t('earn.partial', { coins: wallet.data.habit_coins.daily.partial }),
+                t('earn.goal', { coins: wallet.data.habit_coins.daily.target }),
+                t('earn.failed', { coins: wallet.data.habit_coins.daily.failed }),
+                t('earn.longer'),
+              ]}
+            />
+          </LibraryStack>
+          {failure ? (
+            <LibraryBanner
+              tone="error"
+              title={t(failure.action === 'buy' ? 'failure.buyTitle' : 'failure.applyTitle')}
+              action={
+                isApiError(failure.error) && failure.error.code === 'insufficient_coins' ? (
+                  <Link variant="standalone" href={`#${earnId}`}>
+                    {t('failure.howToEarn')}
+                  </Link>
+                ) : (
+                  <LibraryButton
+                    variant="secondary"
+                    size="sm"
+                    icon={RotateCw}
+                    onClick={() => {
+                      setFailure(null);
+                      if (failure.action === 'buy') buy();
+                      else if (failure.offer) setPending(failure.offer);
+                    }}
+                  >
+                    {t('failure.tryAgain')}
+                  </LibraryButton>
+                )
+              }
+              dismissLabel={t('failure.dismiss')}
+              onDismiss={() => setFailure(null)}
+            >
+              {t(errorKey(failure.error))}
+            </LibraryBanner>
+          ) : null}
           <StreakShieldCard
             owned={available_freezes}
             max={streak_freeze_max_available}

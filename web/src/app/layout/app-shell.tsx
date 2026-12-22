@@ -4,11 +4,13 @@ import { markNavigated } from '@/app/routing/route-focus';
 import { PageLoader } from '@/app/layout/page-loader';
 import { BottomNav } from '@/shared/ui/organisms/bottom-nav';
 import { SideNav } from '@/shared/ui/organisms/side-nav';
-import { ToastRegion } from '@/shared/ui/organisms/toast-region';
 import { AppShellTemplate } from '@/shared/ui/templates/app-shell-template';
 import { Header } from '@/app/layout/header';
 import { MilestoneQueue } from '@/app/layout/milestone-queue';
 import { SessionRunner, ShellMiniTimer } from '@/app/layout/session-runner';
+import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
+import { ShellAlertBanner } from '@/app/layout/shell-alert-banner';
+import { useToasterPlacement } from '@/app/layout/toaster-placement';
 import { SessionExpired } from '@/app/layout/session-expired';
 import { SyncSheet } from '@/app/layout/sync-sheet';
 import { useSyncEngine } from '@/app/layout/use-sync-engine';
@@ -28,6 +30,14 @@ export function AppShell() {
   useHabitReminders();
   const [syncOpen, setSyncOpen] = useState(false);
   const me = useMe();
+  const miniTimer = useMiniTimerShown();
+  const setToasterPlacement = useToasterPlacement((state) => state.setPlacement);
+
+  // The one Toaster (app root) sits above the bottom nav here, and above the mini timer too.
+  useEffect(() => {
+    setToasterPlacement(miniTimer ? 'miniTimer' : 'bottomNav');
+    return () => setToasterPlacement('edge');
+  }, [miniTimer, setToasterPlacement]);
 
   // Only a real route change moves focus to the new page heading (safe under StrictMode re-runs).
   useEffect(() => {
@@ -56,7 +66,6 @@ export function AppShell() {
         <>
           <SessionRunner />
           <ShellMiniTimer placement="floating" />
-          <ToastRegion />
           <UpdatePrompt />
           <SyncSheet open={syncOpen} onClose={() => setSyncOpen(false)} />
           <MilestoneQueue />
@@ -64,6 +73,7 @@ export function AppShell() {
         </>
       }
     >
+      <ShellAlertBanner />
       <Suspense fallback={<PageLoader />}>
         <Outlet />
       </Suspense>

@@ -21,7 +21,7 @@ import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
 import { Stepper } from '@/shared/ui/molecules/stepper';
 import { TextField } from '@/shared/ui/molecules/text-field';
 import { Dialog } from '@/shared/ui/organisms/dialog';
-import { toast } from '@/shared/ui/organisms/toast-store';
+import { toast } from '@mikairo/ui';
 
 function summary(preset: FocusPreset, t: TFunction<['settings', 'categories']>) {
   const base = `${preset.work_minutes}/${preset.break_minutes} · `;
@@ -108,7 +108,7 @@ function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: ()
             loading={remove.isPending}
             onClick={() =>
               void remove.mutateAsync(preset.id).then(() => {
-                toast.success(t('focus.deleted'));
+                toast(t('focus.deleted'));
                 onDone();
               })
             }

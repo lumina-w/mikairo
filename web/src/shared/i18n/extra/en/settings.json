@@ -66,7 +66,10 @@
     "withdrawConfirm": "Withdraw",
     "withdrawn": "You withdrew the sensitive data authorization.",
     "granted": "You authorized the processing of your sensitive data.",
-    "consentFailed": "We could not save the change. Try again."
+    "consentFailed": "We could not save the change. Try again.",
+    "consentFailedTitle": "We could not save your consent",
+    "tryAgain": "Try again",
+    "dismissAlert": "Dismiss alert"
   },
   "sessions": {
     "title": "Active sessions",

@@ -49,5 +49,12 @@
     "freeze_week_used": "Ya usaste un protector en este hábito esta semana.",
     "freeze_consecutive_day": "Un protector no puede cubrir dos días seguidos.",
     "freeze_day_taken": "Otro hábito ya usó un protector ese día."
+  },
+  "failure": {
+    "buyTitle": "No pudimos comprar el protector",
+    "applyTitle": "No pudimos aplicar el protector",
+    "howToEarn": "Cómo ganar monedas",
+    "tryAgain": "Intentar de nuevo",
+    "dismiss": "Cerrar aviso"
   }
 }

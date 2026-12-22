@@ -11,7 +11,7 @@ import {
   queryPersister,
   shouldPersistQuery,
 } from '@/shared/offline/query-persister';
-import { toast } from '@/shared/ui/organisms/toast-store';
+import { shellAlert } from '@/app/layout/shell-alert';
 
 /** Server state (persisted to IndexedDB for offline starts) and the global error policy. */
 export function Providers({ client, children }: { client: QueryClient; children: ReactNode }) {
@@ -21,14 +21,30 @@ export function Providers({ client, children }: { client: QueryClient; children:
     setGlobalErrorHandler((error) => {
       if (!isApiError(error)) return;
       if (error.status === 429) {
-        toast.warning(
-          error.retryAfterSeconds
-            ? t('rateLimitedRetry', { seconds: error.retryAfterSeconds })
-            : t('rateLimited'),
-        );
+        const seconds = error.retryAfterSeconds;
+        const body = seconds ? t('rateLimitedRetry', { seconds }) : t('rateLimited');
+        shellAlert.show({
+          key: 'rateLimited',
+          title: t('shellAlert.rateLimitedTitle'),
+          body,
+          actionLabel: t('shellAlert.tryAgain'),
+          onAction: () => void client.refetchQueries({ type: 'active' }),
+          ...(seconds ? { availableAt: Date.now() + seconds * 1000, waitReason: body } : {}),
+        });
       }
     });
-  }, [t]);
+    // The rate limit is over once a request goes through again.
+    const clearOnSuccess = (event: { type: string; action?: { type: string } }) => {
+      if (event.type === 'updated' && event.action?.type === 'success')
+        shellAlert.clear('rateLimited');
+    };
+    const stopQueries = client.getQueryCache().subscribe(clearOnSuccess);
+    const stopMutations = client.getMutationCache().subscribe(clearOnSuccess);
+    return () => {
+      stopQueries();
+      stopMutations();
+    };
+  }, [client, t]);
 
   return (
     <PersistQueryClientProvider

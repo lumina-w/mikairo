@@ -7,7 +7,7 @@ import { allauth } from '@/features/auth/allauth';
 import { queryKeys } from '@/shared/api/query-keys';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant } from '@/shared/lib/dates';
-import { toast } from '@/shared/ui/organisms/toast-store';
+import { toast } from '@mikairo/ui';
 
 interface AuthSession {
   id: number | string;
@@ -40,7 +40,7 @@ export function SettingsSessions() {
     mutationFn: (ids: (number | string)[]) =>
       allauth('DELETE', '/auth/browser/v1/auth/sessions', { sessions: ids }),
     onSuccess: (_result, ids) => {
-      toast.success(ids.length > 1 ? t('sessions.ended') : t('edit.sessionEnded'));
+      toast(ids.length > 1 ? t('sessions.ended') : t('edit.sessionEnded'));
       return client.invalidateQueries({ queryKey: queryKeys.auth.sessions() });
     },
   });

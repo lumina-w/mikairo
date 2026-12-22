@@ -23,7 +23,7 @@ import { Banner } from '@/shared/ui/molecules/banner';
 import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
 import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { IntegrationConnectCard } from '@/shared/ui/organisms/integration-connect-card';
-import { toast } from '@/shared/ui/organisms/toast-store';
+import { toast } from '@mikairo/ui';
 import { PageLoader } from '@/app/layout/page-loader';
 
 /** Google Calendar settings (15b): account, included calendars, sync and disconnect. Online only. */
@@ -121,7 +121,9 @@ export function SettingsCalendar() {
               size={40}
               variant="outline"
               loading={sync.isPending}
-              onClick={() => void sync.mutateAsync().then(() => toast.info(t('calendar.synced')))}
+              onClick={() =>
+                void sync.mutateAsync().then(() => toast(t('calendar.synced'), { tone: 'info' }))
+              }
             >
               {t('calendar.syncBtn')}
             </Button>

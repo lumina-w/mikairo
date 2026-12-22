@@ -82,5 +82,17 @@
       "generic": "Algo falló al conectar. Vuelve a intentarlo."
     },
     "connecting": "Abriendo Google"
+  },
+  "toaster": {
+    "label": "Notificaciones",
+    "dismiss": "Cerrar"
+  },
+  "shellAlert": {
+    "dismiss": "Cerrar",
+    "tryAgain": "Intentar de nuevo",
+    "preferenceTitle": "No pudimos guardar tu preferencia",
+    "localeReverted": "Volvimos al idioma anterior.",
+    "themeReverted": "Volvimos al tema anterior.",
+    "rateLimitedTitle": "Demasiadas solicitudes"
   }
 }

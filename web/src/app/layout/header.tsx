@@ -6,7 +6,7 @@ import { useWallet } from '@/features/gamification/use-wallet';
 import { useOnline } from '@/shared/hooks/use-online';
 import { useSyncStore } from '@/shared/offline/sync-store';
 import { HeaderBar } from '@/shared/ui/organisms/header-bar';
-import { toast } from '@/shared/ui/organisms/toast-store';
+import { shellAlert } from '@/app/layout/shell-alert';
 import { useWeekLabel } from '@/app/layout/use-week-label';
 
 /** Header container: wires the account, wallet and sync state into the HeaderBar organism. */
@@ -23,7 +23,7 @@ export function Header({
   const sync = useSyncStore();
   const me = useMe();
   const preferences = useUpdateMe();
-  const { t, i18n } = useTranslation('auth');
+  const { t, i18n } = useTranslation('common');
   const locale = me.data?.locale ?? (i18n.language === 'en' ? 'en' : 'es');
   const theme: ThemePreference = me.data?.theme ?? storedTheme();
 
@@ -33,9 +33,16 @@ export function Header({
     preferences.mutate(
       { locale: next },
       {
+        onSuccess: () => shellAlert.clear('preference'),
         onError: () => {
           void i18n.changeLanguage(previous);
-          toast.error(t('errors.generic'));
+          shellAlert.show({
+            key: 'preference',
+            title: t('shellAlert.preferenceTitle'),
+            body: t('shellAlert.localeReverted'),
+            actionLabel: t('shellAlert.tryAgain'),
+            onAction: () => changeLocale(next),
+          });
         },
       },
     );
@@ -47,9 +54,16 @@ export function Header({
     preferences.mutate(
       { theme: next },
       {
+        onSuccess: () => shellAlert.clear('preference'),
         onError: () => {
           applyTheme(previous);
-          toast.error(t('errors.generic'));
+          shellAlert.show({
+            key: 'preference',
+            title: t('shellAlert.preferenceTitle'),
+            body: t('shellAlert.themeReverted'),
+            actionLabel: t('shellAlert.tryAgain'),
+            onAction: () => changeTheme(next),
+          });
         },
       },
     );

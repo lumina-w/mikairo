@@ -6,7 +6,8 @@ import { alertEnabled, showLocalNotification } from '@/features/notifications/lo
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useRunningSession } from '@/features/sessions/use-running-session';
 import { MiniTimer } from '@/shared/ui/organisms/mini-timer';
-import { toast } from '@/shared/ui/organisms/toast-store';
+import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
+import { toast } from '@mikairo/ui';
 
 /**
  * Keeps the session going on every screen: restores it after a reload,
@@ -41,7 +42,7 @@ export function SessionRunner() {
     if (previous === null || previous === key) return;
     if (state.phase === 'done') {
       void end().then((result) => {
-        toast.success(t('done', { minutes: Math.round(state.focusedSec / 60), habit: habitTitle }));
+        toast(t('done', { minutes: Math.round(state.focusedSec / 60), habit: habitTitle }));
         if (result && location.pathname === '/sessions/active')
           void navigate(`/sessions/${result.id}/summary`, { replace: true });
       });
@@ -49,7 +50,7 @@ export function SessionRunner() {
     }
     const message =
       state.phase === 'break' ? t('phaseBreak') : t('phaseFocus', { cycle: state.cycle });
-    toast.info(message);
+    toast(message, { tone: 'info' });
     if (phaseAlerts && document.visibilityState === 'hidden')
       void showLocalNotification(habitTitle, message, 'kairo-session');
   }, [state, end, habitTitle, location.pathname, navigate, t, phaseAlerts]);
@@ -62,8 +63,8 @@ export function ShellMiniTimer({ placement }: { placement: 'floating' | 'header'
   const { state, habitTitle } = useRunningSession();
   const pause = useSessionStore((store) => store.pause);
   const resume = useSessionStore((store) => store.resume);
-  const location = useLocation();
-  if (!state || state.phase === 'done' || location.pathname === '/sessions/active') return null;
+  const shown = useMiniTimerShown();
+  if (!shown || !state || state.phase === 'done') return null;
   return (
     <MiniTimer
       placement={placement}

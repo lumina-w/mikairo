@@ -4,7 +4,8 @@ import { Inline } from '@/shared/ui/atoms/inline';
 import { Stack } from '@/shared/ui/atoms/stack';
 import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { useMutation } from '@tanstack/react-query';
-import { Download, ShieldCheck, Trash2 } from 'lucide-react';
+import { Banner as LibraryBanner, Button as LibraryButton, toast } from '@mikairo/ui';
+import { Download, RotateCw, ShieldCheck, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -23,7 +24,6 @@ import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
 import { PasswordField, TextField } from '@/shared/ui/molecules/text-field';
 import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { Dialog } from '@/shared/ui/organisms/dialog';
-import { toast } from '@/shared/ui/organisms/toast-store';
 
 const POLL_MS = 3000;
 
@@ -71,16 +71,40 @@ function SensitiveConsent({ granted }: { granted: boolean }) {
   const { t } = useTranslation('settings');
   const update = useUpdateMe();
   const [confirming, setConfirming] = useState(false);
+  const [failedValue, setFailedValue] = useState<boolean | null>(null);
   const save = (value: boolean) =>
     update.mutate(
       { sensitive_data_consent: value },
       {
-        onSuccess: () => toast.success(t(value ? 'privacy.granted' : 'privacy.withdrawn')),
-        onError: () => toast.error(t('privacy.consentFailed')),
+        onSuccess: () => {
+          setFailedValue(null);
+          toast(t(value ? 'privacy.granted' : 'privacy.withdrawn'));
+        },
+        onError: () => setFailedValue(value),
       },
     );
   return (
     <>
+      {failedValue === null ? null : (
+        <LibraryBanner
+          tone="error"
+          title={t('privacy.consentFailedTitle')}
+          action={
+            <LibraryButton
+              variant="secondary"
+              size="sm"
+              icon={RotateCw}
+              onClick={() => save(failedValue)}
+            >
+              {t('privacy.tryAgain')}
+            </LibraryButton>
+          }
+          dismissLabel={t('privacy.dismissAlert')}
+          onDismiss={() => setFailedValue(null)}
+        >
+          {t('privacy.consentFailed')}
+        </LibraryBanner>
+      )}
       <ListSection title={t('privacy.consentSection')}>
         <ListRow
           icon={<ShieldCheck size={18} strokeWidth={1.75} aria-hidden="true" />}
@@ -220,12 +244,13 @@ export function SettingsPrivacy() {
                 .mutateAsync()
                 .then(async (result) => {
                   await wipeLocalData();
-                  toast.info(
+                  toast(
                     t('privacy.scheduled', {
                       date: formatInstant(result.purge_after, user.timezone, i18n.language, {
                         dateStyle: 'long',
                       }),
                     }),
+                    { tone: 'info' },
                   );
                   await navigate('/login', { replace: true });
                 })

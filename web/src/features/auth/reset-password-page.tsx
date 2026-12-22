@@ -16,8 +16,6 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import { isApiError } from '@/shared/api/problem';
-// A signed-in result lands in the app shell, whose toasts still come from here.
-import { toast as appToast } from '@/shared/ui/organisms/toast-store';
 import { AuthPage } from '@/features/auth/auth-page';
 import { busy, fieldProps, PASSWORD_MAX_LENGTH, useFieldCopy } from '@/features/auth/field-copy';
 import { LanguageSwitch } from '@/features/auth/language-switch';
@@ -65,13 +63,8 @@ export function ResetPasswordPage() {
     setFailed(false);
     try {
       const result = await reset.mutateAsync({ key, password: values.password });
-      if (result.authenticated) {
-        appToast.success(t('reset.done'));
-        await navigate('/today', { replace: true });
-      } else {
-        toast(t('reset.done'));
-        await navigate('/login', { replace: true });
-      }
+      toast(t('reset.done'));
+      await navigate(result.authenticated ? '/today' : '/login', { replace: true });
     } catch (error) {
       const fields = isApiError(error) ? error.fieldErrors : {};
       if (fields.password?.[0]) form.setError('password', { message: fields.password[0].message });

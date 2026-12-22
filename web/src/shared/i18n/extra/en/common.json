@@ -82,5 +82,17 @@
       "generic": "Something went wrong while connecting. Try again."
     },
     "connecting": "Opening Google"
+  },
+  "toaster": {
+    "label": "Notifications",
+    "dismiss": "Close"
+  },
+  "shellAlert": {
+    "dismiss": "Close",
+    "tryAgain": "Try again",
+    "preferenceTitle": "We could not save your preference",
+    "localeReverted": "We went back to the previous language.",
+    "themeReverted": "We went back to the previous theme.",
+    "rateLimitedTitle": "Too many requests"
   }
 }

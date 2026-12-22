@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { db, type SyncRejection } from '@/shared/offline/db';
 import { writeLocal } from '@/shared/offline/outbox';
 import { SyncReport } from '@/shared/ui/organisms/sync-report';
-import { toast } from '@/shared/ui/organisms/toast-store';
+import { toast } from '@mikairo/ui';
 
 /**
  * Sync report (changes that were not applied), composed from the kit:
@@ -26,7 +26,7 @@ export function SettingsSync() {
     if (rejection.entity === 'habit_log') await writeLocal('habit_log', 'upsert', updated);
     else await writeLocal('focus_session', 'upsert', updated);
     await db.sync_rejections.delete(rejection.seq ?? -1);
-    toast.success(t('sync.kept'));
+    toast(t('sync.kept'));
   }
 
   return (

@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '@/test/axe';
 import { renderUi } from '@/test/render';
@@ -6,8 +6,6 @@ import { BottomNav } from '@/shared/ui/organisms/bottom-nav';
 import { Dialog } from '@/shared/ui/organisms/dialog';
 import { HeaderBar } from '@/shared/ui/organisms/header-bar';
 import { SideNav } from '@/shared/ui/organisms/side-nav';
-import { ToastRegion } from '@/shared/ui/organisms/toast-region';
-import { toast, useToastStore } from '@/shared/ui/organisms/toast-store';
 import { UpdateBanner } from '@/shared/ui/organisms/update-banner';
 
 // jsdom lacks the modal dialog API.
@@ -92,29 +90,6 @@ describe('Dialog', () => {
     );
     expect(screen.getByRole('alertdialog', { name: '¿Seguro?' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
-  });
-});
-
-describe('ToastRegion', () => {
-  it('announces one toast at a time and runs its action', async () => {
-    const undo = vi.fn();
-    const { user } = renderUi(<ToastRegion />);
-    act(() => toast.success('Primero'));
-    act(() =>
-      toast.show({
-        message: 'Agua registrado',
-        tone: 'success',
-        coins: 5,
-        action: { label: 'Deshacer', onAction: undo },
-      }),
-    );
-    expect(screen.getByRole('status')).toHaveTextContent('Agua registrado');
-    expect(screen.queryByText('Primero')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Deshacer' }));
-    expect(undo).toHaveBeenCalled();
-    expect(useToastStore.getState().current).toBeNull();
-    act(() => toast.error('Falló'));
-    expect(screen.getByRole('alert')).toHaveTextContent('Falló');
   });
 });
 

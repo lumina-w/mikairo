@@ -46,7 +46,7 @@ import { useSaveMe } from '@/features/settings/use-save-me';
 import { isApiError } from '@/shared/api/problem';
 import { queryKeys } from '@/shared/api/query-keys';
 import { formatLocalDate } from '@/shared/lib/dates';
-import { toast } from '@/shared/ui/organisms/toast-store';
+import { toast } from '@mikairo/ui';
 
 type CalendarCopy = Parameters<typeof FormField>[0] extends { calendar?: infer C }
   ? NonNullable<C> extends { labels: infer L }
@@ -279,7 +279,7 @@ function PasswordSheet({ user, open, onClose }: SheetProps) {
       { password, current: user.has_password ? current : undefined },
       {
         onSuccess: () => {
-          toast.success(t('edit.passwordChanged'));
+          toast(t('edit.passwordChanged'));
           close();
         },
         onError: (error) => {

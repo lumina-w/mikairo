@@ -1,9 +1,7 @@
-import { ConfirmDialog } from '@mikairo/ui';
+import { ConfirmDialog, toast } from '@mikairo/ui';
 import { TriangleAlert, UserRoundCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { deviceTimeZone, formatInstant } from '@/shared/lib/dates';
-// The confirmation shows in the app shell after the redirect, whose toasts still come from here.
-import { toast as appToast } from '@/shared/ui/organisms/toast-store';
 import {
   isRestoreUnavailable,
   useDiscardRestore,
@@ -38,7 +36,7 @@ export function PendingDeletionDialog({
   const confirm = () => {
     restore.mutate(undefined, {
       onSuccess: () => {
-        appToast.success(t('restore.done'));
+        toast(t('restore.done'));
         onRestored();
       },
       onError: (error) => (isRestoreUnavailable(error) ? onExpired() : onFailed()),

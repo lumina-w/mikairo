@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { useArchiveHabit, useUpdateHabit } from '@/features/habits/use-habits';
 import { useOnline } from '@/shared/hooks/use-online';
 import { BrokenLinkCard } from '@/shared/ui/organisms/broken-link-card';
-import { toast } from '@/shared/ui/organisms/toast-store';
+import { toast } from '@mikairo/ui';
 
 /**
  * Broken calendar link (R14): the series of a linked habit no longer exists.
@@ -34,7 +34,7 @@ export function BrokenLinkNotice({ habitId, habitTitle }: { habitId: string; hab
             id: habitId,
             body: { calendar_series: null, month_days_confirmed: false },
           })
-          .then(() => toast.success(t('broken.done')))
+          .then(() => toast(t('broken.done')))
       }
       onArchive={() => void archive.mutateAsync({ id: habitId, archive: true })}
     />

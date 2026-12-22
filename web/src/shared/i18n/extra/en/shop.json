@@ -49,5 +49,12 @@
     "freeze_week_used": "You already used a shield on this habit this week.",
     "freeze_consecutive_day": "A shield cannot cover two days in a row.",
     "freeze_day_taken": "Another habit already used a shield on that day."
+  },
+  "failure": {
+    "buyTitle": "We could not buy the shield",
+    "applyTitle": "We could not apply the shield",
+    "howToEarn": "How to earn coins",
+    "tryAgain": "Try again",
+    "dismiss": "Dismiss alert"
   }
 }

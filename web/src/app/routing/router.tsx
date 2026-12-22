@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { NotFoundPage } from '@/app/errors/not-found-page';
+import { AppRoot } from '@/app/layout/app-root';
 import { RouteError } from '@/app/errors/route-error';
 import { i18n, initI18n } from '@/shared/i18n/i18n';
 import { PageLoader } from '@/app/layout/page-loader';
@@ -35,6 +36,7 @@ function page(
 
 export const routes: RouteObject[] = [
   {
+    element: <AppRoot />,
     errorElement: <RouteError />,
     hydrateFallbackElement: <PageLoader whole />,
     children: [
