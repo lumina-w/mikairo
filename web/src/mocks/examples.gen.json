@@ -91,6 +91,21 @@
           "streak_freeze_max_available": 3
         },
         "privacy_policy_version": "1",
+        "links": {
+          "es": {
+            "guide": "https://docs.mikairo.co/es/",
+            "terms": "https://mikairo.co/terminos",
+            "privacy": "https://mikairo.co/privacidad",
+            "data_protection": "https://mikairo.co/habeas-data"
+          },
+          "en": {
+            "guide": "https://docs.mikairo.co/en/",
+            "terms": "https://mikairo.co/en/terms",
+            "privacy": "https://mikairo.co/en/privacy",
+            "data_protection": "https://mikairo.co/en/data-protection"
+          }
+        },
+        "support_email": "contact@luminaw.co",
         "currencies": ["cop", "usd"],
         "moments": ["morning", "afternoon", "evening"]
       }

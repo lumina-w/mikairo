@@ -2867,8 +2867,27 @@ export interface components {
       };
       /** @description Privacy policy version the signup and the provider signup must send as `privacy_policy_version` (`PRIVACY_POLICY_VERSION` setting of the backend). */
       privacy_policy_version: string;
+      /** @description The guide and legal pages per locale, linked from the app layout and the sign-in screens (`PRODUCT_SITE_URL` and `CATALOG_DOCS_URL` settings). */
+      links: components['schemas']['LocaleLinks'];
+      /** @description Support mailbox (`SUPPORT_EMAIL` setting); empty when not configured. */
+      support_email: string;
       currencies: components['schemas']['Currency'][];
       moments: components['schemas']['Moment'][];
+    };
+    /** @description The guide and legal pages of one locale. */
+    ProductLinks: {
+      /** Format: uri */
+      guide: string;
+      /** Format: uri */
+      terms: string;
+      /** Format: uri */
+      privacy: string;
+      /** Format: uri */
+      data_protection: string;
+    };
+    LocaleLinks: {
+      es: components['schemas']['ProductLinks'];
+      en: components['schemas']['ProductLinks'];
     };
     CsrfToken: {
       csrf_token: string;
@@ -5111,6 +5130,21 @@ export interface operations {
            *         "streak_freeze_max_available": 3
            *       },
            *       "privacy_policy_version": "1",
+           *       "links": {
+           *         "es": {
+           *           "guide": "https://docs.mikairo.co/es/",
+           *           "terms": "https://mikairo.co/terminos",
+           *           "privacy": "https://mikairo.co/privacidad",
+           *           "data_protection": "https://mikairo.co/habeas-data"
+           *         },
+           *         "en": {
+           *           "guide": "https://docs.mikairo.co/en/",
+           *           "terms": "https://mikairo.co/en/terms",
+           *           "privacy": "https://mikairo.co/en/privacy",
+           *           "data_protection": "https://mikairo.co/en/data-protection"
+           *         }
+           *       },
+           *       "support_email": "contact@luminaw.co",
            *       "currencies": [
            *         "cop",
            *         "usd"
