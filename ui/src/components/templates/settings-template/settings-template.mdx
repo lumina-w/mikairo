@@ -1,6 +1,12 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import * as SettingsTemplateStories from './settings-template.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
 
 <Meta of={SettingsTemplateStories} />
 
@@ -25,7 +31,7 @@ The sub-navigation holds [NavItem](?path=/docs/molecules-navitem--docs) componen
 1. **Sub-navigation:** from 1024 px, a 220 px column of NavItems as rows, 4 px apart, sticky under the header; the current page is marked.
 2. **Content:** the settings of the current page, up to 720 px wide, its parts 24 px apart.
 
-<ThemePreview of={SettingsTemplateStories.Playground} />
+<DesktopPreview of={SettingsTemplateStories.Playground} />
 
 ## Variants
 
@@ -53,8 +59,10 @@ SettingsTemplate has one variant. The screen width decides whether the sub-navig
     <tr>
       <td>From 1024 px</td>
       <td>A 220 px sub-navigation, 32 px of gap, then the content up to 720 px.</td>
-      <td>Desktop.</td>
-      <ThemePreview of={SettingsTemplateStories.Desktop} layout="cells" />
+      <td colSpan={3}>Desktop.</td>
+    </tr>
+    <tr>
+      <ThemePreview of={SettingsTemplateStories.Desktop} layout="desktop" />
     </tr>
   </tbody>
 </table>
@@ -64,13 +72,22 @@ SettingsTemplate has one variant. The screen width decides whether the sub-navig
 <table>
   <thead>
     <tr>
+      <th>State</th>
+      <th>When</th>
       <th>Light</th>
       <th>Dark</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <ThemePreview of={SettingsTemplateStories.Playground} layout="cells" />
+      <td>Default</td>
+      <td colSpan={3}>
+        The only state: the current page is marked in the sub-navigation and its settings fill the
+        content.
+      </td>
+    </tr>
+    <tr>
+      <ThemePreview of={SettingsTemplateStories.Playground} layout="desktop" />
     </tr>
   </tbody>
 </table>

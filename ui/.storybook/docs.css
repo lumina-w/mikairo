@@ -174,11 +174,12 @@ body:has(.sbdocs-wrapper) {
 .sbdocs-content td > [data-theme-preview] {
   height: 100%;
 }
-/* A desktop layout (AppShell, AppHeader, SettingsTemplate) is drawn at its real width and shown at
-   half scale in the docs, so a light and a dark preview fit side by side with no sideways scroll.
-   The canvas of the story keeps it at full size. */
-.sbdocs-content [data-desktop-preview] {
-  zoom: 0.5;
+/* A desktop layout (the templates, AppHeader) has a table row of its own: one cell as wide as the
+   table (ThemePreview layout="desktop" in blocks.tsx), the light preview above the dark one, each
+   a 1280 px screen scaled to that width (src/foundations/desktop-frame.tsx). */
+.sbdocs-content:has([data-props-table]) td[data-desktop-row]:not([data-theme-preview] *) {
+  flex-basis: 100%;
+  width: auto;
 }
 
 /* A preview is the containing block of what floats in it (Tooltip, Popover): the bubble or panel

@@ -1,4 +1,4 @@
-import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Check, Eye, FileClock, RefreshCw, RotateCcw, Share2 } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { Link } from '@/components/atoms/link';
@@ -6,6 +6,7 @@ import { Text } from '@/components/atoms/text';
 import { Banner } from '@/components/molecules/banner';
 import { FeatureList } from '@/components/molecules/feature-list';
 import { InterstitialTemplate } from '@/components/templates/interstitial-template';
+import { deviceFrame } from '@/foundations/desktop-frame';
 
 const changes = (
   <FeatureList
@@ -47,20 +48,6 @@ const renewalFooter = (
   </Text>
 );
 
-/** A phone-wide page, short enough for a documentation preview. */
-const phone: Decorator = (Story) => (
-  <div className="w-80">
-    <Story />
-  </div>
-);
-
-/** A 1066 px wide page shown at 0.3 of its size, 320 px like the phone previews. */
-const wide: Decorator = (Story) => (
-  <div className="w-[1066px] overflow-hidden" style={{ zoom: 0.3 }}>
-    <Story />
-  </div>
-);
-
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
   title: 'Templates/InterstitialTemplate',
@@ -82,7 +69,7 @@ const meta = {
     children: { control: false },
     footer: { control: false },
   },
-  decorators: [phone],
+  decorators: [deviceFrame('w-80')],
 } satisfies Meta<typeof InterstitialTemplate>;
 
 export default meta;
@@ -114,24 +101,11 @@ export const Restore: Story = {
   },
 };
 
-// Shown at a third of its size, real controls would fall below the 24 px target size, so the
-// wide preview stands the content in with text: it only shows where the brand panel goes.
-export const Wide: Story = {
+// A 1280 px wide screen, scaled to the width of the docs column.
+export const Desktop: Story = {
   tags: ['!dev'],
-  decorators: [wide],
-  args: {
-    children: (
-      <Text variant="body" tone="muted">
-        The summary of the screen goes here.
-      </Text>
-    ),
-    actions: (
-      <Text variant="body" tone="muted">
-        The answers go here.
-      </Text>
-    ),
-    footer: undefined,
-  },
+  parameters: { desktop: true },
+  args: { className: 'h-full' },
 };
 
 export const WithBanner: Story = {

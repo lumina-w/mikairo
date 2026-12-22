@@ -1,10 +1,11 @@
-import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CalendarDays, ChevronRight, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { Text } from '@/components/atoms/text';
 import { Banner } from '@/components/molecules/banner';
 import { RadioCardGroup } from '@/components/molecules/radio-card-group';
 import { OnboardingTemplate } from '@/components/templates/onboarding-template';
+import { deviceFrame } from '@/foundations/desktop-frame';
 
 const intent = (
   <RadioCardGroup
@@ -24,20 +25,6 @@ const continueAction = (
   <Button type="submit" icon={ChevronRight} fullWidth>
     Continue
   </Button>
-);
-
-/** A phone-wide page, short enough for a documentation preview. */
-const phone: Decorator = (Story) => (
-  <div className="w-80">
-    <Story />
-  </div>
-);
-
-/** A 1066 px wide page shown at 0.3 of its size, 320 px like the phone previews. */
-const wide: Decorator = (Story) => (
-  <div className="w-[1066px] overflow-hidden" style={{ zoom: 0.3 }}>
-    <Story />
-  </div>
 );
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
@@ -62,7 +49,7 @@ const meta = {
     banner: { control: false },
     children: { control: false },
   },
-  decorators: [phone],
+  decorators: [deviceFrame('w-80')],
 } satisfies Meta<typeof OnboardingTemplate>;
 
 export default meta;
@@ -129,22 +116,9 @@ export const WithBanner: Story = {
   },
 };
 
-// Shown at a third of its size, real controls would fall below the 24 px target size, so the
-// wide preview stands the content in with text: it only shows where the brand panel goes.
-export const Wide: Story = {
+// A 1280 px wide screen, scaled to the width of the docs column.
+export const Desktop: Story = {
   tags: ['!dev'],
-  decorators: [wide],
-  args: {
-    back: undefined,
-    children: (
-      <Text variant="body" tone="muted">
-        The controls of the question go here.
-      </Text>
-    ),
-    actions: (
-      <Text variant="body" tone="muted">
-        The footer action goes here.
-      </Text>
-    ),
-  },
+  parameters: { desktop: true },
+  args: { className: 'h-full' },
 };

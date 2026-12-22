@@ -1,6 +1,12 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import * as AppShellStories from './app-shell.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
 
 <Meta of={AppShellStories} />
 
@@ -51,7 +57,7 @@ The side navigation beside the header and the content, without the bottom naviga
 
 **When not to use:** a phone; the side navigation takes the room of the content.
 
-<ThemePreview of={AppShellStories.Desktop} />
+<DesktopPreview of={AppShellStories.Desktop} />
 
 ## Sizes
 
@@ -72,21 +78,15 @@ The side navigation beside the header and the content, without the bottom naviga
       <td>Below 768 px.</td>
       <ThemePreview of={AppShellStories.Playground} layout="cells" />
     </tr>
-  </tbody>
-</table>
-
-**Desktop, from 768 px:** the side navigation, 72 or 240 px, and the content up to 1440 px. The preview draws it 960 px wide at half scale.
-
-<table>
-  <thead>
     <tr>
-      <th>Light</th>
-      <th>Dark</th>
+      <td>Desktop</td>
+      <td colSpan={4}>
+        The side navigation, 72 or 240 px, and the content up to 1440 px. The preview draws it on a
+        1280 px screen scaled to the column, light above dark.
+      </td>
     </tr>
-  </thead>
-  <tbody>
     <tr>
-      <ThemePreview of={AppShellStories.Desktop} layout="cells" />
+      <ThemePreview of={AppShellStories.Desktop} layout="desktop" />
     </tr>
   </tbody>
 </table>
@@ -116,21 +116,15 @@ The side navigation beside the header and the content, without the bottom naviga
       </td>
       <ThemePreview of={AppShellStories.WithMiniTimer} layout="cells" />
     </tr>
-  </tbody>
-</table>
-
-**Timer running, desktop:** from 1024 px the MiniTimer is a pill in the AppHeader, before the controls.
-
-<table>
-  <thead>
     <tr>
-      <th>Light</th>
-      <th>Dark</th>
+      <td>Timer running, desktop</td>
+      <td colSpan={3}>
+        From 1024 px the MiniTimer is a pill in the AppHeader, before the controls. The preview
+        draws it on a 1280 px screen scaled to the column, light above dark.
+      </td>
     </tr>
-  </thead>
-  <tbody>
     <tr>
-      <ThemePreview of={AppShellStories.DesktopWithTimer} layout="cells" />
+      <ThemePreview of={AppShellStories.DesktopWithTimer} layout="desktop" />
     </tr>
   </tbody>
 </table>

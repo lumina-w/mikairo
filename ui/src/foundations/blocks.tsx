@@ -9,6 +9,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -2049,15 +2050,54 @@ function PreviewCells({ of }: { of: StoryExport }) {
   );
 }
 
-/** A story rendered in the light and the dark theme, side by side. */
+/** A desktop layout in the light theme, then the dark one below it, each the full width. */
+function StackedThemes({ of }: { of: StoryExport }) {
+  return (
+    <div data-desktop-preview="" className="grid gap-3">
+      {(['light', 'dark'] as const).map((mode) => (
+        <figure key={mode} className="m-0 grid content-start gap-1">
+          <figcaption className="text-caption text-fg-muted">
+            {mode === 'light' ? 'Light' : 'Dark'}
+          </figcaption>
+          <ThemeCard of={of} mode={mode} />
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * A table row of its own for a desktop layout: one cell as wide as the table, the light preview
+ * above the dark one. The row of text that describes it comes just before.
+ */
+function DesktopRow({ of }: { of: StoryExport }) {
+  const ref = useRef<HTMLTableCellElement>(null);
+  useLayoutEffect(() => {
+    const cell = ref.current;
+    const header = cell?.closest('table')?.tHead?.rows[0];
+    if (cell && header) cell.colSpan = header.cells.length;
+  }, []);
+  return (
+    <td ref={ref} data-desktop-row="">
+      <StackedThemes of={of} />
+    </td>
+  );
+}
+
+/**
+ * A story rendered in the light and the dark theme. `cards` puts them side by side; `cells` is two
+ * cells of a Sizes or States row; `desktop` is a full-width row of a table for a desktop layout,
+ * light above dark, never side by side.
+ */
 export function ThemePreview({
   of,
   layout = 'cards',
 }: {
   of: StoryExport;
-  layout?: 'cards' | 'cells';
+  layout?: 'cards' | 'cells' | 'desktop';
 }) {
   if (layout === 'cells') return <PreviewCells of={of} />;
+  if (layout === 'desktop') return <DesktopRow of={of} />;
   return (
     <div className="my-4 grid gap-3 sm:grid-cols-2">
       {(['light', 'dark'] as const).map((mode) => (
@@ -2068,6 +2108,15 @@ export function ThemePreview({
           <ThemeCard of={of} mode={mode} />
         </figure>
       ))}
+    </div>
+  );
+}
+
+/** A desktop layout outside a table: the full width of the page, light above dark. */
+export function DesktopPreview({ of }: { of: StoryExport }) {
+  return (
+    <div className="my-4">
+      <StackedThemes of={of} />
     </div>
   );
 }

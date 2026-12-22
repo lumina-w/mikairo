@@ -35,8 +35,9 @@ export function sectionProblems(docs: string): string[] {
 
 /**
  * Sizes and States are a table, and every preview in them is a row of that table: Light and Dark
- * cells (`layout="cells"`). A preview outside a table, or a table row in the card layout, breaks
- * the one way every page reads.
+ * cells (`layout="cells"`), or for a desktop layout a row of its own (`layout="desktop"`), one cell
+ * as wide as the table with light above dark. A preview outside a table, or a table row in the card
+ * layout, breaks the one way every page reads.
  */
 export function tableProblems(docs: string): string[] {
   const problems: string[] = [];
@@ -44,12 +45,47 @@ export function tableProblems(docs: string): string[] {
     const body = section(docs, name);
     if (!body.includes('<table>')) problems.push(`${name} has no <table>`);
     const outside = body.replace(/<table>[\s\S]*?<\/table>/g, '');
-    if (outside.includes('<ThemePreview'))
-      problems.push(`${name} has a ThemePreview outside its table`);
+    if (/<(ThemePreview|DesktopPreview)\b/.test(outside))
+      problems.push(`${name} has a preview outside its table`);
+    if (body.includes('<DesktopPreview'))
+      problems.push(
+        `${name} has a DesktopPreview; a table row takes ThemePreview layout="desktop"`,
+      );
     for (const [preview] of body.matchAll(/<ThemePreview\b[^>]*>/g))
-      if (!/layout="cells"/.test(preview))
+      if (!/layout="(cells|desktop)"/.test(preview))
         problems.push(`${name} has a preview that is not a table row: ${preview}`);
+    for (const [row] of body.matchAll(/<tr>[\s\S]*?<\/tr>/g))
+      if (row.includes('layout="desktop"') && !/^<tr>\s*<ThemePreview[^>]*\/>\s*<\/tr>$/.test(row))
+        problems.push(`${name} has a desktop preview that shares its row`);
   }
+  return problems;
+}
+
+/**
+ * A desktop layout (a story drawn on the DesktopFrame of src/foundations/desktop-frame.tsx) is
+ * always the full width of the page, light above dark: `layout="desktop"` in a table, a
+ * DesktopPreview outside one. Never side by side, and nothing else takes those layouts.
+ */
+export function desktopProblems(docs: string, desktopStories: ReadonlySet<string>): string[] {
+  const problems: string[] = [];
+  for (const [preview, kind, story] of docs.matchAll(
+    /<(ThemePreview|DesktopPreview) of=\{\w+Stories\.(\w+)\}[^>]*>/g,
+  )) {
+    const stacked = kind === 'DesktopPreview' || preview.includes('layout="desktop"');
+    if (story && desktopStories.has(story) && !stacked)
+      problems.push(`${story} is a desktop layout shown side by side: ${preview}`);
+    if (story && !desktopStories.has(story) && stacked)
+      problems.push(`${story} is not drawn on the DesktopFrame: ${preview}`);
+  }
+  return problems;
+}
+
+/** Stories draw a desktop layout on the shared DesktopFrame, never scaled by hand. */
+export function storyProblems(stories: string): string[] {
+  const problems: string[] = [];
+  if (/\bzoom\b/.test(stories)) problems.push('a story scales itself with zoom');
+  if (stories.includes('data-desktop-preview'))
+    problems.push('a story marks its own desktop preview instead of using the DesktopFrame');
   return problems;
 }
 

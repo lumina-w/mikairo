@@ -4,6 +4,7 @@ import { NotificationBell } from '@/components/molecules/notification-bell';
 import { SyncIndicator } from '@/components/molecules/sync-indicator';
 import { AppHeader } from '@/components/organisms/app-header';
 import { MiniTimer } from '@/components/organisms/mini-timer';
+import { deviceFrame } from '@/foundations/desktop-frame';
 
 function controls({ unread = 3, offline = false } = {}) {
   return (
@@ -49,13 +50,7 @@ const meta = {
     children: controls(),
   },
   argTypes: { children: { control: false }, timer: { control: false } },
-  decorators: [
-    (Story) => (
-      <div className="w-90">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [deviceFrame('w-90', { height: 'auto' })],
 } satisfies Meta<typeof AppHeader>;
 
 export default meta;
@@ -66,13 +61,7 @@ export const Playground: Story = {};
 export const Desktop: Story = {
   tags: ['!dev'],
   args: { layout: 'desktop' },
-  decorators: [
-    (Story) => (
-      <div data-desktop-preview="" className="w-180">
-        <Story />
-      </div>
-    ),
-  ],
+  parameters: { desktop: true },
 };
 export const Offline: Story = { tags: ['!dev'], args: { children: controls({ offline: true }) } };
 export const NothingUnread: Story = { tags: ['!dev'], args: { children: controls({ unread: 0 }) } };
@@ -99,11 +88,5 @@ export const DesktopWithTimer: Story = {
       />
     ),
   },
-  decorators: [
-    (Story) => (
-      <div data-desktop-preview="" className="w-240">
-        <Story />
-      </div>
-    ),
-  ],
+  parameters: { desktop: true },
 };

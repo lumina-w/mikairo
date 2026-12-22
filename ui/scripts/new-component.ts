@@ -24,6 +24,7 @@ export function componentFiles(level: Level, name: string): Record<string, strin
   const title = `${level.charAt(0).toUpperCase()}${level.slice(1)}/${Name}`;
   const path = `@/components/${level}/${name}`;
   const row = (cells: string) => `    <tr>\n${cells}\n    </tr>`;
+  const template = level === 'templates';
   const practice = (text: string) =>
     `      <td>\n        ${text}\n        <PracticeExample>\n          <${Name} />\n        </PracticeExample>\n      </td>`;
 
@@ -44,7 +45,7 @@ export function ${Name}({ className }: ${Name}Props) {
 export type { ${Name}Props } from '${path}/${name}';
 `,
     [`${name}.stories.tsx`]: `import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ${Name} } from '${path}';
+import { ${Name} } from '${path}';${template ? "\nimport { desktopFrame } from '@/foundations/desktop-frame';" : ''}
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
@@ -57,7 +58,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
-`,
+${
+  template
+    ? `
+// A 1280 px wide screen, scaled to the width of the docs column.
+export const Desktop: Story = { tags: ['!dev'], decorators: [desktopFrame] };
+`
+    : ''
+}`,
     [`${name}.test.tsx`]: `import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ${Name} } from '${path}';
@@ -118,7 +126,11 @@ TODO: what the default looks like.
     </tr>
   </thead>
   <tbody>
-${row(`      <td>TODO</td>\n      <td>TODO</td>\n      <ThemePreview of={${Name}Stories.Playground} layout="cells" />`)}
+${row(`      <td>TODO</td>\n      <td>TODO</td>\n      <ThemePreview of={${Name}Stories.Playground} layout="cells" />`)}${
+      template
+        ? `\n${row('      <td>From 1024 px</td>\n      <td colSpan={3}>TODO: the desktop layout, light above dark.</td>')}\n${row(`      <ThemePreview of={${Name}Stories.Desktop} layout="desktop" />`)}`
+        : ''
+    }
   </tbody>
 </table>
 

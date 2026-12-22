@@ -1,6 +1,12 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import * as AppHeaderStories from './app-header.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
 
 <Meta of={AppHeaderStories} />
 
@@ -51,7 +57,7 @@ AppHeader renders a [Logo](?path=/docs/atoms-logo--docs). The controls at the en
 
 **When not to use:** a phone; the bar is too tall and the mark is missing.
 
-<ThemePreview of={AppHeaderStories.Desktop} />
+<DesktopPreview of={AppHeaderStories.Desktop} />
 
 ## Sizes
 
@@ -79,8 +85,10 @@ AppHeader renders a [Logo](?path=/docs/atoms-logo--docs). The controls at the en
       <td>
         <code>size-header-desktop</code> (64 px)
       </td>
-      <td>From 768 px.</td>
-      <ThemePreview of={AppHeaderStories.Desktop} layout="cells" />
+      <td colSpan={3}>From 768 px.</td>
+    </tr>
+    <tr>
+      <ThemePreview of={AppHeaderStories.Desktop} layout="desktop" />
     </tr>
   </tbody>
 </table>
@@ -123,10 +131,12 @@ AppHeader renders a [Logo](?path=/docs/atoms-logo--docs). The controls at the en
     </tr>
     <tr>
       <td>Timer running</td>
-      <td>
+      <td colSpan={3}>
         From 1024 px a session or a stopwatch runs: the MiniTimer pill sits before the controls.
       </td>
-      <ThemePreview of={AppHeaderStories.DesktopWithTimer} layout="cells" />
+    </tr>
+    <tr>
+      <ThemePreview of={AppHeaderStories.DesktopWithTimer} layout="desktop" />
     </tr>
   </tbody>
 </table>

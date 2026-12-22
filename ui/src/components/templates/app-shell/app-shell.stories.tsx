@@ -1,4 +1,4 @@
-import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   CalendarCheck,
   CalendarDays,
@@ -21,6 +21,7 @@ import { BottomNav } from '@/components/organisms/bottom-nav';
 import { MiniTimer, type MiniTimerLayout } from '@/components/organisms/mini-timer';
 import { SideNav } from '@/components/organisms/side-nav';
 import { AppShell } from '@/components/templates/app-shell';
+import { deviceFrame } from '@/foundations/desktop-frame';
 
 function header(layout: AppHeaderLayout, withTimer = false) {
   return (
@@ -112,21 +113,6 @@ function timer(layout: MiniTimerLayout) {
 
 const miniTimer = timer('floating');
 
-// The transform makes the frame the containing block of the fixed bars, so they stay inside it.
-const phone: Decorator = (Story) => (
-  <div className="relative h-160 w-90 translate-x-0 overflow-hidden border border-border">
-    <Story />
-  </div>
-);
-const desktop: Decorator = (Story) => (
-  <div
-    data-desktop-preview=""
-    className="relative h-160 w-240 translate-x-0 overflow-hidden border border-border"
-  >
-    <Story />
-  </div>
-);
-
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
   title: 'Templates/AppShell',
@@ -149,7 +135,9 @@ const meta = {
     overlays: { control: false },
     children: { control: false },
   },
-  decorators: [phone],
+  decorators: [
+    deviceFrame('relative h-160 w-90 translate-x-0 overflow-hidden border border-border'),
+  ],
 } satisfies Meta<typeof AppShell>;
 
 export default meta;
@@ -161,10 +149,10 @@ export const WithMiniTimer: Story = { tags: ['!dev'], args: { miniTimer } };
 export const Desktop: Story = {
   tags: ['!dev'],
   args: { layout: 'desktop', header: header('desktop') },
-  decorators: [desktop],
+  parameters: { desktop: true },
 };
 export const DesktopWithTimer: Story = {
   tags: ['!dev'],
   args: { layout: 'desktop', header: header('desktop', true) },
-  decorators: [desktop],
+  parameters: { desktop: true },
 };

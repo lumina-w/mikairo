@@ -1,10 +1,11 @@
-import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CalendarDays, Check, ChevronRight, Pencil, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { Banner } from '@/components/molecules/banner';
 import { RadioCardGroup } from '@/components/molecules/radio-card-group';
 import { TreePicker } from '@/components/organisms/tree-picker';
 import { SteppedFormTemplate } from '@/components/templates/stepped-form-template';
+import { deviceFrame } from '@/foundations/desktop-frame';
 
 const tree = (
   <TreePicker
@@ -75,20 +76,6 @@ const next = (
   </Button>
 );
 
-/** A phone-wide page, short enough for a documentation preview. */
-const phone: Decorator = (Story) => (
-  <div className="w-80 p-4">
-    <Story />
-  </div>
-);
-
-/** A 1066 px wide page shown at 0.3 of its size, 320 px like the phone previews. */
-const wide: Decorator = (Story) => (
-  <div className="w-[1066px] overflow-hidden p-10" style={{ zoom: 0.3 }}>
-    <Story />
-  </div>
-);
-
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
   title: 'Templates/SteppedFormTemplate',
@@ -108,7 +95,7 @@ const meta = {
     banner: { control: false },
     children: { control: false },
   },
-  decorators: [phone],
+  decorators: [deviceFrame('w-80 p-4', { className: 'p-10' })],
 } satisfies Meta<typeof SteppedFormTemplate>;
 
 export default meta;
@@ -185,4 +172,9 @@ export const WithBanner: Story = {
   },
 };
 
-export const Wide: Story = { tags: ['!dev'], args: { ...MiddleStep.args }, decorators: [wide] };
+// The content column of a 1280 px wide screen, scaled to the width of the docs column.
+export const Desktop: Story = {
+  tags: ['!dev'],
+  args: { ...MiddleStep.args },
+  parameters: { desktop: true },
+};

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { componentFiles, levels } from '../scripts/new-component';
-import { docsPageProblems, section } from './docs-rules';
+import { desktopProblems, docsPageProblems, section } from './docs-rules';
 
 // The scaffold writes a page that already follows the docs rules, at every level.
 describe('new:component', () => {
@@ -15,6 +15,12 @@ describe('new:component', () => {
     ]);
     const docs = files['sample-thing.mdx'] ?? '';
     expect(docsPageProblems(docs)).toEqual([]);
+    const desktop = new Set(level === 'templates' ? ['Desktop'] : []);
+    expect(desktopProblems(docs, desktop)).toEqual([]);
+    if (level === 'templates') {
+      expect(section(docs, 'Sizes')).toContain('layout="desktop"');
+      expect(files['sample-thing.stories.tsx']).toContain('decorators: [desktopFrame]');
+    }
     expect(section(docs, 'Anatomy')).toContain(
       '<ThemePreview of={SampleThingStories.Playground} />',
     );

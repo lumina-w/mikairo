@@ -13,10 +13,11 @@ import { ListRow } from '@/components/molecules/list-row';
 import { ListSection } from '@/components/molecules/list-section';
 import { NavItem } from '@/components/molecules/nav-item';
 import { SettingsTemplate } from '@/components/templates/settings-template';
+import { DesktopFrame } from '@/foundations/desktop-frame';
 
 /**
  * A phone content column for the `mobile` layout; otherwise a desktop one, wide enough for the
- * sub-navigation, shown at half scale in the docs.
+ * sub-navigation: a 1280 px screen scaled to the width of the docs column.
  */
 const frame: Decorator = (Story, { args }) =>
   args.layout === 'mobile' ? (
@@ -24,9 +25,9 @@ const frame: Decorator = (Story, { args }) =>
       <Story />
     </div>
   ) : (
-    <div data-desktop-preview="" className="w-240">
+    <DesktopFrame>
       <Story />
-    </div>
+    </DesktopFrame>
   );
 
 const nav = [

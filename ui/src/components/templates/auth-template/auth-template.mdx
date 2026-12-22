@@ -1,5 +1,11 @@
 import * as AuthTemplateStories from './auth-template.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
 import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta of={AuthTemplateStories} />
@@ -10,7 +16,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-AuthTemplate is the page of the screens before signing in: sign in, sign up, verify the email, complete a Google account and recover the password. One centred 400 px column holds an optional [Banner](?path=/docs/molecules-banner--docs) at its top, the [Logo](?path=/docs/atoms-logo--docs), the title as the page's only `h1` and the subtitle in [Text](?path=/docs/atoms-text--docs), the form and a footer. From 1024 px of its own width a brand panel with the logo, the tagline in [Text](?path=/docs/atoms-text--docs) and a motif sits beside the form. The form and the footer come in through props, built from the library: a [Stack](?path=/docs/atoms-stack--docs) with the [ProviderButton](?path=/docs/molecules-providerbutton--docs) first, a [LabeledDivider](?path=/docs/molecules-labeleddivider--docs), the [FormFields](?path=/docs/molecules-formfield--docs), a standalone [Link](?path=/docs/atoms-link--docs) and the submit [Button](?path=/docs/atoms-button--docs), and a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) for the language in the footer. The product name and the tagline come in through props, so no screen writes the product's name. The previews show the page at phone width, and the wide one at a third of its size.
+AuthTemplate is the page of the screens before signing in: sign in, sign up, verify the email, complete a Google account and recover the password. One centred 400 px column holds an optional [Banner](?path=/docs/molecules-banner--docs) at its top, the [Logo](?path=/docs/atoms-logo--docs), the title as the page's only `h1` and the subtitle in [Text](?path=/docs/atoms-text--docs), the form and a footer. From 1024 px of its own width a brand panel with the logo, the tagline in [Text](?path=/docs/atoms-text--docs) and a motif sits beside the form. The form and the footer come in through props, built from the library: a [Stack](?path=/docs/atoms-stack--docs) with the [ProviderButton](?path=/docs/molecules-providerbutton--docs) first, a [LabeledDivider](?path=/docs/molecules-labeleddivider--docs), the [FormFields](?path=/docs/molecules-formfield--docs), a standalone [Link](?path=/docs/atoms-link--docs) and the submit [Button](?path=/docs/atoms-button--docs), and a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) for the language in the footer. The product name and the tagline come in through props, so no screen writes the product's name. The previews show the page at phone width, and the desktop one on a 1280 px screen scaled to the column, light above dark.
 
 ## When to use
 
@@ -52,7 +58,7 @@ The brand panel on the start half and the form column centred on the other, with
 
 **When not to use:** there is nothing to choose: the width decides.
 
-<ThemePreview of={AuthTemplateStories.Wide} />
+<DesktopPreview of={AuthTemplateStories.Desktop} />
 
 <ComponentTokens
   rows={[
@@ -82,11 +88,13 @@ AuthTemplate fills the height of the window and lays out by its own width, not t
     </tr>
     <tr>
       <td>From 1024 px</td>
-      <td>
-        The brand panel on the start half and the form column centred on the other, shown at a third
-        of its size.
+      <td colSpan={3}>
+        The brand panel on the start half and the form column centred on the other, on a 1280 px
+        screen: light above, dark below.
       </td>
-      <ThemePreview of={AuthTemplateStories.Wide} layout="cells" />
+    </tr>
+    <tr>
+      <ThemePreview of={AuthTemplateStories.Desktop} layout="desktop" />
     </tr>
   </tbody>
 </table>

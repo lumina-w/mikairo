@@ -1,6 +1,12 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import * as OnboardingTemplateStories from './onboarding-template.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
 
 <Meta of={OnboardingTemplateStories} />
 
@@ -78,7 +84,7 @@ From 1024 px of its width, the brand panel takes the start half and the column s
 
 **When not to use:** it is picked by the width, never by a prop.
 
-<ThemePreview of={OnboardingTemplateStories.Wide} />
+<DesktopPreview of={OnboardingTemplateStories.Desktop} />
 
 ## Sizes
 
@@ -102,8 +108,10 @@ From 1024 px of its width, the brand panel takes the start half and the column s
     <tr>
       <td>From 1024 px</td>
       <td>The brand panel and the 400 px column, each half of the width.</td>
-      <td>Laptops and desktops.</td>
-      <ThemePreview of={OnboardingTemplateStories.Wide} layout="cells" />
+      <td colSpan={3}>Laptops and desktops.</td>
+    </tr>
+    <tr>
+      <ThemePreview of={OnboardingTemplateStories.Desktop} layout="desktop" />
     </tr>
   </tbody>
 </table>
