@@ -291,8 +291,12 @@ export type FormFieldProps = FormFieldTypeProps &
      * falls back to the browser's own message.
      */
     errorMessages: Partial<Record<FormFieldValidity, string>>;
-    /** What the person needs before typing, in one sentence; always shown until an error. */
-    helper: string;
+    /**
+     * What the person needs before typing, in one sentence; shown until an error. Leave it out
+     * only when the label says it all, such as the email and password of a sign-in form: the
+     * message line then collapses and an error still takes its place.
+     */
+    helper?: string;
     /** The control's id; generated when left out. */
     id?: string;
     /** The visible label, passed by the product in its language. */
@@ -394,7 +398,10 @@ export function FormField({
   const invalidText = reason ? (errorMessages[reason] ?? browserText) : '';
   const message = error ?? (touched && invalidText ? invalidText : undefined);
   const counted = maxLength !== undefined && counterLabel !== undefined;
-  const describedBy = [messageId, counted && counterId].filter(Boolean).join(' ');
+  const shownMessage = message || helper || undefined;
+  const describedBy =
+    [shownMessage !== undefined && messageId, counted && counterId].filter(Boolean).join(' ') ||
+    undefined;
 
   const disabledProps: InputDisabledProps = disabled
     ? { disabled: true, disabledReason: disabledReason as string }
@@ -566,29 +573,33 @@ export function FormField({
         {label}
       </Label>
       {field}
-      <div className="flex items-start gap-2">
-        <FieldMessage
-          key={message ? 'error' : 'helper'}
-          id={messageId}
-          tone={message ? 'error' : 'helper'}
-        >
-          {message ?? helper}
-        </FieldMessage>
-        {counted && (
-          <Text
-            as="span"
-            id={counterId}
-            variant="caption"
-            tone="muted"
-            className="ms-auto shrink-0 tabular-nums"
-          >
-            <span aria-hidden="true">
-              {length}/{maxLength}
-            </span>
-            <VisuallyHidden>{counterLabel(length, maxLength)}</VisuallyHidden>
-          </Text>
-        )}
-      </div>
+      {(shownMessage !== undefined || counted) && (
+        <div className="flex items-start gap-2">
+          {shownMessage !== undefined && (
+            <FieldMessage
+              key={message ? 'error' : 'helper'}
+              id={messageId}
+              tone={message ? 'error' : 'helper'}
+            >
+              {shownMessage}
+            </FieldMessage>
+          )}
+          {counted && (
+            <Text
+              as="span"
+              id={counterId}
+              variant="caption"
+              tone="muted"
+              className="ms-auto shrink-0 tabular-nums"
+            >
+              <span aria-hidden="true">
+                {length}/{maxLength}
+              </span>
+              <VisuallyHidden>{counterLabel(length, maxLength)}</VisuallyHidden>
+            </Text>
+          )}
+        </div>
+      )}
     </div>
   );
 }

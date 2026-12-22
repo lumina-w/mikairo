@@ -141,6 +141,10 @@ export const Multiline: Story = {
 };
 
 export const Required: Story = { tags: ['!dev'], args: { required: true } };
+export const NoHelper: Story = {
+  tags: ['!dev'],
+  args: { ...Email.args, helper: undefined, defaultValue: undefined },
+};
 export const Filled: Story = { tags: ['!dev'], args: { defaultValue: 'Morning reading' } };
 export const Invalid: Story = {
   tags: ['!dev'],

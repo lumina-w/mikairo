@@ -291,6 +291,32 @@ describe('FormField', () => {
     expect(screen.queryByText('A short name')).toBeNull();
   });
 
+  it('collapses the message line without a helper and still shows an error there', async () => {
+    const { container } = render(
+      <FormField
+        type="email"
+        label="Email"
+        placeholder="name@example.com"
+        errorMessages={errorMessages}
+        required
+      />,
+    );
+    const control = screen.getByRole('textbox', { name: 'Email' });
+    expect(control).not.toHaveAttribute('aria-describedby');
+    expect(container.firstElementChild?.children).toHaveLength(2);
+    fireEvent.blur(control);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(errorMessages.valueMissing);
+    expect(control).toHaveAccessibleDescription(errorMessages.valueMissing);
+  });
+
+  it('keeps the counter on its own line when a counted field has no helper', () => {
+    render(<FormField {...text} helper={undefined} defaultValue="abc" />);
+    const control = screen.getByRole('textbox');
+    expect(screen.getByText('3/40')).toBeInTheDocument();
+    expect(control.getAttribute('aria-describedby')).toBe(`${control.id}-counter`);
+  });
+
   it('holds a password with its toggle and a note in a textarea', async () => {
     const { rerender } = render(
       <FormField
