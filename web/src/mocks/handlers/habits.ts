@@ -6,6 +6,8 @@ import { http, problem } from '@/mocks/http';
 type Habit = components['schemas']['Habit'];
 type LifeAreaTree = components['schemas']['LifeAreaTree'];
 type Label = components['schemas']['Label'];
+type Goal = components['schemas']['Goal'];
+type Subcategory = components['schemas']['Subcategory'];
 type Page<T> = { count: number; next: null; previous: null; results: T[] };
 
 const page = <T>(results: T[]): Page<T> => ({
@@ -21,6 +23,7 @@ export const mockDb = {
   tree: example<LifeAreaTree[]>('getLifeAreaTree'),
   labels: example<Page<Label>>('listLabels').results,
   habits: example<Page<Habit>>('listHabits').results,
+  goals: example<Goal[]>('listGoals'),
 };
 
 /** A habit's kind follows the polarity of its subcategory. */
@@ -36,6 +39,64 @@ export const categoryHabitHandlers = [
   http.get('/life-areas', () => HttpResponse.json(example('listLifeAreas'))),
   http.get('/life-areas/tree', () => HttpResponse.json(mockDb.tree)),
   http.get('/labels', () => HttpResponse.json(page(mockDb.labels))),
+  // Flow 06: a label name is unique per user, ignoring case.
+  http.post('/labels', async ({ request }) => {
+    const { name } = await request.json();
+    const key = name.trim().toLowerCase();
+    const taken = mockDb.labels.find((item) => item.name.toLowerCase() === key);
+    if (taken)
+      return HttpResponse.json(
+        { ...problem(409, 'label_name_taken', 'Label name taken'), existing_id: taken.id },
+        { status: 409 },
+      );
+    const label: Label = {
+      id: crypto.randomUUID(),
+      name: name.trim(),
+      name_alt: null,
+      created_locale: 'es',
+      habits_count: 0,
+      created_at: now(),
+      updated_at: now(),
+    };
+    mockDb.labels.push(label);
+    return HttpResponse.json(label, { status: 201 });
+  }),
+  // Flow 06: an "Otro" subcategory joins its category in the tree, every unit allowed.
+  http.post('/subcategories', async ({ request }) => {
+    const body = await request.json();
+    const category = mockDb.tree
+      .flatMap((area) => area.categories)
+      .find((item) => item.key === body.category);
+    if (!category)
+      return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+    const key = body.name.trim().toLowerCase();
+    if (
+      category.subcategories.some((item) =>
+        [item.name_es, item.name_en].some((name) => name?.toLowerCase() === key),
+      )
+    )
+      return HttpResponse.json(problem(409, 'subcategory_name_taken', 'Name taken'), {
+        status: 409,
+      });
+    const subcategory: Subcategory = {
+      id: crypto.randomUUID(),
+      key: null,
+      category: body.category,
+      polarity: body.polarity,
+      name_es: body.name.trim(),
+      name_en: body.name_alt ?? null,
+      created_locale: 'es',
+      is_custom: true,
+      allowed_units: ['yes_no', 'times', 'minutes'],
+      default_unit: 'times',
+      keywords_es: [],
+      keywords_en: [],
+      suggestions: [],
+    };
+    category.subcategories.push(subcategory);
+    return HttpResponse.json(subcategory, { status: 201 });
+  }),
+  http.get('/goals', () => HttpResponse.json(mockDb.goals)),
   http.get('/habits', ({ request }) => {
     const query = new URL(request.url).searchParams;
     const status = query.get('status');

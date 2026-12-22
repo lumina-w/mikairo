@@ -27,7 +27,8 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/sessions`, `/sessions/active`, `/sessions/:id/summary` | Sessions (start, running timer, day history, summary) | Signed in; actions require a calendar connection |
 | `/reports/:horizon?/:periodStart?` | Weekly, monthly and quarterly reports (flow 17, replaces the Dashboard); shows the redesign notice until its `@mikairo/ui` components exist | Signed in |
 | `/archive` | Archived habits; shows the redesign notice until flow 07 rebuilds it | Signed in |
-| `/habits/new`, `/habits/:id`, `/habits/:id/edit` | Habit form and detail; show the redesign notice until flows 06 and 07 rebuild them | Signed in |
+| `/habits/new` | Create a habit (flow 06): full-screen stepped form, draft kept on the device | Signed in |
+| `/habits/:id`, `/habits/:id/edit` | Habit detail and edit; show the redesign notice until flow 07 rebuilds them | Signed in |
 | `/categories/:id?` | Life areas and labels; shows the redesign notice until the tree screens are built | Signed in |
 | `/shop` | Shop (wallet, coin activity, streak freezes) | Signed in |
 | `/settings` and sub-routes (`calendar`, `notifications`, `focus`, `privacy`, `sessions`, `sync`) | Settings; profile, onboarding answers and preferences are on the index (flow 04) | Signed in |

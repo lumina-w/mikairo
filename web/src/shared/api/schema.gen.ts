@@ -2853,6 +2853,13 @@ export interface components {
        * @description On `409 account_pending_deletion` (login): when the account will be purged unless the deletion is cancelled.
        */
       purge_after?: string;
+      /**
+       * Format: uuid
+       * @description On a conflict with a name, link or run that already exists (`label_name_taken`, `stopwatch_already_running` and the other conflicts that point at one record): the id of the record that holds it.
+       */
+      existing_id?: string;
+      /** @description On a `*_limit_reached` refusal: the limit that was reached. */
+      limit?: number;
     };
     Health: {
       /** @enum {string} */

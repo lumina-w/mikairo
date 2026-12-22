@@ -104,7 +104,11 @@ export const routes: RouteObject[] = [
                   // shell's bars, so the document never scrolls.
                   {
                     path: '/habits/new',
-                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
+                    ...page(
+                      () => import('@/features/habits/habit-form/habit-form-page'),
+                      'HabitFormPage',
+                      ['habitForm', 'onboarding'],
+                    ),
                   },
                   {
                     path: '/habits/:id/edit',

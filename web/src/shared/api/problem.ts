@@ -30,6 +30,10 @@ export class ApiError extends Error {
   readonly retryAfterSeconds: number | undefined;
   /** The id the API gave the request (`request_id`, or the `X-Request-ID` header). */
   readonly requestId: string | undefined;
+  /** The record a conflict points at, such as the label that already has the name. */
+  readonly existingId: string | undefined;
+  /** The limit a `*_limit_reached` refusal reached. */
+  readonly limit: number | undefined;
 
   constructor(init: {
     status: number;
@@ -41,6 +45,8 @@ export class ApiError extends Error {
     purgeAfter?: string | undefined;
     retryAfterSeconds?: number | undefined;
     requestId?: string | undefined;
+    existingId?: string | undefined;
+    limit?: number | undefined;
   }) {
     super(init.title);
     this.name = 'ApiError';
@@ -53,6 +59,8 @@ export class ApiError extends Error {
     this.purgeAfter = init.purgeAfter;
     this.retryAfterSeconds = init.retryAfterSeconds;
     this.requestId = init.requestId;
+    this.existingId = init.existingId;
+    this.limit = init.limit;
   }
 
   get isNetwork(): boolean {
@@ -98,6 +106,8 @@ export function toApiError(body: unknown, response?: Response): ApiError {
       purgeAfter: body.purge_after,
       retryAfterSeconds: retryAfter(response),
       requestId: body.request_id ?? requestIdHeader(response),
+      existingId: body.existing_id,
+      limit: body.limit,
     });
   }
   if (isAllauthErrorBody(body)) {

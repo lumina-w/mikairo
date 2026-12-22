@@ -32,6 +32,14 @@ export const queryKeys = {
     all: ['categories'] as const,
     tree: () => ['categories', 'tree'] as const,
   },
+  labels: {
+    all: ['labels'] as const,
+    list: () => ['labels', 'list'] as const,
+  },
+  goals: {
+    all: ['goals'] as const,
+    list: () => ['goals', 'list'] as const,
+  },
   habits: {
     all: ['habits'] as const,
     list: (filters: Record<string, unknown> = {}) => ['habits', 'list', filters] as const,
