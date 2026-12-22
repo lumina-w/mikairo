@@ -3,7 +3,7 @@
 Monorepo of **Mi Kairo**, the habit tracking PWA by Lúmina W: API, PWA, design
 system, landing, public guide and deployment in one repository (ADR 0018).
 
-Last updated: 21-12-2026
+Last updated: 22-12-2026
 
 **Status: build phase; the API is in its first beta (contract
 `1.0.0-beta.1`, see [`api/README.md`](api/README.md)).** Every MVP module of
@@ -34,7 +34,8 @@ pnpm run dev        # or dev:web for the PWA alone, dev:ui, dev:sites
 
 The API answers on `http://api.mikairo.localhost:8000/api/v1/health`, the
 PWA on `http://app.mikairo.localhost:5174` and Mailpit on
-`http://mail.mikairo.localhost:55402`. Every component runs in its `dev`
+`http://mail.mikairo.localhost:55402`. Google sign-in works locally only
+from `http://localhost:5174` ([`api/docs/environment.md`](api/docs/environment.md)). Every component runs in its `dev`
 image (dependencies installed at build, source mounted for live reload);
 nothing of them installs on the host. Editors attach through
 `.devcontainer/web` or `.devcontainer/api`. `pnpm run help` lists every root script; the ones a
