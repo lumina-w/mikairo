@@ -22,6 +22,17 @@ describe('component docs', () => {
     expect(meta).not.toMatch(/^\s{4}(variant|tone|size|shape|orientation):/m);
   });
 
+  // The owner's rule: Sizes and States are always a table with Light and Dark cells, even with one
+  // size or one state, so every page reads the same way.
+  it.each(components)('%s shows its sizes and states in tables', (base) => {
+    const docs = readFileSync(`${base}.mdx`, 'utf8');
+    for (const section of ['Sizes', 'States']) {
+      const body = new RegExp(`## ${section}\\n([\\s\\S]*?)\\n## `).exec(docs)?.[1] ?? '';
+      expect(body, `${section} of ${base}`).toContain('<table>');
+      expect(body, `${section} of ${base}`).toContain('layout="cells"');
+    }
+  });
+
   // Design System Documentation Standard, section 6, Completeness: a page names and links every
   // library component its source renders, so a reader knows what it is built from.
   it.each(components)('%s links every library component its source uses', (base) => {
