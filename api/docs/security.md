@@ -35,6 +35,9 @@ and how each one is met today. Threats are in
    sent to the client.
 8. **Logging hygiene (SR-12).** JSON logs through `core.logging.ScrubFilter`:
    secret-looking keys redacted, emails masked; no request bodies logged.
+   `core.request_id.RequestIdFilter` adds the request's `request_id`, the
+   same id its problem details and `X-Request-ID` header carry, generated
+   by the API and never taken from the client.
 9. **Audit (SR-13).** `core.audit.record` writes `AuditLog` with HMAC hashes
    of IP and user agent, never content.
 10. **Errors (SR-19).** RFC 9457 problems from one handler; no stack traces;
@@ -70,6 +73,7 @@ and how each one is met today. Threats are in
 | HSTS, nosniff, Referrer-Policy, admin CSP | `production.py` HSTS with preload; `SecurityHeadersMiddleware` | `test_security.py::test_security_headers` |
 | `DEBUG` off and explicit `ALLOWED_HOSTS` in production | `production.py` fails closed | `test_security.py::test_production_settings_fail_closed`, `manage.py check --deploy` |
 | Structured logs without personal data or tokens | `core/logging.py` | `test_security.py::test_logs_scrub_secrets_and_emails` |
+| Request correlation (support reference) | `core/request_id.py` | `test_request_id.py` |
 | Internal commercial API for Lúmina OS (SR-27 to SR-30) | `commercial/authentication.py` (network layer by `INTERNAL_COMMERCIAL_EDGE`: `private-network` requires the `X-Kairo-Internal-Hop` header that only the private proxy server on `INTERNAL_SUBNET` sets and every public location clears, LW-STD-IPI ADR-013; `cloudflare-access` verifies the Access assertion; then a Lúmina OS JWT assertion: `kid`, audience, issuer, 60 s lifetime, single-use `jti` in the cache, fail closed if the cache is down), `commercial/views.py` (scopes, `internal` throttle per key, 5 s statement timeout, `GET`/`HEAD` only, `schema = None`, `no-store`, `InternalAccessLog` per request with its `request_id`; an unknown path or an unexpected error is still an internal problem), `commercial/problems.py` (`X-Request-ID` accepted only as a canonical UUID, otherwise a UUID4 is generated; echoed as `request_id` in every problem and as the `X-Request-ID` header; a `5xx` carries no `detail`), `commercial/selectors/` (allowlisted dicts, counts only), `production.py` fails closed, Nginx `location /internal/` and `templates/30-internal.conf.template` (port 8081, `deny INTERNAL_GATEWAY; allow INTERNAL_SUBNET; deny all`), parameters parsed strictly (ASCII digits, impossible dates and malformed cursors answer `400`, never `500`), `internal_api_report` (volume, error rate, `401`/`403`/`429`, p50 and p95 latency, slow requests, per-key counts, anomalies; exit 1 on an anomaly) | `commercial/tests/` (map below), `deploy/tests/run.sh` (proxy configuration) |
 | AuditLog for sensitive actions | allauth signals and services call `core.audit.record` | `test_auth_flows.py` (login, failed login, logout, password change and reset), `test_me.py` (account delete), `test_restore.py` (account restore), `test_export.py` (data export) |
 | Account deletion with reauthentication and confirmation | `accounts/services/deletion.py` | `test_me.py::TestDeleteMe` |

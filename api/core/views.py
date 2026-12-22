@@ -18,6 +18,7 @@ from core import enums
 from core.authentication import SessionAuthentication
 from core.errors import TITLES, ErrorCode
 from core.exceptions import PROBLEM_BASE_URI, PROBLEM_CONTENT_TYPE
+from core.request_id import current_request_id
 from core.serializers import EnumsSerializer, HealthSerializer
 from core.services.api_reference import build_reference
 
@@ -119,6 +120,9 @@ def _problem(request: HttpRequest, status: int, code: str) -> JsonResponse:
         "code": code,
         "instance": request.path,
     }
+    request_id = current_request_id()
+    if request_id:
+        body["request_id"] = request_id
     return JsonResponse(body, status=status, content_type=PROBLEM_CONTENT_TYPE)
 
 

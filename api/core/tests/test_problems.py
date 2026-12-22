@@ -13,6 +13,7 @@ def test_unknown_path_is_a_problem(api_client):
     assert response.status_code == 404
     assert response["Content-Type"] == "application/problem+json"
     body = response.json()
+    assert body.pop("request_id") == response["X-Request-ID"]
     assert body == {
         "type": "https://mikairo.co/problems/not_found",
         "title": "Not found",

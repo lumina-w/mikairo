@@ -113,6 +113,7 @@ documented per endpoint; there is no free `ordering` parameter.
   "detail": "One or more fields are invalid.",
   "instance": "/api/v1/habits",
   "code": "validation_error",
+  "request_id": "0b6f6f3c-5f0e-4d8e-9f39-8f1d2a7c4e21",
   "errors": {
     "target": [{ "code": "target_below_minimum", "message": "Must be greater than or equal to the minimum." }]
   }
@@ -126,6 +127,11 @@ documented per endpoint; there is no free `ordering` parameter.
 - `errors` maps fields (dotted paths for nested ones) to `{code, message}`
   items.
 - `409 stale_update` adds `current` (the server version).
+- `request_id` is the id of the request, a UUID4 the API generates (a
+  client-sent `X-Request-ID` is ignored). Every response, success or error,
+  carries it as the `X-Request-ID` header (exposed to the web through CORS),
+  and every log line of the request has it (`core/request_id.py`). The web
+  shows it as the support reference; never an HTTP status.
 - Each operation lists the codes it can answer in `x-error-codes`.
 - One DRF exception handler produces every problem; no stack traces, SQL or
   internal identifiers outside local development.
