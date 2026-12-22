@@ -1,6 +1,6 @@
 # PWA
 
-Last updated: 09-11-2026
+Last updated: 22-12-2026
 
 Manifest, service worker, caching, notifications and platform limitations of
 the Mi Kairo PWA. Canonical context: `web/docs/frontend-architecture.md`
@@ -10,13 +10,16 @@ and `api/docs/architecture/sessions-module.md`.
 
 - `name` and `short_name` from `VITE_APP_NAME` at build time (the product name
   lives in one place).
-- `display: standalone`, `start_url: /today`, `scope: /`, theme and
-  background colors from the future design source, regular icons at 192 and
-  512 px and a maskable icon at 512 px. Brand files are sourced from
+- `display: standalone`, `start_url: /today`, `scope: /`,
+  `orientation: portrait`, theme color `#0E7C7B` and background `#F7F8FA`,
+  regular icons at 192 and 512 px and a maskable icon at 512 px, and the
+  shortcuts Today and Focus session (`vite.config.ts`). Brand files are sourced from
   `ui/src/brands/generated/` and served
   at `/brands/*` on the application origin.
-- `lang` follows the default language; screenshots for install surfaces once
-  the UI exists.
+- `lang: es` and the Spanish description and shortcut names are fixed in
+  the build; manifest text from the translations, the Stopwatch shortcut, no
+  orientation lock and install screenshots are pending (flow 20,
+  `roadmap.md`).
 
 ## Service worker
 
@@ -32,9 +35,10 @@ and `api/docs/architecture/sessions-module.md`.
 
 ## Storage
 
-- Request persistent storage after the first sign-in
-  (`navigator.storage.persist()`); show a notice if the browser denies it,
-  since eviction would lose unsynced changes.
+- Pending (flow 20, `roadmap.md`): request persistent storage after the
+  first sign-in (`navigator.storage.persist()`) and show a notice in
+  Settings › Sync if the browser denies it, since eviction would lose
+  unsynced changes. Nothing requests it yet.
 - Everything local is wiped on logout and account switch.
 
 ## Notifications
@@ -47,8 +51,9 @@ Two uses in the MVP, both local (no server push):
 
 Implementation notes:
 
-- Permission is requested from `NotificationSettings` or the first time the
-  user adds a reminder or starts a session, never on first load.
+- Permission is requested only from Settings › Notifications
+  (`src/features/settings/settings-notifications.tsx`), never on first
+  load.
 - Notifications are shown through the service worker registration
   (`showNotification`) so they work from the installed app.
 - Without a server push channel, a notification can only fire while the
@@ -75,8 +80,8 @@ Implementation notes:
 - The Vibration API is not available.
 - Storage of a home-screen app is separate from Safari's; installing after
   using it in Safari starts with an empty local database until sync.
-- The app states these limits in `InstallPrompt`, `NotificationSettings` and
-  the Sessions view, and the landing FAQ repeats them.
+- The app states these limits in the install row of Settings, Settings ›
+  Notifications and the Sessions view, and the landing FAQ repeats them.
 
 ### Android and desktop
 
@@ -85,6 +90,8 @@ Implementation notes:
 
 ## Installability checks
 
-Lighthouse CI (shared workflow of `lumina-w/engineering-standards`) verifies installability,
-a registered service worker and an offline-capable shell on every PR once the
-project exists.
+Pending: no CI job checks installability yet. Lighthouse CI (shared
+workflow of `lumina-w/engineering-standards`) is to verify installability, a
+registered service worker and an offline-capable shell on every PR, and
+flow 20 adds an end-to-end installability and offline cold start test
+(`roadmap.md`).

@@ -1,6 +1,6 @@
 # Frontend architecture
 
-Last updated: 18-12-2026
+Last updated: 22-12-2026
 
 Repository view of the PWA architecture. The canonical document is
 `web/docs/frontend-architecture.md` (routes, state
@@ -15,14 +15,14 @@ src/
   shared/
     api/             # typed client (openapi-fetch), generated types, CSRF, RFC 9457 errors, query keys
     offline/         # Dexie database, outbox, sync engine and state, persisted query cache
-    lib/             # dates and periods (account timezone), formats, units, rule mirror helpers
+    lib/             # dates and periods (account timezone), formats, decimals, week completion
     i18n/            # i18next setup; handoff strings in locales/, app-only strings in extra/
     hooks/           # cross-cutting hooks (online, reduced motion, media query)
     ui/
       atoms/         # smallest pieces with their variants: buttons, inputs, pills, icons, logo
       molecules/     # small groups of atoms: fields, counters, chips groups, sync indicator
       organisms/     # complex sections: header, navigation, dialogs, habit card, charts, timer
-      templates/     # page frames and layouts without data: shell, page, auth, onboarding, errors
+      templates/     # page frames and layouts without data: shell, page, settings, onboarding, errors
   features/<module>/ # pages (the atomic "pages" level), module components, data hooks, schemas, tests
   mocks/             # MSW handlers per module, built from the contract examples
   test/              # test setup, i18n, axe and render helpers
@@ -38,8 +38,8 @@ As in `web/docs/frontend-architecture.md`: `/today`,
 `/week/:isoWeek?`, `/calendar/:param?`, `/sessions` (plus `/active` and
 `/:id/summary`), `/reports/:horizon?/:periodStart?`, `/archive`,
 `/shop`, `/habits/new`, `/habits/:id(/edit)`, `/categories/:id?`,
-`/settings/*`, `/welcome/:step` and the auth routes. `/today`, `/archive`, the
-habit routes and `/categories/:id?` render the redesign notice
+`/settings/*`, `/welcome/:step?` and the auth routes. `/today`, `/archive`,
+`/reports`, the habit routes and `/categories/:id?` render the redesign notice
 (`features/redesign/`) while the habit rules redesign (ADR 0020) rebuilds
 their screens. Route strings are stable
 English identifiers; screen titles are translated. Each route is a lazy chunk
@@ -62,10 +62,13 @@ like any sign-in) or **Salir** (`DELETE /auth/restore`); the hooks live in
 its own session; the PWA never stores a token for it. Online only.
 
 `RequireOnboarded` wraps every app route: a signed-in account whose
-`onboarding_completed_at` is null is sent to `/welcome/preferences`. Leaving the last
-onboarding step (connect the calendar or "not now") sends
+`onboarding_completed_at` is null is sent to `/welcome`, which opens the
+first of the twelve steps of flow 03 not done yet
+(`src/features/onboarding/steps.ts`); a later step opened by URL goes back
+there. Leaving the last step (connect the calendar or "not now") sends
 `PATCH /me {"onboarding_completed": true}` first, so the Google Calendar
-redirect returns to the app.
+redirect returns to the app; an `onboarding_incomplete` answer reloads the steps
+and resumes at the missing one.
 
 ## Startup
 
@@ -75,7 +78,11 @@ check (`/me`, prefetched into the query client), the local database chunk
 created before i18n resolves). The `common` and `errors` strings of both
 languages ship in the entry bundle; every other namespace loads with its
 route. Budget: 200 KB gzip for the initial load (`pnpm size`, 154.3 KB on
-10-11-2026); Recharts only loads with the habit detail chunk.
+10-11-2026); no route loads Recharts while the habit detail and Reports show
+the redesign notice. A local database this build cannot open (left by an
+older build or a mocked dev server on the same origin) is deleted once and
+the page reloads (`openLocalDatabase` in
+`src/shared/offline/query-persister.ts`).
 
 ## State layers
 
@@ -94,7 +101,10 @@ route. Budget: 200 KB gzip for the initial load (`pnpm size`, 154.3 KB on
 - Types generated from or checked against
   `api/openapi.yaml`; no hand-written duplicate of a schema
   that the document defines.
-- A 401 from a refresh of `/me` clears the session; network errors never do.
+- A 401 from `/me`, or one a screen throws to the router error boundary,
+  forgets the session: every cached query, the persisted copy and the cached
+  account (`forgetSession` in `src/features/account/use-me.ts`), then the
+  sign in. Network errors never do.
 - Server values the app must not hardcode come from `GET /meta/enums`
   (`src/shared/api/enums.ts`, cached for an hour and persisted): the privacy
   policy version that signup and provider signup send, the check-in label and
@@ -140,7 +150,8 @@ Reviewed on 10-11-2026 against `api/docs/security/threat-model.md`:
 - Session in an `httpOnly` cookie, never in JavaScript; `credentials:
   'include'` and the CSRF header on every unsafe method.
 - `localStorage` holds only the theme and language choices (read before the
-  first paint); habit data, tokens and the query cache live in IndexedDB,
+  first paint) and which onboarding screens without a server answer (steps 3
+  and 10) the account has seen (`onboarding:<user id>`); habit data, tokens and the query cache live in IndexedDB,
   wiped on logout, on an account switch and when the session expires.
 - No `dangerouslySetInnerHTML`, `innerHTML`, `eval` or `new Function`; no
   `console` output in application code; no third-party requests (fonts are

@@ -29,12 +29,14 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 
 ## MVP (frontend deliverables)
 
-- [ ] Repository setup: `dev` and `stg`, branch protection, `@lumina-w/dev-standards`, CI callers (`shared-ci-vite-react.yml`, gitleaks, audit, Lighthouse, commitlint, PR title, base validation): own `ci.yml` calls `kairo-frontend-ci.yml` for lint, types, tests, build, budget, audit and e2e with a `ci / gate`; gitleaks remains a separate shared check; Lighthouse in CI and the GitHub settings are pending
+- [ ] CI of this component: the repository `ci.yml` runs `web / verify` (lint, format, types, tests with coverage, build, bundle budget, API types check), `web / end-to-end and accessibility` and `web / production image` behind `gate`, and `security-node.yml` audits the pnpm lockfile; Lighthouse in CI is pending. Branch protection and the GitHub settings are repository-level (`api/docs/roadmap.md`)
+- [ ] Reports (flow 17 in `api/docs/flows/`): `/reports/:horizon?/:periodStart?` shows the redesign notice until its `@mikairo/ui` components exist
 - [ ] Habit screens of the rules redesign (ADR 0019, ADR 0020; flows 06, 07, 08 and 10 in `api/docs/flows/`): Today, the habit form and detail, the Archive and the life-area and label screens show the redesign notice (`src/features/redesign/`) until they are rebuilt with `@mikairo/ui`, together with the client rules mirror and its shared fixtures (the earlier `shared/lib/rules.ts` was removed with the old rules). Depends on: the owner's approval of flows 07, 08 and 10 and the library components
 - [ ] Missed habit reminders summarized in the Today view (`docs/pwa.md`): reminders fire while the app is alive and an occurrence older than 10 minutes is dropped; the summary needs copy and a design state
 - [ ] Installable and offline app (flow 20 in `api/docs/flows/`, approved on 19-12-2026): manifest text from the translations with shortcuts Today, Focus session and Stopwatch and no orientation lock; `navigator.storage.persist()` after the first sign-in with a notice in Settings › Sync when denied; read notices and seen milestones stored and sent on reconnect; outbox writes for outcome metric readings (`metric_reading`) with the goal screens; an end-to-end installability and offline cold start test. Waiting for `@mikairo/ui`: the install offer card on Today, the iOS install steps sheet, the header sync indicator and the pending changes list
 - [ ] Profile and settings (flow 04 in `api/docs/flows/`, approved on 19-12-2026): week views that accept a transition week shorter than seven days, with the week screens. Done on 21-12-2026 with `@mikairo/ui` (`src/features/settings/`): Settings › Profile with each field in its own edit sheet that sends the `updated_at` it read, the onboarding answers and the starting point; the timezone mismatch notice with "Use this device's timezone"; the week start sheet that previews the transition week from `week_starts`; "Sign out" per session and on the other devices
 - [ ] Account privacy (flow 05 in `api/docs/flows/`, approved on 19-12-2026): Settings › Privacy with the accepted policy, the export card with its states, the consent switch with its confirmation and the delete row; the policy renewal screen before the app when `privacy_policy_current` is false; the consent banner on Today while it is withdrawn; the delete sheet with what is deleted and "Export first". Done: the `export_ready` notice opens Settings › Privacy, and the outbox keeps changes rejected with `sensitive_consent_required`. The screens wait for their `@mikairo/ui` components
+- [ ] Onboarding (flow 03 in `api/docs/flows/`): done on 22-12-2026 with `@mikairo/ui` (`src/features/onboarding/`), except "Delete account" on the under 18 screen (it offers only "Sign out" until flow 05 lands) and step 11, which creates a free habit with the core fields only (no labels, reminders, repeatable logs, extra unit, calendar link or custom subcategory) until the full flow 06 form replaces it
 - [ ] Create a habit, revision of flow 06 (approved on 20-12-2026): the form keeps a draft in IndexedDB, offers to resume it and clears it on save, discard or sign-out; after saving it opens Today with the habit highlighted when due today, else the habit detail (step 12 in the onboarding); a calendar habit without a fitting goal creates it in a sheet inside the form; `habit_limit_reached`, `subcategory_limit_reached` and `label_limit_reached` show their limit. Done: `useCreateHabit` sends an `Idempotency-Key` that survives a network failure. The screens wait for their `@mikairo/ui` components
 
 ## Phase 2 and later
@@ -63,24 +65,23 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 ### 3. Path standard
 
 - [ ] No `shared-no-parent-paths.yml` caller - add and require.
-- [ ] `@/` mapped in `tsconfig.json:29` and `vite.config.ts:98`, but ESLint has no `no-restricted-imports` `^\.{1,2}/` and `src/` has 262 relative imports - add the rule and rewrite.
+- [ ] `src/` has no relative imports left (every import uses `@/`), but ESLint has no `no-restricted-imports` `^\.{1,2}/` rule that keeps it so - add the rule.
 
 ### 4. Pull request flow into dev (wiring)
 
 - [ ] `dev-standards-ref: v0.6.0` in commitlint and PR title callers - move to the current tag.
 - [ ] `validate-pr-base.yml` lacks `auto_merge_enabled`.
-- [ ] CI is a local reusable copy `kairo-frontend-ci.yml` (host `pnpm install`, `actions/checkout@v4`, `setup-node@v4`, `docker/build-push-action@v6`) instead of `shared-ci-vite-react.yml` - call the shared workflow with `test-image-target: dev`.
+- [ ] The web jobs live in the repository `ci.yml` instead of calling `shared-ci-vite-react.yml` - call the shared workflow with `test-image-target: dev`, or record the exception.
 - [ ] CODEOWNERS `* @wavival` - copy the template.
 
 ### 5. Promotion and release
 
 - [ ] Promotion failing since 12-03 (47104929090 ... 47946500474, last success 12-02 46834317391); 47946500474 left the PR open with `ci / gate` pending; draft promotion PR #43 by wavival open since 12-05; stg/main still on `agents@v4` (9 refs) and still carry `.github/dependabot.yml` - repair promotion.
-- [ ] No `release.yml` / `shared-release-flow.yml`; no tags or releases.
+- [ ] No `web-vX.Y.Z` tag or release yet: `release.yml` (`shared-release-flow.yml`) cuts the first one after the first promotion.
 
 ### 6. Delivery
 
-- [ ] No `images` job (`shared-release-image-tags.yml`).
-- [ ] Built images are never deployed: the `repository_dispatch` to mikairo-back is gated by `vars.KAIRO_BACK_DISPATCH_ENABLED` and mikairo-back `deploy-on-dispatch.yml` has no run at all; dispatch uses secret `KAIRO_BACK_DISPATCH_TOKEN` (type not verifiable) - enable and verify the front deploy path.
+No open items of this component: `release.yml` tags the images (`shared-release-image-tags.yml`) and `cd.yml` deploys `mikairo-web` with the api, gated by `VPS_DEPLOY_ENABLED`; the repository-level delivery items are in `api/docs/roadmap.md`.
 
 ### 7. Container dependencies
 
@@ -110,4 +111,4 @@ No open items.
 
 ### UI library
 
-- [ ] No `@lumina-w/*-ui` dependency and no `.npmrc` for `@lumina-w`; 182 files of own components in `src/shared/ui/{atoms,molecules,organisms,templates}` - build from the Mi Kairo library.
+- [ ] `web` depends on `@mikairo/ui` (`workspace:*`, ADR 0018) instead of a published `@lumina-w/*-ui` package (exception pending, `api/docs/roadmap.md`, component library step 1); 144 files of own components remain in `src/shared/ui/{atoms,molecules,organisms,templates}` - move the remaining screens to the library and delete them.

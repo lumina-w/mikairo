@@ -1,11 +1,13 @@
 # Components
 
-Last updated: 18-12-2026
+Last updated: 22-12-2026
 
-The UI kit follows atomic design in `src/shared/ui/`. Visual values come from
-the design handoff (`ui/docs/design/docs/components.md` and the
-tokens); component examples are available in Storybook (`pnpm storybook`), grouped
-by level. A level only imports from the levels below it. Pages are the
+Screens are built from `@mikairo/ui` (the `ui` workspace package); this file
+lists the local kit in `src/shared/ui/` that the screens not yet moved still
+use. It gets nothing new and shrinks as screens move over. It follows atomic
+design. Visual values come from the design handoff
+(`ui/docs/design/docs/components.md` and the tokens); component examples are
+available in Storybook (`pnpm --filter web run storybook`), grouped by level. A level only imports from the levels below it. Pages are the
 `src/features/<module>/` screens, which compose kit components and own the
 data access.
 
@@ -35,11 +37,11 @@ data access.
 
 ## Molecules (`molecules/`)
 
-`ArchiveEmptyArt`, `DashboardEmptyArt`, `VerifyEmailArt`, `CategoryEmptyArt`, `AppLink`, `ProgressCaption`, `HabitMeta`, `AuthFooter`, `RadioGroup`, `PasswordRequirements`, `FeatureList`, `CycleIndicator`, `StackedForm`, `GridForm`, `FieldGroup`, `ControlGroup`, `PanelSection`, `ContentSection`, `CheckboxField`, `CheckboxListRow`, `RadioListRow`, `TimeField`, `TextField`, `PasswordField`, `TextAreaField`, `SelectField`,
+`AppLink`, `ProgressCaption`, `HabitMeta`, `RadioGroup`, `FeatureList`, `CycleIndicator`, `StackedForm`, `GridForm`, `FieldGroup`, `ControlGroup`, `PanelSection`, `ContentSection`, `CheckboxListRow`, `RadioListRow`, `TimeField`, `TextField`, `PasswordField`, `TextAreaField`, `SelectField`,
 `NumberWithUnit`, `Stepper`, `SegmentedControl`, `DayPicker`, `ColorPicker`,
-`RadioCard`, `PolicyLink`, `ExternalListRow`, `CategoryRow`, `CalendarDayRow`, `OrDivider`, `StepIndicator`, `FormSection`, `TimeChip`, `AddTimeChip`, `CategoryTag`, `PeriodCounter`,
+`RadioCard`, `ExternalListRow`, `CategoryRow`, `CalendarDayRow`, `StepIndicator`, `FormSection`, `TimeChip`, `AddTimeChip`, `CategoryTag`, `PeriodCounter`,
 `KpiCard`, `Banner`, `ActionBanner`, `EmptyState`, `ListRow`, `ListSection`,
-`ListMessage`, `CoinCounter`, `SyncIndicator`, `Tooltip`, `StreakShieldSlots`, `HabitCardSkeleton`.
+`ListMessage`, `CoinCounter`, `SyncIndicator`, `Tooltip`, `StreakShieldSlots`.
 
 `ListRow` takes an `iconTone` (`neutral`, `primary`, `success`, `gold`,
 `info`, `ember`, `danger`) for the tinted icon tiles of the shop activity and
@@ -52,13 +54,13 @@ row), `HeaderBar`, `BottomNav` (with the More sheet), `SideNav` (rail and
 collapsible sidebar with profile), `Dialog` (sheet, alert, dialog on the native `<dialog>`),
 `ConfirmDialog`, `ToastRegion`, `UpdateBanner`, `FocusTimer`, `MiniTimer`
 (floating and header), `Heatmap`, `BarList`, `PlannedVsLogged`, `ChartCard`
-(table alternative), `DonutChart` and `TrendLine` (Recharts, loaded only by
-the habit detail), `StreakShieldCard`, `MilestoneDialog`, `WeekStrip`, `WeekTable`, `CalendarGrid`, `CalendarDayDetail`, `CalendarDayList`, `IntegrationConnectCard`, `SyncReport`, `BrokenLinkCard`, `WalletBalanceCard`, `TodaySummary`, `CalendarBlockList`, `HabitSection`, `NotificationsBlockedCard`, `SessionCalendarBlock`, `HistoryGroup`, `CategoryList`.
+(table alternative), `DonutChart` and `TrendLine` (Recharts; no screen uses them
+until the habit detail returns), `StreakShieldCard`, `MilestoneDialog`, `WeekStrip`, `WeekTable`, `CalendarGrid`, `CalendarDayDetail`, `CalendarDayList`, `IntegrationConnectCard`, `SyncReport`, `BrokenLinkCard`, `WalletBalanceCard`, `TodaySummary`, `CalendarBlockList`, `HabitSection`, `NotificationsBlockedCard`, `SessionCalendarBlock`, `HistoryGroup`, `CategoryList`.
 
 ## Templates (`templates/`)
 
 `SessionSummary`, `PreviewSection`, `SideColumn`, `SplitLayout`, `AppShellTemplate`, `Page` (document title, h1, focus after navigation),
-`AuthTemplate`, `OnboardingTemplate`, `SettingsTemplate`,
+`OnboardingTemplate`, `SettingsTemplate`,
 `ErrorPage`.
 
 ## Design gaps covered with existing components

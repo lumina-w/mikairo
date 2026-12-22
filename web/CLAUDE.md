@@ -59,8 +59,10 @@ truth.
 - **Library components only.** Screens are built from `@mikairo/ui` (the
   `ui` workspace package, imported from its `dist/`; its tokens, theme and
   base styles are loaded in `src/app/styles/app.css`). A missing component is
-  asked of the `ui` component, never made here. The auth screens already use
-  it; `src/shared/ui/` (atoms, molecules, organisms, templates) holds the
+  asked of the `ui` component, never made here. Auth, the onboarding, the
+  Settings index, profile and sessions and every loading state (`PageLoading`,
+  through `src/app/layout/page-loader.tsx`) already use it;
+  `src/shared/ui/` (atoms, molecules, organisms, templates) holds the
   local components the other screens still use until they move over, and
   gets nothing new. Pages live in `src/features/<module>/`.
 - **Contract first.** No endpoint, field or enum outside `api/openapi.yaml`.

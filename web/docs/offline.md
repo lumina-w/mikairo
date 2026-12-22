@@ -1,12 +1,12 @@
 # Offline layer
 
-Last updated: 18-12-2026
+Last updated: 22-12-2026
 
 Client side of the sync protocol in
 `api/docs/architecture/offline-sync.md` (rule R13), which is canonical.
 Code: `src/shared/offline/`.
 
-## Dexie schema (version 5, `db.ts`)
+## Dexie schema (version 7, `db.ts`)
 
 | Table | Key | Content |
 |---|---|---|
@@ -19,7 +19,7 @@ Code: `src/shared/offline/`.
 | `sync_rejections` | `seq` | Conflicts and rejections for the sync report |
 | `sync_state` | `key` | `cursor`, `device_id`, `owner_user_id`, `last_synced_at` |
 | `query_cache` | `key` | Persisted TanStack Query cache (REST reads such as `/today`, `/week`, `/me`, `/meta/enums`) |
-| `ui_state` | `key` | Device-only state: the running focus session and the day whose report alert this device already showed (`alert:report_shown`) |
+| `ui_state` | `key` | Device-only state: the running focus session, the reminder occurrences this device already showed today (`alert:reminders_shown`) and the day whose report alert it already showed (`alert:report_shown`) |
 
 ## Writing (`outbox.ts`)
 
@@ -72,5 +72,12 @@ version 5 adds `metric_readings` (flow 14), version 6 adds
   wipes every table before the first sync.
 - Logout wipes the database and the query cache after a confirmation that
   names the unsynced changes.
-- Session expiry clears the server cache and keeps the outbox for the same
-  account, which syncs after signing in again.
+- Session expiry (a 401) forgets every cached query, the persisted cache and
+  the cached account (`forgetSession` in `src/features/account/use-me.ts`)
+  and keeps the outbox for the same account, which syncs after signing in
+  again.
+- The persisted cache is dropped when the app version or the API source
+  (mocks or real API) changes (`PERSIST_BUSTER` in `query-persister.ts`), and
+  kept for at most 7 days. A database this build cannot open (left by an
+  older build or a mocked dev server on the same origin) is deleted and the
+  page reloads once (`openLocalDatabase`).

@@ -1,6 +1,6 @@
 # Frontend architecture
 
-Last updated: 18-12-2026
+Last updated: 22-12-2026
 
 `web` is an offline-first PWA built with React, Vite, TypeScript,
 Tailwind, vite-plugin-pwa, Dexie.js (IndexedDB), Recharts and react-i18next.
@@ -18,21 +18,29 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 
 | Route | View | Guard |
 |---|---|---|
-| `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password` | Auth screens | Public; redirect to `/today` when signed in |
-| `/welcome/:step` | Onboarding steps | Signed in; a user with `onboarding_completed_at = null` is sent to `/welcome/preferences` after sign in |
+| `/login`, `/register`, `/forgot-password`, `/reset-password` | Auth screens | Public; redirect to `next` (or `/today`) when signed in |
+| `/verify-email`, `/auth/google` | Email verification and the Google sign-in return | Public |
+| `/welcome/:step?` | The twelve onboarding steps of flow 03 | Signed in; a user with `onboarding_completed_at = null` is sent to the first incomplete step (`src/features/onboarding/steps.ts`), and a later step opened by URL goes back there |
 | `/today` | Today; shows the redesign notice (`features/redesign/redesign-page.tsx`) until flows 08 and 10 rebuild it | Signed in |
-| `/week` | Week (header, per-day compliance, link to the week's report) | Signed in |
-| `/calendar` | Monthly calendar of compliance | Signed in |
-| `/sessions` | Sessions (start, running timer, day history) | Signed in; actions require a calendar connection |
+| `/week/:isoWeek?` | Week (header, per-day compliance, link to the week's report) | Signed in |
+| `/calendar/:param?` | Monthly calendar of compliance | Signed in |
+| `/sessions`, `/sessions/active`, `/sessions/:id/summary` | Sessions (start, running timer, day history, summary) | Signed in; actions require a calendar connection |
 | `/reports/:horizon?/:periodStart?` | Weekly, monthly and quarterly reports (flow 17, replaces the Dashboard); shows the redesign notice until its `@mikairo/ui` components exist | Signed in |
 | `/archive` | Archived habits; shows the redesign notice until flow 07 rebuilds it | Signed in |
 | `/habits/new`, `/habits/:id`, `/habits/:id/edit` | Habit form and detail; show the redesign notice until flows 06 and 07 rebuild them | Signed in |
 | `/categories/:id?` | Life areas and labels; shows the redesign notice until the tree screens are built | Signed in |
-| `/settings` and sub-routes (`profile`, `calendar`, `presets`, `import`, `privacy`) | Settings | Signed in |
+| `/shop` | Shop (wallet, coin activity, streak freezes) | Signed in |
+| `/settings` and sub-routes (`calendar`, `notifications`, `focus`, `privacy`, `sessions`, `sync`) | Settings; profile, onboarding answers and preferences are on the index (flow 04) | Signed in |
 
 Guards read the session state from the local store first (a cached
 `/api/v1/me` response) so a cold start offline opens the app; only an explicit
-401 from a refresh clears the session. Finishing the last onboarding step sends
+401 clears the session. The guards and the router error boundary then forget
+every cached query, the persisted cache and the cached account
+(`forgetSession` in `src/features/account/use-me.ts`) before sending the user
+to sign in, so a stale account never loops between the sign in and the app.
+The persisted cache is also dropped when the build or the API source changes
+(`PERSIST_BUSTER` in `src/shared/offline/query-persister.ts`: app version,
+mocks or real API). Finishing the last onboarding step sends
 `PATCH /me` with `onboarding_completed: true`, which stores
 `onboarding_completed_at` on the account, so the onboarding is not shown again
 on another device.
@@ -45,9 +53,12 @@ Three layers, each with one job:
    that are not synced tables (profile, calendar list, import results). Keyed
    by endpoint; persisted to IndexedDB so screens open offline.
 2. **Local database**: Dexie tables mirroring the entities of
-   `GET /sync/pull` (`categories`, `habits`, `reminders`, `habit_logs`,
-   `focus_sessions`, `focus_presets`, `period_results`, `milestones`,
-   `notifications`) plus `outbox`, `sync_state` and `sync_rejections`. Wallet,
+   `GET /sync/pull` (the user's `subcategories`, `labels`, `habits`,
+   `habit_horizons`, `goals`, `goal_metrics`, `metric_readings`,
+   `reminders`, `habit_logs`, `focus_sessions`, `stopwatch_runs`,
+   `focus_presets`, `backlog_stages`, `backlog_items`, `session_plan_items`,
+   `period_results`, `milestones`, `notifications`) plus `outbox`,
+   `sync_state` and `sync_rejections` (`web/docs/offline.md`). Wallet,
    reports and calendar events are REST reads kept by the server state
    cache (opened reports stay readable offline).
    Views read with live queries so the UI updates on any local write.
@@ -56,8 +67,10 @@ Three layers, each with one job:
 
 Business rule computations that the UI needs offline (period value, met /
 met target, streak, at risk, week header) live in a pure TypeScript module
-mirroring `/docs/product/business-rules.md`, with the same identifiers (R3, R5,
-...) in test names. The server remains the source of truth: after a sync, the
+mirroring `api/docs/product/business-rules.md`, with the same identifiers (R3,
+R5, ...) in test names. The module of the old rules was removed with the
+habit rules redesign (ADR 0020); it returns with the rebuilt habit screens
+(`web/docs/roadmap.md`). The server remains the source of truth: after a sync, the
 server-computed evaluations replace local estimates.
 
 ## Offline layer and outbox
@@ -131,7 +144,7 @@ applied when the user accepts, never mid-session.
 | App shell (HTML, JS, CSS, fonts, icons) | Precache with revisioned URLs; offline fallback to the shell |
 | `/api/v1/me`, `/api/v1/calendar/calendars` and other small GETs | Network first with a cached fallback (the TanStack persister covers the data; the SW does not cache API JSON itself to avoid stale auth state) |
 | `/api/v1/sync/*` | Network only; the outbox handles failures |
-| Translations (`/locales/*.json`) | Precache |
+| Translations (one JS chunk per namespace and language, from `src/shared/i18n/`) | Precache |
 | Images and charts | Rendered client-side from data; no remote images in the MVP |
 
 The service worker never caches authenticated API responses: offline data

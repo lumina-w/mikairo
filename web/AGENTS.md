@@ -12,8 +12,9 @@ fixed in the same change.
 The offline-first React PWA of Mi Kairo. Status: build phase; the design
 handoff (`ui/docs/design/`) and the API contract (`api/openapi.yaml`) are
 the sources of truth. Screens use the components of `@mikairo/ui` (the
-`ui` workspace package); `src/shared/ui/` keeps the local components the
-screens not yet moved over still use, and gets nothing new.
+`ui` workspace package; auth, the onboarding, part of Settings and every
+loading state use it already); `src/shared/ui/` keeps the local components
+the screens not yet moved over still use, and gets nothing new.
 
 ## Before any change
 
@@ -27,7 +28,7 @@ of `web/docs/`.
 
 1. Read the full task; identify the view, components and local tables it
    touches.
-2. Check the rule ids (R1 to R20) and the API operations involved.
+2. Check the rule ids (R1 to R31) and the API operations involved.
 3. Implement, test, commit, push the task branch, open a PR against `dev`.
 4. Report the result or the blocker.
 
