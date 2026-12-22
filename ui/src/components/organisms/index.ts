@@ -83,6 +83,15 @@ export type {
   GroupResultCardProps,
   GroupResultCardResult,
 } from '@/components/organisms/group-result-card';
+export { HabitCard } from '@/components/organisms/habit-card';
+export type {
+  HabitCardDay,
+  HabitCardProgress,
+  HabitCardProps,
+  HabitCardStatus,
+  HabitCardStreak,
+  HabitCardTitleProps,
+} from '@/components/organisms/habit-card';
 export { HabitPickerList } from '@/components/organisms/habit-picker-list';
 export type {
   HabitPickerItem,
@@ -108,6 +117,18 @@ export type {
   HorizonCardProps,
   HorizonCardResult,
 } from '@/components/organisms/horizon-card';
+export { LOG_NOTE_MAX_LENGTH, LogSheet } from '@/components/organisms/log-sheet';
+export type {
+  LogSheetDateField,
+  LogSheetErrors,
+  LogSheetLog,
+  LogSheetMoment,
+  LogSheetMomentField,
+  LogSheetNoteField,
+  LogSheetNumberField,
+  LogSheetProps,
+  LogSheetSaveProps,
+} from '@/components/organisms/log-sheet';
 export { MilestoneDialog } from '@/components/organisms/milestone-dialog';
 export type {
   MilestoneDialogCoins,
