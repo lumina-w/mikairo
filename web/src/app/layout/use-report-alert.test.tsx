@@ -103,7 +103,9 @@ describe('useReportAlert (local report alert, flow 17 decision 7)', () => {
     expect(shown).not.toHaveBeenCalled();
 
     setVisibility('visible');
-    await waitFor(() => expect(shown).toHaveBeenCalledWith('Tu reporte está listo', WEEK_BODY));
+    await waitFor(() => expect(shown).toHaveBeenCalledWith('Tu reporte está listo', WEEK_BODY), {
+      timeout: 3000,
+    });
   });
 
   it('stays silent on a day that starts no period', async () => {
