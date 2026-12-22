@@ -401,20 +401,23 @@ export function ChoiceStep({ answers, field, user }: StepProps & { field: Choice
 }
 
 const MAX_AREAS = 3;
+/** Areas per part of step 5: eight with their descriptions fit 360x640 three at a time. */
+const AREAS_PER_PART = 3;
 
-/** Step 5: one to three of the eight life areas, in two parts of four. */
+/** Step 5: one to three of the eight life areas, in parts of three. */
 export function AreasStep({ answers, user }: StepProps) {
   const { t, i18n } = useTranslation('onboarding');
   const areas = useLifeAreas();
   const update = useUpdateAnswers();
   const goNext = useGoNext('areas', user);
   const [value, setValue] = useState<string[]>(answers.focus_areas ?? []);
-  const [part, setPart] = useState<1 | 2>(1);
+  const [part, setPart] = useState(1);
   const title = t('areas.title');
-  // Eight areas with their descriptions do not fit one screen: four per part, one shared choice.
+  // Eight areas with their descriptions do not fit one screen: three per part, one shared choice.
   const all = areas.data ?? [];
-  const half = Math.ceil(all.length / 2);
-  const shown = part === 1 ? all.slice(0, half) : all.slice(half);
+  const parts = Math.max(1, Math.ceil(all.length / AREAS_PER_PART));
+  const last = part >= parts;
+  const shown = all.slice((part - 1) * AREAS_PER_PART, part * AREAS_PER_PART);
   const shownKeys = new Set<string>(shown.map((area) => area.key));
   const here = value.filter((key) => shownKeys.has(key));
   const elsewhere = value.filter((key) => !shownKeys.has(key));
@@ -424,14 +427,14 @@ export function AreasStep({ answers, user }: StepProps) {
       hasPassword={user.has_password}
       title={title}
       subtitle={t('areas.subtitle')}
-      subStep={{ current: part, total: 2 }}
-      onBack={part === 2 ? () => setPart(1) : undefined}
-      valid={part === 1 ? value.length <= MAX_AREAS : value.length > 0 && value.length <= MAX_AREAS}
+      subStep={{ current: part, total: parts }}
+      onBack={part > 1 ? () => setPart(part - 1) : undefined}
+      valid={last ? value.length > 0 && value.length <= MAX_AREAS : value.length <= MAX_AREAS}
       saving={update.isPending}
       failed={update.isError || areas.isError}
       onContinue={() => {
-        if (part === 1) {
-          setPart(2);
+        if (!last) {
+          setPart(part + 1);
           return;
         }
         update.mutate(

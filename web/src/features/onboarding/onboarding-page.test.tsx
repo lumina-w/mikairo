@@ -150,7 +150,7 @@ describe('onboarding page', () => {
     expect(account.answers().intent).toBe('build');
   });
 
-  it('offers the eight areas in two parts of four with one shared choice of up to three', async () => {
+  it('offers the eight areas in parts of three with one shared choice of up to three', async () => {
     const names = [
       'Salud',
       'Relaciones',
@@ -188,20 +188,27 @@ describe('onboarding page', () => {
     const { user } = renderAt('/welcome/intent');
     await user.click(await screen.findByRole('radio', { name: /Crear hábitos/ }));
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
-    expect(await screen.findByText(/· Parte 1 de 2$/)).toBeInTheDocument();
-    expect(await screen.findByRole('checkbox', { name: /Educación/ })).toBeInTheDocument();
-    expect(screen.queryByRole('checkbox', { name: /Dinero/ })).not.toBeInTheDocument();
+    expect(await screen.findByText(/· Parte 1 de 3$/)).toBeInTheDocument();
+    expect(await screen.findByRole('checkbox', { name: /Trabajo/ })).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /Educación/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole('checkbox', { name: /Salud/ }));
     await user.click(screen.getByRole('checkbox', { name: /Trabajo/ }));
     expect(screen.getByText('2 de 3 elegidas')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
-    expect(screen.getByText(/· Parte 2 de 2$/)).toBeInTheDocument();
+    expect(screen.getByText(/· Parte 2 de 3$/)).toBeInTheDocument();
     expect(screen.queryByRole('checkbox', { name: /Salud/ })).not.toBeInTheDocument();
     expect(screen.getByText('2 de 3 elegidas')).toBeInTheDocument();
     await user.click(screen.getByRole('checkbox', { name: /Dinero/ }));
     expect(screen.getByText('3 de 3 elegidas')).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /Ocio/ })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('checkbox', { name: /Propósito/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await user.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    expect(screen.getByText(/· Parte 3 de 3$/)).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Hogar/ })).toBeInTheDocument();
     expect(account.answers().focus_areas).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
     await waitFor(() =>
