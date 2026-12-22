@@ -52,6 +52,15 @@ production.
 | `GOOGLE_OAUTH_CLIENT_ID` | C, R | OAuth client for sign-in (scopes `openid email profile`) |
 | `GOOGLE_OAUTH_CLIENT_SECRET` | S, R | Its secret |
 
+Locally, Google answers `Error 400: invalid_request` to a sign-in started
+from `http://app.mikairo.localhost:5174`: it accepts plain `http` redirect
+URIs only on the host `localhost`. Open the app at `http://localhost:5174` to
+sign in with Google, with `localhost` added to `ALLOWED_HOSTS` and
+`http://localhost:5174` to `CSRF_TRUSTED_ORIGINS` and `CORS_ALLOWED_ORIGINS`
+in `.env.local`, and register
+`http://localhost:5174/api/v1/auth/accounts/google/login/callback/` as a
+redirect URI of the OAuth client.
+
 ## Calendar integration
 
 | Variable | Kind | Description |
