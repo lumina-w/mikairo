@@ -20,6 +20,7 @@ import { useAccountPreferences } from '@/app/layout/use-account-preferences';
 import { useHabitReminders } from '@/app/layout/use-habit-reminders';
 import { useReportAlert } from '@/app/layout/use-report-alert';
 import { useMe } from '@/features/account/use-me';
+import { SensitiveConsentBanner } from '@/features/privacy/sensitive-consent-banner';
 
 /** Signed-in shell container: route focus management plus the AppShell template. */
 export function AppShell() {
@@ -77,6 +78,7 @@ export function AppShell() {
       }
     >
       <ShellAlertBanner />
+      <SensitiveConsentBanner />
       <Suspense fallback={<PageLoader />}>
         <Outlet />
       </Suspense>

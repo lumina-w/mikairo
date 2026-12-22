@@ -84,99 +84,108 @@ export const routes: RouteObject[] = [
         element: <RequireAuth />,
         children: [
           {
-            path: '/welcome/:step?',
-            ...page(() => import('@/features/onboarding/onboarding-page'), 'OnboardingPage', [
-              'onboarding',
+            // A new privacy policy is accepted before the onboarding or the app opens (flow 05).
+            ...page(() => import('@/features/privacy/policy-renewal'), 'RequireCurrentPolicy', [
+              'settings',
               'auth',
             ]),
-          },
-          {
-            element: <RequireOnboarded />,
             children: [
-              // The habit form is a full-screen stepped form (SteppedFormTemplate) without the
-              // shell's bars, so the document never scrolls.
               {
-                path: '/habits/new',
-                ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
+                path: '/welcome/:step?',
+                ...page(() => import('@/features/onboarding/onboarding-page'), 'OnboardingPage', [
+                  'onboarding',
+                  'auth',
+                ]),
               },
               {
-                path: '/habits/:id/edit',
-                ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
-              },
-              {
-                ...page(() => import('@/app/layout/app-shell'), 'AppShell'),
+                element: <RequireOnboarded />,
                 children: [
-                  { path: '/', element: <Navigate to="/today" replace /> },
+                  // The habit form is a full-screen stepped form (SteppedFormTemplate) without the
+                  // shell's bars, so the document never scrolls.
                   {
-                    path: '/today',
+                    path: '/habits/new',
                     ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
                   },
                   {
-                    path: '/week/:isoWeek?',
-                    ...page(() => import('@/features/week/week-page'), 'WeekPage', [
-                      'week',
-                      'today',
-                    ]),
-                  },
-                  {
-                    path: '/calendar/:param?',
-                    ...page(() => import('@/features/calendar/calendar-page'), 'CalendarPage', [
-                      'calendar',
-                      'week',
-                    ]),
-                  },
-                  {
-                    path: '/habits/:id',
+                    path: '/habits/:id/edit',
                     ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
                   },
                   {
-                    path: '/categories/:id?',
-                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
-                  },
-                  {
-                    path: '/sessions',
-                    ...page(() => import('@/features/sessions/sessions-page'), 'SessionsPage', [
-                      'sessions',
-                      'settings',
-                    ]),
-                  },
-                  {
-                    path: '/sessions/active',
-                    ...page(
-                      () => import('@/features/sessions/active-session-page'),
-                      'ActiveSessionPage',
-                      ['sessions'],
-                    ),
-                  },
-                  {
-                    path: '/sessions/:id/summary',
-                    ...page(
-                      () => import('@/features/sessions/session-summary-page'),
-                      'SessionSummaryPage',
-                      ['sessions'],
-                    ),
-                  },
-                  {
-                    path: '/reports/:horizon?/:periodStart?',
-                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
-                  },
-                  {
-                    path: '/archive',
-                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
-                  },
-                  {
-                    path: '/shop',
-                    ...page(() => import('@/features/gamification/shop-page'), 'ShopPage', [
-                      'shop',
-                    ]),
-                  },
-                  {
-                    path: '/settings/*',
-                    ...page(() => import('@/features/settings/settings-page'), 'SettingsPage', [
-                      'settings',
-                      'onboarding',
-                      'auth',
-                    ]),
+                    ...page(() => import('@/app/layout/app-shell'), 'AppShell'),
+                    children: [
+                      { path: '/', element: <Navigate to="/today" replace /> },
+                      {
+                        path: '/today',
+                        ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
+                      },
+                      {
+                        path: '/week/:isoWeek?',
+                        ...page(() => import('@/features/week/week-page'), 'WeekPage', [
+                          'week',
+                          'today',
+                        ]),
+                      },
+                      {
+                        path: '/calendar/:param?',
+                        ...page(() => import('@/features/calendar/calendar-page'), 'CalendarPage', [
+                          'calendar',
+                          'week',
+                        ]),
+                      },
+                      {
+                        path: '/habits/:id',
+                        ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
+                      },
+                      {
+                        path: '/categories/:id?',
+                        ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
+                      },
+                      {
+                        path: '/sessions',
+                        ...page(() => import('@/features/sessions/sessions-page'), 'SessionsPage', [
+                          'sessions',
+                          'settings',
+                        ]),
+                      },
+                      {
+                        path: '/sessions/active',
+                        ...page(
+                          () => import('@/features/sessions/active-session-page'),
+                          'ActiveSessionPage',
+                          ['sessions'],
+                        ),
+                      },
+                      {
+                        path: '/sessions/:id/summary',
+                        ...page(
+                          () => import('@/features/sessions/session-summary-page'),
+                          'SessionSummaryPage',
+                          ['sessions'],
+                        ),
+                      },
+                      {
+                        path: '/reports/:horizon?/:periodStart?',
+                        ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
+                      },
+                      {
+                        path: '/archive',
+                        ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
+                      },
+                      {
+                        path: '/shop',
+                        ...page(() => import('@/features/gamification/shop-page'), 'ShopPage', [
+                          'shop',
+                        ]),
+                      },
+                      {
+                        path: '/settings/*',
+                        ...page(() => import('@/features/settings/settings-page'), 'SettingsPage', [
+                          'settings',
+                          'onboarding',
+                          'auth',
+                        ]),
+                      },
+                    ],
                   },
                 ],
               },

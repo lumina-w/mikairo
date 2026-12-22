@@ -23,11 +23,13 @@ import {
   LogOut,
   Target,
   Timer,
+  Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { type User, useUpdateMe } from '@/features/account/use-me';
+import { type User, useMe, useUpdateMe } from '@/features/account/use-me';
+import { DeleteAccountSheet } from '@/features/privacy/delete-account-sheet';
 import { passwordRules } from '@/features/auth/schemas';
 import {
   busy,
@@ -656,28 +658,42 @@ export function CalendarStep({ user, onIncomplete }: StepProps & { onIncomplete:
 
 /** Under 18 (R31): the birth date is not saved and the account can only sign out. */
 export function UnderageScreen() {
-  const { t } = useTranslation(['onboarding', 'common']);
+  const { t } = useTranslation(['onboarding', 'common', 'settings']);
   const navigate = useNavigate();
   const logout = useLogout();
+  const me = useMe();
+  const [deleting, setDeleting] = useState(false);
   const title = t('underage.title', { appName: env.appName });
   return (
-    <InterstitialTemplate
-      mainId="main"
-      productName={env.appName}
-      tagline={t('common:app.tagline')}
-      documentTitle={t('common:pageTitle', { page: title })}
-      title={title}
-      subtitle={t('underage.subtitle')}
-      actions={
-        <Button
-          icon={LogOut}
-          fullWidth
-          onClick={() => logout.mutate(undefined, { onSettled: () => void navigate('/login') })}
-          {...busy(logout.isPending, t('underage.signingOut'))}
-        >
-          {t('underage.signOut')}
-        </Button>
-      }
-    />
+    <>
+      <InterstitialTemplate
+        mainId="main"
+        productName={env.appName}
+        tagline={t('common:app.tagline')}
+        documentTitle={t('common:pageTitle', { page: title })}
+        title={title}
+        subtitle={t('underage.subtitle')}
+        actions={
+          <>
+            <Button
+              icon={LogOut}
+              fullWidth
+              onClick={() => logout.mutate(undefined, { onSettled: () => void navigate('/login') })}
+              {...busy(logout.isPending, t('underage.signingOut'))}
+            >
+              {t('underage.signOut')}
+            </Button>
+            {me.data ? (
+              <Button variant="secondary" icon={Trash2} fullWidth onClick={() => setDeleting(true)}>
+                {t('settings:privacy.deleteAccount')}
+              </Button>
+            ) : null}
+          </>
+        }
+      />
+      {me.data ? (
+        <DeleteAccountSheet open={deleting} onClose={() => setDeleting(false)} user={me.data} />
+      ) : null}
+    </>
   );
 }

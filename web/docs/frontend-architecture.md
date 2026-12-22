@@ -128,11 +128,24 @@ sequenceDiagram
   sign-in screen). `410 account_restore_unavailable` shows that the time to
   cancel has passed and asks to sign in again. It needs a connection; the
   PWA never holds a restore token.
-- **Sensitive data consent** in `/settings/privacy`: a `Switch` row bound to
-  `User.sensitive_data_consent` with a short explanation (withdrawing deletes
-  no data; to delete it, delete the account). Turning it off opens a
-  `ConfirmDialog` first; turning it on saves at once. Both send
-  `PATCH /me` and need a connection, like the rest of the privacy screen.
+- **Account privacy** (flow 05) in `/settings/privacy`, in this order: the
+  accepted policy version and its link, the export card, the sensitive data
+  consent and the account deletion. The export (`useDataExport` in
+  `src/features/privacy/`) queues the archive with `POST /me/export`, keeps
+  the job id in `?export=` (the `export_ready` notice opens that address) and
+  polls `GET /me/exports/{id}` until the ZIP comes back. The consent is a
+  switch row bound to `User.sensitive_data_consent`: turning it off opens a
+  `ConfirmDialog` first (nothing is deleted, nothing new is saved while it is
+  withdrawn), turning it on saves at once; both send `PATCH /me` and need a
+  connection. While it is withdrawn Today shows a Banner to give it again.
+  The deletion sheet (`DeleteAccountSheet`) signs in again with the password,
+  or with Google for an account without one (it comes back to `?delete=1`),
+  asks for the email typed and sends `DELETE /me`, then wipes the device and
+  goes to sign in; it also opens from the renewal and under 18 screens.
+- **Policy renewal**: `RequireCurrentPolicy` (a lazy route inside
+  `RequireAuth`, above the onboarding and the app) shows the renewal screen
+  while `User.privacy_policy_current` is false, and accepts the version of
+  `GET /meta/enums` with `POST /me/privacy-acceptance`.
 
 ## Service worker and caching
 

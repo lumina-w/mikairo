@@ -86,6 +86,30 @@ describe('describeError', () => {
   });
 });
 
+describe('flow 05 errors', () => {
+  const codes: [number, string][] = [
+    [422, 'sensitive_consent_required'],
+    [400, 'validation_error'],
+    [400, 'confirmation_mismatch'],
+    [401, 'reauthentication_required'],
+    [410, 'export_expired'],
+    [409, 'account_pending_deletion'],
+    [410, 'account_restore_unavailable'],
+    [429, 'rate_limited'],
+  ];
+
+  it('shows the translated detail of each code, and words without a status or code otherwise', () => {
+    for (const [status, code] of codes) {
+      expect(describeError(failure(status, { code, detail: `Detalle de ${status}` }))).toBe(
+        `Detalle de ${status}`,
+      );
+      const words = describeError(failure(status, { code }));
+      expect(words).not.toMatch(/\d{3}/);
+      expect(words).not.toContain(code);
+    }
+  });
+});
+
 describe('waitWords', () => {
   it('rounds up to seconds, minutes or hours in the active language', async () => {
     expect(waitWords(1)).toBe('en 1 segundo');

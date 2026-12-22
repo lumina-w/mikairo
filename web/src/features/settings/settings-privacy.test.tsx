@@ -1,14 +1,28 @@
 import { dismissToast, Toaster } from '@mikairo/ui';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { http } from '@/mocks/http';
+import { example } from '@/mocks/examples';
 import { mockSession } from '@/mocks/state';
+import type { User } from '@/features/account/use-me';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
 import { SettingsPrivacy } from '@/features/settings/settings-privacy';
 
 const server = setupMockServer();
+
+// jsdom has no object URLs; the ready export links to one.
+beforeAll(() => {
+  vi.stubGlobal(
+    'URL',
+    Object.assign(URL, {
+      createObjectURL: () => 'blob:mock-export',
+      revokeObjectURL: () => undefined,
+    }),
+  );
+});
+afterAll(() => vi.unstubAllGlobals());
 
 beforeEach(() => {
   mockSession.signedIn = true;
@@ -55,7 +69,7 @@ describe('sensitive data consent in Settings (owner decision of 10-11-2026)', ()
     await user.click(consent);
     const dialog = await screen.findByRole('alertdialog');
     expect(dialog).toHaveTextContent('¿Retirar la autorización de datos sensibles?');
-    expect(dialog).toHaveTextContent('Tus hábitos y registros no se borran.');
+    expect(dialog).toHaveTextContent('No borramos nada, pero no guardaremos hábitos');
     expect(patches).toEqual([]);
 
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
@@ -106,5 +120,107 @@ describe('sensitive data consent in Settings (owner decision of 10-11-2026)', ()
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
     await waitFor(() => expect(consent).toHaveAttribute('aria-checked', 'false'));
     expect(patches.at(-1)).toEqual({ sensitive_data_consent: false });
+  });
+});
+
+describe('data export (flow 05, decision 3)', () => {
+  it('queues the archive, says it is being prepared, then links to the ZIP', async () => {
+    const { user } = renderPrivacy();
+    await user.click(await screen.findByRole('button', { name: 'Exportar mis datos' }));
+    expect(await screen.findByText('Preparando')).toBeInTheDocument();
+    const link = await screen.findByRole(
+      'link',
+      { name: 'Descargar el archivo' },
+      { timeout: 8000 },
+    );
+    expect(link).toHaveAttribute('href', 'blob:mock-export');
+    expect(screen.getByText('Listo')).toBeInTheDocument();
+    expect(screen.getByText(/^ZIP de /)).toBeInTheDocument();
+  }, 15000);
+
+  it('offers to try again when the export cannot be queued', async () => {
+    server.use(
+      http.post(
+        '/me/export',
+        () =>
+          HttpResponse.json(
+            { type: 'x', title: 'Server error', status: 500, code: 'server_error' },
+            { status: 500 },
+          ),
+        { once: true },
+      ),
+    );
+    const { user } = renderPrivacy();
+    await user.click(await screen.findByRole('button', { name: 'Exportar mis datos' }));
+    expect(await screen.findByText('Falló')).toBeInTheDocument();
+    expect(
+      screen.getByText('No pudimos preparar el archivo. Inténtalo de nuevo.'),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Intentar de nuevo' }));
+    expect(await screen.findByText('Preparando')).toBeInTheDocument();
+  });
+});
+
+describe('account deletion (flow 05, decision 6)', () => {
+  async function openSheet() {
+    const rendered = renderPrivacy();
+    await rendered.user.click(await screen.findByRole('button', { name: /Eliminar cuenta/ }));
+    const sheet = await screen.findByRole('dialog', { name: '¿Eliminar tu cuenta?' });
+    return { ...rendered, sheet };
+  }
+
+  it('lists what is deleted and waits for the password and the email', async () => {
+    const { sheet } = await openSheet();
+    expect(sheet).toHaveTextContent('Hábitos y registros');
+    expect(sheet).toHaveTextContent('Conexión con el calendario');
+    expect(within(sheet).getByRole('button', { name: 'Exportar primero' })).toBeInTheDocument();
+    expect(within(sheet).getByRole('button', { name: 'Eliminar cuenta' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
+  it('says so when the password or the email is wrong', async () => {
+    const { user, sheet } = await openSheet();
+    await user.type(within(sheet).getByLabelText(/Tu contraseña/), 'wrong');
+    await user.type(within(sheet).getByLabelText(/Tu correo/), 'otra@example.com');
+    await user.click(within(sheet).getByRole('button', { name: 'Eliminar cuenta' }));
+    expect(
+      await within(sheet).findByText('El correo no coincide con el de tu cuenta.'),
+    ).toBeInTheDocument();
+
+    await user.clear(within(sheet).getByLabelText(/Tu correo/));
+    await user.type(within(sheet).getByLabelText(/Tu correo/), 'ana@example.com');
+    await user.click(within(sheet).getByRole('button', { name: 'Eliminar cuenta' }));
+    expect(await within(sheet).findByText('La contraseña no es correcta.')).toBeInTheDocument();
+  });
+
+  it('closes the account, forgets the device and says when it is purged', async () => {
+    const deletes: unknown[] = [];
+    server.events.on('request:start', ({ request }) => {
+      if (request.method === 'DELETE' && new URL(request.url).pathname.endsWith('/me'))
+        void request
+          .clone()
+          .json()
+          .then((body) => deletes.push(body));
+    });
+    const { user, sheet } = await openSheet();
+    await user.type(within(sheet).getByLabelText(/Tu contraseña/), 'secret-pass');
+    await user.type(within(sheet).getByLabelText(/Tu correo/), 'ANA@example.com');
+    await user.click(within(sheet).getByRole('button', { name: 'Eliminar cuenta' }));
+    await waitFor(() => expect(toastRegion()).toHaveTextContent('Tu cuenta se eliminará el'));
+    expect(deletes).toEqual([{ confirm_email: 'ANA@example.com' }]);
+    mockSession.signedIn = true;
+  });
+
+  it('asks an account without a password to sign in again with Google', async () => {
+    server.use(
+      http.get('/me', () => HttpResponse.json({ ...example<User>('getMe'), has_password: false })),
+    );
+    const { sheet } = await openSheet();
+    expect(
+      within(sheet).getByRole('button', { name: /Volver a entrar con Google/ }),
+    ).toBeInTheDocument();
+    expect(within(sheet).queryByLabelText(/Tu contraseña/)).not.toBeInTheDocument();
   });
 });

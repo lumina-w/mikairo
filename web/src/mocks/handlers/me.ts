@@ -6,6 +6,11 @@ import { mockSession } from '@/mocks/state';
 
 type User = components['schemas']['User'];
 type Answers = components['schemas']['OnboardingAnswers'];
+type DataExport = components['schemas']['DataExport'];
+
+/** How long the mock export stays pending before its ZIP is served. */
+export const MOCK_EXPORT_MS = 1500;
+let exportJob: { job: DataExport; readyAt: number } | null = null;
 
 let user: User = {
   ...example<User>('getMe'),
@@ -61,6 +66,58 @@ export const meHandlers = [
           : null;
     user = { ...user, ...patch, onboarding_completed_at, updated_at: now };
     return HttpResponse.json(user);
+  }),
+  // Flow 05: one pending export at a time (200 answers it again), ready after MOCK_EXPORT_MS.
+  http.post('/me/export', () => {
+    if (exportJob && Date.now() < exportJob.readyAt)
+      return HttpResponse.json(exportJob.job, { status: 200 });
+    exportJob = {
+      job: {
+        id: crypto.randomUUID(),
+        status: 'pending',
+        size_bytes: null,
+        created_at: new Date().toISOString(),
+        ready_at: null,
+        expires_at: null,
+      },
+      readyAt: Date.now() + MOCK_EXPORT_MS,
+    };
+    return HttpResponse.json(exportJob.job, { status: 202 });
+  }),
+  http.get('/me/exports/{id}', ({ params }) => {
+    if (!exportJob || exportJob.job.id !== params.id)
+      return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+    if (Date.now() < exportJob.readyAt) return HttpResponse.json(exportJob.job, { status: 202 });
+    return new HttpResponse(new Blob(['PK mock archive'], { type: 'application/zip' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/zip' },
+    }) as never;
+  }),
+  http.post('/me/privacy-acceptance', async ({ request }) => {
+    const { version } = await request.json();
+    user = {
+      ...user,
+      privacy_policy_version: version,
+      privacy_policy_current: true,
+      updated_at: new Date().toISOString(),
+    };
+    return HttpResponse.json(user);
+  }),
+  http.delete('/me', async ({ request }) => {
+    const { confirm_email: email } = await request.json();
+    if (email.toLowerCase() !== user.email.toLowerCase())
+      return HttpResponse.json(problem(400, 'confirmation_mismatch', 'Email does not match'), {
+        status: 400,
+      });
+    const now = new Date();
+    mockSession.signedIn = false;
+    return HttpResponse.json(
+      {
+        deleted_at: now.toISOString(),
+        purge_after: new Date(now.getTime() + 7 * 86_400_000).toISOString(),
+      },
+      { status: 202 },
+    );
   }),
   http.get('/me/onboarding-answers', () => HttpResponse.json(answers)),
   http.patch('/me/onboarding-answers', async ({ request }) => {

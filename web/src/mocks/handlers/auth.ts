@@ -147,6 +147,16 @@ export const authHandlers = [
     mockSession.signedIn = false;
     return HttpResponse.json(notAuthenticated(), { status: 401 });
   }),
+  // Signing in again before deleting the account: "wrong" fails like a wrong login password.
+  http.post('/auth/browser/v1/auth/reauthenticate', async ({ request }) => {
+    const body = (await (request as Request).json()) as { password?: string };
+    if (body.password === 'wrong')
+      return HttpResponse.json(
+        fieldError(400, 'incorrect_password', 'Incorrect password.', 'password'),
+        { status: 400 },
+      );
+    return HttpResponse.json(authenticated());
+  }),
   http.post('/auth/browser/v1/auth/login', async ({ request }) => {
     const body = (await (request as Request).json()) as { email?: string; password?: string };
     if (body.password === 'wrong')

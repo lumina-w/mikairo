@@ -57,7 +57,9 @@ export function noticeTarget(notice: AppNotification): string | null {
     case 'calendar_link_broken':
       return '/settings/calendar';
     case 'export_ready':
-      return '/settings/privacy';
+      return typeof payload.export_id === 'string'
+        ? `/settings/privacy?export=${encodeURIComponent(payload.export_id)}`
+        : '/settings/privacy';
     case 'goal_closed':
     case 'goal_progress':
       return null; // the goal screens wait for their @mikairo/ui components (flow 14)
