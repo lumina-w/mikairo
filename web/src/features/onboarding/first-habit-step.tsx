@@ -19,12 +19,15 @@ import { useLifeTree } from '@/features/categories/use-life-tree';
 import { useCreateHabit } from '@/features/habits/use-habits';
 import {
   ALL_DAYS,
+  chosenTree,
   draftProblems,
   type Currency,
   type FirstHabitDraft,
   type IsoWeekday,
   type MeasureUnit,
+  subcategoryRefusal,
   suggestedValues,
+  type SubcategoryRefusal,
   TITLE_MAX,
   toHabitCreate,
 } from '@/features/onboarding/first-habit';
@@ -34,6 +37,7 @@ import { isApiError } from '@/shared/api/problem';
 import type { components } from '@/shared/api/schema.gen';
 
 type Subcategory = components['schemas']['Subcategory'];
+type OnboardingAnswers = components['schemas']['OnboardingAnswers'];
 
 /** A tree name in the reader's language, the other one when it is missing (custom subcategories). */
 function nameIn(item: { name_es: string | null; name_en: string | null }, locale: string): string {
@@ -54,7 +58,15 @@ function Labeled({ id, label, children }: { id: string; label: string; children:
 }
 
 /** Step 11: the first free habit, with the core of the flow 06 form (`POST /habits`). */
-export function FirstHabitStep({ hasHabit, user }: { hasHabit: boolean; user: User }) {
+export function FirstHabitStep({
+  answers,
+  hasHabit,
+  user,
+}: {
+  answers: OnboardingAnswers;
+  hasHabit: boolean;
+  user: User;
+}) {
   const { t, i18n } = useTranslation('onboarding');
   const navigate = useNavigate();
   const tree = useLifeTree();
@@ -74,19 +86,22 @@ export function FirstHabitStep({ hasHabit, user }: { hasHabit: boolean; user: Us
   const [timesPerPeriod, setTimesPerPeriod] = useState(3);
   const [horizon, setHorizon] = useState<7 | 30 | 90>(30);
   const [titleError, setTitleError] = useState<string>();
+  const [refusal, setRefusal] = useState<SubcategoryRefusal>();
   const [touched, setTouched] = useState(false);
+
+  const offered = useMemo(() => chosenTree(tree.data ?? [], answers), [tree.data, answers]);
 
   const subcategories = useMemo(() => {
     const byId = new Map<string, Subcategory>();
-    for (const area of tree.data ?? [])
+    for (const area of offered)
       for (const category of area.categories)
         for (const subcategory of category.subcategories) byId.set(subcategory.id, subcategory);
     return byId;
-  }, [tree.data]);
+  }, [offered]);
 
   const areas = useMemo<TreePickerArea[]>(
     () =>
-      (tree.data ?? []).map((area) => ({
+      offered.map((area) => ({
         key: area.key,
         name: nameIn(area, locale),
         description: locale.startsWith('en') ? area.description_en : area.description_es,
@@ -101,7 +116,7 @@ export function FirstHabitStep({ hasHabit, user }: { hasHabit: boolean; user: Us
           })),
         })),
       })),
-    [tree.data, locale],
+    [offered, locale],
   );
 
   const subcategory = subcategoryId ? subcategories.get(subcategoryId) : undefined;
@@ -117,6 +132,7 @@ export function FirstHabitStep({ hasHabit, user }: { hasHabit: boolean; user: Us
     const next = subcategories.get(id);
     if (!next) return;
     setSubcategoryId(id);
+    setRefusal(undefined);
     setUnit(next.default_unit);
     applySuggestion(next, next.default_unit, currency);
   };
@@ -139,11 +155,15 @@ export function FirstHabitStep({ hasHabit, user }: { hasHabit: boolean; user: Us
   const save = () => {
     if (!draft) return;
     setTitleError(undefined);
+    setRefusal(undefined);
     create.mutate(toHabitCreate(draft), {
       onSuccess: () => void navigate(`/welcome/${nextStep('first-habit', user.has_password)}`),
       onError: (error) => {
         if (!isApiError(error)) return;
-        if (error.code === 'title_has_digits') setTitleError(t('firstHabit.errors.titleDigits'));
+        const refused = subcategoryRefusal(error.fieldErrors.subcategory?.[0]?.code);
+        if (error.status === 400 && refused) setRefusal(refused);
+        else if (error.code === 'title_has_digits')
+          setTitleError(t('firstHabit.errors.titleDigits'));
         else if (error.code === 'habit_title_taken')
           setTitleError(t('firstHabit.errors.titleTaken'));
         else if (error.status === 400 && error.fieldErrors.title?.[0])
@@ -161,7 +181,7 @@ export function FirstHabitStep({ hasHabit, user }: { hasHabit: boolean; user: Us
     rangeUnderflow: t('firstHabit.errors.number'),
     rangeOverflow: t('firstHabit.errors.number'),
   };
-  const fieldFailed = titleError !== undefined;
+  const fieldFailed = titleError !== undefined || refusal !== undefined;
 
   if (hasHabit)
     return (
@@ -203,6 +223,7 @@ export function FirstHabitStep({ hasHabit, user }: { hasHabit: boolean; user: Us
           loading={tree.isPending}
           value={subcategoryId}
           onValueChange={pickSubcategory}
+          error={refusal ? t(`firstHabit.errors.${refusal}`) : undefined}
           onOther={() => undefined}
           otherDisabled
           otherDisabledReason={t('firstHabit.otherLater')}

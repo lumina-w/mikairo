@@ -261,7 +261,9 @@
       "minimum": "The minimum must be above zero.",
       "target": "The target cannot be below the minimum.",
       "targetQuit": "The target goes from 0 to the limit.",
-      "days": "Pick at least one day."
+      "days": "Pick at least one day.",
+      "area_not_chosen": "Choose a subcategory from the areas you picked.",
+      "polarity_not_chosen": "Choose a subcategory of the kind of habit you picked."
     },
     "unitEmpty": "No units."
   },

@@ -6,11 +6,14 @@ import type { User } from '@/features/account/use-me';
 import { OnboardingPage } from '@/features/onboarding/onboarding-page';
 import type { Habit } from '@/features/habits/use-habits';
 import type { OnboardingAnswers } from '@/features/onboarding/use-onboarding';
+import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
+
+type LifeAreaTree = components['schemas']['LifeAreaTree'];
 
 const server = setupMockServer();
 
@@ -179,5 +182,56 @@ describe('onboarding page', () => {
       target: 3000,
       frequency: 'daily',
     });
+  });
+
+  it('offers only the chosen areas and shows the refusal of the API on the tree', async () => {
+    const answered: OnboardingAnswers = {
+      intent: 'build',
+      focus_areas: ['health'],
+      experience_level: 3,
+      main_obstacle: 'time',
+      daily_minutes: '15',
+      current_tracking: 'none',
+      updated_at: null,
+    };
+    pendingAccount();
+    const user = example<User>('getMe');
+    localStorage.setItem(
+      `onboarding:${user.id}`,
+      JSON.stringify({ preferences: true, plan: true }),
+    );
+    const health = example<LifeAreaTree[]>('getLifeAreaTree')[0];
+    if (!health) throw new Error('The contract example has no life area');
+    const money: LifeAreaTree = { ...health, key: 'money', name_es: 'Dinero', name_en: 'Money' };
+    server.use(
+      http.get('/life-areas/tree', () => HttpResponse.json([health, money])),
+      http.get('/me/onboarding-answers', () => HttpResponse.json(answered)),
+      http.get('/habits', () =>
+        HttpResponse.json({ count: 0, next: null, previous: null, results: [] }),
+      ),
+      http.post('/habits', () =>
+        HttpResponse.json(
+          {
+            type: 'about:blank',
+            title: 'Invalid',
+            status: 400,
+            code: 'validation_error',
+            errors: { subcategory: [{ code: 'area_not_chosen', message: 'Not chosen.' }] },
+          },
+          { status: 400 },
+        ),
+      ),
+    );
+    const { user: actor } = renderAt('/welcome');
+    await actor.click(await screen.findByRole('button', { name: /Salud/ }));
+    expect(screen.queryByRole('button', { name: /Dinero/ })).not.toBeInTheDocument();
+    await actor.click(screen.getByRole('button', { name: /Física/ }));
+    await actor.click(screen.getByText('Hidratación'));
+    await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
+    await actor.click(screen.getByRole('button', { name: 'Continuar' }));
+    expect(
+      await screen.findByText('Elige una subcategoría de las áreas que escogiste.'),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit');
   });
 });

@@ -261,7 +261,9 @@
       "minimum": "El mínimo debe ser mayor que cero.",
       "target": "El objetivo no puede ser menor que el mínimo.",
       "targetQuit": "El objetivo va de 0 al límite.",
-      "days": "Elige al menos un día."
+      "days": "Elige al menos un día.",
+      "area_not_chosen": "Elige una subcategoría de las áreas que escogiste.",
+      "polarity_not_chosen": "Elige una subcategoría del tipo de hábito que escogiste."
     },
     "unitEmpty": "No hay unidades."
   },
