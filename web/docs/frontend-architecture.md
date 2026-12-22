@@ -131,9 +131,12 @@ sequenceDiagram
 - **Account privacy** (flow 05) in `/settings/privacy`, in this order: the
   accepted policy version and its link, the export card, the sensitive data
   consent and the account deletion. The export (`useDataExport` in
-  `src/features/privacy/`) queues the archive with `POST /me/export`, keeps
-  the job id in `?export=` (the `export_ready` notice opens that address) and
-  polls `GET /me/exports/{id}` until the ZIP comes back. The consent is a
+  `src/features/privacy/`) reads the newest export from
+  `GET /me/exports/latest` (polled while it is prepared, so a reload or another
+  device finds it), queues a new one with `POST /me/export` and links the ready
+  archive to `GET /me/exports/{id}`, which the browser opens only on the
+  person's click; the card shows the size and until when it can be
+  downloaded, or that it expired. The consent is a
   switch row bound to `User.sensitive_data_consent`: turning it off opens a
   `ConfirmDialog` first (nothing is deleted, nothing new is saved while it is
   withdrawn), turning it on saves at once; both send `PATCH /me` and need a

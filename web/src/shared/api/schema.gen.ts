@@ -470,7 +470,7 @@ export interface paths {
     post?: never;
     /**
      * Delete the account
-     * @description Requires a session reauthenticated in the last `REAUTH_MAX_AGE_SECONDS` (300) and `confirm_email` equal to the account email. Sets `deleted_at`, ends every session, revokes the calendar token and schedules the purge after `ACCOUNT_DELETION_GRACE_DAYS` (7). `AuditLog` `account_delete`. An informational email is sent; it says that signing in before `purge_after` offers to cancel the deletion (`/auth/restore`).
+     * @description Requires a session reauthenticated in the last `REAUTH_MAX_AGE_SECONDS` (300): the password, or for an account without a password a Google sign-in completed in that window (flow 05); and `confirm_email` equal to the account email. Sets `deleted_at`, ends every session, revokes the calendar token and schedules the purge after `ACCOUNT_DELETION_GRACE_DAYS` (7). `AuditLog` `account_delete`. An informational email is sent; it says that signing in before `purge_after` offers to cancel the deletion (`/auth/restore`).
      *
      *     **Permission:** Authenticated user, recently reauthenticated.
      *
@@ -566,6 +566,30 @@ export interface paths {
      *     **Rate limit scope:** `export`.
      */
     post: operations['requestExport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/me/exports/latest': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Newest export status
+     * @description The person's newest export as JSON, whatever its status, so the app shows the export card after a reload without downloading the archive (flow 05). A `ready` export past `expires_at` reads `expired`. The archive itself is `GET /me/exports/{id}`. `404` when the person has no export.
+     *
+     *     **Permission:** Authenticated user; only their own exports.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getLatestExport'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -5997,6 +6021,39 @@ export interface operations {
       };
       401: components['responses']['Unauthorized'];
       422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getLatestExport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Newest export */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7b27c39a-1a2c-497a-8f5a-6b7c8d9e0f1a",
+           *       "status": "ready",
+           *       "size_bytes": 48213,
+           *       "created_at": "2026-11-09T14:30:00Z",
+           *       "ready_at": "2026-11-09T14:31:05Z",
+           *       "expires_at": "2026-11-12T14:31:05Z"
+           *     }
+           */
+          'application/json': components['schemas']['DataExport'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
       429: components['responses']['TooManyRequests'];
     };
   };

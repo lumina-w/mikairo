@@ -19,16 +19,23 @@ import { useMe, useUpdateMe, type User } from '@/features/account/use-me';
 import { DELETE_PARAM, DeleteAccountSheet } from '@/features/privacy/delete-account-sheet';
 import { useDataExport } from '@/features/privacy/use-data-export';
 import { useOnline } from '@/shared/hooks/use-online';
+import { formatInstant } from '@/shared/lib/dates';
 import { formatBytes } from '@/shared/lib/format';
 
 /** The export card (decision 3): offer, preparing, the ZIP with its size, or try again. */
-function ExportSection({ exporter }: { exporter: ReturnType<typeof useDataExport> }) {
+function ExportSection({
+  exporter,
+  timeZone,
+}: {
+  exporter: ReturnType<typeof useDataExport>;
+  timeZone: string;
+}) {
   const { t, i18n } = useTranslation('settings');
   const online = useOnline();
   const offline = online
     ? {}
     : { exportDisabled: true as const, exportDisabledReason: t('privacy.exportOffline') };
-  const { view, href } = exporter;
+  const { view } = exporter;
   const common = { title: t('privacy.export'), headingLevel: 2 as const };
   let state: ExportStatusCardProps;
   if (view.status === 'pending')
@@ -38,16 +45,25 @@ function ExportSection({ exporter }: { exporter: ReturnType<typeof useDataExport
       statusLabel: t('privacy.exportStatus.pending'),
       detail: t('privacy.exportPending'),
     };
-  else if (view.status === 'ready' && href)
+  else if (view.status === 'ready') {
+    const date = view.expiresAt
+      ? formatInstant(view.expiresAt, timeZone, i18n.language, {
+          dateStyle: 'long',
+          timeStyle: 'short',
+        })
+      : '';
     state = {
       ...common,
       status: 'ready',
       statusLabel: t('privacy.exportStatus.ready'),
       downloadLabel: t('privacy.download'),
-      href,
-      detail: t('privacy.exportReady', { size: formatBytes(view.file.size, i18n.language) }),
+      href: view.href,
+      detail:
+        view.sizeBytes === null
+          ? t('privacy.exportReadyNoSize', { date })
+          : t('privacy.exportReady', { size: formatBytes(view.sizeBytes, i18n.language), date }),
     };
-  else if (view.status === 'failed')
+  } else if (view.status === 'failed')
     state = {
       ...common,
       ...offline,
@@ -64,7 +80,7 @@ function ExportSection({ exporter }: { exporter: ReturnType<typeof useDataExport
       status: 'idle',
       exportLabel: t('privacy.exportBtn'),
       onExport: exporter.start,
-      detail: t('privacy.exportHelp'),
+      detail: t(view.status === 'expired' ? 'privacy.exportExpired' : 'privacy.exportHelp'),
     };
   return <ExportStatusCard {...state} />;
 }
@@ -190,7 +206,7 @@ export function SettingsPrivacy() {
           />
         ) : null}
       </ListSection>
-      <ExportSection exporter={exporter} />
+      <ExportSection exporter={exporter} timeZone={user.timezone} />
       <ConsentSection user={user} />
       <ListSection title={t('privacy.accountSection')}>
         <ListRow
@@ -208,8 +224,7 @@ export function SettingsPrivacy() {
         user={user}
         onExportFirst={() => {
           closeDelete();
-          if (exporter.view.status === 'idle' || exporter.view.status === 'failed')
-            exporter.start();
+          if (['idle', 'failed', 'expired'].includes(exporter.view.status)) exporter.start();
         }}
       />
     </Stack>

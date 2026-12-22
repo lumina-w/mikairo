@@ -12,6 +12,11 @@ type DataExport = components['schemas']['DataExport'];
 export const MOCK_EXPORT_MS = 1500;
 let exportJob: { job: DataExport; readyAt: number } | null = null;
 
+/** Forgets the mock export, so each test starts with none. */
+export function resetMockExport(): void {
+  exportJob = null;
+}
+
 let user: User = {
   ...example<User>('getMe'),
   ...(mockSession.onboardingPending ? { onboarding_completed_at: null, birth_date: null } : {}),
@@ -83,6 +88,19 @@ export const meHandlers = [
       readyAt: Date.now() + MOCK_EXPORT_MS,
     };
     return HttpResponse.json(exportJob.job, { status: 202 });
+  }),
+  http.get('/me/exports/latest', () => {
+    if (!exportJob)
+      return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+    if (Date.now() < exportJob.readyAt) return HttpResponse.json(exportJob.job);
+    const readyAt = new Date(exportJob.readyAt);
+    return HttpResponse.json({
+      ...exportJob.job,
+      status: 'ready' as const,
+      size_bytes: 2_400_000,
+      ready_at: readyAt.toISOString(),
+      expires_at: new Date(exportJob.readyAt + 72 * 3600 * 1000).toISOString(),
+    });
   }),
   http.get('/me/exports/{id}', ({ params }) => {
     if (!exportJob || exportJob.job.id !== params.id)

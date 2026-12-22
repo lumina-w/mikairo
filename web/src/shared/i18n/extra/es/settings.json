@@ -49,7 +49,7 @@
   },
   "privacy": {
     "exportPending": "Estamos preparando tu archivo. Puede tardar unos minutos; te avisamos cuando esté listo.",
-    "exportReady": "ZIP de {{size}}. El enlace funciona durante 72 horas desde que quedó listo.",
+    "exportReady": "ZIP de {{size}}. Puedes descargarlo hasta el {{date}}.",
     "download": "Descargar el archivo",
     "exportFailed": "No pudimos preparar el archivo. Inténtalo de nuevo.",
     "consentSection": "Autorizaciones",
@@ -119,7 +119,9 @@
       "accept": "Aceptar y continuar",
       "accepting": "Guardando tu aceptación",
       "failedTitle": "No pudimos guardar tu aceptación"
-    }
+    },
+    "exportReadyNoSize": "Tu ZIP está listo. Puedes descargarlo hasta el {{date}}.",
+    "exportExpired": "El último archivo venció. Pide uno nuevo cuando lo necesites."
   },
   "sessions": {
     "title": "Sesiones activas",

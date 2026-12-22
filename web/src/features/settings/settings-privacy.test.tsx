@@ -1,31 +1,24 @@
 import { dismissToast, Toaster } from '@mikairo/ui';
 import { screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { http } from '@/mocks/http';
 import { example } from '@/mocks/examples';
+import { resetMockExport } from '@/mocks/handlers/me';
 import { mockSession } from '@/mocks/state';
 import type { User } from '@/features/account/use-me';
+import type { components } from '@/shared/api/schema.gen';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
 import { SettingsPrivacy } from '@/features/settings/settings-privacy';
 
-const server = setupMockServer();
+type DataExport = components['schemas']['DataExport'];
 
-// jsdom has no object URLs; the ready export links to one.
-beforeAll(() => {
-  vi.stubGlobal(
-    'URL',
-    Object.assign(URL, {
-      createObjectURL: () => 'blob:mock-export',
-      revokeObjectURL: () => undefined,
-    }),
-  );
-});
-afterAll(() => vi.unstubAllGlobals());
+const server = setupMockServer();
 
 beforeEach(() => {
   mockSession.signedIn = true;
+  resetMockExport();
   dismissToast();
 });
 
@@ -133,10 +126,53 @@ describe('data export (flow 05, decision 3)', () => {
       { name: 'Descargar el archivo' },
       { timeout: 8000 },
     );
-    expect(link).toHaveAttribute('href', 'blob:mock-export');
+    expect(link.getAttribute('href')).toMatch(/\/me\/exports\/[0-9a-f-]+$/);
     expect(screen.getByText('Listo')).toBeInTheDocument();
-    expect(screen.getByText(/^ZIP de /)).toBeInTheDocument();
+    expect(screen.getByText(/^ZIP de .+ Puedes descargarlo hasta el /)).toBeInTheDocument();
   }, 15000);
+
+  const latest = (body: Partial<DataExport> & Pick<DataExport, 'status'>) =>
+    server.use(
+      http.get('/me/exports/latest', () =>
+        HttpResponse.json({
+          id: '7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f',
+          size_bytes: null,
+          created_at: '2026-12-20T15:00:00Z',
+          ready_at: null,
+          expires_at: null,
+          ...body,
+        }),
+      ),
+    );
+
+  it('shows the newest export after a reload and downloads it only on click', async () => {
+    latest({
+      status: 'ready',
+      size_bytes: 1_500_000,
+      ready_at: '2026-12-20T15:05:00Z',
+      expires_at: '2026-12-23T15:05:00Z',
+    });
+    const downloads: string[] = [];
+    server.events.on('request:start', ({ request }) => {
+      if (/\/me\/exports\/(?!latest)/.test(request.url)) downloads.push(request.url);
+    });
+    renderPrivacy();
+    const link = await screen.findByRole('link', { name: 'Descargar el archivo' });
+    expect(link.getAttribute('href')).toMatch(
+      /\/me\/exports\/7f1c2d3e-4b5a-4c6d-8e9f-0a1b2c3d4e5f$/,
+    );
+    expect(screen.getByText(/23 de diciembre de 2026/)).toBeInTheDocument();
+    expect(downloads).toEqual([]);
+  });
+
+  it('says the last archive expired and offers a new one', async () => {
+    latest({ status: 'expired' });
+    renderPrivacy();
+    expect(
+      await screen.findByText('El último archivo venció. Pide uno nuevo cuando lo necesites.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Exportar mis datos' })).toBeInTheDocument();
+  });
 
   it('offers to try again when the export cannot be queued', async () => {
     server.use(

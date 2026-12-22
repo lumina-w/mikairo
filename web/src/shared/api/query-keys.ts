@@ -16,7 +16,7 @@ export const queryKeys = {
   me: {
     all: ['me'] as const,
     detail: () => ['me', 'detail'] as const,
-    exports: (id: string) => ['me', 'exports', id] as const,
+    latestExport: () => ['me', 'exports', 'latest'] as const,
   },
   onboarding: {
     all: ['onboarding'] as const,

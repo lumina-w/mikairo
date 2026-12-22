@@ -49,7 +49,7 @@
   },
   "privacy": {
     "exportPending": "We are preparing your archive. It can take a few minutes; we will tell you when it is ready.",
-    "exportReady": "ZIP, {{size}}. The link works for 72 hours from when it was ready.",
+    "exportReady": "ZIP, {{size}}. You can download it until {{date}}.",
     "download": "Download the archive",
     "exportFailed": "We could not prepare the archive. Try again.",
     "consentSection": "Authorizations",
@@ -119,7 +119,9 @@
       "accept": "Accept and continue",
       "accepting": "Saving your acceptance",
       "failedTitle": "We could not save your acceptance"
-    }
+    },
+    "exportReadyNoSize": "Your ZIP is ready. You can download it until {{date}}.",
+    "exportExpired": "The last archive expired. Ask for a new one whenever you need it."
   },
   "sessions": {
     "title": "Active sessions",
