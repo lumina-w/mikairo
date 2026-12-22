@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { describeError } from '@/shared/api/describe-error';
 import { isApiError } from '@/shared/api/problem';
 import { safeNext } from '@/shared/lib/safe-next';
 import { AuthPage } from '@/features/auth/auth-page';
@@ -41,6 +42,8 @@ export function LoginPage() {
   const [problem, setProblem] = useState<Problem | null>(() =>
     (location.state as { googleFailed?: boolean } | null)?.googleFailed ? 'google' : null,
   );
+  // The API's words for a failure the login has no message of its own for.
+  const [failure, setFailure] = useState<string>();
   const [purgeAfter, setPurgeAfter] = useState<string | null>(null);
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -51,6 +54,7 @@ export function LoginPage() {
 
   const onSubmit = form.handleSubmit(async (values) => {
     setProblem(null);
+    setFailure(undefined);
     try {
       const result = await login.mutateAsync(values);
       if (result.authenticated) void navigate(next, { replace: true });
@@ -60,12 +64,14 @@ export function LoginPage() {
       if (isPendingDeletion(error) && isApiError(error) && error.purgeAfter) {
         setPurgeAfter(error.purgeAfter);
       } else if (!isApiError(error)) {
+        setFailure(describeError(error));
         setProblem('generic');
       } else if (error.code === 'email_password_mismatch') {
         setProblem('invalid');
       } else if (error.code === 'too_many_login_attempts' || error.code === 'rate_limited') {
         setProblem('rateLimited');
       } else {
+        setFailure(describeError(error));
         setProblem('generic');
       }
     }
@@ -127,7 +133,7 @@ export function LoginPage() {
   const bodies: Record<Problem, string> = {
     invalid: t('errors.invalidCredentials'),
     rateLimited: t('errors.tooManyLoginAttempts'),
-    generic: t('errors.generic'),
+    generic: failure ?? t('errors.generic'),
     restoreExpired: t('restore.expired'),
     google: t('google.failed'),
     unverified: t('errors.unverified', { email: form.getValues('email') }),

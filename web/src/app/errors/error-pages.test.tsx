@@ -10,6 +10,7 @@ import { useSessionExpired } from '@/app/layout/use-session-expired';
 import type { User } from '@/features/account/use-me';
 import { example } from '@/mocks/examples';
 import { UNAUTHORIZED_EVENT, apiEvents } from '@/shared/api/client';
+import { ApiError, networkError, timeoutError } from '@/shared/api/problem';
 import { queryKeys } from '@/shared/api/query-keys';
 
 const support = vi.hoisted(() => ({ email: '' }));
@@ -28,6 +29,7 @@ vi.mock('@/app/env/env', async (importOriginal) => {
 
 afterEach(() => {
   support.email = '';
+  thrown = new Error('boom');
 });
 
 /** The signed-in shell in miniature: the expired page replaces everything below it. */
@@ -37,8 +39,20 @@ function Shell() {
   return <Outlet />;
 }
 
+let thrown: unknown = new Error('boom');
+
 function Thrower(): never {
-  throw new Error('boom');
+  throw thrown;
+}
+
+const apiFailure = (
+  status: number,
+  extra: Partial<ConstructorParameters<typeof ApiError>[0]> = {},
+) => new ApiError({ status, code: 'some_code', title: 'Some title', ...extra });
+
+/** Nothing on the page may show an HTTP status or an error code. */
+function expectNoStatusOrCode() {
+  expect(document.body.textContent).not.toMatch(/\b[1-5]\d\d\b|some_code|Some title|Error \d/);
 }
 
 function renderAt(route: string, client = new QueryClient()) {
@@ -74,25 +88,60 @@ describe('the error pages', () => {
     const router = renderAt('/nowhere');
     expect(screen.getByRole('heading', { level: 1, name: 'Esta página no existe' })).toBeVisible();
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
+    expectNoStatusOrCode();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Ir a Hoy' }));
     expect(router.state.location.pathname).toBe('/today');
   });
 
-  it('shows a failure with its reference and no report without a support address', () => {
+  it.each([
+    [apiFailure(404), 'Esto ya no existe', 'Ir a Hoy'],
+    [apiFailure(403), 'No tienes acceso a esto', 'Ir a Hoy'],
+    [apiFailure(500), 'Algo falló de nuestro lado', 'Intentar de nuevo'],
+    [apiFailure(502), 'El servicio no está disponible', 'Intentar de nuevo'],
+    [apiFailure(503), 'El servicio no está disponible', 'Intentar de nuevo'],
+    [apiFailure(504), 'El servicio no está disponible', 'Intentar de nuevo'],
+    [apiFailure(429), 'Demasiados intentos', 'Intentar de nuevo'],
+    [networkError(new TypeError('Failed to fetch')), 'Sin conexión', 'Intentar de nuevo'],
+    [timeoutError(), 'Esto tardó demasiado', 'Intentar de nuevo'],
+    [
+      new TypeError('Failed to fetch dynamically imported module: /assets/week.js'),
+      'Hay una versión nueva',
+      'Actualizar',
+    ],
+    [new Error('boom'), 'Algo salió mal', 'Recargar'],
+  ])('shows %s as "%s" with a way out', (error, title, action) => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    thrown = error;
     renderAt('/broken');
-    expect(screen.getByRole('heading', { level: 1, name: 'Algo salió mal' })).toBeVisible();
-    expect(screen.getByText(/^Error 500 · ref /)).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Recargar' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Reportar el problema' })).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    expect(screen.getByRole('button', { name: action })).toBeVisible();
+    expectNoStatusOrCode();
   });
 
-  it('offers to report a failure when there is a support address', () => {
+  it('says the wait of too many attempts in words', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    thrown = apiFailure(429, { retryAfterSeconds: 120 });
+    renderAt('/broken');
+    expect(screen.getByText(/Vuelve a intentarlo en 2 minutos\./)).toBeVisible();
+  });
+
+  it('gives the API request id as the support reference and offers to report it', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     support.email = 'help@example.test';
+    thrown = apiFailure(500, { requestId: '3f6c2a1e-9b7d-4c1a-8e2f-0a1b2c3d4e5f' });
     renderAt('/broken');
+    expect(screen.getByText('Referencia para soporte', { exact: false })).toBeVisible();
+    expect(screen.getByText('3f6c2a1e-9b7d-4c1a-8e2f-0a1b2c3d4e5f')).toBeVisible();
     const buttons = screen.getAllByRole('button').map((button) => button.textContent);
-    expect(buttons).toEqual(['Recargar', 'Reportar el problema']);
+    expect(buttons).toEqual(['Intentar de nuevo', 'Reportar el problema']);
+    expectNoStatusOrCode();
+  });
+
+  it('shows no reference and no report for an app crash without a support address', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    renderAt('/broken');
+    expect(screen.queryByText('Referencia para soporte', { exact: false })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reportar el problema' })).toBeNull();
   });
 
   it('replaces the screen when the server ends the session and signs in again', async () => {
@@ -107,6 +156,7 @@ describe('the error pages', () => {
     });
     expect(screen.queryByText('Today screen')).toBeNull();
     expect(screen.getByRole('heading', { level: 1, name: 'Tu sesión expiró' })).toBeVisible();
+    expectNoStatusOrCode();
 
     await userEvent.setup().click(screen.getByRole('button', { name: 'Iniciar sesión' }));
     expect(router.state.location.pathname).toBe('/login');

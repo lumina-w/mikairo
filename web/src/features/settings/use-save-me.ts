@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { type User, type UserUpdate, useUpdateMe } from '@/features/account/use-me';
 import { queryKeys } from '@/shared/api/query-keys';
+import { describeError } from '@/shared/api/describe-error';
 import { isApiError } from '@/shared/api/problem';
 
 /**
@@ -35,9 +36,13 @@ export function useSaveMe(user: User) {
           onError: (failure) => {
             if (isApiError(failure) && failure.code === 'stale_update') setConflict(true);
             else if (isApiError(failure)) {
+              // The field's own message from the API, else the app's words for the failure.
               const messages = Object.values(failure.fieldErrors)[0];
-              setError({ code: failure.code, message: messages?.[0]?.message });
-            } else setError({ code: 'network_error' });
+              setError({
+                code: failure.code,
+                message: messages?.[0]?.message ?? describeError(failure),
+              });
+            } else setError({ code: 'unexpected', message: describeError(failure) });
           },
         },
       );

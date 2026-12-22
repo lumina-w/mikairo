@@ -13,7 +13,7 @@ import {
   useSavePreset,
   type FocusPreset,
 } from '@/features/sessions/use-presets';
-import { isApiError } from '@/shared/api/problem';
+import { describeError } from '@/shared/api/describe-error';
 import { useOnline } from '@/shared/hooks/use-online';
 import { Button } from '@/shared/ui/atoms/button';
 import { Banner } from '@/shared/ui/molecules/banner';
@@ -86,7 +86,7 @@ function PresetForm({ preset, onDone }: { preset: FocusPreset | null; onDone: ()
             },
           })
           .then(onDone)
-          .catch((problem: unknown) => setError(isApiError(problem) ? problem.title : undefined));
+          .catch((problem: unknown) => setError(describeError(problem)));
       }}
     >
       <TextField

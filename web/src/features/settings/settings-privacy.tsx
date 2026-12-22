@@ -24,6 +24,7 @@ import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
 import { PasswordField, TextField } from '@/shared/ui/molecules/text-field';
 import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { Dialog } from '@/shared/ui/organisms/dialog';
+import { describeError } from '@/shared/api/describe-error';
 
 const POLL_MS = 3000;
 
@@ -254,7 +255,7 @@ export function SettingsPrivacy() {
                   );
                   await navigate('/login', { replace: true });
                 })
-                .catch(() => setError(t('auth:errors.generic')));
+                .catch((failure: unknown) => setError(describeError(failure)));
             }}
           >
             <Note variant="step">{t('privacy.step', { current: 2, total: 2 })}</Note>

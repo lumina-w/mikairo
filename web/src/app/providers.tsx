@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { setGlobalErrorHandler } from '@/shared/api/query-client';
+import { describeError } from '@/shared/api/describe-error';
 import { isApiError } from '@/shared/api/problem';
 import { queryKeys } from '@/shared/api/query-keys';
 import {
@@ -22,7 +23,7 @@ export function Providers({ client, children }: { client: QueryClient; children:
       if (!isApiError(error)) return;
       if (error.status === 429) {
         const seconds = error.retryAfterSeconds;
-        const body = seconds ? t('rateLimitedRetry', { seconds }) : t('rateLimited');
+        const body = describeError(error);
         shellAlert.show({
           key: 'rateLimited',
           title: t('shellAlert.rateLimitedTitle'),

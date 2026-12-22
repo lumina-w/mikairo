@@ -43,7 +43,6 @@
     "period_already_protected": "That period is already protected.",
     "period_not_failed": "That period was met.",
     "period_not_closed": "That period has not closed yet.",
-    "generic": "We could not complete the action. Try again.",
     "freeze_limit_reached": "You already have the most shields you can hold. Use one to buy another.",
     "freeze_habit_not_eligible": "Shields only cover daily habits that are due every day.",
     "freeze_week_used": "You already used a shield on this habit this week.",

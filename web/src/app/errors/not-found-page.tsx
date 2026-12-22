@@ -1,5 +1,5 @@
 import { Button, ErrorTemplate } from '@mikairo/ui';
-import { CalendarCheck } from 'lucide-react';
+import { CalendarCheck, Compass } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { env } from '@/app/env/env';
@@ -10,7 +10,7 @@ export function NotFoundPage() {
   const navigate = useNavigate();
   return (
     <ErrorTemplate
-      code={t('notFound.code')}
+      icon={Compass}
       title={t('notFound.title')}
       body={t('notFound.body')}
       productName={env.appName}

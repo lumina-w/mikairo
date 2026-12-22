@@ -13,6 +13,7 @@ import {
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
+import { describeError } from '@/shared/api/describe-error';
 import { isApiError } from '@/shared/api/problem';
 import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant, formatLocalDate } from '@/shared/lib/dates';
@@ -50,13 +51,10 @@ const SHOP_ERRORS = new Set([
   'freeze_day_taken',
 ]);
 
-function errorKey(error: unknown): string {
-  if (isApiError(error)) {
-    if (error.code === 'rate_limited') return 'common:rateLimited';
-    if (error.code === 'network_error') return 'common:networkError';
-    if (SHOP_ERRORS.has(error.code)) return `errors.${error.code}`;
-  }
-  return 'errors.generic';
+/** The shop's own words for its refusals; any other failure in the app's words for its kind. */
+function failureText(error: unknown, t: (key: string) => string): string {
+  if (isApiError(error) && SHOP_ERRORS.has(error.code)) return t(`errors.${error.code}`);
+  return describeError(error);
 }
 
 /** Coin shop (14a, 14b): balance, ways to earn, periods to protect (R19), the freeze card and the activity. */
@@ -206,7 +204,7 @@ export function ShopPage() {
               dismissLabel={t('failure.dismiss')}
               onDismiss={() => setFailure(null)}
             >
-              {t(errorKey(failure.error))}
+              {failureText(failure.error, t)}
             </LibraryBanner>
           ) : null}
           <StreakShieldCard

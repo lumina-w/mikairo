@@ -33,9 +33,6 @@
     "waitingSession": "Se actualizará al terminar tu sesión de enfoque.",
     "offlineReady": "Listo para usar sin conexión."
   },
-  "rateLimited": "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
-  "rateLimitedRetry": "Demasiados intentos. Puedes reintentar en {{seconds}} s.",
-  "networkError": "No hay conexión con el servidor. Revisa tu conexión y vuelve a intentarlo.",
   "onlineOnly": "Necesita conexión a internet.",
   "actions": {
     "viewAsChart": "Ver como gráfica"
@@ -94,5 +91,26 @@
     "localeReverted": "Volvimos al idioma anterior.",
     "themeReverted": "Volvimos al tema anterior.",
     "rateLimitedTitle": "Demasiadas solicitudes"
+  },
+  "problem": {
+    "itemGone": "Esto ya no existe. Puede que se haya eliminado.",
+    "sessionExpired": "Tu sesión terminó. Vuelve a iniciar sesión para seguir.",
+    "forbidden": "Tu cuenta no tiene permiso para hacer esto.",
+    "rateLimited": "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
+    "rateLimitedWait": "Demasiados intentos. Vuelve a intentarlo {{wait}}.",
+    "server": "Algo falló de nuestro lado. Vuelve a intentarlo.",
+    "unavailable": "El servicio no está disponible en este momento. Vuelve a intentarlo en unos minutos.",
+    "offline": "No hay conexión. Revisa tu internet y vuelve a intentarlo.",
+    "timeout": "Esto tardó demasiado. Vuelve a intentarlo.",
+    "newVersion": "Hay una versión nueva. Recarga la página para usarla.",
+    "unexpected": "Algo salió mal. Vuelve a intentarlo."
+  },
+  "wait": {
+    "seconds_one": "en {{count}} segundo",
+    "seconds_other": "en {{count}} segundos",
+    "minutes_one": "en {{count}} minuto",
+    "minutes_other": "en {{count}} minutos",
+    "hours_one": "en {{count}} hora",
+    "hours_other": "en {{count}} horas"
   }
 }

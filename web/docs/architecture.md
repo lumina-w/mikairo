@@ -97,7 +97,18 @@ the page reloads (`openLocalDatabase` in
 - One `fetch` wrapper in `src/shared/api/`: `credentials: 'include'`, JSON, the
   `X-CSRFToken` header on unsafe methods (token from `/api/v1/auth/csrf`,
   refreshed on a 403 CSRF failure), problem details parsed into a typed error
-  with translated `title` and field `errors`.
+  with translated `title`, `detail`, field `errors` and the `request_id`
+  (or the `X-Request-ID` header). A request the server does not answer in 30 s
+  fails as a timeout.
+- The person never sees an HTTP status or an error code.
+  `src/shared/api/describe-error.ts` sorts every failure into a kind (item
+  gone, session expired, no permission, too many attempts with the
+  `Retry-After` wait in words, failure on our side, service unavailable, no
+  connection, timeout, new version after a deploy, unexpected app error).
+  Inline errors show the API's translated `detail` and field `message`, else
+  the words of the kind. The router error boundary shows one full page per
+  kind (`src/app/errors/problem-page.tsx`, the library `ErrorTemplate`), with
+  the `request_id` as the support reference when the API answered.
 - Types generated from or checked against
   `api/openapi.yaml`; no hand-written duplicate of a schema
   that the document defines.

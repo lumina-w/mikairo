@@ -1,5 +1,49 @@
 {
-  "sessionExpired": {
-    "code": "401"
+  "supportReference": "Referencia para soporte",
+  "actions": {
+    "today": "Ir a Hoy",
+    "retry": "Intentar de nuevo",
+    "reload": "Recargar",
+    "update": "Actualizar",
+    "report": "Reportar el problema"
+  },
+  "pages": {
+    "itemGone": {
+      "title": "Esto ya no existe",
+      "body": "Puede que se haya eliminado o que el enlace sea viejo. Tus demás registros siguen a salvo."
+    },
+    "forbidden": {
+      "title": "No tienes acceso a esto",
+      "body": "Esta página no está disponible para tu cuenta. Vuelve a Hoy para seguir con tus hábitos."
+    },
+    "rateLimited": {
+      "title": "Demasiados intentos",
+      "body": "Por seguridad pausamos tus solicitudes un momento. Vuelve a intentarlo en unos minutos.",
+      "bodyWait": "Por seguridad pausamos tus solicitudes un momento. Vuelve a intentarlo {{wait}}."
+    },
+    "server": {
+      "title": "Algo falló de nuestro lado",
+      "body": "No es tu culpa. Vuelve a intentarlo: tus registros están a salvo en este dispositivo."
+    },
+    "unavailable": {
+      "title": "El servicio no está disponible",
+      "body": "Estamos en mantenimiento o con mucha demanda. Tus registros están a salvo en este dispositivo; vuelve a intentarlo en unos minutos."
+    },
+    "offline": {
+      "title": "Sin conexión",
+      "body": "No pudimos conectarnos. Revisa tu internet y vuelve a intentarlo; lo que registres se guarda en este dispositivo."
+    },
+    "timeout": {
+      "title": "Esto tardó demasiado",
+      "body": "El servidor no respondió a tiempo. Vuelve a intentarlo en un momento."
+    },
+    "newVersion": {
+      "title": "Hay una versión nueva",
+      "body": "Actualizamos {{appName}}. Recarga para usar la versión nueva; tus registros están a salvo."
+    },
+    "unexpected": {
+      "title": "Algo salió mal",
+      "body": "La app tuvo un problema inesperado. Recarga la página: tus registros están a salvo en este dispositivo."
+    }
   }
 }

@@ -14,7 +14,9 @@ export interface AllauthError {
 /**
  * Typed error for every failed API call. RFC 9457 bodies keep their `code`
  * and field `errors`; allauth envelopes are normalized to the same shape.
- * Network failures have status 0 and code `network_error`.
+ * Network failures have status 0 and code `network_error`, a request that took too long status 0
+ * and code `timeout`. `status` and `code` drive the app's logic; the person only ever sees
+ * natural language (`describeError`) and, as a support reference, `requestId`.
  */
 export class ApiError extends Error {
   readonly status: number;
@@ -26,6 +28,8 @@ export class ApiError extends Error {
   /** On `409 account_pending_deletion` (login): when the account will be purged. */
   readonly purgeAfter: string | undefined;
   readonly retryAfterSeconds: number | undefined;
+  /** The id the API gave the request (`request_id`, or the `X-Request-ID` header). */
+  readonly requestId: string | undefined;
 
   constructor(init: {
     status: number;
@@ -36,6 +40,7 @@ export class ApiError extends Error {
     current?: unknown;
     purgeAfter?: string | undefined;
     retryAfterSeconds?: number | undefined;
+    requestId?: string | undefined;
   }) {
     super(init.title);
     this.name = 'ApiError';
@@ -47,6 +52,7 @@ export class ApiError extends Error {
     this.current = init.current;
     this.purgeAfter = init.purgeAfter;
     this.retryAfterSeconds = init.retryAfterSeconds;
+    this.requestId = init.requestId;
   }
 
   get isNetwork(): boolean {
@@ -73,6 +79,10 @@ function retryAfter(response: Response | undefined): number | undefined {
   return Number.isFinite(seconds) ? seconds : undefined;
 }
 
+function requestIdHeader(response: Response | undefined): string | undefined {
+  return response?.headers.get('X-Request-ID') ?? undefined;
+}
+
 /** Builds an ApiError from a failed response body (RFC 9457 or allauth). */
 export function toApiError(body: unknown, response?: Response): ApiError {
   const status =
@@ -87,6 +97,7 @@ export function toApiError(body: unknown, response?: Response): ApiError {
       current: body.current,
       purgeAfter: body.purge_after,
       retryAfterSeconds: retryAfter(response),
+      requestId: body.request_id ?? requestIdHeader(response),
     });
   }
   if (isAllauthErrorBody(body)) {
@@ -102,6 +113,7 @@ export function toApiError(body: unknown, response?: Response): ApiError {
       title: first?.message ?? '',
       fieldErrors,
       retryAfterSeconds: retryAfter(response),
+      requestId: requestIdHeader(response),
     });
   }
   return new ApiError({
@@ -109,6 +121,7 @@ export function toApiError(body: unknown, response?: Response): ApiError {
     code: status === 429 ? 'rate_limited' : status >= 500 ? 'server_error' : 'unknown_error',
     title: response?.statusText ?? '',
     retryAfterSeconds: retryAfter(response),
+    requestId: requestIdHeader(response),
   });
 }
 
@@ -116,6 +129,11 @@ export function networkError(cause: unknown): ApiError {
   const error = new ApiError({ status: 0, code: 'network_error', title: 'Network error' });
   error.cause = cause;
   return error;
+}
+
+/** A request the server did not answer in time (see `REQUEST_TIMEOUT_MS`). */
+export function timeoutError(): ApiError {
+  return new ApiError({ status: 0, code: 'timeout', title: 'Timeout' });
 }
 
 export function isApiError(value: unknown): value is ApiError {

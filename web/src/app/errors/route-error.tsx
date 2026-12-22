@@ -1,21 +1,14 @@
-import { Button, ErrorTemplate } from '@mikairo/ui';
 import { useQueryClient } from '@tanstack/react-query';
-import { Flag, RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { isRouteErrorResponse, Navigate, useLocation, useRouteError } from 'react-router';
 import { PageLoader } from '@/app/layout/page-loader';
 import { forgetSession, isSignedOut } from '@/features/account/use-me';
-import { env } from '@/app/env/env';
-import { isApiError } from '@/shared/api/problem';
-import { errorReference } from '@/shared/lib/error-reference';
 import { NotFoundPage } from '@/app/errors/not-found-page';
+import { ProblemPage } from '@/app/errors/problem-page';
 
-/** General error boundary of the router (artboard 16d). Never shows the raw error to the user. */
+/** Error boundary of the router (artboard 16d): the sign in for an ended session, else a page per kind. */
 export function RouteError() {
   const error = useRouteError();
-  const { t } = useTranslation('errors');
-  const [reference] = useState(errorReference);
   const client = useQueryClient();
   const location = useLocation();
   const signedOut = isSignedOut(error);
@@ -31,44 +24,8 @@ export function RouteError() {
     return <Navigate to={`/login?next=${next}`} replace />;
   }
 
-  const status = isRouteErrorResponse(error)
-    ? error.status
-    : isApiError(error)
-      ? error.status
-      : 500;
-  if (status === 404) return <NotFoundPage />;
+  // A route the app does not know; a 404 the API answered is an item that no longer exists.
+  if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundPage />;
 
-  const mailto = env.supportEmail
-    ? `mailto:${env.supportEmail}?subject=${encodeURIComponent(`${env.appName} ${reference}`)}`
-    : null;
-
-  return (
-    <ErrorTemplate
-      tone="streak"
-      code={t('general.code')}
-      title={t('general.title')}
-      body={t('general.body')}
-      reference={t('general.ref', { status, ref: reference })}
-      productName={env.appName}
-      documentTitle={`${t('general.title')} · ${env.appName}`}
-      mainId="main"
-      actions={
-        <>
-          <Button icon={RefreshCw} fullWidth onClick={() => window.location.reload()}>
-            {t('general.reload')}
-          </Button>
-          {mailto ? (
-            <Button
-              variant="secondary"
-              icon={Flag}
-              fullWidth
-              onClick={() => window.location.assign(mailto)}
-            >
-              {t('general.report')}
-            </Button>
-          ) : null}
-        </>
-      }
-    />
-  );
+  return <ProblemPage error={error} />;
 }
