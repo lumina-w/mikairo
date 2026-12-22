@@ -131,6 +131,18 @@ describe('the body of POST /habits', () => {
     });
   });
 
+  it('sends dollars as cents and a serving only for a volume habit', () => {
+    const savings: Subcategory = { ...water, allowed_units: ['money'], suggestions: [] };
+    expect(
+      toHabitCreate(
+        draft({ subcategory: savings, unit: 'money', currency: 'usd', minimum: 10, target: 12.5 }),
+      ),
+    ).toMatchObject({ currency: 'usd', minimum: 1000, target: 1250 });
+    const times = toHabitCreate(draft({ unit: 'times', serving: 250, minimum: 2, target: 3 }));
+    expect(times).toMatchObject({ repeatable: false, minimum: 2, target: 3 });
+    expect(times).not.toHaveProperty('serving');
+  });
+
   it('copies the minimum into the target when they are the same', () => {
     expect(toHabitCreate(draft({ minimum: 5, target: 9, sameAsMinimum: true }))).toMatchObject({
       minimum: 5,

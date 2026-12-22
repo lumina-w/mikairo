@@ -95,6 +95,7 @@ export const routes: RouteObject[] = [
                 ...page(() => import('@/features/onboarding/onboarding-page'), 'OnboardingPage', [
                   'onboarding',
                   'auth',
+                  'habitForm',
                 ]),
               },
               {

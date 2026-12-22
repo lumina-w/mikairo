@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,6 +11,7 @@ import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
+import { db } from '@/shared/offline/db';
 import { setupMockServer } from '@/test/msw';
 import { renderUi } from '@/test/render';
 
@@ -57,10 +58,10 @@ function Where() {
 
 type Actor = ReturnType<typeof renderAt>['user'];
 
-/** Presses Continue on as many parts of the first habit as given. */
-async function continueParts(actor: Actor, count: number) {
+/** Presses Next on as many parts of the first habit as given. */
+async function nextParts(actor: Actor, count: number) {
   for (let index = 0; index < count; index += 1)
-    await actor.click(screen.getByRole('button', { name: 'Continuar' }));
+    await actor.click(await screen.findByRole('button', { name: 'Siguiente' }));
 }
 
 function renderAt(route: string) {
@@ -76,17 +77,23 @@ function renderAt(route: string) {
   );
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   mockSession.signedIn = true;
   localStorage.clear();
+  await db.ui_state.clear();
 });
 
 describe('onboarding page', () => {
   it('resumes at the first step not done', async () => {
     pendingAccount();
     renderAt('/welcome');
+    // The first render of the file loads the step modules, slow under the full suite's load.
     expect(
-      await screen.findByRole('heading', { level: 1, name: '¿Qué quieres hacer?' }),
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: '¿Qué quieres hacer?' },
+        { timeout: 5000 },
+      ),
     ).toBeInTheDocument();
     expect(screen.getByTestId('path')).toHaveTextContent('/welcome/intent');
   });
@@ -252,7 +259,8 @@ describe('onboarding page', () => {
     expect(await screen.findByText('Today screen')).toBeInTheDocument();
   });
 
-  it('creates the first habit in the tree and moves on to the calendar', async () => {
+  /** An account at step 11 that chose to build habits in health. */
+  function atFirstHabit(extra: Parameters<typeof server.use> = []) {
     const answered: OnboardingAnswers = {
       intent: 'build',
       focus_areas: ['health'],
@@ -268,17 +276,24 @@ describe('onboarding page', () => {
       `onboarding:${user.id}`,
       JSON.stringify({ preferences: true, plan: true }),
     );
-    let created: Record<string, unknown> | undefined;
+    const sent: { body?: Record<string, unknown> } = {};
+    // The handlers given first win, so a test's own answers come before the defaults.
     server.use(
+      ...extra,
       http.get('/me/onboarding-answers', () => HttpResponse.json(answered)),
       http.get('/habits', () =>
         HttpResponse.json({ count: 0, next: null, previous: null, results: [] }),
       ),
       http.post('/habits', async ({ request }) => {
-        created = await request.json();
+        sent.body = await request.json();
         return HttpResponse.json(example<Habit>('getHabit'), { status: 201 });
       }),
     );
+    return sent;
+  }
+
+  it('creates the first habit with the flow 06 form and moves on to the calendar', async () => {
+    const sent = atFirstHabit();
     const { user: actor } = renderAt('/welcome');
     await waitFor(() =>
       expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit'),
@@ -286,36 +301,25 @@ describe('onboarding page', () => {
     await actor.click(await screen.findByRole('button', { name: /Salud/ }));
     await actor.click(screen.getByRole('button', { name: /Física/ }));
     await actor.click(screen.getByText('Hidratación'));
-    await continueParts(actor, 1);
+    await nextParts(actor, 1);
     await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
-    await continueParts(actor, 4);
+    await nextParts(actor, 4);
+    await actor.click(await screen.findByRole('button', { name: 'Crear hábito' }));
     await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'));
-    expect(created).toMatchObject({
+    // The suggested glass of 250 ml starts on, so the habit counts glasses and adds them up.
+    expect(sent.body).toMatchObject({
       title: 'Tomar agua',
       link_type: 'free',
       unit: 'milliliters',
+      serving: 250,
+      repeatable: true,
       minimum: 2000,
       target: 3000,
       frequency: 'daily',
     });
   });
 
-  it('finds Hidratación by "tomar agua" and counts the water in glasses', async () => {
-    const answered: OnboardingAnswers = {
-      intent: 'build',
-      focus_areas: ['health'],
-      experience_level: 3,
-      main_obstacle: 'time',
-      daily_minutes: '15',
-      current_tracking: 'none',
-      updated_at: null,
-    };
-    pendingAccount();
-    const user = example<User>('getMe');
-    localStorage.setItem(
-      `onboarding:${user.id}`,
-      JSON.stringify({ preferences: true, plan: true }),
-    );
+  it('finds Hidratación by "tomar agua" in the tree', async () => {
     const [health] = example<LifeAreaTree[]>('getLifeAreaTree');
     if (!health) throw new Error('The contract example has no life area');
     const tree: LifeAreaTree[] = [
@@ -331,136 +335,41 @@ describe('onboarding page', () => {
         })),
       },
     ];
-    let created: Record<string, unknown> | undefined;
-    server.use(
-      http.get('/life-areas/tree', () => HttpResponse.json(tree)),
-      http.get('/me/onboarding-answers', () => HttpResponse.json(answered)),
-      http.get('/habits', () =>
-        HttpResponse.json({ count: 0, next: null, previous: null, results: [] }),
-      ),
-      http.post('/habits', async ({ request }) => {
-        created = await request.json();
-        return HttpResponse.json(example<Habit>('getHabit'), { status: 201 });
-      }),
-    );
+    atFirstHabit([http.get('/life-areas/tree', () => HttpResponse.json(tree))]);
     const { user: actor } = renderAt('/welcome');
     await actor.type(
       await screen.findByRole('searchbox', { name: 'Buscar en el árbol' }),
       'tomar agua',
     );
     await actor.click(await screen.findByText('Hidratación'));
-    await continueParts(actor, 1);
-
-    const glasses = screen.getByRole('switch', { name: 'Medir en vasos' });
-    expect(glasses).toBeChecked();
-    expect(screen.getByLabelText('Tamaño del vaso', { exact: false })).toHaveValue('250');
-    await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
-    await continueParts(actor, 2);
-
-    expect(screen.getByLabelText('Mínimo', { exact: false })).toHaveValue('8');
-    expect(screen.getByLabelText('Objetivo', { exact: false })).toHaveValue('12');
-    expect(screen.getAllByText('vasos').length).toBeGreaterThan(0);
-    await continueParts(actor, 2);
-    await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'));
-    expect(created).toMatchObject({
-      unit: 'milliliters',
-      repeatable: true,
-      serving: 250,
-      minimum: 2000,
-      target: 3000,
-    });
+    await nextParts(actor, 1);
+    expect(screen.getByLabelText('Nombre', { exact: false })).toBeInTheDocument();
   });
 
-  it('splits the first habit in parts: area, name, how often, each day, for how long', async () => {
-    const answered: OnboardingAnswers = {
-      intent: 'build',
-      focus_areas: ['health'],
-      experience_level: 3,
-      main_obstacle: 'time',
-      daily_minutes: '15',
-      current_tracking: 'none',
-      updated_at: null,
-    };
-    pendingAccount();
-    const user = example<User>('getMe');
-    localStorage.setItem(
-      `onboarding:${user.id}`,
-      JSON.stringify({ preferences: true, plan: true }),
-    );
-    server.use(
-      http.get('/me/onboarding-answers', () => HttpResponse.json(answered)),
-      http.get('/habits', () =>
-        HttpResponse.json({ count: 0, next: null, previous: null, results: [] }),
-      ),
-    );
+  it('runs the form in six parts, free only, and Back keeps the answers', async () => {
+    atFirstHabit();
     const { user: actor } = renderAt('/welcome');
-    expect(await screen.findByText(/· Parte 1 de 5$/)).toBeInTheDocument();
-    const next = () => screen.getByRole('button', { name: 'Continuar' });
-    expect(next()).toHaveAttribute('aria-disabled', 'true');
+    expect(await screen.findByText(/· Parte 1 de 6$/)).toBeInTheDocument();
     await actor.click(await screen.findByRole('button', { name: /Salud/ }));
     await actor.click(screen.getByRole('button', { name: /Física/ }));
     await actor.click(screen.getByText('Hidratación'));
-    expect(screen.queryByLabelText('Nombre', { exact: false })).not.toBeInTheDocument();
-    await continueParts(actor, 1);
-
-    expect(screen.getByText(/· Parte 2 de 5$/)).toBeInTheDocument();
-    expect(screen.queryByText('Cada cuánto')).not.toBeInTheDocument();
-    expect(next()).toHaveAttribute('aria-disabled', 'true');
+    await nextParts(actor, 1);
     await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
-    await continueParts(actor, 1);
-
-    expect(screen.getByText(/· Parte 3 de 5$/)).toBeInTheDocument();
-    expect(screen.getByText('Cada cuánto')).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'En cada día' })).not.toBeInTheDocument();
-    await actor.click(screen.getByRole('radio', { name: 'Semanal' }));
-    expect(screen.getByRole('spinbutton')).toHaveAttribute('aria-valuetext', '3 días a la semana');
-    await continueParts(actor, 1);
-
-    expect(screen.getByText(/· Parte 4 de 5$/)).toBeInTheDocument();
-    const eachDay = screen.getByRole('group', { name: 'En cada día' });
-    expect(eachDay).toHaveAccessibleDescription(
-      'Un día cuenta cuando llegas al mínimo; el objetivo es el día completo.',
-    );
-    expect(within(eachDay).getByLabelText('Mínimo', { exact: false })).toBeInTheDocument();
-    expect(within(eachDay).getByLabelText('Objetivo', { exact: false })).toBeInTheDocument();
-    await continueParts(actor, 1);
-
-    expect(screen.getByText(/· Parte 5 de 5$/)).toBeInTheDocument();
-    expect(screen.getByText('Por cuánto tiempo')).toBeInTheDocument();
-
-    // Back goes to the previous part and keeps the answers.
+    await nextParts(actor, 1);
+    // No free or calendar part: the first habit is free and the calendar is step 12.
+    expect(screen.getByText(/· Parte 3 de 6$/)).toBeInTheDocument();
+    expect(screen.getByText('¿Cada cuánto?')).toBeInTheDocument();
     await actor.click(screen.getByRole('button', { name: 'Atrás' }));
-    await actor.click(screen.getByRole('button', { name: 'Atrás' }));
-    expect(screen.getByText(/· Parte 3 de 5$/)).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Semanal' })).toBeChecked();
+    expect(screen.getByLabelText('Nombre', { exact: false })).toHaveValue('Tomar agua');
     expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit');
   });
 
-  it('offers only the chosen areas and shows the refusal of the API on the tree', async () => {
-    const answered: OnboardingAnswers = {
-      intent: 'build',
-      focus_areas: ['health'],
-      experience_level: 3,
-      main_obstacle: 'time',
-      daily_minutes: '15',
-      current_tracking: 'none',
-      updated_at: null,
-    };
-    pendingAccount();
-    const user = example<User>('getMe');
-    localStorage.setItem(
-      `onboarding:${user.id}`,
-      JSON.stringify({ preferences: true, plan: true }),
-    );
+  it('offers only the chosen areas and polarity and shows the refusal of the API', async () => {
     const health = example<LifeAreaTree[]>('getLifeAreaTree')[0];
     if (!health) throw new Error('The contract example has no life area');
     const money: LifeAreaTree = { ...health, key: 'money', name_es: 'Dinero', name_en: 'Money' };
-    server.use(
+    atFirstHabit([
       http.get('/life-areas/tree', () => HttpResponse.json([health, money])),
-      http.get('/me/onboarding-answers', () => HttpResponse.json(answered)),
-      http.get('/habits', () =>
-        HttpResponse.json({ count: 0, next: null, previous: null, results: [] }),
-      ),
       http.post('/habits', () =>
         HttpResponse.json(
           {
@@ -473,20 +382,30 @@ describe('onboarding page', () => {
           { status: 400 },
         ),
       ),
-    );
+    ]);
     const { user: actor } = renderAt('/welcome');
     await actor.click(await screen.findByRole('button', { name: /Salud/ }));
     expect(screen.queryByRole('button', { name: /Dinero/ })).not.toBeInTheDocument();
     await actor.click(screen.getByRole('button', { name: /Física/ }));
+    // "Otro" can create only the kind of habit chosen in step 4.
+    await actor.click(screen.getByRole('button', { name: /Otro/ }));
+    expect(screen.getByRole('radio', { name: /Dejar un hábito/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await actor.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await actor.click(await screen.findByRole('button', { name: /Salud/ }));
+    await actor.click(screen.getByRole('button', { name: /Física/ }));
     await actor.click(screen.getByText('Hidratación'));
-    await continueParts(actor, 1);
+    await nextParts(actor, 1);
     await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
-    await continueParts(actor, 4);
-    // The refusal sends the person back to the area part, where the answer is asked.
+    await nextParts(actor, 4);
+    await actor.click(await screen.findByRole('button', { name: 'Crear hábito' }));
+    // The refusal sends the person back to the place part, where the answer is asked.
     expect(
-      await screen.findByText('Elige una subcategoría de las áreas que escogiste.'),
+      await screen.findByText('Esta área no está entre las que elegiste.'),
     ).toBeInTheDocument();
-    expect(screen.getByText(/· Parte 1 de 5$/)).toBeInTheDocument();
+    expect(screen.getByText(/· Parte 1 de 6$/)).toBeInTheDocument();
     expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit');
   });
 

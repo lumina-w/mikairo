@@ -89,6 +89,7 @@ export function PlaceStep({
   refusal,
   other,
   otherReason,
+  polarityReasons = {},
   labels,
   label,
 }: {
@@ -104,6 +105,8 @@ export function PlaceStep({
     onReset: () => void;
   };
   otherReason: string | undefined;
+  /** Why a polarity cannot be chosen for a new subcategory, such as the onboarding's intent. */
+  polarityReasons?: Partial<Record<Polarity, string>>;
   labels: {
     options: readonly Label[];
     value: string | null;
@@ -120,7 +123,7 @@ export function PlaceStep({
   const { t, i18n } = useTranslation('habitForm');
   const [otherCategory, setOtherCategory] = useState<string>();
   const [otherName, setOtherName] = useState('');
-  const [polarity, setPolarity] = useState<Polarity>('build');
+  const [polarity, setPolarity] = useState<Polarity>(polarityReasons.build ? 'quit' : 'build');
   const [touched, setTouched] = useState(false);
   const validName = /^\p{L}{1,40}$/u.test(otherName.trim());
 
@@ -154,12 +157,14 @@ export function PlaceStep({
               label: t('create.other.build'),
               description: t('create.other.buildDescription'),
               icon: Sprout,
+              ...blockedBy(polarityReasons.build),
             },
             {
               value: 'quit',
               label: t('create.other.quit'),
               description: t('create.other.quitDescription'),
               icon: Leaf,
+              ...blockedBy(polarityReasons.quit),
             },
           ]}
         />

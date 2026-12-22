@@ -32,6 +32,7 @@
       "milliliters": "ml",
       "unit": "Unit",
       "litersDescription": "1000 ml"
-    }
+    },
+    "polarityNotChosen": "You chose the other kind of habit when you started; you can create this kind once you finish."
   }
 }

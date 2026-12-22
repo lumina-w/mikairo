@@ -11,6 +11,8 @@ import { useOnline } from '@/shared/hooks/use-online';
 export interface StepFrameProps {
   /** Replaces the Continue button, such as the calendar's two answers. */
   actions?: ReactNode;
+  /** Replaces the offline and failed save banners, such as the habit form's own. */
+  banner?: ReactNode;
   children: ReactNode;
   /** A failed save, shown with its retry. */
   failed?: boolean;
@@ -37,6 +39,7 @@ export interface StepFrameProps {
  */
 export function StepFrame({
   actions,
+  banner: ownBanner,
   children,
   failed = false,
   hasPassword,
@@ -60,7 +63,9 @@ export function StepFrame({
     event.preventDefault();
     if (ready && !saving) onContinue?.();
   };
-  const banner = !online ? (
+  const banner = ownBanner ? (
+    ownBanner
+  ) : !online ? (
     <Banner
       tone="info"
       title={t('errors.offlineTitle')}
