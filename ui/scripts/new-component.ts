@@ -1,6 +1,7 @@
 // Scaffolds a component folder with the five files every component has, and a Docs page that
-// already holds every H2 section and the Sizes and States tables, so a new page starts inside the
-// rules of tests/component-docs.test.ts instead of being fixed into them.
+// already holds the twelve H2 sections of the docs standard and the H3 blocks of Variants, Sizes,
+// States and Responsive, so a new page starts inside the rules of tests/component-docs.test.ts
+// instead of being fixed into them.
 //
 // Usage: pnpm --filter @mikairo/ui run new:component <atoms|molecules|organisms|templates> <kebab-name>
 
@@ -25,6 +26,19 @@ export function componentFiles(level: Level, name: string): Record<string, strin
   const path = `@/components/${level}/${name}`;
   const row = (cells: string) => `    <tr>\n${cells}\n    </tr>`;
   const template = level === 'templates';
+  // Small components show light and dark side by side; organisms and templates full width, light
+  // above dark.
+  const preview = (story: string) =>
+    `<ThemePreview of={${Name}Stories.${story}}${level === 'organisms' || template ? ' layout="rows"' : ''} />`;
+  const tokens = `<ComponentTokens componentColumn rows={[{ part: 'TODO', token: '--mk-color-border' }]} />`;
+  const block = (item: string) =>
+    `### ${item}\n\nTODO: one line on what it looks like.\n\n**When to use:** TODO.\n\n**When not to use:** TODO.\n\n${preview('Playground')}\n\n${tokens}`;
+  const responsive = (item: string, applies: string) =>
+    `### ${item}\n\nTODO: how it adapts.\n\n**Applies:** ${applies}.\n\n**Behaviour:** TODO: \`fixed\`, \`fill\` or \`reflow\`.\n\n${
+      template && item === 'Desktop'
+        ? `<DesktopPreview of={${Name}Stories.Desktop} />`
+        : preview('Playground')
+    }\n\n${tokens}`;
   const practice = (text: string) =>
     `      <td>\n        ${text}\n        <PracticeExample>\n          <${Name} />\n        </PracticeExample>\n      </td>`;
 
@@ -78,7 +92,7 @@ describe('${Name}', () => {
 `,
     [`${name}.mdx`]: `import { ${Name} } from '${path}';
 import * as ${Name}Stories from './${name}.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { ComponentTokens, ${template ? 'DesktopPreview, ' : ''}PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
 import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta of={${Name}Stories} />
@@ -98,61 +112,35 @@ TODO: what ${Name} is, and the library components it is built from, each linked.
 
 ## Anatomy
 
-1. **TODO:** each part, with its tokens.
+1. **TODO:** each part, numbered, with the library component that draws it linked.
 
-<ThemePreview of={${Name}Stories.Playground} />
+<ThemePreview of={${Name}Stories.Playground} layout="light" />
 
 ## Variants
 
-### Default
-
-TODO: what the default looks like.
-
-**When to use:** TODO.
-
-**When not to use:** TODO.
-
-<ThemePreview of={${Name}Stories.Playground} />
+${block('Default')}
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-${row(`      <td>TODO</td>\n      <td>TODO</td>\n      <ThemePreview of={${Name}Stories.Playground} layout="cells" />`)}${
-      template
-        ? `\n${row('      <td>From 1024 px</td>\n      <td colSpan={3}>TODO: the desktop layout, light above dark.</td>')}\n${row(`      <ThemePreview of={${Name}Stories.Desktop} layout="desktop" />`)}`
-        : ''
-    }
-  </tbody>
-</table>
+${block('Medium')}
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-${row(`      <td>Default</td>\n      <td>TODO</td>\n      <ThemePreview of={${Name}Stories.Playground} layout="cells" />`)}
-  </tbody>
-</table>
+${block('Default')}
+
+${block('Disabled')}
+
+## Responsive
+
+${responsive('Phone', 'container below 640 px')}
+
+${responsive('Tablet', 'container from 640 to 1023 px')}
+
+${responsive('Desktop', 'container from 1024 px')}
 
 ## Shared tokens
 
-<ComponentTokens rows={[{ part: 'TODO', token: '--mk-color-border' }]} />
+<ComponentTokens componentColumn rows={[{ part: 'TODO', token: '--mk-radius-control' }]} />
 
 ## Props
 

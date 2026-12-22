@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { componentFiles, levels } from '../scripts/new-component';
-import { desktopProblems, docsPageProblems, section } from './docs-rules';
+import { desktopProblems, section, standardPageProblems } from './docs-rules';
 
-// The scaffold writes a page that already follows the docs rules, at every level.
+// The scaffold writes a page that already follows the docs standard, at every level.
 describe('new:component', () => {
   it.each(levels)('scaffolds a %s that follows the docs rules', (level) => {
     const files = componentFiles(level, 'sample-thing');
@@ -14,15 +14,17 @@ describe('new:component', () => {
       'sample-thing.tsx',
     ]);
     const docs = files['sample-thing.mdx'] ?? '';
-    expect(docsPageProblems(docs)).toEqual([]);
+    expect(standardPageProblems(docs)).toEqual([]);
     const desktop = new Set(level === 'templates' ? ['Desktop'] : []);
     expect(desktopProblems(docs, desktop)).toEqual([]);
     if (level === 'templates') {
-      expect(section(docs, 'Sizes')).toContain('layout="desktop"');
+      expect(section(docs, 'Responsive')).toContain(
+        '<DesktopPreview of={SampleThingStories.Desktop} />',
+      );
       expect(files['sample-thing.stories.tsx']).toContain('decorators: [desktopFrame]');
     }
     expect(section(docs, 'Anatomy')).toContain(
-      '<ThemePreview of={SampleThingStories.Playground} />',
+      '<ThemePreview of={SampleThingStories.Playground} layout="light" />',
     );
     expect(files['sample-thing.stories.tsx']).toContain('export const Playground: Story = {};');
     expect(section(docs, "Do and don't").match(/<PracticeExample>/g)).toHaveLength(8);

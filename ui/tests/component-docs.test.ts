@@ -15,7 +15,8 @@ import {
   tooltipContainmentProblems,
   tooltipSourceProblems,
   standardPageProblems,
-  standardPages,
+  legacyPages,
+  section,
   wordBreakProblems,
 } from './docs-rules';
 
@@ -36,8 +37,8 @@ const desktopLayouts = [
   'templates/stepped-form-template',
 ];
 
-/** A page already on the docs standard of the Button pilot (tests/docs-rules.ts, standardPages). */
-const onStandard = (base: string) => standardPages.has(base.split('/').slice(-3, -1).join('/'));
+/** A page on the docs standard: every page but those of legacyPages in tests/docs-rules.ts. */
+const onStandard = (base: string) => !legacyPages.has(base.split('/').slice(-3, -1).join('/'));
 
 const storyModules = import.meta.glob<Parameters<typeof composeStories>[0]>(
   '../src/components/*/*/*.stories.tsx',
@@ -93,8 +94,16 @@ describe('component docs', () => {
     const desktop = desktopStories(base);
     expect(desktopProblems(readFileSync(`${base}.mdx`, 'utf8'), desktop)).toEqual([]);
     if (desktopLayouts.some((path) => base.includes(`/${path}/`))) {
-      const sizes = /## Sizes\n([\s\S]*?)\n## /.exec(readFileSync(`${base}.mdx`, 'utf8'))?.[1];
-      expect(sizes, `${base} shows its desktop layout in Sizes`).toContain('layout="desktop"');
+      const docs = readFileSync(`${base}.mdx`, 'utf8');
+      // On the standard the desktop layout is the Desktop block of Responsive; before it, a Sizes row.
+      if (onStandard(base))
+        expect(section(docs, 'Responsive'), `${base} shows its desktop layout`).toContain(
+          '<DesktopPreview',
+        );
+      else
+        expect(section(docs, 'Sizes'), `${base} shows its desktop layout in Sizes`).toContain(
+          'layout="desktop"',
+        );
     }
   });
 

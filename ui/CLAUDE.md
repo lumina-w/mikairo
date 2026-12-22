@@ -58,34 +58,46 @@ the library itself win where they disagree.
 
 ## Docs pages
 
-Every `name.mdx` has these H2 sections, in order: Overview (with
-`**Status:** \`beta\``), When to use, Anatomy, Variants, Sizes, States,
-Shared tokens, Props, Accessibility, Content, Do and don't.
+Every `name.mdx` follows the docs standard the owner approved with the Button
+pilot (22-12-2026; `atoms/button/button.mdx` is the frozen reference, never
+edited). Its H2 sections, in order: Overview (with `**Status:** \`beta\``),
+When to use, Anatomy, Variants, Sizes, States, Responsive, Shared tokens,
+Props, Accessibility, Content, Do and don't. An always-visible Contents list
+at the right (from 1024 px) lists every H2 and the H3s of the section being
+read.
 
-- Anatomy holds exactly one ThemePreview, the `Playground` story.
-- Each Variants H3 has a ThemePreview.
-- Sizes and States are always a table with Light and Dark cells
-  (`layout="cells"`), even with one size or one state. No preview sits
-  outside the table.
-- A desktop layout (templates, AppHeader) is drawn on the shared 1280 px
-  `DesktopFrame` (`src/foundations/desktop-frame.tsx`), scaled to the docs
-  column: one full-width column, light above dark, never side by side and
-  never scaled with `zoom`. In a table it is a row of its own
-  (`ThemePreview layout="desktop"`) under its text row; outside a table it is
-  a `DesktopPreview`.
-- Shared tokens lists real `--mk-*` tokens; Accessibility lists the WCAG
-  criteria with how each is verified, and a Key and Action table.
-- Do and don't has four rows, each with a PracticeExample.
+- Anatomy: the numbered parts and one light-only preview of the default,
+  `<ThemePreview of={…Stories.Playground} layout="light" />`.
+- Variants, Sizes, States and Responsive are H3 blocks, never tables. Each
+  block: a one-line description, **When to use:** and **When not to use:**
+  (Responsive: **Applies:** a container range, Phone below 640 px, Tablet
+  640 to 1023 px, Desktop from 1024 px, and **Behaviour:** `fixed`, `fill` or
+  `reflow`), a light and dark preview, and a `ComponentTokens componentColumn`
+  table with only that block's tokens. Pairs used by several blocks go to
+  Shared tokens.
+- Previews: `cards` (light and dark side by side) for small components;
+  `layout="rows"` (full width, light above dark) for organisms, templates and
+  wide molecules. A desktop layout is drawn on the shared 1280 px
+  `DesktopFrame` (`src/foundations/desktop-frame.tsx`) and shown as a
+  `DesktopPreview` in the Desktop block of Responsive, never scaled with
+  `zoom`.
+- Docs tables take the full width, center everything both ways and never cut
+  or break a word: code wraps only at its separators (`BreakableCode`).
+  Column widths are fixed per table kind in `blocks.tsx` and `docs.css`.
+- Tooltip bubbles render in a portal, so no card, cell or overflow clips them.
+- Accessibility lists the WCAG criteria and a Key and Action table.
+- Do and don't is a two-column table with four rows, each with a centered
+  PracticeExample. Inside a `<td>`, use `<code>`, not backticks.
 - The page links every library component the source imports.
-- Inside a `<td>`, use `<code>`, not backticks.
 
 Every new component starts with `pnpm --filter @mikairo/ui run new:component
-<level> <name>`, which writes the folder with every H2 section and the Sizes
-and States tables in place. `tests/component-docs.test.ts` checks the section
-order, the Anatomy preview, the links, the Sizes and States tables and the
-desktop layouts, with the rules in `tests/docs-rules.ts` (proven against the
-bad pages of `tests/fixtures/`); the lefthook pre-commit runs them on every
-staged ui change.
+<level> <name>`, which writes the folder with every H2 section and the H3
+blocks in place. `tests/component-docs.test.ts` checks every page with the
+rules in `tests/docs-rules.ts` (proven against the bad pages of
+`tests/fixtures/`); pages not yet migrated are listed in `legacyPages` there
+and keep the earlier rules (Sizes and States as tables) until their
+migration removes them. The lefthook pre-commit runs them on every staged ui
+change.
 
 ## Stories
 
