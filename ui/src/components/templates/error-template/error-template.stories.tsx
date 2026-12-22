@@ -1,8 +1,26 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CalendarCheck, Flag, LogIn, RefreshCw } from 'lucide-react';
+import {
+  CalendarCheck,
+  Clock,
+  CloudOff,
+  Compass,
+  Flag,
+  Hourglass,
+  LogIn,
+  RefreshCw,
+  Sparkles,
+  TriangleAlert,
+  WifiOff,
+} from 'lucide-react';
 import { Button } from '@/components/atoms/button/button';
 import { ErrorTemplate } from '@/components/templates/error-template';
 import { deviceFrame } from '@/foundations/desktop-frame';
+
+const tryAgain = (
+  <Button icon={RefreshCw} fullWidth>
+    Try again
+  </Button>
+);
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
@@ -11,7 +29,7 @@ const meta = {
   tags: ['beta'],
   args: {
     productName: 'Mi Kairo',
-    code: '404',
+    icon: Compass,
     title: 'Page not found',
     body: 'The link may be old, or the page moved. Your habits and logs are safe.',
     actions: (
@@ -21,7 +39,7 @@ const meta = {
     ),
     className: 'h-full',
   },
-  argTypes: { actions: { control: false } },
+  argTypes: { actions: { control: false }, icon: { control: false } },
   decorators: [deviceFrame('h-160 w-90 overflow-hidden border border-border')],
 } satisfies Meta<typeof ErrorTemplate>;
 
@@ -35,20 +53,18 @@ export const GeneralError: Story = {
   tags: ['!dev'],
   args: {
     tone: 'streak',
-    code: 'Oops!',
+    icon: TriangleAlert,
     title: 'Something went wrong',
-    body: 'We could not load this screen. Reload it; if it happens again, tell us.',
+    body: 'We could not load this screen. Try again; if it happens again, tell us.',
     actions: (
       <>
-        <Button icon={RefreshCw} fullWidth>
-          Reload
-        </Button>
+        {tryAgain}
         <Button variant="secondary" icon={Flag} fullWidth>
           Report the problem
         </Button>
       </>
     ),
-    reference: 'Error 500 · ref 7F3A',
+    reference: { label: 'Support reference', value: '3f2b8c1e-7d4a-4e9b-a6c2-91d05e7f3a18' },
   },
 };
 
@@ -56,12 +72,65 @@ export const SessionExpired: Story = {
   name: 'Session expired',
   tags: ['!dev'],
   args: {
-    code: '401',
+    icon: Clock,
     title: 'Your session ended',
     body: 'For your security we signed you out after a while away. Sign in to pick up where you left off.',
     actions: (
       <Button icon={LogIn} fullWidth>
         Sign in
+      </Button>
+    ),
+  },
+};
+
+export const Offline: Story = {
+  tags: ['!dev'],
+  args: {
+    icon: WifiOff,
+    title: 'You are offline',
+    body: 'Check your connection. What you logged on this device is kept and syncs when you are back.',
+    actions: tryAgain,
+  },
+};
+
+export const ServiceUnavailable: Story = {
+  name: 'Service unavailable',
+  tags: ['!dev'],
+  args: {
+    tone: 'streak',
+    icon: CloudOff,
+    title: 'We are not available right now',
+    body: 'We are working on it. Try again in a few minutes; your data is safe.',
+    actions: tryAgain,
+    reference: { label: 'Support reference', value: '9c41d7a2-0b3e-4f58-8d26-5e7a1c9b4f03' },
+  },
+};
+
+export const TooManyAttempts: Story = {
+  name: 'Too many attempts',
+  tags: ['!dev'],
+  args: {
+    icon: Hourglass,
+    title: 'Too many attempts',
+    body: 'To keep your account safe, wait a few minutes before you try again.',
+    actions: (
+      <Button icon={LogIn} fullWidth>
+        Back to sign in
+      </Button>
+    ),
+  },
+};
+
+export const NewVersion: Story = {
+  name: 'New version available',
+  tags: ['!dev'],
+  args: {
+    icon: Sparkles,
+    title: 'A new version is ready',
+    body: 'Reload to get the latest changes. Nothing you logged is lost.',
+    actions: (
+      <Button icon={RefreshCw} fullWidth>
+        Reload
       </Button>
     ),
   },
