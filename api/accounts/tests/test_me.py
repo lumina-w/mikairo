@@ -299,3 +299,44 @@ def test_purge_commits_for_an_account_with_hard_deleted_rows():
     assert purge_due_accounts() == 1
     assert not User.objects.filter(id=user.id).exists()
     assert not SyncTombstone.objects.filter(user_id=user.id).exists()
+
+
+def _google_client(user, seconds_ago: float) -> Client:
+    """A session whose last authentication was a Google sign-in `seconds_ago`."""
+    import time
+
+    client = Client()
+    client.force_login(user)
+    session = client.session
+    session["account_authentication_methods"] = [
+        {"method": "socialaccount", "at": time.time() - seconds_ago, "provider": "google"}
+    ]
+    session["account_authentication_methods_user"] = str(user.pk)
+    session.save()
+    return client
+
+
+class TestDeleteMeWithGoogle:
+    def test_a_recent_google_sign_in_reauthenticates_an_account_without_password(self, user):
+        user.set_unusable_password()
+        user.save()
+        response = _google_client(user, 10).delete(
+            "/api/v1/me", {"confirm_email": user.email}, content_type="application/json"
+        )
+        assert response.status_code == 202
+
+    def test_an_old_google_sign_in_does_not(self, user, settings):
+        user.set_unusable_password()
+        user.save()
+        response = _google_client(user, 301).delete(
+            "/api/v1/me", {"confirm_email": user.email}, content_type="application/json"
+        )
+        assert response.status_code == 401
+        assert response.json()["code"] == "reauthentication_required"
+
+    def test_an_account_with_password_still_needs_the_password(self, user):
+        response = _google_client(user, 10).delete(
+            "/api/v1/me", {"confirm_email": user.email}, content_type="application/json"
+        )
+        assert response.status_code == 401
+        assert response.json()["code"] == "reauthentication_required"

@@ -1,9 +1,12 @@
 """Account deletion (DELETE /me) and the purge after the grace period."""
 
 import logging
+import time
 from datetime import timedelta
 from typing import Any
 
+from allauth.account import app_settings as account_settings
+from allauth.account.internal.flows.login import get_authentication_records
 from allauth.account.internal.flows.reauthentication import did_recently_reauthenticate
 from django.conf import settings
 from django.contrib.auth import get_user_model, logout
@@ -22,8 +25,27 @@ logger = logging.getLogger(__name__)
 
 
 def recently_reauthenticated(request: HttpRequest) -> bool:
-    """Wraps allauth's internal check, so an allauth upgrade touches one place."""
-    return bool(did_recently_reauthenticate(request))
+    """A recent password reauthentication, or a recent Google sign-in for an
+    account without a password (flow 05).
+
+    Wraps allauth's internals, so an allauth upgrade touches one place. allauth
+    only counts password and code reauthentication, and its headless API has
+    no provider reauthentication, so a Google-only account could never delete
+    itself without the second branch.
+    """
+    if did_recently_reauthenticate(request):
+        return True
+    user = request.user
+    if not user.is_authenticated or user.has_usable_password():
+        return False
+    social = [
+        record
+        for record in get_authentication_records(request, user)
+        if record.get("method") == "socialaccount"
+    ]
+    if not social:
+        return False
+    return time.time() - social[-1]["at"] < account_settings.REAUTHENTICATION_TIMEOUT
 
 
 def _end_sessions(user: Any) -> None:
