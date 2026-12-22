@@ -28,7 +28,7 @@ It is built on the [Radix UI tooltip primitive](https://www.radix-ui.com/primiti
 
 1. **Trigger:** the element the tooltip describes, passed as children, inside an inline `span` that listens to hover and focus; it stays focusable. The previews use an info [Icon](?path=/docs/atoms-icon--docs) in a focusable `span`; in a product it is often a disabled control.
 2. **Description:** the same text in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span, always in the page, whose id is added to the trigger's `aria-describedby`.
-3. **Bubble:** the visible text, on the inverted toast surface, 4 px from the trigger on the side set by `side`, centred on it. It fades in on open, is hidden from assistive technology so the text is not read twice, and floats above the page with `position: fixed`. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
+3. **Bubble:** the visible text, on the inverted toast surface, 4 px from the trigger on the side set by `side`, centred on it. It fades in on open, is hidden from assistive technology so the text is not read twice, and renders in a portal at the end of the page, carrying the theme of its trigger, so no overflow, table cell, card or preview frame clips it. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
 
 <ThemePreview of={TooltipStories.Playground} />
 
@@ -149,7 +149,7 @@ When the bubble would leave the viewport on its `side`, it flips to the opposite
 
 <PropsTable of={TooltipStories} />
 
-Tooltip is built on the Radix UI tooltip primitive, which handles hover, focus, Escape and placement: the bubble flips to the opposite side when there is no room and is positioned `fixed`, so no container with hidden overflow clips it. The text is also kept in the page, visually hidden, and its id is added to the `aria-describedby` of the trigger, so a screen reader reads the reason on focus. A control that manages its own description, such as [Input](?path=/docs/atoms-input--docs), [Textarea](?path=/docs/atoms-textarea--docs) or [Checkbox](?path=/docs/atoms-checkbox--docs), turns that off with `describeChild={false}`, passes its own `id` and adds that id itself. An `aria-describedby` the trigger already has is kept, and the tooltip's id is added after it.
+Tooltip is built on the Radix UI tooltip primitive, which handles hover, focus, Escape and placement: the bubble flips to the opposite side when there is no room and renders in a portal, so no container clips it. The text is also kept in the page, visually hidden, and its id is added to the `aria-describedby` of the trigger, so a screen reader reads the reason on focus. A control that manages its own description, such as [Input](?path=/docs/atoms-input--docs), [Textarea](?path=/docs/atoms-textarea--docs) or [Checkbox](?path=/docs/atoms-checkbox--docs), turns that off with `describeChild={false}`, passes its own `id` and adds that id itself. An `aria-describedby` the trigger already has is kept, and the tooltip's id is added after it.
 
 `open` and `onOpenChange` control the tooltip from outside; `defaultOpen` only sets the first state. `content` is plain text, never markup, since the same string is the bubble and the description.
 

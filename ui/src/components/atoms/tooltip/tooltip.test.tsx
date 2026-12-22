@@ -96,6 +96,20 @@ describe('Tooltip', () => {
     expect(document.querySelectorAll('[data-side]')).toHaveLength(2);
   });
 
+  it('renders its bubble in a portal, outside the component, with the theme of its scope', () => {
+    const { container } = render(
+      <div data-theme="dark" className="overflow-hidden">
+        <Tooltip content="Why" open>
+          <button type="button">Save</button>
+        </Tooltip>
+      </div>,
+    );
+    const shown = document.querySelector('[data-tooltip-content]');
+    expect(shown).toHaveTextContent('Why');
+    expect(container).not.toContainElement(shown as HTMLElement);
+    expect(shown).toHaveAttribute('data-theme', 'dark');
+  });
+
   it('keeps its side when collisions are off', () => {
     render(
       <Tooltip content="Why" side="left" open avoidCollisions={false}>

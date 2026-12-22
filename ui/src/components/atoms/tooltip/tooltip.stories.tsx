@@ -22,7 +22,7 @@ const meta = {
     content: 'Days in a row you met the habit',
     // Controlled, so every preview stays open: Radix closes a tooltip when another one opens.
     open: true,
-    // The card clips the bubble, so it keeps its side even near the edge of the window.
+    // The examples show one side each, so the bubble keeps it even near the edge of the window.
     avoidCollisions: false,
     // A neutral trigger, so the page shows the tooltip and not another atom.
     children: (

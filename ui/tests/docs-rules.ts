@@ -93,3 +93,214 @@ export function storyProblems(stories: string): string[] {
 export function docsPageProblems(docs: string): string[] {
   return [...sectionProblems(docs), ...tableProblems(docs)];
 }
+
+/**
+ * Owner rule: a Tooltip bubble escapes its container. It renders in a portal, outside the root of
+ * the component that shows it, so no overflow, table cell, card or preview frame clips it. Returns
+ * a problem for every open bubble (`data-tooltip-content`) mounted inside `root`.
+ */
+export function tooltipContainmentProblems(root: Element): string[] {
+  return [...root.ownerDocument.querySelectorAll('[data-tooltip-content]')]
+    .filter((bubble) => root.contains(bubble))
+    .map((bubble) => `the tooltip "${bubble.textContent ?? ''}" renders inside its component`);
+}
+
+const overflowClass = /\boverflow-(hidden|clip|auto|scroll|x-\w+|y-\w+)\b/;
+
+/**
+ * The source side of the tooltip rule: the bubble sits in a Radix Portal, and no component wraps
+ * a Tooltip in its own overflow container through the Tooltip's `className`.
+ */
+export function tooltipSourceProblems(source: string): string[] {
+  const problems: string[] = [];
+  if (source.includes('data-tooltip-content') && !/<\w+\.Portal\b/.test(source))
+    problems.push('the tooltip bubble is not rendered in a portal');
+  for (const [tag] of source.matchAll(/<Tooltip\b[^>]*>/g))
+    if (overflowClass.test(tag)) problems.push(`a Tooltip is its own overflow container: ${tag}`);
+  return problems;
+}
+
+/** Every CSS rule of a stylesheet, with its selector and its declarations. */
+function cssRules(css: string): { selector: string; body: string }[] {
+  return [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
+    ([, selector = '', body = '']) => ({ selector: selector.trim().replace(/\s+/g, ' '), body }),
+  );
+}
+
+/** The rules whose selector reaches a table cell. */
+function cellRules(css: string): { selector: string; body: string }[] {
+  return cssRules(css).filter(({ selector }) => /\b(th|td)\b/.test(selector));
+}
+
+/** A selector without its functional pseudo-classes, `:not(…)` and `:has(…)` included. */
+function bareSelector(selector: string): string {
+  let bare = selector;
+  while (/\([^()]*\)/.test(bare)) bare = bare.replace(/\([^()]*\)/g, '');
+  return bare;
+}
+
+/** The rules whose selector ends on a table itself (not its cells). */
+function tableRules(css: string): { selector: string; body: string }[] {
+  return cssRules(css).filter(({ selector }) =>
+    bareSelector(selector)
+      .split(',')
+      .some((part) => /(^|[\s>])table([:[.][^\s>]*)?$/.test(part.trim())),
+  );
+}
+
+/**
+ * Owner rule: everything in a docs table is centered both ways, header cells included. The docs
+ * styles center every page table cell once, and no other rule for a cell sets another alignment.
+ */
+export function tableCenteringProblems(css: string): string[] {
+  const rules = cellRules(css);
+  const problems: string[] = [];
+  const base = rules.find(
+    ({ selector, body }) =>
+      /table :is\(th, td\)/.test(selector) &&
+      /text-align:\s*center/.test(body) &&
+      /vertical-align:\s*middle/.test(body),
+  );
+  if (!base) problems.push('no rule centers every docs table cell (text-align and vertical-align)');
+  const tables = tableRules(css);
+  if (!tables.some(({ body }) => /(^|[\s;])width:\s*100%/.test(body)))
+    problems.push('no rule gives every docs table the full width');
+  for (const { selector, body } of tables)
+    for (const [, value] of body.matchAll(/(?:^|[\s;])width:\s*([^;]+);/g))
+      if (value?.trim() !== '100%') problems.push(`${selector} sets width: ${value?.trim()}`);
+  for (const { selector, body } of rules) {
+    for (const [, value] of body.matchAll(/text-align:\s*([\w-]+)/g))
+      if (value !== 'center') problems.push(`${selector} sets text-align: ${value}`);
+    for (const [, value] of body.matchAll(/vertical-align:\s*([\w-]+)/g))
+      if (value !== 'middle') problems.push(`${selector} sets vertical-align: ${value}`);
+  }
+  return problems;
+}
+
+/** The docs blocks never align a table cell, or what is in it, off the center, nor narrow a table. */
+export function blockAlignmentProblems(source: string): string[] {
+  const problems = [
+    ...source.matchAll(/\b(text-(left|right|start|end)|align-(top|bottom|baseline))\b/g),
+  ].map(([name]) => `the docs blocks align with ${name ?? ''}`);
+  for (const [table] of source.matchAll(/<table\b[^>]*>/g))
+    if (/\b(w-(fit|auto|max|min)|inline-table|max-w-\S+)\b/.test(table))
+      problems.push(`a docs table is narrower than its column: ${table}`);
+  return problems;
+}
+
+const wordBreaks =
+  /\b(break-all|break-words|truncate|text-ellipsis|line-clamp-\d+)\b|overflow-wrap:\s*(anywhere|break-word)|overflowWrap:\s*'(anywhere|break-word)'|word-break:\s*break-(all|word)|wordBreak:\s*'break-(all|word)'|text-overflow:\s*ellipsis|hyphens:\s*auto/g;
+
+/**
+ * Owner rule: text in a docs table is never cut and never broken inside a word. No truncate or
+ * ellipsis, and no break-all, break-words or overflow-wrap anywhere, in the docs blocks or in a
+ * docs stylesheet rule for tables; code breaks only at its separators (BreakableCode).
+ */
+export function wordBreakProblems(source: string, kind: 'css' | 'tsx'): string[] {
+  const scope =
+    kind === 'css'
+      ? [...cellRules(source), ...tableRules(source)].map(({ body }) => body).join('\n')
+      : source;
+  return [...scope.matchAll(wordBreaks)].map(
+    ([found]) => `text in a docs table breaks with ${found}`,
+  );
+}
+
+/** An MDX page leaves its tables centered: no left or right column, no alignment of its own. */
+export function mdxTableAlignmentProblems(docs: string): string[] {
+  const problems: string[] = [];
+  for (const [row] of docs.matchAll(/^\|(?:\s*:?-{3,}:?\s*\|)+\s*$/gm))
+    if (
+      [...row.matchAll(/:?-{3,}:?/g)].some(([cell]) => cell.startsWith(':') !== cell.endsWith(':'))
+    )
+      problems.push(`a markdown table aligns a column: ${row.trim()}`);
+  for (const [cell] of docs.matchAll(/<t[hd]\b[^>]*>/g))
+    if (/\balign=|textAlign|text-align|verticalAlign|vertical-align/.test(cell))
+      problems.push(`a table cell sets its own alignment: ${cell}`);
+  return problems;
+}
+
+const practiceClasses = ['flex', 'items-center', 'justify-center', 'text-center'];
+const offCenter =
+  /\b(justify-(start|end|between|around|evenly)|items-(start|end|baseline)|self-(start|end)|text-(left|right|start|end))\b/g;
+
+/**
+ * Owner rule: Do and don't is centered both ways, its headings, texts and examples. The shared
+ * PracticeExample centers what it holds, and no page aligns a Do and don't example off the center.
+ */
+export function practiceCenteringProblems(example: Element | null, docs = ''): string[] {
+  const problems: string[] = [];
+  if (!example) problems.push('no PracticeExample rendered');
+  else
+    for (const name of practiceClasses)
+      if (!example.classList.contains(name)) problems.push(`PracticeExample lacks ${name}`);
+  for (const [found] of section(docs, "Do and don't").matchAll(offCenter))
+    problems.push(`Do and don't aligns off the center with ${found}`);
+  return problems;
+}
+
+/** The H2 sections of a page on the docs standard approved with the Button pilot, in order. */
+export const standardSections = [
+  'Overview',
+  'When to use',
+  'Anatomy',
+  'Variants',
+  'Sizes',
+  'States',
+  'Responsive',
+  'Shared tokens',
+  'Props',
+  'Accessibility',
+  'Content',
+  "Do and don't",
+] as const;
+
+/** The component pages already on the standard; the rest keep the earlier rules until migrated. */
+export const standardPages = new Set(['atoms/button']);
+
+/** The H3 blocks of a section: each heading with the text up to the next H3. */
+function blocks(body: string): { name: string; text: string }[] {
+  return [...body.matchAll(/^### (.+)\n([\s\S]*?)(?=^### |(?![\s\S]))/gm)].map(
+    ([, name = '', text = '']) => ({ name, text }),
+  );
+}
+
+/**
+ * The page standard: the 12 H2 sections in order; Anatomy with one light-only preview of the
+ * Playground; Variants, Sizes, States and Responsive as H3 blocks, never tables, each with its
+ * when-to-use lines (Applies and Behaviour for Responsive), a light and dark preview and a
+ * ComponentTokens table of that block's tokens.
+ */
+export function standardPageProblems(docs: string): string[] {
+  const problems: string[] = [];
+  const found = [...docs.matchAll(/^## (.+)$/gm)].map(([, name]) => name);
+  if (found.join('|') !== standardSections.join('|'))
+    problems.push(`H2 sections are ${found.join(', ')}; expected ${standardSections.join(', ')}`);
+  const anatomy = section(docs, 'Anatomy');
+  const previews = [...anatomy.matchAll(/<(ThemePreview|DesktopPreview)\b[^>]*>/g)];
+  if (
+    previews.length !== 1 ||
+    !/of=\{\w+Stories\.Playground\} layout="light"/.test(previews[0]?.[0] ?? '')
+  )
+    problems.push(
+      'Anatomy needs exactly one <ThemePreview of={…Stories.Playground} layout="light" />',
+    );
+  for (const name of ['Variants', 'Sizes', 'States', 'Responsive']) {
+    const body = section(docs, name);
+    if (body.includes('<table')) problems.push(`${name} is a table; it takes H3 blocks`);
+    const items = blocks(body);
+    if (items.length === 0) problems.push(`${name} has no H3 block`);
+    const lines =
+      name === 'Responsive'
+        ? ['**Applies:**', '**Behaviour:**']
+        : ['**When to use:**', '**When not to use:**'];
+    for (const { name: item, text } of items) {
+      for (const line of lines)
+        if (!text.includes(line)) problems.push(`${name} › ${item} has no ${line} line`);
+      if (!/<(ThemePreview|DesktopPreview)\b/.test(text))
+        problems.push(`${name} › ${item} has no preview`);
+      if (!text.includes('<ComponentTokens')) problems.push(`${name} › ${item} has no token table`);
+    }
+  }
+  return problems;
+}

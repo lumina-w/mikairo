@@ -1,5 +1,5 @@
 import * as RadixTooltip from '@radix-ui/react-tooltip';
-import { cloneElement, type ReactElement, useId } from 'react';
+import { cloneElement, type ReactElement, useId, useLayoutEffect, useRef, useState } from 'react';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { cn } from '@/lib/cn';
 
@@ -8,7 +8,7 @@ export type TooltipSide = 'top' | 'right' | 'bottom' | 'left';
 export interface TooltipProps {
   /**
    * Flips the bubble to the other side when the viewport has no room. Turn it off to keep the side
-   * fixed, as in documentation previews, where the card clips what flips out of it.
+   * fixed, as in a documentation example that shows one side.
    */
   avoidCollisions?: boolean;
   /**
@@ -52,8 +52,8 @@ export interface TooltipProps {
 /**
  * A short text that describes its trigger, built on the Radix tooltip primitive. It opens on
  * hover and on focus, stays open while the pointer is over it, and closes with Escape (WCAG
- * 1.4.13). The bubble is positioned `fixed`, so no container with hidden overflow clips it, and
- * stays inside the trigger's theme scope. The description is always in the page, so a screen
+ * 1.4.13). The bubble renders in a portal at the end of the body, so no overflow, table cell, card
+ * or preview frame clips it, and it takes the theme of the trigger's closest `data-theme` scope. The description is always in the page, so a screen
  * reader hears it on focus without waiting for the bubble.
  */
 export function Tooltip({
@@ -71,27 +71,41 @@ export function Tooltip({
   const generatedId = useId();
   const descriptionId = id ?? generatedId;
   const describedBy = [children.props['aria-describedby'], descriptionId].filter(Boolean).join(' ');
+  const trigger = useRef<HTMLSpanElement>(null);
+  // The portal leaves the trigger's theme scope, so the bubble carries that scope's theme itself.
+  const [theme, setTheme] = useState<string>();
+  useLayoutEffect(() => {
+    setTheme(trigger.current?.closest('[data-theme]')?.getAttribute('data-theme') ?? undefined);
+  }, []);
 
   return (
     <RadixTooltip.Provider delayDuration={0}>
       <RadixTooltip.Root defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
         <RadixTooltip.Trigger asChild>
-          <span className={cn('relative inline-flex', className)}>
+          <span
+            ref={trigger}
+            data-tooltip-trigger=""
+            className={cn('relative inline-flex', className)}
+          >
             {describeChild ? cloneElement(children, { 'aria-describedby': describedBy }) : children}
             <VisuallyHidden id={descriptionId}>{content}</VisuallyHidden>
           </span>
         </RadixTooltip.Trigger>
-        <RadixTooltip.Content
-          side={side}
-          sideOffset={4}
-          avoidCollisions={avoidCollisions}
-          collisionPadding={8}
-          // The description above is the accessible one; this copy only shows it.
-          aria-hidden
-          className="z-(--mk-z-index-tooltip) w-max max-w-60 animate-fade-in rounded-sm bg-toast-bg px-2 py-1 text-style-caption text-toast-fg shadow-float forced-colors:border forced-colors:border-[CanvasText]"
-        >
-          {content}
-        </RadixTooltip.Content>
+        <RadixTooltip.Portal>
+          <RadixTooltip.Content
+            data-tooltip-content=""
+            data-theme={theme}
+            side={side}
+            sideOffset={4}
+            avoidCollisions={avoidCollisions}
+            collisionPadding={8}
+            // The description above is the accessible one; this copy only shows it.
+            aria-hidden
+            className="z-(--mk-z-index-tooltip) w-max max-w-60 animate-fade-in rounded-sm bg-toast-bg px-2 py-1 text-style-caption text-toast-fg shadow-float forced-colors:border forced-colors:border-[CanvasText]"
+          >
+            {content}
+          </RadixTooltip.Content>
+        </RadixTooltip.Portal>
       </RadixTooltip.Root>
     </RadixTooltip.Provider>
   );

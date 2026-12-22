@@ -31,11 +31,34 @@ body:has(.sbdocs-wrapper) {
 }
 
 /* Table rules style the page's own tables, never one a component renders inside a preview
-   (Calendar). */
+   (Calendar). Owner rules, checked in tests/docs-rules.ts: every docs table takes the full width
+   of its column, everything in it (header cells included) is centered both ways, and text wraps
+   only between words, never cut or broken inside one (code breaks at its separators through the
+   <wbr> of BreakableCode). */
+.sbdocs-content.sbdocs-content table:not([data-theme-preview] *) {
+  width: 100%;
+}
 .sbdocs-content.sbdocs-content table :is(th, td):not([data-theme-preview] *) {
   color: var(--mk-color-fg);
   border-color: var(--mk-color-border);
-  vertical-align: top;
+  text-align: center;
+  vertical-align: middle;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
+}
+
+/* One width set per table kind, the same on every page: ComponentTokens sets its columns in a
+   colgroup, the Props table below, the keyboard table 30 % for the key, Do and don't half each. */
+.sbdocs-content.sbdocs-content table[data-table-kind]:not([data-theme-preview] *) {
+  table-layout: fixed;
+}
+.sbdocs-content
+  table:has(> thead > tr > th:first-child:nth-last-child(2)):not(:has(td > kbd))
+  > thead
+  > tr
+  > th:not([data-theme-preview] *) {
+  width: 50%;
 }
 
 /* Tailwind's preflight drops list markers; numbered lists such as Anatomy keep them. */
@@ -72,10 +95,11 @@ body:has(.sbdocs-wrapper) {
 }
 
 /* Component pages never scroll sideways (only Guides and Foundations may): their tables take
-   the column width and long code wraps instead of widening a cell. */
+   the column width and long code wraps at its separators instead of widening a cell. */
 .sbdocs-content :is(td, th) code:not(.sb-unstyled *) {
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 
 /* A component page (it carries a Props table) fits its column: tables take the column width
@@ -182,8 +206,9 @@ body:has(.sbdocs-wrapper) {
   width: auto;
 }
 
-/* A preview is the containing block of what floats in it (Tooltip, Popover): the bubble or panel
-   is placed and clipped inside its own card and never covers the next column. */
+/* A preview is the containing block of the panels that float in it (Popover, Menu): the panel is
+   placed and clipped inside its own card and never covers the next column. A Tooltip bubble
+   renders in a portal outside the preview, so it is never clipped (owner rule). */
 .sbdocs-content [data-theme-preview] {
   contain: layout paint;
 }
@@ -216,14 +241,14 @@ body:has(.sbdocs-wrapper) {
 
 /* Props: Name, Required, Type, Default, Description. */
 .sbdocs-content [data-props-table] th:nth-child(1):not([data-theme-preview] *) {
-  width: 17%;
+  width: 20%;
 }
 .sbdocs-content [data-props-table] th:nth-child(2):not([data-theme-preview] *) {
-  width: 13%;
+  width: 16%;
 }
 .sbdocs-content [data-props-table] th:nth-child(3):not([data-theme-preview] *) {
-  width: 22%;
+  width: 20%;
 }
 .sbdocs-content [data-props-table] th:nth-child(4):not([data-theme-preview] *) {
-  width: 13%;
+  width: 14%;
 }

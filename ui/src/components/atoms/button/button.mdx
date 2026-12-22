@@ -12,9 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A button starts an action in the current view: it saves, sends, confirms or deletes. Its variant tells how important the action is, and it never moves the person to another page.
-
-It is built from three other atoms: an [Icon](?path=/docs/atoms-icon--docs) before the label, a [Spinner](?path=/docs/atoms-spinner--docs) in the icon's place while it is loading, and a [Tooltip](?path=/docs/atoms-tooltip--docs) that says why it is disabled or what is running. [ProviderButton](?path=/docs/molecules-providerbutton--docs) is a `secondary` Button with a provider mark, and [Toast](?path=/docs/molecules-toast--docs), [Calendar](?path=/docs/molecules-calendar--docs) and [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) use it for their actions.
+A button starts an action in the current view: it saves, sends, confirms or deletes. Its variant tells how important the action is, and it never moves the person to another page. An [Icon](?path=/docs/atoms-icon--docs) leads the label, a [Spinner](?path=/docs/atoms-spinner--docs) takes the icon's place while the action runs, and a [Tooltip](?path=/docs/atoms-tooltip--docs) says why the button is disabled or what is running.
 
 ## When to use
 
@@ -27,12 +25,12 @@ It is built from three other atoms: an [Icon](?path=/docs/atoms-icon--docs) befo
 ## Anatomy
 
 1. **Container:** the clickable area, with the fill, border and radius of the variant.
-2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at `sm` before the label, decorative (`aria-hidden`), in the label colour. It is required on `primary`, `secondary` and `danger`; `ghost`, `dangerGhost` and `toast` carry none.
-3. **Spinner (loading):** a [Spinner](?path=/docs/atoms-spinner--docs) at `sm`, with no label of its own, in the place of the icon while `loading`. It shows on every variant, also on the ones without an icon.
+2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at `sm` before the label, decorative, in the label colour; required on `primary`, `secondary` and `danger`, absent on the rest.
+3. **Spinner:** a [Spinner](?path=/docs/atoms-spinner--docs) at `sm` in the place of the icon while `loading`, on every variant.
 4. **Label:** the visible text, passed as children; it names the button.
-5. **Tooltip (disabled or loading):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the button with `disabledReason` or `loadingReason`, shown on hover and focus. With no reason the button is rendered alone, with no wrapper.
+5. **Tooltip:** a [Tooltip](?path=/docs/atoms-tooltip--docs) around a disabled or loading button with `disabledReason` or `loadingReason`; with no reason the button has no wrapper.
 
-<ThemePreview of={ButtonStories.Playground} />
+<ThemePreview of={ButtonStories.Playground} layout="light" />
 
 ## Variants
 
@@ -47,16 +45,22 @@ The filled action colour, the strongest button.
 <ThemePreview of={ButtonStories.Playground} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Container', token: '--mk-color-action' },
-    { part: 'Container on hover and active', token: '--mk-color-action-hover' },
-    { part: 'Label and icons', token: '--mk-color-on-action' },
+    { part: 'Container fill', token: '--mk-color-action' },
+    { part: 'Label', token: '--mk-color-on-action' },
+    {
+      part: 'Icon',
+      component: 'Atoms/Icon',
+      token: '--mk-color-on-action',
+      utility: 'text-on-action',
+    },
   ]}
 />
 
 ### Secondary
 
-A surface with a control border.
+A surface fill with a control border, one step below the primary.
 
 **When to use:** an action that supports the primary one, such as cancel or back.
 
@@ -65,17 +69,18 @@ A surface with a control border.
 <ThemePreview of={ButtonStories.Secondary} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Container', token: '--mk-color-surface' },
-    { part: 'Container on hover and active', token: '--mk-color-surface-sunken' },
-    { part: 'Border', token: '--mk-color-border-control' },
-    { part: 'Label and icons', token: '--mk-color-fg' },
+    { part: 'Container fill', token: '--mk-color-surface' },
+    { part: 'Container border', token: '--mk-color-border-control' },
+    { part: 'Label', token: '--mk-color-fg' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-fg', utility: 'text-fg' },
   ]}
 />
 
 ### Ghost
 
-No fill until the pointer is over it.
+Action text with no fill until the pointer is over it, and no icon.
 
 **When to use:** a low-emphasis action among other content, such as resend or skip.
 
@@ -84,15 +89,16 @@ No fill until the pointer is over it.
 <ThemePreview of={ButtonStories.Ghost} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Container on hover and active', token: '--mk-color-action-subtle' },
-    { part: 'Label and icons', token: '--mk-color-action-text' },
+    { part: 'Container fill', utility: 'bg-transparent', value: 'transparent' },
+    { part: 'Label', token: '--mk-color-action-text' },
   ]}
 />
 
 ### Danger
 
-The filled danger colour.
+The filled danger colour, for an action that deletes data.
 
 **When to use:** the confirming action of something that deletes data and cannot be undone.
 
@@ -101,16 +107,22 @@ The filled danger colour.
 <ThemePreview of={ButtonStories.Danger} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Container', token: '--mk-color-danger-strong' },
-    { part: 'Container on hover and active', token: '--mk-color-danger-hover' },
-    { part: 'Label and icons', token: '--mk-color-on-danger' },
+    { part: 'Container fill', token: '--mk-color-danger-strong' },
+    { part: 'Label', token: '--mk-color-on-danger' },
+    {
+      part: 'Icon',
+      component: 'Atoms/Icon',
+      token: '--mk-color-on-danger',
+      utility: 'text-on-danger',
+    },
   ]}
 />
 
 ### Danger ghost
 
-Danger text with no fill until the pointer is over it.
+Danger text with no fill until the pointer is over it, and no icon.
 
 **When to use:** a destructive action in a list or a settings section, which then asks for confirmation.
 
@@ -118,175 +130,254 @@ Danger text with no fill until the pointer is over it.
 
 <ThemePreview of={ButtonStories.DangerGhost} />
 
-<ComponentTokens
-  rows={[
-    { part: 'Container on hover and active', token: '--mk-color-danger-subtle' },
-    { part: 'Label and icons', token: '--mk-color-danger-text' },
-  ]}
-/>
+<ComponentTokens componentColumn rows={[{ part: 'Label', token: '--mk-color-danger-text' }]} />
 
 ### Toast
 
-Accent text with no fill, made for the dark surface of a toast.
+Accent text with no fill, made for the inverse surface of a Toast.
 
 **When to use:** the Undo button of a Toast, and nothing else.
 
-**When not to use:** any action on a page or a card surface; use `ghost`.
+**When not to use:** any action on a page or a card surface; use `ghost` instead.
 
 <ThemePreview of={ButtonStories.Toast} />
 
 <ComponentTokens
-  rows={[
-    { part: 'Container on hover and active', token: '--mk-color-toast-action-subtle' },
-    { part: 'Label and focus ring', token: '--mk-color-toast-action-text' },
-  ]}
+  componentColumn
+  rows={[{ part: 'Label', token: '--mk-color-toast-action-text' }]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Height token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>
-        <code>control-sm</code>
-      </td>
-      <td>Dense rows and toolbars; its hit area stays 44 px high.</td>
-      <ThemePreview of={ButtonStories.Small} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>control-md</code>
-      </td>
-      <td>The default for forms and dialogs.</td>
-      <ThemePreview of={ButtonStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code>
-      </td>
-      <td>
-        <code>control-lg</code>
-      </td>
-      <td>The main action of an onboarding or sign-in screen.</td>
-      <ThemePreview of={ButtonStories.Large} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>fullWidth</code>
-      </td>
-      <td>Any size</td>
-      <td>
-        Fills the width of its container, for the stacked actions of a dialog or of a sign-in screen
-        on a phone. The preview puts it in a 288 px container; a disabled or loading full-width
-        button stretches its tooltip wrapper too.
-      </td>
-      <ThemePreview of={ButtonStories.FullWidth} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Small
+
+36 px high with a 44 px hit area, for dense rows and toolbars.
+
+**When to use:** a row of a list, a toolbar or the action of a Toast, where height is scarce.
+
+**When not to use:** the main action of a form or a dialog; use `md` instead.
+
+<ThemePreview of={ButtonStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Container height', token: '--mk-size-control-sm', utility: 'h-control-sm' },
+    { part: 'Container padding', token: '--mk-space-3', utility: 'px-3' },
+    { part: 'Hit area height', token: '--mk-size-tap', utility: 'before:h-tap' },
+  ]}
+/>
+
+### Medium
+
+44 px high, the default size.
+
+**When to use:** forms, dialogs and every action with no reason for another size.
+
+**When not to use:** a toolbar or a dense row; use `sm` instead.
+
+<ThemePreview of={ButtonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Container height', token: '--mk-size-control-md', utility: 'h-control-md' },
+    { part: 'Container padding', token: '--mk-space-4', utility: 'px-4' },
+  ]}
+/>
+
+### Large
+
+48 px high, for the one main action of a whole screen.
+
+**When to use:** the main action of an onboarding or a sign-in screen.
+
+**When not to use:** a form or a dialog with other buttons; use `md` instead.
+
+<ThemePreview of={ButtonStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Container height', token: '--mk-size-control-lg', utility: 'h-control-lg' },
+    { part: 'Container padding', token: '--mk-space-5', utility: 'px-5' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Default</td>
-      <td>The action is available and nothing is over it or focusing it.</td>
-      <ThemePreview of={ButtonStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over the button: the fill or the background takes the hover colour of the
-        variant and the cursor turns into a pointer. A disabled or loading button does not react.
-      </td>
-      <ThemePreview of={ButtonStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        The button has keyboard focus: the 2 px focus outline appears, in `action`, or in
-        `toast-action-text` on the `toast` variant.
-      </td>
-      <ThemePreview of={ButtonStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>Active</td>
-      <td>
-        The pointer or a key is pressing the button: it shrinks to 97% and grows back on release.
-        Every state change, in and out, is a smooth transition; with reduced motion only the colour
-        changes.
-      </td>
-      <ThemePreview of={ButtonStories.Active} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>, <code>aria-disabled</code>)
-      </td>
-      <td>
-        The action is not available yet: the button is faded to `opacity-disabled`, shows the
-        not-allowed cursor and ignores clicks, Enter and Space. It stays focusable, and a tooltip on
-        hover and focus gives the reason.
-      </td>
-      <ThemePreview of={ButtonStories.Disabled} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Loading (<code>loading</code>, <code>aria-busy</code>, <code>aria-disabled</code>)
-      </td>
-      <td>
-        The action is running: the button looks disabled, shows the progress cursor and ignores
-        clicks, a spinner takes the icon's place, the label stays, and a tooltip on hover and focus
-        says what is running. When both <code>disabled</code> and <code>loading</code> are set, the
-        tooltip shows <code>disabledReason</code>.
-      </td>
-      <ThemePreview of={ButtonStories.Loading} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Default
+
+The action is available and nothing is over it or focusing it.
+
+**When to use:** every button whose action can run now.
+
+**When not to use:** an action that cannot run yet; use Disabled instead.
+
+<ThemePreview of={ButtonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Cursor', utility: 'cursor-pointer', value: 'pointer' }]}
+/>
+
+### Hover
+
+A pointer is over the button and the container takes the hover fill of its variant.
+
+**When to use:** shown by the browser on any available button under a pointer.
+
+**When not to use:** a disabled or loading button, which does not react.
+
+<ThemePreview of={ButtonStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Container fill, primary', token: '--mk-color-action-hover' },
+    { part: 'Container fill, secondary', token: '--mk-color-surface-sunken' },
+    { part: 'Container fill, ghost', token: '--mk-color-action-subtle' },
+    { part: 'Container fill, danger', token: '--mk-color-danger-hover' },
+    { part: 'Container fill, dangerGhost', token: '--mk-color-danger-subtle' },
+    { part: 'Container fill, toast', token: '--mk-color-toast-action-subtle' },
+  ]}
+/>
+
+### Focus
+
+The button has keyboard focus and shows the 2 px focus outline.
+
+**When to use:** shown by the browser when the button is reached with the keyboard, also when it is disabled or loading.
+
+**When not to use:** never removed or restyled; the `toast` variant only changes its colour.
+
+<ThemePreview of={ButtonStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action', utility: 'outline-action' },
+    {
+      part: 'Focus outline colour, toast',
+      token: '--mk-color-toast-action-text',
+      utility: 'focus-visible:outline-toast-action-text',
+    },
+  ]}
+/>
+
+### Pressed
+
+The pointer or a key presses the button: it keeps the hover fill and shrinks to 97%.
+
+**When to use:** shown by the browser while the button is pressed; with reduced motion only the colour changes.
+
+**When not to use:** a disabled or loading button, which does not react.
+
+<ThemePreview of={ButtonStories.Active} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Container scale', utility: 'active:scale-[0.97]', value: '0.97' }]}
+/>
+
+### Disabled
+
+The action is not available yet: faded, focusable, with the reason in a tooltip.
+
+**When to use:** an action that needs something first, such as a filled form; pass `disabled` and `disabledReason`.
+
+**When not to use:** an action that is running; use Loading instead. Never hide the reason in visible text.
+
+<ThemePreview of={ButtonStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Container opacity', token: '--mk-opacity-disabled' },
+    { part: 'Cursor', utility: 'cursor-not-allowed', value: 'not-allowed' },
+    { part: 'Tooltip', component: 'Atoms/Tooltip' },
+  ]}
+/>
+
+### Loading
+
+The action is running: it looks disabled, a spinner replaces the icon and the label stays.
+
+**When to use:** from the click until the action ends; pass `loading` and `loadingReason`.
+
+**When not to use:** a wait of the whole page; use PageLoading or a SkeletonRegion instead.
+
+<ThemePreview of={ButtonStories.Loading} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Spinner', component: 'Atoms/Spinner' },
+    { part: 'Cursor', utility: 'cursor-progress', value: 'progress' },
+  ]}
+/>
+
+## Responsive
+
+### Phone
+
+Below 640 px a button fills the column when it is one of the stacked actions of a dialog or a sign-in screen.
+
+**Applies:** container below 640 px.
+
+**Behaviour:** `fill` with `fullWidth`, `fixed` without it.
+
+<ThemePreview of={ButtonStories.FullWidth} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Container width', utility: 'w-full', value: '100%' }]}
+/>
+
+### Tablet
+
+From 640 px the button keeps the width of its label and sits in a row with the others.
+
+**Applies:** container from 640 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ButtonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Container width', utility: 'inline-flex', value: 'width of its content' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes from Tablet: the button keeps the width of its label.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ButtonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label', utility: 'whitespace-nowrap', value: 'one line' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Container', token: '--mk-radius-control' },
-    { part: 'Container', token: '--mk-gap-inline' },
-    { part: 'Container (sm)', token: '--mk-size-control-sm' },
-    { part: 'Container (md)', token: '--mk-size-control-md' },
-    { part: 'Container (lg)', token: '--mk-size-control-lg' },
-    { part: 'Hit area', token: '--mk-size-tap' },
-    { part: 'Focus outline', token: '--mk-border-width-focus' },
-    { part: 'Focus outline', token: '--mk-offset-focus' },
-    { part: 'Focus outline', token: '--mk-color-action' },
-    { part: 'Disabled', token: '--mk-opacity-disabled' },
-    { part: 'Label', token: '--mk-text-style-control' },
-    { part: 'Label', token: '--mk-font-weight-semibold' },
-    { part: 'Icons', token: '--mk-size-icon-sm' },
-    { part: 'Transition', token: '--mk-motion-duration-micro' },
-    { part: 'Transition', token: '--mk-motion-easing-standard' },
+    { part: 'Container radius', token: '--mk-radius-control' },
+    { part: 'Gap between icon and label', token: '--mk-gap-inline' },
+    { part: 'Label type', token: '--mk-text-style-control' },
+    { part: 'Label weight', token: '--mk-font-weight-semibold' },
+    { part: 'Icon and Spinner size', component: 'Atoms/Icon', token: '--mk-size-icon-sm' },
+    { part: 'Transition duration', token: '--mk-motion-duration-micro' },
+    { part: 'Transition easing', token: '--mk-motion-easing-standard' },
   ]}
 />
 
@@ -301,19 +392,17 @@ Accent text with no fill, made for the dark surface of a toast.
   }}
 />
 
-`icon` is required on `primary`, `secondary` and `danger`, and not accepted on `ghost`, `dangerGhost` and `toast`; the types enforce both. `disabled` does not set the native attribute: the button keeps its focus and its name, and the click is ignored. A disabled button requires `disabledReason` and a loading button requires `loadingReason`: the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows and adds to the button's `aria-describedby`.
-
-Button also takes every attribute of the native `button`, such as `onClick`, `form`, `name` or `aria-describedby`, and passes them to it. `type` defaults to `button`, so a button inside a form submits it only with `type="submit"`. `className` adds layout classes to the button itself, not to the tooltip wrapper.
+`icon` is required on `primary`, `secondary` and `danger` and not accepted on the other variants, and a disabled or loading button requires `disabledReason` or `loadingReason`, the text of its [Tooltip](?path=/docs/atoms-tooltip--docs); the types enforce all three. `disabled` sets `aria-disabled`, not the native attribute, so the button keeps its focus and its name. Every attribute of the native `button` passes through; `type` defaults to `button`, and `className` styles the button, not the tooltip wrapper.
 
 ## Accessibility
 
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. Every label and fill pair is a contrast pair of the [Colors](?path=/docs/foundations-colors--docs) foundation. Verified by `tests/foundations.test.ts`.
-- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or loading button closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. The button is a native `button`, activated with Enter and Space. Verified by `src/components/atoms/button/button.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px; the `toast` variant draws it in `toast-action-text`, which keeps 3:1 on the toast surface. The base outline is verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs to the button and reads its computed outline; the `toast` outline class by `src/components/atoms/button/button.test.tsx`.
-- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). A control's name contains its visible text. The icon and the spinner are hidden, so the name is the label alone. Verified by `src/components/atoms/button/button.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. `md` and `lg` are 44 and 48 px high; `sm` is 36 px and extends its hit area to `tap` (44 px). Verified by `src/components/atoms/button/button.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The label names the button, `aria-disabled` and `aria-busy` expose its state, and the tooltip of a disabled or loading button describes it through `aria-describedby`. Verified by `src/components/atoms/button/button.test.tsx`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. Every label and fill pair of every variant is a contrast pair of the [Colors](?path=/docs/foundations-colors--docs) foundation.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or loading button closes with Escape and stays open while the pointer is over it.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. The button is a native `button`, activated with Enter and Space.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. A 2 px outline of `action`, offset 2 px, or of `toast-action-text` on the `toast` variant, which keeps 3:1 on the toast surface.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). A control's name contains its visible text. The icon and the spinner are hidden from assistive technology, so the name is the label alone.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. `md` and `lg` are 44 and 48 px high, and `sm` extends its 36 px box to a 44 px hit area.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name, role and state. The label names the button, `aria-disabled` and `aria-busy` expose its state, and the tooltip describes it through `aria-describedby`.
 
 <table>
   <thead>

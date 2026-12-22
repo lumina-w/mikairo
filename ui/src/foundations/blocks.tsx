@@ -1,4 +1,4 @@
-import { Story, useOf } from '@storybook/addon-docs/blocks';
+import { AnchorMdx, Story, useOf } from '@storybook/addon-docs/blocks';
 import {
   type ComponentProps,
   createContext,
@@ -142,6 +142,7 @@ import {
 import themeCss from '@/styles/theme.css?raw';
 import tokenCss from '@/styles/tokens.css?raw';
 import tokens from '@/tokens/tokens.json';
+import { cn } from '@/lib/cn';
 
 export { tokens };
 
@@ -172,7 +173,8 @@ export function PracticeExample({
       inert
       data-practice-example=""
       data-theme={mode}
-      className="sb-unstyled mt-2 rounded-sm border border-border bg-surface p-3 text-fg"
+      // Owner rule: everything in a Do and don't example is centered both ways.
+      className="sb-unstyled mt-2 flex flex-wrap items-center justify-center rounded-sm border border-border bg-surface p-3 text-center text-fg"
     >
       {children}
     </div>
@@ -236,12 +238,35 @@ function tailwindUtilities(variable: string, group: string, name: string): strin
     });
 }
 
+/**
+ * The pieces of a code token split after each separator (`-`, `.`, `/`, `:`, and the `<` that opens
+ * a type argument) that follows a word, so `--mk-color-action-hover` breaks only at its dashes and
+ * `ReactElement<{ … }>` after its `<`, never inside a word.
+ */
+export function separatorBreaks(text: string): string[] {
+  return text.split(/(?<=[A-Za-z0-9*][-./:<]+)(?=[A-Za-z0-9*{'"])/);
+}
+
+/** Code in a docs table: it wraps only at its separators, through a `<wbr>` after each one. */
+export function BreakableCode({ text, className }: { text: string; className?: string }) {
+  return (
+    <code className={className} data-breakable-code="">
+      {separatorBreaks(text).map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 && <wbr />}
+          {part}
+        </Fragment>
+      ))}
+    </code>
+  );
+}
+
 function Utilities({ variable, group, name }: { variable: string; group: string; name: string }) {
   const utilities = tailwindUtilities(variable, group, name);
   return utilities.length ? (
     <div className="grid gap-1">
       {utilities.map((utility) => (
-        <code key={utility}>{utility}</code>
+        <BreakableCode key={utility} text={utility} />
       ))}
     </div>
   ) : (
@@ -376,13 +401,13 @@ export function AnimationTable({ uses }: { uses: Record<string, string> }) {
           {rows.map(({ utility, value }) => (
             <tr key={utility}>
               <td>
-                <code className="break-all">--{utility}</code>
+                <BreakableCode text={`--${utility}`} />
               </td>
               <td>
-                <code>{utility}</code>
+                <BreakableCode text={utility} />
               </td>
               <td>
-                <code className="break-all">{value}</code>
+                <BreakableCode text={String(value)} />
               </td>
               <td>{reducedMotionFallback(utility)}</td>
               <td>{uses[utility.slice('animate-'.length)]}</td>
@@ -717,7 +742,7 @@ export function TokenTable({
                 <Fragment key={name}>
                   <tr>
                     <td>
-                      <code className="break-all">{variable}</code>
+                      <BreakableCode text={String(variable)} />
                     </td>
                     <td>
                       <Utilities variable={variable} group={group} name={name} />
@@ -727,15 +752,15 @@ export function TokenTable({
                         <PreviewCell key={mode}>
                           <div className="grid justify-items-center gap-2">
                             {sample(name, variable, mode)}
-                            <code className="break-all">
-                              {mode === 'light' ? value : darkValues[name]}
-                            </code>
+                            <BreakableCode
+                              text={String(mode === 'light' ? value : darkValues[name])}
+                            />
                           </div>
                         </PreviewCell>
                       ))
                     ) : (
                       <td>
-                        <code>{value}</code>
+                        <BreakableCode text={String(value)} />
                       </td>
                     )}
                     {uses && <td>{uses[name]}</td>}
@@ -854,9 +879,7 @@ function ResponsiveShellValue({
   if (preview) return <SpacingMeasure length={value} vertical={horizontal} />;
   return (
     <div className="grid gap-1">
-      <code style={{ fontSize: 'var(--mk-font-size-xs)', overflowWrap: 'anywhere' }}>
-        {tokenVariable('size', size)}
-      </code>
+      <BreakableCode className="text-xs" text={tokenVariable('size', size)} />
       <span>{parseFloat(value)} px</span>
     </div>
   );
@@ -936,7 +959,7 @@ export function ResponsiveSpacing() {
                 <button
                   type="button"
                   aria-pressed={selectedRole === name}
-                  className="text-left rounded-control px-2 py-1"
+                  className="rounded-control px-2 py-1"
                   style={{
                     color:
                       selectedRole === name ? 'var(--mk-color-action-text)' : 'var(--mk-color-fg)',
@@ -959,7 +982,7 @@ export function ResponsiveSpacing() {
                 <button
                   type="button"
                   aria-pressed={selectedRole === kind}
-                  className="text-left rounded-control px-2 py-1"
+                  className="rounded-control px-2 py-1"
                   style={{
                     color:
                       selectedRole === kind ? 'var(--mk-color-action-text)' : 'var(--mk-color-fg)',
@@ -993,7 +1016,15 @@ export function ColorRoles({ product = false }: { product?: boolean }) {
 
 function ColorValue({ value }: { value: string }) {
   return (
-    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--mk-gap-inline)' }}>
+    <div
+      style={{
+        display: 'inline-flex',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        alignItems: 'center',
+        gap: 'var(--mk-gap-inline)',
+      }}
+    >
       <span
         aria-hidden="true"
         style={{
@@ -1005,7 +1036,7 @@ function ColorValue({ value }: { value: string }) {
           border: 'var(--mk-border-width-default) solid var(--mk-color-border-control)',
         }}
       />
-      <code>{value}</code>
+      <BreakableCode text={value} />
     </div>
   );
 }
@@ -1038,7 +1069,7 @@ export function ColorTable({
               return (
                 <tr key={name}>
                   <td>
-                    <code className="break-all">{variable}</code>
+                    <BreakableCode text={String(variable)} />
                   </td>
                   <td>
                     <Utilities variable={variable} group={group} name={name} />
@@ -1097,7 +1128,7 @@ export function TextStyles({ uses }: { uses: Record<string, string> }) {
             return (
               <tr key={key}>
                 <td>
-                  <code className="break-all">{variable}-*</code>
+                  <BreakableCode text={`${variable}-*`} />
                 </td>
                 <td>
                   <code>text-style-{name}</code>
@@ -1171,8 +1202,8 @@ function TextSizeTable({ numeric = false }: { numeric?: boolean }) {
               <tr key={name}>
                 <td>
                   <div className="grid gap-1">
-                    <code className="break-all">{size}</code>
-                    <code className="break-all">{leading}</code>
+                    <BreakableCode text={String(size)} />
+                    <BreakableCode text={String(leading)} />
                   </div>
                 </td>
                 <td>
@@ -1562,7 +1593,7 @@ export function BrandMarks() {
             <tr key={asset}>
               <td>{name}</td>
               <td>
-                <code className="break-all">{asset}</code>
+                <BreakableCode text={String(asset)} />
               </td>
               <td>{surfaceLabel(mode, surface)}</td>
               <PreviewCell>
@@ -1704,8 +1735,8 @@ export function ContrastPairs() {
             .map(({ foreground, background, kind }) => (
               <tr key={`${foreground}/${background}`}>
                 <td>
-                  <code className="block break-all">{tokenVariable('color', foreground)}</code>
-                  <code className="block break-all">{tokenVariable('color', background)}</code>
+                  <BreakableCode className="block" text={tokenVariable('color', foreground)} />
+                  <BreakableCode className="block" text={tokenVariable('color', background)} />
                 </td>
                 <td>{contrastLabel[kind]}</td>
                 {(['light', 'dark'] as const).map((mode) => {
@@ -1768,10 +1799,16 @@ const textStylePrefix = '--mk-text-style-';
 function TokenValue({ variable, mode }: { variable: string; mode: 'light' | 'dark' }) {
   if (variable.startsWith(textStylePrefix) && !publishedVariables.has(variable)) {
     const part = (name: string) => resolveVariable(`${variable}-${name}`, mode);
-    return <code>{`${part('font-size')}/${part('line-height')}, ${part('font-weight')}`}</code>;
+    return (
+      <BreakableCode text={`${part('font-size')}/${part('line-height')}, ${part('font-weight')}`} />
+    );
   }
   const value = resolveVariable(variable, mode);
-  return variable.startsWith('--mk-color-') ? <ColorValue value={value} /> : <code>{value}</code>;
+  return variable.startsWith('--mk-color-') ? (
+    <ColorValue value={value} />
+  ) : (
+    <BreakableCode text={value} />
+  );
 }
 
 function ComponentTokenUtilities({ variable }: { variable: string }) {
@@ -1779,7 +1816,7 @@ function ComponentTokenUtilities({ variable }: { variable: string }) {
     const name = variable.slice(textStylePrefix.length);
     if (!publishedVariables.has(`${variable}-font-size`))
       throw new Error(`Unpublished text style: ${name}`);
-    return <code>{`text-style-${name}`}</code>;
+    return <BreakableCode text={`text-style-${name}`} />;
   }
   if (!publishedVariables.has(variable)) throw new Error(`Unpublished token: ${variable}`);
   const group = variable.startsWith('--mk-gap-')
@@ -1790,14 +1827,72 @@ function ComponentTokenUtilities({ variable }: { variable: string }) {
   return <Utilities variable={variable} group={group} name={variable} />;
 }
 
-/** The tokens a component part reads, with both mode values read from tokens.css. */
-export function ComponentTokens({ rows }: { rows: { part: string; token: string }[] }) {
+/**
+ * One row of a ComponentTokens table: a token the part reads, a value written in the component
+ * (`utility` and `value`, no token), or neither when the linked `component` draws the part.
+ */
+export type ComponentTokenRow = {
+  /** The part of the component, as Anatomy names it. */
+  part: string;
+  /** The Storybook title of the library component that makes the part, such as `Atoms/Icon`. */
+  component?: string;
+  /** The `--mk-*` token the part reads. */
+  token?: string;
+  /** The Tailwind class the component writes, in place of the utilities of the token. */
+  utility?: string;
+  /** The value of a part with no token, the same in both modes. */
+  value?: string;
+};
+
+/** The docs link of a library component from its Storybook title (`Atoms/Icon`). */
+function ComponentLink({ title }: { title: string }) {
+  const id = title.toLowerCase().replace(/\s+/g, '').replace(/\//g, '-');
+  return (
+    <AnchorMdx href={`?path=/docs/${id}--docs`} target="_self">
+      {title.split('/').pop()}
+    </AnchorMdx>
+  );
+}
+
+function RowValue({ row, mode }: { row: ComponentTokenRow; mode: 'light' | 'dark' }) {
+  if (row.token) return <TokenValue variable={row.token} mode={mode} />;
+  return row.value ? <BreakableCode text={row.value} /> : null;
+}
+
+/**
+ * The column widths of every ComponentTokens table, the same on every page, sized so the longest
+ * real content (a `--mk-color-*` property, two utilities, a swatch and its hex) fits.
+ */
+const componentTokenWidths = {
+  plain: ['18%', '26%', '22%', '17%', '17%'],
+  withComponent: ['14%', '15%', '22%', '17%', '16%', '16%'],
+};
+
+/**
+ * The tokens a component part reads, with both mode values read from tokens.css. With
+ * `componentColumn`, a Component column after Part links the library component of each part.
+ */
+export function ComponentTokens({
+  rows,
+  componentColumn = false,
+}: {
+  rows: ComponentTokenRow[];
+  componentColumn?: boolean;
+}) {
   return (
     <div className="max-w-full" data-component-tokens="">
-      <table className="w-full">
+      <table className="w-full" data-table-kind="component-tokens">
+        <colgroup>
+          {(componentColumn ? componentTokenWidths.withComponent : componentTokenWidths.plain).map(
+            (width, index) => (
+              <col key={index} style={{ width }} />
+            ),
+          )}
+        </colgroup>
         <thead>
           <tr>
             <th>Part</th>
+            {componentColumn && <th>Component</th>}
             <th>CSS custom property</th>
             <th>Tailwind</th>
             <th>Light</th>
@@ -1805,20 +1900,25 @@ export function ComponentTokens({ rows }: { rows: { part: string; token: string 
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ part, token }) => (
-            <tr key={`${part}-${token}`}>
-              <td>{part}</td>
+          {rows.map((row) => (
+            <tr key={`${row.part}-${row.token ?? row.utility ?? row.component ?? ''}`}>
+              <td>{row.part}</td>
+              {componentColumn && (
+                <td>{row.component && <ComponentLink title={row.component} />}</td>
+              )}
+              <td>{row.token && <BreakableCode text={row.token} />}</td>
               <td>
-                <code className="break-all">{token}</code>
-              </td>
-              <td>
-                <ComponentTokenUtilities variable={token} />
+                {row.utility ? (
+                  <BreakableCode text={row.utility} />
+                ) : (
+                  row.token && <ComponentTokenUtilities variable={row.token} />
+                )}
               </td>
               <PreviewCell>
-                <TokenValue variable={token} mode="light" />
+                <RowValue row={row} mode="light" />
               </PreviewCell>
               <PreviewCell>
-                <TokenValue variable={token} mode="dark" />
+                <RowValue row={row} mode="dark" />
               </PreviewCell>
             </tr>
           ))}
@@ -1840,6 +1940,19 @@ type PropArgType = {
   };
   type?: { required?: boolean };
 };
+
+/** A prop description from its JSDoc, with each `backtick` span drawn as inline code. */
+function WithInlineCode({ text }: { text: string }) {
+  return text
+    .split(/(`[^`]+`)/)
+    .map((part, index) =>
+      part.startsWith('`') && part.endsWith('`') && part.length > 1 ? (
+        <BreakableCode key={index} text={part.slice(1, -1)} />
+      ) : (
+        part
+      ),
+    );
+}
 
 /**
  * What to show for props docgen leaves without a description or type: native HTML attributes and
@@ -1945,20 +2058,22 @@ export function PropsTable({
           {rows.map((row) => (
             <tr key={row.name}>
               <td>
-                <code>{row.name}</code>
+                <BreakableCode text={row.name} />
               </td>
               <td>{row.required ? 'Required' : (requiredWhen[row.name] ?? 'Optional')}</td>
               <td>
-                <code className="break-all">{row.typeSummary ?? 'unknown'}</code>
+                <BreakableCode text={row.typeSummary ?? 'unknown'} />
               </td>
               <td>
                 {row.table?.defaultValue?.summary ? (
-                  <code>{row.table.defaultValue.summary}</code>
+                  <BreakableCode text={row.table.defaultValue.summary} />
                 ) : (
                   'None'
                 )}
               </td>
-              <td>{row.description ?? ''}</td>
+              <td>
+                <WithInlineCode text={row.description ?? ''} />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -2090,21 +2205,29 @@ function DesktopRow({ of }: { of: StoryExport }) {
 }
 
 /**
- * A story rendered in the light and the dark theme. `cards` puts them side by side; `cells` is two
- * cells of a Sizes or States row; `desktop` is a full-width row of a table for a desktop layout,
- * light above dark, never side by side.
+ * A story rendered in the light and the dark theme. `cards` puts them side by side; `rows` puts
+ * them one above the other, each the full width (organisms, templates and wide molecules);
+ * `light` is the light one alone, with no caption (Anatomy); `cells` is two cells of a Sizes or
+ * States row; `desktop` is a full-width row of a table for a desktop layout, light above dark,
+ * never side by side.
  */
 export function ThemePreview({
   of,
   layout = 'cards',
 }: {
   of: StoryExport;
-  layout?: 'cards' | 'cells' | 'desktop';
+  layout?: 'cards' | 'rows' | 'light' | 'cells' | 'desktop';
 }) {
   if (layout === 'cells') return <PreviewCells of={of} />;
   if (layout === 'desktop') return <DesktopRow of={of} />;
+  if (layout === 'light')
+    return (
+      <div className="my-4" data-light-preview="">
+        <ThemeCard of={of} mode="light" />
+      </div>
+    );
   return (
-    <div className="my-4 grid gap-3 sm:grid-cols-2">
+    <div className={cn('my-4 grid gap-3', layout === 'cards' && 'sm:grid-cols-2')}>
       {(['light', 'dark'] as const).map((mode) => (
         <figure key={mode} className="m-0 grid content-start gap-1">
           <figcaption className="text-caption text-fg-muted">
