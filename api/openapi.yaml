@@ -179,6 +179,18 @@ paths:
                   streak_freeze_window_hours: 48
                   streak_freeze_max_available: 3
                 privacy_policy_version: '1'
+                links:
+                  es:
+                    guide: https://docs.mikairo.co/es/
+                    terms: https://mikairo.co/terminos
+                    privacy: https://mikairo.co/privacidad
+                    data_protection: https://mikairo.co/habeas-data
+                  en:
+                    guide: https://docs.mikairo.co/en/
+                    terms: https://mikairo.co/en/terms
+                    privacy: https://mikairo.co/en/privacy
+                    data_protection: https://mikairo.co/en/data-protection
+                support_email: contact@luminaw.co
                 currencies:
                 - cop
                 - usd
@@ -7716,6 +7728,8 @@ components:
       - limits
       - gamification
       - privacy_policy_version
+      - links
+      - support_email
       - currencies
       - moments
       properties:
@@ -7810,6 +7824,14 @@ components:
           minLength: 1
           description: Privacy policy version the signup and the provider signup must send as `privacy_policy_version`
             (`PRIVACY_POLICY_VERSION` setting of the backend).
+        links:
+          allOf:
+          - $ref: '#/components/schemas/LocaleLinks'
+          description: The guide and legal pages per locale, linked from the app layout and the sign-in
+            screens (`PRODUCT_SITE_URL` and `CATALOG_DOCS_URL` settings).
+        support_email:
+          type: string
+          description: Support mailbox (`SUPPORT_EMAIL` setting); empty when not configured.
         currencies:
           type: array
           items:
@@ -7818,6 +7840,39 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Moment'
+      additionalProperties: false
+    ProductLinks:
+      type: object
+      description: The guide and legal pages of one locale.
+      required:
+      - guide
+      - terms
+      - privacy
+      - data_protection
+      properties:
+        guide:
+          type: string
+          format: uri
+        terms:
+          type: string
+          format: uri
+        privacy:
+          type: string
+          format: uri
+        data_protection:
+          type: string
+          format: uri
+      additionalProperties: false
+    LocaleLinks:
+      type: object
+      required:
+      - es
+      - en
+      properties:
+        es:
+          $ref: '#/components/schemas/ProductLinks'
+        en:
+          $ref: '#/components/schemas/ProductLinks'
       additionalProperties: false
     CsrfToken:
       type: object

@@ -25,7 +25,7 @@ listed here. Unless noted:
 | Method | Path | Auth | Pagination | Purpose | Main error codes |
 |---|---|---|---|---|---|
 | GET | `/health` | none | none | Liveness, no sensitive data | |
-| GET | `/meta/enums` | none | none | Units, frequencies, habit kinds, link types, moments, currencies, milestone thresholds by unit, locales, themes, notification types, limits (habits, own subcategories and labels per user, title, description, note, reminders and sync sizes), gamification settings (freeze price, window and maximum), privacy policy version for signup | |
+| GET | `/meta/enums` | none | none | Units, frequencies, habit kinds, link types, moments, currencies, milestone thresholds by unit, locales, themes, notification types, limits (habits, own subcategories and labels per user, title, description, note, reminders and sync sizes), gamification settings (freeze price, window and maximum), privacy policy version for signup, the guide and legal page URLs per locale (`links`) and the support mailbox (`support_email`) for the app layout and sign-in screens | |
 
 ## Auth
 

@@ -51,6 +51,20 @@ class MilestoneThresholdsSerializer(serializers.Serializer):
     months = serializers.ListField(child=serializers.IntegerField(min_value=1))
 
 
+class ProductLinksSerializer(serializers.Serializer):
+    """The guide and legal pages of one locale."""
+
+    guide = serializers.URLField()
+    terms = serializers.URLField()
+    privacy = serializers.URLField()
+    data_protection = serializers.URLField()
+
+
+class LocaleLinksSerializer(serializers.Serializer):
+    es = ProductLinksSerializer()
+    en = ProductLinksSerializer()
+
+
 class EnumsSerializer(serializers.Serializer):
     units = serializers.ListField(child=serializers.ChoiceField(choices=enums.MeasureUnit.choices))
     frequencies = serializers.ListField(
@@ -77,6 +91,8 @@ class EnumsSerializer(serializers.Serializer):
     limits = LimitsSerializer()
     gamification = GamificationSettingsSerializer()
     privacy_policy_version = serializers.CharField(min_length=1)
+    links = LocaleLinksSerializer()
+    support_email = serializers.CharField(allow_blank=True)
     currencies = serializers.ListField(
         child=serializers.ChoiceField(choices=enums.Currency.choices)
     )

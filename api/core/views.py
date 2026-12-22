@@ -19,6 +19,7 @@ from core.authentication import SessionAuthentication
 from core.errors import TITLES, ErrorCode
 from core.exceptions import PROBLEM_BASE_URI, PROBLEM_CONTENT_TYPE
 from core.request_id import current_request_id
+from core.selectors.links import product_links
 from core.serializers import EnumsSerializer, HealthSerializer
 from core.services.api_reference import build_reference
 
@@ -66,6 +67,8 @@ class EnumsView(APIView):
                 "streak_freeze_max_available": settings.STREAK_FREEZE_MAX_AVAILABLE,
             },
             "privacy_policy_version": settings.PRIVACY_POLICY_VERSION,
+            "links": product_links(),
+            "support_email": settings.SUPPORT_EMAIL,
             "currencies": enums.Currency.values,
             "moments": enums.Moment.values,
         }

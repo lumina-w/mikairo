@@ -352,6 +352,8 @@ EMAIL_FROM_NAME = env("EMAIL_FROM_NAME", default=APP_NAME)
 DEFAULT_FROM_EMAIL = f"{EMAIL_FROM_NAME} <{EMAIL_FROM_ADDRESS}>"
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 SUPPORT_EMAIL = env("SUPPORT_EMAIL", default="")
+# Landing with the legal pages, linked from the PWA layout (`/meta/enums` links).
+PRODUCT_SITE_URL = env("PRODUCT_SITE_URL", default="https://mikairo.co")
 ANYMAIL = {"BREVO_API_KEY": env("BREVO_API_KEY", default="")}
 
 # ---------------------------------------------------------------- celery

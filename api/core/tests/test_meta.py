@@ -55,3 +55,27 @@ def test_enums_are_public_and_cacheable(api_client):
     )
     assert body["privacy_policy_version"] == "1"
     assert response["Cache-Control"] == "public, max-age=3600"
+
+
+def test_enums_serve_the_guide_and_legal_links_per_locale(api_client, settings):
+    settings.PRODUCT_SITE_URL = "https://site.test/"
+    settings.CATALOG_DOCS_URL = "https://docs.test"
+    settings.SUPPORT_EMAIL = "help@site.test"
+
+    body = api_client.get("/api/v1/meta/enums").json()
+
+    assert body["links"] == {
+        "es": {
+            "guide": "https://docs.test/es/",
+            "terms": "https://site.test/terminos",
+            "privacy": "https://site.test/privacidad",
+            "data_protection": "https://site.test/habeas-data",
+        },
+        "en": {
+            "guide": "https://docs.test/en/",
+            "terms": "https://site.test/en/terms",
+            "privacy": "https://site.test/en/privacy",
+            "data_protection": "https://site.test/en/data-protection",
+        },
+    }
+    assert body["support_email"] == "help@site.test"
