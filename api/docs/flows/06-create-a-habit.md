@@ -27,9 +27,11 @@ of their branch (flow 13).
 1. **Place it.** Area, category and subcategory. The list shows the factory
    subcategories of the category, then the user's own, then "Otro", which
    creates a subcategory: one word, letters only, and a polarity (build or
-   quit) fixed from then on. Then an optional label: pick one or create one.
-   The polarity of the subcategory decides the kind of habit: build is
-   positive, quit is negative.
+   quit) fixed from then on. A search field finds a subcategory by its name
+   or its keywords (`keywords_es`, `keywords_en`), ignoring case and
+   accents: "tomar agua" finds Hidratación. Then an optional label: pick
+   one or create one. The polarity of the subcategory decides the kind of
+   habit: build is positive, quit is negative.
 2. **Name it.** Title of 3 to 60 characters without digits, unique by name
    key inside the subcategory (archived habits count). An infinitive verb is
    suggested, never enforced. Optional description, up to 280 characters.
@@ -39,17 +41,7 @@ of their branch (flow 13).
    when none does (flow 13). A free habit can join a goal too, optionally.
    A free habit counted in minutes (unit or extra unit) gets the stopwatch
    (flow 09).
-4. **Measure it.**
-   - The unit, from the subcategory's list, its default first. Money asks
-     for the currency, prefilled with the account default.
-   - Minimum and target, prefilled with the suggested values of the
-     subcategory and unit; a quit habit calls the minimum "limit". "Minimum
-     equals target" disables the target and copies the minimum.
-   - Repeatable or not. A repeatable habit takes several logs a day, summed,
-     an optional serving (each tap adds one; minimum and target become whole
-     servings) and optional moments of the day.
-   - An optional extra unit: another unit of the same list, informational.
-5. **Frequency.**
+4. **Frequency** (how often).
    - Daily, on chosen weekdays (all by default).
    - Weekly, X times on chosen weekdays.
    - Biweekly, on chosen weekdays.
@@ -57,8 +49,25 @@ of their branch (flow 13).
      day above 28 asks to confirm that shorter months use their last day.
    - Quarterly, once per calendar quarter.
    - Ends never, on a date, after N occurrences or after one.
-6. **Horizon.** 7, 30 (default) or 90 days, starting today (default) or on
-   the first day of next month. A habit linked to a goal takes the goal's
+5. **Measure each day.** Minimum and target are per due day, at every
+   frequency: "train 3 days a week, 60 to 90 minutes" judges each training
+   day by 60 and 90, and the week by the days that reached 60 (ADR 0019
+   section 4).
+   - The unit, from the subcategory's list, its default first. Money asks
+     for the currency, prefilled with the account default.
+   - Minimum and target, prefilled with the suggested values of the
+     subcategory and unit; a quit habit calls the minimum "limit". "Minimum
+     equals target" disables the target and copies the minimum.
+   - Repeatable or not. A repeatable habit takes several logs a day, summed,
+     an optional serving (each tap adds one; minimum and target become whole
+     servings) and optional moments of the day. "Measure in glasses" is the
+     serving of a volume habit, prefilled with the subcategory's suggested
+     serving (250 ml for Hidratación).
+   - Milliliters are typed and shown in ml or L (2,000 ml is "2 L"); the
+     stored value stays whole milliliters.
+   - An optional extra unit: another unit of the same list, informational.
+6. **Horizon** (for how long). 7, 30 (default) or 90 days, starting today
+   (default) or on the first day of next month. A habit linked to a goal takes the goal's
    period as its horizon instead, from the goal's first day at the
    earliest.
 7. **Reminders.** Optional, as today.
