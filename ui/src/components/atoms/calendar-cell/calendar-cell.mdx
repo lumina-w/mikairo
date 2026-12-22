@@ -28,7 +28,7 @@ CalendarCell uses no other component of the library. Only the [Calendar](?path=/
 3. **Today ring:** a 1 px `action` ring inside the edge, on today, the current month or the current year, unless the cell is selected.
 4. **Focus outline:** 2 px of `action`, 2 px outside the edge, when the cell has keyboard focus.
 
-<ThemePreview of={CalendarCellStories.Playground} />
+<ThemePreview of={CalendarCellStories.Playground} layout="light" />
 
 ## Variants
 
@@ -44,7 +44,16 @@ The default (`kind="day"`): a 36 px square with the day of the month, seven to a
 
 <ThemePreview of={CalendarCellStories.Playground} />
 
-<ComponentTokens rows={[{ part: 'Cell (width and height)', token: '--mk-size-control-sm' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Cell width and height',
+      token: '--mk-size-control-sm',
+      utility: 'size-(--mk-size-control-sm)',
+    },
+  ]}
+/>
 
 ### Month
 
@@ -56,7 +65,13 @@ A wide cell (`kind="month"`) with the short month name, three to a row in the mo
 
 <ThemePreview of={CalendarCellStories.Month} />
 
-<ComponentTokens rows={[{ part: 'Cell (height)', token: '--mk-size-control-sm' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Cell height', token: '--mk-size-control-sm', utility: 'h-(--mk-size-control-sm)' },
+    { part: 'Cell padding', token: '--mk-space-2', utility: 'px-2' },
+  ]}
+/>
 
 ### Year
 
@@ -68,148 +83,244 @@ A wide cell (`kind="year"`) with the year, three to a row in the years view of t
 
 <ThemePreview of={CalendarCellStories.Year} />
 
-<ComponentTokens rows={[{ part: 'Cell (height)', token: '--mk-size-control-sm' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Cell height', token: '--mk-size-control-sm', utility: 'h-(--mk-size-control-sm)' },
+    { part: 'Cell padding', token: '--mk-space-2', utility: 'px-2' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        CalendarCell has one size: 36 px high (<code>control-sm</code>), above the 24 px target of
-        WCAG 2.5.8, so a week of seven days fits a 360 px phone. A day is as wide as it is high; a
-        month or a year takes the width its Calendar column gives it.
-      </td>
-      <ThemePreview of={CalendarCellStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Small
+
+CalendarCell has one size: 36 px high (`control-sm`), above the 24 px target of WCAG 2.5.8, so a week of seven days fits a 360 px phone.
+
+**When to use:** every cell of every Calendar; there is no other size.
+
+**When not to use:** a target that must be larger; CalendarCell has no other size, so use a [Button](?path=/docs/atoms-button--docs) or a [TimeOption](?path=/docs/atoms-timeoption--docs) instead.
+
+<ThemePreview of={CalendarCellStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Cell size', token: '--mk-size-control-sm' }]} />
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>
-        A value of the shown month, or of the shown months and years, that can be chosen: the value
-        in <code>fg</code> on no fill.
-      </td>
-      <ThemePreview of={CalendarCellStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over a cell that is not selected and not disabled: it fills with{' '}
-        <code>action-subtle</code> and the cursor turns into a pointer.
-      </td>
-      <ThemePreview of={CalendarCellStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        The cell has keyboard focus, moved there by Tab or by the Calendar's arrow keys: the{' '}
-        <code>action</code> focus outline appears.
-      </td>
-      <ThemePreview of={CalendarCellStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Today (<code>today</code>, <code>aria-current="date"</code>)
-      </td>
-      <td>
-        Today, the current month or the current year: an inset <code>action</code> ring.
-      </td>
-      <ThemePreview of={CalendarCellStories.Today} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Selected (<code>selected</code>)
-      </td>
-      <td>
-        The chosen value: filled with <code>action</code>, the value in <code>on-action</code> and
-        medium weight. The Calendar exposes it with <code>aria-selected</code> on the day's grid
-        cell, or <code>aria-pressed</code> on a month or a year.
-      </td>
-      <ThemePreview of={CalendarCellStories.Selected} layout="cells" />
-    </tr>
-    <tr>
-      <td>Selected hover</td>
-      <td>
-        A pointer is over the chosen value: the fill darkens to <code>action-hover</code>.
-      </td>
-      <ThemePreview of={CalendarCellStories.SelectedHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Selected today</td>
-      <td>
-        The chosen value is today: the fill wins and hides the ring; <code>aria-current</code>{' '}
-        stays.
-      </td>
-      <ThemePreview of={CalendarCellStories.SelectedToday} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Outside (<code>outside</code>)
-      </td>
-      <td>
-        A day of the previous or next month that fills the first or last week, in{' '}
-        <code>fg-subtle</code>. It can still be hovered and chosen; choosing it picks that day of
-        the other month.
-      </td>
-      <ThemePreview of={CalendarCellStories.Outside} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>, <code>aria-disabled</code>)
-      </td>
-      <td>
-        Out of the Calendar's <code>min</code> and <code>max</code>: <code>fg-subtle</code> at the
-        disabled opacity, no hover fill and a not-allowed cursor. It stays focusable, so the arrow
-        keys move through it, and the Calendar ignores its click and Enter. A disabled today keeps
-        its ring.
-      </td>
-      <ThemePreview of={CalendarCellStories.Disabled} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 The change of fill and colour between states is a `micro` transition with the `standard` easing.
+
+### Default
+
+A value of the shown month, or of the shown months and years, that can be chosen: the value in `fg` on no fill.
+
+**When to use:** every value the person can choose.
+
+**When not to use:** a value out of `min` and `max`; use Disabled.
+
+<ThemePreview of={CalendarCellStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Value', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Cursor', utility: 'cursor-pointer', value: 'pointer' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over a cell that is not selected and not disabled: it fills with `action-subtle` and the cursor turns into a pointer.
+
+**When to use:** shown by the browser on any available cell under a pointer.
+
+**When not to use:** a disabled cell, which does not react; a selected cell uses Selected hover.
+
+<ThemePreview of={CalendarCellStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Cell fill', token: '--mk-color-action-subtle', utility: 'hover:bg-action-subtle' },
+  ]}
+/>
+
+### Focus
+
+The cell has keyboard focus, moved there by Tab or by the Calendar's arrow keys: the `action` focus outline appears.
+
+**When to use:** shown by the browser when the cell is reached with the keyboard, also when it is disabled.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={CalendarCellStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action', utility: 'outline-action' },
+  ]}
+/>
+
+### Today
+
+Today, the current month or the current year (`today`, `aria-current="date"`): an inset `action` ring.
+
+**When to use:** the one cell of today, of the current month or of the current year.
+
+**When not to use:** any other cell; the chosen value uses Selected.
+
+<ThemePreview of={CalendarCellStories.Today} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Today ring', token: '--mk-color-action', utility: 'ring-action' },
+    { part: 'Today ring width', utility: 'ring-1 ring-inset', value: '1px inside the edge' },
+  ]}
+/>
+
+### Selected
+
+The chosen value (`selected`): filled with `action`, the value in `on-action` and medium weight. The Calendar exposes it with `aria-selected` on the day's grid cell, or `aria-pressed` on a month or a year.
+
+**When to use:** the one value the person chose.
+
+**When not to use:** today without a choice; use Today.
+
+<ThemePreview of={CalendarCellStories.Selected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Cell fill', token: '--mk-color-action', utility: 'bg-action' },
+    { part: 'Value', token: '--mk-color-on-action', utility: 'text-on-action' },
+    { part: 'Value weight', token: '--mk-font-weight-medium', utility: 'font-medium' },
+  ]}
+/>
+
+### Selected hover
+
+A pointer is over the chosen value: the fill darkens to `action-hover`.
+
+**When to use:** shown by the browser on the chosen value under a pointer.
+
+**When not to use:** a cell that is not selected; use Hover.
+
+<ThemePreview of={CalendarCellStories.SelectedHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Cell fill', token: '--mk-color-action-hover', utility: 'hover:bg-action-hover' }]}
+/>
+
+### Selected today
+
+The chosen value is today: the fill wins and hides the ring; `aria-current` stays.
+
+**When to use:** today when it is also the chosen value.
+
+**When not to use:** today without a choice; use Today.
+
+<ThemePreview of={CalendarCellStories.SelectedToday} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Today ring', utility: 'ring-0', value: 'hidden by the fill' }]}
+/>
+
+### Outside
+
+A day of the previous or next month that fills the first or last week (`outside`), in `fg-subtle`. It can still be hovered and chosen; choosing it picks that day of the other month.
+
+**When to use:** the days before the first and after the last day of the shown month.
+
+**When not to use:** a day out of `min` and `max`; use Disabled.
+
+<ThemePreview of={CalendarCellStories.Outside} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Value', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' }]}
+/>
+
+### Disabled
+
+Out of the Calendar's `min` and `max` (`disabled`, `aria-disabled`): `fg-subtle` at the disabled opacity, no hover fill and a not-allowed cursor. It stays focusable, so the arrow keys move through it, and the Calendar ignores its click and Enter. A disabled today keeps its ring.
+
+**When to use:** every value out of `min` and `max`, kept in its place in the grid.
+
+**When not to use:** a day of another month that can be chosen; use Outside.
+
+<ThemePreview of={CalendarCellStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Cell opacity', token: '--mk-opacity-disabled' },
+    { part: 'Cursor', utility: 'cursor-not-allowed', value: 'not-allowed' },
+  ]}
+/>
+
+## Responsive
+
+The cell does not change with the width of the screen; its Calendar keeps seven days to a week and three months or years to a row.
+
+### Phone
+
+Below 640 px a week of seven 36 px days takes 252 px, so it fits a 360 px phone without scrolling.
+
+**Applies:** container below 640 px.
+
+**Behaviour:** `fixed` for a day, `fill` for a month or a year.
+
+<ThemePreview of={CalendarCellStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Day width', utility: 'shrink-0', value: 'never shrinks' }]}
+/>
+
+### Tablet
+
+From 640 px a day stays a 36 px square; a month or a year fills its wider column.
+
+**Applies:** container from 640 to 1023 px.
+
+**Behaviour:** `fixed` for a day, `fill` for a month or a year.
+
+<ThemePreview of={CalendarCellStories.Month} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Month and year width', utility: 'w-full', value: 'width of its column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes from Tablet.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed` for a day, `fill` for a month or a year.
+
+<ThemePreview of={CalendarCellStories.Year} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Value figures', utility: 'tabular-nums', value: 'tabular figures' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Cell', token: '--mk-radius-control' },
-    { part: 'Cell', token: '--mk-size-control-sm' },
-    { part: 'Cell on hover', token: '--mk-color-action-subtle' },
-    { part: 'Value', token: '--mk-text-style-body' },
-    { part: 'Value', token: '--mk-color-fg' },
-    { part: 'Today ring', token: '--mk-color-action' },
-    { part: 'Selected fill', token: '--mk-color-action' },
-    { part: 'Selected fill on hover', token: '--mk-color-action-hover' },
-    { part: 'Selected value', token: '--mk-color-on-action' },
-    { part: 'Outside and disabled value', token: '--mk-color-fg-subtle' },
-    { part: 'Disabled', token: '--mk-opacity-disabled' },
-    { part: 'Focus outline', token: '--mk-border-width-focus' },
-    { part: 'Focus outline', token: '--mk-offset-focus' },
-    { part: 'Transition', token: '--mk-motion-duration-micro' },
-    { part: 'Transition', token: '--mk-motion-easing-standard' },
+    { part: 'Cell radius', token: '--mk-radius-control' },
+    { part: 'Value type', token: '--mk-text-style-body' },
+    { part: 'Transition duration', token: '--mk-motion-duration-micro' },
+    { part: 'Transition easing', token: '--mk-motion-easing-standard' },
   ]}
 />
 
@@ -293,7 +404,7 @@ The keys belong to the [Calendar](?path=/docs/molecules-calendar--docs), which m
     </tr>
     <tr>
       <td>
-        Mark today with `today` and the chosen day with `selected`.
+        Mark today with <code>today</code> and the chosen day with <code>selected</code>.
         <PracticeExample>
           <code>{'<CalendarCell today selected={chosen} …>19</CalendarCell>'}</code>
         </PracticeExample>
@@ -307,7 +418,7 @@ The keys belong to the [Calendar](?path=/docs/molecules-calendar--docs), which m
     </tr>
     <tr>
       <td>
-        Keep a day out of range in its place, `disabled`.
+        Keep a day out of range in its place, <code>disabled</code>.
         <PracticeExample>
           <code>{'<CalendarCell disabled …>3</CalendarCell>'}</code>
         </PracticeExample>
@@ -321,7 +432,7 @@ The keys belong to the [Calendar](?path=/docs/molecules-calendar--docs), which m
     </tr>
     <tr>
       <td>
-        Fill the first and last weeks with `outside` days.
+        Fill the first and last weeks with <code>outside</code> days.
         <PracticeExample>
           <code>{'<CalendarCell outside …>30</CalendarCell>'}</code>
         </PracticeExample>
