@@ -11,8 +11,8 @@ const areas: TreePickerArea[] = [
         key: 'movement',
         name: 'Movement',
         subcategories: [
-          { id: 'walk', name: 'Walk', polarity: 'build' },
-          { id: 'run', name: 'Run', polarity: 'build' },
+          { id: 'walk', name: 'Walk', polarity: 'build', keywords: ['steps', 'stroll'] },
+          { id: 'run', name: 'Run', polarity: 'build', keywords: ['jogging', 'cardio'] },
           { id: 'stretch', name: 'Stretch', polarity: 'build' },
           { id: 'climbing', name: 'Climbing', polarity: 'build', custom: true },
         ],
@@ -21,15 +21,17 @@ const areas: TreePickerArea[] = [
         key: 'food',
         name: 'Food',
         subcategories: [
-          { id: 'water', name: 'Water', polarity: 'build' },
-          { id: 'sugar', name: 'Sugar', polarity: 'quit' },
+          { id: 'water', name: 'Water', polarity: 'build', keywords: ['hydration', 'drink'] },
+          { id: 'sugar', name: 'Sugar', polarity: 'quit', keywords: ['sweets', 'soda', 'drink'] },
           { id: 'snacks', name: 'Snacks', polarity: 'quit', custom: true },
         ],
       },
       {
         key: 'rest',
         name: 'Rest',
-        subcategories: [{ id: 'sleep', name: 'Sleep', polarity: 'build' }],
+        subcategories: [
+          { id: 'sleep', name: 'Sleep', polarity: 'build', keywords: ['rest', 'bedtime'] },
+        ],
       },
     ],
   },
@@ -41,7 +43,9 @@ const areas: TreePickerArea[] = [
       {
         key: 'learning',
         name: 'Learning',
-        subcategories: [{ id: 'reading', name: 'Reading', polarity: 'build' }],
+        subcategories: [
+          { id: 'reading', name: 'Reading', polarity: 'build', keywords: ['books', 'pages'] },
+        ],
       },
       {
         key: 'screens',
@@ -86,6 +90,11 @@ const meta = {
     },
     legend: 'Where does this habit belong?',
     onOther: () => {},
+    searchLabel: 'Search the tree',
+    searchPlaceholder: 'Water',
+    searchClearLabel: 'Clear search',
+    searchResultsLabel: (count: number) => (count === 1 ? '1 found' : `${count} found`),
+    noMatchesLabel: 'No subcategory matches. Open an area to create your own with Other.',
   },
   decorators: [column],
 } satisfies Meta<typeof TreePicker>;
@@ -125,3 +134,13 @@ export const WithError: Story = {
 };
 
 export const Loading: Story = { tags: ['!dev'], args: { loading: true } };
+
+// "drink" is in the name of none: Water and Sugar are found by their keywords.
+export const Search: Story = { tags: ['!dev'], args: { defaultQuery: 'drink' } };
+
+export const NoMatches: Story = { tags: ['!dev'], args: { defaultQuery: 'piano' } };
+
+export const Empty: Story = {
+  tags: ['!dev'],
+  args: { areas: [], emptyLabel: 'There are no areas to choose from yet.' },
+};

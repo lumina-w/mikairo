@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { TreePicker, type TreePickerArea } from '@/components/organisms/tree-picker';
+import { searchTree } from '@/components/organisms/tree-picker/tree-picker';
 
 const areas: TreePickerArea[] = [
   {
@@ -149,5 +150,87 @@ describe('TreePicker', () => {
     expect(
       container.querySelector('[data-slot="skeleton-region"] [aria-busy="true"]'),
     ).not.toBeNull();
+  });
+
+  describe('search', () => {
+    const tree: TreePickerArea[] = [
+      {
+        key: 'salud',
+        name: 'Salud',
+        categories: [
+          {
+            key: 'alimentacion',
+            name: 'Alimentación',
+            subcategories: [
+              {
+                id: 'hidratacion',
+                name: 'Hidratación',
+                polarity: 'build',
+                keywords: ['agua', 'beber'],
+              },
+              {
+                id: 'azucar',
+                name: 'Azúcar',
+                polarity: 'quit',
+                keywords: ['dulces', 'gaseosa', 'beber'],
+              },
+              { id: 'mio', name: 'Té de la tarde', polarity: 'build', custom: true, keywords: [] },
+            ],
+          },
+        ],
+      },
+    ];
+    const searchable = {
+      ...base,
+      areas: tree,
+      searchLabel: 'Search the tree',
+      searchPlaceholder: 'Water',
+      searchClearLabel: 'Clear search',
+      noMatchesLabel: 'No subcategory matches',
+      searchResultsLabel: (count: number) => `${count} found`,
+    };
+
+    it('finds by name and by keyword, ignoring case and accents, names first', () => {
+      expect(searchTree(tree, 'HIDRATACION').map((m) => m.subcategory.id)).toEqual(['hidratacion']);
+      expect(searchTree(tree, 'azucar').map((m) => m.subcategory.id)).toEqual(['azucar']);
+      expect(searchTree(tree, 'Agua').map((m) => m.subcategory.id)).toEqual(['hidratacion']);
+      expect(searchTree(tree, 'te').map((m) => m.subcategory.id)).toEqual(['mio']);
+      expect(searchTree(tree, 'beber').map((m) => m.subcategory.id)).toEqual([
+        'hidratacion',
+        'azucar',
+      ]);
+      expect(searchTree(tree, 'beber dulce').map((m) => m.subcategory.id)).toEqual(['azucar']);
+      expect(searchTree(tree, '   ')).toEqual([]);
+    });
+
+    it('lists the matches as radios with their area and category, and chooses one', async () => {
+      const onValueChange = vi.fn();
+      render(<TreePicker {...searchable} onValueChange={onValueChange} />);
+      await userEvent.type(screen.getByRole('searchbox', { name: 'Search the tree' }), 'agua');
+      const group = screen.getByRole('radiogroup', { name: 'Where does this habit belong?' });
+      const radio = within(group).getByRole('radio', { name: /Hidratación/ });
+      expect(within(group).getByText('Salud · Alimentación')).toBeInTheDocument();
+      expect(screen.getByText('1 found')).toBeInTheDocument();
+      await userEvent.click(radio);
+      expect(onValueChange).toHaveBeenCalledWith('hidratacion');
+      await userEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+      expect(screen.getByRole('heading', { name: 'Alimentación' })).toBeInTheDocument();
+      expect(screen.getByRole('radio', { name: /Hidratación/ })).toBeChecked();
+    });
+
+    it('says when nothing matches, and when the tree is empty', () => {
+      const { unmount } = render(<TreePicker {...searchable} defaultQuery="piano" />);
+      expect(screen.getByText('No subcategory matches')).toBeInTheDocument();
+      expect(screen.queryByRole('radio')).toBeNull();
+      unmount();
+      render(<TreePicker {...searchable} areas={[]} emptyLabel="No areas yet" />);
+      expect(screen.getByText('No areas yet')).toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).toBeNull();
+    });
+
+    it('has no search field without searchLabel', () => {
+      render(<TreePicker {...base} />);
+      expect(screen.queryByRole('searchbox')).toBeNull();
+    });
   });
 });

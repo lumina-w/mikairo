@@ -308,6 +308,11 @@ export type {
 } from '@/components/molecules/select-field';
 export { SeriesRow } from '@/components/molecules/series-row';
 export type { SeriesRowProps } from '@/components/molecules/series-row';
+export { ServingField } from '@/components/molecules/serving-field';
+export type {
+  ServingFieldDisabledProps,
+  ServingFieldProps,
+} from '@/components/molecules/serving-field';
 export { SessionRow } from '@/components/molecules/session-row';
 export type {
   SessionRowElement,
@@ -391,6 +396,12 @@ export type {
   ToasterPlacement,
   ToasterProps,
 } from '@/components/molecules/toast';
+export { VolumeField, toMilliliters, volumeUnitFor } from '@/components/molecules/volume-field';
+export type {
+  VolumeFieldLabels,
+  VolumeFieldProps,
+  VolumeUnit,
+} from '@/components/molecules/volume-field';
 export { WeekStartPreview } from '@/components/molecules/week-start-preview';
 export type {
   WeekStartPreviewDay,

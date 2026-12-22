@@ -1,0 +1,292 @@
+import * as VolumeFieldStories from './volume-field.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={VolumeFieldStories} />
+
+# VolumeField
+
+## Overview
+
+**Status:** `beta`
+
+A volume field asks for an amount of liquid, such as the water that completes a day, in millilitres or litres. The person types in the unit they think in and switches it from a menu; the field always reports and sends whole millilitres, the unit the product stores. A volume of whole litres opens in litres, so 2000 ml reads 2 L, and switching the unit rewrites the number without changing the volume.
+
+It is built from these library components:
+
+- [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs): the label, the number [Input](?path=/docs/atoms-input--docs) with its unit menu of ml and L, and the message. It writes the value with the locale's decimal separator and checks the range.
+
+## When to use
+
+- **A volume of a habit or a serving:** the minimum and the target of a habit in millilitres, or the size of a glass.
+- **A number in any other unit:** Use [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) instead.
+- **A volume changed in fixed steps, such as a serving on a habit card:** Use [Stepper](?path=/docs/molecules-stepper--docs) instead.
+
+## Anatomy
+
+1. **Label:** the Label of NumberWithUnit, with a red asterisk when the field is `required`.
+2. **Input:** the numeric keyboard in ml, the decimal one in L (up to three digits, one millilitre). Its name is the label and the unit, such as Daily target ml.
+3. **Unit menu:** the unit button named by `labels.unit` and the chosen unit, and a listbox with `labels.milliliters` and `labels.liters`, the latter with `labels.litersDescription` under it.
+4. **Message:** the helper, or the error in its place.
+5. **Hidden input (`name` only):** the volume in whole millilitres, sent with the form.
+
+<ThemePreview of={VolumeFieldStories.Playground} />
+
+## Variants
+
+VolumeField has the look of NumberWithUnit; the unit it shows depends on the volume.
+
+### Millilitres
+
+A volume that is not whole litres, such as 1500 ml or 250 ml, opens in millilitres, a whole number.
+
+**When to use:** small volumes and anything between litres.
+
+**When not to use:** to force a unit; the field picks it from the volume, and the person switches it.
+
+<ThemePreview of={VolumeFieldStories.Milliliters} />
+
+### Litres
+
+A volume of whole litres, such as 2000 ml, opens in litres and reads 2. In litres the person may type a fraction, written with the locale's separator (1.5 in `en`, 1,5 in `es-CO`), which the field rounds to whole millilitres.
+
+**When to use:** large volumes, such as a daily water target.
+
+**When not to use:** to store litres; the value is always millilitres.
+
+<ThemePreview of={VolumeFieldStories.Liters} />
+
+<ThemePreview of={VolumeFieldStories.SpanishLiters} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Unit menu', token: '--mk-color-surface-elevated' },
+    { part: 'Active unit', token: '--mk-color-action-subtle' },
+  ]}
+/>
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>control-md</code>
+      </td>
+      <td>The default (44 px), for the habit form.</td>
+      <ThemePreview of={VolumeFieldStories.Milliliters} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>
+        <code>control-lg</code>
+      </td>
+      <td>48 px, for the onboarding forms, next to 48 px fields.</td>
+      <ThemePreview of={VolumeFieldStories.Large} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rest</td>
+      <td>The field is empty, in millilitres, with the placeholder and the helper.</td>
+      <ThemePreview of={VolumeFieldStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Required (<code>required</code>)
+      </td>
+      <td>The label carries a red asterisk and an empty value fails.</td>
+      <ThemePreview of={VolumeFieldStories.Required} layout="cells" />
+    </tr>
+    <tr>
+      <td>Filled</td>
+      <td>The volume in the unit it reads best in: 1500 ml, or 2 L for 2000 ml.</td>
+      <ThemePreview of={VolumeFieldStories.Liters} layout="cells" />
+    </tr>
+    <tr>
+      <td>Error</td>
+      <td>
+        The volume fails a check, always measured in millilitres, or the product passes{' '}
+        <code>error</code>: the error replaces the helper and is announced.
+      </td>
+      <ThemePreview of={VolumeFieldStories.Invalid} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled (<code>disabled</code>)
+      </td>
+      <td>
+        The volume cannot change now: the unit menu turns into plain text, and a Tooltip gives{' '}
+        <code>disabledReason</code>.
+      </td>
+      <ThemePreview of={VolumeFieldStories.Disabled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Box', token: '--mk-color-surface' },
+    { part: 'Border', token: '--mk-color-border-control' },
+    { part: 'Border (error)', token: '--mk-color-danger' },
+    { part: 'Unit segment', token: '--mk-color-surface-sunken' },
+    { part: 'Height (md)', token: '--mk-size-control-md' },
+    { part: 'Height (lg)', token: '--mk-size-control-lg' },
+    { part: 'Focus outline', token: '--mk-color-action' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={VolumeFieldStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+Every volume the field takes or gives is in millilitres: `value` and `defaultValue`, `min` and `max`, the number `onValueChange` reports and the one `name` sends. `onValueChange` reports whole millilitres on every change, or `null` while the field is empty or holds text that is not a number; a fraction typed in litres is rounded to the millilitre. The value is uncontrolled with `defaultValue`, or controlled with `value` (`null` for empty) and `onValueChange`. The shown unit is the field's own state: litres when the first volume is whole litres, millilitres otherwise. `labels` names the units and the menu; `errorMessages`, `helper`, `placeholder`, `locale`, `size`, `required`, `error` and `ref` work as in NumberWithUnit. `volumeUnitFor` and `toMilliliters` give the same rules to the product, such as to show a stored volume as 2 L.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The input is named by the label and the shown unit together, so a screen reader reads Daily target L, and described by the message. Verified by `src/components/molecules/volume-field/volume-field.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Tab reaches the input and the unit button; the unit menu follows the arrow keys. Verified by `src/components/molecules/number-with-unit/number-with-unit.test.tsx`.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A volume out of range shows its message in place of the helper, whichever unit it was typed in. Verified by `src/components/molecules/volume-field/volume-field.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The unit button is named by `labels.unit` and the chosen unit, and each unit is an `option` with `aria-selected`. Verified by `src/components/molecules/volume-field/volume-field.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the input and then to the unit button; leaving the input checks it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>, <kbd>Space</kbd>
+      </td>
+      <td>On the unit button, opens the menu; in the menu, picks the active unit.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↑</kbd>, <kbd>↓</kbd>
+      </td>
+      <td>In the menu, moves between ml and L.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>In the menu, closes it without changing the unit.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** the amount, not the unit (Daily target, Glass size).
+- **Helper:** what the volume means, in one sentence (How much water completes the day).
+- **Placeholder:** an example in millilitres, the unit an empty field opens in (1500).
+- **Units:** the short forms, ml and L; the litre's description spells out its size (1000 ml).
+- **Errors:** say what to enter, with the limit in the unit the person reads best (Enter at most 10 L).
+- **Language:** every text comes in through props; numbers are written with `locale`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Store and pass millilitres.
+        <PracticeExample>
+          <code>{'<VolumeField value={habit.target} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Convert to litres before passing the value.
+        <PracticeExample>
+          <code>{'<VolumeField value={habit.target / 1000} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Set the limits in millilitres.
+        <PracticeExample>
+          <code>{'<VolumeField min={50} max={10000} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Change the limits with the unit the person picks.
+        <PracticeExample>
+          <code>{'max={unit === "l" ? 10 : 10000}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use it for every volume of the habit form.
+        <PracticeExample>
+          <code>{"<VolumeField label={t('target')} … />"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Build the ml and L menu again with NumberWithUnit.
+        <PracticeExample>
+          <code>{'<NumberWithUnit units={[ml, l]} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the person's locale, so a fraction of a litre reads right.
+        <PracticeExample>
+          <code>{'<VolumeField locale="es-CO" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the unit in the label.
+        <PracticeExample>
+          <code>{'<VolumeField label="Target (ml)" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

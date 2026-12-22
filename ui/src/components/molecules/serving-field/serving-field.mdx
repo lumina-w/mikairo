@@ -1,0 +1,259 @@
+import * as ServingFieldStories from './serving-field.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={ServingFieldStories} />
+
+# ServingField
+
+## Overview
+
+**Status:** `beta`
+
+A serving field turns a volume habit into servings, such as "Measure in glasses" for water: each tap on the habit then adds one glass, and the minimum and the target are typed as glasses. It is a switch and, while it is on, the size of one serving in millilitres, prefilled with the size the subcategory suggests (250 ml for Hydration). The field reports the serving in whole millilitres, or `null` when it is off, the `serving` of the habit in the contract.
+
+It is built from these library components:
+
+- [Switch](?path=/docs/atoms-switch--docs): turns the serving on and off, named by `label`.
+- [FieldMessage](?path=/docs/molecules-fieldmessage--docs): the helper under the switch, which describes it.
+- [VolumeField](?path=/docs/molecules-volumefield--docs): the size of one serving in ml or L, shown while the switch is on. It is built on [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) and the [Input](?path=/docs/atoms-input--docs).
+
+## When to use
+
+- **The serving of a repeatable volume habit:** "Measure in glasses" in the create a habit form.
+- **The minimum and the target in servings:** Use a [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs) with the serving's word as its unit, such as glasses; the product multiplies them by the serving before it saves.
+- **A volume without servings:** Use [VolumeField](?path=/docs/molecules-volumefield--docs) alone.
+
+## Anatomy
+
+1. **Switch:** the setting, such as Measure in glasses, before the switch on one row.
+2. **Helper (optional):** a FieldMessage in the helper tone under the switch, the switch's description.
+3. **Size:** a required VolumeField with the size of one serving, shown only while the switch is on, 12 px under the switch's block.
+
+<ThemePreview of={ServingFieldStories.Playground} />
+
+## Variants
+
+### Off
+
+The switch alone, with its helper: the habit counts millilitres.
+
+**When to use:** a new volume habit, until the person asks for servings.
+
+**When not to use:** to hide a serving the habit already has; pass its `value`.
+
+<ThemePreview of={ServingFieldStories.Playground} />
+
+### On
+
+The switch on and the size under it, prefilled with `defaultServing` the first time and with the last size after the person turns it off and on.
+
+**When to use:** a habit counted in glasses, bottles or cups.
+
+**When not to use:** a habit that is not repeatable; a serving adds one per tap, and only a repeatable habit takes several logs a day.
+
+<ThemePreview of={ServingFieldStories.On} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Gap between the switch and the size', token: '--mk-space-3' },
+    { part: 'Switch (on)', token: '--mk-color-action' },
+  ]}
+/>
+
+## Sizes
+
+<table>
+  <thead>
+    <tr>
+      <th>Size</th>
+      <th>Height token</th>
+      <th>Use</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>md</code>
+      </td>
+      <td>
+        <code>control-md</code>
+      </td>
+      <td>The default (44 px) size field, for the habit form.</td>
+      <ThemePreview of={ServingFieldStories.On} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        <code>lg</code>
+      </td>
+      <td>
+        <code>control-lg</code>
+      </td>
+      <td>
+        48 px with <code>size="lg"</code>, for the onboarding forms.
+      </td>
+      <ThemePreview of={ServingFieldStories.Large} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## States
+
+<table>
+  <thead>
+    <tr>
+      <th>State</th>
+      <th>When</th>
+      <th>Light</th>
+      <th>Dark</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Off</td>
+      <td>No serving: the switch off and its helper.</td>
+      <ThemePreview of={ServingFieldStories.Playground} layout="cells" />
+    </tr>
+    <tr>
+      <td>On</td>
+      <td>A serving: the switch on and the size of one serving under it.</td>
+      <ThemePreview of={ServingFieldStories.On} layout="cells" />
+    </tr>
+    <tr>
+      <td>
+        Disabled (<code>disabled</code>)
+      </td>
+      <td>
+        The serving cannot change, such as on a created habit: the switch and the size stay
+        focusable, faded, and a Tooltip gives <code>disabledReason</code>.
+      </td>
+      <ThemePreview of={ServingFieldStories.Disabled} layout="cells" />
+    </tr>
+  </tbody>
+</table>
+
+## Shared tokens
+
+<ComponentTokens
+  rows={[
+    { part: 'Gap', token: '--mk-space-3' },
+    { part: 'Switch track (off)', token: '--mk-color-border-control' },
+    { part: 'Switch track (on)', token: '--mk-color-action' },
+    { part: 'Helper', token: '--mk-color-fg-muted' },
+    { part: 'Size border', token: '--mk-color-border-control' },
+    { part: 'Faded (disabled)', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={ServingFieldStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+The serving is in whole millilitres: `value` and `defaultValue` (`null` for off), `defaultServing`, `min` (1 by default, as the contract asks), `max`, the number `onValueChange` reports and the one `name` sends while the switch is on. It is uncontrolled with `defaultValue`, or controlled with `value` and `onValueChange`. Turning the switch on reports the last size, or `defaultServing` the first time; turning it off reports `null`. An emptied size keeps the last serving and shows its required error. `amount` holds the label, helper, placeholder and unit words of the size field, and `errorMessages` its messages; `size` sets its height.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The switch is described by the helper with `aria-describedby`, and the size field by its own label and unit. Verified by `src/components/molecules/serving-field/serving-field.test.tsx`.
+- [3.2.2 On Input](https://www.w3.org/TR/WCAG22/#on-input). Changing a control does not change the context. Turning the switch on adds the size right under it and keeps the focus on the switch. Verified by `src/components/molecules/serving-field/serving-field.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The switch is a `switch` named by `label` with its checked state; disabled, it sets `aria-disabled` and keeps the focus. Verified by `src/components/molecules/serving-field/serving-field.test.tsx`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the switch, then to the size and its unit button while it is on.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>, <kbd>Enter</kbd>
+      </td>
+      <td>On the switch, turns the serving on or off.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Switch:** what the person measures in, in sentence case: Measure in glasses.
+- **Helper:** what changes, in one sentence: Each tap adds one glass, and the minimum and the target count glasses.
+- **Size label:** the serving and what it measures: Glass size.
+- **Language:** every text comes in through props; numbers are written with `locale`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Prefill the size the subcategory suggests.
+        <PracticeExample>
+          <code>{'<ServingField defaultServing={suggested.serving} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the size empty for the person to guess.
+        <PracticeExample>
+          <code>{'<ServingField defaultServing={0} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Ask the minimum and the target in servings while it is on.
+        <PracticeExample>
+          <code>{"<NumberWithUnit unit={t('glasses')} … />"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Keep asking millilitres with a serving on.
+        <PracticeExample>
+          <code>{'<VolumeField label="Target" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Lock it with a reason once the habit exists.
+        <PracticeExample>
+          <code>{'<ServingField disabled disabledReason={t("fixed")} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Let the serving change on a created habit.
+        <PracticeExample>
+          <code>{'<ServingField value={habit.serving} onValueChange={save} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer it only on a repeatable volume habit.
+        <PracticeExample>
+          <code>{"{unit === 'milliliters' && repeatable && <ServingField … />}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Offer servings for minutes or pages.
+        <PracticeExample>
+          <code>{"{unit === 'minutes' && <ServingField … />}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

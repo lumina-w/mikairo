@@ -11,6 +11,7 @@ import { Text } from '@/components/atoms/text/text';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { FieldMessage } from '@/components/molecules/field-message/field-message';
 import { ListRow } from '@/components/molecules/list-row/list-row';
+import { SearchField } from '@/components/molecules/search-field/search-field';
 import { SkeletonRegion } from '@/components/molecules/skeleton-region/skeleton-region';
 import { cn } from '@/lib/cn';
 
@@ -23,6 +24,11 @@ export interface TreePickerSubcategory {
   custom?: boolean;
   /** The id of the subcategory, the value the picker reports. */
   id: string;
+  /**
+   * Search words in the person's language, `keywords_es` or `keywords_en`, such as "agua" and
+   * "hidratación" for Water; empty or left out for the person's own subcategories.
+   */
+  keywords?: readonly string[];
   /** The name, `name_es` or `name_en` by the person's language. */
   name: string;
   /** The polarity, fixed when the subcategory is created; it decides the kind of habit. */
@@ -85,36 +91,73 @@ export type TreePickerOtherProps =
       otherDisabledReason: string;
     };
 
-export type TreePickerProps = TreePickerOtherProps & {
-  /** The tree, already filtered by the product when it only offers some areas. */
-  areas: readonly TreePickerArea[];
-  /** Extra classes for layout, such as a margin; never to restyle the component. */
-  className?: string;
-  /** The level the picker opens at; by default the level of the chosen subcategory, else the areas. */
-  defaultPath?: TreePickerPath;
-  /** The subcategory chosen at first when the picker owns its state. */
-  defaultValue?: string;
-  /** The error under the picker, such as "Choose a subcategory"; it is announced. */
-  error?: string;
-  /** The level of the headings of the open area and category, from the page outline; `2` by default. */
-  headingLevel?: 2 | 3;
-  /** A hint under the picker, read with the subcategories. */
-  hint?: string;
-  /** The words the picker draws. */
-  labels: TreePickerLabels;
-  /** The question the picker answers, such as "Where does this habit belong?"; it names the group. */
-  legend: string;
-  /** Hides the legend on screen and keeps it for assistive technology, when a heading already asks it. */
-  legendHidden?: boolean;
-  /** Draws skeleton rows in a SkeletonRegion in place of the areas while `GET /life-areas/tree` loads. */
-  loading?: boolean;
-  /** Runs with the key of the open category when the person asks for "Other". */
-  onOther: (categoryKey: string) => void;
-  /** Called with the id of the subcategory the person chooses. */
-  onValueChange?: (value: string) => void;
-  /** The chosen subcategory when the product owns the state; pair it with `onValueChange`. */
-  value?: string;
-};
+/**
+ * With `searchLabel` the picker gains a SearchField that finds subcategories in the whole tree by
+ * name and by their keywords, ignoring case and accents.
+ */
+export type TreePickerSearchProps =
+  | {
+      /** Shown in place of the results when nothing matches, such as "No subcategory matches". */
+      noMatchesLabel?: never;
+      /** Names the clear button of the search field, such as "Clear search". */
+      searchClearLabel?: never;
+      /** The visible label of the search field, such as "Search the tree"; it turns search on. */
+      searchLabel?: never;
+      /** An example of what to search, such as "Water". */
+      searchPlaceholder?: never;
+      /** The count of matches in words, such as "3 found", announced as the person types. */
+      searchResultsLabel?: never;
+    }
+  | {
+      /** Shown in place of the results when nothing matches, such as "No subcategory matches". */
+      noMatchesLabel: string;
+      /** Names the clear button of the search field, such as "Clear search". */
+      searchClearLabel: string;
+      /** The visible label of the search field, such as "Search the tree"; it turns search on. */
+      searchLabel: string;
+      /** An example of what to search, such as "Water". */
+      searchPlaceholder: string;
+      /** The count of matches in words, such as "3 found", announced as the person types. */
+      searchResultsLabel?: (count: number) => string;
+    };
+
+export type TreePickerProps = TreePickerOtherProps &
+  TreePickerSearchProps & {
+    /** The tree, already filtered by the product when it only offers some areas. */
+    areas: readonly TreePickerArea[];
+    /** Extra classes for layout, such as a margin; never to restyle the component. */
+    className?: string;
+    /** The level the picker opens at; by default the level of the chosen subcategory, else the areas. */
+    defaultPath?: TreePickerPath;
+    /** The search the picker opens with, such as the one the person typed before going back. */
+    defaultQuery?: string;
+    /** The subcategory chosen at first when the picker owns its state. */
+    defaultValue?: string;
+    /** The error under the picker, such as "Choose a subcategory"; it is announced. */
+    error?: string;
+    /** The level of the headings of the open area and category, from the page outline; `2` by default. */
+    headingLevel?: 2 | 3;
+    /** A hint under the picker, read with the subcategories. */
+    hint?: string;
+    /** The words the picker draws. */
+    labels: TreePickerLabels;
+    /** The question the picker answers, such as "Where does this habit belong?"; it names the group. */
+    legend: string;
+    /** Hides the legend on screen and keeps it for assistive technology, when a heading already asks it. */
+    legendHidden?: boolean;
+    /** Shown in place of the areas when the tree has none, such as "No areas to choose from". */
+    emptyLabel?: string;
+    /** Draws skeleton rows in a SkeletonRegion in place of the areas while `GET /life-areas/tree` loads. */
+    loading?: boolean;
+    /** The language the search folds case in, such as `es`; the browser's by default. */
+    locale?: string;
+    /** Runs with the key of the open category when the person asks for "Other". */
+    onOther: (categoryKey: string) => void;
+    /** Called with the id of the subcategory the person chooses. */
+    onValueChange?: (value: string) => void;
+    /** The chosen subcategory when the product owns the state; pair it with `onValueChange`. */
+    value?: string;
+  };
 
 type Focus = { to: 'heading' } | { index: number; to: 'row' } | null;
 
@@ -127,6 +170,48 @@ function locate(areas: readonly TreePickerArea[], id: string | undefined) {
     }
   }
   return undefined;
+}
+
+/** Folds case and accents, so "hidratacion" finds "Hidratación" and "AGUA" finds "agua". */
+function fold(text: string, locale?: string) {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase(locale);
+}
+
+/** One subcategory found by the search, with where it sits in the tree. */
+export interface TreePickerMatch {
+  area: TreePickerArea;
+  category: TreePickerCategory;
+  subcategory: TreePickerSubcategory;
+}
+
+/**
+ * The subcategories of the whole tree whose name or keywords hold every word of the search, those
+ * found by name first, each group in the order of the tree.
+ */
+export function searchTree(
+  areas: readonly TreePickerArea[],
+  query: string,
+  locale?: string,
+): TreePickerMatch[] {
+  const words = fold(query, locale).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const byName: TreePickerMatch[] = [];
+  const byKeyword: TreePickerMatch[] = [];
+  for (const area of areas) {
+    for (const category of area.categories) {
+      for (const subcategory of category.subcategories) {
+        const name = fold(subcategory.name, locale);
+        const keywords = (subcategory.keywords ?? []).map((word) => fold(word, locale));
+        const found = (word: string) =>
+          name.includes(word) || keywords.some((keyword) => keyword.includes(word));
+        if (!words.every(found)) continue;
+        const match = { area, category, subcategory };
+        if (words.every((word) => name.includes(word))) byName.push(match);
+        else byKeyword.push(match);
+      }
+    }
+  }
+  return [...byName, ...byKeyword];
 }
 
 const frame = 'm-0 list-none overflow-hidden rounded-card border border-border bg-surface p-0';
@@ -142,7 +227,9 @@ export function TreePicker({
   areas,
   className,
   defaultPath,
+  defaultQuery = '',
   defaultValue,
+  emptyLabel,
   error,
   headingLevel = 2,
   hint,
@@ -150,10 +237,16 @@ export function TreePicker({
   legend,
   legendHidden = false,
   loading = false,
+  locale,
+  noMatchesLabel,
   onOther,
   onValueChange,
   otherDisabled,
   otherDisabledReason,
+  searchClearLabel,
+  searchLabel,
+  searchPlaceholder,
+  searchResultsLabel,
   value,
 }: TreePickerProps) {
   const id = useId();
@@ -175,6 +268,9 @@ export function TreePicker({
   });
   const { path } = nav;
   const listRef = useRef<HTMLUListElement>(null);
+  const [query, setQuery] = useState(defaultQuery);
+  const searching = searchLabel !== undefined && query.trim() !== '';
+  const matches = searching ? searchTree(areas, query, locale) : [];
 
   const area = areas.find((item) => item.key === path.area);
   const category = area?.categories.find((item) => item.key === path.category);
@@ -188,6 +284,16 @@ export function TreePicker({
       listRef.current?.children[target.index]?.querySelector<HTMLElement>('a, button')?.focus();
     }
   }, [headingId, nav]);
+
+  const choose = (next: string) => {
+    if (value === undefined) setOwn(next);
+    onValueChange?.(next);
+  };
+  const placeholder = (text: string) => (
+    <Text as="p" variant="bodySm" tone="muted" data-part="empty" className="py-3">
+      {text}
+    </Text>
+  );
 
   const open = (next: Partial<TreePickerPath>) => setNav({ focus: { to: 'heading' }, path: next });
   const back = (next: Partial<TreePickerPath>, index: number) =>
@@ -247,6 +353,37 @@ export function TreePicker({
         </div>
       </SkeletonRegion>
     );
+  } else if (searching) {
+    body =
+      matches.length === 0 ? (
+        placeholder(noMatchesLabel ?? '')
+      ) : (
+        <RadioGroup.Root
+          value={matches.some((match) => match.subcategory.id === current) ? current : ''}
+          onValueChange={(next) => {
+            choose(next);
+            const found = locate(areas, next);
+            // Clearing the search then shows the category of the choice.
+            if (found)
+              setNav({ focus: null, path: { area: found.area.key, category: found.category.key } });
+          }}
+          aria-labelledby={legendId}
+          aria-describedby={describedBy}
+          aria-invalid={error ? true : undefined}
+          className={cn(frame, 'flex flex-col divide-y divide-border')}
+        >
+          {matches.map((match) => (
+            <SubcategoryRow
+              key={match.subcategory.id}
+              labels={labels}
+              place={`${match.area.name} · ${match.category.name}`}
+              subcategory={match.subcategory}
+            />
+          ))}
+        </RadioGroup.Root>
+      );
+  } else if (areas.length === 0 && emptyLabel) {
+    body = placeholder(emptyLabel);
   } else if (area && category) {
     const ordered = [
       ...category.subcategories.filter((item) => !item.custom),
@@ -270,10 +407,7 @@ export function TreePicker({
         {ordered.length > 0 && (
           <RadioGroup.Root
             value={chosen?.category.key === category.key ? current : ''}
-            onValueChange={(next) => {
-              if (value === undefined) setOwn(next);
-              onValueChange?.(next);
-            }}
+            onValueChange={choose}
             aria-labelledby={headingId}
             aria-describedby={describedBy}
             aria-invalid={error ? true : undefined}
@@ -355,6 +489,18 @@ export function TreePicker({
           </Text>
         )}
       </legend>
+      {searchLabel !== undefined && !loading && areas.length > 0 && (
+        <SearchField
+          label={searchLabel}
+          placeholder={searchPlaceholder}
+          clearLabel={searchClearLabel}
+          value={query}
+          onValueChange={setQuery}
+          resultsLabel={
+            searching && searchResultsLabel ? searchResultsLabel(matches.length) : undefined
+          }
+        />
+      )}
       {body}
       {hint && (
         <FieldMessage id={hintId} tone="helper">
@@ -372,9 +518,12 @@ export function TreePicker({
 
 function SubcategoryRow({
   labels,
+  place,
   subcategory,
 }: {
   labels: TreePickerLabels;
+  /** The area and category of a search result, shown above its name. */
+  place?: string;
   subcategory: TreePickerSubcategory;
 }) {
   const id = useId();
@@ -398,8 +547,13 @@ function SubcategoryRow({
       {/* The label's overlay covers the row, so a click anywhere on it checks the radio. */}
       <Label
         htmlFor={radioId}
-        className="min-w-0 flex-1 after:absolute after:inset-0 after:content-['']"
+        className="flex min-w-0 flex-1 flex-col after:absolute after:inset-0 after:content-['']"
       >
+        {place && (
+          <Text as="span" variant="caption" tone="muted">
+            {place}
+          </Text>
+        )}
         <Text as="span" variant="label">
           {subcategory.name}
         </Text>
