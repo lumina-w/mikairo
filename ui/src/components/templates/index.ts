@@ -2,6 +2,8 @@ export { AppShell } from '@/components/templates/app-shell';
 export type { AppShellLayout, AppShellProps } from '@/components/templates/app-shell';
 export { AuthTemplate } from '@/components/templates/auth-template';
 export type { AuthTemplateProps } from '@/components/templates/auth-template';
+export { ErrorTemplate } from '@/components/templates/error-template';
+export type { ErrorTemplateProps, ErrorTemplateTone } from '@/components/templates/error-template';
 export { InterstitialTemplate } from '@/components/templates/interstitial-template';
 export type { InterstitialTemplateProps } from '@/components/templates/interstitial-template';
 export {
