@@ -1283,7 +1283,7 @@ export interface paths {
     };
     /**
      * Google Calendar OAuth callback
-     * @description Validates `state` and the PKCE verifier, exchanges the code, checks the granted scopes, stores the encrypted tokens (MultiFernet) and enqueues a sync. The same Google account as the existing connection keeps its calendars, choices, series and habit links (only the tokens change); another account replaces the connection and flags the old links (R14); a first connection lists the calendars with the primary one included. Always answers a redirect to `${APP_URL}<path>?result=connected|error&code=<code>`, where `<path>` is `/settings/calendar`, `/today` or `/habits/new` from the `return_to` of the connect call; never renders provider errors. `AuditLog` `calendar_connect`.
+     * @description Validates `state` and the PKCE verifier, exchanges the code, checks the granted scopes, stores the encrypted tokens (MultiFernet) and enqueues a sync. The same Google account as the existing connection keeps its calendars, choices, series and habit links (only the tokens change); another account replaces the connection and flags the old links (R14); a first connection lists the calendars with the primary one included. Always answers a redirect to `${APP_URL}<path>?result=connected|error&code=<code>`, where `<path>` is `/settings/calendar`, `/today` or `/habits/new` from the `return_to` of the connect call; never renders provider errors. `code` is one of `invalid_state` (state missing, expired or from another session), `access_denied` (the user declined), `invalid_scope` (the calendar scope was not granted as asked), `invalid_grant`, `rate_limited`, `provider_error` and `sync_token_expired` (Google refused or failed); a client treats any other value as a generic error. `AuditLog` `calendar_connect`.
      *
      *     **Permission:** Authenticated user (session cookie), state bound to that session.
      *
@@ -2979,6 +2979,10 @@ export interface components {
       is_custom: boolean;
       allowed_units: components['schemas']['MeasureUnit'][];
       default_unit: components['schemas']['MeasureUnit'];
+      /** @description Search words in Spanish for the habit form's picker, matched with the names ignoring case and accents. Empty for custom subcategories. */
+      keywords_es: string[];
+      /** @description Search words in English, as `keywords_es`. */
+      keywords_en: string[];
       suggestions: components['schemas']['UnitSuggestion'][];
     };
     SubcategoryCreate: {
@@ -3480,7 +3484,7 @@ export interface components {
     HabitCreate: {
       /**
        * Format: uuid
-       * @description A factory subcategory or a live one of the user.
+       * @description A factory subcategory or a live one of the user. Before onboarding ends it must be in the chosen `focus_areas` (`area_not_chosen`) and match a `build` or `quit` intent (`polarity_not_chosen`).
        */
       subcategory: string;
       /** Format: uuid */

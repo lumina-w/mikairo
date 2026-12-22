@@ -20,6 +20,8 @@ const water: Subcategory = {
   polarity: 'build',
   name_es: 'Hidratación',
   name_en: 'Hydration',
+  keywords_es: ['agua'],
+  keywords_en: ['water'],
   created_locale: null,
   is_custom: false,
   allowed_units: ['milliliters', 'times'],
