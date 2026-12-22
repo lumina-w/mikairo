@@ -21,14 +21,11 @@ test.describe('app shell', () => {
     await expectAccessible(page);
   });
 
-  test('skip link moves focus to the main content', async ({ page }) => {
+  test('keeps the page content in the main landmark', async ({ page }) => {
     await page.goto('/week');
-    await expect(page.getByRole('heading', { level: 1, name: 'Semana' })).toBeVisible();
-    await page.keyboard.press('Tab');
-    const skip = page.getByRole('link', { name: 'Saltar al contenido' });
-    await expect(skip).toBeFocused();
-    await skip.press('Enter');
-    await expect(page.locator('#main')).toBeFocused();
+    await expect(
+      page.getByRole('main').getByRole('heading', { level: 1, name: 'Semana' }),
+    ).toBeVisible();
   });
 
   test('shows the 404 page for unknown routes', async ({ page }) => {

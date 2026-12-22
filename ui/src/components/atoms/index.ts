@@ -113,8 +113,6 @@ export type {
 } from '@/components/atoms/segment';
 export { Skeleton } from '@/components/atoms/skeleton';
 export type { SkeletonProps, SkeletonShape } from '@/components/atoms/skeleton';
-export { SkipLink } from '@/components/atoms/skip-link';
-export type { SkipLinkProps } from '@/components/atoms/skip-link';
 export { Spinner } from '@/components/atoms/spinner';
 export type { SpinnerProps, SpinnerSize } from '@/components/atoms/spinner';
 export { Stack } from '@/components/atoms/stack';

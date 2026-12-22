@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { SkipLink } from '@/components/atoms/skip-link/skip-link';
 import { cn } from '@/lib/cn';
 
 /**
@@ -18,7 +17,7 @@ export interface AppShellProps {
   header: ReactNode;
   /** The look of one screen size, or `responsive` (the default), switched by the screen width. */
   layout?: AppShellLayout;
-  /** The id of the `main` landmark, the target of the skip link; `main` by default. */
+  /** The id of the `main` landmark; `main` by default. */
   mainId?: string;
   /**
    * The MiniTimer of a running session or stopwatch, floating over the BottomNav below 768 px.
@@ -29,8 +28,6 @@ export interface AppShellProps {
   overlays?: ReactNode;
   /** The SideNav, shown from 768 px on the start edge. */
   sideNav: ReactNode;
-  /** The text of the skip link, in the product's language, such as "Skip to content". */
-  skipLabel: string;
 }
 
 const sideClasses: Record<AppShellLayout, string> = {
@@ -66,7 +63,7 @@ const mainEndClasses: Record<AppShellLayout, [string, string]> = {
 
 /**
  * The frame of every page after sign-in. The DOM follows the tab order of the accessibility spec:
- * the skip link, the SideNav (from 768 px), the AppHeader, the `main` content, then the BottomNav
+ * the SideNav (from 768 px), the AppHeader, the `main` content, then the BottomNav
  * (below 768 px). The SideNav sticks to the start edge, the AppHeader to the top of its column and
  * the BottomNav to the bottom edge, while the content scrolls.
  */
@@ -79,11 +76,9 @@ export function AppShell({
   miniTimer,
   overlays,
   sideNav,
-  skipLabel,
 }: AppShellProps) {
   return (
     <>
-      <SkipLink targetId={mainId}>{skipLabel}</SkipLink>
       <div data-layout={layout} className="flex min-h-dvh bg-bg text-fg">
         <div data-part="side" className={cn('sticky top-0 h-dvh shrink-0', sideClasses[layout])}>
           {sideNav}

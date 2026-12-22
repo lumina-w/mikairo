@@ -30,7 +30,7 @@ data access.
 | `Pill` | non-interactive label |
 | `DayStatusMark` | status indicators for week and calendar |
 | `CategoryDot` | 12 palette colors; each contract `CategoryColor` code is the design token of the same name (an unknown code from an old cache renders as `slate`) |
-| `Card`, `Skeleton`, `SkipLink`, `Isotype`, `Logo` | isotype default, mono, on-primary |
+| `Card`, `Skeleton`, `Isotype`, `Logo` | isotype default, mono, on-primary |
 | `svg.gen` | custom icons and illustrations generated from the handoff SVGs (`pnpm svg:components`) |
 
 ## Molecules (`molecules/`)

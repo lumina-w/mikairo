@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { SkipLink } from '@/shared/ui/atoms/skip-link';
 
 export interface AppShellTemplateProps {
   sideNav: ReactNode;
@@ -12,7 +11,7 @@ export interface AppShellTemplateProps {
 
 /**
  * Layout of every signed-in screen (Layout spec: AppShell). DOM order follows
- * the tab order of the accessibility spec: skip link, sidebar (768 px and up),
+ * the tab order of the accessibility spec: sidebar (768 px and up),
  * header, main, then the bottom nav (mobile).
  */
 export function AppShellTemplate({
@@ -24,7 +23,6 @@ export function AppShellTemplate({
 }: AppShellTemplateProps) {
   return (
     <>
-      <SkipLink />
       <div className="flex min-h-dvh">
         {sideNav}
         <div className="flex min-w-0 flex-1 flex-col">

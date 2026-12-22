@@ -135,7 +135,6 @@ const meta = {
   parameters: { layout: 'padded' },
   args: {
     layout: 'mobile',
-    skipLabel: 'Skip to content',
     mainId: 'app-shell-main',
     header: header('mobile'),
     sideNav,

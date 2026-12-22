@@ -7,7 +7,6 @@ function renderShell(layout?: AppShellLayout, withTimer = false) {
   return render(
     <AppShell
       layout={layout}
-      skipLabel="Skip to content"
       sideNav={
         <nav aria-label="Side">
           <a href="/today">Today side</a>
@@ -32,30 +31,21 @@ function renderShell(layout?: AppShellLayout, withTimer = false) {
 }
 
 describe('AppShell', () => {
-  it('puts the skip link first and the content in the main landmark', () => {
+  it('puts the content in the main landmark', () => {
     renderShell();
-    const links = screen.getAllByRole('link');
-    expect(links[0]).toHaveTextContent('Skip to content');
-    expect(links[0]).toHaveAttribute('href', '#main');
     const main = screen.getByRole('main');
     expect(main).toHaveAttribute('id', 'main');
     expect(main).toHaveAttribute('tabindex', '-1');
     expect(within(main).getByRole('heading', { name: 'Today' })).toBeInTheDocument();
   });
 
-  it('keeps the tab order: skip link, side nav, header, content, bottom nav', async () => {
+  it('keeps the tab order: side nav, header, content, bottom nav', async () => {
     renderShell('responsive');
-    const order = ['Skip to content', 'Today side', 'Notifications', 'Today bottom'];
+    const order = ['Today side', 'Notifications', 'Today bottom'];
     for (const name of order) {
       await userEvent.tab();
       expect(document.activeElement).toHaveTextContent(name);
     }
-  });
-
-  it('moves the focus into the content from the skip link', async () => {
-    renderShell();
-    await userEvent.click(screen.getByRole('link', { name: 'Skip to content' }));
-    expect(screen.getByRole('main')).toHaveFocus();
   });
 
   it('shows the bottom nav and hides the side nav on a phone', () => {
@@ -78,13 +68,12 @@ describe('AppShell', () => {
     expect(screen.getByRole('main').className).toContain('--mk-size-mini-timer');
   });
 
-  it('takes another main id for the skip link and the landmark', () => {
+  it('takes another id for the main landmark', () => {
     render(
-      <AppShell skipLabel="Skip" mainId="content" sideNav={null} header={null} bottomNav={null}>
+      <AppShell mainId="content" sideNav={null} header={null} bottomNav={null}>
         <p>Body</p>
       </AppShell>,
     );
     expect(screen.getByRole('main')).toHaveAttribute('id', 'content');
-    expect(screen.getByRole('link', { name: 'Skip' })).toHaveAttribute('href', '#content');
   });
 });
