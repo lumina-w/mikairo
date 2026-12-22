@@ -54,7 +54,8 @@ of their branch (flow 13).
    day by 60 and 90, and the week by the days that reached 60 (ADR 0019
    section 4).
    - The unit, from the subcategory's list, its default first. Money asks
-     for the currency, prefilled with the account default.
+     for the currency, prefilled with `cop`, the API default, until the
+     account currency (`User.default_currency`, redesign) exists.
    - Minimum and target, prefilled with the suggested values of the
      subcategory and unit; a quit habit calls the minimum "limit". "Minimum
      equals target" disables the target and copies the minimum.
@@ -103,7 +104,7 @@ for COP); `yes_no` is 0 or 1.
 | `goal` | Calendar | An open goal of the habit's branch (`goal_branch_mismatch`, `goal_not_open`); required for calendar habits, optional for free ones |
 | `calendar_series` | Calendar | As today; refused for free habits |
 | `unit` | Yes | In the subcategory's `allowed_units` (`unit_not_allowed`); `minutes` for calendar habits |
-| `currency` | Money | `cop` or `usd`; refused for other units; defaults to the account's |
+| `currency` | Money | `cop` or `usd`; refused for other units; defaults to `cop` (the account currency is not built yet) |
 | `extra_unit` | No | In `allowed_units`, different from `unit` |
 | `minimum` | Yes | Positive habit: > 0. Negative habit (the limit): >= 0. `yes_no`: 1 for positive, 0 or 1 for negative |
 | `target` | Yes | Positive: >= `minimum`. Negative: 0 to `minimum` |

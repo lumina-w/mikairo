@@ -7739,6 +7739,14 @@ components:
           format: date-time
           description: 'On `409 account_pending_deletion` (login): when the account will be purged unless the deletion
             is cancelled.'
+        existing_id:
+          type: string
+          format: uuid
+          description: 'On a conflict with a name, link or run that already exists (`label_name_taken`, `stopwatch_already_running`
+            and the other conflicts that point at one record): the id of the record that holds it.'
+        limit:
+          type: integer
+          description: 'On a `*_limit_reached` refusal: the limit that was reached.'
     Health:
       type: object
       required:
