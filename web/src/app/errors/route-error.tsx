@@ -1,4 +1,6 @@
+import { Button, ErrorTemplate } from '@mikairo/ui';
 import { useQueryClient } from '@tanstack/react-query';
+import { Flag, RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isRouteErrorResponse, Navigate, useLocation, useRouteError } from 'react-router';
@@ -7,9 +9,6 @@ import { forgetSession, isSignedOut } from '@/features/account/use-me';
 import { env } from '@/app/env/env';
 import { isApiError } from '@/shared/api/problem';
 import { errorReference } from '@/shared/lib/error-reference';
-import { Button } from '@/shared/ui/atoms/button';
-import { ActionLink } from '@/shared/ui/atoms/action-link';
-import { ErrorPage } from '@/shared/ui/templates/error-page';
 import { NotFoundPage } from '@/app/errors/not-found-page';
 
 /** General error boundary of the router (artboard 16d). Never shows the raw error to the user. */
@@ -44,21 +43,29 @@ export function RouteError() {
     : null;
 
   return (
-    <ErrorPage
-      tone="ember"
+    <ErrorTemplate
+      tone="streak"
       code={t('general.code')}
       title={t('general.title')}
       body={t('general.body')}
       reference={t('general.ref', { status, ref: reference })}
+      productName={env.appName}
+      documentTitle={`${t('general.title')} · ${env.appName}`}
+      mainId="main"
       actions={
         <>
-          <Button size={48} fullWidth onClick={() => window.location.reload()}>
+          <Button icon={RefreshCw} fullWidth onClick={() => window.location.reload()}>
             {t('general.reload')}
           </Button>
           {mailto ? (
-            <ActionLink href={mailto} variant="secondary">
+            <Button
+              variant="secondary"
+              icon={Flag}
+              fullWidth
+              onClick={() => window.location.assign(mailto)}
+            >
               {t('general.report')}
-            </ActionLink>
+            </Button>
           ) : null}
         </>
       }

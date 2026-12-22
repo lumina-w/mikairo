@@ -12,6 +12,7 @@ import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
 import { ShellAlertBanner } from '@/app/layout/shell-alert-banner';
 import { useToasterPlacement } from '@/app/layout/toaster-placement';
 import { SessionExpired } from '@/app/layout/session-expired';
+import { useSessionExpired } from '@/app/layout/use-session-expired';
 import { SyncSheet } from '@/app/layout/sync-sheet';
 import { useSyncEngine } from '@/app/layout/use-sync-engine';
 import { UpdatePrompt } from '@/app/layout/update-prompt';
@@ -32,6 +33,7 @@ export function AppShell() {
   const me = useMe();
   const miniTimer = useMiniTimerShown();
   const setToasterPlacement = useToasterPlacement((state) => state.setPlacement);
+  const session = useSessionExpired();
 
   // The one Toaster (app root) sits above the bottom nav here, and above the mini timer too.
   useEffect(() => {
@@ -45,6 +47,8 @@ export function AppShell() {
     lastPath.current = location.pathname;
     markNavigated();
   }, [location.pathname]);
+
+  if (session.expired) return <SessionExpired onSignIn={session.signIn} />;
 
   return (
     <AppShellTemplate
@@ -69,7 +73,6 @@ export function AppShell() {
           <UpdatePrompt />
           <SyncSheet open={syncOpen} onClose={() => setSyncOpen(false)} />
           <MilestoneQueue />
-          <SessionExpired />
         </>
       }
     >

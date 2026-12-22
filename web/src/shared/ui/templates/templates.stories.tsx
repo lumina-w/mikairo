@@ -6,7 +6,6 @@ import { BottomNav } from '@/shared/ui/organisms/bottom-nav';
 import { HeaderBar } from '@/shared/ui/organisms/header-bar';
 import { SideNav } from '@/shared/ui/organisms/side-nav';
 import { AppShellTemplate } from '@/shared/ui/templates/app-shell-template';
-import { ErrorPage } from '@/shared/ui/templates/error-page';
 import { OnboardingTemplate } from '@/shared/ui/templates/onboarding-template';
 import { Page } from '@/shared/ui/templates/page';
 import { SettingsTemplate } from '@/shared/ui/templates/settings-template';
@@ -84,16 +83,5 @@ export const Settings: Story = {
     >
       <p>Contenido</p>
     </SettingsTemplate>
-  ),
-};
-
-export const Errors: Story = {
-  render: () => (
-    <ErrorPage
-      code="404"
-      title="Esta página no existe"
-      body="Puede que el enlace esté roto."
-      actions={<Button fullWidth>Ir a Hoy</Button>}
-    />
   ),
 };

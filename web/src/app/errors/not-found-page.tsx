@@ -1,18 +1,23 @@
+import { Button, ErrorTemplate } from '@mikairo/ui';
+import { CalendarCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import { Button } from '@/shared/ui/atoms/button';
-import { ErrorPage } from '@/shared/ui/templates/error-page';
+import { env } from '@/app/env/env';
 
+/** A route the app does not know, or an object that no longer exists (artboard 16c). */
 export function NotFoundPage() {
   const { t } = useTranslation('errors');
   const navigate = useNavigate();
   return (
-    <ErrorPage
+    <ErrorTemplate
       code={t('notFound.code')}
       title={t('notFound.title')}
       body={t('notFound.body')}
+      productName={env.appName}
+      documentTitle={`${t('notFound.title')} · ${env.appName}`}
+      mainId="main"
       actions={
-        <Button size={48} fullWidth onClick={() => navigate('/today')}>
+        <Button icon={CalendarCheck} fullWidth onClick={() => void navigate('/today')}>
           {t('notFound.cta')}
         </Button>
       }
