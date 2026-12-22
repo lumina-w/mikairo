@@ -127,12 +127,19 @@ The step follows `count` and `unit`; StreakFlame takes no `size` prop. The table
       <td>8 px, 12 px before, 14 px after</td>
       <ThemePreview of={StreakFlameStories.Season} layout="cells" />
     </tr>
+    <tr>
+      <td>A large count, such as 1,200</td>
+      <td>
+        26 px (<code>icon-streak-lg</code>)
+      </td>
+      <td>
+        20 px (<code>xl</code>), grouped as the locale writes it
+      </td>
+      <td>8 px, 12 px before, 14 px after</td>
+      <ThemePreview of={StreakFlameStories.Localized} layout="cells" />
+    </tr>
   </tbody>
 </table>
-
-The number grows with the flame, so a long streak stays legible next to a title. A large count, such as 1,200, is grouped as the locale writes it:
-
-<ThemePreview of={StreakFlameStories.Localized} />
 
 ## States
 

@@ -105,12 +105,19 @@ Each language shows its full name, written in that language: Español and Englis
       <td>The default, in onboarding and settings.</td>
       <ThemePreview of={LanguageSwitchStories.Playground} layout="cells" />
     </tr>
+    <tr>
+      <td>
+        <code>fullWidth</code>
+      </td>
+      <td>Any size</td>
+      <td>
+        Takes the width of its container and the two languages share it equally, as in the
+        onboarding form.
+      </td>
+      <ThemePreview of={LanguageSwitchStories.FullWidth} layout="cells" />
+    </tr>
   </tbody>
 </table>
-
-With `fullWidth` the switch takes the width of its container and the two languages share it equally, as in the onboarding form.
-
-<ThemePreview of={LanguageSwitchStories.FullWidth} />
 
 ## States
 
