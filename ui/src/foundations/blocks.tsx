@@ -419,9 +419,10 @@ function MotionPreview({
   kind: 'duration' | 'easing';
 }) {
   const durationName = kind === 'duration' ? name : 'sheet';
-  const durationMs = parseFloat(
-    tokens.motion.duration[durationName as keyof typeof tokens.motion.duration],
-  );
+  // A timing (toastDwell) plays for its own value, read from the timing tokens.
+  const durations: Record<string, string> =
+    durationName in tokens.motion.duration ? tokens.motion.duration : tokens.timing;
+  const durationMs = parseFloat(durations[durationName] ?? '0');
   const [phase, setPhase] = useState<'start' | 'moving'>('start');
   const paused = useContext(MotionPaused);
 
