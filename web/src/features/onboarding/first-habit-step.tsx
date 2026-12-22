@@ -5,11 +5,13 @@ import {
   NumberWithUnit,
   SegmentedControl,
   SelectField,
+  ServingField,
   Stack,
   Stepper,
   Text,
   TreePicker,
   type TreePickerArea,
+  VolumeField,
 } from '@mikairo/ui';
 import { type ReactNode, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +28,7 @@ import {
   type IsoWeekday,
   type MeasureUnit,
   subcategoryRefusal,
+  suggestedServing,
   suggestedValues,
   type SubcategoryRefusal,
   TITLE_MAX,
@@ -59,6 +62,8 @@ function Labeled({ id, label, children }: { id: string; label: string; children:
 
 /** The screens step 11 is split in, so none of them scrolls; a yes or no habit skips `eachDay`. */
 type Part = 'area' | 'name' | 'often' | 'eachDay' | 'horizon';
+/** A glass, the serving when the subcategory suggests none. */
+const DEFAULT_SERVING = 250;
 const PARTS: readonly Part[] = ['area', 'name', 'often', 'eachDay', 'horizon'];
 
 /**
@@ -86,6 +91,7 @@ export function FirstHabitStep({
   const [title, setTitle] = useState('');
   const [unit, setUnit] = useState<MeasureUnit>('times');
   const [currency, setCurrency] = useState<Currency>('cop');
+  const [serving, setServing] = useState<number | null>(null);
   const [minimum, setMinimum] = useState<number | null>(null);
   const [target, setTarget] = useState<number | null>(null);
   const [frequency, setFrequency] = useState<'daily' | 'weekly'>('daily');
@@ -119,6 +125,7 @@ export function FirstHabitStep({
           subcategories: category.subcategories.map((subcategory) => ({
             id: subcategory.id,
             name: nameIn(subcategory, locale),
+            keywords: locale.startsWith('en') ? subcategory.keywords_en : subcategory.keywords_es,
             polarity: subcategory.polarity,
             custom: subcategory.is_custom,
           })),
@@ -130,8 +137,13 @@ export function FirstHabitStep({
   const subcategory = subcategoryId ? subcategories.get(subcategoryId) : undefined;
   const quit = subcategory?.polarity === 'quit';
 
-  const applySuggestion = (next: Subcategory, nextUnit: MeasureUnit, nextCurrency: Currency) => {
-    const suggestion = suggestedValues(next, nextUnit, nextCurrency);
+  const applySuggestion = (
+    next: Subcategory,
+    nextUnit: MeasureUnit,
+    nextCurrency: Currency,
+    nextServing: number | null,
+  ) => {
+    const suggestion = suggestedValues(next, nextUnit, nextCurrency, nextServing);
     setMinimum(suggestion.minimum);
     setTarget(suggestion.target);
   };
@@ -142,7 +154,10 @@ export function FirstHabitStep({
     setSubcategoryId(id);
     setRefusal(undefined);
     setUnit(next.default_unit);
-    applySuggestion(next, next.default_unit, currency);
+    // A suggested serving, such as a 250 ml glass of water, starts on.
+    const nextServing = suggestedServing(next, next.default_unit);
+    setServing(nextServing);
+    applySuggestion(next, next.default_unit, currency, nextServing);
   };
 
   const draft: FirstHabitDraft | undefined = subcategory && {
@@ -151,6 +166,7 @@ export function FirstHabitStep({
     frequency,
     horizon,
     minimum,
+    serving: unit === 'milliliters' ? serving : null,
     subcategory,
     target,
     timesPerPeriod,
@@ -212,6 +228,76 @@ export function FirstHabitStep({
     rangeOverflow: t('firstHabit.errors.number'),
   };
   const fieldFailed = titleError !== undefined || refusal !== undefined;
+  const volumeLabels = {
+    liters: t('firstHabit.volume.liters'),
+    litersDescription: t('firstHabit.volume.litersDescription'),
+    milliliters: t('firstHabit.volume.milliliters'),
+    unit: t('firstHabit.volume.unit'),
+  };
+  /**
+   * The minimum or the target in what the person types: glasses while the habit has a serving,
+   * millilitres or litres for a volume, the unit's own words otherwise.
+   */
+  const amount = (field: {
+    label: string;
+    helper: string;
+    error: string | undefined;
+    value: number | null;
+    onValueChange: (value: number | null) => void;
+  }) =>
+    serving !== null && unit === 'milliliters' ? (
+      <NumberWithUnit
+        {...field}
+        placeholder={t('firstHabit.numberPlaceholder')}
+        unit={t('firstHabit.serving.glasses')}
+        locale={locale}
+        decimals={0}
+        min={0}
+        required
+        errorMessages={numberMessages}
+        onBlur={() => setTouched(true)}
+      />
+    ) : unit === 'milliliters' ? (
+      <VolumeField
+        {...field}
+        onValueChange={(value) => {
+          field.onValueChange(value);
+          setTouched(true);
+        }}
+        placeholder={t('firstHabit.numberPlaceholder')}
+        labels={volumeLabels}
+        locale={locale}
+        min={0}
+        required
+        errorMessages={numberMessages}
+      />
+    ) : (
+      <NumberWithUnit
+        {...field}
+        placeholder={t('firstHabit.numberPlaceholder')}
+        unit={unitLabel(unit)}
+        locale={locale}
+        decimals={typedDecimals}
+        min={0}
+        required
+        errorMessages={numberMessages}
+        onBlur={() => setTouched(true)}
+      />
+    );
+  // Turning glasses on or off keeps the amounts typed, converted to the new way of counting.
+  const changeServing = (next: number | null) => {
+    if (serving === null && next !== null) {
+      const toGlasses = (ml: number | null) =>
+        ml === null ? null : Math.max(1, Math.round(ml / next));
+      setMinimum(toGlasses);
+      setTarget(toGlasses);
+    } else if (serving !== null && next === null) {
+      const toMl = (glasses: number | null) => (glasses === null ? null : glasses * serving);
+      setMinimum(toMl);
+      setTarget(toMl);
+    }
+    setServing(next);
+  };
   const next = () => {
     const following = parts[partIndex + 1];
     if (following) goTo(following);
@@ -263,6 +349,12 @@ export function FirstHabitStep({
             value={subcategoryId}
             onValueChange={pickSubcategory}
             error={refusal ? t(`firstHabit.errors.${refusal}`) : undefined}
+            locale={locale}
+            searchLabel={t('firstHabit.search.label')}
+            searchPlaceholder={t('firstHabit.search.placeholder')}
+            searchClearLabel={t('firstHabit.search.clear')}
+            noMatchesLabel={t('firstHabit.search.noMatches')}
+            searchResultsLabel={(count) => t('firstHabit.search.results', { count })}
             onOther={() => undefined}
             otherDisabled
             otherDisabledReason={t('firstHabit.otherLater')}
@@ -311,8 +403,10 @@ export function FirstHabitStep({
                 value={unit}
                 onValueChange={(value) => {
                   const next = value as MeasureUnit;
+                  const nextServing = suggestedServing(subcategory, next);
                   setUnit(next);
-                  applySuggestion(subcategory, next, currency);
+                  setServing(nextServing);
+                  applySuggestion(subcategory, next, currency, nextServing);
                 }}
                 options={subcategory.allowed_units.map((value) => ({
                   value,
@@ -329,7 +423,7 @@ export function FirstHabitStep({
                   onValueChange={(value) => {
                     const next = value === 'usd' ? 'usd' : 'cop';
                     setCurrency(next);
-                    applySuggestion(subcategory, unit, next);
+                    applySuggestion(subcategory, unit, next, null);
                   }}
                   options={[
                     { value: 'cop', label: 'COP' },
@@ -337,6 +431,23 @@ export function FirstHabitStep({
                   ]}
                 />
               </Labeled>
+            ) : null}
+            {unit === 'milliliters' ? (
+              <ServingField
+                label={t('firstHabit.serving.label')}
+                helper={t('firstHabit.serving.helper')}
+                defaultServing={suggestedServing(subcategory, unit) ?? DEFAULT_SERVING}
+                locale={locale}
+                errorMessages={numberMessages}
+                amount={{
+                  label: t('firstHabit.serving.size'),
+                  helper: t('firstHabit.serving.sizeHelper'),
+                  placeholder: t('firstHabit.numberPlaceholder'),
+                  labels: volumeLabels,
+                }}
+                value={serving}
+                onValueChange={changeServing}
+              />
             ) : null}
           </>
         ) : null}
@@ -403,40 +514,22 @@ export function FirstHabitStep({
                 {t(quit ? 'firstHabit.eachDayHintQuit' : 'firstHabit.eachDayHint')}
               </Text>
             </Stack>
-            <NumberWithUnit
-              label={t(quit ? 'firstHabit.limit' : 'firstHabit.minimum')}
-              helper={t(quit ? 'firstHabit.limitHelper' : 'firstHabit.minimumHelper')}
-              placeholder={t('firstHabit.numberPlaceholder')}
-              unit={unitLabel(unit)}
-              locale={locale}
-              decimals={typedDecimals}
-              min={0}
-              required
-              errorMessages={numberMessages}
-              error={show('minimum') ? t('firstHabit.errors.minimum') : undefined}
-              value={minimum}
-              onValueChange={setMinimum}
-              onBlur={() => setTouched(true)}
-            />
-            <NumberWithUnit
-              label={t('firstHabit.target')}
-              helper={t(quit ? 'firstHabit.targetHelperQuit' : 'firstHabit.targetHelper')}
-              placeholder={t('firstHabit.numberPlaceholder')}
-              unit={unitLabel(unit)}
-              locale={locale}
-              decimals={typedDecimals}
-              min={0}
-              required
-              errorMessages={numberMessages}
-              error={
-                show('target')
-                  ? t(quit ? 'firstHabit.errors.targetQuit' : 'firstHabit.errors.target')
-                  : undefined
-              }
-              value={target}
-              onValueChange={setTarget}
-              onBlur={() => setTouched(true)}
-            />
+            {amount({
+              label: t(quit ? 'firstHabit.limit' : 'firstHabit.minimum'),
+              helper: t(quit ? 'firstHabit.limitHelper' : 'firstHabit.minimumHelper'),
+              error: show('minimum') ? t('firstHabit.errors.minimum') : undefined,
+              value: minimum,
+              onValueChange: setMinimum,
+            })}
+            {amount({
+              label: t('firstHabit.target'),
+              helper: t(quit ? 'firstHabit.targetHelperQuit' : 'firstHabit.targetHelper'),
+              error: show('target')
+                ? t(quit ? 'firstHabit.errors.targetQuit' : 'firstHabit.errors.target')
+                : undefined,
+              value: target,
+              onValueChange: setTarget,
+            })}
           </Stack>
         ) : null}
         {subcategory && part === 'horizon' ? (

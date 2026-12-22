@@ -5,6 +5,7 @@ import {
   draftProblems,
   type FirstHabitDraft,
   subcategoryRefusal,
+  suggestedServing,
   suggestedValues,
   toHabitCreate,
 } from '@/features/onboarding/first-habit';
@@ -43,6 +44,7 @@ const draft = (patch: Partial<FirstHabitDraft> = {}): FirstHabitDraft => ({
   frequency: 'daily',
   horizon: 30,
   minimum: 2000,
+  serving: null,
   subcategory: water,
   target: 3000,
   timesPerPeriod: 3,
@@ -88,6 +90,26 @@ describe('first habit rules (flow 06)', () => {
       draft({ subcategory: savings, unit: 'money', currency: 'usd', minimum: 10, target: 12.5 }),
     );
     expect(usd).toMatchObject({ currency: 'usd', minimum: 1000, target: 1250 });
+  });
+
+  it('counts glasses while the habit has a serving and sends millilitres', () => {
+    expect(suggestedServing(water, 'milliliters')).toBe(250);
+    expect(suggestedServing(water, 'times')).toBeNull();
+    expect(suggestedValues(water, 'milliliters', 'cop', 250)).toEqual({ minimum: 8, target: 12 });
+    expect(toHabitCreate(draft({ serving: 250, minimum: 8, target: 12 }))).toMatchObject({
+      unit: 'milliliters',
+      repeatable: true,
+      serving: 250,
+      minimum: 2000,
+      target: 3000,
+    });
+    const plain = toHabitCreate(draft());
+    expect(plain).toMatchObject({ repeatable: false, minimum: 2000, target: 3000 });
+    expect(plain).not.toHaveProperty('serving');
+    // A serving only applies to volume habits.
+    expect(
+      toHabitCreate(draft({ unit: 'times', serving: 250, minimum: 2, target: 3 })),
+    ).toMatchObject({ repeatable: false, minimum: 2, target: 3 });
   });
 
   it('caps the weekly count at the days picked', () => {

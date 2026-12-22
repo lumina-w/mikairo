@@ -283,6 +283,77 @@ describe('onboarding page', () => {
     });
   });
 
+  it('finds Hidratación by "tomar agua" and counts the water in glasses', async () => {
+    const answered: OnboardingAnswers = {
+      intent: 'build',
+      focus_areas: ['health'],
+      experience_level: 3,
+      main_obstacle: 'time',
+      daily_minutes: '15',
+      current_tracking: 'none',
+      updated_at: null,
+    };
+    pendingAccount();
+    const user = example<User>('getMe');
+    localStorage.setItem(
+      `onboarding:${user.id}`,
+      JSON.stringify({ preferences: true, plan: true }),
+    );
+    const [health] = example<LifeAreaTree[]>('getLifeAreaTree');
+    if (!health) throw new Error('The contract example has no life area');
+    const tree: LifeAreaTree[] = [
+      {
+        ...health,
+        categories: health.categories.map((category) => ({
+          ...category,
+          subcategories: category.subcategories.map((item) => ({
+            ...item,
+            keywords_es: ['agua', 'tomar agua', 'vasos'],
+            keywords_en: ['water', 'drink water', 'glasses'],
+          })),
+        })),
+      },
+    ];
+    let created: Record<string, unknown> | undefined;
+    server.use(
+      http.get('/life-areas/tree', () => HttpResponse.json(tree)),
+      http.get('/me/onboarding-answers', () => HttpResponse.json(answered)),
+      http.get('/habits', () =>
+        HttpResponse.json({ count: 0, next: null, previous: null, results: [] }),
+      ),
+      http.post('/habits', async ({ request }) => {
+        created = await request.json();
+        return HttpResponse.json(example<Habit>('getHabit'), { status: 201 });
+      }),
+    );
+    const { user: actor } = renderAt('/welcome');
+    await actor.type(
+      await screen.findByRole('searchbox', { name: 'Buscar en el árbol' }),
+      'tomar agua',
+    );
+    await actor.click(await screen.findByText('Hidratación'));
+    await continueParts(actor, 1);
+
+    const glasses = screen.getByRole('switch', { name: 'Medir en vasos' });
+    expect(glasses).toBeChecked();
+    expect(screen.getByLabelText('Tamaño del vaso', { exact: false })).toHaveValue('250');
+    await actor.type(screen.getByLabelText('Nombre', { exact: false }), 'Tomar agua');
+    await continueParts(actor, 2);
+
+    expect(screen.getByLabelText('Mínimo', { exact: false })).toHaveValue('8');
+    expect(screen.getByLabelText('Objetivo', { exact: false })).toHaveValue('12');
+    expect(screen.getAllByText('vasos').length).toBeGreaterThan(0);
+    await continueParts(actor, 2);
+    await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'));
+    expect(created).toMatchObject({
+      unit: 'milliliters',
+      repeatable: true,
+      serving: 250,
+      minimum: 2000,
+      target: 3000,
+    });
+  });
+
   it('splits the first habit in parts: area, name, how often, each day, for how long', async () => {
     const answered: OnboardingAnswers = {
       intent: 'build',

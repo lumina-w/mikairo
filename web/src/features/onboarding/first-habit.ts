@@ -53,16 +53,30 @@ export function moneyFactor(unit: MeasureUnit, currency: Currency): number {
   return unit === 'money' && currency === 'usd' ? 100 : 1;
 }
 
-/** The subcategory's suggested minimum and target for a unit, in what the user types. */
+/** The serving the subcategory suggests for a unit, such as 250 ml for Hydration, or null. */
+export function suggestedServing(subcategory: Subcategory, unit: MeasureUnit): number | null {
+  if (unit !== 'milliliters') return null;
+  return subcategory.suggestions.find((item) => item.unit === unit)?.serving ?? null;
+}
+
+/**
+ * The subcategory's suggested minimum and target for a unit, in what the user types: servings
+ * (such as glasses) while the habit has a serving, whole currency units for money.
+ */
 export function suggestedValues(
   subcategory: Subcategory,
   unit: MeasureUnit,
   currency: Currency,
+  serving: number | null = null,
 ): { minimum: number | null; target: number | null } {
   const suggestion = subcategory.suggestions.find((item) => item.unit === unit);
-  const factor = moneyFactor(unit, currency);
+  const factor = serving ?? moneyFactor(unit, currency);
   const toTyped = (value: number | null | undefined) =>
-    value === null || value === undefined ? null : value / factor;
+    value === null || value === undefined
+      ? null
+      : serving
+        ? Math.max(1, Math.round(value / factor))
+        : value / factor;
   if (unit === 'yes_no') {
     return subcategory.polarity === 'build' ? { minimum: 1, target: 1 } : { minimum: 1, target: 0 };
   }
@@ -75,6 +89,8 @@ export interface FirstHabitDraft {
   frequency: 'daily' | 'weekly';
   horizon: 7 | 30 | 90;
   minimum: number | null;
+  /** The size of one serving in millilitres; the minimum and the target then count servings. */
+  serving: number | null;
   subcategory: Subcategory;
   target: number | null;
   timesPerPeriod: number;
@@ -101,13 +117,16 @@ export function draftProblems(draft: FirstHabitDraft): DraftProblem[] {
 
 /** The request body for a free habit, quantities in the unit's base unit. */
 export function toHabitCreate(draft: FirstHabitDraft): HabitCreate {
-  const factor = moneyFactor(draft.unit, draft.currency);
+  const serving = draft.unit === 'milliliters' ? draft.serving : null;
+  const factor = serving ?? moneyFactor(draft.unit, draft.currency);
   const weekly = draft.frequency === 'weekly';
   return {
     subcategory: draft.subcategory.id,
     title: draft.title.trim(),
     link_type: 'free',
-    repeatable: false,
+    // Each tap of a habit with a serving adds one serving, so its logs add up during the day.
+    repeatable: serving !== null,
+    ...(serving !== null ? { serving } : {}),
     recurrence_end: 'never',
     month_days_confirmed: false,
     unit: draft.unit,
