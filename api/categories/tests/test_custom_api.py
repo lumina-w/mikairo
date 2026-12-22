@@ -76,6 +76,16 @@ def test_tree_shows_own_custom_rows_after_factory_ones_only(auth_client, user, o
     assert other.id not in {row["id"] for row in rows}
 
 
+def test_tree_serves_search_keywords_of_factory_rows_only(auth_client):
+    create_subcategory(auth_client)
+    rows = {row["key"]: row for row in tree_subcategories(auth_client, "health.physical")}
+    hydration = rows["health.physical.hydration"]
+    assert "agua" in hydration["keywords_es"] and "water" in hydration["keywords_en"]
+    assert "dejar de fumar" in rows["health.physical.nicotine"]["keywords_es"]
+    custom = rows[None]
+    assert custom["keywords_es"] == [] and custom["keywords_en"] == []
+
+
 # --- "Otro" subcategories -------------------------------------------------
 
 

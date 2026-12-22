@@ -547,3 +547,49 @@ class TestCreateRevision:
         assert refused.json()["limit"] == 2
         Habit.objects.filter(id=first["id"]).update(deleted_at=timezone.now())
         assert create(auth_client, title="Drink juice").status_code == 201
+
+
+class TestOnboardingScope:
+    """Flow 03 step 11: before onboarding ends, the habit stays in the chosen areas and intent."""
+
+    @staticmethod
+    def _answers(user, areas, intent="both"):
+        from accounts.models import OnboardingAnswers
+
+        OnboardingAnswers.objects.update_or_create(
+            user=user, defaults={"focus_area_keys": areas, "intent": intent}
+        )
+
+    @staticmethod
+    def _codes(response, field="subcategory"):
+        return [e["code"] for e in response.json()["errors"].get(field, [])]
+
+    def test_refuses_an_area_not_chosen(self, auth_client, user):
+        self._answers(user, ["work", "money"])
+        response = create(auth_client)
+        assert response.status_code == 400
+        assert self._codes(response) == ["area_not_chosen"]
+        assert not Habit.objects.filter(user=user).exists()
+
+    def test_accepts_a_chosen_area(self, auth_client, user):
+        self._answers(user, ["health"])
+        assert create(auth_client).status_code == 201
+
+    def test_refuses_a_polarity_the_intent_excludes(self, auth_client, user):
+        self._answers(user, ["health"], intent="build")
+        response = create(auth_client, sugar())
+        assert response.status_code == 400
+        assert self._codes(response) == ["polarity_not_chosen"]
+
+    def test_both_intents_accept_either_polarity(self, auth_client, user):
+        self._answers(user, ["health"], intent="both")
+        assert create(auth_client, sugar()).status_code == 201
+
+    def test_every_area_after_onboarding(self, auth_client, user):
+        self._answers(user, ["work"], intent="quit")
+        user.onboarding_completed_at = timezone.now()
+        user.save(update_fields=["onboarding_completed_at"])
+        assert create(auth_client).status_code == 201
+
+    def test_no_answers_yet_is_not_restricted(self, auth_client, user):
+        assert create(auth_client).status_code == 201

@@ -15,6 +15,14 @@ def load_tree_data(path: Path = TREE_FILE) -> dict[str, Any]:
     return data
 
 
+def _keywords(subcategory_model: Any, sub: dict[str, Any]) -> dict[str, list[str]]:
+    """The search words, skipped for historical models older than migration 0007."""
+    names = {field.name for field in subcategory_model._meta.get_fields()}
+    if "keywords_es" not in names:
+        return {}
+    return {"keywords_es": sub.get("keywords_es", []), "keywords_en": sub.get("keywords_en", [])}
+
+
 def seed_tree(
     area_model: Any,
     category_model: Any,
@@ -63,6 +71,7 @@ def seed_tree(
                         "allowed_units": sub["units"],
                         "default_unit": sub["units"][0],
                         "sort_order": order,
+                        **_keywords(subcategory_model, sub),
                     },
                 )
     for suggestion in data["suggestions"]:

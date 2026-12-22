@@ -78,7 +78,7 @@ login is by email and password only.
 | Method | Path | Pagination | Purpose | Main error codes |
 |---|---|---|---|---|
 | GET | `/life-areas` | none | The eight fixed areas, ordered, names in both languages | |
-| GET | `/life-areas/tree` | none | Areas, categories and subcategories (factory, then the user's own "Otro"), with allowed units and one suggestion per unit (R21, R22, R25) | |
+| GET | `/life-areas/tree` | none | Areas, categories and subcategories (factory, then the user's own "Otro"), with allowed units, search keywords in both languages (factory rows only) and one suggestion per unit (R21, R22, R25) | |
 | POST | `/subcategories` | | Create an "Otro" subcategory: one word, polarity fixed, every unit allowed | `validation_error` (field code `name_invalid_characters`), `subcategory_name_taken`, `subcategory_limit_reached` (30 live) |
 | PATCH | `/subcategories/{id}` | | Rename one of the user's own; the key is checked again | `validation_error`, `not_found`, `subcategory_name_taken` |
 | DELETE | `/subcategories/{id}` | | Soft delete; refused while an active habit uses it | `not_found`, `subcategory_in_use` |
@@ -92,7 +92,7 @@ login is by email and password only.
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
 | GET | `/habits?status=&kind=&category=&area=&subcategory=&label=&link_type=&timed=&search=` | page | List; `category` is a tree key such as `health.physical`; `timed=true` lists the stopwatch habits (free, unit or extra unit `minutes`) | | |
-| POST | `/habits` | | Create in a subcategory, with unit, horizons (minimum and target per period), schedule, labels, reminders and an optional `goal` (required for calendar habits; a linked habit's horizon is the goal's period, flow 13) (flow 06); `Idempotency-Key`, so a retry answers the stored result | `validation_error`, `idempotency_key_required`, `habit_limit_reached` (100 live, archived included), `habit_title_taken`, `month_day_confirmation_required`, `calendar_connection_required`, `calendar_series_invalid`, `calendar_series_taken`, `goal_branch_mismatch`, `goal_not_open` | R3, R4, R6 |
+| POST | `/habits` | | Create in a subcategory, with unit, horizons (minimum and target per period), schedule, labels, reminders and an optional `goal` (required for calendar habits; a linked habit's horizon is the goal's period, flow 13) (flow 06); before onboarding ends the subcategory must be in the chosen areas and intent (field codes `area_not_chosen`, `polarity_not_chosen`, flow 03); `Idempotency-Key`, so a retry answers the stored result | `validation_error`, `idempotency_key_required`, `habit_limit_reached` (100 live, archived included), `habit_title_taken`, `month_day_confirmation_required`, `calendar_connection_required`, `calendar_series_invalid`, `calendar_series_taken`, `goal_branch_mismatch`, `goal_not_open` | R3, R4, R6 |
 | GET | `/habits/{id}` | | Detail | `not_found` | |
 | PATCH | `/habits/{id}` | | Update; rule fields scheduled from the next period (`scheduled_config`); relink or unlink a calendar series; title, labels and reminders apply at once; changing `goal` replaces the current horizon (the cut one closes `dropped`), unlinking starts a new 30-day one, a calendar habit cannot unlink, and once its goal's period started a habit feeding a process metric cannot leave it | same as create, `stale_update`, `habit_feeds_metric` | R6, R14 |
 | DELETE | `/habits/{id}` | | Soft delete | `not_found` | |

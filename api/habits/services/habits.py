@@ -110,6 +110,30 @@ def _subcategory_of(user: Any, subcategory_id: Any) -> Any:
     return subcategory
 
 
+def _check_onboarding_scope(user: Any, subcategory: Any, errors: Errors) -> None:
+    """Before onboarding ends, habits stay in the chosen areas and intent (flow 03, step 11)."""
+    from accounts.models import OnboardingAnswers, OnboardingIntent
+
+    if user.onboarding_completed_at is not None:
+        return
+    answers = OnboardingAnswers.objects.filter(user=user).first()
+    if answers is None:
+        return
+    area_key = subcategory.category.area.key
+    if answers.focus_area_keys and area_key not in answers.focus_area_keys:
+        errors.add(
+            "subcategory", "area_not_chosen", _("Pick a subcategory of the areas you chose.")
+        )
+    if answers.intent in (OnboardingIntent.BUILD, OnboardingIntent.QUIT) and (
+        subcategory.polarity != answers.intent
+    ):
+        errors.add(
+            "subcategory",
+            "polarity_not_chosen",
+            _("Pick a habit of the kind you chose: to build or to quit."),
+        )
+
+
 def _label_of(user: Any, label_id: Any) -> Any:
     from categories.models import Label
 
@@ -233,6 +257,7 @@ def create_habit(user: Any, data: dict[str, Any]) -> Habit:
     label = _label_of(user, data.get("label"))
     kind = HabitKind.POSITIVE if subcategory.polarity == Polarity.BUILD else HabitKind.NEGATIVE
     errors = Errors()
+    _check_onboarding_scope(user, subcategory, errors)
     title, key = _clean_title(data["title"], errors)
 
     link_type = data.get("link_type", LinkType.FREE)

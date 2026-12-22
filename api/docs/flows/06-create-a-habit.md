@@ -143,6 +143,7 @@ The habit's `kind` comes from the subcategory: build is `positive`, quit is
 | Digits or symbols in a name | `400` `validation_error`, field code `name_invalid_characters` |
 | Digits in a title | `400` `validation_error`, field code `title_has_digits` |
 | Unit outside the subcategory | `400` `validation_error`, field code `unit_not_allowed` |
+| Before onboarding ends, a subcategory outside the chosen areas or intent (flow 03) | `400` `validation_error`, field code `area_not_chosen` or `polarity_not_chosen` on `subcategory` |
 | Any other field rule | `400` `validation_error` on the field |
 | Title taken in the subcategory | `409` `habit_title_taken` |
 | Subcategory or label name taken | `409` `subcategory_name_taken` or `label_name_taken` |

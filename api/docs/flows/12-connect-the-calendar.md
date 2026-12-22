@@ -99,6 +99,7 @@ reads a target from the request.
 | Another account | The old series' habits are flagged (R14), the old connection is replaced |
 | No connection | Created, primary calendar included, sync queued |
 | Refused, cancelled, wrong or extra scope, bad state | `result=error` with `access_denied`, `invalid_scope` or `invalid_state`; nothing stored |
+| Google refuses or fails the code exchange or the calendar list | `result=error` with `invalid_grant`, `rate_limited`, `provider_error` or `sync_token_expired`; nothing stored |
 
 ### Linking rules (flows 06 and 07)
 

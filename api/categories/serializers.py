@@ -35,6 +35,8 @@ class SubcategorySerializer(serializers.ModelSerializer):
         child=serializers.ChoiceField(choices=MeasureUnit.choices), min_length=1
     )
     default_unit = serializers.ChoiceField(choices=MeasureUnit.choices)
+    keywords_es = serializers.ListField(child=serializers.CharField(max_length=30))
+    keywords_en = serializers.ListField(child=serializers.CharField(max_length=30))
     suggestions = serializers.SerializerMethodField()
 
     class Meta:
@@ -50,6 +52,8 @@ class SubcategorySerializer(serializers.ModelSerializer):
             "is_custom",
             "allowed_units",
             "default_unit",
+            "keywords_es",
+            "keywords_en",
             "suggestions",
         ]
         read_only_fields = fields

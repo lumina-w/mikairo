@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 15:44+0000\n"
+"POT-Creation-Date: 2026-12-22 17:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -470,7 +470,7 @@ msgid "Server error"
 msgstr "Server error"
 
 #: core/errors.py:184 core/exceptions.py:123 core/idempotency.py:56
-#: habits/services/habits.py:556 habits/services/rules.py:42
+#: habits/services/habits.py:581 habits/services/rules.py:42
 #: tracking/services/stopwatch.py:119 tracking/services/stopwatch.py:128
 #: tracking/services/stopwatch.py:150 tracking/services/stopwatch.py:238
 #: tracking/services/stopwatch.py:250 tracking/services/sync.py:163
@@ -836,43 +836,53 @@ msgstr "The starting value cannot be deleted."
 msgid "You already have a habit with that name."
 msgstr "You already have a habit with that name."
 
-#: habits/services/habits.py:152
+#: habits/services/habits.py:125
+#, fuzzy
+#| msgid "Choose a category of the tree."
+msgid "Pick a subcategory of the areas you chose."
+msgstr "Choose a category of the tree."
+
+#: habits/services/habits.py:133
+msgid "Pick a habit of the kind you chose: to build or to quit."
+msgstr ""
+
+#: habits/services/habits.py:176
 msgid "Use another unit of the subcategory's list."
 msgstr "Use another unit of the subcategory's list."
 
-#: habits/services/habits.py:155
+#: habits/services/habits.py:179
 msgid "Only repeatable habits use moments."
 msgstr "Only repeatable habits use moments."
 
-#: habits/services/habits.py:204 habits/services/habits.py:267
+#: habits/services/habits.py:228 habits/services/habits.py:292
 msgid "Calendar habits need a goal."
 msgstr "Calendar habits need a goal."
 
-#: habits/services/habits.py:242
+#: habits/services/habits.py:267
 msgid "This unit is not used by the subcategory."
 msgstr "This unit is not used by the subcategory."
 
-#: habits/services/habits.py:245
+#: habits/services/habits.py:270
 msgid "Calendar habits count minutes."
 msgstr "Calendar habits count minutes."
 
-#: habits/services/habits.py:247
+#: habits/services/habits.py:272
 msgid "Calendar habits are not repeatable."
 msgstr "Calendar habits are not repeatable."
 
-#: habits/services/habits.py:249
+#: habits/services/habits.py:274
 msgid "Yes or no habits are not repeatable."
 msgstr "Yes or no habits are not repeatable."
 
-#: habits/services/habits.py:254
+#: habits/services/habits.py:279
 msgid "Only money habits use a currency."
 msgstr "Only money habits use a currency."
 
-#: habits/services/habits.py:263 habits/services/habits.py:559
+#: habits/services/habits.py:288 habits/services/habits.py:584
 msgid "At most 10 reminders."
 msgstr "At most 10 reminders."
 
-#: habits/services/habits.py:273
+#: habits/services/habits.py:298
 msgid ""
 "You have reached the most habits an account can hold. Delete one to add "
 "another."
@@ -880,11 +890,11 @@ msgstr ""
 "You have reached the most habits an account can hold. Delete one to add "
 "another."
 
-#: habits/services/habits.py:357
+#: habits/services/habits.py:382
 msgid "A habit to quit never raises its limit."
 msgstr "A habit to quit never raises its limit."
 
-#: habits/services/habits.py:390 habits/services/rules.py:200
+#: habits/services/habits.py:415 habits/services/rules.py:200
 msgid "Free habits are not linked to a calendar."
 msgstr "Free habits are not linked to a calendar."
 

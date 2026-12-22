@@ -122,6 +122,7 @@ always points to one kind of row.
 | `name_key` | string | R24. Custom: unique per `(user_id, category_id)` among live rows, and never equal to the key of a factory name of the category |
 | `allowed_units` | array of unit codes | Factory: from the tree. Custom: every unit |
 | `default_unit` | unit code | |
+| `keywords_es`, `keywords_en` | arrays of text (30) | Search words of the habit form's picker. Factory: from the tree. Custom: empty |
 | `sort_order` | integer | |
 | `deleted_at` | datetime, nullable | Custom only; refused while an active habit uses it (`subcategory_in_use`) |
 | `change_seq` | bigint | Custom rows sync to the device |

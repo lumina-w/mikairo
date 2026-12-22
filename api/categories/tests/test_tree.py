@@ -46,6 +46,7 @@ def test_migration_seeds_the_whole_tree():
     assert hydration.category.area.key == "health"
     assert hydration.default_unit == MeasureUnit.MILLILITERS
     assert hydration.unit_suggestions.get().serving == 250
+    assert "agua" in hydration.keywords_es and "water" in hydration.keywords_en
 
 
 @pytest.mark.django_db

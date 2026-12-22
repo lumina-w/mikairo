@@ -3564,7 +3564,7 @@ paths:
       operationId: googleCalendarCallback
       summary: Google Calendar OAuth callback
       description: |-
-        Validates `state` and the PKCE verifier, exchanges the code, checks the granted scopes, stores the encrypted tokens (MultiFernet) and enqueues a sync. The same Google account as the existing connection keeps its calendars, choices, series and habit links (only the tokens change); another account replaces the connection and flags the old links (R14); a first connection lists the calendars with the primary one included. Always answers a redirect to `${APP_URL}<path>?result=connected|error&code=<code>`, where `<path>` is `/settings/calendar`, `/today` or `/habits/new` from the `return_to` of the connect call; never renders provider errors. `AuditLog` `calendar_connect`.
+        Validates `state` and the PKCE verifier, exchanges the code, checks the granted scopes, stores the encrypted tokens (MultiFernet) and enqueues a sync. The same Google account as the existing connection keeps its calendars, choices, series and habit links (only the tokens change); another account replaces the connection and flags the old links (R14); a first connection lists the calendars with the primary one included. Always answers a redirect to `${APP_URL}<path>?result=connected|error&code=<code>`, where `<path>` is `/settings/calendar`, `/today` or `/habits/new` from the `return_to` of the connect call; never renders provider errors. `code` is one of `invalid_state` (state missing, expired or from another session), `access_denied` (the user declined), `invalid_scope` (the calendar scope was not granted as asked), `invalid_grant`, `rate_limited`, `provider_error` and `sync_token_expired` (Google refused or failed); a client treats any other value as a generic error. `AuditLog` `calendar_connect`.
 
         **Permission:** Authenticated user (session cookie), state bound to that session.
 
@@ -8037,6 +8037,8 @@ components:
       - is_custom
       - allowed_units
       - default_unit
+      - keywords_es
+      - keywords_en
       - suggestions
       properties:
         id:
@@ -8077,6 +8079,18 @@ components:
           minItems: 1
         default_unit:
           $ref: '#/components/schemas/MeasureUnit'
+        keywords_es:
+          type: array
+          items:
+            type: string
+            maxLength: 30
+          description: Search words in Spanish for the habit form's picker, matched with the names ignoring case and accents. Empty for custom subcategories.
+        keywords_en:
+          type: array
+          items:
+            type: string
+            maxLength: 30
+          description: Search words in English, as `keywords_es`.
         suggestions:
           type: array
           items:
@@ -9471,7 +9485,7 @@ components:
         subcategory:
           type: string
           format: uuid
-          description: A factory subcategory or a live one of the user.
+          description: A factory subcategory or a live one of the user. Before onboarding ends it must be in the chosen `focus_areas` (`area_not_chosen`) and match a `build` or `quit` intent (`polarity_not_chosen`).
         label: *id005
         title: &id014
           type: string

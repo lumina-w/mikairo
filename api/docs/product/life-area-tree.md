@@ -23,6 +23,11 @@ suggested values approved on 18-12-2026.
   of their own (R22).
 - Below any subcategory, "Otro" included, a habit may carry one **label**
   (level 4, R23). Labels have no units and nothing below them.
+- Every factory subcategory carries 4 to 8 search keywords in Spanish and
+  in English (owner approval of 22-12-2026), so the habit form finds it by
+  what people type ("tomar agua" finds Hidratación). They live in
+  `categories/data/life_area_tree.json` (`keywords_es`, `keywords_en`);
+  custom subcategories have none.
 - A subcategory is a repeatable, countable behavior, named with a single
   noun. Emotions, states and one-off achievements (a trip, a certification,
   a legacy) are goals or nothing.

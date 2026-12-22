@@ -21,6 +21,26 @@
                 "minutes",
                 "times",
                 "meters"
+              ],
+              "keywords_es": [
+                "gimnasio",
+                "gym",
+                "ejercicio",
+                "pesas",
+                "correr",
+                "entrenar",
+                "cardio",
+                "crossfit"
+              ],
+              "keywords_en": [
+                "gym",
+                "workout",
+                "exercise",
+                "weights",
+                "running",
+                "lifting",
+                "cardio",
+                "fitness"
               ]
             },
             {
@@ -32,6 +52,24 @@
                 "steps",
                 "minutes",
                 "meters"
+              ],
+              "keywords_es": [
+                "caminar",
+                "pasos",
+                "caminata",
+                "moverse",
+                "escaleras",
+                "bici",
+                "salir a caminar"
+              ],
+              "keywords_en": [
+                "walk",
+                "steps",
+                "walking",
+                "stairs",
+                "move more",
+                "bike",
+                "step count"
               ]
             },
             {
@@ -42,6 +80,23 @@
               "units": [
                 "minutes",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "estiramientos",
+                "estirar",
+                "estirarse",
+                "yoga",
+                "elongación",
+                "movilidad",
+                "pilates"
+              ],
+              "keywords_en": [
+                "stretching",
+                "stretch",
+                "yoga",
+                "mobility",
+                "pilates",
+                "limber up"
               ]
             },
             {
@@ -54,6 +109,26 @@
                 "grams",
                 "kilocalories",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "comer sano",
+                "comida saludable",
+                "frutas",
+                "verduras",
+                "dieta",
+                "proteína",
+                "desayunar",
+                "ensalada"
+              ],
+              "keywords_en": [
+                "eat healthy",
+                "healthy food",
+                "fruit",
+                "vegetables",
+                "diet",
+                "protein",
+                "breakfast",
+                "salad"
               ]
             },
             {
@@ -63,6 +138,24 @@
               "polarity": "build",
               "units": [
                 "milliliters"
+              ],
+              "keywords_es": [
+                "agua",
+                "beber",
+                "vasos",
+                "litros",
+                "tomar agua",
+                "hidratarse",
+                "vasos de agua"
+              ],
+              "keywords_en": [
+                "water",
+                "drink",
+                "glasses",
+                "liters",
+                "drink water",
+                "hydrate",
+                "stay hydrated"
               ]
             },
             {
@@ -72,6 +165,24 @@
               "polarity": "build",
               "units": [
                 "yes_no"
+              ],
+              "keywords_es": [
+                "dormir",
+                "dormir temprano",
+                "acostarse temprano",
+                "descansar",
+                "horas de sueño",
+                "siesta",
+                "madrugar"
+              ],
+              "keywords_en": [
+                "sleep early",
+                "bedtime",
+                "rest",
+                "go to bed",
+                "nap",
+                "wake up early",
+                "sleep hours"
               ]
             },
             {
@@ -82,6 +193,25 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "bañarse",
+                "ducharse",
+                "cepillarse",
+                "lavarse los dientes",
+                "hilo dental",
+                "skincare",
+                "cuidado de la piel",
+                "afeitarse"
+              ],
+              "keywords_en": [
+                "shower",
+                "bath",
+                "brush teeth",
+                "floss",
+                "skincare",
+                "shave",
+                "wash face"
               ]
             },
             {
@@ -91,6 +221,23 @@
               "polarity": "build",
               "units": [
                 "yes_no"
+              ],
+              "keywords_es": [
+                "médico",
+                "cita médica",
+                "odontólogo",
+                "dentista",
+                "control médico",
+                "exámenes de sangre",
+                "revisión médica"
+              ],
+              "keywords_en": [
+                "doctor",
+                "dentist",
+                "medical appointment",
+                "blood test",
+                "physical exam",
+                "doctor visit"
               ]
             },
             {
@@ -101,6 +248,26 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "pastillas",
+                "medicamentos",
+                "remedios",
+                "tomar pastillas",
+                "vitaminas",
+                "suplementos",
+                "tratamiento",
+                "dosis"
+              ],
+              "keywords_en": [
+                "pills",
+                "meds",
+                "medicine",
+                "take pills",
+                "vitamins",
+                "supplements",
+                "prescription",
+                "dose"
               ]
             },
             {
@@ -110,6 +277,26 @@
               "polarity": "quit",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "dejar de fumar",
+                "fumar",
+                "cigarrillo",
+                "dejar el cigarrillo",
+                "cigarro",
+                "tabaco",
+                "vapear",
+                "vape"
+              ],
+              "keywords_en": [
+                "quit smoking",
+                "stop smoking",
+                "smoking",
+                "cigarettes",
+                "tobacco",
+                "vaping",
+                "vape",
+                "stop vaping"
               ]
             },
             {
@@ -120,6 +307,25 @@
               "units": [
                 "times",
                 "milliliters"
+              ],
+              "keywords_es": [
+                "dejar de tomar",
+                "dejar el alcohol",
+                "trago",
+                "cerveza",
+                "guaro",
+                "aguardiente",
+                "licor",
+                "tomar menos"
+              ],
+              "keywords_en": [
+                "quit drinking",
+                "stop drinking",
+                "beer",
+                "wine",
+                "booze",
+                "liquor",
+                "sober"
               ]
             },
             {
@@ -129,6 +335,26 @@
               "polarity": "quit",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "dejar las drogas",
+                "dejar de consumir",
+                "marihuana",
+                "mota",
+                "cocaína",
+                "perico",
+                "sustancias",
+                "consumo"
+              ],
+              "keywords_en": [
+                "quit drugs",
+                "stop using",
+                "weed",
+                "marijuana",
+                "cocaine",
+                "substances",
+                "sobriety",
+                "get clean"
               ]
             },
             {
@@ -139,6 +365,25 @@
               "units": [
                 "grams",
                 "times"
+              ],
+              "keywords_es": [
+                "dejar el azúcar",
+                "dejar los dulces",
+                "dulces",
+                "gaseosa",
+                "postres",
+                "golosinas",
+                "chocolate"
+              ],
+              "keywords_en": [
+                "quit sugar",
+                "sweets",
+                "candy",
+                "soda",
+                "desserts",
+                "chocolate",
+                "sugary drinks",
+                "no sugar"
               ]
             },
             {
@@ -148,6 +393,26 @@
               "polarity": "quit",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "dejar la comida chatarra",
+                "comida chatarra",
+                "mecato",
+                "paquetes",
+                "comida rápida",
+                "embutidos",
+                "fritos",
+                "comida procesada"
+              ],
+              "keywords_en": [
+                "quit junk food",
+                "junk food",
+                "fast food",
+                "snacks",
+                "processed food",
+                "chips",
+                "fried food",
+                "packaged food"
               ]
             },
             {
@@ -157,6 +422,25 @@
               "polarity": "quit",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "dejar el café",
+                "café",
+                "tinto",
+                "cafecito",
+                "energizantes",
+                "bebidas energéticas",
+                "menos café",
+                "té"
+              ],
+              "keywords_en": [
+                "quit coffee",
+                "coffee",
+                "espresso",
+                "energy drinks",
+                "decaf",
+                "less coffee",
+                "cut coffee"
               ]
             },
             {
@@ -166,6 +450,22 @@
               "polarity": "quit",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "dejar de comer de más",
+                "comer de más",
+                "comer en exceso",
+                "comer por ansiedad",
+                "ansiedad por comer",
+                "picar entre comidas"
+              ],
+              "keywords_en": [
+                "stop overeating",
+                "binge eating",
+                "overeating",
+                "emotional eating",
+                "stress eating",
+                "late night snacking"
               ]
             }
           ]
@@ -182,6 +482,23 @@
               "polarity": "build",
               "units": [
                 "minutes"
+              ],
+              "keywords_es": [
+                "meditar",
+                "mindfulness",
+                "atención plena",
+                "calmar la mente",
+                "mantra",
+                "relajación",
+                "estar presente"
+              ],
+              "keywords_en": [
+                "meditate",
+                "mindfulness",
+                "calm mind",
+                "mantra",
+                "relax",
+                "be present"
               ]
             },
             {
@@ -192,6 +509,22 @@
               "units": [
                 "minutes",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "visualizar",
+                "imaginar",
+                "tablero de visión",
+                "vision board",
+                "ensayo mental",
+                "imaginar el futuro"
+              ],
+              "keywords_en": [
+                "visualize",
+                "vision board",
+                "imagine",
+                "mental rehearsal",
+                "picture my goals",
+                "imagery"
               ]
             },
             {
@@ -201,6 +534,23 @@
               "polarity": "build",
               "units": [
                 "yes_no"
+              ],
+              "keywords_es": [
+                "psicólogo",
+                "psicóloga",
+                "terapeuta",
+                "psiquiatra",
+                "salud mental",
+                "ir al psicólogo",
+                "consulta psicológica"
+              ],
+              "keywords_en": [
+                "therapist",
+                "psychologist",
+                "counseling",
+                "counselor",
+                "psychiatrist",
+                "mental health"
               ]
             },
             {
@@ -210,6 +560,23 @@
               "polarity": "build",
               "units": [
                 "minutes"
+              ],
+              "keywords_es": [
+                "desconectarse",
+                "sin celular",
+                "apagar el celular",
+                "desintoxicación digital",
+                "tiempo sin pantallas",
+                "modo avión",
+                "descanso digital"
+              ],
+              "keywords_en": [
+                "disconnect",
+                "digital detox",
+                "phone off",
+                "offline",
+                "airplane mode",
+                "no phone"
               ]
             },
             {
@@ -219,6 +586,22 @@
               "polarity": "build",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "pausa activa",
+                "pausas activas",
+                "tomar un descanso",
+                "descanso corto",
+                "levantarme de la silla",
+                "despejarme"
+              ],
+              "keywords_en": [
+                "take a break",
+                "short break",
+                "active break",
+                "step away",
+                "breather",
+                "microbreak"
               ]
             },
             {
@@ -228,6 +611,24 @@
               "polarity": "quit",
               "units": [
                 "minutes"
+              ],
+              "keywords_es": [
+                "dejar el celular",
+                "menos celular",
+                "tiempo en pantalla",
+                "televisión",
+                "ver tele",
+                "ver series"
+              ],
+              "keywords_en": [
+                "stop using my phone",
+                "screen time",
+                "phone time",
+                "less phone",
+                "tv",
+                "watching tv",
+                "binge watching",
+                "put the phone down"
               ]
             },
             {
@@ -237,6 +638,25 @@
               "polarity": "quit",
               "units": [
                 "minutes"
+              ],
+              "keywords_es": [
+                "dejar las redes",
+                "redes sociales",
+                "menos redes",
+                "instagram",
+                "tiktok",
+                "facebook",
+                "scrollear"
+              ],
+              "keywords_en": [
+                "quit social media",
+                "stop scrolling",
+                "doomscrolling",
+                "scrolling",
+                "instagram",
+                "tiktok",
+                "facebook",
+                "twitter"
               ]
             },
             {
@@ -247,6 +667,25 @@
               "units": [
                 "money",
                 "times"
+              ],
+              "keywords_es": [
+                "dejar de apostar",
+                "apostar",
+                "casino",
+                "tragamonedas",
+                "chance",
+                "lotería",
+                "juegos de azar"
+              ],
+              "keywords_en": [
+                "quit gambling",
+                "stop betting",
+                "betting",
+                "sports betting",
+                "casino",
+                "slots",
+                "lottery",
+                "poker"
               ]
             },
             {
@@ -256,6 +695,26 @@
               "polarity": "quit",
               "units": [
                 "minutes"
+              ],
+              "keywords_es": [
+                "dejar los videojuegos",
+                "jugar play",
+                "play",
+                "consola",
+                "xbox",
+                "juegos en línea",
+                "jugar en el celular",
+                "gamer"
+              ],
+              "keywords_en": [
+                "quit gaming",
+                "stop gaming",
+                "video games",
+                "playstation",
+                "xbox",
+                "console",
+                "online games",
+                "gamer"
               ]
             },
             {
@@ -265,6 +724,21 @@
               "polarity": "quit",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "dejar el porno",
+                "porno",
+                "nofap",
+                "contenido para adultos",
+                "páginas para adultos"
+              ],
+              "keywords_en": [
+                "quit porn",
+                "stop watching porn",
+                "porn",
+                "nofap",
+                "adult content",
+                "adult sites"
               ]
             }
           ]
@@ -283,6 +757,21 @@
                 "yes_no",
                 "words",
                 "minutes"
+              ],
+              "keywords_es": [
+                "escribir diario",
+                "bitácora",
+                "cuaderno",
+                "escribir lo que siento",
+                "desahogarme escribiendo",
+                "journal"
+              ],
+              "keywords_en": [
+                "journal",
+                "diary",
+                "dear diary",
+                "morning pages",
+                "write my feelings"
               ]
             },
             {
@@ -293,6 +782,20 @@
               "units": [
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "agradecer",
+                "dar gracias",
+                "agradecimiento",
+                "ser agradecido",
+                "cosas buenas del día"
+              ],
+              "keywords_en": [
+                "thankful",
+                "grateful",
+                "give thanks",
+                "count my blessings",
+                "three good things"
               ]
             },
             {
@@ -303,6 +806,22 @@
               "units": [
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "frases positivas",
+                "decretos",
+                "decretar",
+                "pensamiento positivo",
+                "hablarme bonito",
+                "repetir frases"
+              ],
+              "keywords_en": [
+                "positive self-talk",
+                "positive phrases",
+                "i am statements",
+                "positive thinking",
+                "manifest",
+                "manifesting"
               ]
             },
             {
@@ -313,6 +832,22 @@
               "units": [
                 "minutes",
                 "times"
+              ],
+              "keywords_es": [
+                "respirar",
+                "respirar profundo",
+                "inhalar",
+                "exhalar",
+                "pranayama"
+              ],
+              "keywords_en": [
+                "breathe",
+                "breathe deeply",
+                "breathwork",
+                "box breathing",
+                "inhale",
+                "exhale",
+                "pranayama"
               ]
             },
             {
@@ -323,6 +858,24 @@
               "units": [
                 "minutes",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "conocerme",
+                "conocerme a mí mismo",
+                "introspección",
+                "autoexploración",
+                "test de personalidad",
+                "eneagrama",
+                "crecimiento personal"
+              ],
+              "keywords_en": [
+                "know myself",
+                "introspection",
+                "self-awareness",
+                "personality test",
+                "enneagram",
+                "personal growth",
+                "self-discovery"
               ]
             },
             {
@@ -332,6 +885,23 @@
               "polarity": "build",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "decir no",
+                "decir que no",
+                "aprender a decir no",
+                "asertividad",
+                "ser asertivo",
+                "no complacer",
+                "respetarme"
+              ],
+              "keywords_en": [
+                "say no",
+                "set limits",
+                "assertiveness",
+                "assertive",
+                "people pleasing",
+                "stand up for myself"
               ]
             },
             {
@@ -341,6 +911,23 @@
               "polarity": "quit",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "dejar de criticarme",
+                "autoexigencia",
+                "juzgarme",
+                "hablarme mal",
+                "perfeccionismo",
+                "ser duro conmigo",
+                "culpa"
+              ],
+              "keywords_en": [
+                "stop judging myself",
+                "negative self-talk",
+                "inner critic",
+                "self-blame",
+                "perfectionism",
+                "guilt"
               ]
             },
             {
@@ -350,6 +937,23 @@
               "polarity": "quit",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "dejar de quejarme",
+                "quejarme",
+                "quejarse",
+                "lamentarme",
+                "renegar",
+                "negatividad",
+                "ser negativo"
+              ],
+              "keywords_en": [
+                "stop complaining",
+                "complain",
+                "whining",
+                "negativity",
+                "venting",
+                "griping"
               ]
             },
             {
@@ -359,6 +963,22 @@
               "polarity": "quit",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "dejar de compararme",
+                "compararme",
+                "envidia",
+                "celos",
+                "comparar mi vida",
+                "sentirme menos"
+              ],
+              "keywords_en": [
+                "stop comparing",
+                "comparing myself",
+                "envy",
+                "jealousy",
+                "compare",
+                "fomo"
               ]
             }
           ]
@@ -385,6 +1005,22 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "salir con mi pareja",
+                "cita romántica",
+                "plan romántico",
+                "salida en pareja",
+                "noche de cita",
+                "cena romántica"
+              ],
+              "keywords_en": [
+                "date night",
+                "romantic date",
+                "go out with partner",
+                "dinner date",
+                "romantic dinner",
+                "couple time"
               ]
             },
             {
@@ -395,6 +1031,23 @@
               "units": [
                 "minutes",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "hablar con mi pareja",
+                "conversar",
+                "escuchar",
+                "diálogo",
+                "charla en pareja",
+                "expresar lo que siento",
+                "resolver conflictos"
+              ],
+              "keywords_en": [
+                "talk with partner",
+                "listen",
+                "conversation",
+                "check in with partner",
+                "resolve conflicts",
+                "open up"
               ]
             },
             {
@@ -405,6 +1058,23 @@
               "units": [
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "detalle",
+                "sorpresa",
+                "regalo para mi pareja",
+                "flores",
+                "carta de amor",
+                "mensaje bonito",
+                "demostrar amor"
+              ],
+              "keywords_en": [
+                "surprise",
+                "gift for partner",
+                "flowers",
+                "love note",
+                "love letter",
+                "sweet message"
               ]
             }
           ]
@@ -422,6 +1092,24 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "visitar a mis papás",
+                "visitar a la familia",
+                "ir donde mi mamá",
+                "visitar a los abuelos",
+                "almuerzo familiar",
+                "reunión familiar",
+                "ver a la familia"
+              ],
+              "keywords_en": [
+                "visit parents",
+                "visit family",
+                "see family",
+                "family dinner",
+                "visit grandparents",
+                "family gathering",
+                "see mom"
               ]
             },
             {
@@ -432,6 +1120,23 @@
               "units": [
                 "times",
                 "minutes"
+              ],
+              "keywords_es": [
+                "llamar a mi mamá",
+                "llamar a mis papás",
+                "llamar a la familia",
+                "llamar a los abuelos",
+                "videollamada",
+                "hablar con mi mamá"
+              ],
+              "keywords_en": [
+                "call mom",
+                "call parents",
+                "call family",
+                "call grandma",
+                "video call",
+                "phone call",
+                "facetime"
               ]
             },
             {
@@ -442,6 +1147,26 @@
               "units": [
                 "minutes",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "hijos",
+                "tiempo con mis hijos",
+                "jugar con los niños",
+                "leerle a mi hijo",
+                "recoger a los niños",
+                "ser mejor papá",
+                "ser mejor mamá",
+                "bebé"
+              ],
+              "keywords_en": [
+                "kids",
+                "children",
+                "time with kids",
+                "play with kids",
+                "read to my kids",
+                "school pickup",
+                "be a better parent",
+                "baby"
               ]
             },
             {
@@ -452,6 +1177,24 @@
               "units": [
                 "times",
                 "minutes"
+              ],
+              "keywords_es": [
+                "perro",
+                "gato",
+                "perrito",
+                "sacar al perro",
+                "pasear al perro",
+                "dar de comer al gato",
+                "veterinario"
+              ],
+              "keywords_en": [
+                "dog",
+                "cat",
+                "puppy",
+                "walk the dog",
+                "feed the cat",
+                "vet",
+                "litter box"
               ]
             },
             {
@@ -463,6 +1206,23 @@
                 "yes_no",
                 "minutes",
                 "times"
+              ],
+              "keywords_es": [
+                "cuidar a mi mamá",
+                "cuidar a un familiar",
+                "cuidar a los abuelos",
+                "adulto mayor",
+                "acompañar al médico",
+                "cuidador",
+                "cuidar a un enfermo"
+              ],
+              "keywords_en": [
+                "care for parent",
+                "elderly care",
+                "caregiver",
+                "look after grandma",
+                "take care of mom",
+                "sick relative"
               ]
             }
           ]
@@ -480,6 +1240,24 @@
               "units": [
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "escribirle a un amigo",
+                "llamar a un amigo",
+                "amigos",
+                "amigas",
+                "mensaje a un amigo",
+                "saludar a alguien",
+                "retomar amistades"
+              ],
+              "keywords_en": [
+                "text a friend",
+                "call a friend",
+                "friends",
+                "keep in touch",
+                "reach out",
+                "message friends",
+                "catch up"
               ]
             },
             {
@@ -490,6 +1268,22 @@
               "units": [
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "salir con amigos",
+                "ver a mis amigos",
+                "parche",
+                "parchar",
+                "plan con amigos",
+                "café con amigos"
+              ],
+              "keywords_en": [
+                "hang out",
+                "see friends",
+                "go out with friends",
+                "meet friends",
+                "friends night",
+                "coffee with friends"
               ]
             },
             {
@@ -500,6 +1294,23 @@
               "units": [
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "cumpleaños",
+                "cumple",
+                "fiesta",
+                "celebrar",
+                "festejar",
+                "organizar una fiesta",
+                "ir a una fiesta"
+              ],
+              "keywords_en": [
+                "birthday",
+                "bday",
+                "party",
+                "celebrate",
+                "throw a party",
+                "attend a party"
               ]
             }
           ]
@@ -517,6 +1328,22 @@
               "units": [
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "trabajo en equipo",
+                "trabajar en equipo",
+                "ayudar a un compañero",
+                "compañeros de trabajo",
+                "colaborar",
+                "apoyar al equipo"
+              ],
+              "keywords_en": [
+                "teamwork",
+                "help a coworker",
+                "coworkers",
+                "collaborate",
+                "work together",
+                "support colleagues"
               ]
             },
             {
@@ -527,6 +1354,22 @@
               "units": [
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "almuerzo con compañeros",
+                "café con compañeros",
+                "salir con compañeros",
+                "conocer a mis compañeros",
+                "after office",
+                "team building"
+              ],
+              "keywords_en": [
+                "team building",
+                "team lunch",
+                "lunch with coworkers",
+                "coffee with coworkers",
+                "get to know coworkers",
+                "office social"
               ]
             }
           ]
@@ -553,6 +1396,22 @@
               "units": [
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "entregar a tiempo",
+                "entregables",
+                "terminar pendientes",
+                "fecha límite",
+                "deadline",
+                "informe"
+              ],
+              "keywords_en": [
+                "deliver",
+                "deadline",
+                "due date",
+                "finish tasks",
+                "submit report",
+                "ship work"
               ]
             },
             {
@@ -563,6 +1422,25 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "junta",
+                "comité",
+                "llamada de trabajo",
+                "zoom",
+                "teams",
+                "daily",
+                "stand up"
+              ],
+              "keywords_en": [
+                "standup",
+                "zoom",
+                "teams",
+                "daily",
+                "conference call",
+                "team call",
+                "one on one",
+                "sync"
               ]
             },
             {
@@ -573,6 +1451,24 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "pendientes",
+                "tareas pendientes",
+                "correos",
+                "responder correos",
+                "revisar correos",
+                "actualizar al jefe",
+                "recordatorios"
+              ],
+              "keywords_en": [
+                "emails",
+                "answer emails",
+                "inbox",
+                "pending tasks",
+                "status update",
+                "check in with boss",
+                "reminders"
               ]
             }
           ]
@@ -591,6 +1487,24 @@
                 "minutes",
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "plan de negocio",
+                "modelo de negocio",
+                "objetivos del negocio",
+                "visión del negocio",
+                "planeación estratégica",
+                "okr",
+                "análisis de mercado"
+              ],
+              "keywords_en": [
+                "business plan",
+                "business model",
+                "business goals",
+                "company vision",
+                "roadmap",
+                "okrs",
+                "market research"
               ]
             },
             {
@@ -602,6 +1516,22 @@
                 "minutes",
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "desarrollar producto",
+                "prototipo",
+                "mvp",
+                "nuevas funciones",
+                "mejorar el producto",
+                "lanzamiento"
+              ],
+              "keywords_en": [
+                "build the product",
+                "prototype",
+                "mvp",
+                "new features",
+                "launch",
+                "user feedback"
               ]
             },
             {
@@ -613,6 +1543,24 @@
                 "times",
                 "minutes",
                 "money"
+              ],
+              "keywords_es": [
+                "vender",
+                "cerrar negocios",
+                "llamadas comerciales",
+                "meta comercial",
+                "crm",
+                "seguimiento comercial",
+                "clientes potenciales"
+              ],
+              "keywords_en": [
+                "sell",
+                "close deals",
+                "cold calls",
+                "pipeline",
+                "crm",
+                "revenue",
+                "upsell"
               ]
             },
             {
@@ -623,6 +1571,24 @@
               "units": [
                 "times",
                 "minutes"
+              ],
+              "keywords_es": [
+                "publicidad",
+                "anuncios",
+                "campañas",
+                "contenido",
+                "redes del negocio",
+                "email marketing",
+                "seo"
+              ],
+              "keywords_en": [
+                "advertising",
+                "ads",
+                "campaigns",
+                "content",
+                "seo",
+                "newsletter",
+                "social posts"
               ]
             },
             {
@@ -634,6 +1600,24 @@
                 "minutes",
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "contabilidad",
+                "flujo de caja",
+                "cuentas del negocio",
+                "impuestos",
+                "contador",
+                "estados financieros",
+                "revisar números"
+              ],
+              "keywords_en": [
+                "accounting",
+                "bookkeeping",
+                "cash flow",
+                "taxes",
+                "accountant",
+                "financial statements",
+                "profit"
               ]
             },
             {
@@ -645,6 +1629,24 @@
                 "minutes",
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "procesos",
+                "logística",
+                "inventario",
+                "automatizar",
+                "proveedores",
+                "pedidos",
+                "operación diaria"
+              ],
+              "keywords_en": [
+                "processes",
+                "logistics",
+                "inventory",
+                "automation",
+                "suppliers",
+                "orders",
+                "workflows"
               ]
             },
             {
@@ -656,6 +1658,25 @@
                 "minutes",
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "contratar",
+                "empleados",
+                "liderar",
+                "delegar",
+                "retroalimentación",
+                "nómina",
+                "selección de personal"
+              ],
+              "keywords_en": [
+                "hire",
+                "hiring",
+                "employees",
+                "leadership",
+                "delegate",
+                "feedback",
+                "payroll",
+                "staff"
               ]
             },
             {
@@ -666,6 +1687,24 @@
               "units": [
                 "yes_no",
                 "minutes"
+              ],
+              "keywords_es": [
+                "contratos",
+                "abogado",
+                "cámara de comercio",
+                "registro de marca",
+                "permisos",
+                "cumplimiento normativo",
+                "términos y condiciones"
+              ],
+              "keywords_en": [
+                "contracts",
+                "lawyer",
+                "compliance",
+                "trademark",
+                "permits",
+                "licenses",
+                "terms and conditions"
               ]
             },
             {
@@ -676,6 +1715,23 @@
               "units": [
                 "times",
                 "minutes"
+              ],
+              "keywords_es": [
+                "atención al cliente",
+                "servicio al cliente",
+                "soporte",
+                "pqrs",
+                "responder clientes",
+                "tickets",
+                "posventa"
+              ],
+              "keywords_en": [
+                "customer service",
+                "customer support",
+                "helpdesk",
+                "tickets",
+                "answer customers",
+                "after sales"
               ]
             },
             {
@@ -686,6 +1742,22 @@
               "units": [
                 "times",
                 "minutes"
+              ],
+              "keywords_es": [
+                "socios",
+                "aliados",
+                "convenios",
+                "patrocinios",
+                "acuerdos comerciales",
+                "buscar socios"
+              ],
+              "keywords_en": [
+                "partners",
+                "alliances",
+                "sponsorships",
+                "joint venture",
+                "business deals",
+                "affiliates"
               ]
             }
           ]
@@ -702,6 +1774,24 @@
               "polarity": "build",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "buscar clientes",
+                "conseguir clientes",
+                "prospectos",
+                "clientes nuevos",
+                "contactar clientes",
+                "captar clientes",
+                "leads"
+              ],
+              "keywords_en": [
+                "find clients",
+                "get clients",
+                "leads",
+                "cold outreach",
+                "lead generation",
+                "new clients",
+                "outreach"
               ]
             },
             {
@@ -711,6 +1801,24 @@
               "polarity": "build",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "cotizar",
+                "cotizaciones",
+                "enviar propuesta",
+                "licitación",
+                "oferta de servicios",
+                "presupuesto para cliente",
+                "pitch"
+              ],
+              "keywords_en": [
+                "quote",
+                "quotes",
+                "send proposal",
+                "bid",
+                "pitch",
+                "estimate",
+                "rfp"
               ]
             },
             {
@@ -721,6 +1829,22 @@
               "units": [
                 "minutes",
                 "times"
+              ],
+              "keywords_es": [
+                "reunión con cliente",
+                "llamada con cliente",
+                "hablar con clientes",
+                "relación con clientes",
+                "fidelizar clientes",
+                "cuentas de clientes"
+              ],
+              "keywords_en": [
+                "client meeting",
+                "client call",
+                "client relations",
+                "account management",
+                "client feedback",
+                "retain clients"
               ]
             },
             {
@@ -732,6 +1856,23 @@
                 "minutes",
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "trabajo freelance",
+                "freelance",
+                "encargos",
+                "trabajo para clientes",
+                "horas facturables",
+                "entregar al cliente"
+              ],
+              "keywords_en": [
+                "freelance",
+                "freelance work",
+                "client work",
+                "gigs",
+                "billable hours",
+                "client project",
+                "deliver to client"
               ]
             },
             {
@@ -742,6 +1883,23 @@
               "units": [
                 "yes_no",
                 "money"
+              ],
+              "keywords_es": [
+                "facturar",
+                "facturas",
+                "cobrar",
+                "cuenta de cobro",
+                "cobros",
+                "factura electrónica"
+              ],
+              "keywords_en": [
+                "invoice",
+                "invoices",
+                "bill clients",
+                "billing",
+                "get paid",
+                "collect payments",
+                "accounts receivable"
               ]
             }
           ]
@@ -758,6 +1916,24 @@
               "polarity": "build",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "buscar trabajo",
+                "buscar empleo",
+                "hoja de vida",
+                "enviar hoja de vida",
+                "aplicar a vacantes",
+                "vacantes",
+                "ofertas laborales"
+              ],
+              "keywords_en": [
+                "job search",
+                "job hunting",
+                "apply to jobs",
+                "resume",
+                "cv",
+                "send resume",
+                "job openings"
               ]
             },
             {
@@ -768,6 +1944,22 @@
               "units": [
                 "minutes",
                 "times"
+              ],
+              "keywords_es": [
+                "entrevista de trabajo",
+                "preparar entrevista",
+                "simulacro de entrevista",
+                "prueba técnica",
+                "proceso de selección",
+                "preguntas de entrevista"
+              ],
+              "keywords_en": [
+                "job interview",
+                "mock interview",
+                "technical interview",
+                "interview prep",
+                "hiring process",
+                "behavioral questions"
               ]
             },
             {
@@ -777,6 +1969,23 @@
               "polarity": "build",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "conocer gente del sector",
+                "hacer contactos",
+                "linkedin",
+                "eventos profesionales",
+                "referidos",
+                "café profesional"
+              ],
+              "keywords_en": [
+                "linkedin",
+                "meet professionals",
+                "professional events",
+                "industry events",
+                "referrals",
+                "connect with people",
+                "coffee chat"
               ]
             },
             {
@@ -787,6 +1996,22 @@
               "units": [
                 "times",
                 "minutes"
+              ],
+              "keywords_es": [
+                "marca personal",
+                "perfil de linkedin",
+                "publicar en linkedin",
+                "reputación profesional",
+                "imagen profesional",
+                "contenido profesional"
+              ],
+              "keywords_en": [
+                "personal brand",
+                "linkedin profile",
+                "post on linkedin",
+                "professional reputation",
+                "thought leadership",
+                "online presence"
               ]
             },
             {
@@ -797,6 +2022,23 @@
               "units": [
                 "times",
                 "minutes"
+              ],
+              "keywords_es": [
+                "muestras de trabajo",
+                "casos de estudio",
+                "trabajos anteriores",
+                "sitio web personal",
+                "behance",
+                "github"
+              ],
+              "keywords_en": [
+                "work samples",
+                "case studies",
+                "past work",
+                "personal website",
+                "behance",
+                "github",
+                "dribbble"
               ]
             }
           ]
@@ -814,6 +2056,24 @@
               "units": [
                 "yes_no",
                 "minutes"
+              ],
+              "keywords_es": [
+                "planear el día",
+                "planear la semana",
+                "plan del día",
+                "agenda",
+                "calendario",
+                "agendar",
+                "horario"
+              ],
+              "keywords_en": [
+                "plan my day",
+                "plan the week",
+                "daily plan",
+                "weekly plan",
+                "schedule",
+                "calendar",
+                "agenda"
               ]
             },
             {
@@ -824,6 +2084,22 @@
               "units": [
                 "yes_no",
                 "minutes"
+              ],
+              "keywords_es": [
+                "prioridades",
+                "lo más importante",
+                "matriz eisenhower",
+                "tareas importantes",
+                "qué hacer primero",
+                "lista de tareas"
+              ],
+              "keywords_en": [
+                "priorities",
+                "most important task",
+                "eisenhower matrix",
+                "to-do list",
+                "important tasks",
+                "eat the frog"
               ]
             },
             {
@@ -835,6 +2111,23 @@
                 "minutes",
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "concentrarme",
+                "concentración",
+                "enfocarme",
+                "foco",
+                "pomodoro",
+                "trabajo profundo",
+                "sin distracciones"
+              ],
+              "keywords_en": [
+                "concentrate",
+                "concentration",
+                "pomodoro",
+                "deep work",
+                "no distractions",
+                "flow state"
               ]
             },
             {
@@ -845,6 +2138,22 @@
               "units": [
                 "yes_no",
                 "minutes"
+              ],
+              "keywords_es": [
+                "revisar el día",
+                "revisar la semana",
+                "cierre del día",
+                "balance semanal",
+                "evaluar la semana",
+                "retrospectiva"
+              ],
+              "keywords_en": [
+                "retrospective",
+                "retro",
+                "weekly recap",
+                "wrap up the day",
+                "look back on the week",
+                "evaluate progress"
               ]
             },
             {
@@ -854,6 +2163,24 @@
               "polarity": "quit",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "dejar de procrastinar",
+                "procrastinar",
+                "postergar",
+                "aplazar",
+                "dejar para después",
+                "dejar para mañana",
+                "pereza"
+              ],
+              "keywords_en": [
+                "stop procrastinating",
+                "procrastinate",
+                "put off",
+                "delay",
+                "stalling",
+                "laziness",
+                "last minute"
               ]
             },
             {
@@ -863,6 +2190,22 @@
               "polarity": "quit",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "dejar de hacer varias cosas",
+                "varias cosas a la vez",
+                "una cosa a la vez",
+                "saltar entre tareas",
+                "interrupciones",
+                "distraerme"
+              ],
+              "keywords_en": [
+                "stop multitasking",
+                "one thing at a time",
+                "task switching",
+                "context switching",
+                "juggling tasks",
+                "interruptions"
               ]
             }
           ]
@@ -889,6 +2232,24 @@
               "units": [
                 "yes_no",
                 "minutes"
+              ],
+              "keywords_es": [
+                "ir a clase",
+                "asistir a clase",
+                "universidad",
+                "colegio",
+                "la u",
+                "facultad",
+                "cátedra"
+              ],
+              "keywords_en": [
+                "go to class",
+                "attend class",
+                "university",
+                "college",
+                "school",
+                "lecture",
+                "lectures"
               ]
             },
             {
@@ -900,6 +2261,22 @@
                 "minutes",
                 "times",
                 "pages"
+              ],
+              "keywords_es": [
+                "estudiar",
+                "estudiar para la u",
+                "materias",
+                "apuntes",
+                "resúmenes",
+                "biblioteca"
+              ],
+              "keywords_en": [
+                "studying",
+                "class notes",
+                "coursework",
+                "subjects",
+                "library",
+                "college studying"
               ]
             },
             {
@@ -910,6 +2287,22 @@
               "units": [
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "hacer la tarea",
+                "deberes",
+                "trabajos de la u",
+                "talleres",
+                "informes de laboratorio",
+                "trabajos escritos"
+              ],
+              "keywords_en": [
+                "assignments",
+                "school assignments",
+                "problem sets",
+                "lab reports",
+                "worksheets",
+                "essays"
               ]
             },
             {
@@ -919,6 +2312,25 @@
               "polarity": "build",
               "units": [
                 "minutes"
+              ],
+              "keywords_es": [
+                "parcial",
+                "parciales",
+                "preparar parciales",
+                "quiz",
+                "previo",
+                "icfes",
+                "saber pro",
+                "final"
+              ],
+              "keywords_en": [
+                "midterm",
+                "midterms",
+                "finals",
+                "quiz",
+                "test",
+                "test prep",
+                "standardized test"
               ]
             },
             {
@@ -930,6 +2342,22 @@
                 "minutes",
                 "words",
                 "pages"
+              ],
+              "keywords_es": [
+                "trabajo de grado",
+                "proyecto de grado",
+                "monografía",
+                "tesina",
+                "tesista",
+                "director de tesis"
+              ],
+              "keywords_en": [
+                "dissertation",
+                "capstone",
+                "final project",
+                "senior project",
+                "graduation project",
+                "thesis advisor"
               ]
             }
           ]
@@ -947,6 +2375,25 @@
               "units": [
                 "yes_no",
                 "minutes"
+              ],
+              "keywords_es": [
+                "curso",
+                "cursos",
+                "taller",
+                "clases de inglés",
+                "academia",
+                "diplomado",
+                "clases particulares"
+              ],
+              "keywords_en": [
+                "course",
+                "courses",
+                "workshop",
+                "english lessons",
+                "academy",
+                "private lessons",
+                "bootcamp",
+                "certificate program"
               ]
             },
             {
@@ -958,6 +2405,23 @@
                 "minutes",
                 "times",
                 "pages"
+              ],
+              "keywords_es": [
+                "estudiar",
+                "estudiar para el curso",
+                "material del curso",
+                "idiomas",
+                "estudiar inglés",
+                "certificación",
+                "módulos"
+              ],
+              "keywords_en": [
+                "studying",
+                "course material",
+                "languages",
+                "learn english",
+                "certification prep",
+                "modules"
               ]
             },
             {
@@ -969,6 +2433,20 @@
                 "minutes",
                 "times",
                 "pages"
+              ],
+              "keywords_es": [
+                "practicar",
+                "practicar inglés",
+                "ejercicios prácticos",
+                "simulacros",
+                "practicar lo del curso"
+              ],
+              "keywords_en": [
+                "practicing",
+                "drills",
+                "hands-on exercises",
+                "mock tests",
+                "lab practice"
               ]
             },
             {
@@ -979,6 +2457,21 @@
               "units": [
                 "times",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "tarea del curso",
+                "ejercicios del curso",
+                "trabajo del curso",
+                "tarea de inglés",
+                "actividades del curso",
+                "entregar actividad"
+              ],
+              "keywords_en": [
+                "course assignments",
+                "course activities",
+                "workshop tasks",
+                "submit activity",
+                "module tasks"
               ]
             }
           ]
@@ -996,6 +2489,24 @@
               "units": [
                 "pages",
                 "minutes"
+              ],
+              "keywords_es": [
+                "leer",
+                "libro",
+                "libros",
+                "páginas",
+                "kindle",
+                "audiolibro",
+                "leer libros"
+              ],
+              "keywords_en": [
+                "read",
+                "books",
+                "book",
+                "pages",
+                "kindle",
+                "audiobook",
+                "chapter"
               ]
             },
             {
@@ -1007,6 +2518,24 @@
                 "minutes",
                 "times",
                 "pages"
+              ],
+              "keywords_es": [
+                "estudiar",
+                "estudiar por mi cuenta",
+                "aprender solo",
+                "cursos online",
+                "tutoriales",
+                "youtube",
+                "platzi"
+              ],
+              "keywords_en": [
+                "studying",
+                "self study",
+                "learn on my own",
+                "online courses",
+                "tutorials",
+                "youtube",
+                "udemy"
               ]
             },
             {
@@ -1018,6 +2547,23 @@
                 "minutes",
                 "times",
                 "pages"
+              ],
+              "keywords_es": [
+                "practicar",
+                "duolingo",
+                "ejercicios de programación",
+                "practicar idioma",
+                "practicar por mi cuenta",
+                "leetcode",
+                "katas"
+              ],
+              "keywords_en": [
+                "practicing",
+                "duolingo",
+                "coding exercises",
+                "leetcode",
+                "katas",
+                "skill drills"
               ]
             },
             {
@@ -1029,6 +2575,23 @@
                 "minutes",
                 "times",
                 "pages"
+              ],
+              "keywords_es": [
+                "repasar",
+                "flashcards",
+                "tarjetas de memoria",
+                "anki",
+                "memorizar",
+                "fichas",
+                "recordar lo aprendido"
+              ],
+              "keywords_en": [
+                "flashcards",
+                "anki",
+                "memorize",
+                "spaced repetition",
+                "go over notes",
+                "recall"
               ]
             },
             {
@@ -1040,6 +2603,20 @@
                 "minutes",
                 "times",
                 "pages"
+              ],
+              "keywords_es": [
+                "proyecto personal",
+                "side project",
+                "construir algo",
+                "proyecto de aprendizaje",
+                "hacer un proyecto"
+              ],
+              "keywords_en": [
+                "side project",
+                "personal project",
+                "build something",
+                "learning project",
+                "pet project"
               ]
             },
             {
@@ -1051,6 +2628,24 @@
                 "minutes",
                 "times",
                 "pages"
+              ],
+              "keywords_es": [
+                "investigar",
+                "buscar información",
+                "leer artículos",
+                "papers",
+                "documentarse",
+                "consultar fuentes",
+                "artículos científicos"
+              ],
+              "keywords_en": [
+                "investigate",
+                "look up",
+                "read articles",
+                "papers",
+                "deep dive",
+                "sources",
+                "scientific articles"
               ]
             }
           ]
@@ -1077,6 +2672,23 @@
               "units": [
                 "yes_no",
                 "minutes"
+              ],
+              "keywords_es": [
+                "planear gastos",
+                "plan de gastos",
+                "organizar la plata",
+                "quincena",
+                "límite de gastos",
+                "finanzas personales",
+                "controlar la plata"
+              ],
+              "keywords_en": [
+                "spending plan",
+                "spending limit",
+                "plan expenses",
+                "personal finance",
+                "money plan",
+                "paycheck plan"
               ]
             },
             {
@@ -1087,6 +2699,23 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "anotar gastos",
+                "registrar gastos",
+                "apuntar gastos",
+                "control de gastos",
+                "gastos diarios",
+                "en qué gasto",
+                "app de gastos"
+              ],
+              "keywords_en": [
+                "log expenses",
+                "track expenses",
+                "track spending",
+                "expense log",
+                "daily expenses",
+                "where my money goes"
               ]
             },
             {
@@ -1097,6 +2726,24 @@
               "units": [
                 "yes_no",
                 "money"
+              ],
+              "keywords_es": [
+                "pagar cuentas",
+                "pagar servicios",
+                "recibos",
+                "servicios públicos",
+                "arriendo",
+                "seguros",
+                "administración"
+              ],
+              "keywords_en": [
+                "pay bills",
+                "bills",
+                "utilities",
+                "rent",
+                "insurance",
+                "subscriptions",
+                "due payments"
               ]
             },
             {
@@ -1106,6 +2753,24 @@
               "polarity": "build",
               "units": [
                 "money"
+              ],
+              "keywords_es": [
+                "pagar deudas",
+                "abonar",
+                "abono a capital",
+                "salir de deudas",
+                "deudas",
+                "tarjeta de crédito",
+                "cuotas"
+              ],
+              "keywords_en": [
+                "pay off debt",
+                "pay down debt",
+                "debt",
+                "debt free",
+                "credit card",
+                "loan payments",
+                "installments"
               ]
             },
             {
@@ -1116,6 +2781,22 @@
               "units": [
                 "money",
                 "times"
+              ],
+              "keywords_es": [
+                "dejar de comprar",
+                "compras impulsivas",
+                "comprar por impulso",
+                "gastar menos",
+                "comprar ropa",
+                "gastos hormiga"
+              ],
+              "keywords_en": [
+                "stop buying",
+                "impulse buying",
+                "compulsive buying",
+                "spend less",
+                "buy clothes",
+                "no spend"
               ]
             },
             {
@@ -1126,6 +2807,24 @@
               "units": [
                 "money",
                 "times"
+              ],
+              "keywords_es": [
+                "dejar de endeudarme",
+                "no pedir prestado",
+                "pedir prestado",
+                "préstamos",
+                "gota a gota",
+                "sobregiro",
+                "avances de tarjeta"
+              ],
+              "keywords_en": [
+                "stop borrowing",
+                "borrow money",
+                "loans",
+                "payday loans",
+                "overdraft",
+                "cash advance",
+                "new debt"
               ]
             },
             {
@@ -1136,6 +2835,26 @@
               "units": [
                 "times",
                 "money"
+              ],
+              "keywords_es": [
+                "dejar de pedir domicilios",
+                "pedir domicilio",
+                "domicilio",
+                "rappi",
+                "pedir comida",
+                "comer afuera",
+                "restaurantes",
+                "comida a domicilio"
+              ],
+              "keywords_en": [
+                "stop ordering food",
+                "food delivery",
+                "order food",
+                "eat out",
+                "restaurants",
+                "delivery apps",
+                "uber eats",
+                "doordash"
               ]
             }
           ]
@@ -1152,6 +2871,22 @@
               "polarity": "build",
               "units": [
                 "money"
+              ],
+              "keywords_es": [
+                "ahorrar",
+                "fondo de emergencia",
+                "colchón financiero",
+                "guardar plata",
+                "alcancía",
+                "imprevistos"
+              ],
+              "keywords_en": [
+                "save money",
+                "savings",
+                "rainy day fund",
+                "safety net",
+                "piggy bank",
+                "unexpected expenses"
               ]
             },
             {
@@ -1161,6 +2896,23 @@
               "polarity": "build",
               "units": [
                 "money"
+              ],
+              "keywords_es": [
+                "ahorrar",
+                "pensión",
+                "jubilación",
+                "pensión voluntaria",
+                "fondo de pensiones",
+                "retirarme",
+                "vejez"
+              ],
+              "keywords_en": [
+                "savings",
+                "pension",
+                "retire early",
+                "pension fund",
+                "nest egg",
+                "ira"
               ]
             }
           ]
@@ -1177,6 +2929,25 @@
               "polarity": "build",
               "units": [
                 "money"
+              ],
+              "keywords_es": [
+                "invertir",
+                "comprar acciones",
+                "acciones",
+                "bolsa",
+                "fondo de inversión",
+                "cdt",
+                "etf"
+              ],
+              "keywords_en": [
+                "invest",
+                "buy stocks",
+                "stocks",
+                "stock market",
+                "index fund",
+                "etf",
+                "monthly deposit",
+                "dollar cost averaging"
               ]
             },
             {
@@ -1187,6 +2958,22 @@
               "units": [
                 "yes_no",
                 "minutes"
+              ],
+              "keywords_es": [
+                "revisar inversiones",
+                "rendimientos",
+                "mirar la bolsa",
+                "revisar cdt",
+                "rebalancear",
+                "balance de inversiones"
+              ],
+              "keywords_en": [
+                "check investments",
+                "track investments",
+                "returns",
+                "rebalance",
+                "check portfolio",
+                "market check"
               ]
             },
             {
@@ -1196,6 +2983,23 @@
               "polarity": "build",
               "units": [
                 "minutes"
+              ],
+              "keywords_es": [
+                "analizar acciones",
+                "analizar empresas",
+                "valoración",
+                "noticias financieras",
+                "reportes financieros",
+                "informes trimestrales"
+              ],
+              "keywords_en": [
+                "stock research",
+                "analyze stocks",
+                "valuation",
+                "financial news",
+                "earnings reports",
+                "fundamentals",
+                "charts"
               ]
             },
             {
@@ -1206,6 +3010,26 @@
               "units": [
                 "money",
                 "times"
+              ],
+              "keywords_es": [
+                "dejar de especular",
+                "trading",
+                "day trading",
+                "cripto",
+                "criptomonedas",
+                "forex",
+                "apalancamiento",
+                "memecoins"
+              ],
+              "keywords_en": [
+                "stop speculating",
+                "quit day trading",
+                "trading",
+                "day trading",
+                "crypto",
+                "forex",
+                "leverage",
+                "meme stocks"
               ]
             }
           ]
@@ -1232,6 +3056,23 @@
               "units": [
                 "minutes",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "orar",
+                "rezar",
+                "rosario",
+                "rezar el rosario",
+                "padre nuestro",
+                "devocional",
+                "hablar con dios"
+              ],
+              "keywords_en": [
+                "pray",
+                "rosary",
+                "devotional",
+                "talk to god",
+                "grace",
+                "bible"
               ]
             },
             {
@@ -1242,6 +3083,22 @@
               "units": [
                 "minutes",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "contemplar",
+                "silencio interior",
+                "estar en silencio",
+                "retiro espiritual",
+                "lectio divina",
+                "adoración"
+              ],
+              "keywords_en": [
+                "contemplate",
+                "silence",
+                "stillness",
+                "spiritual retreat",
+                "lectio divina",
+                "adoration"
               ]
             },
             {
@@ -1252,6 +3109,22 @@
               "units": [
                 "minutes",
                 "yes_no"
+              ],
+              "keywords_es": [
+                "reflexionar",
+                "pensar en mi vida",
+                "examen de conciencia",
+                "propósito de vida",
+                "sentido de la vida",
+                "preguntarme"
+              ],
+              "keywords_en": [
+                "reflect",
+                "meaning of life",
+                "life purpose",
+                "examen",
+                "soul searching",
+                "ponder"
               ]
             },
             {
@@ -1262,6 +3135,23 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "misa",
+                "ir a misa",
+                "iglesia",
+                "culto",
+                "congregación",
+                "grupo de fe"
+              ],
+              "keywords_en": [
+                "church",
+                "mass",
+                "go to church",
+                "worship service",
+                "congregation",
+                "faith group",
+                "temple"
               ]
             }
           ]
@@ -1279,6 +3169,24 @@
               "units": [
                 "minutes",
                 "times"
+              ],
+              "keywords_es": [
+                "voluntario",
+                "ayudar a otros",
+                "servicio social",
+                "labor social",
+                "fundación",
+                "reciclar",
+                "ayuda comunitaria"
+              ],
+              "keywords_en": [
+                "volunteer",
+                "help others",
+                "community service",
+                "charity work",
+                "nonprofit",
+                "recycle",
+                "recycling"
               ]
             },
             {
@@ -1289,6 +3197,23 @@
               "units": [
                 "money",
                 "times"
+              ],
+              "keywords_es": [
+                "donar",
+                "dar limosna",
+                "diezmo",
+                "ofrenda",
+                "caridad",
+                "ayudar con plata"
+              ],
+              "keywords_en": [
+                "donate",
+                "give",
+                "tithe",
+                "charity",
+                "offering",
+                "give money",
+                "fundraiser"
               ]
             },
             {
@@ -1299,6 +3224,22 @@
               "units": [
                 "minutes",
                 "times"
+              ],
+              "keywords_es": [
+                "mentor",
+                "mentorear",
+                "enseñar",
+                "guiar a alguien",
+                "asesorar",
+                "apadrinar"
+              ],
+              "keywords_en": [
+                "mentor",
+                "mentee",
+                "teach",
+                "coach someone",
+                "guide someone",
+                "tutoring"
               ]
             }
           ]
@@ -1325,6 +3266,25 @@
               "units": [
                 "minutes",
                 "times"
+              ],
+              "keywords_es": [
+                "juegos de mesa",
+                "ajedrez",
+                "cartas",
+                "rompecabezas",
+                "parqués",
+                "crucigramas",
+                "sudoku",
+                "dominó"
+              ],
+              "keywords_en": [
+                "board games",
+                "chess",
+                "card games",
+                "puzzles",
+                "jigsaw",
+                "crossword",
+                "sudoku"
               ]
             },
             {
@@ -1334,6 +3294,24 @@
               "polarity": "build",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "ir a cine",
+                "ver películas",
+                "película",
+                "peli",
+                "pelis",
+                "cartelera",
+                "cineforo"
+              ],
+              "keywords_en": [
+                "watch movies",
+                "movie",
+                "film",
+                "films",
+                "go to the movies",
+                "cinema",
+                "movie night"
               ]
             },
             {
@@ -1343,6 +3321,22 @@
               "polarity": "build",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "ir a conciertos",
+                "música en vivo",
+                "festival",
+                "toque",
+                "show",
+                "teatro"
+              ],
+              "keywords_en": [
+                "live music",
+                "gig",
+                "festival",
+                "show",
+                "theater",
+                "live show"
               ]
             }
           ]
@@ -1360,6 +3354,24 @@
               "units": [
                 "minutes",
                 "times"
+              ],
+              "keywords_es": [
+                "tocar guitarra",
+                "guitarra",
+                "piano",
+                "cantar",
+                "instrumento",
+                "componer",
+                "tocar un instrumento"
+              ],
+              "keywords_en": [
+                "play guitar",
+                "guitar",
+                "piano",
+                "sing",
+                "instrument",
+                "compose",
+                "songwriting"
               ]
             },
             {
@@ -1370,6 +3382,24 @@
               "units": [
                 "minutes",
                 "times"
+              ],
+              "keywords_es": [
+                "dibujar",
+                "bocetos",
+                "sketch",
+                "sketchbook",
+                "ilustración",
+                "garabatear",
+                "cómic"
+              ],
+              "keywords_en": [
+                "draw",
+                "sketch",
+                "sketching",
+                "sketchbook",
+                "illustration",
+                "doodle",
+                "comics"
               ]
             },
             {
@@ -1380,6 +3410,22 @@
               "units": [
                 "minutes",
                 "times"
+              ],
+              "keywords_es": [
+                "pintar",
+                "acuarela",
+                "óleo",
+                "lienzo",
+                "acrílico",
+                "cuadro"
+              ],
+              "keywords_en": [
+                "paint",
+                "watercolor",
+                "oil paint",
+                "canvas",
+                "acrylic",
+                "artwork"
               ]
             },
             {
@@ -1391,6 +3437,26 @@
                 "words",
                 "minutes",
                 "pages"
+              ],
+              "keywords_es": [
+                "escribir",
+                "cuentos",
+                "poesía",
+                "poemas",
+                "escribir un libro",
+                "escribir una novela",
+                "blog",
+                "guion"
+              ],
+              "keywords_en": [
+                "write",
+                "short stories",
+                "poetry",
+                "poems",
+                "write a book",
+                "novel",
+                "blog",
+                "screenplay"
               ]
             },
             {
@@ -1401,6 +3467,22 @@
               "units": [
                 "minutes",
                 "times"
+              ],
+              "keywords_es": [
+                "tomar fotos",
+                "fotos",
+                "cámara",
+                "fotografiar",
+                "editar fotos",
+                "lightroom"
+              ],
+              "keywords_en": [
+                "take photos",
+                "photos",
+                "camera",
+                "shoot photos",
+                "photo editing",
+                "lightroom"
               ]
             },
             {
@@ -1411,6 +3493,25 @@
               "units": [
                 "minutes",
                 "times"
+              ],
+              "keywords_es": [
+                "tejer",
+                "crochet",
+                "bordar",
+                "coser",
+                "origami",
+                "bisutería",
+                "macramé",
+                "cerámica"
+              ],
+              "keywords_en": [
+                "knitting",
+                "crochet",
+                "sewing",
+                "embroidery",
+                "origami",
+                "pottery",
+                "diy"
               ]
             },
             {
@@ -1421,6 +3522,24 @@
               "units": [
                 "minutes",
                 "times"
+              ],
+              "keywords_es": [
+                "bailar",
+                "salsa",
+                "bachata",
+                "merengue",
+                "champeta",
+                "rumba",
+                "zumba"
+              ],
+              "keywords_en": [
+                "dancing",
+                "salsa",
+                "bachata",
+                "zumba",
+                "hip hop",
+                "ballet",
+                "dance class"
               ]
             }
           ]
@@ -1439,6 +3558,24 @@
                 "yes_no",
                 "minutes",
                 "meters"
+              ],
+              "keywords_es": [
+                "senderismo",
+                "caminata ecológica",
+                "montaña",
+                "parque",
+                "aire libre",
+                "acampar",
+                "ir al río"
+              ],
+              "keywords_en": [
+                "hiking",
+                "hike",
+                "outdoors",
+                "park",
+                "camping",
+                "mountains",
+                "trail"
               ]
             },
             {
@@ -1449,6 +3586,25 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "viajar",
+                "viaje",
+                "paseo",
+                "finca",
+                "paseo de olla",
+                "salir de la ciudad",
+                "puente festivo",
+                "playa"
+              ],
+              "keywords_en": [
+                "travel",
+                "trip",
+                "weekend trip",
+                "road trip",
+                "vacation",
+                "beach",
+                "leave the city"
               ]
             },
             {
@@ -1459,6 +3615,22 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "explorar",
+                "conocer lugares nuevos",
+                "museos",
+                "recorrer la ciudad",
+                "turismo local",
+                "planes nuevos"
+              ],
+              "keywords_en": [
+                "explore",
+                "new places",
+                "museums",
+                "sightseeing",
+                "local tourism",
+                "try something new"
               ]
             }
           ]
@@ -1485,6 +3657,24 @@
               "units": [
                 "yes_no",
                 "minutes"
+              ],
+              "keywords_es": [
+                "hacer aseo",
+                "limpiar",
+                "limpiar la casa",
+                "barrer",
+                "trapear",
+                "aspirar",
+                "limpiar el baño"
+              ],
+              "keywords_en": [
+                "clean",
+                "cleaning",
+                "clean the house",
+                "sweep",
+                "mop",
+                "vacuum",
+                "chores"
               ]
             },
             {
@@ -1495,6 +3685,23 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "lavar ropa",
+                "lavar la ropa",
+                "planchar",
+                "doblar ropa",
+                "colgar ropa",
+                "lavadora",
+                "ropa sucia"
+              ],
+              "keywords_en": [
+                "wash clothes",
+                "ironing",
+                "fold clothes",
+                "hang clothes",
+                "washing machine",
+                "dirty clothes"
               ]
             },
             {
@@ -1505,6 +3712,21 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "lavar platos",
+                "lavar la loza",
+                "platos",
+                "lavaplatos",
+                "ollas",
+                "cocina limpia"
+              ],
+              "keywords_en": [
+                "wash dishes",
+                "dishwasher",
+                "plates",
+                "pots and pans",
+                "clean kitchen"
               ]
             }
           ]
@@ -1522,6 +3744,24 @@
               "units": [
                 "times",
                 "minutes"
+              ],
+              "keywords_es": [
+                "botar cosas",
+                "regalar ropa",
+                "desechar",
+                "deshacerme de cosas",
+                "sacar lo que no uso",
+                "minimalismo",
+                "desocupar"
+              ],
+              "keywords_en": [
+                "declutter",
+                "throw away",
+                "give away",
+                "let go of things",
+                "minimalism",
+                "konmari",
+                "purge"
               ]
             },
             {
@@ -1532,6 +3772,23 @@
               "units": [
                 "yes_no",
                 "minutes"
+              ],
+              "keywords_es": [
+                "ordenar",
+                "organizar la casa",
+                "organizar el closet",
+                "acomodar",
+                "tender la cama",
+                "cajones",
+                "poner en orden"
+              ],
+              "keywords_en": [
+                "tidy up",
+                "tidy",
+                "make the bed",
+                "organize closet",
+                "put things away",
+                "drawers"
               ]
             },
             {
@@ -1541,6 +3798,22 @@
               "polarity": "quit",
               "units": [
                 "times"
+              ],
+              "keywords_es": [
+                "dejar de acumular",
+                "acumular",
+                "guardar todo",
+                "cachivaches",
+                "cosas que no uso",
+                "traer cosas nuevas"
+              ],
+              "keywords_en": [
+                "stop hoarding",
+                "hoard",
+                "clutter",
+                "keep everything",
+                "stuff piling up",
+                "new stuff"
               ]
             }
           ]
@@ -1558,6 +3831,22 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "hacer mercado",
+                "supermercado",
+                "ir al súper",
+                "comprar comida",
+                "lista de compras",
+                "plaza"
+              ],
+              "keywords_en": [
+                "grocery shopping",
+                "grocery list",
+                "grocery run",
+                "supermarket",
+                "shopping list",
+                "buy food"
               ]
             },
             {
@@ -1568,6 +3857,21 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "planear comidas",
+                "plan de comidas",
+                "qué cocinar",
+                "planear almuerzos",
+                "recetas de la semana",
+                "minuta"
+              ],
+              "keywords_en": [
+                "plan meals",
+                "meal plan",
+                "what to cook",
+                "weekly menu",
+                "recipes for the week"
               ]
             },
             {
@@ -1578,6 +3882,23 @@
               "units": [
                 "times",
                 "minutes"
+              ],
+              "keywords_es": [
+                "cocinar",
+                "cocinar para la semana",
+                "preparar almuerzos",
+                "llevar almuerzo",
+                "porciones",
+                "recetas"
+              ],
+              "keywords_en": [
+                "cook",
+                "cooking",
+                "batch cooking",
+                "prep lunches",
+                "pack lunch",
+                "recipes",
+                "portions"
               ]
             }
           ]
@@ -1595,6 +3916,23 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "arreglar",
+                "reparar",
+                "arreglos de la casa",
+                "plomería",
+                "pintar la casa",
+                "cambiar bombillos",
+                "goteras"
+              ],
+              "keywords_en": [
+                "fix",
+                "fix things",
+                "plumbing",
+                "paint the house",
+                "handyman",
+                "leaks"
               ]
             },
             {
@@ -1605,6 +3943,24 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "regar",
+                "regar las matas",
+                "matas",
+                "jardín",
+                "jardinería",
+                "huerta",
+                "fertilizar"
+              ],
+              "keywords_en": [
+                "water plants",
+                "watering",
+                "garden",
+                "gardening",
+                "houseplants",
+                "fertilize",
+                "repot"
               ]
             },
             {
@@ -1615,6 +3971,24 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "carro",
+                "moto",
+                "lavar el carro",
+                "cambio de aceite",
+                "tecnomecánica",
+                "soat",
+                "llantas"
+              ],
+              "keywords_en": [
+                "car",
+                "motorbike",
+                "car wash",
+                "oil change",
+                "tires",
+                "car maintenance",
+                "inspection"
               ]
             },
             {
@@ -1625,6 +3999,24 @@
               "units": [
                 "yes_no",
                 "times"
+              ],
+              "keywords_es": [
+                "hacer vueltas",
+                "diligencias",
+                "banco",
+                "notaría",
+                "papeleo",
+                "pasaporte",
+                "cédula"
+              ],
+              "keywords_en": [
+                "paperwork",
+                "bank",
+                "notary",
+                "passport",
+                "post office",
+                "id renewal",
+                "bureaucracy"
               ]
             }
           ]

@@ -70,6 +70,9 @@ class Subcategory(BaseModel, ChangeSeqModel):
     name_key = models.CharField(max_length=40)
     allowed_units = ArrayField(models.CharField(max_length=16, choices=MeasureUnit.choices))
     default_unit = models.CharField(max_length=16, choices=MeasureUnit.choices)
+    # Search words of factory rows (life_area_tree.json); custom rows have none.
+    keywords_es = ArrayField(models.CharField(max_length=30), default=list, blank=True)
+    keywords_en = ArrayField(models.CharField(max_length=30), default=list, blank=True)
     sort_order = models.IntegerField(default=0)
     deleted_at = models.DateTimeField(null=True, blank=True)
 

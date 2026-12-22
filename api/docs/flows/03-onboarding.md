@@ -88,6 +88,8 @@ field `null` and `updated_at` `null`.
 | Birth date in the future or before 1900, malformed | `400` `validation_error` on `birth_date` |
 | Unknown area, more than 3, none or repeated | `400` `validation_error` on `focus_areas` |
 | Any other value outside its enum or range, or `null` | `400` `validation_error` on that field |
+| Step 11 `POST /habits` in an area not in `focus_areas` | `400` `validation_error`, field code `area_not_chosen` on `subcategory` |
+| Step 11 `POST /habits` with a polarity the intent excludes (`build` or `quit`) | `400` `validation_error`, field code `polarity_not_chosen` on `subcategory` |
 | `onboarding_completed: true` with something missing | `422` `onboarding_incomplete` with `missing`: any of `birth_date`, `password`, `answers`, `habit` |
 | `onboarding_completed: true` on an onboarded account | `200`, the first time is kept (accounts onboarded before this flow keep working) |
 | No session | `401` |
