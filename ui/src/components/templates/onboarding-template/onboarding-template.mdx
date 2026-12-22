@@ -33,14 +33,14 @@ OnboardingTemplate has the frame of the [AuthTemplate](?path=/docs/templates-aut
 2. **Banner:** an optional [Banner](?path=/docs/molecules-banner--docs) at the top of the column, such as an answer that could not be saved.
 3. **Logo:** the full [Logo](?path=/docs/atoms-logo--docs), named by the product, below 1024 px only.
 4. **Back button:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with a left chevron, 44 px, named by `back.label`; left out on the first step.
-5. **Step:** the step in words, such as Step 4 of 12, a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-muted`, hidden from assistive technology.
-6. **Progress bar:** a `sm` [ProgressBar](?path=/docs/atoms-progressbar--docs) under the step, filled to the step of the total, named by `progress.name` and reading the step in words as its value.
+5. **Step:** the step in words, such as Step 4 of 12, and on a step split in parts the part after a middle dot, such as Step 11 of 12 · Part 2 of 5; a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-muted`, hidden from assistive technology.
+6. **Progress bar:** a `sm` [ProgressBar](?path=/docs/atoms-progressbar--docs) under the step, filled to the step of the total (a step in parts advances by a fraction for each part), named by `progress.name` and reading the step in words as its value.
 7. **Title:** the question of the step, a [Text](?path=/docs/atoms-text--docs) `h1` in the `heading-1` style.
 8. **Subtitle:** an optional sentence in the `body` style in `fg-muted` that says why it is asked, 8 px under the title.
 9. **Controls:** the question's controls, 20 px apart, such as a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs).
 10. **Footer action:** a [Button](?path=/docs/atoms-button--docs) at full width, such as Continue, and an optional second one, 12 px apart.
 
-The parts of the column are 24 px apart. The back button, the step and the bar share one row at least 44 px high, 8 px apart. With `onSubmit`, the controls and the footer action are one form.
+The parts of the column are 20 px apart, 24 px from 768 px. The back button, the step and the bar share one row at least 44 px high, 8 px apart. With `onSubmit`, the controls and the footer action are one form.
 
 <ThemePreview of={OnboardingTemplateStories.Playground} />
 
@@ -75,6 +75,16 @@ A primary action and a ghost Skip for now under it, on a step the person may lea
 **When not to use:** a step the journey needs; Continue stays the only action.
 
 <ThemePreview of={OnboardingTemplateStories.WithSkip} />
+
+### Step in parts
+
+One step split in several screens, such as the first habit: area, name and unit, minimum and target, frequency and days, then the horizon. The step's words gain the part, and the bar moves forward a fraction of the step with each part, so the journey keeps its count of steps.
+
+**When to use:** a step with more fields than fit one screen without scrolling.
+
+**When not to use:** a step that fits one screen; and never to count the steps of the journey, which is `progress.step`.
+
+<ThemePreview of={OnboardingTemplateStories.SubStep} />
 
 ### Wide
 
@@ -154,11 +164,14 @@ The template has no state of its own; the controls and the actions carry theirs,
     { part: 'Progress row height', token: '--mk-size-tap' },
     { part: 'Title', token: '--mk-text-style-heading-1' },
     { part: 'Step and subtitle', token: '--mk-color-fg-muted' },
-    { part: 'Column gap', token: '--mk-space-6' },
+    { part: 'Column gap below 768 px', token: '--mk-space-5' },
+    { part: 'Column gap from 768 px', token: '--mk-space-6' },
     { part: 'Gap between controls', token: '--mk-space-5' },
     { part: 'Gap between actions', token: '--mk-space-3' },
     { part: 'Gap in the progress row', token: '--mk-space-2' },
     { part: 'Panel padding', token: '--mk-space-12' },
+    { part: 'Scrollbar width, when the content cannot fit', token: '--mk-size-scrollbar' },
+    { part: 'Scrollbar thumb', token: '--mk-color-action' },
   ]}
 />
 
@@ -166,7 +179,7 @@ The template has no state of its own; the controls and the actions carry theirs,
 
 <PropsTable of={OnboardingTemplateStories} />
 
-`productName`, `tagline`, `title`, `progress`, `children` and `actions` are required. `progress` takes the `step` from 1, the `total` of steps the `label` in words, such as Step 4 of 12, which is the visible step and the value the bar reads, and the `name` of the bar, such as Onboarding progress. `back` takes the `label` of the back button and `onBack`; left out, there is no back button. `subtitle` says why the question is asked and `banner` puts an error at the top. `onSubmit` wraps the controls and the actions in one `form` with native validation off, so the primary action needs `type="submit"`; left out, the product handles the actions itself. `mainId` is the target of the product's skip link, and `documentTitle` sets the browser tab. `className` is for documentation previews.
+`productName`, `tagline`, `title`, `progress`, `children` and `actions` are required. `progress` takes the `step` from 1, the `total` of steps the `label` in words, such as Step 4 of 12, which is the visible step and the value the bar reads, and the `name` of the bar, such as Onboarding progress. On a step split in screens, `progress.subStep` takes the `current` part from 1, the `total` of parts and their `label` in words, such as Part 2 of 5: the visible words and the bar's value become Step 11 of 12 · Part 2 of 5, and the bar fills to the step minus one plus the parts done, the value `onboardingProgressValue` returns. `back` takes the `label` of the back button and `onBack`; left out, there is no back button. `subtitle` says why the question is asked and `banner` puts an error at the top. `onSubmit` wraps the controls and the actions in one `form` with native validation off, so the primary action needs `type="submit"`; left out, the product handles the actions itself. `mainId` is the target of the product's skip link, and `documentTitle` sets the browser tab. `className` is for documentation previews.
 
 ## Accessibility
 

@@ -74,4 +74,14 @@ describe('SteppedFormTemplate', () => {
     const field = screen.getByRole('textbox', { name: 'Title' });
     expect(banner.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+
+  it('fits the window and scrolls only the step, keeping the progress and the footer', () => {
+    const { container } = render(<SteppedFormTemplate {...base} />);
+    expect(container.firstElementChild).toHaveClass('h-dvh', 'overflow-hidden');
+    const step = container.querySelector('[data-slot="scroll"]');
+    expect(step).toHaveClass('min-h-0', 'overflow-y-auto', 'scrollbar-brand');
+    expect(step).toContainElement(screen.getByRole('textbox', { name: 'Title' }));
+    expect(step).not.toContainElement(screen.getByRole('progressbar'));
+    expect(step).not.toContainElement(screen.getByRole('button', { name: 'Next' }));
+  });
 });

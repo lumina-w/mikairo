@@ -150,7 +150,7 @@ export function BottomSheet({
         // A scroll container a keyboard must reach to scroll (axe scrollable-region-focusable).
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={scrollable ? 0 : undefined}
-        className="-mx-5 min-h-0 flex-1 overflow-y-auto px-5 focus-visible:outline-(length:--mk-border-width-focus) focus-visible:-outline-offset-(--mk-border-width-focus) focus-visible:outline-action focus-visible:outline-solid"
+        className="-mx-5 min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-brand px-5 focus-visible:outline-(length:--mk-border-width-focus) focus-visible:-outline-offset-(--mk-border-width-focus) focus-visible:outline-action focus-visible:outline-solid"
       >
         {children}
       </div>

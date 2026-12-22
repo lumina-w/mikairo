@@ -31,7 +31,8 @@ export interface AuthShellProps {
 /**
  * The frame of AuthTemplate, internal to the library: the brand panel from 1024 px of its own
  * width and the centred 400 px form column, with an optional banner at its top and the logo on
- * narrower widths. The whole page is the `main` landmark, so the skip link
+ * narrower widths. It is exactly as high as the window and the document never scrolls; only the
+ * column does, when its content cannot fit. The whole page is the `main` landmark, so the skip link
  * lands on the banner first; the brand panel inside it is hidden from assistive technology.
  */
 export function AuthShell({
@@ -43,8 +44,11 @@ export function AuthShell({
   tagline,
 }: AuthShellProps) {
   return (
-    <main id={mainId} className={cn('@container flex min-h-dvh flex-col bg-bg text-fg', className)}>
-      <div className="grid flex-1 @min-[1024px]:grid-cols-2">
+    <main
+      id={mainId}
+      className={cn('@container flex h-dvh flex-col overflow-hidden bg-bg text-fg', className)}
+    >
+      <div className="grid min-h-0 flex-1 @min-[1024px]:grid-cols-2">
         <aside
           aria-hidden="true"
           className="hidden flex-col justify-between gap-8 bg-action p-12 text-on-action @min-[1024px]:flex"
@@ -59,8 +63,14 @@ export function AuthShell({
             ))}
           </span>
         </aside>
-        <div className="flex flex-col items-center justify-center px-6 py-10 @min-[768px]:px-10">
-          <div className="flex w-full max-w-100 flex-col gap-6">
+        {/* The page never scrolls: only when the content cannot fit, such as at 200 percent zoom,
+            this column scrolls, with the thin brand scrollbar. my-auto centres it while it fits and
+            keeps its top reachable once it does not. */}
+        <div
+          data-slot="scroll"
+          className="flex min-h-0 flex-col overflow-y-auto overscroll-contain scrollbar-brand px-6 py-5 @min-[768px]:p-10"
+        >
+          <div className="mx-auto my-auto flex w-full max-w-100 flex-col gap-5 @min-[768px]:gap-6">
             {banner && <div data-slot="banner">{banner}</div>}
             <Logo
               variant="full"

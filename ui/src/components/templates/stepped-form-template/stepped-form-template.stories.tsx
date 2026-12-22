@@ -89,13 +89,14 @@ const meta = {
     progress: { label: 'Step 1 of 7', name: 'Create a habit', step: 1, total: 7 },
     subtitle: 'Choose the area, the category and the subcategory it belongs to.',
     title: 'Place your habit',
+    className: 'h-full',
   },
   argTypes: {
     actions: { control: false },
     banner: { control: false },
     children: { control: false },
   },
-  decorators: [deviceFrame('w-80 p-4', { className: 'p-10' })],
+  decorators: [deviceFrame('h-160 w-90 overflow-hidden border border-border')],
 } satisfies Meta<typeof SteppedFormTemplate>;
 
 export default meta;

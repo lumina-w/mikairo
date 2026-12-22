@@ -5,6 +5,15 @@ import { ProgressBar } from '@/components/atoms/progress-bar/progress-bar';
 import { Text } from '@/components/atoms/text/text';
 import { AuthShell } from '@/components/templates/auth-template/auth-shell';
 
+export interface OnboardingSubStep {
+  /** The current part of the step, from 1. */
+  current: number;
+  /** The part in words, shown after the step and read with it, such as "Part 2 of 5". */
+  label: string;
+  /** The number of parts of the step; greater than 1. */
+  total: number;
+}
+
 export interface OnboardingProgress {
   /** The step in words, shown above the bar and read as its value, such as "Step 4 of 12". */
   label: string;
@@ -12,8 +21,21 @@ export interface OnboardingProgress {
   name: string;
   /** The current step, from 1. */
   step: number;
+  /**
+   * The part of a step split in several screens, such as the first habit (area, name and unit,
+   * minimum and target, frequency, horizon): the bar advances inside the step and the part is
+   * shown after the step's words.
+   */
+  subStep?: OnboardingSubStep;
   /** The number of steps of the journey; greater than 0. */
   total: number;
+}
+
+/** How far the journey is, in steps: a step split in parts advances by a fraction for each part. */
+export function onboardingProgressValue({ step, subStep }: OnboardingProgress): number {
+  if (!subStep || subStep.total <= 1) return step;
+  const part = Math.min(subStep.total, Math.max(1, subStep.current));
+  return step - 1 + part / subStep.total;
 }
 
 export interface OnboardingBack {
@@ -79,6 +101,7 @@ export function OnboardingTemplate({
   tagline,
   title,
 }: OnboardingTemplateProps) {
+  const words = progress.subStep ? `${progress.label} · ${progress.subStep.label}` : progress.label;
   const body = (
     <>
       <div data-slot="content" className="flex flex-col gap-5">
@@ -111,13 +134,13 @@ export function OnboardingTemplate({
         <div className="flex flex-1 flex-col gap-2">
           {/* The bar reads the same words as its value, so the visible copy is not read twice. */}
           <Text as="span" variant="caption" tone="muted" aria-hidden="true">
-            {progress.label}
+            {words}
           </Text>
           <ProgressBar
             size="sm"
             label={progress.name}
-            valueText={progress.label}
-            value={progress.step}
+            valueText={words}
+            value={onboardingProgressValue(progress)}
             max={progress.total}
           />
         </div>

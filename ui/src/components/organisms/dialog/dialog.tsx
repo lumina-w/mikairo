@@ -191,7 +191,10 @@ export function Dialog({
         {lead &&
           (inline ? lead : <RadixDialog.Description asChild>{lead}</RadixDialog.Description>)}
       </div>
-      <div data-part="body" className="-mx-6 min-h-0 flex-1 overflow-y-auto px-6">
+      <div
+        data-part="body"
+        className="-mx-6 min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-brand px-6"
+      >
         {children}
       </div>
       {footer}

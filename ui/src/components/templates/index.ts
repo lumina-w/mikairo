@@ -4,10 +4,14 @@ export { AuthTemplate } from '@/components/templates/auth-template';
 export type { AuthTemplateProps } from '@/components/templates/auth-template';
 export { InterstitialTemplate } from '@/components/templates/interstitial-template';
 export type { InterstitialTemplateProps } from '@/components/templates/interstitial-template';
-export { OnboardingTemplate } from '@/components/templates/onboarding-template';
+export {
+  OnboardingTemplate,
+  onboardingProgressValue,
+} from '@/components/templates/onboarding-template';
 export type {
   OnboardingBack,
   OnboardingProgress,
+  OnboardingSubStep,
   OnboardingTemplateProps,
 } from '@/components/templates/onboarding-template';
 export { PageLoading } from '@/components/templates/page-loading';

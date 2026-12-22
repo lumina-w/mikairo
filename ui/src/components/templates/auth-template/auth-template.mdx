@@ -69,7 +69,7 @@ The brand panel on the start half and the form column centred on the other, with
 
 ## Sizes
 
-AuthTemplate fills the height of the window and lays out by its own width, not the window's. The form column is at most 400 px wide with 24 px of side padding, 40 px from 768 px; the brand panel takes half the width from 1024 px, with 48 px of padding.
+AuthTemplate is exactly as high as the window and lays out by its own width, not the window's. The document never scrolls: only the form column does, with the thin brand scrollbar, when its content cannot fit, such as at 200 percent zoom. The form column is at most 400 px wide with 24 px of side padding and 20 px above and below, 40 px all round from 768 px; the brand panel takes half the width from 1024 px, with 48 px of padding.
 
 <table>
   <thead>
@@ -138,8 +138,11 @@ AuthTemplate fills the height of the window and lays out by its own width, not t
     { part: 'Brand text', token: '--mk-color-on-action' },
     { part: 'Title', token: '--mk-text-style-heading-1' },
     { part: 'Subtitle', token: '--mk-color-fg-muted' },
-    { part: 'Column gap', token: '--mk-space-6' },
+    { part: 'Column gap below 768 px', token: '--mk-space-5' },
+    { part: 'Column gap from 768 px', token: '--mk-space-6' },
     { part: 'Panel padding', token: '--mk-space-12' },
+    { part: 'Scrollbar width, when the content cannot fit', token: '--mk-size-scrollbar' },
+    { part: 'Scrollbar thumb', token: '--mk-color-action' },
   ]}
 />
 

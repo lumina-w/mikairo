@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { OnboardingTemplate } from '@/components/templates/onboarding-template';
+import {
+  OnboardingTemplate,
+  onboardingProgressValue,
+} from '@/components/templates/onboarding-template';
 
 const base = {
   productName: 'Product',
@@ -68,5 +71,39 @@ describe('OnboardingTemplate', () => {
     expect(container.querySelector('form')).toBeNull();
     expect(screen.getByText('Banner').closest('[data-slot="banner"]')).not.toBeNull();
     expect(document.title).toBe('Goal · Product');
+  });
+
+  it('adds the part of a step split in screens to the words and advances the bar by it', () => {
+    const progress = {
+      ...base.progress,
+      step: 11,
+      label: 'Step 11 of 12',
+      subStep: { current: 2, total: 5, label: 'Part 2 of 5' },
+    };
+    render(<OnboardingTemplate {...base} progress={progress} />);
+    const bar = screen.getByRole('progressbar', { name: 'Onboarding progress' });
+    expect(bar).toHaveAttribute('aria-valuetext', 'Step 11 of 12 · Part 2 of 5');
+    expect(bar).toHaveAttribute('aria-valuenow', '10.4');
+    expect(screen.getByText('Step 11 of 12 · Part 2 of 5', { selector: 'span' })).toBeVisible();
+  });
+
+  it('computes the progress of a step in parts, clamping the part to its range', () => {
+    const progress = { ...base.progress, step: 3, total: 5 };
+    expect(onboardingProgressValue(progress)).toBe(3);
+    const part = (current: number, total: number) =>
+      onboardingProgressValue({ ...progress, subStep: { current, total, label: '' } });
+    expect(part(1, 4)).toBe(2.25);
+    expect(part(4, 4)).toBe(3);
+    expect(part(0, 4)).toBe(2.25);
+    expect(part(9, 4)).toBe(3);
+    expect(part(1, 1)).toBe(3);
+  });
+
+  it('fits the window and scrolls only its column', () => {
+    const { container } = render(<OnboardingTemplate {...base} />);
+    expect(container.firstElementChild).toHaveClass('h-dvh', 'overflow-hidden');
+    expect(container.querySelector('[data-slot="scroll"]')).toContainElement(
+      screen.getByRole('progressbar'),
+    );
   });
 });

@@ -59,4 +59,12 @@ describe('AuthTemplate', () => {
     expect(container.querySelector('[data-slot="banner"]')).toBeNull();
     expect(document.title).toBe('Sign in · Product');
   });
+
+  it('fits the window and scrolls only its column, never the document', () => {
+    const { container } = render(<AuthTemplate {...base} />);
+    expect(container.firstElementChild).toHaveClass('h-dvh', 'overflow-hidden');
+    const column = container.querySelector('[data-slot="scroll"]');
+    expect(column).toHaveClass('min-h-0', 'overflow-y-auto', 'scrollbar-brand');
+    expect(column).toContainElement(screen.getByRole('heading', { level: 1 }));
+  });
 });

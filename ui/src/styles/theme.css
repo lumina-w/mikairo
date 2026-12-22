@@ -373,14 +373,16 @@
 
 /* Every state change of a control (hover, press, focus, check, disable) eases in and out. */
 /*
- * A thin scrollbar in the brand color with no arrow buttons, for panels that scroll inside a
- * control, such as the TimeList columns. Chromium and Safari take the WebKit parts (the standard
+ * The one scrollbar of the library: `size-scrollbar` thin, in the `action` color of the current
+ * theme, with no arrow buttons. Every area that scrolls takes it: the TimeList columns, the panels of
+ * Popover and SelectField, the bodies of Dialog and BottomSheet, the wide tables and the column of
+ * the full-screen templates when its content cannot fit. Chromium and Safari take the WebKit parts (the standard
  * properties would bring back the arrows there); Firefox takes the standard ones.
  */
 @utility scrollbar-brand {
   &::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: var(--mk-size-scrollbar);
+    height: var(--mk-size-scrollbar);
   }
   &::-webkit-scrollbar-button {
     display: none;

@@ -12,7 +12,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 The stepped form template is the page of a form split in steps inside the app, such as creating a habit at `/habits/new` in seven steps, which the onboarding reuses. Each step shows its own title and fields; the template keeps the same frame around them so the person always knows where they are, how to go back and how to leave.
 
-SteppedFormTemplate sits in the `main` of the [AppShell](?path=/docs/templates-appshell--docs), in a centred column up to 640 px wide. It renders a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that closes the form, the [ProgressBar](?path=/docs/atoms-progressbar--docs) of the steps with its words in a [Text](?path=/docs/atoms-text--docs), the step's title and subtitle, and a footer with a secondary [Button](?path=/docs/atoms-button--docs) Back. The fields, the primary action and an optional [Banner](?path=/docs/molecules-banner--docs) come from the product, such as a [TreePicker](?path=/docs/organisms-treepicker--docs) or a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs).
+SteppedFormTemplate is a full-screen page without the bars of the [AppShell](?path=/docs/templates-appshell--docs): as high as the window, in a centred column up to 640 px wide. The document never scrolls; only the step, between the progress and the footer, scrolls when its content cannot fit, with the thin brand scrollbar. It renders a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) that closes the form, the [ProgressBar](?path=/docs/atoms-progressbar--docs) of the steps with its words in a [Text](?path=/docs/atoms-text--docs), the step's title and subtitle, and a footer with a secondary [Button](?path=/docs/atoms-button--docs) Back. The fields, the primary action and an optional [Banner](?path=/docs/molecules-banner--docs) come from the product, such as a [TreePicker](?path=/docs/organisms-treepicker--docs) or a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs).
 
 ## When to use
 
@@ -137,6 +137,8 @@ The action names what the form does, such as Create habit, with a check icon.
     { part: 'Column gap', token: '--mk-space-6' },
     { part: 'Gap above the footer', token: '--mk-space-8' },
     { part: 'Gap between footer buttons', token: '--mk-space-3' },
+    { part: 'Scrollbar width, when the content cannot fit', token: '--mk-size-scrollbar' },
+    { part: 'Scrollbar thumb', token: '--mk-color-action' },
   ]}
 />
 

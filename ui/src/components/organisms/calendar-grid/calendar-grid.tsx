@@ -235,7 +235,7 @@ export function CalendarGrid({
       .sort((a, b) => (a.date < b.date ? -1 : 1));
     return (
       <div className={cn('flex flex-col gap-3', className)}>
-        <Card padding="sm" className="overflow-x-auto">
+        <Card padding="sm" className="overflow-x-auto scrollbar-brand">
           <table className="w-full border-collapse text-left">
             <caption className="sr-only">{ariaLabel}</caption>
             <thead>
@@ -276,7 +276,7 @@ export function CalendarGrid({
 
   return (
     <div className={cn('flex flex-col gap-3', className)}>
-      <Card padding="sm" className="overflow-x-auto">
+      <Card padding="sm" className="overflow-x-auto scrollbar-brand">
         <table
           ref={gridRef}
           // The WAI-ARIA grid pattern: a table with the grid role, its cells moved by the arrows.

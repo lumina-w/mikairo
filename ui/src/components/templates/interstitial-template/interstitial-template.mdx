@@ -37,7 +37,7 @@ InterstitialTemplate has the frame of the [AuthTemplate](?path=/docs/templates-a
 7. **Answers:** two [Buttons](?path=/docs/atoms-button--docs) at full width, 12 px apart: the one that goes on first.
 8. **Footer:** optional links, centred, such as the full policy and the terms.
 
-The parts of the column are 24 px apart.
+The parts of the column are 20 px apart, 24 px from 768 px.
 
 <ThemePreview of={InterstitialTemplateStories.Playground} />
 
@@ -136,9 +136,12 @@ The template has no state of its own; the answers carry theirs, such as a Button
     { part: 'Brand text', token: '--mk-color-on-action' },
     { part: 'Title', token: '--mk-text-style-heading-1' },
     { part: 'Subtitle', token: '--mk-color-fg-muted' },
-    { part: 'Column gap', token: '--mk-space-6' },
+    { part: 'Column gap below 768 px', token: '--mk-space-5' },
+    { part: 'Column gap from 768 px', token: '--mk-space-6' },
     { part: 'Gap between answers', token: '--mk-space-3' },
     { part: 'Panel padding', token: '--mk-space-12' },
+    { part: 'Scrollbar width, when the content cannot fit', token: '--mk-size-scrollbar' },
+    { part: 'Scrollbar thumb', token: '--mk-color-action' },
   ]}
 />
 

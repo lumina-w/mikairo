@@ -42,14 +42,14 @@ const meta = {
     onSubmit: (event) => event.preventDefault(),
     children: intent,
     actions: continueAction,
-    className: 'min-h-0',
+    className: 'h-full',
   },
   argTypes: {
     actions: { control: false },
     banner: { control: false },
     children: { control: false },
   },
-  decorators: [deviceFrame('w-80')],
+  decorators: [deviceFrame('h-160 w-90 overflow-hidden border border-border')],
 } satisfies Meta<typeof OnboardingTemplate>;
 
 export default meta;
@@ -96,6 +96,27 @@ export const WithSkip: Story = {
   },
 };
 
+// A step split in screens: the bar advances one fifth of step 11 with each part.
+export const SubStep: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Name it and pick its unit',
+    subtitle: 'The name you will see every day, and what you count.',
+    progress: {
+      step: 11,
+      total: 12,
+      label: 'Step 11 of 12',
+      name: 'Onboarding progress',
+      subStep: { current: 2, total: 5, label: 'Part 2 of 5' },
+    },
+    children: (
+      <Text variant="body" tone="muted">
+        The name and unit fields go here.
+      </Text>
+    ),
+  },
+};
+
 export const WithBanner: Story = {
   tags: ['!dev'],
   args: {
@@ -120,5 +141,4 @@ export const WithBanner: Story = {
 export const Desktop: Story = {
   tags: ['!dev'],
   parameters: { desktop: true },
-  args: { className: 'h-full' },
 };

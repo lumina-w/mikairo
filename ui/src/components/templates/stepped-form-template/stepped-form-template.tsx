@@ -67,8 +67,10 @@ export interface SteppedFormTemplateProps {
 /**
  * The page of a form split in steps, such as creating a habit: a close button and the progress
  * of the form, the step's title as the page heading, its fields, and a footer with Back and the
- * primary action. It sits in the `main` of the AppShell, in a column up to 640 px wide; the fields
- * and the footer are one `form` with native validation off, so Enter and the action go on.
+ * primary action. It is a full-screen page, as high as the window and without the AppShell's bars,
+ * in a column up to 640 px wide: the document never scrolls, only the step between the progress and
+ * the footer when it cannot fit. The fields and the footer are one `form` with native validation
+ * off, so Enter and the action go on.
  */
 export function SteppedFormTemplate({
   actions,
@@ -85,9 +87,14 @@ export function SteppedFormTemplate({
   title,
 }: SteppedFormTemplateProps) {
   return (
-    <div className={cn('mx-auto flex w-full max-w-160 flex-col gap-6 pb-6', className)}>
+    <div
+      className={cn(
+        'mx-auto flex h-dvh w-full max-w-160 flex-col gap-6 overflow-hidden px-4 pt-2 pb-4 md:px-6',
+        className,
+      )}
+    >
       {documentTitle && <title>{documentTitle}</title>}
-      <div data-slot="progress" className="flex min-h-tap items-center gap-2">
+      <div data-slot="progress" className="flex min-h-tap shrink-0 items-center gap-2">
         <IconButton
           variant="ghost"
           icon={X}
@@ -109,29 +116,37 @@ export function SteppedFormTemplate({
           />
         </div>
       </div>
-      <div className="flex flex-col gap-2">
-        <Text as="h1" variant="heading1">
-          {title}
-        </Text>
-        {subtitle && (
-          <Text as="p" variant="body" tone="muted">
-            {subtitle}
-          </Text>
-        )}
-      </div>
-      {banner}
-      <form noValidate onSubmit={onSubmit} className="flex flex-col gap-8">
+      <form noValidate onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col gap-8">
+        {/* The page never scrolls: the progress and the actions stay put, and only this part
+            scrolls, with the thin brand scrollbar, when the step cannot fit, such as at 200 percent
+            zoom. */}
         <div
-          data-slot="content"
-          aria-busy={busy || undefined}
-          inert={busy || undefined}
-          className="flex flex-col gap-6"
+          data-slot="scroll"
+          className="-mx-1 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain scrollbar-brand px-1"
         >
-          {children}
+          <div className="flex flex-col gap-2">
+            <Text as="h1" variant="heading1">
+              {title}
+            </Text>
+            {subtitle && (
+              <Text as="p" variant="body" tone="muted">
+                {subtitle}
+              </Text>
+            )}
+          </div>
+          {banner}
+          <div
+            data-slot="content"
+            aria-busy={busy || undefined}
+            inert={busy || undefined}
+            className="flex flex-col gap-6"
+          >
+            {children}
+          </div>
         </div>
         <div
           data-slot="actions"
-          className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex shrink-0 flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between"
         >
           {back ? (
             <div inert={busy || undefined} className="flex flex-col">

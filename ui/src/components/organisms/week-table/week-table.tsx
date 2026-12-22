@@ -213,7 +213,7 @@ export function WeekTable({
         // Focusable so a keyboard can scroll the table sideways on a narrow screen.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="overflow-x-auto rounded-control focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-offset-(--mk-offset-focus) focus-visible:outline-action focus-visible:outline-solid"
+        className="overflow-x-auto scrollbar-brand rounded-control focus-visible:outline-(length:--mk-border-width-focus) focus-visible:outline-offset-(--mk-offset-focus) focus-visible:outline-action focus-visible:outline-solid"
       >
         <table className="w-full min-w-max border-collapse">
           <caption id={captionId} className="sr-only">

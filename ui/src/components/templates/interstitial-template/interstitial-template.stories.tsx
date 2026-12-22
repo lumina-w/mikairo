@@ -61,7 +61,7 @@ const meta = {
     children: changes,
     actions: renewalActions,
     footer: renewalFooter,
-    className: 'min-h-0',
+    className: 'h-full',
   },
   argTypes: {
     actions: { control: false },
@@ -69,7 +69,7 @@ const meta = {
     children: { control: false },
     footer: { control: false },
   },
-  decorators: [deviceFrame('w-80')],
+  decorators: [deviceFrame('h-160 w-90 overflow-hidden border border-border')],
 } satisfies Meta<typeof InterstitialTemplate>;
 
 export default meta;
@@ -105,7 +105,6 @@ export const Restore: Story = {
 export const Desktop: Story = {
   tags: ['!dev'],
   parameters: { desktop: true },
-  args: { className: 'h-full' },
 };
 
 export const WithBanner: Story = {
