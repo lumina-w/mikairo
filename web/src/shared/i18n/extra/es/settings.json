@@ -13,7 +13,6 @@
     "linkedHabits_other": "{{count}} hábitos vinculados",
     "synced": "Sincronización solicitada.",
     "never": "Nunca",
-    "connectedToast": "Calendario conectado.",
     "eventsThisWeek_one": "{{count}} evento esta semana",
     "eventsThisWeek_other": "{{count}} eventos esta semana",
     "disconnectHelp": "Si lo desconectas, tus hábitos vinculados pierden su bloque, conservan su historial y Sesiones queda bloqueado hasta reconectar."

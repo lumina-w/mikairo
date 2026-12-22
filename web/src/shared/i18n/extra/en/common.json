@@ -63,5 +63,24 @@
   },
   "status": {
     "partial": "Partial"
+  },
+  "calendarConnect": {
+    "connectedTitle": "Google Calendar connected",
+    "connectedBody": "Your events arrive on the next sync. Choose which calendars to include.",
+    "chooseCalendars": "Choose calendars",
+    "errorTitle": "We could not connect Google Calendar",
+    "tryAgain": "Try again",
+    "dismiss": "Close",
+    "errors": {
+      "invalid_state": "The connection took too long or was opened in another tab. Try again from here.",
+      "access_denied": "You did not allow reading your calendar. You can try again any time.",
+      "invalid_scope": "We only need permission to read your calendar. Try again and accept it.",
+      "invalid_grant": "Google did not accept the authorization. Try again.",
+      "rate_limited": "Google is getting too many requests. Wait a moment and try again.",
+      "provider_error": "Google did not respond properly. Try again in a few minutes.",
+      "sync_token_expired": "The sync with Google expired. Try again.",
+      "generic": "Something went wrong while connecting. Try again."
+    },
+    "connecting": "Opening Google"
   }
 }

@@ -2,10 +2,11 @@ import { StatusText } from '@/shared/ui/atoms/status-text';
 import { SupportingText } from '@/shared/ui/atoms/supporting-text';
 import { Stack } from '@/shared/ui/atoms/stack';
 import { CalendarDays } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Stack as LibraryStack } from '@mikairo/ui';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
+import { CalendarConnectResult } from '@/features/integrations/calendar-connect-result';
 import {
   useCalendarIntegration,
   useCalendarSources,
@@ -30,7 +31,6 @@ export function SettingsCalendar() {
   const { t, i18n } = useTranslation(['settings', 'common']);
   const online = useOnline();
   const me = useMe();
-  const [params, setParams] = useSearchParams();
   const integration = useCalendarIntegration();
   const connected = integration.data?.connected === true;
   const sources = useCalendarSources(connected);
@@ -39,12 +39,12 @@ export function SettingsCalendar() {
   const sync = useSyncCalendar();
   const update = useUpdateCalendarSource();
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
-
-  useEffect(() => {
-    if (params.get('connected') !== '1') return;
-    toast.success(t('calendar.connectedToast'));
-    setParams({}, { replace: true });
-  }, [params, setParams, t]);
+  const calendarListId = useId();
+  const chooseCalendars = () => {
+    const list = document.getElementById(calendarListId);
+    list?.scrollIntoView({ block: 'start' });
+    list?.focus();
+  };
 
   if (integration.isPending) return <PageLoader />;
   const connection = integration.data?.connection;
@@ -59,19 +59,23 @@ export function SettingsCalendar() {
 
   if (!connected || !connection) {
     return (
-      <IntegrationConnectCard
-        title={t('calendar.title')}
-        description={t('calendar.connectHelp')}
-        actionLabel={t('calendar.connect')}
-        error={connect.isError ? t('onboarding:step3.connectError') : undefined}
-        loading={connect.isPending}
-        onConnect={() => connect.mutate()}
-      />
+      <Stack gap="6">
+        <CalendarConnectResult returnTo="settings" />
+        <IntegrationConnectCard
+          title={t('calendar.title')}
+          description={t('calendar.connectHelp')}
+          actionLabel={t('calendar.connect')}
+          error={connect.isError ? t('onboarding:step3.connectError') : undefined}
+          loading={connect.isPending}
+          onConnect={() => connect.mutate()}
+        />
+      </Stack>
     );
   }
 
   return (
     <Stack gap="6">
+      <CalendarConnectResult returnTo="settings" onChooseCalendars={chooseCalendars} />
       {connection.status !== 'active' ? (
         <Banner
           variant="warning"
@@ -89,22 +93,24 @@ export function SettingsCalendar() {
           trailing={<StatusText>{t(`calendar.status.${connection.status}`)}</StatusText>}
         />
       </ListSection>
-      <ListSection title={t('calendar.included')} footer={t('calendar.includedHelp')}>
-        {(sources.data ?? []).map((source) => (
-          <CheckboxListRow
-            key={source.id}
-            title={source.name}
-            subtitle={
-              source.included
-                ? `${t('calendar.eventsThisWeek', { count: source.events_this_week })} · ${t('calendar.linkedHabits', { count: source.linked_habits })}`
-                : t('calendar.linkedHabits', { count: source.linked_habits })
-            }
-            checked={source.included}
-            disabled={update.isPending}
-            onChange={(included) => update.mutate({ id: source.id, included })}
-          />
-        ))}
-      </ListSection>
+      <LibraryStack id={calendarListId} tabIndex={-1}>
+        <ListSection title={t('calendar.included')} footer={t('calendar.includedHelp')}>
+          {(sources.data ?? []).map((source) => (
+            <CheckboxListRow
+              key={source.id}
+              title={source.name}
+              subtitle={
+                source.included
+                  ? `${t('calendar.eventsThisWeek', { count: source.events_this_week })} · ${t('calendar.linkedHabits', { count: source.linked_habits })}`
+                  : t('calendar.linkedHabits', { count: source.linked_habits })
+              }
+              checked={source.included}
+              disabled={update.isPending}
+              onChange={(included) => update.mutate({ id: source.id, included })}
+            />
+          ))}
+        </ListSection>
+      </LibraryStack>
       <ListSection title={t('calendar.sync')}>
         <ListRow title={t('calendar.lastSync')} value={lastSync} />
         <ListRow

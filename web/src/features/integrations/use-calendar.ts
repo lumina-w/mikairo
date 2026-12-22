@@ -15,15 +15,24 @@ export function useCalendarIntegration(options: { enabled?: boolean } = {}) {
   });
 }
 
-/** Starts the Google Calendar OAuth flow: the server returns the authorization URL (no client id in the bundle). */
-type ReturnTo = 'settings' | 'today' | 'habit_form';
+/** Where the OAuth callback sends the user back to (flow 12). */
+export type ReturnTo = 'settings' | 'today' | 'habit_form';
 
-/** Sends the user to Google; the callback brings them back to `returnTo` (flow 12). */
-export function useConnectGoogleCalendar(returnTo: ReturnTo = 'settings') {
+/**
+ * Starts the Google Calendar OAuth flow: the server returns the authorization URL (no client id in
+ * the bundle). By default it sends the user to Google at once; with `redirect: false` the caller
+ * goes there itself, after work that must finish first (onboarding step 12).
+ */
+export function useConnectGoogleCalendar(
+  returnTo: ReturnTo = 'settings',
+  { redirect = true }: { redirect?: boolean } = {},
+) {
   return useMutation({
     mutationFn: () =>
       unwrap(api.POST('/integrations/google-calendar/connect', { body: { return_to: returnTo } })),
-    onSuccess: ({ authorization_url }) => window.location.assign(authorization_url),
+    onSuccess: ({ authorization_url }) => {
+      if (redirect) window.location.assign(authorization_url);
+    },
   });
 }
 

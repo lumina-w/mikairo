@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
+import { CalendarConnectResult } from '@/features/integrations/calendar-connect-result';
 import { Button } from '@/shared/ui/atoms/button';
 import { EmptyState } from '@/shared/ui/molecules/empty-state';
 import { Page } from '@/shared/ui/templates/page';
@@ -12,8 +13,10 @@ import { Page } from '@/shared/ui/templates/page';
 export function RedesignPage() {
   const { t } = useTranslation('common');
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   return (
     <Page title={t('redesign.title')}>
+      <CalendarConnectResult returnTo={pathname === '/habits/new' ? 'habit_form' : 'today'} />
       <EmptyState
         title={t('redesign.title')}
         body={t('redesign.body')}

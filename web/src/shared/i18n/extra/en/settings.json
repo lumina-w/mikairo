@@ -13,7 +13,6 @@
     "linkedHabits_other": "{{count}} linked habits",
     "synced": "Sync requested.",
     "never": "Never",
-    "connectedToast": "Calendar connected.",
     "eventsThisWeek_one": "{{count}} event this week",
     "eventsThisWeek_other": "{{count}} events this week",
     "disconnectHelp": "If you disconnect, your linked habits lose their block, keep their history and Sessions stays locked until you reconnect."

@@ -105,7 +105,15 @@ export const categoryHabitHandlers = [
     });
     return HttpResponse.json(habit);
   }),
-  http.post('/integrations/google-calendar/connect', () =>
-    HttpResponse.json({ authorization_url: '/settings/calendar?connected=1' }),
-  ),
+  http.post('/integrations/google-calendar/connect', async ({ request }) => {
+    // Stands in for Google and the callback: straight back to `return_to` as connected (flow 12).
+    const returnTo = (await request.json())?.return_to;
+    const path =
+      returnTo === 'today'
+        ? '/today'
+        : returnTo === 'habit_form'
+          ? '/habits/new'
+          : '/settings/calendar';
+    return HttpResponse.json({ authorization_url: `${path}?result=connected` });
+  }),
 ];

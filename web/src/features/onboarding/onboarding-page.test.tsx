@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { Route, Routes, useLocation } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { User } from '@/features/account/use-me';
 import { OnboardingPage } from '@/features/onboarding/onboarding-page';
 import type { Habit } from '@/features/habits/use-habits';
@@ -233,5 +233,84 @@ describe('onboarding page', () => {
       await screen.findByText('Elige una subcategoría de las áreas que escogiste.'),
     ).toBeInTheDocument();
     expect(screen.getByTestId('path')).toHaveTextContent('/welcome/first-habit');
+  });
+
+  describe('calendar step', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    function atCalendarStep(connect: () => Response) {
+      const answered: OnboardingAnswers = {
+        intent: 'build',
+        focus_areas: ['health'],
+        experience_level: 3,
+        main_obstacle: 'time',
+        daily_minutes: '15',
+        current_tracking: 'none',
+        updated_at: null,
+      };
+      pendingAccount();
+      const user = example<User>('getMe');
+      localStorage.setItem(
+        `onboarding:${user.id}`,
+        JSON.stringify({ preferences: true, plan: true }),
+      );
+      const calls: string[] = [];
+      server.use(
+        http.get('/me/onboarding-answers', () => HttpResponse.json(answered)),
+        http.get('/habits', () =>
+          HttpResponse.json({
+            count: 1,
+            next: null,
+            previous: null,
+            results: [example<Habit>('getHabit')],
+          }),
+        ),
+        http.post('/integrations/google-calendar/connect', () => {
+          calls.push('connect');
+          return connect();
+        }),
+        http.patch('/me', () => {
+          calls.push('complete');
+          return HttpResponse.json({ ...user, onboarding_completed_at: '2026-12-22T15:00:00Z' });
+        }),
+      );
+      const assign = vi.fn();
+      vi.spyOn(window, 'location', 'get').mockReturnValue(
+        Object.assign(new URL(window.location.href), { assign }) as unknown as Location,
+      );
+      return { assign, calls };
+    }
+
+    it('gets the Google address first, then completes the onboarding and opens Google', async () => {
+      const { assign, calls } = atCalendarStep(() =>
+        HttpResponse.json({ authorization_url: 'https://accounts.google.com/o/oauth2' }),
+      );
+      const { user } = renderAt('/welcome');
+      await waitFor(() =>
+        expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'),
+      );
+      await user.click(screen.getByRole('button', { name: /Conectar/ }));
+      await waitFor(() =>
+        expect(assign).toHaveBeenCalledWith('https://accounts.google.com/o/oauth2'),
+      );
+      expect(calls).toEqual(['connect', 'complete']);
+    });
+
+    it('does not complete the onboarding when the connection cannot start', async () => {
+      const { assign, calls } = atCalendarStep(() =>
+        HttpResponse.json(
+          { type: 'about:blank', title: 'Server error', status: 500, code: 'server_error' },
+          { status: 500 },
+        ),
+      );
+      const { user } = renderAt('/welcome');
+      await waitFor(() =>
+        expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar'),
+      );
+      await user.click(screen.getByRole('button', { name: /Conectar/ }));
+      await waitFor(() => expect(calls).toEqual(['connect']));
+      expect(assign).not.toHaveBeenCalled();
+      expect(screen.getByTestId('path')).toHaveTextContent('/welcome/calendar');
+    });
   });
 });

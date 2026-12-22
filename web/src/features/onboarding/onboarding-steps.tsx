@@ -544,19 +544,20 @@ export function CalendarStep({ user, onIncomplete }: StepProps & { onIncomplete:
   const { t } = useTranslation('onboarding');
   const navigate = useNavigate();
   const update = useUpdateMe();
-  const connect = useConnectGoogleCalendar('today');
+  const connect = useConnectGoogleCalendar('today', { redirect: false });
   const [choice, setChoice] = useState<'connect' | 'later' | null>(null);
-  const finish = (next: 'connect' | 'later') => {
+  // Completing the onboarding updates the account optimistically, which sends the page to /today
+  // and unmounts this step, so the authorization URL is fetched first and the rest is awaited.
+  const finish = async (next: 'connect' | 'later') => {
     setChoice(next);
-    update.mutate(
-      { onboarding_completed: true },
-      {
-        onSuccess: () => (next === 'connect' ? connect.mutate() : void navigate('/today')),
-        onError: (error) => {
-          if (isApiError(error) && error.code === 'onboarding_incomplete') onIncomplete();
-        },
-      },
-    );
+    try {
+      const authorization = next === 'connect' ? await connect.mutateAsync() : undefined;
+      await update.mutateAsync({ onboarding_completed: true });
+      if (authorization) window.location.assign(authorization.authorization_url);
+      else void navigate('/today');
+    } catch (error) {
+      if (isApiError(error) && error.code === 'onboarding_incomplete') onIncomplete();
+    }
   };
   const failed =
     connect.isError ||
@@ -571,13 +572,13 @@ export function CalendarStep({ user, onIncomplete }: StepProps & { onIncomplete:
       title={t('step3.title')}
       subtitle={t('step3.subtitle')}
       failed={failed}
-      onContinue={() => finish(choice ?? 'later')}
+      onContinue={() => void finish(choice ?? 'later')}
       actions={
         <Stack gap={3}>
           <Button
             icon={CalendarPlus}
             fullWidth
-            onClick={() => finish('connect')}
+            onClick={() => void finish('connect')}
             {...busy(connecting, t('actions.saving'))}
           >
             {t('step3.connect')}
@@ -586,7 +587,7 @@ export function CalendarStep({ user, onIncomplete }: StepProps & { onIncomplete:
             variant="secondary"
             icon={ArrowRightIcon}
             fullWidth
-            onClick={() => finish('later')}
+            onClick={() => void finish('later')}
             {...busy(leaving, t('actions.saving'))}
           >
             {t('step3.later')}
