@@ -313,7 +313,7 @@ export function PreferencesStep({ user }: StepProps) {
     <StepFrame
       step="preferences"
       hasPassword={user.has_password}
-      title={t('step1.title', { appName: '' }).trim()}
+      title={t('step1.title', { appName: env.appName })}
       subtitle={t('step1.subtitle')}
       saving={update.isPending}
       failed={update.isError}

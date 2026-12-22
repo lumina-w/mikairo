@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { HttpResponse } from 'msw';
 import { Route, Routes, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { env } from '@/app/env/env';
 import type { User } from '@/features/account/use-me';
 import { OnboardingPage } from '@/features/onboarding/onboarding-page';
 import type { Habit } from '@/features/habits/use-habits';
@@ -123,6 +124,15 @@ describe('onboarding page', () => {
         'true',
       ),
     );
+  });
+
+  it('names the product in the preferences title', async () => {
+    pendingAccount();
+    localStorage.clear();
+    renderAt('/welcome/preferences');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: `Hagamos ${env.appName} tuyo` }),
+    ).toBeInTheDocument();
   });
 
   it('skips the password step of an account that has one', async () => {
