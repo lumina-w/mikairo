@@ -67,4 +67,11 @@ describe('AuthTemplate', () => {
     expect(column).toHaveClass('min-h-0', 'overflow-y-auto', 'scrollbar-brand');
     expect(column).toContainElement(screen.getByRole('heading', { level: 1 }));
   });
+
+  it('keeps phone spacing tight so a sign-in fits a 360 by 640 window', () => {
+    const { container } = render(<AuthTemplate {...base} />);
+    const column = container.querySelector('[data-slot="scroll"]');
+    expect(column).toHaveClass('py-4', '@min-[768px]:p-10');
+    expect(column?.firstElementChild).toHaveClass('gap-4', '@min-[768px]:gap-6');
+  });
 });

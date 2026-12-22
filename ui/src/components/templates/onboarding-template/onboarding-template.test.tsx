@@ -106,4 +106,12 @@ describe('OnboardingTemplate', () => {
       screen.getByRole('progressbar'),
     );
   });
+
+  it('keeps the controls closer on a phone', () => {
+    const { container } = render(<OnboardingTemplate {...base} />);
+    expect(container.querySelector('[data-slot="content"]')).toHaveClass(
+      'gap-4',
+      '@min-[768px]:gap-5',
+    );
+  });
 });

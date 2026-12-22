@@ -37,10 +37,10 @@ OnboardingTemplate has the frame of the [AuthTemplate](?path=/docs/templates-aut
 6. **Progress bar:** a `sm` [ProgressBar](?path=/docs/atoms-progressbar--docs) under the step, filled to the step of the total (a step in parts advances by a fraction for each part), named by `progress.name` and reading the step in words as its value.
 7. **Title:** the question of the step, a [Text](?path=/docs/atoms-text--docs) `h1` in the `heading-1` style.
 8. **Subtitle:** an optional sentence in the `body` style in `fg-muted` that says why it is asked, 8 px under the title.
-9. **Controls:** the question's controls, 20 px apart, such as a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs).
+9. **Controls:** the question's controls, 16 px apart (20 px from 768 px), such as a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs).
 10. **Footer action:** a [Button](?path=/docs/atoms-button--docs) at full width, such as Continue, and an optional second one, 12 px apart.
 
-The parts of the column are 20 px apart, 24 px from 768 px. The back button, the step and the bar share one row at least 44 px high, 8 px apart. With `onSubmit`, the controls and the footer action are one form.
+The parts of the column are 16 px apart, 24 px from 768 px. The back button, the step and the bar share one row at least 44 px high, 8 px apart. With `onSubmit`, the controls and the footer action are one form, 20 px apart (24 px from 768 px).
 
 <ThemePreview of={OnboardingTemplateStories.Playground} />
 
@@ -164,9 +164,12 @@ The template has no state of its own; the controls and the actions carry theirs,
     { part: 'Progress row height', token: '--mk-size-tap' },
     { part: 'Title', token: '--mk-text-style-heading-1' },
     { part: 'Step and subtitle', token: '--mk-color-fg-muted' },
-    { part: 'Column gap below 768 px', token: '--mk-space-5' },
+    { part: 'Column gap below 768 px', token: '--mk-space-4' },
     { part: 'Column gap from 768 px', token: '--mk-space-6' },
-    { part: 'Gap between controls', token: '--mk-space-5' },
+    { part: 'Gap between controls below 768 px', token: '--mk-space-4' },
+    { part: 'Gap between controls from 768 px', token: '--mk-space-5' },
+    { part: 'Gap between the controls and the action below 768 px', token: '--mk-space-5' },
+    { part: 'Gap between the controls and the action from 768 px', token: '--mk-space-6' },
     { part: 'Gap between actions', token: '--mk-space-3' },
     { part: 'Gap in the progress row', token: '--mk-space-2' },
     { part: 'Panel padding', token: '--mk-space-12' },

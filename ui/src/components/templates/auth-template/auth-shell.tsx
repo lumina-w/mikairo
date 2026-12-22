@@ -68,9 +68,9 @@ export function AuthShell({
             keeps its top reachable once it does not. */}
         <div
           data-slot="scroll"
-          className="flex min-h-0 flex-col overflow-y-auto overscroll-contain scrollbar-brand px-6 py-5 @min-[768px]:p-10"
+          className="flex min-h-0 flex-col overflow-y-auto overscroll-contain scrollbar-brand px-6 py-4 @min-[768px]:p-10"
         >
-          <div className="mx-auto my-auto flex w-full max-w-100 flex-col gap-5 @min-[768px]:gap-6">
+          <div className="mx-auto my-auto flex w-full max-w-100 flex-col gap-4 @min-[768px]:gap-6">
             {banner && <div data-slot="banner">{banner}</div>}
             <Logo
               variant="full"

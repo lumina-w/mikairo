@@ -104,7 +104,7 @@ export function OnboardingTemplate({
   const words = progress.subStep ? `${progress.label} · ${progress.subStep.label}` : progress.label;
   const body = (
     <>
-      <div data-slot="content" className="flex flex-col gap-5">
+      <div data-slot="content" className="flex flex-col gap-4 @min-[768px]:gap-5">
         {children}
       </div>
       <div data-slot="actions" className="flex flex-col gap-3">
@@ -156,7 +156,7 @@ export function OnboardingTemplate({
         )}
       </div>
       {onSubmit ? (
-        <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
+        <form noValidate onSubmit={onSubmit} className="flex flex-col gap-5 @min-[768px]:gap-6">
           {body}
         </form>
       ) : (
