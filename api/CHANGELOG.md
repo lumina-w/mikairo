@@ -152,6 +152,11 @@ the Lúmina W release standard (`docs/release-standard.md` in
   deleted through a queryset no longer fails on sync tombstones; the dev
   image has GNU gettext, so `pnpm --filter api run i18n` works again, and the
   catalogs dropped their obsolete messages.
+- 21-12-2026: `manage.py check --deploy` is clean: every shared choice set
+  has one stable schema name (no more hash suffixes such as
+  `Status217Enum`) and every list view declares its model for the schema
+  generator, so the 69 `drf_spectacular.W001` warnings are gone. Contract
+  operations are unchanged.
 - 10-11-2026: verification and password reset emails link to the PWA routes
   of `frontend-architecture.md` (`/verify-email?key=`, `/forgot-password`,
   `/reset-password?key=`) instead of the allauth default paths.
