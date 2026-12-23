@@ -11,7 +11,7 @@ const base = {
 };
 
 describe('HorizonCard', () => {
-  it('is a region named by its title, with the result, the dates and the detail', () => {
+  it('is a region named by its title, with the result, the dates and the detail (WCAG 1.3.1)', () => {
     render(<HorizonCard {...base} detail="Day 21 of 30" />);
     const region = screen.getByRole('region', { name: '30 day horizon' });
     expect(region).toHaveTextContent('1 Dec to 30 Dec');
@@ -23,7 +23,7 @@ describe('HorizonCard', () => {
     );
   });
 
-  it('draws the compliance on a bar with the threshold and says it in words', () => {
+  it('draws the compliance on a bar with the threshold and says it in words (WCAG 4.1.2)', () => {
     render(<HorizonCard {...base} />);
     const bar = screen.getByRole('progressbar', { name: '30 day horizon' });
     expect(bar).toHaveAttribute('aria-valuenow', '84');
@@ -57,5 +57,14 @@ describe('HorizonCard', () => {
     expect(screen.getByRole('region')).toContainElement(
       screen.getByRole('button', { name: 'Archive habit' }),
     );
+  });
+
+  it('says the result and the compliance in words, not by colour alone (WCAG 1.4.1)', () => {
+    render(<HorizonCard {...base} result="failed" resultLabel="Failed" />);
+    expect(screen.getByText('Failed').closest('[data-tone]')).toHaveAttribute(
+      'data-tone',
+      'warning',
+    );
+    expect(screen.getByText('84 % of 90 % needed')).toHaveAttribute('data-part', 'compliance');
   });
 });

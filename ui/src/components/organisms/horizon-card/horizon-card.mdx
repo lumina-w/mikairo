@@ -27,9 +27,11 @@ A horizon card shows the implementation horizon of a habit on its detail page, f
 5. **Compliance (optional):** the bar, its tone from the result, with the threshold marker, and the compliance in words.
 6. **Offer (optional):** what follows a closed horizon, such as a Banner.
 
-<ThemePreview of={HorizonCardStories.Playground} />
+<ThemePreview of={HorizonCardStories.Playground} layout="light" />
 
 ## Variants
+
+One per `result`: its pill, its icon and the tone of its bar.
 
 ### Open
 
@@ -39,7 +41,20 @@ An hourglass in the info tone, and a bar in `action` (`open`).
 
 **When not to use:** for a horizon whose due days were all archived; it stays open, so say it in `detail`.
 
-<ThemePreview of={HorizonCardStories.Playground} />
+<ThemePreview of={HorizonCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'info, Hourglass',
+    },
+    { part: 'Bar', component: 'Atoms/ProgressBar', token: '--mk-color-action', value: 'action' },
+  ]}
+/>
 
 ### Approved
 
@@ -49,7 +64,21 @@ A check in green, a green bar, and the offer to archive (`approved`).
 
 **When not to use:** to archive the habit for the person; the offer only asks.
 
-<ThemePreview of={HorizonCardStories.Approved} />
+<ThemePreview of={HorizonCardStories.Approved} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, CircleCheck',
+    },
+    { part: 'Bar', component: 'Atoms/ProgressBar', token: '--mk-color-success', value: 'success' },
+    { part: 'Offer', component: 'Molecules/Banner', value: 'tone success' },
+  ]}
+/>
 
 ### Failed
 
@@ -59,7 +88,20 @@ An alert in the warning tone, and a warning bar (`failed`).
 
 **When not to use:** to blame the person; say what comes next in `detail`.
 
-<ThemePreview of={HorizonCardStories.Failed} />
+<ThemePreview of={HorizonCardStories.Failed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning, CircleAlert',
+    },
+    { part: 'Bar', component: 'Atoms/ProgressBar', token: '--mk-color-warning', value: 'warning' },
+  ]}
+/>
 
 ### Dropped
 
@@ -69,76 +111,159 @@ A dashed circle in the neutral tone, with no bar (`dropped`).
 
 **When not to use:** for a failed horizon; a dropped one was never evaluated.
 
-<ThemePreview of={HorizonCardStories.Dropped} />
+<ThemePreview of={HorizonCardStories.Dropped} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-surface-sunken',
+      value: 'neutral, CircleDashed',
+    },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>One size: a card as wide as its column, 16 px inside.</td>
-      <td>The detail of a habit, from a 320 px phone.</td>
-      <ThemePreview of={HorizonCardStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+HorizonCard has one size.
+
+### Default
+
+A card as wide as its column, 16 px inside, 16 px between its parts; its height follows the detail and the offer.
+
+**When to use:** the detail of a habit, from a 320 px phone.
+
+**When not to use:** a list of horizons side by side; show one card at a time.
+
+<ThemePreview of={HorizonCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', component: 'Atoms/Card', token: '--mk-inset-card', value: 'padding md' },
+    { part: 'Gap between parts', token: '--mk-space-4', utility: 'gap-4' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        In progress (<code>open</code>)
-      </td>
-      <td>The horizon runs: the compliance so far against the threshold.</td>
-      <ThemePreview of={HorizonCardStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Closed (<code>approved</code>, <code>failed</code>)
-      </td>
-      <td>The horizon ended: its final compliance, and the offer when approved.</td>
-      <ThemePreview of={HorizonCardStories.Approved} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Not evaluated (<code>dropped</code>)
-      </td>
-      <td>
-        The horizon was cut short: no <code>compliance</code>.
-      </td>
-      <ThemePreview of={HorizonCardStories.Dropped} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+How far the horizon has gone: running, closed or cut short.
+
+### In progress
+
+`open`: the compliance so far against the threshold.
+
+**When to use:** while the days of the horizon run.
+
+**When not to use:** a horizon that closed; set its result.
+
+<ThemePreview of={HorizonCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Threshold marker', component: 'Atoms/ProgressBar', value: 'minimum 90' }]}
+/>
+
+### Closed
+
+`approved` or `failed`: the final compliance, and the offer when approved.
+
+**When to use:** a horizon that ended and was evaluated.
+
+**When not to use:** a horizon cut short; it is `dropped`.
+
+<ThemePreview of={HorizonCardStories.Failed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Detail', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'caption' },
+  ]}
+/>
+
+### Not evaluated
+
+`dropped`: the horizon was cut short, so it has no `compliance` and no bar.
+
+**When to use:** a horizon cut short by a goal change.
+
+**When not to use:** a horizon that failed; it was evaluated.
+
+<ThemePreview of={HorizonCardStories.Dropped} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', component: 'Atoms/ProgressBar', value: 'not rendered' }]}
+/>
+
+## Responsive
+
+The card fills its column at every size; the dates and the detail wrap.
+
+### Phone
+
+Below 768 px the card takes the width of the page, and the compliance in words stays beside the bar.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HorizonCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Compliance', utility: 'flex-none whitespace-nowrap', value: 'beside the bar' }]}
+/>
+
+### Tablet
+
+From 768 px the card sits in the habit detail column; the bar stretches with it.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HorizonCardStories.Approved} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', component: 'Atoms/ProgressBar', value: 'full width of the row' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the card keeps the width of its column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HorizonCardStories.Failed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of the column' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Dates and detail', token: '--mk-color-fg-muted' },
-    { part: 'Gap', token: '--mk-space-4' },
+    { part: 'Card', component: 'Atoms/Card', token: '--mk-color-surface', utility: 'bg-surface' },
+    {
+      part: 'Corners',
+      component: 'Atoms/Card',
+      token: '--mk-radius-card',
+      utility: 'rounded-card',
+    },
+    { part: 'Title', component: 'Atoms/Text', value: 'heading3' },
+    { part: 'Dates and detail', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Gap beside the bar', token: '--mk-gap-stack', utility: 'gap-stack' },
   ]}
 />
-
-The card, the pill, the bar and the offer keep their own tokens; see their pages.
 
 ## Props
 
@@ -148,9 +273,9 @@ The card, the pill, the bar and the offer keep their own tokens; see their pages
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The card is a `section` named by its heading, at the level its place in the page needs. Verified by `src/components/organisms/horizon-card/horizon-card.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The bar is a `progressbar` named by the title, and its value is read in words with the threshold. Verified by `src/components/organisms/horizon-card/horizon-card.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The result is in words in its pill, and the compliance in words beside the bar. Verified by `src/components/organisms/horizon-card/horizon-card.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The card is a `section` named by its heading, at the level its place in the page needs.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The bar is a `progressbar` named by the title, and its value is read in words with the threshold.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The result is in words in its pill, and the compliance in words beside the bar.
 
 <table>
   <thead>
