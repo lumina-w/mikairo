@@ -27,9 +27,11 @@ A log row is one log of a habit in its history, from `GET /habits/{id}/logs`. An
 5. **Note (optional):** in `bodySm`, cut after two lines.
 6. **Actions (optional):** at the end, centred on the tile.
 
-<ThemePreview of={LogRowStories.Playground} />
+<ThemePreview of={LogRowStories.Playground} layout="light" />
 
 ## Variants
+
+One variant per source of the log, plus a log with a note.
 
 ### Typed in
 
@@ -39,7 +41,12 @@ A pencil: the person typed the amount (`manual`).
 
 **When not to use:** to mark a log that was edited; the source keeps how it was made.
 
-<ThemePreview of={LogRowStories.Playground} />
+<ThemePreview of={LogRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Source icon', component: 'Atoms/Icon', value: 'Pencil' }]}
+/>
 
 ### One serving
 
@@ -49,7 +56,12 @@ A plus: one tap of the habit's serving (`serving`).
 
 **When not to use:** for several servings typed at once; those are typed in.
 
-<ThemePreview of={LogRowStories.Serving} />
+<ThemePreview of={LogRowStories.Serving} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Source icon', component: 'Atoms/Icon', value: 'Plus' }]}
+/>
 
 ### Stopwatch
 
@@ -59,7 +71,20 @@ A timer: the stopwatch measured the time (`stopwatch`), often with an extra unit
 
 **When not to use:** for a time typed in by hand.
 
-<ThemePreview of={LogRowStories.Stopwatch} />
+<ThemePreview of={LogRowStories.Stopwatch} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Source icon', component: 'Atoms/Icon', value: 'Timer' },
+    {
+      part: 'Extra',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-sm',
+      utility: 'text-style-body-sm',
+    },
+  ]}
+/>
 
 ### With a note
 
@@ -69,68 +94,148 @@ The note under the meta line, cut after two lines.
 
 **When not to use:** to show the note in full; the edit sheet shows it whole.
 
-<ThemePreview of={LogRowStories.WithNote} />
+<ThemePreview of={LogRowStories.WithNote} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Note',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-sm',
+      utility: 'line-clamp-2 mt-1',
+    },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>One size: a row as wide as its list, the text wrapping before the actions.</td>
-      <td>Every list of logs, from a 320 px phone.</td>
-      <ThemePreview of={LogRowStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+LogRow has one size.
+
+### Default
+
+A row as wide as its list, the text wrapping before the actions.
+
+**When to use:** every list of logs, from a 320 px phone.
+
+**When not to use:** the total of a period; use the PeriodResultRow.
+
+<ThemePreview of={LogRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', token: '--mk-space-4', utility: 'px-4 py-3' },
+    { part: 'Gap', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Source tile', token: '--mk-size-control-sm', utility: 'size-control-sm' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Editable</td>
-      <td>
-        The log can change: the actions show at the end (<code>action</code>).
-      </td>
-      <ThemePreview of={LogRowStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Read only</td>
-      <td>The log cannot change, such as one of a closed period: no actions.</td>
-      <ThemePreview of={LogRowStories.ReadOnly} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The row itself is text; only the actions are controls, so its states follow whether the log can change.
+
+### Editable
+
+The log can change: the actions show at the end (`action`).
+
+**When to use:** a log of an open period.
+
+**When not to use:** a log of a closed period; it is read only.
+
+<ThemePreview of={LogRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Actions',
+      component: 'Atoms/IconButton',
+      utility: 'shrink-0',
+      value: 'from the product',
+    },
+  ]}
+/>
+
+### Read only
+
+The log cannot change, such as one of a closed period: no actions.
+
+**When to use:** a log the API no longer lets the person edit.
+
+**When not to use:** to hide the actions while offline; block them with a reason.
+
+<ThemePreview of={LogRowStories.ReadOnly} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Actions', value: 'left out' }]} />
+
+## Responsive
+
+The row fills its list at every size; the text column wraps before the actions.
+
+### Phone
+
+Below 768 px the meta line and the note wrap, and the note is cut at two lines, so the actions stay in view.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={LogRowStories.WithNote} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text column', utility: 'min-w-0 flex-1', value: 'wraps' }]}
+/>
+
+### Tablet
+
+From 768 px the value and the meta line fit one line each.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LogRowStories.Stopwatch} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex', value: 'width of the list' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the row keeps the width of its list.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LogRowStories.Serving} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Actions', utility: 'items-center', value: 'end of the row' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Source tile', token: '--mk-color-surface-sunken' },
-    { part: 'Source icon, extra, meta', token: '--mk-color-fg-muted' },
-    { part: 'Tile corners', token: '--mk-radius-control' },
-    { part: 'Divider', token: '--mk-color-border' },
-    { part: 'Padding', token: '--mk-space-4' },
+    { part: 'Source tile', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Source icon, extra, meta', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Tile corners', token: '--mk-radius-control', utility: 'rounded-control' },
+    {
+      part: 'Value',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'tabular-nums',
+    },
+    { part: 'Meta', component: 'Atoms/Text', token: '--mk-text-style-caption' },
+    { part: 'Divider', token: '--mk-color-border', utility: 'border-border' },
   ]}
 />
-
-The actions keep their own tokens; see their pages.
 
 ## Props
 
@@ -140,8 +245,7 @@ The product formats `value`, `extra` and `when` in the person's locale and time 
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The source is in the meta line as words, so the icon tile is `aria-hidden`; a list of logs is a `ul` of `li` rows. Verified by `src/components/molecules/log-row/log-row.test.tsx`.
-- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Labels describe their purpose. Each action names its log, such as Edit the log of 9:40, so the buttons of a long list can be told apart.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The source is in the meta line as words, so the icon tile is `aria-hidden`; a list of logs is a `ul` of `li` rows.
 - [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px. The text column wraps and the note is cut at two lines, so the actions stay in view.
 
 <table>
@@ -166,6 +270,7 @@ The product formats `value`, `extra` and `when` in the person's locale and time 
 - **Value:** the amount with its unit, or Done for a yes or no habit: 750 ml, 42 min, Done.
 - **When:** relative for this week, the date before it: Today, 9:40; Mon 8 Dec.
 - **Source:** short words of how it was made: Typed in, One serving, Stopwatch.
+- **Actions:** each action names its log, such as Edit the log of 9:40, so the buttons of a long list can be told apart.
 - **Language:** every text comes in through props; the library ships no copy.
 
 ## Do and don't
