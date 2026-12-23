@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { LogIn, Send } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { Link } from '@/components/atoms/link';
@@ -10,7 +10,32 @@ import { LabeledDivider } from '@/components/molecules/labeled-divider';
 import { ProviderButton } from '@/components/molecules/provider-button';
 import { SegmentedControl } from '@/components/molecules/segmented-control';
 import { AuthTemplate } from '@/components/templates/auth-template';
-import { deviceFrame } from '@/foundations/desktop-frame';
+import { DesktopFrame } from '@/foundations/desktop-frame';
+import { cn } from '@/lib/cn';
+
+/**
+ * The window the page fills, drawn as a visible frame: a phone up to 360 by 640 by default, up to 800 px
+ * wide with `parameters.wide` (the tablet column once the card is that wide), and the shared
+ * 1280 px screen with `parameters.desktop`. The template lays out by its own width.
+ */
+const screenFrame: Decorator = (Story, { parameters }) => {
+  if (parameters.desktop)
+    return (
+      <DesktopFrame>
+        <Story />
+      </DesktopFrame>
+    );
+  return (
+    <div
+      className={cn(
+        'h-160 overflow-hidden rounded-card border border-border',
+        parameters.wide ? 'w-full max-w-200' : 'w-full max-w-90',
+      )}
+    >
+      <Story />
+    </div>
+  );
+};
 
 const errorMessages = {
   valueMissing: 'Fill in this field',
@@ -85,13 +110,15 @@ const meta = {
     children: { control: false },
     footer: { control: false },
   },
-  decorators: [deviceFrame('h-160 w-90 overflow-hidden border border-border')],
+  decorators: [screenFrame],
 } satisfies Meta<typeof AuthTemplate>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const Tablet: Story = { tags: ['!dev'], parameters: { wide: true } };
 
 // A 1280 px wide screen, scaled to the width of the docs column.
 export const Desktop: Story = {
@@ -115,6 +142,42 @@ export const WithBanner: Story = {
       >
         We sent a link to ana@example.com. Open it to sign in.
       </Banner>
+    ),
+  },
+};
+
+export const DesktopWithBanner: Story = {
+  ...WithBanner,
+  parameters: { desktop: true },
+};
+
+export const SignUp: Story = {
+  tags: ['!dev'],
+  args: {
+    title: 'Create your account',
+    subtitle: 'It takes a minute.',
+    children: (
+      <Stack as="form" gap={4} noValidate aria-label="Create your account">
+        <ProviderButton provider="google">Continue with Google</ProviderButton>
+        <LabeledDivider label="or" />
+        <FormField
+          type="email"
+          name="email"
+          label="Email"
+          placeholder="name@example.com"
+          errorMessages={errorMessages}
+          autoComplete="email"
+          required
+        />
+        <Button type="submit" icon={Send} fullWidth>
+          Send the link
+        </Button>
+      </Stack>
+    ),
+    footer: (
+      <Text variant="bodySm" tone="muted">
+        Already have an account? <Link href="#login">Sign in</Link>
+      </Text>
     ),
   },
 };

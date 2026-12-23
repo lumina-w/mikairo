@@ -309,7 +309,6 @@ export const legacyPages = new Set([
   'organisms/wallet-balance-card',
   'organisms/week-table',
   'templates/app-shell',
-  'templates/auth-template',
   'templates/error-template',
   'templates/interstitial-template',
   'templates/onboarding-template',

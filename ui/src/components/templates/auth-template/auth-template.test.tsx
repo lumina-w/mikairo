@@ -12,13 +12,13 @@ const base = {
 };
 
 describe('AuthTemplate', () => {
-  it('renders on the server with one h1 inside the main landmark', () => {
+  it('renders on the server with one h1 inside the main landmark (WCAG 1.3.1)', () => {
     const html = renderToStaticMarkup(<AuthTemplate {...base} />);
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain('<main');
   });
 
-  it('puts the banner, title, subtitle, form and footer in the main landmark, in order', () => {
+  it('puts the banner, title, subtitle, form and footer in the main landmark, in order (WCAG 1.3.2, 2.4.1)', () => {
     render(<AuthTemplate {...base} banner={<p>Banner</p>} footer={<p>Footer</p>} mainId="main" />);
     const main = screen.getByRole('main');
     expect(main).toHaveAttribute('id', 'main');
@@ -37,7 +37,7 @@ describe('AuthTemplate', () => {
     expect(slot?.nextElementSibling).toBe(screen.getByRole('img', { name: 'Product' }));
   });
 
-  it('names the logo above the title and hides the decorative brand panel', () => {
+  it('names the logo above the title and hides the decorative brand panel (WCAG 1.1.1, 1.3.1)', () => {
     const { container } = render(<AuthTemplate {...base} />);
     expect(screen.getByRole('img', { name: 'Product' })).toBeInTheDocument();
     const panel = container.querySelector('aside');
@@ -46,21 +46,21 @@ describe('AuthTemplate', () => {
     expect(panel).toHaveTextContent('Product');
   });
 
-  it('lays out by its own width: brand panel and two columns from 1024 px', () => {
+  it('lays out by its own width: brand panel and two columns from 1024 px (WCAG 1.4.10)', () => {
     const { container } = render(<AuthTemplate {...base} />);
     expect(container.firstElementChild).toHaveClass('@container');
     expect(container.querySelector('aside')).toHaveClass('hidden', '@desktop:flex');
     expect(screen.getByRole('img', { name: 'Product' })).toHaveClass('@desktop:hidden');
   });
 
-  it('leaves out what it is not given and sets the document title', () => {
+  it('leaves out what it is not given and sets the document title (WCAG 2.4.2)', () => {
     const { container } = render(<AuthTemplate {...base} documentTitle="Sign in · Product" />);
     expect(screen.getByRole('main')).not.toHaveAttribute('id');
     expect(container.querySelector('[data-slot="banner"]')).toBeNull();
     expect(document.title).toBe('Sign in · Product');
   });
 
-  it('fits the window and scrolls only its column, never the document', () => {
+  it('fits the window and scrolls only its column, never the document (WCAG 1.4.10)', () => {
     const { container } = render(<AuthTemplate {...base} />);
     expect(container.firstElementChild).toHaveClass('h-dvh', 'overflow-hidden');
     const column = container.querySelector('[data-slot="scroll"]');
