@@ -16,7 +16,7 @@ import {
 import { CalendarCheck, Play, Plus, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
@@ -117,6 +117,7 @@ export function TodayPage() {
         day.due === 0
           ? t('week.dayFree', { day: name })
           : t('week.day', { day: name, met: day.met, due: day.due }),
+      link: <Link to={`/calendar/${day.date}`} />,
     };
   });
 
