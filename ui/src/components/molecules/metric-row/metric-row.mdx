@@ -31,9 +31,11 @@ MetricRow renders four other components of the library: a [Text](?path=/docs/ato
 6. **Bar:** a [ProgressBar](?path=/docs/atoms-progressbar--docs) 8 px high filled to `progress` out of 100, with a marker in `fg` where the minimum falls between the start (or 0) and the target.
 7. **Facts:** a description list in the `caption` style: each name in `fg-muted`, each value in `fg`, the start first when there is one, then the minimum and the target.
 
-<ThemePreview of={MetricRowStories.Playground} />
+<ThemePreview of={MetricRowStories.Playground} layout="light" />
 
 ## Variants
+
+A metric the person measures, or one the app computes from the goal's habits or focus sessions.
 
 ### Outcome
 
@@ -43,8 +45,15 @@ The person measures the value and records it, so the row shows the start and the
 
 **When not to use:** a metric the app computes from habits; it has no value to add.
 
-<ThemePreview of={MetricRowStories.Playground} />
-<ThemePreview of={MetricRowStories.Savings} />
+<ThemePreview of={MetricRowStories.Savings} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Add value', component: 'Atoms/Button', value: 'secondary, sm, Plus' },
+    { part: 'Facts', value: 'start, minimum, target' },
+  ]}
+/>
 
 ### Process
 
@@ -54,127 +63,264 @@ The app computes the value from the goal's habits or focus sessions, so the row 
 
 **When not to use:** a metric the person measures; it needs the button.
 
-<ThemePreview of={MetricRowStories.Process} />
-<ThemePreview of={MetricRowStories.ProcessFocus} />
+<ThemePreview of={MetricRowStories.ProcessFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Description',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        MetricRow has one size: the full width of its container, with 12 px above and below and 12
-        px between its lines. The value row wraps the button under the value when the container is
-        too narrow, and the facts wrap onto a second line. The "Add value" button is 36 px high and
-        takes taps in 44 px.
-      </td>
-      <ThemePreview of={MetricRowStories.Savings} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+MetricRow has one size: the full width of its container.
+
+### Default
+
+12 px above and below and 12 px between its lines. The value row wraps the button under the value when the container is too narrow, and the facts wrap onto a second line. The "Add value" button is 36 px high and takes taps in 44 px.
+
+**When to use:** every metric of a goal.
+
+**When not to use:** one figure without a target; use a KpiCard.
+
+<ThemePreview of={MetricRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding, gap between lines', token: '--mk-space-3', utility: 'gap-3 py-3' },
+    {
+      part: 'Bar height',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-size-progress-track',
+    },
+    {
+      part: 'Add value',
+      component: 'Atoms/Button',
+      token: '--mk-size-control-sm',
+      utility: 'before:h-tap',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>In progress</td>
-      <td>
-        <code>reached</code> is <code>none</code> (the default): the bar fills in{' '}
-        <code>action</code> and no pill shows.
-      </td>
-      <ThemePreview of={MetricRowStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Minimum reached</td>
-      <td>
-        <code>reached</code> is <code>minimum</code> (the API's <code>reached_minimum</code>): the
-        bar fills in <code>success</code> and the pill says it with a check icon.
-      </td>
-      <ThemePreview of={MetricRowStories.MinimumReached} layout="cells" />
-    </tr>
-    <tr>
-      <td>Target reached</td>
-      <td>
-        <code>reached</code> is <code>target</code> (the API's <code>reached_target</code>): the bar
-        fills in <code>achievement</code> and the pill says it with a trophy icon.
-      </td>
-      <ThemePreview of={MetricRowStories.TargetReached} layout="cells" />
-    </tr>
-    <tr>
-      <td>No value yet</td>
-      <td>
-        <code>value</code> is <code>null</code>, such as a process metric before its first log:{' '}
-        <code>noValueLabel</code> takes the place of the number.
-      </td>
-      <ThemePreview of={MetricRowStories.NoValue} layout="cells" />
-    </tr>
-    <tr>
-      <td>Add value focus</td>
-      <td>The button has keyboard focus: the shared focus outline appears around it.</td>
-      <ThemePreview of={MetricRowStories.AddFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>Add value disabled</td>
-      <td>
-        <code>addDisabled</code>, such as offline: the button dims, stays focusable and shows{' '}
-        <code>addDisabledReason</code> in a tooltip on hover and on focus.
-      </td>
-      <ThemePreview of={MetricRowStories.AddDisabled} layout="cells" />
-    </tr>
-    <tr>
-      <td>Closed</td>
-      <td>
-        <code>closed</code>: the goal is closed and its values no longer change, so the bar dims and
-        the product leaves the button out. <code>progressText</code> says it in words.
-      </td>
-      <ThemePreview of={MetricRowStories.Closed} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+One state per status of the metric, and the states of its button. The bar's fill moves to a new value with the `base` duration; under reduced motion the duration is 0, so the fill jumps to its new width. The colour of the bar only repeats the status, which the pill says in words.
 
-The bar's fill moves to a new value with the `base` duration; under reduced motion the duration is 0, so the fill jumps to its new width. The colour of the bar only repeats the status, which the pill says in words.
+### In progress
+
+`reached` is `none`, the default: the bar fills in `action` and no pill shows.
+
+**When to use:** a metric that has not reached its minimum.
+
+**When not to use:** a metric past its minimum; pass `reached`.
+
+<ThemePreview of={MetricRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill', component: 'Atoms/ProgressBar', token: '--mk-color-action' }]}
+/>
+
+### Minimum reached
+
+`reached` is `minimum`, the API's `reached_minimum`: the bar fills in `success` and the pill says it with a check icon.
+
+**When to use:** a metric past its minimum and short of its target.
+
+**When not to use:** a metric at its target; pass `target`.
+
+<ThemePreview of={MetricRowStories.MinimumReached} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill', component: 'Atoms/ProgressBar', token: '--mk-color-success' },
+    {
+      part: 'Status',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, CircleCheck',
+    },
+  ]}
+/>
+
+### Target reached
+
+`reached` is `target`, the API's `reached_target`: the bar fills in `achievement` and the pill says it with a trophy icon.
+
+**When to use:** a metric at or past its target.
+
+**When not to use:** a metric past its minimum only.
+
+<ThemePreview of={MetricRowStories.TargetReached} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Fill',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-color-achievement',
+      utility: 'bg-achievement',
+    },
+    { part: 'Status', component: 'Atoms/StatusPill', value: 'success, Trophy' },
+  ]}
+/>
+
+### No value yet
+
+`value` is `null`, such as a process metric before its first log: `noValueLabel` takes the place of the number.
+
+**When to use:** a metric with no value recorded or computed yet.
+
+**When not to use:** a value of 0; show the number.
+
+<ThemePreview of={MetricRowStories.NoValue} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'No value yet',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-sm',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
+
+### Add value focus
+
+The button has keyboard focus: the shared focus outline appears around it.
+
+**When to use:** shown by itself when the keyboard reaches the button.
+
+**When not to use:** to draw another ring; the outline is global.
+
+<ThemePreview of={MetricRowStories.AddFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focus outline', token: '--mk-color-action', value: '2 px' }]}
+/>
+
+### Add value disabled
+
+`addDisabled`, such as offline: the button dims, stays focusable and shows `addDisabledReason` in a tooltip on hover and on focus.
+
+**When to use:** a value that cannot be added now, for a reason the person can fix.
+
+**When not to use:** a closed goal; leave the button out.
+
+<ThemePreview of={MetricRowStories.AddDisabled} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Add value', component: 'Atoms/Button', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'addDisabledReason' },
+  ]}
+/>
+
+### Closed
+
+`closed`: the goal is closed and its values no longer change, so the bar dims and the product leaves the button out. `progressText` says it in words.
+
+**When to use:** a metric of a goal that is approved, failed or archived.
+
+**When not to use:** a goal still open, even at its target.
+
+<ThemePreview of={MetricRowStories.Closed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', component: 'Atoms/ProgressBar', token: '--mk-opacity-disabled' }]}
+/>
+
+## Responsive
+
+The row fills its container at every size; the value row and the facts wrap.
+
+### Phone
+
+Below 768 px the button moves under the value when there is no room, and the facts wrap onto a second line.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={MetricRowStories.Savings} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Value row', utility: 'flex flex-wrap', value: 'button under the value' },
+    { part: 'Facts', utility: 'flex flex-wrap gap-y-1' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the value and the button share a line and the facts fit one line.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={MetricRowStories.MinimumReached} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex flex-col', value: 'width of the column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the bar stretches with the row.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={MetricRowStories.Process} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', component: 'Atoms/ProgressBar', value: 'full width of the row' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Title', token: '--mk-text-style-label' },
-    { part: 'Description', token: '--mk-text-style-caption' },
-    { part: 'Description, fact names', token: '--mk-color-fg-muted' },
-    { part: 'Value', token: '--mk-text-style-title' },
-    { part: 'No value yet', token: '--mk-text-style-body-sm' },
-    { part: 'Fact values', token: '--mk-color-fg' },
-    { part: 'Padding, gap between lines', token: '--mk-space-3' },
-    { part: 'Gap in a line', token: '--mk-gap-stack' },
-    { part: 'Gap between facts', token: '--mk-space-4' },
-    { part: 'Divider', token: '--mk-color-border' },
-    { part: 'Track', token: '--mk-color-track' },
-    { part: 'Track height', token: '--mk-size-progress-track' },
-    { part: 'Fill motion', token: '--mk-motion-duration-base' },
-    { part: 'Fill, in progress', token: '--mk-color-action' },
-    { part: 'Fill, minimum reached', token: '--mk-color-success' },
-    { part: 'Fill, target reached', token: '--mk-color-achievement' },
-    { part: 'Status', token: '--mk-color-success-subtle' },
-    { part: 'Status text', token: '--mk-color-success-text' },
-    { part: 'Add value', token: '--mk-size-control-sm' },
-    { part: 'Add value target', token: '--mk-size-tap' },
-    { part: 'Closed', token: '--mk-opacity-disabled' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    {
+      part: 'Value',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-title',
+      utility: 'tabular-nums',
+    },
+    { part: 'Description, fact names', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Fact values', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Gap in a line', token: '--mk-gap-stack', utility: 'gap-stack' },
+    { part: 'Gap between facts', token: '--mk-space-4', utility: 'gap-x-4' },
+    { part: 'Divider', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Track', component: 'Atoms/ProgressBar', token: '--mk-color-track' },
+    { part: 'Minimum marker', component: 'Atoms/ProgressBar', token: '--mk-color-fg' },
+    { part: 'Fill motion', component: 'Atoms/ProgressBar', token: '--mk-motion-duration-base' },
   ]}
 />
 
@@ -186,11 +332,11 @@ The bar's fill moves to a new value with the `base` duration; under reduced moti
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The start, the minimum and the target are a description list of names and values, and the bar is a `progressbar` named by the title. Verified by `src/components/molecules/metric-row/metric-row.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The colour of the bar repeats a status the pill says in words. Verified by `src/components/molecules/metric-row/metric-row.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Tab reaches "Add value", also while it is disabled, so its reason can be read, and Enter or Space runs it. Verified by `src/components/molecules/metric-row/metric-row.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The 36 px button takes taps in 44 px. Verified by `e2e/components.a11y.spec.ts`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The button is named by its text and the title, such as "Add value Weight", and the bar gives its value in words with `progressText`. Verified by `src/components/molecules/metric-row/metric-row.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The start, the minimum and the target are a description list of names and values, and the bar is a `progressbar` named by the title.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The colour of the bar repeats a status the pill says in words.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Tab reaches "Add value", also while it is disabled, so its reason can be read, and Enter or Space runs it.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The 36 px button takes taps in 44 px.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The button is named by its text and the title, such as "Add value Weight", and the bar gives its value in words with `progressText`.
 
 <table>
   <thead>

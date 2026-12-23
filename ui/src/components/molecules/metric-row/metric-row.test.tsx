@@ -28,7 +28,7 @@ describe('MetricRow', () => {
     expect(html).not.toContain('<button');
   });
 
-  it('lists the start, the minimum and the target as terms and values', () => {
+  it('lists the start, the minimum and the target as terms and values (WCAG 1.3.1)', () => {
     const { container } = render(<MetricRow {...weight} />);
     const terms = Array.from(container.querySelectorAll('dt'), (term) => term.textContent);
     const values = Array.from(container.querySelectorAll('dd'), (value) => value.textContent);
@@ -90,7 +90,7 @@ describe('MetricRow', () => {
     expect(screen.getByText(/1\.250\.000/)).toBeInTheDocument();
   });
 
-  it('shows the minimum reached in words, with a success bar', () => {
+  it('shows the minimum reached in words, with a success bar (WCAG 1.4.1)', () => {
     render(<MetricRow {...weight} value={74} reached="minimum" reachedLabel="Minimum reached" />);
     expect(screen.getByText('Minimum reached')).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'success');
@@ -110,7 +110,7 @@ describe('MetricRow', () => {
     expect(screen.getByText('No value yet')).toBeInTheDocument();
   });
 
-  it('adds a value from a button named by its text and the title, reached with Tab', async () => {
+  it('adds a value from a button named by its text and the title, reached with Tab (WCAG 2.1.1, 4.1.2)', async () => {
     const user = userEvent.setup();
     const onAddValue = vi.fn();
     render(<MetricRow {...weight} addValueLabel="Add value" onAddValue={onAddValue} />);
@@ -120,6 +120,14 @@ describe('MetricRow', () => {
     expect(button).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(onAddValue).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps a 44 px hit area on the small "Add value" button (WCAG 2.5.8)', () => {
+    render(<MetricRow {...weight} addValueLabel="Add value" onAddValue={() => undefined} />);
+    expect(screen.getByRole('button', { name: 'Add value Weight' })).toHaveClass(
+      'h-control-sm',
+      'before:h-tap',
+    );
   });
 
   it('blocks "Add value" with its reason while it stays focusable', async () => {
