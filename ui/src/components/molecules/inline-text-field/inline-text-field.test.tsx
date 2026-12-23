@@ -92,6 +92,8 @@ describe('InlineTextField', () => {
         {...base}
         label="Rename Buy shoes"
         mode="rename"
+        saveLabel="Save"
+        cancelLabel="Cancel"
         defaultValue="Buy shoes"
         onSubmit={onSubmit}
         onCancel={onCancel}
@@ -108,6 +110,41 @@ describe('InlineTextField', () => {
     await user.keyboard('{Escape}');
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(field).toHaveValue('Buy running shoes');
+  });
+
+  it('renames with a save and a cancel button too, for a screen with no Escape key (WCAG 2.5.8)', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <InlineTextField
+        {...base}
+        label="Rename Buy shoes"
+        mode="rename"
+        saveLabel="Save"
+        cancelLabel="Cancel"
+        defaultValue="Buy shoes"
+        onSubmit={onSubmit}
+        onCancel={onCancel}
+      />,
+    );
+    const save = screen.getByRole('button', { name: 'Save' });
+    const cancelButton = screen.getByRole('button', { name: 'Cancel' });
+    for (const button of [save, cancelButton]) expect(button.className).toContain('size-tap');
+    await user.clear(screen.getByRole('textbox', { name: 'Rename Buy shoes' }));
+    await user.click(save);
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText('Write a title')).toBeInTheDocument();
+    await user.type(screen.getByRole('textbox'), '  Buy trail shoes ');
+    await user.click(save);
+    expect(onSubmit).toHaveBeenCalledWith('Buy trail shoes');
+    await user.click(cancelButton);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds with Enter alone: no save or cancel button', () => {
+    render(<InlineTextField {...base} label="New item" onSubmit={vi.fn()} />);
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('shows the product error and the helper', () => {

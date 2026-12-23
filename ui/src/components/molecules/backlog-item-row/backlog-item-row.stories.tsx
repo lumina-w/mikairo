@@ -33,6 +33,8 @@ const renameField = {
   helper: 'Enter saves it, Esc cancels',
   counterLabel: (length: number, max: number) => `${length} of ${max} characters`,
   tooShortMessage: 'Write a title for the item',
+  saveLabel: 'Save',
+  cancelLabel: 'Cancel',
 };
 
 const doneAt = {

@@ -24,6 +24,8 @@ export interface StageHeadingMove {
 
 /** The texts of the field that renames the stage in place, translated by the product. */
 export interface StageHeadingRenameField {
+  /** Names the cancel button of the field, such as "Cancel". */
+  cancelLabel: string;
   /** The accessible text of the counter, such as "8 of 80 characters". */
   counterLabel: (length: number, maxLength: number) => string;
   /** A message from the product that refuses the title, shown under the field and announced. */
@@ -36,6 +38,8 @@ export interface StageHeadingRenameField {
   maxLength?: number;
   /** An example of a title in `fg-subtle`, such as "Stage name". */
   placeholder: string;
+  /** Names the save button of the field, such as "Save". */
+  saveLabel: string;
   /** Shown as an error when Enter is pressed with a blank title. */
   tooShortMessage: string;
 }
@@ -148,6 +152,8 @@ export function StageHeading(props: StageHeadingProps) {
       <div className={cn('flex min-h-tap items-start py-1', className)}>
         <InlineTextField
           mode="rename"
+          saveLabel={field.saveLabel}
+          cancelLabel={field.cancelLabel}
           className="min-w-0 flex-1"
           defaultValue={title}
           label={field.label}

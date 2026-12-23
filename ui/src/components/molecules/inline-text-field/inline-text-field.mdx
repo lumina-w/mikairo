@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-An inline text field is one line of text that submits with Enter and cancels with Escape, with no submit button: it adds several items in a row to a list, or renames one in place, such as the items and the stages of a backlog. It is an [Input](?path=/docs/atoms-input--docs) named by `label`, with a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) under it for the hint or the error and a character counter in [Text](?path=/docs/atoms-text--docs), read as a sentence through a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text.
+An inline text field is one line of text that submits with Enter and cancels with Escape: it adds several items in a row to a list, or renames one in place, such as the items and the stages of a backlog; renaming also shows a save and a cancel [IconButton](?path=/docs/atoms-iconbutton--docs), for a touch screen. It is an [Input](?path=/docs/atoms-input--docs) named by `label`, with a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) under it for the hint or the error and a character counter in [Text](?path=/docs/atoms-text--docs), read as a sentence through a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text.
 
 It takes the length limits from the product, such as 1 to 120 characters for a backlog item and 1 to 80 for a stage: `maxLength` stops the typing at the limit, and a text shorter than `minLength` once trimmed is refused with `tooShortMessage`.
 
@@ -43,7 +43,7 @@ The default (`mode="add"`): Enter submits the trimmed text and empties the field
 
 ### Rename
 
-`mode="rename"`: the field takes the focus and selects its text when it mounts, without scrolling the page; Enter submits the trimmed text and keeps it in the field. The keyboard of a phone shows a Done key.
+`mode="rename"`: the field takes the focus and selects its text when it mounts, without scrolling the page; Enter submits the trimmed text and keeps it in the field. The keyboard of a phone shows a Done key. A ghost save button (`Check`, named by `saveLabel`) and a cancel button (`X`, named by `cancelLabel`) follow the field at every width, since a touch screen has no Escape key: they do what Enter and Escape do.
 
 **When to use:** a title the person chose to edit, such as from the Rename item of a [Menu](?path=/docs/molecules-menu--docs); the product shows the field in place of the title and the title again on `onSubmit` or `onCancel`.
 

@@ -24,6 +24,8 @@ export interface BacklogItemRowMove {
 
 /** The texts of the field that edits the title in place, translated by the product. */
 export interface BacklogItemRowRenameField {
+  /** Names the cancel button of the field, such as "Cancel". */
+  cancelLabel: string;
   /** The accessible text of the counter, such as "17 of 120 characters". */
   counterLabel: (length: number, maxLength: number) => string;
   /** A message from the product that refuses the title, shown under the field and announced. */
@@ -36,6 +38,8 @@ export interface BacklogItemRowRenameField {
   maxLength?: number;
   /** An example of a title in `fg-subtle`, such as "Item name". */
   placeholder: string;
+  /** Names the save button of the field, such as "Save". */
+  saveLabel: string;
   /** Shown as an error when Enter is pressed with a blank title. */
   tooShortMessage: string;
 }
@@ -215,6 +219,8 @@ export function BacklogItemRow(props: BacklogItemRowProps) {
       {editing && props.renaming ? (
         <InlineTextField
           mode="rename"
+          saveLabel={props.renameField.saveLabel}
+          cancelLabel={props.renameField.cancelLabel}
           className="min-w-0 flex-1 py-1"
           defaultValue={title}
           label={props.renameField.label}

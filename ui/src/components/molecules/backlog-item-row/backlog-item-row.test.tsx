@@ -10,6 +10,8 @@ const renameField = {
   placeholder: 'Item name',
   counterLabel: (length: number, max: number) => `${length} of ${max} characters`,
   tooShortMessage: 'Write a title',
+  saveLabel: 'Save',
+  cancelLabel: 'Cancel',
 };
 
 const move = (onMove = vi.fn()) => ({
@@ -174,6 +176,25 @@ describe('BacklogItemRow', () => {
     await user.keyboard('{Escape}');
     expect(onRenameCancel).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('checkbox', { name: 'Buy running shoes' })).toBeInTheDocument();
+  });
+
+  it('renames with the save and cancel buttons of its field, on a touch screen', async () => {
+    const user = userEvent.setup();
+    const onRename = vi.fn();
+    const onRenameCancel = vi.fn();
+    render(
+      <BacklogItemRow
+        title="Buy running shoes"
+        renaming
+        renameField={renameField}
+        onRename={onRename}
+        onRenameCancel={onRenameCancel}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onRename).toHaveBeenCalledWith('Buy running shoes');
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onRenameCancel).toHaveBeenCalledTimes(1);
   });
 
   it('hides its menu while renaming', () => {

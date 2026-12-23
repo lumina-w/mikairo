@@ -49,6 +49,8 @@ const renameField = {
   helper: 'Enter saves it, Esc cancels',
   counterLabel: (length: number, max: number) => `${length} of ${max} characters`,
   tooShortMessage: 'Write a name for the stage',
+  saveLabel: 'Save',
+  cancelLabel: 'Cancel',
 };
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.

@@ -13,6 +13,8 @@ const renameField = {
   placeholder: 'Stage name',
   counterLabel: (length: number, max: number) => `${length} of ${max} characters`,
   tooShortMessage: 'Write a name',
+  saveLabel: 'Save',
+  cancelLabel: 'Cancel',
 };
 
 const actions = (onSelect = vi.fn()): MenuItem[] => [

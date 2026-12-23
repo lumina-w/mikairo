@@ -42,6 +42,8 @@ export const Rename: Story = {
   tags: ['!dev'],
   args: {
     mode: 'rename',
+    saveLabel: 'Save',
+    cancelLabel: 'Cancel',
     label: 'Rename Buy running shoes',
     defaultValue: 'Buy running shoes',
     helper: 'Enter saves it, Esc keeps the title',

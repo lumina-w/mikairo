@@ -28,7 +28,7 @@ BacklogItemRow renders six other components of the library: a [Checkbox](?path=/
 3. **Title:** `title` in the `body` style, in a `label` of the checkbox, so a click on it toggles the item; it wraps. Done, it turns `fg-muted` and is struck through.
 4. **Done day (optional):** on a done item with `doneAt`, a [Text](?path=/docs/atoms-text--docs) in the `caption` style and the muted tone under the title, inside a `time` element; `doneAtLabel` puts the day, formatted with `Intl.DateTimeFormat` in `locale` and `timeZone`, in words. It describes the checkbox.
 5. **Menu (optional):** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with the ellipsis icon at the end, named by `actionsLabel`, that opens a [Menu](?path=/docs/molecules-menu--docs) of `actions`; hidden while renaming.
-6. **Rename field (renaming only):** an [InlineTextField](?path=/docs/molecules-inlinetextfield--docs) in place of the title, with the focus in it and the title selected.
+6. **Rename field (renaming only):** an [InlineTextField](?path=/docs/molecules-inlinetextfield--docs) in place of the title, with the focus in it and the title selected, followed by a save (✓) and a cancel (X) button, named by `renameField.saveLabel` and `renameField.cancelLabel`.
 
 <ThemePreview of={BacklogItemRowStories.Playground} layout="light" />
 
@@ -208,7 +208,7 @@ The checkbox has keyboard focus: the shared 2 px `action` outline appears around
 
 ### Renaming
 
-`renaming`: an InlineTextField replaces the title, takes the focus with the title selected, saves with Enter through `onRename` and cancels with Escape through `onRenameCancel`. The menu leaves the row until the rename ends, and the title still names the checkbox.
+`renaming`: an InlineTextField replaces the title, takes the focus with the title selected, saves with Enter or its ✓ button through `onRename` and cancels with Escape or its X button through `onRenameCancel`, the same at every width, so a touch screen can end the edit too. The menu leaves the row until the rename ends, and the title still names the checkbox.
 
 **When to use:** after the person picks Rename in the menu.
 
@@ -226,6 +226,7 @@ The checkbox has keyboard focus: the shared 2 px `action` outline appears around
       value: '120 characters at most',
     },
     { part: 'Menu, renaming', value: 'hidden until the rename ends' },
+    { part: 'Save and cancel buttons', component: 'Atoms/IconButton', value: 'ghost, Check and X' },
   ]}
 />
 
