@@ -34,9 +34,11 @@ An empty state fills a screen, a section or a card that has nothing to show yet,
 4. **Action:** the one primary action, passed in `action`.
 5. **Secondary action (optional):** a second way out under the first one, passed in `secondaryAction`.
 
-<ThemePreview of={EmptyStateStories.Playground} />
+<ThemePreview of={EmptyStateStories.Playground} layout="light" />
 
 ## Variants
+
+One primary action, or a second way out under it.
 
 ### One action
 
@@ -46,7 +48,12 @@ The drawing, the title, the body and one primary Button.
 
 **When not to use:** when the person may rightly leave the place empty; add a secondary action.
 
-<ThemePreview of={EmptyStateStories.Playground} />
+<ThemePreview of={EmptyStateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Action', component: 'Atoms/Button', value: 'primary, md' }]}
+/>
 
 ### With a secondary action
 
@@ -56,109 +63,225 @@ A ghost Button under the primary one, 8 px apart.
 
 **When not to use:** for a second way to do the same thing, or for a third action; an empty state has at most two.
 
-<ThemePreview of={EmptyStateStories.WithSecondary} />
+<ThemePreview of={EmptyStateStories.WithSecondary} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Secondary action', component: 'Atoms/Button', value: 'ghost, md' },
+    { part: 'Gap between the actions', token: '--mk-gap-inline', utility: 'gap-inline' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Parts</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>page</code>
-      </td>
-      <td>
-        Illustration <code>lg</code> (120 px), title <code>heading-3</code>, body{' '}
-        <code>body-sm</code> up to 300 px (<code>empty-state-body</code>), 12 px between the parts
-        and 20 px above the actions, 40 px above and below.
-      </td>
-      <td>The default: a screen or a section of its own, such as Today.</td>
-      <ThemePreview of={EmptyStateStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>card</code>
-      </td>
-      <td>
-        Illustration <code>sm</code> (72 px), title <code>body</code> semibold, body{' '}
-        <code>caption</code> up to 280 px (<code>empty-state-body-sm</code>), 8 px between the parts
-        and 12 px above the actions, 24 px above and below.
-      </td>
-      <td>Inside a card, such as a chart of the dashboard with no data.</td>
-      <ThemePreview of={EmptyStateStories.InCard} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`page` for a screen or a section, `card` inside a card. Both fill the width of their container and centre their column in it, 16 px from its sides; the body wraps and the empty state grows.
 
-Both sizes fill the width of their container and centre their column in it, 16 px from its sides. The body wraps and the empty state grows.
+### Page
+
+The default: illustration `lg` (120 px), title `heading-3`, body `body-sm` up to 300 px, 12 px between the parts, 20 px above the actions and 40 px above and below.
+
+**When to use:** a screen or a section of its own, such as Today.
+
+**When not to use:** inside a card; use `card`.
+
+<ThemePreview of={EmptyStateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Illustration', component: 'Atoms/Illustration', value: 'lg, 120px' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-heading-3',
+      utility: 'text-style-heading-3',
+    },
+    {
+      part: 'Body',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-sm',
+      utility: 'text-style-body-sm',
+    },
+    {
+      part: 'Body width',
+      token: '--mk-size-empty-state-body',
+      utility: 'max-w-(--mk-size-empty-state-body)',
+    },
+    { part: 'Gap', token: '--mk-gap-stack', utility: 'gap-stack' },
+  ]}
+/>
+
+### Card
+
+Illustration `sm` (72 px), title `body` semibold, body `caption` up to 280 px, 8 px between the parts, 12 px above the actions and 24 px above and below.
+
+**When to use:** inside a card, such as a chart of the dashboard with no data.
+
+**When not to use:** a whole screen; use `page`.
+
+<ThemePreview of={EmptyStateStories.InCard} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Illustration', component: 'Atoms/Illustration', value: 'sm, 72px' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body',
+      utility: 'text-style-body',
+    },
+    { part: 'Title weight', token: '--mk-font-weight-semibold' },
+    {
+      part: 'Body',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    {
+      part: 'Body width',
+      token: '--mk-size-empty-state-body-sm',
+      utility: 'max-w-(--mk-size-empty-state-body-sm)',
+    },
+    { part: 'Gap', token: '--mk-gap-inline', utility: 'gap-inline' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>The place has nothing to show and nothing has focus or a pointer.</td>
-      <ThemePreview of={EmptyStateStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Action hover</td>
-      <td>
-        A pointer is over the primary action: its Button turns <code>action-hover</code>.
-      </td>
-      <ThemePreview of={EmptyStateStories.ActionHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Action focus</td>
-      <td>The primary action has keyboard focus: the focus outline appears around it.</td>
-      <ThemePreview of={EmptyStateStories.ActionFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        In a card (<code>size="card"</code>, <code>secondaryAction</code>)
-      </td>
-      <td>
-        The smaller empty state inside a card, with both actions. Each Button keeps its own states
-        (hover, focus, disabled, loading).
-      </td>
-      <ThemePreview of={EmptyStateStories.InCardWithSecondary} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The empty state has no states of its own; its Buttons keep theirs (hover, focus, disabled, loading).
+
+### Rest
+
+The place has nothing to show and nothing has focus or a pointer.
+
+**When to use:** every empty place.
+
+**When not to use:** a place still loading; show its skeleton first.
+
+<ThemePreview of={EmptyStateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Body', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+### Action hover
+
+A pointer is over the primary action: its Button turns `action-hover`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={EmptyStateStories.ActionHover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Action, hover',
+      component: 'Atoms/Button',
+      token: '--mk-color-action-hover',
+      utility: 'hover:bg-action-hover',
+    },
+  ]}
+/>
+
+### Action focus
+
+The primary action has keyboard focus: the shared 2 px `action` outline appears around it.
+
+**When to use:** shown by the browser when the action is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={EmptyStateStories.ActionFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### In a card with both actions
+
+`size="card"` with `secondaryAction`: the smaller empty state inside a card, with both actions.
+
+**When to use:** a card the person may leave empty, such as Connect Google Calendar on the dashboard.
+
+**When not to use:** a card with only one way to fill it; leave the secondary action out.
+
+<ThemePreview of={EmptyStateStories.InCardWithSecondary} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'padding sm' }]}
+/>
+
+## Responsive
+
+The empty state fills its container at every size and centres its column.
+
+### Phone
+
+Below 768 px the column takes the width of the screen less 16 px on each side; the body wraps onto more lines.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={EmptyStateStories.WithSecondary} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column', utility: 'w-full px-4 text-center', value: 'centred' }]}
+/>
+
+### Tablet
+
+From 768 px the body stops at its 300 px and the column stays centred in the wider space.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={EmptyStateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Body width', token: '--mk-size-empty-state-body', value: '300px' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes: the empty state fills its section or card and keeps its column centred.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={EmptyStateStories.InCard} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Body width in a card', token: '--mk-size-empty-state-body-sm', value: '280px' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Title', token: '--mk-color-fg' },
-    { part: 'Title', token: '--mk-font-family-display' },
-    { part: 'Title on a page', token: '--mk-text-style-heading-3' },
-    { part: 'Title in a card', token: '--mk-text-style-body' },
-    { part: 'Title in a card', token: '--mk-font-weight-semibold' },
-    { part: 'Body', token: '--mk-color-fg-muted' },
-    { part: 'Body on a page', token: '--mk-text-style-body-sm' },
-    { part: 'Body in a card', token: '--mk-text-style-caption' },
-    { part: 'Body width on a page', token: '--mk-size-empty-state-body' },
-    { part: 'Body width in a card', token: '--mk-size-empty-state-body-sm' },
-    { part: 'Gap on a page', token: '--mk-gap-stack' },
-    { part: 'Gap in a card', token: '--mk-gap-inline' },
-    { part: 'Gap between the actions', token: '--mk-gap-inline' },
+    { part: 'Title font', token: '--mk-font-family-display', utility: 'font-display' },
+    { part: 'Body wrapping', utility: 'text-pretty', value: 'balanced lines' },
   ]}
 />
 
@@ -170,11 +293,11 @@ Both sizes fill the width of their container and centre their column in it, 16 p
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Pure decoration is ignored by assistive technology. The illustration has an empty `alt`, since the title and the body say what it shows. Verified by `src/components/molecules/empty-state/empty-state.test.tsx`.
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure conveyed visually is in the code. The title is a real heading at the level given by `headingLevel`, so the empty state sits in the outline of the page. Verified by `src/components/molecules/empty-state/empty-state.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The title is `fg` and the body `fg-muted` on `surface` or `bg`. Verified by `e2e/components.a11y.spec.ts`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Tab reaches the primary action, then the secondary one, and Enter runs them. Verified by `src/components/molecules/empty-state/empty-state.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The actions are Buttons at their default `md` size, 44 px (`control-md`) high; the empty state does not shrink them. Verified by `e2e/components.a11y.spec.ts`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Pure decoration is ignored by assistive technology. The illustration has an empty `alt`, since the title and the body say what it shows.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure conveyed visually is in the code. The title is a real heading at the level given by `headingLevel`, so the empty state sits in the outline of the page.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The title is `fg` and the body `fg-muted` on `surface` or `bg`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Tab reaches the primary action, then the secondary one, and Enter runs them.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The actions are Buttons at their default `md` size, 44 px (`control-md`) high; the empty state does not shrink them.
 
 <table>
   <thead>

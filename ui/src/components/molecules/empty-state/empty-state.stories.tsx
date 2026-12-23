@@ -5,10 +5,10 @@ import { Card } from '@/components/atoms/card';
 import { illustrationNames } from '@/components/atoms/illustration';
 import { EmptyState } from '@/components/molecules/empty-state';
 
-/** A phone-wide column, like the Today screen. */
+/** A column up to 480 px, like the Today screen; it fills a narrower preview. */
 const decorators: Meta['decorators'] = [
   (Story) => (
-    <div className="w-80">
+    <div className="w-full max-w-120">
       <Story />
     </div>
   ),

@@ -9,6 +9,8 @@ import {
   type EmptyStateProps,
   type EmptyStateSize,
 } from '@/components/molecules/empty-state';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const required: Omit<EmptyStateProps, 'children'> = {
   illustration: 'empty-today',
@@ -27,7 +29,7 @@ describe('EmptyState', () => {
     expect(html).toContain('Create a habit');
   });
 
-  it('shows a decorative illustration, a heading, the body and the action', () => {
+  it('shows a decorative illustration, a heading, the body and the action (WCAG 1.1.1)', () => {
     const { container } = render(<EmptyState {...required}>Create your first habit.</EmptyState>);
     expect(container.querySelector('img')).toHaveAttribute('alt', '');
     expect(screen.queryByRole('img')).toBeNull();
@@ -38,7 +40,7 @@ describe('EmptyState', () => {
     expect(screen.getByRole('button', { name: 'Create a habit' })).toBeVisible();
   });
 
-  it('takes the heading level from the outline of the page', () => {
+  it('takes the heading level from the outline of the page (WCAG 1.3.1)', () => {
     render(
       <EmptyState {...required} headingLevel={3}>
         Create your first habit.
@@ -94,7 +96,7 @@ describe('EmptyState', () => {
     expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 
-  it('reaches the actions with Tab, in order, and runs them with Enter', async () => {
+  it('reaches the actions with Tab, in order, and runs them with Enter (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onCreate = vi.fn();
     const onSkip = vi.fn();
@@ -123,6 +125,30 @@ describe('EmptyState', () => {
     expect(screen.getByRole('button', { name: 'Not now' })).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(onSkip).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the title and the body at 4.5:1 on surface and bg, in light and dark (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const text of ['fg', 'fg-muted'] as const)
+        for (const background of ['surface', 'bg'] as const)
+          expect(
+            contrastRatio(color[text], color[background]),
+            `${text} on ${background} in ${mode}`,
+          ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('leaves its actions at their 44 px size in both sizes (WCAG 2.5.8)', () => {
+    for (const size of ['page', 'card'] as const) {
+      const { unmount } = render(
+        <EmptyState {...required} size={size}>
+          Body.
+        </EmptyState>,
+      );
+      expect(screen.getByRole('button', { name: 'Create a habit' })).toHaveClass('h-control-md');
+      unmount();
+    }
   });
 
   it('passes the remaining attributes to its root', () => {
