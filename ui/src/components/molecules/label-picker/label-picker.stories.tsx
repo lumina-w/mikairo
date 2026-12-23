@@ -4,7 +4,7 @@ import { LabelPicker } from '@/components/molecules/label-picker';
 
 // A typed decorator: an inline one would make Storybook infer the union props as never.
 const column: Decorator = (Story) => (
-  <div className="w-full max-w-90">
+  <div className="w-fit max-w-100">
     <Story />
   </div>
 );

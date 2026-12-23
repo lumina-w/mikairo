@@ -30,7 +30,7 @@ const setup = (props: Partial<Props> = {}) =>
   render(<LabelPicker {...base} {...(props as object)} />);
 
 describe('LabelPicker', () => {
-  it('lists the labels after a None chip in a named group', () => {
+  it('lists the labels after a None chip in a named group, each pressed or not (WCAG 1.3.1, 4.1.2)', () => {
     setup();
     const group = screen.getByRole('group', { name: 'Label' });
     expect(group).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe('LabelPicker', () => {
     expect(screen.getByRole('button', { name: 'New label' })).toHaveFocus();
   });
 
-  it('creates with Enter, keeps the field open when onCreate answers false and closes with Escape', async () => {
+  it('creates with Enter, keeps the field open when onCreate answers false and closes with Escape (WCAG 2.1.1, 2.4.3)', async () => {
     const onCreate = vi.fn().mockResolvedValue(false);
     const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
     render(
@@ -85,7 +85,7 @@ describe('LabelPicker', () => {
     expect(screen.getByRole('button', { name: 'New label' })).toHaveFocus();
   });
 
-  it('asks for a name when Add finds the field empty', async () => {
+  it('asks for a name when Add finds the field empty (WCAG 3.3.1)', async () => {
     const onCreate = vi.fn();
     setup({ onCreate, defaultCreateOpen: true });
     await userEvent.click(screen.getByRole('button', { name: 'Add' }));
@@ -97,7 +97,7 @@ describe('LabelPicker', () => {
     );
   });
 
-  it('shows the server error and offers the existing label of a taken name', async () => {
+  it('shows the server error and offers the existing label of a taken name (WCAG 3.3.3)', async () => {
     const onValueChange = vi.fn();
     setup({
       createError: 'You already have a label with that name.',

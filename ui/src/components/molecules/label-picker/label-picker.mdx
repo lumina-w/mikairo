@@ -26,9 +26,11 @@ A label picker chooses the one optional label of a habit, or none, and creates a
 4. **Existing label (optional):** a small secondary Button, such as Use Mornings, under the field when the name is taken.
 5. **Actions (open):** a ghost Cancel and a primary Add with a plus, aligned to the end, 8 px apart.
 
-<ThemePreview of={LabelPickerStories.Playground} />
+<ThemePreview of={LabelPickerStories.Playground} layout="light" />
 
 ## Variants
+
+The picker chooses a label, or opens a field to create one.
 
 ### Choosing
 
@@ -38,9 +40,20 @@ The default: the chips and the New label button. Pressing a chip chooses that la
 
 **When not to use:** to filter a list by label; use a [ChipGroup](?path=/docs/molecules-chipgroup--docs) with an all chip.
 
-<ThemePreview of={LabelPickerStories.Playground} />
+<ThemePreview of={LabelPickerStories.Playground} layout="rows" />
 
-<ThemePreview of={LabelPickerStories.NoLabels} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Labels', component: 'Molecules/ChipGroup', value: 'single, None first' },
+    {
+      part: 'New label',
+      component: 'Atoms/Button',
+      value: 'secondary, sm, Plus',
+      utility: 'self-start',
+    },
+  ]}
+/>
 
 ### Creating
 
@@ -50,107 +63,216 @@ New label opens the name field and focuses it. Add (or Enter) calls `onCreate` w
 
 **When not to use:** to rename or delete labels; that is done in the label settings.
 
-<ThemePreview of={LabelPickerStories.Creating} />
+<ThemePreview of={LabelPickerStories.Creating} layout="rows" />
 
-<ThemePreview of={LabelPickerStories.NameTaken} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Name field', component: 'Molecules/FormField', value: 'up to 30 characters' },
+    { part: 'Cancel', component: 'Atoms/Button', value: 'ghost' },
+    { part: 'Add', component: 'Atoms/Button', value: 'primary, Plus' },
+    { part: 'Actions', utility: 'flex justify-end' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>One size: 44 px chips that wrap onto new lines, a field the width of the column.</td>
-      <td>Every column, from a 320 px phone.</td>
-      <ThemePreview of={LabelPickerStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+LabelPicker has one size.
+
+### Default
+
+44 px chips that wrap onto new lines, and a field the width of the column.
+
+**When to use:** every column, from a 320 px phone.
+
+**When not to use:** a compact filter bar; use a ChipGroup there.
+
+<ThemePreview of={LabelPickerStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Chip height', component: 'Atoms/Chip', token: '--mk-size-control-md' },
+    { part: 'Gap between parts', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>The chosen chip pressed, New label below.</td>
-      <ThemePreview of={LabelPickerStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>No labels</td>
-      <td>The person has no labels yet: only None, pressed.</td>
-      <ThemePreview of={LabelPickerStories.NoLabels} layout="cells" />
-    </tr>
-    <tr>
-      <td>Creating</td>
-      <td>The name field is open, with Cancel and Add.</td>
-      <ThemePreview of={LabelPickerStories.Creating} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Empty name (<code>valueMissing</code>)
-      </td>
-      <td>
-        Add found the field empty: the message of <code>valueMissing</code> under it, and the focus
-        in it.
-      </td>
-      <ThemePreview of={LabelPickerStories.EmptyName} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Name taken (<code>createError</code>, <code>existing</code>)
-      </td>
-      <td>
-        The API answered <code>label_name_taken</code>: the error and the button that chooses the
-        existing label.
-      </td>
-      <ThemePreview of={LabelPickerStories.NameTaken} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Adding (<code>adding</code>)
-      </td>
-      <td>
-        The label is being created: Add shows a spinner, is blocked and says what runs in its
-        tooltip.
-      </td>
-      <ThemePreview of={LabelPickerStories.Adding} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Limit reached (<code>createDisabled</code>)
-      </td>
-      <td>The person has 50 labels: New label is blocked and says why in its tooltip.</td>
-      <ThemePreview of={LabelPickerStories.LimitReached} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The picker rests with a chosen chip, opens the field, reports a problem with the name, waits on the API, or stops at the limit.
+
+### Rest
+
+The chosen chip pressed, New label below.
+
+**When to use:** the picker as the form shows it.
+
+**When not to use:** a habit form that cannot change the label; show the label as text.
+
+<ThemePreview of={LabelPickerStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chosen chip', component: 'Atoms/Chip', value: 'aria-pressed true' }]}
+/>
+
+### No labels
+
+The person has no labels yet: only None, pressed.
+
+**When to use:** shown by itself for a person with no labels.
+
+**When not to use:** to hide the picker; New label is how the first label is made.
+
+<ThemePreview of={LabelPickerStories.NoLabels} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Labels', value: 'None only' }]} />
+
+### Creating
+
+The name field is open, with Cancel and Add.
+
+**When to use:** after New label is pressed, or with `defaultCreateOpen`.
+
+**When not to use:** to open the field on its own when the form loads.
+
+<ThemePreview of={LabelPickerStories.Creating} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Gap between actions', token: '--mk-space-2', utility: 'gap-2' }]}
+/>
+
+### Empty name
+
+Add found the field empty: the message of `valueMissing` under it, and the focus in it.
+
+**When to use:** shown by itself when Add finds no name.
+
+**When not to use:** while the person is typing; wait for Add.
+
+<ThemePreview of={LabelPickerStories.EmptyName} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Message', component: 'Molecules/FieldMessage', token: '--mk-color-danger-text' }]}
+/>
+
+### Name taken
+
+The API answered `label_name_taken`: the error from `createError` and the button from `existing` that chooses the existing label.
+
+**When to use:** a name the person already has as a label.
+
+**When not to use:** any other error from the API; pass only `createError`.
+
+<ThemePreview of={LabelPickerStories.NameTaken} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Use existing', component: 'Atoms/Button', value: 'secondary, sm' },
+    { part: 'Field line', component: 'Atoms/Input', token: '--mk-color-danger' },
+  ]}
+/>
+
+### Adding
+
+`adding`: the label is being created. Add shows a spinner, is blocked and says what runs in its tooltip.
+
+**When to use:** while the product waits for the API to create the label.
+
+**When not to use:** after the API answered; clear `adding`.
+
+<ThemePreview of={LabelPickerStories.Adding} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Add', component: 'Atoms/Button', value: 'loading, addingReason' }]}
+/>
+
+### Limit reached
+
+`createDisabled`: the person has 50 labels, so New label is blocked and says why in its tooltip.
+
+**When to use:** at the most labels a person can have.
+
+**When not to use:** to hide New label; it stays focusable and says why.
+
+<ThemePreview of={LabelPickerStories.LimitReached} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'New label', component: 'Atoms/Button', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'createDisabledReason' },
+  ]}
+/>
+
+## Responsive
+
+The picker fills its form column at every size; the chips wrap.
+
+### Phone
+
+Below 768 px the chips wrap onto more lines and the field takes the width of the column.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={LabelPickerStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Labels', component: 'Molecules/ChipGroup', utility: 'flex-wrap' }]}
+/>
+
+### Tablet
+
+From 768 px more chips fit a line; the actions stay at the end.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LabelPickerStories.Creating} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Actions', utility: 'justify-end', value: 'end of the column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the picker keeps the width of the form column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LabelPickerStories.NameTaken} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Picker', utility: 'flex flex-col', value: 'width of the form column' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Gap between parts', token: '--mk-space-3' },
-    { part: 'Gap between actions', token: '--mk-space-2' },
+    { part: 'Gap between parts', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Gap between actions', token: '--mk-space-2', utility: 'gap-2' },
+    {
+      part: 'New label, Use',
+      component: 'Atoms/Button',
+      token: '--mk-size-control-sm',
+      value: 'sm',
+    },
   ]}
 />
-
-The chips, the field and the buttons keep their own tokens; see their pages.
 
 ## Props
 
@@ -160,12 +282,12 @@ LabelPicker works controlled, with `value` and `onValueChange`, or uncontrolled,
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The chips are a `group` named by `label`, and the name field is labelled and described by its helper and error. Verified by `src/components/molecules/label-picker/label-picker.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Every chip and button is in the tab order; Enter in the field adds and Escape closes it. Verified by `src/components/molecules/label-picker/label-picker.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. Opening the field focuses it, and closing it returns the focus to New label. Verified by `src/components/molecules/label-picker/label-picker.test.tsx`.
-- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). Errors are described in text. An empty name and the server's error show under the field and describe it. Verified by `src/components/molecules/label-picker/label-picker.test.tsx`.
-- [3.3.3 Error Suggestion](https://www.w3.org/TR/WCAG22/#error-suggestion). A known fix is suggested. A taken name offers the existing label in one press. Verified by `src/components/molecules/label-picker/label-picker.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each chip says whether it is chosen with `aria-pressed`; a blocked New label and a loading Add keep their names, set `aria-disabled` and say why in their description. Verified by `src/components/molecules/label-picker/label-picker.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The chips are a `group` named by `label`, and the name field is labelled and described by its helper and error.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Every chip and button is in the tab order; Enter in the field adds and Escape closes it.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. Opening the field focuses it, and closing it returns the focus to New label.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). Errors are described in text. An empty name and the server's error show under the field and describe it.
+- [3.3.3 Error Suggestion](https://www.w3.org/TR/WCAG22/#error-suggestion). A known fix is suggested. A taken name offers the existing label in one press.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each chip says whether it is chosen with `aria-pressed`; a blocked New label and a loading Add keep their names, set `aria-disabled` and say why in their description.
 
 <table>
   <thead>
