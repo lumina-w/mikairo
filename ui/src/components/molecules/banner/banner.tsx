@@ -100,7 +100,7 @@ export function Banner({
       role={tone === 'error' ? 'alert' : 'status'}
       data-tone={tone}
       className={cn(
-        'flex min-h-32 w-full max-w-100 min-w-72 animate-fade-in items-start gap-inline rounded-card p-inset-card text-fg transition-opacity duration-base ease-standard',
+        'flex min-h-32 w-full max-w-(--mk-size-banner) min-w-0 animate-fade-in items-start gap-inline rounded-card p-inset-card text-fg transition-opacity duration-base ease-standard',
         background,
         state === 'leaving' && 'opacity-0',
         className,

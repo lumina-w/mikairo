@@ -71,10 +71,10 @@ const geometry: Record<ProgressRingSize, RingGeometry> = {
 };
 
 const sizeClasses: Record<ProgressRingSize, string> = {
-  sm: 'size-(--mk-size-progress-ring-sm)',
-  md: 'size-(--mk-size-progress-ring-md)',
-  lg: 'size-(--mk-size-progress-ring-lg)',
-  xl: 'size-(--mk-size-progress-ring-xl)',
+  sm: 'w-(--mk-size-progress-ring-sm)',
+  md: 'w-(--mk-size-progress-ring-md)',
+  lg: 'w-(--mk-size-progress-ring-lg)',
+  xl: 'w-(--mk-size-progress-ring-xl)',
 };
 
 const toneClasses: Record<ProgressRingTone, string> = {
@@ -108,7 +108,10 @@ export function ProgressRing({
     <div
       data-size={size}
       data-tone={tone}
-      className={cn('relative inline-grid flex-none place-items-center', sizeClasses[size])}
+      className={cn(
+        'relative inline-grid aspect-square max-w-full shrink-0 place-items-center',
+        sizeClasses[size],
+      )}
     >
       <svg
         viewBox={`0 0 ${box} ${box}`}

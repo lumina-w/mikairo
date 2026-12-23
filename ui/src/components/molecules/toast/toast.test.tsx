@@ -27,8 +27,8 @@ describe('Toast', () => {
     render(<Toast>Habit saved</Toast>);
     expect(screen.getByText('Habit saved').parentElement).toHaveClass(
       'w-fit',
-      'min-w-72',
-      'max-w-90',
+      'min-w-(--mk-size-toast-min)',
+      'max-w-(--mk-size-dialog-sm)',
       'min-h-12',
       'items-start',
     );

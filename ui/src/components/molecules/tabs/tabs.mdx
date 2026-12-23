@@ -30,27 +30,32 @@ Tabs show one panel of content among two to four, in one place: the parts of a l
 
 ## Variants
 
-### Full width
+### Narrow container
 
-The list fills the width and the tabs share it equally, as in a form column.
+Below 480 px of its own width, such as a phone or a form column, the list fills the width and the tabs share it equally, so every tab has room for its label.
 
-**When to use:** in a form or a narrow column, so every tab has room for its label.
+**When to use:** in a form or a narrow column; the list switches by itself.
 
-**When not to use:** in a wide page with short labels; fit the list to its tabs.
+**When not to use:** there is no prop to set; the width decides.
 
 <ThemePreview of={TabsStories.Playground} />
 
-### Fitted
+### Wide container
 
-The list is as wide as its tabs.
+From 480 px of its own width, such as above a report, the list is as wide as its tabs, so they never stretch.
 
-**When to use:** above a wide panel, such as a report, where a full-width list would stretch the tabs.
+**When to use:** above a wide panel; the list switches by itself.
 
-**When not to use:** in a phone-wide form; use the full width.
+**When not to use:** there is no prop to set; the width decides.
 
-<ThemePreview of={TabsStories.Fitted} />
+<ThemePreview of={TabsStories.Wide} />
 
-<ComponentTokens rows={[{ part: 'Track', token: '--mk-color-surface-sunken' }]} />
+<ComponentTokens
+  rows={[
+    { part: 'Track', token: '--mk-color-surface-sunken' },
+    { part: 'Width from which the list fits its tabs', token: '--mk-container-modal' },
+  ]}
+/>
 
 ## Sizes
 

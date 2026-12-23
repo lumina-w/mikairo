@@ -89,7 +89,7 @@ export function SteppedFormTemplate({
   return (
     <div
       className={cn(
-        'mx-auto flex h-dvh w-full max-w-160 flex-col gap-6 overflow-hidden px-4 pt-2 pb-4 md:px-6',
+        '@container mx-auto flex h-dvh w-full max-w-(--mk-container-form) flex-col gap-6 overflow-hidden px-4 pt-2 pb-4 md:px-6',
         className,
       )}
     >
@@ -146,7 +146,7 @@ export function SteppedFormTemplate({
         </div>
         <div
           data-slot="actions"
-          className="flex shrink-0 flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex shrink-0 flex-col-reverse gap-3 border-t border-border pt-4 @regular:flex-row @regular:items-center @regular:justify-between"
         >
           {back ? (
             <div inert={busy || undefined} className="flex flex-col">
@@ -156,15 +156,15 @@ export function SteppedFormTemplate({
                 icon={ChevronLeft}
                 onClick={back.onBack}
                 fullWidth
-                className="sm:w-auto"
+                className="@regular:w-auto"
               >
                 {back.label}
               </Button>
             </div>
           ) : (
-            <span aria-hidden="true" className="hidden sm:block" />
+            <span aria-hidden="true" className="hidden @regular:block" />
           )}
-          <div className="flex flex-col gap-3 sm:flex-row">{actions}</div>
+          <div className="flex flex-col gap-3 @regular:flex-row">{actions}</div>
         </div>
       </form>
     </div>

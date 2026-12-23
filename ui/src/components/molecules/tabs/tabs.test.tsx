@@ -85,8 +85,9 @@ describe('Tabs', () => {
     expect(screen.getByRole('tab', { name: 'Permissions' })).toHaveFocus();
   });
 
-  it('fills the width with fullWidth and sizes the list', () => {
-    render(<Tabs {...base} fullWidth size="sm" />);
-    expect(screen.getByRole('tablist')).toHaveClass('w-full', 'h-control-sm');
+  it('fills a narrow container, fits its tabs in a wide one and sizes the list', () => {
+    render(<Tabs {...base} size="sm" />);
+    expect(screen.getByRole('tablist')).toHaveClass('w-full', '@regular:w-fit', 'h-control-sm');
+    expect(screen.getByRole('tablist').parentElement).toHaveClass('@container');
   });
 });

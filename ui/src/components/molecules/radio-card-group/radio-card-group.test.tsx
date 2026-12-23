@@ -128,7 +128,7 @@ describe('RadioCardGroup', () => {
 
   it('lays the cards in two columns from md and rings the card on keyboard focus', () => {
     render(<RadioCardGroup legend="What do you want to do?" options={options} columns={2} />);
-    expect(screen.getByRole('radiogroup').className).toContain('md:grid-cols-2');
+    expect(screen.getByRole('radiogroup').className).toContain('@regular:grid-cols-2');
     const card = screen.getByRole('radio', { name: 'Both' }).closest('[data-tone]');
     expect(card?.className).toContain('has-[:focus-visible]:outline-action');
   });

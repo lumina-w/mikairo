@@ -46,7 +46,10 @@ export type SegmentedControlProps = SegmentedControlNameProps & {
   className?: string;
   /** The option selected first when the control is uncontrolled. */
   defaultValue?: string;
-  /** Stretches the control and shares the width equally between the options. */
+  /**
+   * @deprecated The control always fills its container now, so this prop is ignored; it goes once the
+   * product stops passing it.
+   */
   fullWidth?: boolean;
   /** The form field name, when the control sits in a form. */
   name?: string;
@@ -72,7 +75,9 @@ const sizeClasses: Record<SegmentedControlSize, string> = {
  */
 export function SegmentedControl({
   className,
-  fullWidth = false,
+  // Kept out of the DOM: older callers still pass it, and the control always fills.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  fullWidth: _fullWidth,
   options,
   size = 'md',
   ...props
@@ -80,9 +85,8 @@ export function SegmentedControl({
   return (
     <RadioGroup.Root
       className={cn(
-        'inline-flex rounded-control bg-surface-sunken p-1',
+        'flex w-full rounded-control bg-surface-sunken p-1',
         sizeClasses[size],
-        fullWidth && 'flex w-full',
         className,
       )}
       {...props}

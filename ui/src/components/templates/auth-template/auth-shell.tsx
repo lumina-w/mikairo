@@ -48,10 +48,10 @@ export function AuthShell({
       id={mainId}
       className={cn('@container flex h-dvh flex-col overflow-hidden bg-bg text-fg', className)}
     >
-      <div className="grid min-h-0 flex-1 @min-[1024px]:grid-cols-2">
+      <div className="grid min-h-0 flex-1 @desktop:grid-cols-2">
         <aside
           aria-hidden="true"
-          className="hidden flex-col justify-between gap-8 bg-action p-12 text-on-action @min-[1024px]:flex"
+          className="hidden flex-col justify-between gap-8 bg-action p-12 text-on-action @desktop:flex"
         >
           <Logo variant="full" tone="onAction" size="sm" name={productName} />
           <Text as="p" variant="display" className="max-w-md text-on-action">
@@ -68,16 +68,16 @@ export function AuthShell({
             keeps its top reachable once it does not. */}
         <div
           data-slot="scroll"
-          className="flex min-h-0 flex-col overflow-y-auto overscroll-contain scrollbar-brand px-6 py-4 @min-[768px]:p-10"
+          className="flex min-h-0 flex-col overflow-y-auto overscroll-contain scrollbar-brand px-6 py-4 @tablet:p-10"
         >
-          <div className="mx-auto my-auto flex w-full max-w-100 flex-col gap-4 @min-[768px]:gap-6">
+          <div className="mx-auto my-auto flex w-full max-w-100 flex-col gap-4 @tablet:gap-6">
             {banner && <div data-slot="banner">{banner}</div>}
             <Logo
               variant="full"
               size="sm"
               name={productName}
               label={productName}
-              className="@min-[1024px]:hidden"
+              className="@desktop:hidden"
             />
             {children}
           </div>

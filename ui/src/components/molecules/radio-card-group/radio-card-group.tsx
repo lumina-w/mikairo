@@ -112,91 +112,94 @@ export function RadioCardGroup({
           </Text>
         )}
       </legend>
-      <RadioGroup.Root
-        name={name}
-        required={required}
-        value={current}
-        onValueChange={(next) => {
-          if (value === undefined) setOwnValue(next);
-          onValueChange?.(next);
-        }}
-        aria-labelledby={legendId}
-        aria-describedby={describedBy || undefined}
-        aria-invalid={error ? true : undefined}
-        aria-required={required || undefined}
-        className={cn('grid gap-3', columns === 2 && 'md:grid-cols-2')}
-      >
-        {options.map((option, index) => {
-          const radioId = `${baseId}-${index}`;
-          const descriptionId = `${radioId}-description`;
-          const reason = disabled ? disabledReason : option.disabledReason;
-          const optionDisabled = disabled || option.disabled === true;
-          const checked = current === option.value;
-          const disabledProps: RadioDisabledProps = optionDisabled
-            ? { disabled: true, disabledReason: reason ?? '' }
-            : {};
-          return (
-            <Card
-              key={option.value}
-              tone={checked ? 'selected' : 'default'}
-              padding={size === 'sm' ? 'sm' : 'md'}
-              className={cn(
-                'relative transition-control',
-                // The card rings itself when its radio has keyboard focus, in place of the circle.
-                'has-[:focus-visible]:outline-(length:--mk-border-width-focus) has-[:focus-visible]:outline-offset-(--mk-offset-focus) has-[:focus-visible]:outline-action has-[:focus-visible]:outline-solid',
-                optionDisabled ? 'cursor-not-allowed' : 'cursor-pointer',
-                !optionDisabled && !checked && 'hover:border-fg-subtle',
-              )}
-            >
-              <div className="flex items-start gap-3">
-                {/* Above the label's overlay, so the tooltip of a disabled radio still opens. */}
-                <span
-                  className={cn(
-                    'relative z-10 flex h-lh shrink-0 items-center [&_[role=radio]:focus-visible]:outline-none',
-                    size === 'sm' ? 'text-style-label' : 'text-style-title',
-                  )}
-                >
-                  <Radio
-                    {...disabledProps}
-                    id={radioId}
-                    value={option.value}
-                    invalid={Boolean(error)}
-                    aria-describedby={option.description ? descriptionId : undefined}
-                  />
-                </span>
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  {/* The label's overlay covers the card, so a click anywhere on it checks the radio. */}
-                  <Label
-                    htmlFor={radioId}
-                    disabled={optionDisabled}
-                    className="items-center gap-2 after:absolute after:inset-0 after:rounded-card after:content-['']"
-                  >
-                    {option.icon && (
-                      <Icon
-                        icon={option.icon}
-                        size="md"
-                        tone={optionDisabled ? 'subtle' : 'muted'}
-                      />
+      {/* The options read the group's own width, so two columns never squeeze into a sheet. */}
+      <div className="@container">
+        <RadioGroup.Root
+          name={name}
+          required={required}
+          value={current}
+          onValueChange={(next) => {
+            if (value === undefined) setOwnValue(next);
+            onValueChange?.(next);
+          }}
+          aria-labelledby={legendId}
+          aria-describedby={describedBy || undefined}
+          aria-invalid={error ? true : undefined}
+          aria-required={required || undefined}
+          className={cn('grid gap-3', columns === 2 && '@regular:grid-cols-2')}
+        >
+          {options.map((option, index) => {
+            const radioId = `${baseId}-${index}`;
+            const descriptionId = `${radioId}-description`;
+            const reason = disabled ? disabledReason : option.disabledReason;
+            const optionDisabled = disabled || option.disabled === true;
+            const checked = current === option.value;
+            const disabledProps: RadioDisabledProps = optionDisabled
+              ? { disabled: true, disabledReason: reason ?? '' }
+              : {};
+            return (
+              <Card
+                key={option.value}
+                tone={checked ? 'selected' : 'default'}
+                padding={size === 'sm' ? 'sm' : 'md'}
+                className={cn(
+                  'relative transition-control',
+                  // The card rings itself when its radio has keyboard focus, in place of the circle.
+                  'has-[:focus-visible]:outline-(length:--mk-border-width-focus) has-[:focus-visible]:outline-offset-(--mk-offset-focus) has-[:focus-visible]:outline-action has-[:focus-visible]:outline-solid',
+                  optionDisabled ? 'cursor-not-allowed' : 'cursor-pointer',
+                  !optionDisabled && !checked && 'hover:border-fg-subtle',
+                )}
+              >
+                <div className="flex items-start gap-3">
+                  {/* Above the label's overlay, so the tooltip of a disabled radio still opens. */}
+                  <span
+                    className={cn(
+                      'relative z-10 flex h-lh shrink-0 items-center [&_[role=radio]:focus-visible]:outline-none',
+                      size === 'sm' ? 'text-style-label' : 'text-style-title',
                     )}
-                    <Text
-                      as="span"
-                      variant={size === 'sm' ? 'label' : 'title'}
-                      tone={optionDisabled ? 'subtle' : 'default'}
+                  >
+                    <Radio
+                      {...disabledProps}
+                      id={radioId}
+                      value={option.value}
+                      invalid={Boolean(error)}
+                      aria-describedby={option.description ? descriptionId : undefined}
+                    />
+                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    {/* The label's overlay covers the card, so a click anywhere on it checks the radio. */}
+                    <Label
+                      htmlFor={radioId}
+                      disabled={optionDisabled}
+                      className="items-center gap-2 after:absolute after:inset-0 after:rounded-card after:content-['']"
                     >
-                      {option.label}
-                    </Text>
-                  </Label>
-                  {option.description && (
-                    <Text id={descriptionId} variant="bodySm" tone="muted">
-                      {option.description}
-                    </Text>
-                  )}
+                      {option.icon && (
+                        <Icon
+                          icon={option.icon}
+                          size="md"
+                          tone={optionDisabled ? 'subtle' : 'muted'}
+                        />
+                      )}
+                      <Text
+                        as="span"
+                        variant={size === 'sm' ? 'label' : 'title'}
+                        tone={optionDisabled ? 'subtle' : 'default'}
+                      >
+                        {option.label}
+                      </Text>
+                    </Label>
+                    {option.description && (
+                      <Text id={descriptionId} variant="bodySm" tone="muted">
+                        {option.description}
+                      </Text>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </Card>
-          );
-        })}
-      </RadioGroup.Root>
+              </Card>
+            );
+          })}
+        </RadioGroup.Root>
+      </div>
       {hint && (
         <FieldMessage id={hintId} tone="helper">
           {hint}

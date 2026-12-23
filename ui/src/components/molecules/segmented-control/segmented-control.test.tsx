@@ -101,7 +101,7 @@ describe('SegmentedControl', () => {
   });
 
   it('keeps a 44 px hit area and sizes the track by token', () => {
-    render(<SegmentedControl aria-labelledby="label" size="sm" fullWidth options={periods} />);
+    render(<SegmentedControl aria-labelledby="label" size="sm" options={periods} />);
     const group = screen.getByRole('radiogroup');
     expect(group).toHaveClass('h-control-sm', 'w-full');
     expect(screen.getByRole('radio', { name: 'Week' })).toHaveClass('min-w-tap', 'before:h-tap');

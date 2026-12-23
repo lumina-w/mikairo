@@ -14,10 +14,10 @@ const items = [
   { value: 'permissions', label: 'Permissions', panel: panel('The two consents.') },
 ];
 
-/** A phone-wide column, like the sign-up form. */
+/** A phone-wide column, like the sign-up form, or a 480 px one with `parameters.wide`. */
 const decorators: Meta['decorators'] = [
-  (Story) => (
-    <div className="w-80">
+  (Story, { parameters }) => (
+    <div className={(parameters as { wide?: boolean }).wide ? 'w-120' : 'w-80'}>
       <Story />
     </div>
   ),
@@ -32,7 +32,6 @@ const meta = {
     'aria-label': 'Sign-up steps',
     invalidLabel: 'has errors',
     items,
-    fullWidth: true,
   },
   argTypes: { items: { control: false } },
   decorators,
@@ -45,7 +44,7 @@ export const Playground: Story = {};
 
 export const Small: Story = { tags: ['!dev'], args: { size: 'sm' } };
 
-export const Fitted: Story = { tags: ['!dev'], args: { fullWidth: false } };
+export const Wide: Story = { tags: ['!dev'], parameters: { wide: true } };
 
 export const Invalid: Story = {
   tags: ['!dev'],

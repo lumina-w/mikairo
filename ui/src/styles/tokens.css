@@ -257,6 +257,10 @@
   --mk-size-dialog-md: 480px;
   --mk-size-dialog-lg: 640px;
   --mk-size-icon-coin-lg: 36px;
+  --mk-size-banner: 400px;
+  --mk-size-toast-min: 288px;
+  --mk-size-field-narrow: 320px;
+  --mk-size-message-column: 384px;
   --mk-border-width-default: 1px;
   --mk-border-width-emphasis: 1.5px;
   --mk-border-width-focus: 2px;
@@ -288,6 +292,7 @@
   --mk-container-page: 1200px;
   --mk-container-content: 720px;
   --mk-container-modal: 480px;
+  --mk-container-form: 640px;
   --mk-container-onboarding: 560px;
   --mk-layout-page-gutter: max(clamp(20px, 4cqi, 40px), calc((100cqi - 1200px) / 2));
   --mk-layout-page-gutter-end: max(12px, calc((100cqi - 1200px) / 2));

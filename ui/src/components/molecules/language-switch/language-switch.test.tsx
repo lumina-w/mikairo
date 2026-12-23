@@ -118,10 +118,12 @@ describe('LanguageSwitch', () => {
     expect(screen.getByRole('radiogroup')).toHaveClass(height);
   });
 
-  it('stretches with fullWidth', () => {
-    const { container } = render(<LanguageSwitch {...required} fullWidth />);
+  it('fills its container with names and keeps its own width with codes', () => {
+    const { container, rerender } = render(<LanguageSwitch {...required} />);
     expect(container.firstElementChild).toHaveClass('w-full');
     expect(screen.getByRole('radiogroup')).toHaveClass('w-full');
+    rerender(<LanguageSwitch {...required} display="code" hideLabel />);
+    expect(screen.getByRole('radiogroup')).toHaveClass('w-fit');
   });
 
   it('sends the selected language with a form', () => {

@@ -23,7 +23,7 @@ const both: RadioCardOption = {
 const intent = [build, quit, both];
 
 // A typed decorator: an inline one would make Storybook infer the union props as never. Two
-// columns need the room of the `md` breakpoint.
+// columns need a group at least 480 px wide.
 const column: Decorator = (Story, { parameters }) => (
   <div className={(parameters as { wide?: boolean }).wide ? 'w-full max-w-2xl' : 'w-full max-w-md'}>
     <Story />

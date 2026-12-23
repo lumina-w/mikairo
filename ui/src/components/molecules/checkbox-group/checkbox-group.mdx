@@ -53,7 +53,7 @@ The default: the options stacked under the legend.
 
 ### Two columns
 
-`columns={2}`: the options in two columns from the `md` breakpoint up, one column below it.
+`columns={2}`: the options in two columns once the group itself is 480 px wide or more, one column below that. It reads its own width, not the window's, so in a sheet or a narrow column it stays one column.
 
 **When to use:** eight or more short options on a wide screen.
 
@@ -61,7 +61,7 @@ The default: the options stacked under the legend.
 
 <ThemePreview of={CheckboxGroupStories.TwoColumns} />
 
-<ComponentTokens rows={[{ part: 'Breakpoint', token: '--mk-breakpoint-md' }]} />
+<ComponentTokens rows={[{ part: 'Group width for two columns', token: '--mk-container-modal' }]} />
 
 ### With icons and descriptions
 

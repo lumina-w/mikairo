@@ -37,7 +37,7 @@ export function PageLoading({ cards = 3, className, label, mainId }: PageLoading
     <main
       id={mainId}
       className={cn(
-        'mx-auto min-h-dvh w-full max-w-(--mk-breakpoint-xl) bg-bg px-4 pt-2 md:p-6 lg:px-10 lg:pt-8',
+        'mx-auto min-h-dvh w-full max-w-(--mk-container-page) bg-bg px-4 pt-2 md:p-6 lg:px-10 lg:pt-8',
         className,
       )}
     >

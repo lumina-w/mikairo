@@ -19,9 +19,7 @@ const errorMessages = {
 
 const signInForm = (
   <Stack as="form" gap={4} noValidate aria-label="Sign in">
-    <ProviderButton provider="google" fullWidth>
-      Continue with Google
-    </ProviderButton>
+    <ProviderButton provider="google">Continue with Google</ProviderButton>
     <LabeledDivider label="or" />
     <FormField
       type="email"

@@ -78,13 +78,15 @@ describe('ProgressRing', () => {
   });
 
   it.each<[ProgressRingSize, string, string, string]>([
-    ['sm', 'size-(--mk-size-progress-ring-sm)', '0 0 64 64', '7'],
-    ['md', 'size-(--mk-size-progress-ring-md)', '0 0 150 150', '9'],
-    ['lg', 'size-(--mk-size-progress-ring-lg)', '0 0 280 280', '14'],
-    ['xl', 'size-(--mk-size-progress-ring-xl)', '0 0 280 280', '12'],
+    ['sm', 'w-(--mk-size-progress-ring-sm)', '0 0 64 64', '7'],
+    ['md', 'w-(--mk-size-progress-ring-md)', '0 0 150 150', '9'],
+    ['lg', 'w-(--mk-size-progress-ring-lg)', '0 0 280 280', '14'],
+    ['xl', 'w-(--mk-size-progress-ring-xl)', '0 0 280 280', '12'],
   ])('sizes the %s ring and its stroke', (size, sizeClass, viewBox, stroke) => {
     const { container } = render(<ProgressRing label="Focus" value={0.5} size={size} />);
     expect(container.firstElementChild!.className).toContain(sizeClass);
+    // The token is a maximum: in a narrower container the ring shrinks and stays round.
+    expect(container.firstElementChild).toHaveClass('max-w-full', 'aspect-square');
     expect(container.querySelector('svg')).toHaveAttribute('viewBox', viewBox);
     expect(part(container, 'track')).toHaveAttribute('stroke-width', stroke);
   });

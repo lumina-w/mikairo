@@ -207,7 +207,7 @@ export function BottomSheet({
           cardClasses,
           sheetClasses,
           'fixed inset-x-0 bottom-0 z-(--mk-z-index-sheet) max-h-[calc(100dvh-var(--mk-space-12))] animate-sheet-in',
-          'md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:max-h-[calc(100dvh-2*var(--mk-space-12))] md:w-[calc(100%-2*var(--mk-space-4))] md:max-w-120 md:-translate-x-1/2 md:-translate-y-1/2 md:animate-dialog-in',
+          'md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:max-h-[calc(100dvh-2*var(--mk-space-12))] md:w-[calc(100%-2*var(--mk-space-4))] md:max-w-(--mk-container-modal) md:-translate-x-1/2 md:-translate-y-1/2 md:animate-dialog-in',
           'md:gap-5 md:rounded-sheet md:p-6',
         )}
       >

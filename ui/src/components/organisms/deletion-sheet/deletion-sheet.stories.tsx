@@ -94,9 +94,7 @@ export const GoogleAccount: Story = {
   args: {
     children: (
       <>
-        <ProviderButton provider="google" fullWidth>
-          Sign in again with Google
-        </ProviderButton>
+        <ProviderButton provider="google">Sign in again with Google</ProviderButton>
         <FormField
           type="email"
           label="Your email"

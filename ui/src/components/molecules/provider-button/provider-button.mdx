@@ -99,18 +99,15 @@ The Google mark, the only provider of the MVP and the default of `provider`.
       <td>
         <code>control-lg</code>
       </td>
-      <td>
-        The welcome and sign-in screens, usually with <code>fullWidth</code>.
-      </td>
+      <td>The welcome and sign-in screens.</td>
       <ThemePreview of={ProviderButtonStories.Large} layout="cells" />
     </tr>
     <tr>
-      <td>
-        <code>fullWidth</code>
-      </td>
+      <td>Any width</td>
       <td>Any size</td>
       <td>
-        Takes the width of its container, as in a sign-in form; the mark and the label stay centred.
+        Always takes the width of its container, as in a sign-in form; the mark and the label stay
+        centred.
       </td>
       <ThemePreview of={ProviderButtonStories.FullWidth} layout="cells" />
     </tr>
@@ -281,7 +278,7 @@ The Google mark, the only provider of the MVP and the default of `provider`.
         Put the provider first and the email path after a labeled divider.
         <PracticeExample>
           <div className="flex w-64 flex-col gap-3">
-            <ProviderButton fullWidth>Continue with Google</ProviderButton>
+            <ProviderButton>Continue with Google</ProviderButton>
             <LabeledDivider label="or" />
             <Button variant="secondary" icon={Mail} fullWidth>
               Use your email

@@ -77,7 +77,7 @@ Each card holds only its radio and its title.
 
 ### Two columns
 
-`columns={2}` lays the cards in two columns from the `md` breakpoint, and in one column below it.
+`columns={2}` lays the cards in two columns once the group itself is 480 px wide or more, and in one column below that. It reads its own width, not the window's, so in a sheet or a narrow column it stays one column.
 
 **When to use:** four or more short answers on a wide screen.
 
@@ -85,7 +85,12 @@ Each card holds only its radio and its title.
 
 <ThemePreview of={RadioCardGroupStories.TwoColumns} />
 
-<ComponentTokens rows={[{ part: 'Gap', token: '--mk-space-3' }]} />
+<ComponentTokens
+  rows={[
+    { part: 'Gap', token: '--mk-space-3' },
+    { part: 'Group width for two columns', token: '--mk-container-modal' },
+  ]}
+/>
 
 ## Sizes
 

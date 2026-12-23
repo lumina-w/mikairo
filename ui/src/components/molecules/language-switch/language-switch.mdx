@@ -106,13 +106,12 @@ Each language shows its full name, written in that language: Español and Englis
       <ThemePreview of={LanguageSwitchStories.Playground} layout="cells" />
     </tr>
     <tr>
-      <td>
-        <code>fullWidth</code>
-      </td>
+      <td>Any width</td>
       <td>Any size</td>
       <td>
-        Takes the width of its container and the two languages share it equally, as in the
-        onboarding form.
+        With names (<code>display="name"</code>) it always takes the width of its container and the
+        two languages share it equally, as in the onboarding form. With codes it keeps its own
+        width, as in the footer of the auth screens.
       </td>
       <ThemePreview of={LanguageSwitchStories.FullWidth} layout="cells" />
     </tr>

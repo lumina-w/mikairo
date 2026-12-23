@@ -28,7 +28,10 @@ export interface TabsProps {
   className?: string;
   /** The tab selected first when the tabs are uncontrolled. */
   defaultValue?: string;
-  /** Stretches the tab list and shares its width equally between the tabs. */
+  /**
+   * @deprecated The tab list sets its own width now (it fills a narrow container and fits its tabs
+   * in a wide one), so this prop is ignored; it goes once the product stops passing it.
+   */
   fullWidth?: boolean;
   /** Read after the label of an invalid tab, such as "has errors"; translated by the product. */
   invalidLabel: string;
@@ -57,7 +60,6 @@ export function Tabs({
   'aria-label': ariaLabel,
   className,
   defaultValue,
-  fullWidth = false,
   invalidLabel,
   items,
   onValueChange,
@@ -66,7 +68,7 @@ export function Tabs({
 }: TabsProps) {
   return (
     <RadixTabs.Root
-      className={cn('flex flex-col gap-4', className)}
+      className={cn('@container flex flex-col gap-4', className)}
       value={value}
       defaultValue={value === undefined ? (defaultValue ?? items[0]?.value) : undefined}
       onValueChange={onValueChange}
@@ -74,9 +76,9 @@ export function Tabs({
       <RadixTabs.List
         aria-label={ariaLabel}
         className={cn(
-          'inline-flex rounded-control bg-surface-sunken p-1',
+          // Fills a narrow column; from 480 px of its own width it fits its tabs, so they never stretch.
+          'flex w-full rounded-control bg-surface-sunken p-1 @regular:w-fit',
           sizeClasses[size],
-          fullWidth ? 'flex w-full' : 'w-fit',
         )}
       >
         {items.map((item) => (

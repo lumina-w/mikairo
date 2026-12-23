@@ -20,12 +20,12 @@ describe('Banner', () => {
     expect(html).toContain('It shows on Today.');
   });
 
-  it('fills its container, never under 288 px wide or 128 px high', () => {
+  it('fills its container up to 400 px, shrinks with it, and is never under 128 px high', () => {
     render(<Banner {...required}>It shows on Today.</Banner>);
     expect(screen.getByRole('status')).toHaveClass(
       'w-full',
-      'max-w-100',
-      'min-w-72',
+      'max-w-(--mk-size-banner)',
+      'min-w-0',
       'min-h-32',
       'items-start',
     );

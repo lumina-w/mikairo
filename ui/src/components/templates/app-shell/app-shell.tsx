@@ -91,7 +91,7 @@ export function AppShell({
             id={mainId}
             tabIndex={-1}
             className={cn(
-              'mx-auto w-full max-w-(--mk-breakpoint-xl) flex-1 focus:outline-none',
+              'mx-auto w-full max-w-(--mk-container-page) flex-1 focus:outline-none',
               mainClasses[layout],
               mainEndClasses[layout][miniTimer ? 1 : 0],
             )}

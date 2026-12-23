@@ -35,7 +35,11 @@ export interface LanguageSwitchProps {
    * short code, as the header of the auth screens does, and keeps the name for assistive technology.
    */
   display?: LanguageSwitchDisplay;
-  /** Stretches the switch and shares the width equally between the two languages. */
+  /**
+   * @deprecated With `display="name"` the switch always fills its container, and with
+   * `display="code"` it keeps its own width, so this prop is ignored; it goes once the product
+   * stops passing it.
+   */
   fullWidth?: boolean;
   /**
    * Hides the label from sight and names the group with `aria-label` instead, for a header where
@@ -68,7 +72,6 @@ export function LanguageSwitch({
   className,
   defaultValue,
   display = 'name',
-  fullWidth = false,
   hideLabel = false,
   label,
   languages,
@@ -87,7 +90,6 @@ export function LanguageSwitch({
   const options: SegmentedControlOptions = [option(languages[0]), option(languages[1])];
   const control = {
     defaultValue,
-    fullWidth,
     name,
     onValueChange: onChange,
     options,
@@ -96,10 +98,18 @@ export function LanguageSwitch({
   };
 
   if (hideLabel) {
-    return <SegmentedControl aria-label={label} className={className} {...control} />;
+    return (
+      <SegmentedControl
+        aria-label={label}
+        className={cn(display === 'code' && 'w-fit', className)}
+        {...control}
+      />
+    );
   }
   return (
-    <div className={cn('flex flex-col gap-inline', fullWidth && 'w-full', className)}>
+    <div
+      className={cn('flex flex-col gap-inline', display === 'code' ? 'w-fit' : 'w-full', className)}
+    >
       <Text as="span" variant="label" id={labelId}>
         {label}
       </Text>

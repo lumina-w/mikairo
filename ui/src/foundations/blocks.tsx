@@ -907,6 +907,7 @@ export function ResponsiveSpacing() {
         <span id={labelId}>Preview</span>
         <SegmentedControl
           aria-labelledby={labelId}
+          className="w-fit"
           size="sm"
           value={String(selected)}
           onValueChange={(value) => setSelected(Number(value))}

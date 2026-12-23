@@ -52,6 +52,27 @@ describe('foundation tokens', () => {
     expect(reduced).not.toContain('--mk-timing-');
   });
 
+  it('keeps the breakpoints and the named container sizes equal to their tokens', () => {
+    const theme = readFileSync('src/styles/theme.css', 'utf8');
+    const rem = (name: string) => {
+      const match = theme.match(new RegExp(`--${name}: ([\\d.]+)rem;`));
+      return match ? `${Number(match[1]) * 16}px` : undefined;
+    };
+    const mirrored: Record<string, string> = {
+      'breakpoint-sm': tokens.breakpoint.sm,
+      'breakpoint-md': tokens.breakpoint.md,
+      'breakpoint-lg': tokens.breakpoint.lg,
+      'breakpoint-xl': tokens.breakpoint.xl,
+      'container-compact': tokens.size.dialogSm,
+      'container-regular': tokens.layout.containerModal,
+      'container-wide': tokens.layout.containerContent,
+      'container-tablet': tokens.breakpoint.md,
+      'container-desktop': tokens.breakpoint.lg,
+      'container-page': tokens.layout.containerPage,
+    };
+    for (const [name, value] of Object.entries(mirrored)) expect(rem(name), name).toBe(value);
+  });
+
   it('calculates the WCAG contrast range', () => {
     expect(contrastRatio('#FFFFFF', '#000000')).toBeCloseTo(21);
     expect(contrastRatio('#FFFFFF', '#FFFFFF')).toBe(1);

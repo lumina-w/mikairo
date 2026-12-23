@@ -138,7 +138,7 @@ export function ScaleField({
             </Text>
           )}
         </legend>
-        <div className="flex max-w-80 flex-col gap-2">
+        <div className="flex max-w-(--mk-size-field-narrow) flex-col gap-2">
           {hint && <FieldMessage id={hintId}>{hint}</FieldMessage>}
           <div className={cn('grid gap-2', columnClasses[columns])}>
             {numbers.map((number) => (

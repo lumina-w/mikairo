@@ -50,7 +50,6 @@ export const FourOptions: Story = {
 export const Small: Story = { tags: ['!dev'], args: { size: 'sm' } };
 export const FullWidth: Story = {
   tags: ['!dev'],
-  args: { fullWidth: true },
   decorators: [
     (Story) => (
       <div className="w-full max-w-80">

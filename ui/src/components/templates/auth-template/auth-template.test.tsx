@@ -49,8 +49,8 @@ describe('AuthTemplate', () => {
   it('lays out by its own width: brand panel and two columns from 1024 px', () => {
     const { container } = render(<AuthTemplate {...base} />);
     expect(container.firstElementChild).toHaveClass('@container');
-    expect(container.querySelector('aside')).toHaveClass('hidden', '@min-[1024px]:flex');
-    expect(screen.getByRole('img', { name: 'Product' })).toHaveClass('@min-[1024px]:hidden');
+    expect(container.querySelector('aside')).toHaveClass('hidden', '@desktop:flex');
+    expect(screen.getByRole('img', { name: 'Product' })).toHaveClass('@desktop:hidden');
   });
 
   it('leaves out what it is not given and sets the document title', () => {
@@ -71,7 +71,7 @@ describe('AuthTemplate', () => {
   it('keeps phone spacing tight so a sign-in fits a 360 by 640 window', () => {
     const { container } = render(<AuthTemplate {...base} />);
     const column = container.querySelector('[data-slot="scroll"]');
-    expect(column).toHaveClass('py-4', '@min-[768px]:p-10');
-    expect(column?.firstElementChild).toHaveClass('gap-4', '@min-[768px]:gap-6');
+    expect(column).toHaveClass('py-4', '@tablet:p-10');
+    expect(column?.firstElementChild).toHaveClass('gap-4', '@tablet:gap-6');
   });
 });

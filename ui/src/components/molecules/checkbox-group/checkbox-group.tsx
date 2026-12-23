@@ -72,7 +72,7 @@ export type CheckboxGroupProps = CheckboxGroupDisabledProps & {
 
 const columnClasses: Record<CheckboxGroupColumns, string> = {
   1: 'grid-cols-1',
-  2: 'grid-cols-1 md:grid-cols-2',
+  2: 'grid-cols-1 @regular:grid-cols-2',
 };
 
 /**
@@ -122,7 +122,7 @@ export function CheckboxGroup({
           </Text>
         )}
       </legend>
-      <div className="flex flex-col gap-2">
+      <div className="@container flex flex-col gap-2">
         {hint && <FieldMessage id={hintId}>{hint}</FieldMessage>}
         <div className={cn('grid gap-x-4 gap-y-1', columnClasses[columns])}>
           {options.map((option) => {

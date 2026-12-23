@@ -20,7 +20,6 @@ export const Spanish: Story = {
 };
 export const FullWidth: Story = {
   tags: ['!dev'],
-  args: { fullWidth: true },
   decorators: [
     (Story) => (
       <div className="w-full max-w-80">

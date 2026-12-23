@@ -15,7 +15,10 @@ export type ProviderButtonProps = Omit<ComponentProps<'button'>, 'children' | 'd
   ButtonLoadingProps & {
     /** The action, such as "Continue with Google", passed in the product's language. */
     children: string;
-    /** Stretches the button to the width of its container, as in a sign-in form. */
+    /**
+     * @deprecated A ProviderButton always fills its container, as in a sign-in form, so this
+     * prop is ignored; it goes once the product stops passing it.
+     */
     fullWidth?: boolean;
     /** The sign-in provider, which sets the mark drawn before the text; `google` is the only one. */
     provider?: ProviderButtonProvider;
@@ -59,6 +62,12 @@ const marks: Record<ProviderButtonProvider, LucideIcon> = {
  * A secondary Button that leads with a sign-in provider's mark. It keeps every Button rule: a
  * disabled or loading button says why in a tooltip, and loading swaps the mark for a spinner.
  */
-export function ProviderButton({ provider = 'google', ...props }: ProviderButtonProps) {
-  return <Button variant="secondary" icon={marks[provider]} {...props} />;
+export function ProviderButton({
+  // Kept out of Button: older callers still pass it, and the button always fills.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  fullWidth: _fullWidth,
+  provider = 'google',
+  ...props
+}: ProviderButtonProps) {
+  return <Button variant="secondary" icon={marks[provider]} fullWidth {...props} />;
 }

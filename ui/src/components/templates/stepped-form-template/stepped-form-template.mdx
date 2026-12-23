@@ -80,12 +80,12 @@ The action names what the form does, such as Create habit, with a check icon.
   <tbody>
     <tr>
       <td>Phone: one full-width column, the footer buttons stacked.</td>
-      <td>Below 640 px of width.</td>
+      <td>Below 480 px of its own width.</td>
       <ThemePreview of={SteppedFormTemplateStories.MiddleStep} layout="cells" />
     </tr>
     <tr>
-      <td>Wide: a centred 640 px column, Back and the action on one row.</td>
-      <td colSpan={3}>From 640 px of width.</td>
+      <td>Wide: Back and the action on one row; the column is centred and stops at 640 px.</td>
+      <td colSpan={3}>From 480 px of its own width.</td>
     </tr>
     <tr>
       <ThemePreview of={SteppedFormTemplateStories.Desktop} layout="desktop" />
@@ -134,6 +134,7 @@ The action names what the form does, such as Create habit, with a check icon.
     { part: 'Title', token: '--mk-text-style-heading-1' },
     { part: 'Subtitle and step words', token: '--mk-color-fg-muted' },
     { part: 'Footer line', token: '--mk-color-border' },
+    { part: 'Column width, at most', token: '--mk-container-form' },
     { part: 'Column gap', token: '--mk-space-6' },
     { part: 'Gap above the footer', token: '--mk-space-8' },
     { part: 'Gap between footer buttons', token: '--mk-space-3' },

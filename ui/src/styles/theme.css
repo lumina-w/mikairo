@@ -7,6 +7,16 @@
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 90rem;
 
+  /* Named container sizes for @container queries (@compact:, @regular:, @wide:, @tablet:,
+     @desktop:) and max-w-* caps. Container conditions cannot read custom properties, so these are
+     literals; tests/foundations.test.ts keeps them equal to the tokens they mirror. */
+  --container-compact: 22.5rem;
+  --container-regular: 30rem;
+  --container-wide: 45rem;
+  --container-tablet: 48rem;
+  --container-desktop: 64rem;
+  --container-page: 75rem;
+
   --text-2xs: var(--mk-font-size-2xs);
   --text-2xs--line-height: var(--mk-line-height-2xs);
   --text-caption: var(--mk-font-size-caption);
