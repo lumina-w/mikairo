@@ -1,12 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { TimeDisplay, type TimeDisplaySize } from '@/components/atoms/time-display';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const digits = (container: HTMLElement) =>
   container.querySelector('[aria-hidden="true"]')?.textContent;
 
 describe('TimeDisplay', () => {
-  it('shows mm:ss digits hidden from assistive technology, which reads the label', () => {
+  it('shows mm:ss digits hidden from assistive technology, which reads the label (WCAG 1.1.1, 1.3.1)', () => {
     const { container } = render(<TimeDisplay value={1878} label="31 minutes 18 seconds" />);
     expect(digits(container)).toBe('31:18');
     expect(screen.getByText('31 minutes 18 seconds')).toHaveClass('sr-only');
@@ -52,7 +54,7 @@ describe('TimeDisplay', () => {
     expect(digits(container)).toBe('٠١:١٥');
   });
 
-  it('is a timer region with announcements off by default', () => {
+  it('is a timer region with announcements off by default (WCAG 2.2.2, 4.1.3)', () => {
     render(<TimeDisplay value={60} label="1 minute left" timer />);
     const region = screen.getByRole('timer');
     expect(region).toHaveAttribute('aria-live', 'off');
@@ -60,7 +62,7 @@ describe('TimeDisplay', () => {
     expect(region).toHaveTextContent('1 minute left');
   });
 
-  it('announces a timer politely when asked', () => {
+  it('announces a timer politely when asked (WCAG 4.1.3)', () => {
     render(<TimeDisplay value={60} label="1 minute left" timer live="polite" />);
     expect(screen.getByRole('timer')).toHaveAttribute('aria-live', 'polite');
   });
@@ -108,5 +110,24 @@ describe('TimeDisplay', () => {
     expect(container.firstElementChild!.className.split(' ')).toEqual(
       expect.arrayContaining(['text-fg', 'text-timer-lg', 'font-mono']),
     );
+  });
+
+  it('keeps the digits at 4.5:1 on bg and surface, in light and dark (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const fill of ['bg', 'surface'] as const)
+        expect(
+          contrastRatio(tokens.color[mode].fg, tokens.color[mode][fill]),
+          `fg on ${fill} in ${mode}`,
+        ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('grows with the text size, on one line and with no fixed box (WCAG 1.4.4)', () => {
+    const { container } = render(<TimeDisplay value={4512} label="t" />);
+    const root = container.firstElementChild!;
+    expect(root.className.split(' ')).toEqual(
+      expect.arrayContaining(['inline-block', 'whitespace-nowrap', 'text-timer']),
+    );
+    expect(root.className).not.toMatch(/(^|\s)(h|w|max-h|max-w|size)-/);
+    expect(root.className).not.toMatch(/(^|\s)(truncate|overflow-hidden)(\s|$)/);
   });
 });

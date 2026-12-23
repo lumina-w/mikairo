@@ -270,7 +270,6 @@ export const legacyPages = new Set([
   'atoms/tab',
   'atoms/text',
   'atoms/textarea',
-  'atoms/time-display',
   'atoms/time-option',
   'atoms/tooltip',
   'atoms/visually-hidden',

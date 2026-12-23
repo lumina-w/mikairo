@@ -24,203 +24,269 @@ TimeDisplay renders one other component of the library: a [VisuallyHidden](?path
 ## Anatomy
 
 1. **Digits:** the duration as `mm:ss`, or `h:mm:ss` from one hour on, in semibold tabular figures on one line, so they keep their width as they change; hidden from assistive technology.
-2. **Label:** the `label`, visually hidden, read in place of the digits.
+2. **Label:** the `label`, in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span, read in place of the digits.
 
-<ThemePreview of={TimeDisplayStories.Playground} />
+<ThemePreview of={TimeDisplayStories.Playground} layout="light" />
 
 ## Variants
 
-### Formats
+`format` lays out the duration and `font` picks the face of the digits; both apply to every size.
 
-`format` lays out the duration; `auto` by default, which adds the hours from one hour on.
+### Auto
 
-<table>
-  <thead>
-    <tr>
-      <th>Format</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>auto</code>
-      </td>
-      <td>A stopwatch, which can pass the hour; the default.</td>
-      <ThemePreview of={TimeDisplayStories.Hours} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>h:mm:ss</code>
-      </td>
-      <td>A list of durations that should line up, some under an hour.</td>
-      <ThemePreview of={TimeDisplayStories.ForcedHours} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>mm:ss</code>
-      </td>
-      <td>A countdown that never shows hours, even past 59 minutes.</td>
-      <ThemePreview of={TimeDisplayStories.MinutesPastHour} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The default `format`: `mm:ss` under an hour, `h:mm:ss` from one hour on.
 
-### Fonts
+**When to use:** a stopwatch or a session that can pass the hour.
 
-`font` picks the face of the digits; `sans` (Inter) by default. The design allows JetBrains Mono for the focus timer.
+**When not to use:** a list of durations that must line up; force `h:mm:ss`.
 
-<table>
-  <thead>
-    <tr>
-      <th>Font</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sans</code>
-      </td>
-      <td>Every timer; the default.</td>
-      <ThemePreview of={TimeDisplayStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>mono</code>
-      </td>
-      <td>The focus timer, when the product chooses the mono face.</td>
-      <ThemePreview of={TimeDisplayStories.Mono} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+<ThemePreview of={TimeDisplayStories.Hours} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Hours', value: 'from 3600 seconds' }]} />
+
+### Forced hours
+
+`format="h:mm:ss"`: the hours always show, also under an hour (0:31:18).
+
+**When to use:** a list of durations that should line up, some under an hour.
+
+**When not to use:** a single timer; `auto` drops the empty hour.
+
+<ThemePreview of={TimeDisplayStories.ForcedHours} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Hours', value: 'always shown' }]} />
+
+### Minutes past the hour
+
+`format="mm:ss"`: never shows hours, and keeps counting minutes past 59 (75:00).
+
+**When to use:** a countdown that reads in minutes, such as a long focus phase.
+
+**When not to use:** a stopwatch that can run for hours; use `auto`.
+
+<ThemePreview of={TimeDisplayStories.MinutesPastHour} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Minutes', value: 'past 59, no hours' }]} />
+
+### Sans
+
+The default `font`: Inter, in tabular figures.
+
+**When to use:** every timer.
+
+**When not to use:** a focus timer the product sets in the mono face.
+
+<ThemePreview of={TimeDisplayStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Digits face, sans', token: '--mk-font-family-sans', utility: 'font-sans' }]}
+/>
+
+### Mono
+
+`font="mono"`: JetBrains Mono, which the design allows for the focus timer.
+
+**When to use:** the focus timer, when the product chooses the mono face.
+
+**When not to use:** a summary or a session row; keep the sans face of the text around it.
+
+<ThemePreview of={TimeDisplayStories.Mono} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Digits face, mono', token: '--mk-font-family-mono', utility: 'font-mono' }]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Type token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>
-        <code>font-size-xl</code> (20 px)
-      </td>
-      <td>The mini timer.</td>
-      <ThemePreview of={TimeDisplayStories.Small} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>font-size-kpi</code> (28 px)
-      </td>
-      <td>A summary or a session row.</td>
-      <ThemePreview of={TimeDisplayStories.Medium} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code>
-      </td>
-      <td>
-        <code>font-size-timer-mobile</code> (60 px)
-      </td>
-      <td>The focus timer on mobile; the default.</td>
-      <ThemePreview of={TimeDisplayStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>xl</code>
-      </td>
-      <td>
-        <code>font-size-timer-desktop</code> (88 px)
-      </td>
-      <td>The focus timer on desktop.</td>
-      <ThemePreview of={TimeDisplayStories.ExtraLarge} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`size` sets the type token of the digits; `lg` by default. `lg` and `xl` take the `timer` letter spacing (-0.03em) and `md` the `kpi` one, from their type tokens.
 
-`lg` and `xl` take the `timer` letter spacing (-0.03em) and `md` the `kpi` one, from their type tokens.
+### Small
+
+`size="sm"`: the `xl` type token, 20 px.
+
+**When to use:** the mini timer.
+
+**When not to use:** the main timer of a screen; use `lg` or `xl`.
+
+<ThemePreview of={TimeDisplayStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Digits, sm', token: '--mk-font-size-xl', utility: 'text-xl' },
+    { part: 'Line height, sm', token: '--mk-line-height-xl', utility: 'text-xl' },
+  ]}
+/>
+
+### Medium
+
+`size="md"`: the `kpi` type token, 28 px.
+
+**When to use:** a summary or a session row.
+
+**When not to use:** the focus timer; use `lg` or `xl`.
+
+<ThemePreview of={TimeDisplayStories.Medium} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Digits, md', token: '--mk-font-size-kpi', utility: 'text-kpi' },
+    { part: 'Line height, md', token: '--mk-line-height-kpi', utility: 'text-kpi' },
+    { part: 'Letter spacing, md', token: '--mk-letter-spacing-kpi', utility: 'text-kpi' },
+  ]}
+/>
+
+### Large
+
+`size="lg"`, the default: the `timer-mobile` type token, 60 px.
+
+**When to use:** the focus timer on a phone, inside a `lg` [ProgressRing](?path=/docs/atoms-progressring--docs).
+
+**When not to use:** a row or a card; use `sm` or `md`.
+
+<ThemePreview of={TimeDisplayStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Digits, lg', token: '--mk-font-size-timer-mobile', utility: 'text-timer' },
+    { part: 'Line height, lg', token: '--mk-line-height-timer-mobile', utility: 'text-timer' },
+  ]}
+/>
+
+### Extra large
+
+`size="xl"`: the `timer-desktop` type token, 88 px.
+
+**When to use:** the focus timer on a desktop, inside a `xl` ring.
+
+**When not to use:** a phone; use `lg`.
+
+<ThemePreview of={TimeDisplayStories.ExtraLarge} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Digits, xl', token: '--mk-font-size-timer-desktop', utility: 'text-timer-lg' },
+    {
+      part: 'Line height, xl',
+      token: '--mk-line-height-timer-desktop',
+      utility: 'text-timer-lg',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Zero</td>
-      <td>
-        <code>value</code> is 0 or less: 00:00.
-      </td>
-      <ThemePreview of={TimeDisplayStories.Zero} layout="cells" />
-    </tr>
-    <tr>
-      <td>Countdown</td>
-      <td>
-        <code>rounding="ceil"</code>: a fraction of a second left still reads as a whole second.
-      </td>
-      <ThemePreview of={TimeDisplayStories.Countdown} layout="cells" />
-    </tr>
-    <tr>
-      <td>Timer</td>
-      <td>
-        <code>timer</code>: a <code>role="timer"</code> region, its announcements off.
-      </td>
-      <ThemePreview of={TimeDisplayStories.Timer} layout="cells" />
-    </tr>
-    <tr>
-      <td>Announced timer</td>
-      <td>
-        <code>timer</code> and <code>live="polite"</code>: a new <code>label</code> is read when the
-        person is idle.
-      </td>
-      <ThemePreview of={TimeDisplayStories.TimerPolite} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 TimeDisplay is not interactive: it has no hover, focus, pressed or disabled look, and it has no motion. A paused session keeps the same digits; the product says the pause in the words around them and in the `label`.
+
+### Zero
+
+`value` is 0 or less, or not a number: the digits read 00:00.
+
+**When to use:** a phase that is over, or a stopwatch not started.
+
+**When not to use:** to hide a finished timer; the product removes it.
+
+<ThemePreview of={TimeDisplayStories.Zero} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Digits, zero', value: '00:00' }]} />
+
+### Countdown
+
+`rounding="ceil"`: a fraction of a second left still reads as a whole second, so the last second shows 00:01 until it is over.
+
+**When to use:** the time left of a focus phase or a break.
+
+**When not to use:** a stopwatch; keep the default `floor`.
+
+<ThemePreview of={TimeDisplayStories.Countdown} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Rounding', value: 'up to the second' }]} />
+
+### Timer
+
+`timer`: a `role="timer"` region with `aria-live="off"`, so a screen reader reads it on demand and never every second.
+
+**When to use:** the clock of a running session.
+
+**When not to use:** a duration in a list or a summary; leave it plain.
+
+<ThemePreview of={TimeDisplayStories.Timer} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Region', value: 'timer, live off' }]} />
+
+### Announced timer
+
+`timer` with `live="polite"`: a new `label` is read when the person is idle.
+
+**When to use:** a session whose `label` changes rarely, such as once a minute.
+
+**When not to use:** a `label` that changes every second; keep the announcements off.
+
+<ThemePreview of={TimeDisplayStories.TimerPolite} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Region', value: 'timer, live polite' }]} />
+
+## Responsive
+
+The digits keep their size at every width; the product picks the size for the place, such as `lg` on a phone and `xl` on a desktop.
+
+### Phone
+
+Below 768 px the digits keep their type token and stay on one line.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={TimeDisplayStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Line', utility: 'whitespace-nowrap', value: 'never wraps' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={TimeDisplayStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Digits at tablet', value: 'their size' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the focus timer moves from `lg` to `xl` in the product.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={TimeDisplayStories.ExtraLarge} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Digits at desktop', value: 'their size' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Digits', token: '--mk-color-fg' },
-    { part: 'Digits', token: '--mk-font-weight-semibold' },
-    { part: 'Digits (sans)', token: '--mk-font-family-sans' },
-    { part: 'Digits (mono)', token: '--mk-font-family-mono' },
-    { part: 'Digits (sm)', token: '--mk-font-size-xl' },
-    { part: 'Digits (sm)', token: '--mk-line-height-xl' },
-    { part: 'Digits (md)', token: '--mk-font-size-kpi' },
-    { part: 'Digits (md)', token: '--mk-line-height-kpi' },
-    { part: 'Digits (md)', token: '--mk-letter-spacing-kpi' },
-    { part: 'Digits (lg)', token: '--mk-font-size-timer-mobile' },
-    { part: 'Digits (lg)', token: '--mk-line-height-timer-mobile' },
-    { part: 'Digits (xl)', token: '--mk-font-size-timer-desktop' },
-    { part: 'Digits (xl)', token: '--mk-line-height-timer-desktop' },
-    { part: 'Digits (lg and xl)', token: '--mk-letter-spacing-timer' },
+    { part: 'Digits colour', token: '--mk-color-fg', utility: 'text-fg' },
+    {
+      part: 'Digits weight',
+      token: '--mk-font-weight-semibold',
+      utility: 'font-(weight:--mk-font-weight-semibold)',
+    },
+    { part: 'Digits figures', utility: 'tabular-nums', value: 'tabular' },
+    { part: 'Letter spacing, lg and xl', token: '--mk-letter-spacing-timer' },
   ]}
 />
 
@@ -232,12 +298,29 @@ TimeDisplay is not interactive: it has no hover, focus, pressed or disabled look
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content) and [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Information has a text equivalent. The digits are `aria-hidden` and the `label` says the duration in words, since "31:18" is read as a ratio or a time of day by some screen readers. Verified by `src/components/atoms/time-display/time-display.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The digits are `fg` on the page. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
-- [1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text). Text can be resized to 200 percent. The digits take the type tokens in `px`, which page zoom scales; they never wrap. Not yet verified by a test.
-- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide) and [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Updating content does not interrupt. A `timer` region has `aria-live="off"` by default, so a screen reader does not read every second; `polite` is for a product that changes `label` rarely, such as once a minute, as the FocusTimer design asks. Verified by `src/components/atoms/time-display/time-display.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content) and [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Information has a text equivalent. The digits are `aria-hidden` and the `label` says the duration in words, since "31:18" is read as a ratio or a time of day by some screen readers.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The digits are `fg`, with 4.5:1 on `bg` and `surface` in both themes.
+- [1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text). Text can be resized to 200 percent. The digits take their type token and no fixed box, so page zoom scales them; they never wrap and are never cut.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide) and [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Updating content does not interrupt. A `timer` region has `aria-live="off"` by default, so a screen reader does not read every second; `polite` is for a product that changes `label` rarely, such as once a minute, as the FocusTimer design asks.
 
 TimeDisplay takes no keyboard input: it is not focusable, and a screen reader reads its `label` where it sits.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Passes over the display: it is not focusable.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Content
 
