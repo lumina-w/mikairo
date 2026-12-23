@@ -291,7 +291,6 @@ export const legacyPages = new Set([
   'organisms/focus-timer',
   'organisms/series-picker',
   'organisms/side-nav',
-  'organisms/stopwatch-panel',
   'organisms/stopwatch-stop-sheet',
   'organisms/tree-picker',
   'organisms/trend-line',

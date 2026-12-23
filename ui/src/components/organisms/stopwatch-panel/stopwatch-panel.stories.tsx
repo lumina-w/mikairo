@@ -2,7 +2,7 @@ import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { StopwatchPanel } from '@/components/organisms/stopwatch-panel';
 
 const narrow: Decorator = (Story) => (
-  <div className="w-80">
+  <div className="w-full max-w-80">
     <Story />
   </div>
 );

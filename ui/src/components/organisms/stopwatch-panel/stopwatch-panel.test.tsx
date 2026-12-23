@@ -23,7 +23,7 @@ const base: StopwatchPanelProps = {
 };
 
 describe('StopwatchPanel', () => {
-  it('names the habit and shows the time as a timer that does not announce itself', () => {
+  it('names the habit and shows the time as a timer that does not announce itself (WCAG 1.3.1, 2.2.2)', () => {
     render(
       <StopwatchPanel
         {...base}
@@ -67,7 +67,7 @@ describe('StopwatchPanel', () => {
     expect(onDiscard).toHaveBeenCalledOnce();
   });
 
-  it('says it is paused and offers Resume', async () => {
+  it('says it is paused and offers Resume (WCAG 1.4.1)', async () => {
     const onResume = vi.fn();
     render(<StopwatchPanel {...base} status="paused" onResume={onResume} />);
     expect(screen.getByText('Paused')).toBeInTheDocument();
@@ -75,7 +75,7 @@ describe('StopwatchPanel', () => {
     expect(onResume).toHaveBeenCalledOnce();
   });
 
-  it('keeps the focus in place when Start becomes Pause and Pause becomes Resume', async () => {
+  it('keeps the focus in place when Start becomes Pause and Pause becomes Resume (WCAG 2.4.3)', async () => {
     const { rerender } = render(<StopwatchPanel {...base} />);
     await userEvent.tab();
     const main = screen.getByRole('button', { name: 'Start' });
@@ -87,7 +87,7 @@ describe('StopwatchPanel', () => {
     expect(screen.getByRole('button', { name: 'Resume' })).toHaveFocus();
   });
 
-  it('keeps a blocked Start focusable and says why in its description', async () => {
+  it('keeps a blocked Start focusable and says why in its description (WCAG 4.1.2)', async () => {
     const onStart = vi.fn();
     render(
       <StopwatchPanel
@@ -104,7 +104,7 @@ describe('StopwatchPanel', () => {
     expect(onStart).not.toHaveBeenCalled();
   });
 
-  it('shows the progress of the habit today', () => {
+  it('shows the progress of the habit today (WCAG 1.3.1, 4.1.2)', () => {
     render(
       <StopwatchPanel
         {...base}
@@ -113,5 +113,29 @@ describe('StopwatchPanel', () => {
     );
     const bar = screen.getByRole('progressbar', { name: 'Read today' });
     expect(bar).toHaveAttribute('aria-valuetext', '20 of 30 minutes');
+  });
+
+  it('pauses, stops and discards from the keyboard (WCAG 2.1.1)', async () => {
+    const onPause = vi.fn();
+    const onStop = vi.fn();
+    const onDiscard = vi.fn();
+    render(
+      <StopwatchPanel
+        {...base}
+        status="running"
+        onPause={onPause}
+        onStop={onStop}
+        onDiscard={onDiscard}
+      />,
+    );
+    screen.getByRole('button', { name: 'Pause' }).focus();
+    await userEvent.keyboard('{Enter}');
+    screen.getByRole('button', { name: 'Stop' }).focus();
+    await userEvent.keyboard(' ');
+    screen.getByRole('button', { name: 'Discard' }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onPause).toHaveBeenCalledOnce();
+    expect(onStop).toHaveBeenCalledOnce();
+    expect(onDiscard).toHaveBeenCalledOnce();
   });
 });
