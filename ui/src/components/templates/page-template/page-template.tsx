@@ -18,7 +18,10 @@ export interface PageTemplateProps {
    * after a navigation. The product turns it on for navigations, never for the first load.
    */
   focusTitle?: boolean;
-  /** Hides the title from sight and keeps it for assistive technology, when the design has none. */
+  /**
+   * Hides the title and the description from sight and keeps them for assistive technology, when
+   * the design has none. The actions stay in sight.
+   */
   hideTitle?: boolean;
   /** The name of the page, its only `h1`, such as "Settings". */
   title: string;
@@ -51,11 +54,21 @@ export function PageTemplate({
   return (
     <div className={cn('flex flex-col gap-4', className)}>
       {documentTitle && <title>{documentTitle}</title>}
+      {/* A hidden title keeps the actions in sight: a focusable control never goes invisible. */}
       <div
         data-part="header"
-        className={cn('flex flex-wrap items-start gap-3', hideTitle && 'sr-only')}
+        className={cn(
+          'flex flex-wrap items-start gap-3',
+          hideTitle && (actions ? 'justify-end' : 'sr-only'),
+        )}
       >
-        <div className={cn('min-w-0', wrapActions ? 'flex-auto' : 'flex-1')}>
+        <div
+          className={cn(
+            'min-w-0',
+            wrapActions ? 'flex-auto' : 'flex-1',
+            hideTitle && !!actions && 'sr-only',
+          )}
+        >
           {/* A plain h1, since the focus after a navigation needs its ref. */}
           <h1
             ref={headingRef}
