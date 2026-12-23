@@ -165,8 +165,13 @@ export function Dialog({
         ))}
       </div>
     ) : (
-      // One action fills the row; two share it, the main action on the right.
-      <div data-part="footer" data-layout="row" className="flex gap-3 *:flex-1">
+      // One action fills the row; two share it in equal widths, the main action on the right. Two
+      // labels too long for one row wrap instead of spilling past the card, the main action on top.
+      <div
+        data-part="footer"
+        data-layout="row"
+        className="flex flex-wrap-reverse gap-3 *:min-w-fit *:flex-[1_1_0]"
+      >
         {[...actions].reverse().map((action) => (
           <ActionButton key={action.label} action={action} blocked={blocked} />
         ))}

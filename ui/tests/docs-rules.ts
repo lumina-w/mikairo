@@ -308,7 +308,6 @@ export const legacyPages = new Set([
   'organisms/calendar-grid',
   'organisms/confirm-dialog',
   'organisms/deletion-sheet',
-  'organisms/dialog',
   'organisms/edit-field-sheet',
   'organisms/filter-sheet',
   'organisms/focus-timer',

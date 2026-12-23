@@ -59,7 +59,7 @@ describe('Dialog', () => {
     expect(html).toContain('data-size="md"');
   });
 
-  it('is a named, described modal dialog that takes the focus itself', async () => {
+  it('is a named, described modal dialog that takes the focus, then Tab goes in reading order (WCAG 1.3.1, 1.3.2, 2.4.3)', async () => {
     const { dialog, user } = await openDialog();
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveAccessibleDescription('Pick where the habits of Work go.');
@@ -81,7 +81,7 @@ describe('Dialog', () => {
     expect(dialog).not.toHaveAttribute('aria-describedby');
   });
 
-  it('closes with Escape and gives the focus back to the control that opened it', async () => {
+  it('closes with Escape and gives the focus back to the control that opened it (WCAG 2.1.2, 2.4.3)', async () => {
     const onClose = vi.fn();
     const { user } = await openDialog({ onClose });
     await user.keyboard('{Escape}');
@@ -124,7 +124,7 @@ describe('Dialog', () => {
     render(<Dialog {...base} inline />);
     const footer = document.querySelector('[data-part="footer"]');
     expect(footer).toHaveAttribute('data-layout', 'row');
-    expect(footer).toHaveClass('flex', '*:flex-1');
+    expect(footer).toHaveClass('flex', '*:flex-[1_1_0]');
     expect(footer).not.toHaveClass('flex-col');
     expect(footer?.firstElementChild).toHaveTextContent('Cancel');
     expect(footer?.lastElementChild).toHaveTextContent('Move habits');
@@ -193,7 +193,7 @@ describe('Dialog', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Move its habits' })).toBeInTheDocument();
   });
 
-  it('blocks the other actions, the X and Escape while an action is loading', async () => {
+  it('blocks the other actions, the X and Escape while an action is loading, with its reason (WCAG 4.1.2)', async () => {
     const onClose = vi.fn();
     const onCancel = vi.fn();
     const { user } = await openDialog({
@@ -232,7 +232,7 @@ describe('Dialog', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
-  it('keeps a border under forced colors and 44 px targets', async () => {
+  it('keeps a border under forced colors and 44 px targets (WCAG 1.4.11, 2.5.8)', async () => {
     const { dialog } = await openDialog();
     expect(dialog).toHaveClass('forced-colors:border', 'forced-colors:border-[CanvasText]');
     expect(screen.getByRole('button', { name: 'Close' })).toHaveClass('size-tap');
@@ -253,5 +253,25 @@ describe('Dialog', () => {
     await user.keyboard('{Escape}');
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('wraps two labels too long for one row, the main action on top, instead of spilling past the card', () => {
+    render(
+      <Dialog
+        {...base}
+        inline
+        size="sm"
+        actions={[
+          { ...save, label: 'See it in the Archive' },
+          { ...cancel, label: 'Keep it where it is' },
+        ]}
+      />,
+    );
+    const footer = document.querySelector('[data-part="footer"]');
+    // Each action is at least as wide as its label, so a row that cannot hold both wraps.
+    expect(footer).toHaveClass('flex-wrap-reverse', '*:min-w-fit');
+    expect(footer).not.toHaveClass('*:flex-1');
+    // Wrapped in reverse, the main action, last in the DOM, lands on the top line.
+    expect(footer?.lastElementChild).toHaveTextContent('See it in the Archive');
   });
 });

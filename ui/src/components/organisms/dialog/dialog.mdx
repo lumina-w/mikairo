@@ -32,19 +32,26 @@ Dialog renders three other components of the library: a [Text](?path=/docs/atoms
 6. **Content:** what the product passes; it scrolls when the card reaches its height limit.
 7. **Footer:** up to three [Buttons](?path=/docs/atoms-button--docs) under the content, which does not scroll.
 
-<ThemePreview of={DialogStories.Playground} />
+<ThemePreview of={DialogStories.Playground} layout="light" />
 
 ## Variants
 
+The footer holds two actions on a row, three stacked, or none.
+
 ### Two actions
 
-The main action and the one that keeps things as they are share one row in equal widths, the main action on the right. One action fills the row alone.
+The main action and the one that keeps things as they are share one row in equal widths, the main action on the right; two labels too long for one row wrap, the main action on top. One action fills the row alone.
 
 **When to use:** a form or a choice that is saved with an action.
 
 **When not to use:** a third way out, such as "Archive instead"; pass three actions.
 
-<ThemePreview of={DialogStories.Playground} />
+<ThemePreview of={DialogStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Footer', token: '--mk-space-3', utility: 'flex flex-wrap-reverse gap-3' }]}
+/>
 
 ### Three actions
 
@@ -54,7 +61,12 @@ Three actions always stack in full widths, from the top: the main action, the ot
 
 **When not to use:** two actions; they share one row.
 
-<ThemePreview of={DialogStories.ThreeActions} />
+<ThemePreview of={DialogStories.ThreeActions} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Footer', token: '--mk-space-3', utility: 'flex-col gap-3' }]}
+/>
 
 ### Without actions
 
@@ -64,112 +76,185 @@ No `actions`: the content acts on its own or is only read, and the X closes the 
 
 **When not to use:** a form that has to be saved; add the actions.
 
-<ThemePreview of={DialogStories.WithoutActions} />
+<ThemePreview of={DialogStories.WithoutActions} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Close', component: 'Atoms/IconButton', token: '--mk-size-tap', value: 'ghost, X' },
+  ]}
+/>
 
 ## Sizes
 
-`size` caps the width of the card; below the cap it is as wide as the screen less 16 px on each side. Its height follows its content, up to the screen less 48 px above and below; past that the content scrolls. The previews are as wide as their column, so a card narrower than its cap fills it.
+`size` caps the width of the card; below the cap it is as wide as the screen less 16 px on each side. Its height follows its content, up to the screen less 48 px above and below; past that the content scrolls.
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Width</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>Up to 360 px.</td>
-      <td>A short choice or a single field.</td>
-      <ThemePreview of={DialogStories.Small} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>md</code>, the default
-      </td>
-      <td>Up to 480 px.</td>
-      <td>Most dialogs: a form of a few fields or a list of choices.</td>
-      <ThemePreview of={DialogStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code>
-      </td>
-      <td>Up to 640 px.</td>
-      <td>A route shown as a dialog on a desktop, such as a detail with several sections.</td>
-      <ThemePreview of={DialogStories.Large} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Small
+
+`sm`, up to 360 px.
+
+**When to use:** a short choice or a single field.
+
+**When not to use:** a form of several fields; use `md`.
+
+<ThemePreview of={DialogStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', token: '--mk-size-dialog-sm', utility: 'max-w-(--mk-size-dialog-sm)' }]}
+/>
+
+### Medium
+
+`md`, the default, up to 480 px.
+
+**When to use:** most dialogs: a form of a few fields or a list of choices.
+
+**When not to use:** a detail with several sections; use `lg`.
+
+<ThemePreview of={DialogStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', token: '--mk-size-dialog-md', utility: 'max-w-(--mk-size-dialog-md)' }]}
+/>
+
+### Large
+
+`lg`, up to 640 px.
+
+**When to use:** a route shown as a dialog on a desktop, such as a detail with several sections.
+
+**When not to use:** a short choice; a wide card leaves long empty lines.
+
+<ThemePreview of={DialogStories.Large} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', token: '--mk-size-dialog-lg', utility: 'max-w-(--mk-size-dialog-lg)' }]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Open</td>
-      <td>
-        <code>open</code> is true: the scrim fades in over <code>motion-duration-micro</code>, the
-        card scales up from 98% and fades in over <code>motion-duration-base</code>, and the focus
-        lands on the card.
-      </td>
-      <ThemePreview of={DialogStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Loading (<code>loadingReason</code> of an action)
-      </td>
-      <td>
-        That action shows a spinner and its reason in a tooltip; the other actions and the X are
-        disabled with the same reason, and Escape does nothing, until it ends.
-      </td>
-      <ThemePreview of={DialogStories.Loading} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Closed, nothing renders, and the focus goes back to the control that opened the dialog. The product owns `open`: the X and Escape call `onClose`, and the product sets `open` to false.
 
-`closeDisabledReason` blocks closing the same way when the content saves on its own: the X and every action are disabled with that reason and Escape does nothing. Closed, nothing renders, and the focus goes back to the control that opened the dialog. The product owns `open`: the X and Escape call `onClose`, and the product sets `open` to false. With reduced motion the card only fades in.
+### Open
+
+`open` is true: the scrim fades in over `motion-duration-micro`, the card scales up from 98% and fades in over `motion-duration-base`, and the focus lands on the card. With reduced motion the card only fades in.
+
+**When to use:** while the task of the dialog is under way.
+
+**When not to use:** a message that needs no answer; use a toast.
+
+<ThemePreview of={DialogStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Scrim enter', token: '--mk-motion-duration-micro', utility: 'animate-fade-in' },
+    { part: 'Card enter', token: '--mk-motion-duration-base', utility: 'animate-dialog-in' },
+    { part: 'Easing', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+### Loading
+
+The `loadingReason` of an action: that action shows a spinner and its reason in a tooltip; the other actions and the X are disabled with the same reason, and Escape does nothing, until it ends. `closeDisabledReason` blocks closing the same way when the content saves on its own.
+
+**When to use:** while an action of the dialog is saving.
+
+**When not to use:** to wait for the content to load; show a skeleton inside.
+
+<ThemePreview of={DialogStories.Loading} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Action, loading', component: 'Atoms/Button', value: 'loading, aria-busy' },
+    {
+      part: 'Other actions and X',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+## Responsive
+
+The card is as wide as the screen less 16 px on each side, up to the cap of its size.
+
+### Phone
+
+Below 768 px most cards fill the screen less 16 px on each side.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={DialogStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Margin to the screen',
+      token: '--mk-space-4',
+      utility: 'w-[calc(100%-2*var(--mk-space-4))]',
+    },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the `sm` and `md` cards reach their cap and stay centred.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={DialogStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width, md', token: '--mk-size-dialog-md', value: '480 px' }]}
+/>
+
+### Desktop
+
+From 1024 px every size reaches its cap, `lg` included, and the card stays centred.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={DialogStories.Large} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width, lg', token: '--mk-size-dialog-lg', value: '640 px' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Scrim', token: '--mk-color-scrim' },
-    { part: 'Card', token: '--mk-color-surface-elevated' },
-    { part: 'Corner', token: '--mk-radius-sheet' },
-    { part: 'Shadow', token: '--mk-shadow-lg' },
-    { part: 'Padding', token: '--mk-space-6' },
-    { part: 'Width, sm', token: '--mk-size-dialog-sm' },
-    { part: 'Width, md', token: '--mk-size-dialog-md' },
-    { part: 'Width, lg', token: '--mk-size-dialog-lg' },
-    { part: 'Margin to the screen', token: '--mk-space-4' },
+    { part: 'Scrim', token: '--mk-color-scrim', utility: 'bg-scrim' },
+    { part: 'Card', token: '--mk-color-surface-elevated', utility: 'bg-surface-elevated' },
+    { part: 'Corner', token: '--mk-radius-sheet', utility: 'rounded-sheet' },
+    { part: 'Shadow', token: '--mk-shadow-lg', utility: 'shadow-lg' },
+    { part: 'Padding', token: '--mk-space-6', utility: 'p-6' },
     { part: 'Height limit', token: '--mk-space-12' },
-    { part: 'Title', token: '--mk-text-style-heading-3' },
-    { part: 'Description', token: '--mk-color-fg-muted' },
-    { part: 'Close', token: '--mk-size-tap' },
-    { part: 'Gap between actions', token: '--mk-space-3' },
-    { part: 'Layer', token: '--mk-z-index-modal' },
-    { part: 'Scrim enter', token: '--mk-motion-duration-micro' },
-    { part: 'Card enter', token: '--mk-motion-duration-base' },
-    { part: 'Enter', token: '--mk-motion-easing-standard' },
+    { part: 'Title', component: 'Atoms/Text', value: 'heading3' },
+    {
+      part: 'Description',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'bodySm, muted',
+    },
+    { part: 'Layer', token: '--mk-z-index-modal', utility: 'z-(--mk-z-index-modal)' },
   ]}
 />
-
-The widths of the sizes, 360, 480 and 640 px, are the `size-dialog-sm`, `size-dialog-md` and `size-dialog-lg` tokens.
 
 ## Props
 
@@ -179,13 +264,13 @@ The widths of the sizes, 360, 480 and 640 px, are the `size-dialog-sm`, `size-di
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `dialog` with `aria-modal="true"`, named by its title and described by its description when it has one; the title is a heading of the level the product picks. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
-- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the title, the X, the description, the content, then the actions. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The card stays apart from the page under forced colors, where the shadow disappears: it gains a `CanvasText` border. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
-- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it once nothing is saving. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the dialog itself, so its name is read first and Tab reaches the X, then the content and the actions; it returns to the control that opened the dialog. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The X and the actions are at least 44 px high. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The X is named by `closeLabel`; a disabled X or action keeps its name and reads its reason as its description. Verified by `src/components/organisms/dialog/dialog.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `dialog` with `aria-modal="true"`, named by its title and described by its description when it has one; the title is a heading of the level the product picks.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the title, the X, the description, the content, then the actions.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The card stays apart from the page under forced colors, where the shadow disappears: it gains a `CanvasText` border.
+- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it once nothing is saving.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the dialog itself, so its name is read first and Tab reaches the X, then the content and the actions; it returns to the control that opened the dialog.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The X and the actions are at least 44 px high.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The X is named by `closeLabel`; a disabled X or action keeps its name and reads its reason as its description.
 
 <table>
   <thead>
