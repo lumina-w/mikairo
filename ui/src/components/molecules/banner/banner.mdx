@@ -36,9 +36,11 @@ A banner is a message about a page or a form that stays in the content until the
 4. **Action:** one follow-up with visible text, passed in `action`: a small secondary or ghost [Button](?path=/docs/atoms-button--docs), or a standalone [Link](?path=/docs/atoms-link--docs).
 5. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X and no visible text, named by `dismissLabel`.
 
-<ThemePreview of={BannerStories.Playground} />
+<ThemePreview of={BannerStories.Playground} layout="light" />
 
 ## Variants
+
+The tone sets the icon, the surface and how the banner is announced.
 
 ### Info
 
@@ -51,9 +53,10 @@ An info icon on `info-subtle`, read politely.
 <ThemePreview of={BannerStories.Playground} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Surface', token: '--mk-color-info-subtle' },
-    { part: 'Icon', token: '--mk-color-info-text' },
+    { part: 'Surface', token: '--mk-color-info-subtle', utility: 'bg-info-subtle' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-info-text', value: 'Info' },
   ]}
 />
 
@@ -68,9 +71,15 @@ A check icon on `success-subtle`, read politely.
 <ThemePreview of={BannerStories.SuccessTone} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Surface', token: '--mk-color-success-subtle' },
-    { part: 'Icon', token: '--mk-color-success-text' },
+    { part: 'Surface', token: '--mk-color-success-subtle', utility: 'bg-success-subtle' },
+    {
+      part: 'Icon',
+      component: 'Atoms/Icon',
+      token: '--mk-color-success-text',
+      value: 'CircleCheck',
+    },
   ]}
 />
 
@@ -85,9 +94,15 @@ A warning icon on `warning-subtle`, read politely.
 <ThemePreview of={BannerStories.WarningTone} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Surface', token: '--mk-color-warning-subtle' },
-    { part: 'Icon', token: '--mk-color-warning-text' },
+    { part: 'Surface', token: '--mk-color-warning-subtle', utility: 'bg-warning-subtle' },
+    {
+      part: 'Icon',
+      component: 'Atoms/Icon',
+      token: '--mk-color-warning-text',
+      value: 'TriangleAlert',
+    },
   ]}
 />
 
@@ -102,124 +117,235 @@ An alert icon on `danger-subtle`, announced at once with `role="alert"`.
 <ThemePreview of={BannerStories.ErrorTone} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Surface', token: '--mk-color-danger-subtle' },
-    { part: 'Icon', token: '--mk-color-danger-text' },
+    { part: 'Surface', token: '--mk-color-danger-subtle', utility: 'bg-danger-subtle' },
+    {
+      part: 'Icon',
+      component: 'Atoms/Icon',
+      token: '--mk-color-danger-text',
+      value: 'CircleAlert',
+    },
   ]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Banner has one size: the full width of its container up to 400 px, the width of a form
-        column, and never less than 288 px, so it fits a 320 px phone with its margins. In a wider
-        container it keeps 400 px and its text wraps. It is at least 128 px high, the height of a
-        title, a one-line body and an action; a longer body wraps and the banner grows, with the
-        icon and the close button on the first line.
-      </td>
-      <ThemePreview of={BannerStories.Wrapping} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Banner has one size; it grows with its body.
+
+### Default
+
+The full width of its container up to 400 px, the width of a form column; in a narrower container it shrinks with it. In a wider container it keeps 400 px and its text wraps. It is at least 128 px high, the height of a title, a one-line body and an action; a longer body wraps and the banner grows, with the icon and the close button on the first line.
+
+**When to use:** every banner.
+
+**When not to use:** a message about one field; use a [FieldMessage](?path=/docs/molecules-fieldmessage--docs).
+
+<ThemePreview of={BannerStories.Wrapping} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Width', token: '--mk-size-banner', utility: 'w-full max-w-(--mk-size-banner)' },
+    { part: 'Shrink', utility: 'min-w-0', value: 'down to its container' },
+    { part: 'Height', utility: 'min-h-32', value: '128px at least' },
+    { part: 'Padding', token: '--mk-inset-card', utility: 'p-inset-card' },
+    { part: 'Gap', token: '--mk-gap-inline', utility: 'gap-inline' },
+    { part: 'Icon size', component: 'Atoms/Icon', token: '--mk-size-icon-md' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>
-        The banner is on the page and nothing has focus or a pointer: the default <code>info</code>{' '}
-        tone with a standalone Link as its follow-up.
-      </td>
-      <ThemePreview of={BannerStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Appearing</td>
-      <td>
-        When it mounts, the banner fades in over <code>motion-duration-micro</code>; under reduced
-        motion it fades over <code>motion-reduced-fade</code> (150 ms). Here the follow-up goes
-        somewhere, such as a report, so it is a standalone Link, 4 px under the body.
-      </td>
-      <ThemePreview of={BannerStories.Appearing} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        With a button (<code>action</code>)
-      </td>
-      <td>
-        The follow-up does something on the page, such as trying again, so it is a small secondary
-        or ghost Button, 12 px under the body. The Button keeps its own states (hover, focus,
-        disabled, loading).
-      </td>
-      <ThemePreview of={BannerStories.WithButton} layout="cells" />
-    </tr>
-    <tr>
-      <td>Close hover</td>
-      <td>
-        A pointer is over the close button: its ghost IconButton fills with{' '}
-        <code>surface-sunken</code> and the X turns from <code>fg-muted</code> to <code>fg</code>.
-      </td>
-      <ThemePreview of={BannerStories.CloseHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Close focus</td>
-      <td>
-        The close button has keyboard focus, after Tab passes the action: the focus outline appears
-        around it.
-      </td>
-      <ThemePreview of={BannerStories.CloseFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Dismissing (<code>dismissLabel</code>, <code>onDismiss</code>)
-      </td>
-      <td>
-        The close button fades the banner out over <code>motion-duration-base</code>, then calls{' '}
-        <code>onDismiss</code> and renders nothing; under reduced motion it goes at once. Without{' '}
-        <code>onDismiss</code> the banner still closes. The preview shows the banner before the
-        close button is pressed.
-      </td>
-      <ThemePreview of={BannerStories.Dismissing} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The banner appears, waits, and leaves when dismissed; its action and its close button keep their own states.
+
+### Rest
+
+The banner is on the page and nothing has focus or a pointer: the default `info` tone with a standalone Link as its follow-up.
+
+**When to use:** every banner at rest.
+
+**When not to use:** a banner that is leaving; see Dismissing.
+
+<ThemePreview of={BannerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Text colour', token: '--mk-color-fg', utility: 'text-fg' },
+    {
+      part: 'Link action',
+      component: 'Atoms/Link',
+      utility: 'gap-1',
+      value: 'standalone, 4px under the body',
+    },
+  ]}
+/>
+
+### Appearing
+
+When it mounts, the banner fades in over `motion-duration-micro`; under reduced motion it fades over `motion-reduced-fade` (150 ms).
+
+**When to use:** a banner that appears while the person is on the page, such as a report that became ready.
+
+**When not to use:** never turned off; it is the only motion of the banner.
+
+<ThemePreview of={BannerStories.Appearing} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Entrance', token: '--mk-motion-duration-micro', utility: 'animate-fade-in' },
+    { part: 'Entrance, reduced motion', token: '--mk-motion-reduced-fade', value: '150ms' },
+  ]}
+/>
+
+### With a button
+
+The follow-up does something on the page, such as trying again, so `action` is a small secondary or ghost Button, 12 px under the body. The Button keeps its own states (hover, focus, disabled, loading).
+
+**When to use:** a follow-up that acts on the page: retry, reconnect.
+
+**When not to use:** a follow-up that goes somewhere; pass a standalone Link.
+
+<ThemePreview of={BannerStories.WithButton} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Button action', component: 'Atoms/Button', value: 'secondary or ghost, sm' },
+    { part: 'Gap above the button', token: '--mk-space-2', utility: 'mt-2' },
+  ]}
+/>
+
+### Close hover
+
+A pointer is over the close button: its ghost IconButton fills with `surface-sunken` and the X turns from `fg-muted` to `fg`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never restyled by the product.
+
+<ThemePreview of={BannerStories.CloseHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Close', component: 'Atoms/IconButton', value: 'ghost, X' },
+    {
+      part: 'Close fill, hover',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+    { part: 'Close glyph', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+### Close focus
+
+The close button has keyboard focus, after Tab passes the action: the shared 2 px `action` outline appears around it.
+
+**When to use:** shown by the browser when the close button is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={BannerStories.CloseFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Dismissing
+
+The close button fades the banner out over `motion-duration-base`, then calls `onDismiss` and renders nothing; under reduced motion it goes at once. Without `onDismiss` the banner still closes. The preview shows the banner before the close button is pressed.
+
+**When to use:** every banner; the person can always close it.
+
+**When not to use:** a message that must stay while its cause lasts; the product shows it again when the page loads.
+
+<ThemePreview of={BannerStories.Dismissing} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Exit',
+      token: '--mk-motion-duration-base',
+      utility: 'transition-opacity duration-base',
+    },
+    { part: 'Exit easing', token: '--mk-motion-easing-standard', utility: 'ease-standard' },
+    { part: 'Exit, reduced motion', value: 'at once' },
+  ]}
+/>
+
+## Responsive
+
+The banner fills a narrow container and stops at 400 px in a wide one.
+
+### Phone
+
+Below 768 px the banner takes the width of the column and its text wraps over more lines.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BannerStories.Wrapping} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', utility: 'w-full min-w-0', value: 'the column' }]}
+/>
+
+### Tablet
+
+From 768 px the column is wider than the banner, which keeps 400 px at the start of the content.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={BannerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', token: '--mk-size-banner', utility: 'max-w-(--mk-size-banner)' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes: the banner keeps 400 px, the width of a form column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={BannerStories.WarningTone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', token: '--mk-size-banner', value: '400px' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Corner', token: '--mk-radius-card' },
-    { part: 'Padding', token: '--mk-inset-card' },
-    { part: 'Gap', token: '--mk-gap-inline' },
-    { part: 'Text', token: '--mk-color-fg' },
-    { part: 'Title', token: '--mk-text-style-label' },
-    { part: 'Body', token: '--mk-text-style-body-sm' },
-    { part: 'Icon', token: '--mk-size-icon-md' },
-    { part: 'Close', token: '--mk-size-tap' },
-    { part: 'Close', token: '--mk-color-fg-muted' },
-    { part: 'Close on hover', token: '--mk-color-surface-sunken' },
-    { part: 'Entrance', token: '--mk-motion-duration-micro' },
-    { part: 'Exit', token: '--mk-motion-duration-base' },
-    { part: 'Exit', token: '--mk-motion-easing-standard' },
+    { part: 'Corner', token: '--mk-radius-card', utility: 'rounded-card' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      value: 'label, semibold',
+    },
+    { part: 'Body', component: 'Atoms/Text', token: '--mk-text-style-body-sm', value: 'bodySm' },
+    { part: 'Close size', component: 'Atoms/IconButton', token: '--mk-size-tap' },
   ]}
 />
 
@@ -227,18 +353,18 @@ An alert icon on `danger-subtle`, announced at once with `role="alert"`.
 
 <PropsTable of={BannerStories} />
 
-Every banner has a `title`, a body (`children`), an `action` and a `dismissLabel`. `action` takes one element with visible text: `<Button variant="secondary" size="sm" icon={…}>` or `<Button variant="ghost" size="sm">` when it acts on the page, `<Link variant="standalone">` when it goes somewhere. The banner checks whether `action` is a Link element to pick its spacing, so pass the Link itself, not a wrapper around it. The close button is an IconButton with an X; `dismissLabel` is its accessible name. `tone` sets the icon, the surface and the role (`alert` for `error`, `status` for the rest). A dismissed banner removes itself and keeps that state while it stays mounted; when the close button had the focus, the banner hands it to the next control of the page (the previous one at the end of the page) before it goes, so `onDismiss` only removes it from the product's state. `onDismiss` is read when the fade ends, so a new callback passed during the fade does not restart it. Banner spreads the remaining attributes of a `div` on its root, except `role`, which the tone sets.
+Every banner has a `title`, a body (`children`), an `action` and a `dismissLabel`. `action` takes one element with visible text: a Button with `variant="secondary"` and an `icon`, or `variant="ghost"`, both at `size="sm"`, when it acts on the page; a Link with `variant="standalone"` when it goes somewhere. The banner checks whether `action` is a Link element to pick its spacing, so pass the Link itself, not a wrapper around it. The close button is an IconButton with an X; `dismissLabel` is its accessible name. `tone` sets the icon, the surface and the role (`alert` for `error`, `status` for the rest). A dismissed banner removes itself and keeps that state while it stays mounted; when the close button had the focus, the banner hands it to the next control of the page (the previous one at the end of the page) before it goes, so `onDismiss` only removes it from the product's state. `onDismiss` is read when the fade ends, so a new callback passed during the fade does not restart it. Banner spreads the remaining attributes of a `div` on its root, except `role`, which the tone sets.
 
 ## Accessibility
 
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each tone has its own icon, and the title or body says the status in words. Verified by `src/components/molecules/banner/banner.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The text is `fg` on each `-subtle` surface. Verified by `e2e/components.a11y.spec.ts`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. The action and the close button are reached with Tab and work with Enter. Verified by `src/components/molecules/banner/banner.test.tsx`.
-- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. The banner only fades: under reduced motion it fades in over `motion-reduced-fade` (150 ms) and leaves at once. Verified by `tests/foundations.test.ts`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. When the close button that has the focus leaves with the banner, the focus goes to the next control of the page, or the previous one at the end, never back to the top of the document. Verified by `src/components/molecules/banner/banner.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The close button is 44 px (`tap`). Verified by `e2e/components.a11y.spec.ts`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. The close button is named by `dismissLabel`. Verified by `src/components/molecules/banner/banner.test.tsx`.
-- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. Error has `role="alert"`; the other tones have `role="status"`. Verified by `src/components/molecules/banner/banner.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each tone has its own icon, and the title or body says the status in words.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The text is `fg` on each `-subtle` surface.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. The action and the close button are reached with Tab and work with Enter.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. The banner only fades: under reduced motion it fades in over `motion-reduced-fade` (150 ms) and leaves at once.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. When the close button that has the focus leaves with the banner, the focus goes to the next control of the page, or the previous one at the end, never back to the top of the document.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The close button is 44 px (`tap`).
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. The close button is named by `dismissLabel`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. Error has `role="alert"`; the other tones have `role="status"`.
 
 <table>
   <thead>

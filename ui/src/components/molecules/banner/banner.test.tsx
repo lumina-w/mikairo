@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RefreshCw } from 'lucide-react';
@@ -5,6 +6,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from '@/components/atoms/button';
 import { Banner, type BannerProps, type BannerTone } from '@/components/molecules/banner';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const required: Omit<BannerProps, 'children'> = {
   title: 'Saved',
@@ -47,7 +50,23 @@ describe('Banner', () => {
     expect(banner.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
   });
 
-  it('uses a different icon for each tone, so colour is not the only cue', () => {
+  it('announces an error at once and the other tones politely, without moving the focus (WCAG 4.1.3)', () => {
+    const { rerender } = render(
+      <Banner {...required} tone="error">
+        Sync failed.
+      </Banner>,
+    );
+    expect(screen.getByRole('alert')).not.toContainElement(document.activeElement as HTMLElement);
+    rerender(
+      <Banner {...required} tone="warning">
+        Access expires soon.
+      </Banner>,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Access expires soon.');
+    expect(document.body).toHaveFocus();
+  });
+
+  it('uses a different icon for each tone, so colour is not the only cue (WCAG 1.4.1)', () => {
     const icons = (['info', 'success', 'warning', 'error'] as const).map((tone) => {
       const { container, unmount } = render(
         <Banner {...required} tone={tone}>
@@ -72,7 +91,7 @@ describe('Banner', () => {
     );
   });
 
-  it('always shows the title, the body, the action and a named close button', () => {
+  it('always shows the title, the body, the action and a named close button (WCAG 4.1.2)', () => {
     render(<Banner {...required}>It shows on Today.</Banner>);
     const banner = screen.getByRole('status');
     expect(banner).toHaveTextContent('Saved');
@@ -96,7 +115,39 @@ describe('Banner', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('can be dismissed from the keyboard', async () => {
+  it('keeps its text at 4.5:1 on every tone surface, in both themes (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const surface of [
+        'info-subtle',
+        'success-subtle',
+        'warning-subtle',
+        'danger-subtle',
+      ] as const)
+        expect(
+          contrastRatio(tokens.color[mode].fg, tokens.color[mode][surface]),
+          `fg on ${surface} in ${mode}`,
+        ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps its close button 44 px square (WCAG 2.5.8)', () => {
+    render(<Banner {...required}>Early access ends soon.</Banner>);
+    expect(screen.getByRole('button', { name: 'Dismiss' })).toHaveClass('size-tap');
+  });
+
+  it('only fades under reduced motion, and leaves at once (WCAG 2.3.3)', () => {
+    render(<Banner {...required}>Early access ends soon.</Banner>);
+    expect(screen.getByRole('status')).toHaveClass('animate-fade-in', 'duration-base');
+    const theme = readFileSync('src/styles/theme.css', 'utf8');
+    const reduced = theme.split('@media (prefers-reduced-motion: reduce)')[1] ?? '';
+    expect(reduced).toMatch(
+      /\.animate-fade-in \{\s*animation: fade-in var\(--mk-motion-reduced-fade\) linear;/,
+    );
+    const tokenCss = readFileSync('src/styles/tokens.css', 'utf8');
+    const reducedTokens = tokenCss.split('@media (prefers-reduced-motion: reduce)')[1] ?? '';
+    expect(reducedTokens).toContain('--mk-motion-duration-base: 0ms;');
+  });
+
+  it('can be dismissed from the keyboard (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onDismiss = vi.fn();
     render(
@@ -112,7 +163,7 @@ describe('Banner', () => {
     await waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
   });
 
-  it('runs its action with Enter', async () => {
+  it('runs its action with Enter (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onRetry = vi.fn();
     render(
@@ -132,7 +183,7 @@ describe('Banner', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it('hands the focus to the control before it when the close button leaves at the end', async () => {
+  it('hands the focus to the control before it when the close button leaves at the end (WCAG 2.4.3)', async () => {
     const user = userEvent.setup();
     render(
       <>
@@ -145,7 +196,7 @@ describe('Banner', () => {
     expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
   });
 
-  it('hands the focus to the next control when the close button leaves, and keeps one fade', async () => {
+  it('hands the focus to the next control when the close button leaves, and keeps one fade (WCAG 2.4.3)', async () => {
     const user = userEvent.setup();
     const first = vi.fn();
     const second = vi.fn();
