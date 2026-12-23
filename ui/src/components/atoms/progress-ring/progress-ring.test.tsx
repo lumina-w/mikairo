@@ -5,12 +5,14 @@ import {
   type ProgressRingSize,
   type ProgressRingTone,
 } from '@/components/atoms/progress-ring';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const part = (container: HTMLElement, name: string) =>
   container.querySelector<SVGElement>(`[data-part="${name}"]`);
 
 describe('ProgressRing', () => {
-  it('is a named progressbar with its percentage and words', () => {
+  it('is a named progressbar with its percentage and words (WCAG 1.1.1, 1.4.1, 4.1.2)', () => {
     render(<ProgressRing label="Focus session" value={0.43} valueText="31 minutes left" />);
     const ring = screen.getByRole('progressbar', { name: 'Focus session' });
     expect(ring.tagName.toLowerCase()).toBe('svg');
@@ -25,7 +27,7 @@ describe('ProgressRing', () => {
     expect(screen.getByRole('progressbar')).not.toHaveAttribute('aria-valuetext');
   });
 
-  it('hides a decorative ring but keeps its centre readable', () => {
+  it('hides a decorative ring but keeps its centre readable (WCAG 1.1.1)', () => {
     const { container } = render(
       <ProgressRing decorative value={0.81}>
         81 %
@@ -91,7 +93,7 @@ describe('ProgressRing', () => {
     expect(part(container, 'track')).toHaveAttribute('stroke-width', stroke);
   });
 
-  it('eases only the arc colour, with the sheet motion that reduced motion sets to zero', () => {
+  it('eases only the arc colour, with the sheet motion that reduced motion sets to zero (WCAG 2.3.3)', () => {
     const { container } = render(<ProgressRing label="Focus" value={0.5} />);
     const classes = part(container, 'arc')!.getAttribute('class') ?? '';
     expect(classes).toContain('transition-[stroke]');
@@ -107,7 +109,7 @@ describe('ProgressRing', () => {
     expect(Number(arc.getAttribute('stroke-dasharray'))).toBeCloseTo(2 * Math.PI * 66);
   });
 
-  it('requires a label unless the ring is decorative, and takes none when it is', () => {
+  it('requires a label unless the ring is decorative, and takes none when it is (WCAG 4.1.2)', () => {
     // @ts-expect-error A ring that stands for a value needs its accessible name.
     render(<ProgressRing value={0.5} />);
     // @ts-expect-error A decorative ring is hidden, so it takes no name.
@@ -119,5 +121,14 @@ describe('ProgressRing', () => {
   it('renders no centre without children', () => {
     const { container } = render(<ProgressRing label="Focus" value={0.5} />);
     expect(part(container, 'centre')).toBeNull();
+  });
+
+  it('keeps every arc tone at 3:1 on the surface fill, in both themes (WCAG 1.4.11)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const role of ['action', 'streak', 'fg-subtle', 'success'] as const)
+        expect(
+          contrastRatio(tokens.color[mode][role], tokens.color[mode].surface),
+          `${role} arc on surface in ${mode}`,
+        ).toBeGreaterThanOrEqual(3);
   });
 });

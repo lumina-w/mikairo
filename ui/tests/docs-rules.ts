@@ -261,7 +261,6 @@ export const standardSections = [
  * every new one, follows standardPageProblems.
  */
 export const legacyPages = new Set([
-  'atoms/progress-ring',
   'atoms/radio',
   'atoms/segment',
   'atoms/skeleton',
