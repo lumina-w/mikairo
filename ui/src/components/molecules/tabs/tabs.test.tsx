@@ -12,7 +12,7 @@ const items = [
 const base = { 'aria-label': 'Sign-up steps', invalidLabel: 'has errors', items };
 
 describe('Tabs', () => {
-  it('renders on the server with a named tab list and the first tab selected', () => {
+  it('renders on the server with a named tab list and the first tab selected (WCAG 4.1.2)', () => {
     const html = renderToStaticMarkup(<Tabs {...base} />);
     expect(html).toContain('role="tablist"');
     expect(html).toContain('aria-label="Sign-up steps"');
@@ -20,7 +20,7 @@ describe('Tabs', () => {
     expect(screen.getByRole('tab', { name: 'Account' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('keeps every panel mounted and shows only the selected one', async () => {
+  it('keeps every panel mounted, labelled by its tab, and shows only the selected one (WCAG 1.3.1)', async () => {
     const user = userEvent.setup();
     render(<Tabs {...base} />);
     const name = screen.getByLabelText('Name');
@@ -37,7 +37,7 @@ describe('Tabs', () => {
     expect(active[0]).toHaveAccessibleName('Password');
   });
 
-  it('moves with the arrow keys, Home and End, and reports the value', async () => {
+  it('moves with the arrow keys, Home and End, and reports the value (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<Tabs {...base} onValueChange={onValueChange} />);
@@ -51,14 +51,15 @@ describe('Tabs', () => {
     expect(onValueChange).toHaveBeenLastCalledWith('account');
   });
 
-  it('says in text that a tab holds an error, not by the icon alone', () => {
+  it('says in text that a tab holds an error, not by the icon or its colour alone (WCAG 1.4.1, 3.3.1)', () => {
     render(
       <Tabs
         {...base}
         items={items.map((item) => (item.value === 'password' ? { ...item, invalid: true } : item))}
       />,
     );
-    expect(screen.getByRole('tab', { name: 'Password, has errors' })).toBeInTheDocument();
+    const invalid = screen.getByRole('tab', { name: 'Password, has errors' });
+    expect(invalid.querySelector('svg')).not.toBeNull();
     expect(screen.getByRole('tab', { name: 'Account' })).toBeInTheDocument();
   });
 

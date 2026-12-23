@@ -17,7 +17,9 @@ const items = [
 /** A phone-wide column, like the sign-up form, or a 480 px one with `parameters.wide`. */
 const decorators: Meta['decorators'] = [
   (Story, { parameters }) => (
-    <div className={(parameters as { wide?: boolean }).wide ? 'w-120' : 'w-80'}>
+    <div
+      className={(parameters as { wide?: boolean }).wide ? 'w-full max-w-120' : 'w-full max-w-80'}
+    >
       <Story />
     </div>
   ),
@@ -44,7 +46,23 @@ export const Playground: Story = {};
 
 export const Small: Story = { tags: ['!dev'], args: { size: 'sm' } };
 
-export const Wide: Story = { tags: ['!dev'], parameters: { wide: true } };
+// A wide panel, such as above a report: its text fills the row while the list fits its tabs.
+export const Wide: Story = {
+  tags: ['!dev'],
+  parameters: { wide: true },
+  args: {
+    items: items.map((item) =>
+      item.value === 'account'
+        ? {
+            ...item,
+            panel: panel(
+              'Your name and your email, as they appear on your reports and in the emails we send you.',
+            ),
+          }
+        : item,
+    ),
+  },
+};
 
 export const Invalid: Story = {
   tags: ['!dev'],

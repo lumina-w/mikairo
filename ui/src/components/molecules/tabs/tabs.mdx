@@ -26,9 +26,11 @@ Tabs show one panel of content among two to four, in one place: the parts of a l
 3. **Error mark (optional):** on an `invalid` tab, the `CircleAlert` [Icon](?path=/docs/atoms-icon--docs) at `sm` in `danger` after the label, and `invalidLabel` in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text.
 4. **Panels:** a `tabpanel` for each item, labelled by its tab, 16 px below the list; only the selected one shows.
 
-<ThemePreview of={TabsStories.Playground} />
+<ThemePreview of={TabsStories.Playground} layout="light" />
 
 ## Variants
+
+Tabs has one look; the width of its own container decides how the list lays out.
 
 ### Narrow container
 
@@ -40,6 +42,11 @@ Below 480 px of its own width, such as a phone or a form column, the list fills 
 
 <ThemePreview of={TabsStories.Playground} />
 
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Tab list', utility: 'w-full', value: 'tabs share the width' }]}
+/>
+
 ### Wide container
 
 From 480 px of its own width, such as above a report, the list is as wide as its tabs, so they never stretch.
@@ -48,111 +55,201 @@ From 480 px of its own width, such as above a report, the list is as wide as its
 
 **When not to use:** there is no prop to set; the width decides.
 
-<ThemePreview of={TabsStories.Wide} />
+<ThemePreview of={TabsStories.Wide} layout="rows" />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Track', token: '--mk-color-surface-sunken' },
-    { part: 'Width from which the list fits its tabs', token: '--mk-container-modal' },
+    {
+      part: 'Tab list from 480 px',
+      token: '--mk-container-modal',
+      utility: '@regular:w-fit',
+    },
   ]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Height token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>
-        <code>control-sm</code>
-      </td>
-      <td>Dense places, such as a card header; each tab keeps a 44 px hit area.</td>
-      <ThemePreview of={TabsStories.Small} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>control-md</code>
-      </td>
-      <td>The default: forms and page sections.</td>
-      <ThemePreview of={TabsStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Two list heights; each tab keeps a 44 px hit area at both.
+
+### Small
+
+`size="sm"`: dense places, such as a card header.
+
+**When to use:** a card header or a toolbar.
+
+**When not to use:** a form or a page section; keep `md`.
+
+<ThemePreview of={TabsStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List height', token: '--mk-size-control-sm', utility: 'h-control-sm' }]}
+/>
+
+### Medium
+
+The default `md`: forms and page sections.
+
+**When to use:** every Tabs unless the place is dense.
+
+**When not to use:** a card header; use `sm`.
+
+<ThemePreview of={TabsStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List height', token: '--mk-size-control-md', utility: 'h-control-md' }]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>The first tab, or the one given, is selected and its panel shows.</td>
-      <ThemePreview of={TabsStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over a tab that is not selected: its label turns <code>fg</code>.
-      </td>
-      <ThemePreview of={TabsStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>The list has keyboard focus: the focus outline is on the selected tab.</td>
-      <ThemePreview of={TabsStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Invalid (<code>invalid</code>)
-      </td>
-      <td>
-        The panel of a tab holds an error, such as a field to fix after a submit: the alert icon in{' '}
-        <code>danger</code> and <code>invalidLabel</code> read after the label.
-      </td>
-      <ThemePreview of={TabsStories.Invalid} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>)
-      </td>
-      <td>A tab with nothing to show yet: dimmed, and the arrow keys skip it.</td>
-      <ThemePreview of={TabsStories.Disabled} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+At rest, hovered, focused, and the invalid and disabled tabs.
+
+### Rest
+
+The first tab, or the one given, is selected and its panel shows.
+
+**When to use:** every Tabs once rendered.
+
+**When not to use:** never set by the product; pass `value` or `defaultValue`.
+
+<ThemePreview of={TabsStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Selected tab', component: 'Atoms/Tab', token: '--mk-color-surface' }]}
+/>
+
+### Hover
+
+A pointer is over a tab that is not selected: its label turns `fg`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={TabsStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label, hover', component: 'Atoms/Tab', token: '--mk-color-fg' }]}
+/>
+
+### Focus
+
+The list has keyboard focus: the focus outline is on the selected tab.
+
+**When to use:** shown by the browser when the list is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={TabsStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Invalid
+
+`invalid`: the panel of a tab holds an error, such as a field to fix after a submit. The alert icon in `danger` and `invalidLabel` read after the label.
+
+**When to use:** a tab whose panel holds a field with an error.
+
+**When not to use:** the error itself; it stays under its field in the panel.
+
+<ThemePreview of={TabsStories.Invalid} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Error mark',
+      component: 'Atoms/Icon',
+      token: '--mk-color-danger-text',
+      value: 'CircleAlert',
+    },
+    { part: 'Error words', component: 'Atoms/VisuallyHidden', value: 'invalidLabel' },
+  ]}
+/>
+
+### Disabled
+
+`disabled`: a tab with nothing to show yet; it dims and the arrow keys skip it.
+
+**When to use:** a step the person cannot reach yet.
+
+**When not to use:** a tab the person can open; keep it enabled even when its panel is empty.
+
+<ThemePreview of={TabsStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Tab', component: 'Atoms/Tab', token: '--mk-opacity-disabled' }]}
+/>
+
+## Responsive
+
+The list reads the width of its own container, not of the window.
+
+### Phone
+
+Below 768 px the container is narrow and the tabs share the width of the list.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TabsStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Tab', utility: 'flex-1', value: 'equal share' }]}
+/>
+
+### Tablet
+
+From 768 px the list fits its tabs once its own container is 480 px or wider.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={TabsStories.Wide} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Tab list', utility: '@regular:w-fit', value: 'as wide as its tabs' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the list keeps the width of its tabs.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={TabsStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panels', utility: 'gap-4', token: '--mk-space-4', value: 'under the list' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Track', token: '--mk-color-surface-sunken' },
-    { part: 'Track', token: '--mk-radius-control' },
-    { part: 'Track padding', token: '--mk-space-1' },
-    { part: 'List height', token: '--mk-size-control-md' },
-    { part: 'Small list height', token: '--mk-size-control-sm' },
-    { part: 'Error mark', token: '--mk-color-danger-text' },
-    { part: 'Panel gap', token: '--mk-space-4' },
+    { part: 'Track', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Track radius', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Track padding', token: '--mk-space-1', utility: 'p-1' },
+    { part: 'Panel gap', token: '--mk-space-4', utility: 'gap-4' },
   ]}
 />
 
@@ -164,11 +261,11 @@ Each item has a `value`, a `label` and a `panel`, and may be `invalid` or `disab
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The tab list is named, each tab controls its panel and each panel is labelled by its tab. Verified by `src/components/molecules/tabs/tabs.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid tab shows an alert icon and reads `invalidLabel`, not only a red colour. Verified by `src/components/molecules/tabs/tabs.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys, Home and End move between tabs and select them, skipping a disabled one. Verified by `src/components/molecules/tabs/tabs.test.tsx`.
-- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A tab whose hidden panel holds an error says so in its name, so the error is found without opening each tab. Verified by `src/components/molecules/tabs/tabs.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The list has the `tablist` role and its `aria-label`, and each tab exposes `aria-selected`. Verified by `src/components/molecules/tabs/tabs.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The tab list is named, each tab controls its panel and each panel is labelled by its tab.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid tab shows an alert icon and reads `invalidLabel`, not only a red colour.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys, Home and End move between tabs and select them, skipping a disabled one.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A tab whose hidden panel holds an error says so in its name, so the error is found without opening each tab.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The list has the `tablist` role and its `aria-label`, and each tab exposes `aria-selected`.
 
 <table>
   <thead>
