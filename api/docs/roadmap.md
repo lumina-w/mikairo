@@ -199,8 +199,12 @@ In progress on `feature/app-improvements` (PR #226, a draft, 22-12-2026):
   passes `fullWidth` and must drop it (W7). GroupResultCard moves from
   `@lg` (512 px) to a named size when its page migrates.
 - [ ] Waiting for the owner: the Foundations and Guides reorganization
-  proposal, and wiring the docs checks into the Claude Code hooks and
-  lefthook (`.claude/settings.json`, `lefthook.yml`).
+  proposal; wiring the docs checks into the Claude Code hooks and lefthook
+  (`.claude/settings.json`, `lefthook.yml`); the review of the
+  engineering-standards amendments before their push and PR; and what `web`
+  does when a flow needs a component the library lacks (ask UI and wait,
+  or build it by hand and list it in `web/docs/library-pending.md`), since
+  the rule is that nothing in `web` is hand-built.
 
 Foundation (phase 2):
 
