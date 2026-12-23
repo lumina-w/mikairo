@@ -6,14 +6,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { IconButton } from '@/components/atoms/icon-button';
 
 describe('IconButton', () => {
-  it('renders on the server as a 44 px type="button" named by aria-label', () => {
+  it('renders on the server as a 44 px type="button" named by aria-label (WCAG 2.5.8)', () => {
     const html = renderToStaticMarkup(<IconButton icon={X} aria-label="Close" />);
     expect(html).toContain('type="button"');
     expect(html).toContain('aria-label="Close"');
     expect(html).toContain('size-tap');
   });
 
-  it('hides its icon and calls onClick with the pointer, Enter and Space', async () => {
+  it('hides its icon and calls onClick with the pointer, Enter and Space (WCAG 1.1.1, 2.1.1)', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(<IconButton icon={X} aria-label="Close" onClick={onClick} />);
@@ -58,7 +58,7 @@ describe('IconButton', () => {
     expect(button.className).toMatch(/focus-visible:outline-toast-action-text/);
   });
 
-  it('reports its pressed state as a toggle', () => {
+  it('reports its pressed state as a toggle (WCAG 4.1.2)', () => {
     render(<IconButton icon={Eye} aria-label="Show password" pressed />);
     expect(screen.getByRole('button', { name: 'Show password' })).toHaveAttribute(
       'aria-pressed',
@@ -66,7 +66,7 @@ describe('IconButton', () => {
     );
   });
 
-  it('stays focusable, ignores clicks and says why when disabled', async () => {
+  it('stays focusable, ignores clicks and says why when disabled (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(
@@ -107,5 +107,30 @@ describe('IconButton', () => {
     expect(button).toHaveAccessibleDescription('Closing the session');
     await user.click(button);
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('is reached with Tab and keeps the base focus outline, in its own colour on a toast (WCAG 2.4.7)', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<IconButton icon={X} aria-label="Close" />);
+    await user.tab();
+    const button = screen.getByRole('button', { name: 'Close' });
+    expect(button).toHaveFocus();
+    expect(button.className).not.toMatch(/outline-none|outline-0|outline-hidden/);
+    rerender(<IconButton variant="toast" icon={X} aria-label="Close" />);
+    expect(button.className).toContain('focus-visible:outline-toast-action-text');
+  });
+
+  it('closes the reason with Escape and keeps the focus on the button (WCAG 1.4.13)', async () => {
+    const user = userEvent.setup();
+    render(
+      <IconButton icon={X} aria-label="Close" disabled disabledReason="Nothing to close yet" />,
+    );
+    await user.tab();
+    expect(
+      await screen.findByText('Nothing to close yet', { selector: '[data-side]' }),
+    ).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByText('Nothing to close yet', { selector: '[data-side]' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
   });
 });
