@@ -29,9 +29,11 @@ Logo uses no other component of the library: the mark is an inline SVG of two ci
 2. **Name (`full` only):** the product name passed in `name`, on one line, in the display family, bold, in the text style of the `size`. It is `aria-hidden`: `label` names the logo.
 3. **Gap:** `gap-inline` between the mark and the name.
 
-<ThemePreview of={LogoStories.Playground} />
+<ThemePreview of={LogoStories.Playground} layout="light" />
 
 ## Variants
+
+`variant` sets whether the name follows the mark, and `tone` its colours; `default` is the brand tone.
 
 ### Isotype
 
@@ -43,16 +45,11 @@ The mark alone.
 
 <ThemePreview of={LogoStories.Playground} />
 
-<ComponentTokens
-  rows={[
-    { part: 'Arc', token: '--mk-color-action' },
-    { part: 'Dot', token: '--mk-color-streak' },
-  ]}
-/>
+<ComponentTokens componentColumn rows={[{ part: 'Name, isotype', value: 'none' }]} />
 
 ### Full
 
-The mark followed by the product name.
+The mark followed by the product name, on one line, in the display family.
 
 **When to use:** the app header, sign-in and splash screens.
 
@@ -61,171 +58,197 @@ The mark followed by the product name.
 <ThemePreview of={LogoStories.Full} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Arc', token: '--mk-color-action' },
-    { part: 'Dot', token: '--mk-color-streak' },
-    { part: 'Name', token: '--mk-color-fg' },
-    { part: 'Name', token: '--mk-font-family-display' },
+    { part: 'Name font', token: '--mk-font-family-display', utility: 'font-display' },
+    { part: 'Name weight', token: '--mk-font-weight-bold' },
+    { part: 'Gap', token: '--mk-gap-inline', utility: 'gap-inline' },
   ]}
 />
 
-### Tones
+### Default tone
 
-`default` uses the brand colours. `mono` draws everything in the current colour, and `onAction` sits on an `action` fill.
+`tone="default"`: the arc in `action`, the dot in `streak` and the name in `fg`.
 
-<table>
-  <thead>
-    <tr>
-      <th>Tone</th>
-      <th>Use</th>
-      <th>Role</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>default</code>
-      </td>
-      <td>Most surfaces.</td>
-      <td>
-        <code>action, streak</code>
-      </td>
-      <ThemePreview of={LogoStories.Full} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>mono</code>
-      </td>
-      <td>A single-colour context, such as a muted footer.</td>
-      <td>
-        <code>currentColor</code>
-      </td>
-      <ThemePreview of={LogoStories.Mono} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>onAction</code>
-      </td>
-      <td>On an `action` fill, such as a splash screen.</td>
-      <td>
-        <code>on-action, streak</code>
-      </td>
-      <ThemePreview of={LogoStories.OnAction} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+**When to use:** most surfaces.
+
+**When not to use:** on an `action` fill; use `onAction`.
+
+<ThemePreview of={LogoStories.Full} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Name, default', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Mono tone
+
+`tone="mono"`: the arc, the dot and the name in the current colour.
+
+**When to use:** a single-colour context, such as a muted footer.
+
+**When not to use:** the header; the brand colours belong there.
+
+<ThemePreview of={LogoStories.Mono} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Mark and name, mono', value: 'currentColor' }]} />
+
+### On action tone
+
+`tone="onAction"`: the arc and the name in `on-action` on an `action` fill; the dot keeps `streak`.
+
+**When to use:** on an `action` fill, such as a splash screen.
+
+**When not to use:** on a neutral surface; the arc disappears.
+
+<ThemePreview of={LogoStories.OnAction} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Arc and name, on action', token: '--mk-color-on-action', utility: 'text-on-action' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Height token</th>
-      <th>Name style</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>
-        <code>icon-lg</code>
-      </td>
-      <td>
-        <code>title</code>
-      </td>
-      <td>Headers and compact bars, and both logos of the sign-in frame.</td>
-      <ThemePreview of={LogoStories.Small} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>icon-xl</code>
-      </td>
-      <td>
-        <code>heading-2</code>
-      </td>
-      <td>The default, for empty and standalone screens.</td>
-      <ThemePreview of={LogoStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code>
-      </td>
-      <td>
-        <code>icon-hero</code>
-      </td>
-      <td>
-        <code>display</code>
-      </td>
-      <td>Splash and welcome screens.</td>
-      <ThemePreview of={LogoStories.Large} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`size` sets the mark and the name style together.
+
+### Small
+
+`size="sm"`: the mark at `icon-lg`, the name in `title`.
+
+**When to use:** headers and compact bars, and both logos of the sign-in frame.
+
+**When not to use:** a welcome screen; it looks lost there.
+
+<ThemePreview of={LogoStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Mark, sm', token: '--mk-size-icon-lg' },
+    { part: 'Name, sm', token: '--mk-text-style-title', utility: 'text-style-title' },
+  ]}
+/>
+
+### Medium
+
+`size="md"`, the default: the mark at `icon-xl`, the name in `heading-2`.
+
+**When to use:** empty and standalone screens.
+
+**When not to use:** a header bar; use `sm`.
+
+<ThemePreview of={LogoStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Mark, md', token: '--mk-size-icon-xl' },
+    { part: 'Name, md', token: '--mk-text-style-heading-2', utility: 'text-style-heading-2' },
+  ]}
+/>
+
+### Large
+
+`size="lg"`: the mark at `icon-hero`, the name in `display`.
+
+**When to use:** splash and welcome screens.
+
+**When not to use:** any screen with other content to read.
+
+<ThemePreview of={LogoStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Mark, lg', token: '--mk-size-icon-hero' },
+    { part: 'Name, lg', token: '--mk-text-style-display', utility: 'text-style-display' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Labelled (<code>label</code>, <code>role="img"</code>)
-      </td>
-      <td>
-        The logo is the only thing that names the product on the screen: it is one image named by{' '}
-        <code>label</code>, and its name text is not read twice.
-      </td>
-      <ThemePreview of={LogoStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Decorative (<code>aria-hidden</code>)
-      </td>
-      <td>
-        The default without <code>label</code>, when the product name is already in text nearby: the
-        whole logo is hidden from assistive technology.
-      </td>
-      <ThemePreview of={LogoStories.Decorative} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Logo is never interactive; it is labelled or decorative.
+
+### Labelled
+
+`label`: the logo is the only thing that names the product on the screen, so it is one image (`role="img"`) named by `label`, and its name text is not read twice.
+
+**When to use:** a logo that is the only product name on the screen.
+
+**When not to use:** next to a heading with the product name; leave it decorative.
+
+<ThemePreview of={LogoStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Role, labelled', value: 'img' }]} />
+
+### Decorative
+
+The default without `label`, when the product name is already in text nearby: the whole logo is `aria-hidden`.
+
+**When to use:** a logo next to text that names the product.
+
+**When not to use:** the only name of the product on the screen; label it.
+
+<ThemePreview of={LogoStories.Decorative} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Role, decorative', value: 'hidden' }]} />
+
+## Responsive
+
+A logo keeps its size at every width; the name never wraps.
+
+### Phone
+
+Below 768 px the logo never shrinks and the name stays on one line.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={LogoStories.Full} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Name wrapping', utility: 'whitespace-nowrap', value: 'one line' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={LogoStories.Full} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Logo at tablet', value: 'unchanged' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={LogoStories.Full} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Logo at desktop', value: 'unchanged' }]} />
 
 ## Shared tokens
 
+The arc and the dot of the default and on-action tones are used by several blocks.
+
 <ComponentTokens
+  componentColumn
   rows={[
     { part: 'Arc', token: '--mk-color-action' },
-    { part: 'Arc (on action)', token: '--mk-color-on-action' },
     { part: 'Dot', token: '--mk-color-streak' },
-    { part: 'Mark (sm)', token: '--mk-size-icon-lg' },
-    { part: 'Mark (md)', token: '--mk-size-icon-xl' },
-    { part: 'Mark (lg)', token: '--mk-size-icon-hero' },
-    { part: 'Name', token: '--mk-font-family-display' },
-    { part: 'Name', token: '--mk-font-weight-bold' },
-    { part: 'Name', token: '--mk-color-fg' },
-    { part: 'Name (on action)', token: '--mk-color-on-action' },
-    { part: 'Name (sm)', token: '--mk-text-style-title' },
-    { part: 'Name (md)', token: '--mk-text-style-heading-2' },
-    { part: 'Name (lg)', token: '--mk-text-style-display' },
-    { part: 'Gap', token: '--mk-gap-inline' },
+    { part: 'Box', utility: 'shrink-0', value: 'never shrinks' },
   ]}
 />
 
@@ -237,8 +260,8 @@ The mark followed by the product name.
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. A labelled logo is one image named by `label`; a decorative one is hidden. Verified by `src/components/atoms/logo/logo.test.tsx`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphical objects have 3:1 against their surroundings. Not yet verified by a test: the mark colours are brand colours outside the contrast pairs.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. A labelled logo is one image named by `label`; a decorative one is hidden.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphical objects have 3:1 against their surroundings. The arc, which draws the mark, has 3:1 in `action` on `bg` and `surface` and in `on-action` on `action`, in both themes. The `streak` dot is a brand accent that carries no meaning of its own.
 
 Logo has no keyboard interaction.
 
