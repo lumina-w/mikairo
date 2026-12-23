@@ -293,7 +293,6 @@ export const legacyPages = new Set([
   'molecules/reading-row',
   'molecules/search-field',
   'molecules/select-field',
-  'organisms/bottom-sheet',
   'organisms/calendar-grid',
   'organisms/deletion-sheet',
   'organisms/edit-field-sheet',

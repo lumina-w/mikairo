@@ -154,7 +154,13 @@ export function BottomSheet({
       >
         {children}
       </div>
-      {footer && <div className="flex gap-3 *:flex-1">{footer}</div>}
+      {/* The actions share the row in equal widths; labels too long for one row wrap instead of
+          spilling past the sheet, the last action (the main one) on top. */}
+      {footer && (
+        <div data-part="footer" className="flex flex-wrap-reverse gap-3 *:min-w-fit *:flex-[1_1_0]">
+          {footer}
+        </div>
+      )}
     </>
   );
 
@@ -167,7 +173,11 @@ export function BottomSheet({
         data-layout={inline}
         className={cn(
           cardClasses,
-          inline === 'sheet' ? cn(sheetClasses, 'w-80') : cn(modalClasses, 'w-120'),
+          // A phone's 320 px or the modal's 480 px at most, centred in a wider column and narrower in a
+          // narrower one, never clipped.
+          inline === 'sheet'
+            ? cn(sheetClasses, 'mx-auto w-full max-w-80')
+            : cn(modalClasses, 'mx-auto w-full max-w-120'),
         )}
       >
         {content}

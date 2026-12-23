@@ -32,7 +32,7 @@ const meta = {
   argTypes: { children: { control: false }, footer: { control: false } },
   decorators: [
     (Story) => (
-      <div className="p-2">
+      <div className="w-full p-2">
         <Story />
       </div>
     ),
@@ -66,7 +66,7 @@ export const LongContent: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="flex h-80 *:max-h-full">
+      <div className="flex h-80 w-full items-center *:max-h-full">
         <Story />
       </div>
     ),
