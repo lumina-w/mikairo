@@ -97,8 +97,8 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      // 320 px of content, a phone's width, the same as the inline sheet.
-      <div className="w-84 p-2">
+      // At most 320 px of content, a phone's width; a short day hugs its text, so it stays centred.
+      <div className="w-fit max-w-84 p-2">
         <Story />
       </div>
     ),

@@ -71,7 +71,7 @@ describe('formatCalendarDayDate', () => {
 });
 
 describe('CalendarDayDetail', () => {
-  it('renders on the server with the date as the h2 heading and a machine-readable time', () => {
+  it('renders on the server with the date as the h2 heading and a machine-readable time (WCAG 1.3.1)', () => {
     const html = renderToStaticMarkup(<CalendarDayDetail {...base} />);
     expect(html).toContain('dateTime="2026-10-27"');
     render(<CalendarDayDetail {...base} locale="es" summary="5 of 7 met the minimum · 71 %" />);
@@ -80,7 +80,7 @@ describe('CalendarDayDetail', () => {
     expect(screen.getByText('5 of 7 met the minimum · 71 %')).toBeInTheDocument();
   });
 
-  it('renders each section as an h3 and a list named by it, with the items it is given', () => {
+  it('renders each section as an h3 and a list named by it, in reading order (WCAG 1.3.1, 1.3.2)', () => {
     render(<CalendarDayDetail {...base} blocks={blocks} />);
     expect(
       screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent),
@@ -124,7 +124,7 @@ describe('CalendarDayDetail', () => {
     expect(screen.getByText('No blocks on this day')).toBeInTheDocument();
   });
 
-  it('leaves the date to the title of its Dialog or BottomSheet when the heading is off', () => {
+  it('leaves the date to the title of its Dialog or BottomSheet when the heading is off (WCAG 2.4.6)', () => {
     render(<CalendarDayDetail {...base} showHeading={false} summary="2 of 2 met" />);
     expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
     expect(screen.getByText('2 of 2 met')).toBeInTheDocument();
