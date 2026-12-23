@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Card } from '@/components/atoms/card';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 describe('Card', () => {
   it('renders a plain div with the card radius, a border and the default padding', () => {
@@ -12,7 +14,7 @@ describe('Card', () => {
       expect(card.className).toContain(name);
   });
 
-  it('renders the element passed in `as`, for landmark and list semantics', () => {
+  it('renders the element passed in `as`, for landmark and list semantics (WCAG 1.3.1)', () => {
     render(
       <ul>
         <Card as="li">One</Card>
@@ -50,5 +52,13 @@ describe('Card', () => {
     );
     expect(screen.getByText('Card').className).toContain('p-6');
     expect(screen.getByText('Card').className).toContain('shadow-sm');
+  });
+
+  it('keeps its content at 4.5:1 on the fill of every tone, in both themes (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const fill of ['surface', 'surface-sunken', 'action-subtle'] as const)
+        expect(
+          contrastRatio(tokens.color[mode].fg, tokens.color[mode][fill]),
+        ).toBeGreaterThanOrEqual(4.5);
   });
 });

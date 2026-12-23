@@ -28,9 +28,11 @@ Card uses no other component of the library. The [RadioCardGroup](?path=/docs/mo
 3. **Padding:** 16 px (`inset-card`) on every side at the default size.
 4. **Content:** the children, in `fg` unless the content sets its own tone.
 
-<ThemePreview of={CardStories.Playground} />
+<ThemePreview of={CardStories.Playground} layout="light" />
 
 ## Variants
+
+`tone` sets the fill and the border, and `elevation` adds a shadow to any tone.
 
 ### Default
 
@@ -42,25 +44,48 @@ The `default` tone: `surface` with a `border` edge.
 
 <ThemePreview of={CardStories.Playground} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Surface fill', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Border colour', token: '--mk-color-border', utility: 'border-border' },
+  ]}
+/>
+
 ### Sunken
 
 The `sunken` tone: `surface-sunken` with a `border` edge.
 
 **When to use:** a secondary card, set back from the content around it.
 
-**When not to use:** the main content of a screen.
+**When not to use:** the main content of a screen; use `default`.
 
 <ThemePreview of={CardStories.Sunken} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Surface fill', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+  ]}
+/>
 
 ### Selected
 
 The `selected` tone: `action-subtle` with an `action` border.
 
-**When to use:** a chosen option card, always with its [Radio](?path=/docs/atoms-radio--docs) checked, so the choice never rests on colour alone.
+**When to use:** a chosen option card, always with its [Radio](?path=/docs/atoms-radio--docs) checked inside a [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs), so the choice never rests on colour alone.
 
 **When not to use:** to highlight content that is not a choice; use a [Banner](?path=/docs/molecules-banner--docs).
 
 <ThemePreview of={CardStories.Selected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Surface fill', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Border colour', token: '--mk-color-action', utility: 'border-action' },
+  ]}
+/>
 
 ### Raised
 
@@ -68,93 +93,152 @@ The `raised` elevation adds the `sm` shadow to any tone.
 
 **When to use:** a card that floats over a sunken area.
 
-**When not to use:** a card on the page background, where the border is enough.
+**When not to use:** a card on the page background, where the border is enough; use the default `flat`.
 
 <ThemePreview of={CardStories.Raised} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Shadow', token: '--mk-shadow-sm', utility: 'shadow-sm' }]}
+/>
 
 ## Sizes
 
 `padding` sets the inner spacing; the card's width comes from its place in the layout.
 
-<table>
-  <thead>
-    <tr>
-      <th>Padding</th>
-      <th>Value</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>12 px, for a dense item of a list.</td>
-      <ThemePreview of={CardStories.PaddingSmall} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>md</code> (default)
-      </td>
-      <td>16 px (`inset-card`), for most cards.</td>
-      <ThemePreview of={CardStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code>
-      </td>
-      <td>24 px, for a summary that stands alone on the screen.</td>
-      <ThemePreview of={CardStories.PaddingLarge} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Small
+
+`sm`: 12 px of padding on every side.
+
+**When to use:** a dense item of a list.
+
+**When not to use:** a card that stands alone; use `md`.
+
+<ThemePreview of={CardStories.PaddingSmall} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Padding', token: '--mk-space-3', utility: 'p-3' }]}
+/>
+
+### Medium
+
+`md`, the default: 16 px of padding (`inset-card`).
+
+**When to use:** most cards.
+
+**When not to use:** a dense list; use `sm`. A summary alone on a screen; use `lg`.
+
+<ThemePreview of={CardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Padding', token: '--mk-inset-card', utility: 'p-inset-card' }]}
+/>
+
+### Large
+
+`lg`: 24 px of padding on every side.
+
+**When to use:** a summary that stands alone on the screen.
+
+**When not to use:** a card in a list or a grid; use `md`.
+
+<ThemePreview of={CardStories.PaddingLarge} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Padding', token: '--mk-space-6', utility: 'p-6' }]}
+/>
 
 ## States
 
-Card is static: it has no hover, focus, pressed or disabled state. A card that the person chooses gets those states from the molecule that wraps it, which sets `tone="selected"` once chosen.
+Card is static: it has no hover, focus, pressed or disabled state. A card the person chooses gets those states from the [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs) that wraps it.
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>Every card, as it renders.</td>
-      <ThemePreview of={CardStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Selected (<code>tone="selected"</code>)
-      </td>
-      <td>Set by the RadioCardGroup once its radio is checked.</td>
-      <ThemePreview of={CardStories.Selected} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Default
+
+Every card as it renders, with the fill of its tone.
+
+**When to use:** every card that shows content.
+
+**When not to use:** a card the person chooses; it is part of a RadioCardGroup.
+
+<ThemePreview of={CardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Content colour', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Selected
+
+Set by the RadioCardGroup once its radio is checked: `tone="selected"`.
+
+**When to use:** the option card whose radio is checked.
+
+**When not to use:** any card outside a RadioCardGroup.
+
+<ThemePreview of={CardStories.Selected} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Choice', component: 'Atoms/Radio' }]} />
+
+## Responsive
+
+A card does not change with the width of the screen; the layout around it sets its width.
+
+### Phone
+
+Below 640 px a card fills the width of its column.
+
+**Applies:** container below 640 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', utility: 'block', value: 'width of its column' }]}
+/>
+
+### Tablet
+
+From 640 px the screen may cap the width of a card in its layout, through `className`.
+
+**Applies:** container from 640 to 1023 px.
+
+**Behaviour:** `fill`, up to the cap of its layout.
+
+<ThemePreview of={CardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Maximum width', utility: 'max-w-80', value: '320 px, set by the layout' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes from Tablet; a card is as tall as its content.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`, up to the cap of its layout.
+
+<ThemePreview of={CardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Height', utility: 'block', value: 'height of its content' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Surface', token: '--mk-radius-card' },
-    { part: 'Surface', token: '--mk-color-surface' },
-    { part: 'Surface, sunken', token: '--mk-color-surface-sunken' },
-    { part: 'Surface, selected', token: '--mk-color-action-subtle' },
-    { part: 'Border', token: '--mk-border-width-default' },
-    { part: 'Border', token: '--mk-color-border' },
-    { part: 'Border, selected', token: '--mk-color-action' },
-    { part: 'Padding, sm', token: '--mk-space-3' },
-    { part: 'Padding, md', token: '--mk-inset-card' },
-    { part: 'Padding, lg', token: '--mk-space-6' },
-    { part: 'Raised', token: '--mk-shadow-sm' },
-    { part: 'Content', token: '--mk-color-fg' },
+    { part: 'Surface radius', token: '--mk-radius-card' },
+    { part: 'Border width', token: '--mk-border-width-default' },
+    { part: 'Content', component: 'Atoms/Text' },
   ]}
 />
 
@@ -166,9 +250,10 @@ Card is static: it has no hover, focus, pressed or disabled state. A card that t
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. `as` gives the card the element of its place, such as a list item, and a plain card adds no role. Verified by `src/components/atoms/card/card.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The `selected` tone is only used together with a checked [Radio](?path=/docs/atoms-radio--docs), whose dot shows the choice. Verified by `src/components/atoms/radio/radio.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The content keeps `fg` on every fill. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. `as` gives the card the element of its place, such as a list item, and a plain card adds no role.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The content keeps `fg`, which meets 4.5:1 on the fill of every tone in both themes.
+
+The `selected` tone is colour only: the [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs) shows the choice with its checked [Radio](?path=/docs/atoms-radio--docs) as well.
 
 Card takes no keyboard input: it is not focusable, and a screen reader reads its content in the flow of the page.
 
