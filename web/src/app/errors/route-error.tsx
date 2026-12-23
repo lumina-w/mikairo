@@ -1,10 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { isRouteErrorResponse, Navigate, useLocation, useRouteError } from 'react-router';
 import { PageLoader } from '@/app/layout/page-loader';
 import { forgetSession, isSignedOut } from '@/features/account/use-me';
-import { NotFoundPage } from '@/app/errors/not-found-page';
-import { ProblemPage } from '@/app/errors/problem-page';
+
+// The error pages load on demand: they pull the library Button and its Tooltip, which the first
+// screen does not need (bundle budget).
+const NotFoundPage = lazy(() =>
+  import('@/app/errors/not-found-page').then((module) => ({ default: module.NotFoundPage })),
+);
+const ProblemPage = lazy(() =>
+  import('@/app/errors/problem-page').then((module) => ({ default: module.ProblemPage })),
+);
 
 /** Error boundary of the router (artboard 16d): the sign in for an ended session, else a page per kind. */
 export function RouteError() {
@@ -25,7 +32,13 @@ export function RouteError() {
   }
 
   // A route the app does not know; a 404 the API answered is an item that no longer exists.
-  if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundPage />;
-
-  return <ProblemPage error={error} />;
+  return (
+    <Suspense fallback={<PageLoader whole />}>
+      {isRouteErrorResponse(error) && error.status === 404 ? (
+        <NotFoundPage />
+      ) : (
+        <ProblemPage error={error} />
+      )}
+    </Suspense>
+  );
 }

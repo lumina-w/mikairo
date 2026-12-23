@@ -1,5 +1,4 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
-import { NotFoundPage } from '@/app/errors/not-found-page';
 import { AppRoot } from '@/app/layout/app-root';
 import { RouteError } from '@/app/errors/route-error';
 import { i18n, initI18n } from '@/shared/i18n/i18n';
@@ -217,7 +216,7 @@ export const routes: RouteObject[] = [
           },
         ],
       },
-      { path: '*', element: <NotFoundPage /> },
+      { path: '*', ...page(() => import('@/app/errors/not-found-page'), 'NotFoundPage') },
     ],
   },
 ];

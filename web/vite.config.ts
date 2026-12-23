@@ -165,6 +165,11 @@ export default defineConfig(({ mode }) => {
     ],
     // Port and host of the registry (environment standard): inside a container
     // the server listens on every interface; Compose publishes 127.0.0.1 only.
+    // The library is a linked workspace package built with one file per module, so a page asks
+    // for some 240 of them. The server Playwright starts (E2E_PREBUNDLE_UI) bundles it once, or
+    // parallel workers on a busy machine wait past the expect timeout; the dev server keeps it
+    // unbundled so a rebuild of `ui` shows up without a restart.
+    ...(process.env.E2E_PREBUNDLE_UI ? { optimizeDeps: { include: ['@mikairo/ui'] } } : {}),
     server: {
       host: '0.0.0.0',
       port: 5174,

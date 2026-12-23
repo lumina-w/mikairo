@@ -77,8 +77,9 @@ check (`/me`, prefetched into the query client), the local database chunk
 (the persisted cache needs it) and the first route's chunk (the router is
 created before i18n resolves). The `common` and `errors` strings of both
 languages ship in the entry bundle; every other namespace loads with its
-route. Budget: 200 KB gzip for the initial load (`pnpm size`, 154.3 KB on
-10-11-2026); no route loads Recharts while the habit detail and Reports show
+route. Budget: 200 KB gzip for the initial load (`pnpm size`, 176.3 KB on
+23-12-2026); the error pages and the Toaster load on demand, since they pull
+the library Button and Tooltip the first screen does not need. No route loads Recharts while the habit detail and Reports show
 the redesign notice. A local database this build cannot open (left by an
 older build or a mocked dev server on the same origin) is deleted once and
 the page reloads (`openLocalDatabase` in

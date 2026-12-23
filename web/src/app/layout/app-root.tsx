@@ -1,20 +1,20 @@
-import { Toaster } from '@mikairo/ui';
-import { useTranslation } from 'react-i18next';
+import { lazy, Suspense } from 'react';
 import { Outlet } from 'react-router';
-import { useToasterPlacement } from '@/app/layout/toaster-placement';
+
+// The Toaster loads after the first screen: its close button pulls the library Tooltip, which the
+// first load does not need (bundle budget). Toasts raised before it mounts wait in its store.
+const AppToaster = lazy(() =>
+  import('@/app/layout/app-toaster').then((module) => ({ default: module.AppToaster })),
+);
 
 /** The root of every route: the screen plus the library Toaster, rendered once for the whole app. */
 export function AppRoot() {
-  const { t } = useTranslation('common');
-  const placement = useToasterPlacement((state) => state.placement);
   return (
     <>
       <Outlet />
-      <Toaster
-        label={t('toaster.label')}
-        dismissLabel={t('toaster.dismiss')}
-        placement={placement}
-      />
+      <Suspense fallback={null}>
+        <AppToaster />
+      </Suspense>
     </>
   );
 }

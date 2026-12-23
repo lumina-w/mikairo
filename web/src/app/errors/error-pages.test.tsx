@@ -109,37 +109,39 @@ describe('the error pages', () => {
       'Actualizar',
     ],
     [new Error('boom'), 'Algo salió mal', 'Recargar'],
-  ])('shows %s as "%s" with a way out', (error, title, action) => {
+  ])('shows %s as "%s" with a way out', async (error, title, action) => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     thrown = error;
     renderAt('/broken');
-    expect(screen.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    // The error pages load on demand (bundle budget), so the first one waits for its chunk.
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeVisible();
     expect(screen.getByRole('button', { name: action })).toBeVisible();
     expectNoStatusOrCode();
   });
 
-  it('says the wait of too many attempts in words', () => {
+  it('says the wait of too many attempts in words', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     thrown = apiFailure(429, { retryAfterSeconds: 120 });
     renderAt('/broken');
-    expect(screen.getByText(/Vuelve a intentarlo en 2 minutos\./)).toBeVisible();
+    expect(await screen.findByText(/Vuelve a intentarlo en 2 minutos\./)).toBeVisible();
   });
 
-  it('gives the API request id as the support reference and offers to report it', () => {
+  it('gives the API request id as the support reference and offers to report it', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     support.email = 'help@example.test';
     thrown = apiFailure(500, { requestId: '3f6c2a1e-9b7d-4c1a-8e2f-0a1b2c3d4e5f' });
     renderAt('/broken');
-    expect(screen.getByText('Referencia para soporte', { exact: false })).toBeVisible();
+    expect(await screen.findByText('Referencia para soporte', { exact: false })).toBeVisible();
     expect(screen.getByText('3f6c2a1e-9b7d-4c1a-8e2f-0a1b2c3d4e5f')).toBeVisible();
     const buttons = screen.getAllByRole('button').map((button) => button.textContent);
     expect(buttons).toEqual(['Intentar de nuevo', 'Reportar el problema']);
     expectNoStatusOrCode();
   });
 
-  it('shows no reference and no report for an app crash without a support address', () => {
+  it('shows no reference and no report for an app crash without a support address', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     renderAt('/broken');
+    await screen.findByRole('heading', { level: 1 });
     expect(screen.queryByText('Referencia para soporte', { exact: false })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Reportar el problema' })).toBeNull();
   });
