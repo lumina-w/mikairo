@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PeriodCounter, type PeriodCounterDay } from '@/components/molecules/period-counter';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const week: PeriodCounterDay[] = [
   { letter: 'M', label: 'Monday, done', state: 'done' },
@@ -38,7 +40,7 @@ describe('PeriodCounter', () => {
     expect(html).toContain('<ul');
   });
 
-  it('says the count as done/target and the period words', () => {
+  it('says the count as done/target and the period words, not by colour alone (WCAG 1.4.1)', () => {
     render(<PeriodCounter {...weekly} />);
     expect(screen.getByText('2/3 this week')).toBeInTheDocument();
   });
@@ -51,7 +53,7 @@ describe('PeriodCounter', () => {
     ).toBeInTheDocument();
   });
 
-  it('names the week list with the count and each day with its label', () => {
+  it('names the week list with the count and each day with its label (WCAG 1.1.1, 1.3.1)', () => {
     render(<PeriodCounter {...weekly} />);
     const list = screen.getByRole('list', { name: '2/3 this week' });
     const items = within(list).getAllByRole('listitem');
@@ -78,7 +80,7 @@ describe('PeriodCounter', () => {
     expect(screen.getByText('5/8 this month')).toBeInTheDocument();
   });
 
-  it('hides the month bar from assistive technology, since the count says it', () => {
+  it('hides the month bar from assistive technology, since the count says it (WCAG 1.1.1)', () => {
     const { container } = render(<PeriodCounter {...monthly} />);
     const bar = container.querySelector('[data-filled]')?.parentElement;
     expect(bar).toHaveAttribute('aria-hidden', 'true');
@@ -131,5 +133,40 @@ describe('PeriodCounter', () => {
   it('adds layout classes without dropping its own', () => {
     const { container } = render(<PeriodCounter {...weekly} className="mt-4" />);
     expect(container.firstElementChild).toHaveClass('mt-4', 'flex');
+  });
+
+  it('keeps the count and the caption at 4.5:1 on surface and bg, in light and dark (WCAG 1.4.3)', () => {
+    render(<PeriodCounter {...weekly} caption="Weekly · M, W, F" />);
+    expect(screen.getByText('Weekly · M, W, F')).toHaveClass('text-fg-muted');
+    expect(screen.getByText('2/3 this week').closest('.text-fg')).not.toBeNull();
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const text of ['fg', 'fg-muted'] as const)
+        for (const background of ['surface', 'bg'] as const)
+          expect(
+            contrastRatio(color[text], color[background]),
+            `${text} on ${background} in ${mode}`,
+          ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('fits a 320 px column without scrolling sideways (WCAG 1.4.10)', () => {
+    const { container, unmount } = render(<PeriodCounter {...weekly} />);
+    const row = screen.getByRole('list');
+    const days = within(row).getAllByRole('listitem');
+    expect(row).toHaveClass('gap-1.5');
+    for (const day of days)
+      expect(within(day).getByRole('img')).toHaveClass('size-(--mk-size-day-dot-lg)');
+    // Seven 36 px dots and six 6 px gaps: 288 px, inside a 320 px viewport.
+    const width = days.length * parseFloat(tokens.size.dayDotLg) + (days.length - 1) * 6;
+    expect(width).toBe(288);
+    expect(width).toBeLessThanOrEqual(320);
+    expect(container.firstElementChild).toHaveClass('min-w-0');
+    unmount();
+    const month = render(<PeriodCounter {...monthly} />).container;
+    expect(month.firstElementChild).toHaveClass('min-w-0');
+    const segments = month.querySelectorAll('[aria-hidden="true"] > *');
+    expect(segments).toHaveLength(8);
+    for (const segment of segments) expect(segment).toHaveClass('flex-1');
   });
 });
