@@ -261,7 +261,6 @@ export const standardSections = [
  * every new one, follows standardPageProblems.
  */
 export const legacyPages = new Set([
-  'atoms/count-badge',
   'atoms/cycle-dots',
   'atoms/day-dot',
   'atoms/divider',

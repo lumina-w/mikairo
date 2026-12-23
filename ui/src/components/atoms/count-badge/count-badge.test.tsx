@@ -1,12 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { CountBadge } from '@/components/atoms/count-badge';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const part = (container: HTMLElement, name: string) =>
   container.querySelector<HTMLElement>(`[data-part="${name}"]`);
 
 describe('CountBadge', () => {
-  it('shows the number to the eye and the label to assistive technology', () => {
+  it('shows the number as text to the eye and the label to assistive technology (WCAG 1.1.1, 1.4.1)', () => {
     const { container } = render(<CountBadge count={3} label="3 unread notifications" />);
     const count = part(container, 'count');
     expect(count).toHaveTextContent(/^3$/);
@@ -16,7 +18,7 @@ describe('CountBadge', () => {
     expect(container.firstElementChild).toHaveTextContent('33 unread notifications');
   });
 
-  it('reads only the label inside a control that takes its name from the content', () => {
+  it('reads only the label, with the real count, inside a control named by its content (WCAG 1.3.1)', () => {
     render(
       <button type="button">
         Notifications <CountBadge count={12} label="12 unread" />
@@ -95,5 +97,22 @@ describe('CountBadge', () => {
     const { container } = render(<CountBadge count={4} label="4 unread" />);
     expect(container.querySelector('[tabindex]')).toBeNull();
     expect(container.querySelector('[role]')).toBeNull();
+  });
+
+  it('keeps the number at 4.5:1 on the action fill, in both themes (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      expect(
+        contrastRatio(tokens.color[mode]['on-action'], tokens.color[mode].action),
+        mode,
+      ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps the action pill at 3:1 on the surface it overlaps, in both themes (WCAG 1.4.11)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const surface of ['bg', 'surface'] as const)
+        expect(
+          contrastRatio(tokens.color[mode].action, tokens.color[mode][surface]),
+          `${surface} in ${mode}`,
+        ).toBeGreaterThanOrEqual(3);
   });
 });
