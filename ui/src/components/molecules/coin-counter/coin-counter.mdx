@@ -29,9 +29,11 @@ CoinCounter renders no other component of the library. It draws the package coin
 3. **Number:** `balance` formatted with `Intl.NumberFormat(locale)` as a whole number, 14 px (`font-size-sm`) at the `semibold` weight in `fg`, with tabular figures, on one line.
 4. **Gain:** only while `gain` is above 0: the gain with its sign, such as "+10", 13 px (`font-size-caption`) at the `bold` weight in `reward-text`, placed over the top end of the pill and hidden from assistive technology.
 
-<ThemePreview of={CoinCounterStories.Playground} />
+<ThemePreview of={CoinCounterStories.Playground} layout="light" />
 
 ## Variants
+
+The balance at rest, or the balance with the coins just earned.
 
 ### Balance
 
@@ -43,7 +45,14 @@ The pill at rest: the coin and the balance. The number is formatted for the `loc
 
 <ThemePreview of={CoinCounterStories.Thousands} />
 
-<ThemePreview of={CoinCounterStories.Spanish} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Number', token: '--mk-color-fg', utility: 'text-fg tabular-nums' },
+    { part: 'Number size', token: '--mk-font-size-sm', utility: 'text-sm' },
+    { part: 'Number weight', token: '--mk-font-weight-semibold' },
+  ]}
+/>
 
 ### Gain
 
@@ -55,110 +64,164 @@ The pill at rest: the coin and the balance. The number is formatted for the `loc
 
 <ThemePreview of={CoinCounterStories.Earning} />
 
-<ThemePreview of={CoinCounterStories.MilestoneGain} />
-
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Pill', token: '--mk-color-reward-subtle' },
-    { part: 'Border', token: '--mk-color-reward' },
-    { part: 'Gain', token: '--mk-color-reward-text' },
-    { part: 'Gain', token: '--mk-font-size-caption' },
-    { part: 'Gain', token: '--mk-font-weight-bold' },
-    { part: 'Rise', token: '--mk-motion-duration-sheet' },
-    { part: 'Rise', token: '--mk-motion-easing-standard' },
+    { part: 'Pill', token: '--mk-color-reward-subtle', utility: 'bg-reward-subtle' },
+    { part: 'Border', token: '--mk-color-reward', utility: 'border-reward' },
+    { part: 'Gain', token: '--mk-color-reward-text', utility: 'text-reward-text' },
+    { part: 'Gain size', token: '--mk-font-size-caption', utility: 'text-caption' },
+    { part: 'Gain weight', token: '--mk-font-weight-bold' },
+    { part: 'Rise', token: '--mk-motion-duration-sheet', utility: 'animate-coin-rise' },
+    { part: 'Rise easing', token: '--mk-motion-easing-standard' },
     { part: 'Rise, reduced motion', token: '--mk-motion-reduced-fade' },
   ]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        CoinCounter has one size: 36 px high, the height of a small control, with an 18 px coin (
-        <code>icon-coin</code>), so it sits in the 56 px header next to the sync state without
-        changing its height. Its width follows the number: a longer balance widens the pill, and the
-        number never wraps.
-      </td>
-      <ThemePreview of={CoinCounterStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+CoinCounter has one size, the height of a small control.
+
+### Default
+
+36 px high, with an 18 px coin (`icon-coin`), so it sits in the 56 px header next to the sync state without changing its height. Its width follows the number: a longer balance widens the pill, and the number never wraps.
+
+**When to use:** the header, and anywhere the balance shows.
+
+**When not to use:** a large balance hero; the counter stays a pill.
+
+<ThemePreview of={CoinCounterStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Pill height', token: '--mk-size-control-sm', utility: 'h-control-sm' },
+    { part: 'Coin', token: '--mk-size-icon-coin', utility: 'size-(--mk-size-icon-coin)' },
+    { part: 'Padding before the coin', token: '--mk-space-2', utility: 'ps-2' },
+    { part: 'Padding after the number', token: '--mk-space-3', utility: 'pe-3' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>
-        No <code>gain</code>: the pill on <code>surface</code> with its <code>border</code>.
-        CoinCounter is never interactive: it has no hover, focus, pressed or disabled look.
-      </td>
-      <ThemePreview of={CoinCounterStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Earning (<code>gain</code>)
-      </td>
-      <td>
-        The person just earned coins: the pill is gold and the "+N" rises once. Its border and fill
-        change over <code>motion-duration-base</code>. The preview shows the pill after the "+N" has
-        risen and faded.
-      </td>
-      <ThemePreview of={CoinCounterStories.Earning} layout="cells" />
-    </tr>
-    <tr>
-      <td>No coins</td>
-      <td>
-        A <code>balance</code> of 0, such as a new account: the pill shows 0, never an empty pill.
-      </td>
-      <ThemePreview of={CoinCounterStories.Empty} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Another locale (<code>locale</code>)
-      </td>
-      <td>
-        The balance is grouped for the locale the product passes, here <code>es-CO</code>.
-      </td>
-      <ThemePreview of={CoinCounterStories.Spanish} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+CoinCounter is never interactive: it has no hover, focus, pressed or disabled look.
+
+### Rest
+
+No `gain`: the pill on `surface` with its `border`.
+
+**When to use:** the balance between gains.
+
+**When not to use:** right after a gain; pass `gain`.
+
+<ThemePreview of={CoinCounterStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Pill', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Border', token: '--mk-color-border', utility: 'border-border' },
+  ]}
+/>
+
+### Earning
+
+`gain`: the person just earned coins; the pill is gold and the "+N" rises once. Its border and fill change over `motion-duration-base`. The preview shows the pill after the "+N" has risen and faded.
+
+**When to use:** the moment after a reward, such as a milestone.
+
+**When not to use:** a loss; a negative gain is never shown.
+
+<ThemePreview of={CoinCounterStories.MilestoneGain} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Colour change', token: '--mk-motion-duration-base', utility: 'duration-base' }]}
+/>
+
+### No coins
+
+A `balance` of 0, such as a new account: the pill shows 0, never an empty pill.
+
+**When to use:** a new account, or a balance spent to zero.
+
+**When not to use:** hiding the counter; it always shows.
+
+<ThemePreview of={CoinCounterStories.Empty} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Number', value: '0' }]} />
+
+### Another locale
+
+`locale` groups the balance for the language the product passes, here `es-CO`.
+
+**When to use:** always pass the person's locale.
+
+**When not to use:** a fixed grouping; never format the number yourself.
+
+<ThemePreview of={CoinCounterStories.Spanish} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Number', value: 'Intl.NumberFormat of locale' }]}
+/>
+
+## Responsive
+
+The pill keeps its size everywhere; the header around it moves.
+
+### Phone
+
+Below 768 px the pill keeps its 36 px and the width of its number in the header.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CoinCounterStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Pill', utility: 'flex-none whitespace-nowrap', value: 'never wraps or shrinks' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CoinCounterStories.Thousands} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Pill height', token: '--mk-size-control-sm', value: '36px' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; a balance in the thousands widens the pill, never wraps it.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CoinCounterStories.MilestoneGain} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Pill width', value: 'the width of its number' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Pill', token: '--mk-size-control-sm' },
-    { part: 'Pill', token: '--mk-radius-full' },
-    { part: 'Pill', token: '--mk-color-surface' },
-    { part: 'Pill', token: '--mk-color-border' },
-    { part: 'Padding before the coin', token: '--mk-space-2' },
-    { part: 'Padding after the number', token: '--mk-space-3' },
-    { part: 'Coin', token: '--mk-size-icon-coin' },
-    { part: 'Number', token: '--mk-color-fg' },
-    { part: 'Number', token: '--mk-font-size-sm' },
-    { part: 'Number', token: '--mk-line-height-sm' },
-    { part: 'Number', token: '--mk-font-weight-semibold' },
-    { part: 'Colour change', token: '--mk-motion-duration-base' },
+    { part: 'Pill corner', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Number line height', token: '--mk-line-height-sm' },
   ]}
 />
 
@@ -170,11 +233,11 @@ The pill at rest: the coin and the balance. The number is formatted for the `loc
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The pill is `role="img"` named by `label`, which carries the balance; the coin has an empty `alt` and the "+N" is `aria-hidden`. Verified by `src/components/molecules/coin-counter/coin-counter.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A gain shows its amount in figures ("+10"); the gold pill only repeats it. Verified by `src/components/molecules/coin-counter/coin-counter.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The number is `fg` on `surface` or `reward-subtle`, and the gain is `reward-text` on the page. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
-- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. Under reduced motion the "+N" does not rise: it only fades in over `motion-reduced-fade`. Verified by `src/components/molecules/coin-counter/coin-counter.test.tsx`, which reads the reduced-motion rule of `animate-coin-rise`.
-- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The counter is not a live region: the product announces what was earned with a Toast, so a gain is said once, in words. Verified by `src/components/molecules/coin-counter/coin-counter.test.tsx`, which checks that the counter has no live region.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The pill is `role="img"` named by `label`, which carries the balance; the coin has an empty `alt` and the "+N" is `aria-hidden`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A gain shows its amount in figures ("+10"); the gold pill only repeats it.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The number is `fg` on `surface` or `reward-subtle`, and the gain is `reward-text` on the page, `bg` or `surface`.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. Under reduced motion the "+N" does not rise: it only fades in over `motion-reduced-fade`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The counter is not a live region: the product announces what was earned with a Toast, so a gain is said once, in words.
 
 CoinCounter takes no keyboard input: it is not focusable, and a screen reader reads its `label` as one image.
 

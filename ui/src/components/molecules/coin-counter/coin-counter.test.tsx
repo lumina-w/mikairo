@@ -3,6 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { CoinCounter, type CoinCounterProps } from '@/components/molecules/coin-counter';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const required: CoinCounterProps = { balance: 120, label: '120 coins', locale: 'en-US' };
 
@@ -13,7 +15,7 @@ describe('CoinCounter', () => {
     expect(html).toContain('aria-label="120 coins"');
   });
 
-  it('is one image named by the label, with the balance in tabular figures and no focus', () => {
+  it('is one image named by the label, with the balance in tabular figures and no focus (WCAG 1.1.1)', () => {
     render(<CoinCounter {...required} />);
     const counter = screen.getByRole('img', { name: '120 coins' });
     expect(counter).toHaveTextContent(/^120$/);
@@ -56,7 +58,7 @@ describe('CoinCounter', () => {
     expect(counter.querySelector('[data-gain]')).toBeNull();
   });
 
-  it('turns gold and raises the gain once, hidden from assistive technology', () => {
+  it('turns gold and raises the gain in figures, not by colour alone (WCAG 1.4.1)', () => {
     render(<CoinCounter {...required} balance={130} gain={10} label="130 coins" />);
     const counter = screen.getByRole('img', { name: '130 coins' });
     expect(counter).toHaveAttribute('data-earning');
@@ -67,12 +69,28 @@ describe('CoinCounter', () => {
     expect(gain).toHaveClass('animate-coin-rise', 'text-reward-text', 'absolute');
   });
 
-  it('only fades the gain in under reduced motion, through the shared coin-rise rule', () => {
+  it('only fades the gain in under reduced motion, through the shared coin-rise rule (WCAG 2.3.3)', () => {
     const theme = readFileSync('src/styles/theme.css', 'utf8');
     const reduced = theme.split('@media (prefers-reduced-motion: reduce)')[1] ?? '';
     expect(reduced).toMatch(
       /\.animate-coin-rise,[\s\S]*?\{\s*animation: fade-in var\(--mk-motion-reduced-fade\) linear;/,
     );
+  });
+
+  it('keeps the number and the gain at 4.5:1 on what they sit on, in light and dark (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const [fg, bg] of [
+        ['fg', 'surface'],
+        ['fg', 'reward-subtle'],
+        ['reward-text', 'bg'],
+        ['reward-text', 'surface'],
+      ] as const)
+        expect(
+          contrastRatio(color[fg], color[bg]),
+          `${fg} on ${bg} in ${mode}`,
+        ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('formats the gain with the locale', () => {
@@ -89,7 +107,7 @@ describe('CoinCounter', () => {
     expect(counter.querySelector('[data-gain]')).toBeNull();
   });
 
-  it('is not a live region, so the product announces a gain once through its toast', () => {
+  it('is not a live region, so the product announces a gain once through its toast (WCAG 4.1.3)', () => {
     const { container } = render(<CoinCounter {...required} balance={130} gain={10} />);
     expect(container.querySelector('[aria-live], [role="status"], [role="alert"]')).toBeNull();
   });
