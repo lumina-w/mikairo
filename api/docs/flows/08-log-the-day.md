@@ -1,8 +1,11 @@
 # Flow 08. Log the day (Today)
 
 Status: approved by the owner on 18-12-2026. The API
-was built with flows 06, 07 and 10 in the habit core block; the web screens
-wait for their `@mikairo/ui` components (Today shows the redesign notice).
+was built with flows 06, 07 and 10 in the habit core block; since
+23-12-2026 each Today habit carries the log sheet fields (`currency`,
+`extra_unit`, `repeatable`, `serving`, `moments`, `start_date`). The web
+screens are built on `@mikairo/ui` since 23-12-2026
+(`web/src/features/today/`).
 
 The user sees the habits due or loggable today and logs them, online or
 offline. Rules: R1, R3, R10, R12, R13, R16, R25 of
@@ -88,7 +91,7 @@ pull of logs.
 
 ### Route
 
-`/today`. Until the components exist it shows the redesign notice.
+`/today`.
 
 ### States
 
