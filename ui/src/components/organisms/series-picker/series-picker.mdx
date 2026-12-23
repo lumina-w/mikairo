@@ -26,9 +26,11 @@ A series picker chooses the calendar series a calendar habit holds, in step 3 of
 4. **Hint (optional):** a FieldMessage in the helper tone, 8 px under the list.
 5. **Error (optional):** a FieldMessage in the error tone, under the list or the hint.
 
-<ThemePreview of={SeriesPickerStories.Playground} />
+<ThemePreview of={SeriesPickerStories.Playground} layout="light" />
 
 ## Variants
+
+The series in a list, or an empty state when the calendars have none.
 
 ### List
 
@@ -38,96 +40,198 @@ The default: the series in a list, the chosen one checked, a taken one blocked.
 
 **When not to use:** to list events of a single day; use the calendar day detail.
 
-<ThemePreview of={SeriesPickerStories.Playground} />
+<ThemePreview of={SeriesPickerStories.Playground} layout="rows" />
 
-### Loading and empty
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row', component: 'Molecules/SeriesRow', value: 'one per series' },
+    { part: 'Dividers', token: '--mk-color-border', utility: 'divide-border' },
+  ]}
+/>
 
-`loading` draws three still skeleton rows in the same box, inside a SkeletonRegion: it appears after 400 ms with its loading bar, marks the rows `aria-busy` and says `loadingLabel`, or the legend, once. With no series and no loading, the box holds an EmptyState with the calendar illustration, the `empty` title at level 3, its description and its action.
+### Empty
 
-**When to use:** `loading` while the series are fetched; `empty` always, since a person can have connected calendars without events.
+With no series and no loading, the box holds an [EmptyState](?path=/docs/molecules-emptystate--docs) with the calendar illustration, the `empty` title at level 3, its description and its action.
+
+**When to use:** always pass `empty`, since a person can have connected calendars without events.
 
 **When not to use:** the empty state for a missing calendar connection; the form asks to connect one before this step (`calendar_connection_required`).
 
-<ThemePreview of={SeriesPickerStories.Loading} />
+<ThemePreview of={SeriesPickerStories.Empty} layout="rows" />
 
-<ThemePreview of={SeriesPickerStories.Empty} />
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Empty', component: 'Molecules/EmptyState', value: 'calendar' }]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>One size: the width of the form column, the rows as tall as their text.</td>
-      <td>Every screen, from a 320 px phone.</td>
-      <ThemePreview of={SeriesPickerStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+SeriesPicker has one size.
+
+### Default
+
+The width of the form column, the rows as tall as their text, with 8 px between the legend, the list and the messages.
+
+**When to use:** every screen, from a 320 px phone.
+
+**When not to use:** beside other fields in a row; give it the column.
+
+<ThemePreview of={SeriesPickerStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between parts', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'List corner', token: '--mk-radius-card', utility: 'rounded-card' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>The series listed, one checked, a taken one blocked with its reason in a tooltip.</td>
-      <ThemePreview of={SeriesPickerStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Loading (<code>loading</code>)
-      </td>
-      <td>The series are being fetched: three still skeleton rows under the loading bar, busy.</td>
-      <ThemePreview of={SeriesPickerStories.Loading} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Empty (<code>empty</code>)
-      </td>
-      <td>The calendars have no series: the EmptyState and its action.</td>
-      <ThemePreview of={SeriesPickerStories.Empty} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Error (<code>error</code>)
-      </td>
-      <td>
-        The person went on without a series: the message under the list, announced, and the group
-        marked invalid.
-      </td>
-      <ThemePreview of={SeriesPickerStories.WithError} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The rows, the skeletons, the empty state and the messages keep their own states; see their pages.
+
+### Rest
+
+The series listed, one checked, a taken one blocked with its reason in a tooltip.
+
+**When to use:** the series arrived.
+
+**When not to use:** while they are fetched; pass `loading`.
+
+<ThemePreview of={SeriesPickerStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Taken series',
+      component: 'Atoms/Radio',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+### Loading
+
+`loading` draws three still skeleton rows in the same box, inside a SkeletonRegion: it appears after 400 ms with its loading bar, marks the rows `aria-busy` and says `loadingLabel`, or the legend, once.
+
+**When to use:** while the series are fetched.
+
+**When not to use:** a spinner over the list; the skeleton rows keep its shape.
+
+<ThemePreview of={SeriesPickerStories.Loading} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Region', component: 'Molecules/SkeletonRegion', value: 'after 400 ms' },
+    { part: 'Rows', component: 'Atoms/Skeleton', value: 'three, still' },
+  ]}
+/>
+
+### Empty
+
+`empty`: the calendars have no series, so the EmptyState and its action take the place of the rows.
+
+**When to use:** shown by itself when `series` is empty.
+
+**When not to use:** while loading.
+
+<ThemePreview of={SeriesPickerStories.Empty} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title', component: 'Molecules/EmptyState', value: 'level 3' }]}
+/>
+
+### Error
+
+`error`: the person went on without a series. The message shows under the list, is announced, and the group is marked invalid.
+
+**When to use:** a required series left unchosen, or a server error about it.
+
+**When not to use:** a taken series; it is blocked with its reason.
+
+<ThemePreview of={SeriesPickerStories.WithError} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Message',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-danger-text',
+      value: 'error',
+    },
+  ]}
+/>
+
+## Responsive
+
+The list fills the form column at every size; the rows wrap their text.
+
+### Phone
+
+Below 768 px the list takes the width of the page and each row wraps its title and its days.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SeriesPickerStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', component: 'Molecules/SeriesRow', value: 'wraps' }]}
+/>
+
+### Tablet
+
+From 768 px the list takes the form column; the rows fit on fewer lines.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SeriesPickerStories.WithError} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'List', value: 'width of the form column' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the list keeps the width of its column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SeriesPickerStories.Empty} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'List', value: 'width of the form column' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'List', token: '--mk-color-surface' },
-    { part: 'List line and dividers', token: '--mk-color-border' },
-    { part: 'List', token: '--mk-radius-card' },
-    { part: 'Gap between parts', token: '--mk-space-2' },
+    { part: 'List', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'List line', token: '--mk-color-border', utility: 'border border-border' },
+    {
+      part: 'Legend',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label-font-size',
+      value: 'label',
+    },
+    {
+      part: 'Hint',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-fg-muted',
+      value: 'helper',
+    },
   ]}
 />
-
-The rows, the skeletons, the empty state and the messages keep their own tokens; see their pages.
 
 ## Props
 
@@ -137,11 +241,11 @@ SeriesPicker works controlled, with `value` and `onValueChange`, or uncontrolled
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The list is a fieldset and a `radiogroup` named by the legend and described by the hint and the error. Verified by `src/components/organisms/series-picker/series-picker.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The list is one tab stop, and the arrow keys move the focus and the choice. Verified by `src/components/organisms/series-picker/series-picker.test.tsx`.
-- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). Errors are described in text. The error shows under the list, describes it and marks it `aria-invalid`. Verified by `src/components/organisms/series-picker/series-picker.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each series is a radio named by its title; a taken one is `aria-disabled` and never checked. Verified by `src/components/organisms/series-picker/series-picker.test.tsx`.
-- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The error has `role="alert"`; while loading, the skeleton rows are `aria-busy` and `loadingLabel` is said in a status message. Verified by `src/components/organisms/series-picker/series-picker.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The list is a fieldset and a `radiogroup` named by the legend and described by the hint and the error.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The list is one tab stop, and the arrow keys move the focus and the choice.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). Errors are described in text. The error shows under the list, describes it and marks it `aria-invalid`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each series is a radio named by its title; a taken one is `aria-disabled` and never checked.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The error has `role="alert"`; while loading, the skeleton rows are `aria-busy` and `loadingLabel` is said in a status message.
 
 <table>
   <thead>

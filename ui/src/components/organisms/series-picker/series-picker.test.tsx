@@ -32,7 +32,7 @@ const base: ComponentProps<typeof SeriesPicker> = {
 };
 
 describe('SeriesPicker', () => {
-  it('is a group named by its legend with one radio per series', () => {
+  it('is a group named by its legend with one radio per series (WCAG 1.3.1, 4.1.2)', () => {
     render(<SeriesPicker {...base} />);
     expect(screen.getByRole('group', { name: 'Calendar series' })).toBeInTheDocument();
     const radios = within(screen.getByRole('radiogroup', { name: 'Calendar series' })).getAllByRole(
@@ -45,7 +45,7 @@ describe('SeriesPicker', () => {
     ]);
   });
 
-  it('reports the chosen series and moves with the arrow keys from one tab stop', async () => {
+  it('reports the chosen series and moves with the arrow keys from one tab stop (WCAG 2.1.1)', async () => {
     const onValueChange = vi.fn();
     render(<SeriesPicker {...base} defaultValue="deep-work" onValueChange={onValueChange} />);
     await userEvent.tab();
@@ -60,9 +60,13 @@ describe('SeriesPicker', () => {
     expect(screen.getByRole('radio', { name: 'Guitar practice' })).toBeChecked();
   });
 
-  it('never chooses a series another habit holds', async () => {
+  it('never chooses a series another habit holds (WCAG 4.1.2)', async () => {
     const onValueChange = vi.fn();
     render(<SeriesPicker {...base} onValueChange={onValueChange} />);
+    expect(screen.getByRole('radio', { name: 'Reading before bed' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
     await userEvent.click(screen.getByRole('radio', { name: 'Reading before bed' }));
     expect(onValueChange).not.toHaveBeenCalled();
     expect(screen.getByRole('radio', { name: 'Reading before bed' })).not.toBeChecked();
@@ -75,7 +79,7 @@ describe('SeriesPicker', () => {
     expect(screen.getByRole('radio', { name: 'Guitar practice' })).toBeChecked();
   });
 
-  it('describes the list with its hint and error, marks it invalid and announces the error', () => {
+  it('describes the list with its hint and error, marks it invalid and announces the error (WCAG 1.3.1, 3.3.1, 4.1.3)', () => {
     render(
       <SeriesPicker
         {...base}
@@ -93,7 +97,7 @@ describe('SeriesPicker', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Choose the series this habit follows.');
   });
 
-  it('draws three busy skeleton rows in a skeleton region while loading', () => {
+  it('draws three busy skeleton rows in a skeleton region while loading (WCAG 4.1.3)', () => {
     const { container } = render(<SeriesPicker {...base} loading loadingLabel="Loading series" />);
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Loading series');
