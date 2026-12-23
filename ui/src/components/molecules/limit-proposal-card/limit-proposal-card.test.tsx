@@ -22,7 +22,7 @@ const base = {
 } satisfies LimitProposalCardProps;
 
 describe('LimitProposalCard', () => {
-  it('is a region named by its title, a heading of level 3 by default', () => {
+  it('is a region named by its title, a heading of level 3 by default (WCAG 1.3.1)', () => {
     render(<LimitProposalCard {...base} />);
     const region = screen.getByRole('region', { name: 'Lower the limit of Smoking?' });
     expect(region.tagName).toBe('SECTION');
@@ -53,7 +53,7 @@ describe('LimitProposalCard', () => {
     expect(screen.getByText(`Week of ${date} approved`)).toHaveAttribute('dateTime', '2026-12-14');
   });
 
-  it('pairs each limit with its term', () => {
+  it('pairs each limit with its term, so no limit is named by colour (WCAG 1.4.1)', () => {
     render(<LimitProposalCard {...base} />);
     const terms = screen.getAllByRole('term');
     const values = screen.getAllByRole('definition');
@@ -85,7 +85,7 @@ describe('LimitProposalCard', () => {
     expect(screen.getByText('It applies from next week.')).toBeInTheDocument();
   });
 
-  it('runs onAccept and onDismiss from the keyboard and the pointer', async () => {
+  it('runs onAccept and onDismiss from the keyboard and the pointer (WCAG 2.1.1)', async () => {
     const onAccept = vi.fn();
     const onDismiss = vi.fn();
     const user = userEvent.setup();
@@ -102,7 +102,7 @@ describe('LimitProposalCard', () => {
     expect(onAccept).toHaveBeenCalledTimes(2);
   });
 
-  it('blocks accepting with a reason and keeps the button focusable', async () => {
+  it('blocks accepting with a reason and keeps the button focusable (WCAG 4.1.2)', async () => {
     const onAccept = vi.fn();
     const user = userEvent.setup();
     render(
@@ -130,7 +130,7 @@ describe('LimitProposalCard', () => {
     expect(arrow).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('has actions at least 44 px high', () => {
+  it('has actions at least 44 px high (WCAG 2.5.8)', () => {
     render(<LimitProposalCard {...base} />);
     for (const button of screen.getAllByRole('button')) expect(button).toHaveClass('h-control-md');
   });

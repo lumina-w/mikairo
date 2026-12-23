@@ -30,9 +30,11 @@ LimitProposalCard renders four other components of the library: a [Card](?path=/
 6. **Description:** an optional [Text](?path=/docs/atoms-text--docs) paragraph in the `body-sm` style in `fg-muted`.
 7. **Actions:** a ghost [Button](?path=/docs/atoms-button--docs) with `dismissLabel` and a primary Button with a check and `acceptLabel`, at the end of the card, the main action last.
 
-<ThemePreview of={LimitProposalCardStories.Playground} />
+<ThemePreview of={LimitProposalCardStories.Playground} layout="light" />
 
 ## Variants
+
+LimitProposalCard has one look; the unit of the limit comes from `formatLimit`.
 
 ### Proposal
 
@@ -42,93 +44,188 @@ One look for every proposal; the unit of the limit comes from `formatLimit`, suc
 
 **When not to use:** a limit that is not lower than the current one; the API never proposes it.
 
-<ThemePreview of={LimitProposalCardStories.Playground} />
-<ThemePreview of={LimitProposalCardStories.Minutes} />
+<ThemePreview of={LimitProposalCardStories.Minutes} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Icon tile',
+      token: '--mk-color-action-subtle',
+      utility: 'bg-action-subtle',
+    },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-action-text', value: 'Gauge' },
+    { part: 'Proposed limit', token: '--mk-color-action-text', utility: 'text-action-text' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        LimitProposalCard has one size: the full width of its container, with 16 px between its
-        parts. The limits and the actions wrap onto more lines in a narrow column, and the card
-        grows with them. The actions are at least 44 px high.
-      </td>
-      <ThemePreview of={LimitProposalCardStories.Spanish} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+LimitProposalCard has one size: the full width of its container.
+
+### Default
+
+16 px between its parts. The limits and the actions wrap onto more lines in a narrow column, and the card grows with them. The actions are at least 44 px high.
+
+**When to use:** every proposal, in the list of its habit or on Today.
+
+**When not to use:** a toast or a banner; the proposal needs its two actions.
+
+<ThemePreview of={LimitProposalCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card padding', component: 'Atoms/Card', token: '--mk-inset-card' },
+    { part: 'Gap between parts', token: '--mk-space-4', utility: 'gap-4' },
+    { part: 'Icon tile', token: '--mk-size-control-sm', utility: 'size-(--mk-size-control-sm)' },
+    { part: 'Actions', component: 'Atoms/Button', token: '--mk-size-control-md', value: 'md' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Open</td>
-      <td>The proposal waits for the person: both actions work.</td>
-      <ThemePreview of={LimitProposalCardStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Without description</td>
-      <td>
-        No <code>description</code>: the actions follow the limits.
-      </td>
-      <ThemePreview of={LimitProposalCardStories.WithoutDescription} layout="cells" />
-    </tr>
-    <tr>
-      <td>Accept blocked</td>
-      <td>
-        <code>acceptDisabledReason</code> is set, such as while offline: the main action stays
-        focusable and shows the reason in a tooltip; the other action still works.
-      </td>
-      <ThemePreview of={LimitProposalCardStories.AcceptBlocked} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>An action has keyboard focus: the shared focus outline.</td>
-      <ThemePreview of={LimitProposalCardStories.AcceptFocus} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The proposal waits for an answer, with or without a description, with the accept blocked, or with an action focused. The card has no motion of its own; the buttons keep their press feedback, which reduced motion limits to colour.
 
-The card has no motion of its own; the buttons keep their press feedback, which reduced motion limits to colour.
+### Open
+
+The proposal waits for the person: both actions work.
+
+**When to use:** every open proposal.
+
+**When not to use:** a proposal already answered; remove the card.
+
+<ThemePreview of={LimitProposalCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Accept', component: 'Atoms/Button', value: 'primary, Check' },
+    { part: 'Dismiss', component: 'Atoms/Button', value: 'ghost' },
+  ]}
+/>
+
+### Without description
+
+No `description`: the actions follow the limits.
+
+**When to use:** a proposal whose reason the limits already say.
+
+**When not to use:** a proposal the person may not understand; explain it.
+
+<ThemePreview of={LimitProposalCardStories.WithoutDescription} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Description', value: 'left out' }]} />
+
+### Accept blocked
+
+`acceptDisabledReason` is set, such as while offline: the main action stays focusable and shows the reason in a tooltip; the other action still works.
+
+**When to use:** a proposal that cannot be accepted now.
+
+**When not to use:** a proposal that can never be accepted; remove the card.
+
+<ThemePreview of={LimitProposalCardStories.AcceptBlocked} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Accept', component: 'Atoms/Button', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'acceptDisabledReason' },
+  ]}
+/>
+
+### Focus
+
+An action has keyboard focus: the shared focus outline.
+
+**When to use:** shown by itself when the keyboard reaches an action.
+
+**When not to use:** to draw another ring; the outline is global.
+
+<ThemePreview of={LimitProposalCardStories.AcceptFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focus outline', token: '--mk-color-action', value: '2 px' }]}
+/>
+
+## Responsive
+
+The card fills its column at every size; the limits and the actions wrap.
+
+### Phone
+
+Below 768 px a long title wraps, and the limits and the actions wrap onto more lines when the words are long, as in Spanish.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={LimitProposalCardStories.Spanish} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Limits', utility: 'flex flex-wrap gap-y-2' },
+    { part: 'Actions', utility: 'flex flex-wrap justify-end' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the limits and the actions fit one line each.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LimitProposalCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of the column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the actions stay at the end of the card.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LimitProposalCardStories.Minutes} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Actions', utility: 'justify-end', value: 'end of the card' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Card', token: '--mk-color-surface' },
-    { part: 'Card border', token: '--mk-color-border' },
-    { part: 'Card corner', token: '--mk-radius-card' },
-    { part: 'Card padding', token: '--mk-inset-card' },
-    { part: 'Gap between parts', token: '--mk-space-4' },
-    { part: 'Icon tile', token: '--mk-size-control-sm' },
-    { part: 'Icon tile', token: '--mk-color-action-subtle' },
-    { part: 'Icon', token: '--mk-color-action-text' },
-    { part: 'Title', token: '--mk-text-style-label' },
-    { part: 'Week, terms', token: '--mk-text-style-caption' },
-    { part: 'Week, terms, current limit', token: '--mk-color-fg-muted' },
-    { part: 'Limits', token: '--mk-text-style-title' },
-    { part: 'Proposed limit', token: '--mk-color-action-text' },
-    { part: 'Arrow', token: '--mk-color-fg-subtle' },
-    { part: 'Description', token: '--mk-text-style-body-sm' },
-    { part: 'Gap between actions', token: '--mk-space-3' },
+    { part: 'Card', component: 'Atoms/Card', token: '--mk-color-surface' },
+    { part: 'Card border', component: 'Atoms/Card', token: '--mk-color-border' },
+    { part: 'Card corner', component: 'Atoms/Card', token: '--mk-radius-card' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    { part: 'Week, terms', token: '--mk-text-style-caption', utility: 'text-style-caption' },
+    {
+      part: 'Week, terms, current limit',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+    { part: 'Limits', token: '--mk-text-style-title', utility: 'text-style-title' },
+    { part: 'Arrow', component: 'Atoms/Icon', token: '--mk-color-fg-subtle' },
+    { part: 'Description', component: 'Atoms/Text', token: '--mk-text-style-body-sm' },
+    { part: 'Gap between actions', token: '--mk-space-3', utility: 'gap-3' },
   ]}
 />
 
@@ -140,11 +237,11 @@ The card has no motion of its own; the buttons keep their press feedback, which 
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its heading, each limit is a term with its definition, the week is a `time` element, and the icon and the arrow are hidden. Verified by `src/components/molecules/limit-proposal-card/limit-proposal-card.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each limit is named by its term, not by its colour. Verified by `src/components/molecules/limit-proposal-card/limit-proposal-card.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Both actions are native buttons. Verified by `src/components/molecules/limit-proposal-card/limit-proposal-card.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The actions are at least 44 px high. Verified by `src/components/molecules/limit-proposal-card/limit-proposal-card.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked accept keeps its name, is `aria-disabled` and reads its reason as its description. Verified by `src/components/molecules/limit-proposal-card/limit-proposal-card.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its heading, each limit is a term with its definition, the week is a `time` element, and the icon and the arrow are hidden.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each limit is named by its term, not by its colour.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Both actions are native buttons.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The actions are at least 44 px high.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked accept keeps its name, is `aria-disabled` and reads its reason as its description.
 
 <table>
   <thead>
