@@ -22,7 +22,7 @@ const base = {
 };
 
 describe('SeriesRow', () => {
-  it('is a radio named by the title and described by its calendar, recurrence and next meeting', () => {
+  it('is a radio named by the title and described by its calendar, recurrence and next meeting (WCAG 1.3.1)', () => {
     inGroup(<SeriesRow {...base} />);
     const radio = screen.getByRole('radio', { name: 'Deep work block' });
     expect(radio).toHaveAccessibleDescription(
@@ -30,7 +30,7 @@ describe('SeriesRow', () => {
     );
   });
 
-  it('paints the calendar colour, and slate without one', () => {
+  it('paints the calendar colour, and slate without one, always next to the calendar name (WCAG 1.4.1)', () => {
     const { container, rerender } = inGroup(<SeriesRow {...base} />);
     expect(container.querySelector('[data-color]')).toHaveAttribute('data-color', 'external');
     rerender(
@@ -40,9 +40,21 @@ describe('SeriesRow', () => {
     );
     expect(container.querySelector('[data-color]')).toHaveAttribute('data-color', 'slate');
     expect(screen.getByRole('radio')).toHaveAccessibleDescription('Work');
+    expect(screen.getByText('Work')).toBeVisible();
   });
 
-  it('is checked by a click anywhere on the row', async () => {
+  it('is reached with Tab and checked with Space (WCAG 2.1.1)', async () => {
+    const onValueChange = vi.fn();
+    inGroup(<SeriesRow {...base} />, onValueChange);
+    await userEvent.tab();
+    const radio = screen.getByRole('radio', { name: 'Deep work block' });
+    expect(radio).toHaveFocus();
+    await userEvent.keyboard(' ');
+    expect(onValueChange).toHaveBeenCalledWith('series-1');
+    expect(radio).toBeChecked();
+  });
+
+  it('is checked by a click anywhere on the row, the whole row being the target (WCAG 2.5.8)', async () => {
     const onValueChange = vi.fn();
     inGroup(<SeriesRow {...base} />, onValueChange);
     // jsdom does no hit testing: the title is clicked, and its overlay covering the row is checked.
@@ -54,7 +66,7 @@ describe('SeriesRow', () => {
     expect(screen.getByRole('radio')).toBeChecked();
   });
 
-  it('keeps a taken series focusable, blocked, and says why', async () => {
+  it('keeps a taken series focusable, blocked, and says why (WCAG 4.1.2)', async () => {
     const onValueChange = vi.fn();
     inGroup(
       <SeriesRow {...base} disabled disabledReason="Read 20 pages already uses this series." />,
@@ -72,7 +84,7 @@ describe('SeriesRow', () => {
     expect(radio).not.toBeChecked();
   });
 
-  it('rings the row, not the circle, when its radio has keyboard focus', () => {
+  it('rings the row, not the circle, when its radio has keyboard focus (WCAG 2.4.7)', () => {
     const { container } = inGroup(<SeriesRow {...base} />);
     expect(container.querySelector('[data-slot="series-row"]')).toHaveClass(
       'has-[:focus-visible]:outline-action',
