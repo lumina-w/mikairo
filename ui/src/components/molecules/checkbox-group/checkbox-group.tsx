@@ -122,7 +122,8 @@ export function CheckboxGroup({
           </Text>
         )}
       </legend>
-      <div className="@container flex flex-col gap-2">
+      {/* Only two columns ask their width: a container would keep one column from sizing to its options. */}
+      <div className={cn('flex flex-col gap-2', columns === 2 && '@container')}>
         {hint && <FieldMessage id={hintId}>{hint}</FieldMessage>}
         <div className={cn('grid gap-x-4 gap-y-1', columnClasses[columns])}>
           {options.map((option) => {

@@ -46,9 +46,11 @@ function Render(args: CheckboxGroupProps) {
   );
 }
 
-// A typed decorator: an inline one would make Storybook infer the union props as never.
-const width: Decorator = (Story) => (
-  <div className="w-full max-w-160">
+// A typed decorator: an inline one would make Storybook infer the union props as never. One
+// column takes the width of its options, so the preview centres it; two columns need the 480 px
+// of the `regular` container.
+const width: Decorator = (Story, { args }) => (
+  <div className={args.columns === 2 ? 'w-full max-w-120' : 'w-fit max-w-80'}>
     <Story />
   </div>
 );
@@ -99,7 +101,11 @@ export const WithIcons: Story = {
     })),
   },
 };
-export const TwoColumns: Story = { tags: ['!dev'], args: { columns: 2 } };
+// With descriptions both columns fill their half, so the grid reads as one centred block.
+export const TwoColumns: Story = {
+  tags: ['!dev'],
+  args: { columns: 2, options: WithIcons.args?.options },
+};
 export const WithHint: Story = {
   tags: ['!dev'],
   args: { hint: 'You can change them later in your profile.' },

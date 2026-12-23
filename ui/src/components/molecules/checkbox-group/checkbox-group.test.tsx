@@ -162,4 +162,11 @@ describe('CheckboxGroup', () => {
     render(<CheckboxGroup {...base} max={undefined} />);
     expect(screen.queryByText(/chosen/)).not.toBeInTheDocument();
   });
+
+  it('sizes one column to its options and lets two columns ask their container', () => {
+    const { container, rerender } = render(<CheckboxGroup {...base} />);
+    expect(container.querySelector('.\\@container')).toBeNull();
+    rerender(<CheckboxGroup {...base} columns={2} />);
+    expect(container.querySelector('.\\@container')).not.toBeNull();
+  });
 });
