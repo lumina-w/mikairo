@@ -30,9 +30,11 @@ BarList renders two other components of the library: a [CategoryDot](?path=/docs
 5. **Bar:** an 8 px `track` filled to the percentage, capped at the end, in `achievement`, `success` or `warning`.
 6. **Data table:** a visually hidden `table` captioned by `label`, with a row header per name, the percentage and, with a `statusHeader`, each item's `statusLabel`.
 
-<ThemePreview of={BarListStories.Playground} />
+<ThemePreview of={BarListStories.Playground} layout="light" />
 
 ## Variants
+
+A flat list of groups, or the branches of the area tree with their nesting.
 
 ### Flat
 
@@ -42,8 +44,12 @@ Items without `level` or `color`: build and quit habits, goals or labels, one ro
 
 **When not to use:** the branches of the tree; use the tree variant so the nesting shows.
 
-<ThemePreview of={BarListStories.Playground} />
 <ThemePreview of={BarListStories.Labels} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex flex-col', value: 'no indent, no dot' }]}
+/>
 
 ### Tree
 
@@ -54,90 +60,174 @@ Items with `level` (`0` an area, `1` a category, `2` a subcategory), indented 16
 **When not to use:** a flat list of groups; indentation there reads as a hierarchy that does not exist.
 
 <ThemePreview of={BarListStories.Branches} />
-<ThemePreview of={BarListStories.Areas} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Indent per level', token: '--mk-space-4', utility: 'ps-4' },
+    { part: 'Dot', component: 'Atoms/CategoryDot', value: "the area's color" },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>One size</td>
-      <td>The full width of its container.</td>
-      <ThemePreview of={BarListStories.LongNames} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+BarList has one size: the full width of its container.
 
-BarList has one size: the full width of its container, with 12 px between rows and 6 px between a row's text and its bar. The name takes the free width and ends in an ellipsis; the value never wraps.
+### Default
+
+12 px between rows and 6 px between a row's text and its bar. The name takes the free width and ends in an ellipsis; the value never wraps.
+
+**When to use:** every list of groups in a report.
+
+**When not to use:** a single figure; use a [ProgressBar](?path=/docs/atoms-progressbar--docs).
+
+<ThemePreview of={BarListStories.LongNames} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between rows', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Text to bar', utility: 'gap-1.5', value: '6 px' },
+    {
+      part: 'Track height',
+      token: '--mk-size-progress-track',
+      utility: 'h-(--mk-size-progress-track)',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Mixed</td>
-      <td>
-        Some groups reach 100 % (<code>achievement</code>), some 70 % (<code>success</code>), and
-        one is below (<code>warning</code>, with the alert icon).
-      </td>
-      <ThemePreview of={BarListStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>All on track</td>
-      <td>Every group is at 70 % or more: no row shows the alert icon.</td>
-      <ThemePreview of={BarListStories.AllOnTrack} layout="cells" />
-    </tr>
-    <tr>
-      <td>Product tone</td>
-      <td>
-        The item's <code>tone</code> overrides the percentage, such as a group that failed by the 90
-        % rule at 92 %; its <code>statusLabel</code> says so in the data table.
-      </td>
-      <ThemePreview of={BarListStories.ProductTone} layout="cells" />
-    </tr>
-    <tr>
-      <td>Long names</td>
-      <td>A name wider than the row ends in an ellipsis; the data table keeps the full name.</td>
-      <ThemePreview of={BarListStories.LongNames} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 The list is static: it has no hover, focus or pressed state and no motion. With no items it renders nothing, so the product shows an [EmptyState](?path=/docs/molecules-emptystate--docs) in its place. A value over 100 fills the bar and keeps its real figure in the text; a negative or missing value reads as 0.
+
+### Mixed
+
+Some groups reach 100 % (`achievement`), some 70 % (`success`), and one is below (`warning`, with the alert icon).
+
+**When to use:** shown by itself from the percentages.
+
+**When not to use:** to rank the groups; the list keeps the order it is given.
+
+<ThemePreview of={BarListStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill at 100 %', token: '--mk-color-achievement', utility: 'bg-achievement' },
+    { part: 'Fill below 70 %', token: '--mk-color-warning', utility: 'bg-warning' },
+    {
+      part: 'Alert',
+      component: 'Atoms/Icon',
+      token: '--mk-color-warning-text',
+      value: 'CircleAlert, xs',
+    },
+  ]}
+/>
+
+### All on track
+
+Every group is at 70 % or more: no row shows the alert icon.
+
+**When to use:** shown by itself from the percentages.
+
+**When not to use:** to hide the groups below 70 %; they stay with the alert.
+
+<ThemePreview of={BarListStories.AllOnTrack} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill from 70 %', token: '--mk-color-success', utility: 'bg-success' }]}
+/>
+
+### Product tone
+
+The item's `tone` overrides the percentage, such as a group that failed by the 90 % rule at 92 %; its `statusLabel` says so in the data table.
+
+**When to use:** a result the product decides by its own rule.
+
+**When not to use:** to restyle a percentage that already says the result.
+
+<ThemePreview of={BarListStories.ProductTone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill, tone warning', token: '--mk-color-warning', value: 'tone over value' }]}
+/>
+
+### Long names
+
+A name wider than the row ends in an ellipsis; the data table keeps the full name.
+
+**When to use:** shown by itself when a name does not fit.
+
+**When not to use:** to shorten the names by hand; the table needs them whole.
+
+<ThemePreview of={BarListStories.LongNames} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Name', token: '--mk-color-fg', utility: 'truncate text-fg' }]}
+/>
+
+## Responsive
+
+The list fills its container at every width; only the name takes the space left.
+
+### Phone
+
+Below 768 px the list is the width of the report column; long names truncate.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BarListStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Name', utility: 'min-w-0 flex-1 truncate', value: 'takes the free width' }]}
+/>
+
+### Tablet
+
+From 768 px the bars grow with the column; the value stays at the end.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BarListStories.Areas} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Value', token: '--mk-color-fg-muted', utility: 'shrink-0 tabular-nums' }]}
+/>
+
+### Desktop
+
+From 1024 px the list keeps filling the width of its card in the report.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BarListStories.Branches} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', utility: 'w-full', value: 'the width of the row' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Track', token: '--mk-color-track' },
-    { part: 'Track height', token: '--mk-size-progress-track' },
-    { part: 'Fill at 100 %', token: '--mk-color-achievement' },
-    { part: 'Fill from 70 %', token: '--mk-color-success' },
-    { part: 'Fill below 70 %', token: '--mk-color-warning' },
-    { part: 'Alert icon', token: '--mk-color-warning-text' },
-    { part: 'Alert icon size', token: '--mk-size-icon-xs' },
-    { part: 'Name', token: '--mk-color-fg' },
-    { part: 'Value', token: '--mk-color-fg-muted' },
-    { part: 'Name and value', token: '--mk-font-size-xs' },
-    { part: 'Gap between rows', token: '--mk-space-3' },
-    { part: 'Gap in a row', token: '--mk-space-2' },
-    { part: 'Indent per level', token: '--mk-space-4' },
+    { part: 'Track', token: '--mk-color-track', utility: 'bg-track' },
+    { part: 'Name and value', token: '--mk-font-size-xs', utility: 'text-xs' },
+    { part: 'Name weight', token: '--mk-font-weight-medium' },
+    { part: 'Value', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Gap in a row', token: '--mk-space-2', utility: 'gap-2' },
   ]}
 />
 
@@ -149,10 +239,10 @@ The list is static: it has no hover, focus or pressed state and no motion. With 
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). All non-text content has a text alternative. The drawing is `aria-hidden` and a visually hidden table captioned by `label` holds the same names and percentages. Verified by `src/components/organisms/bar-list/bar-list.test.tsx`.
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The table has column headers and a row header per group. Verified by `src/components/organisms/bar-list/bar-list.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. Every bar has its percentage in text, and a row at risk adds the alert icon. Verified by `src/components/organisms/bar-list/bar-list.test.tsx`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The fills are read against the percentage beside them, which meets 4.5:1 as `fg-muted` text; in forced colours the track and its fill take `CanvasText`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). All non-text content has a text alternative. The drawing is `aria-hidden` and a visually hidden table captioned by `label` holds the same names and percentages.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The table has column headers and a row header per group.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. Every bar has its percentage in text, and a row at risk adds the alert icon.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The name in `fg` and the percentage in `fg-muted` on `bg` and `surface`, in both themes, so each fill is read from the figure beside it.
 
 <table>
   <thead>

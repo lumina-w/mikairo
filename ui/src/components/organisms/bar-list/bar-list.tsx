@@ -121,25 +121,28 @@ export function BarList({
           </li>
         ))}
       </ul>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{nameHeader}</th>
-            <th scope="col">{valueHeader}</th>
-            {statusHeader && <th scope="col">{statusHeader}</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
-              <th scope="row">{row.label}</th>
-              <td>{row.text}</td>
-              {statusHeader && <td>{row.statusLabel}</td>}
+      {/* A table ignores a 1 px width, so the box that hides it is a div: a long name never widens the page. */}
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{nameHeader}</th>
+              <th scope="col">{valueHeader}</th>
+              {statusHeader && <th scope="col">{statusHeader}</th>}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <th scope="row">{row.label}</th>
+                <td>{row.text}</td>
+                {statusHeader && <td>{row.statusLabel}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

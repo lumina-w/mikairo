@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { BarList, type BarListProps } from '@/components/organisms/bar-list';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const base: BarListProps = {
   label: 'Compliance by branch',
@@ -17,10 +19,10 @@ const base: BarListProps = {
 const rowOf = (name: string) => screen.getByText(name, { selector: 'li span' }).closest('li')!;
 
 describe('BarList', () => {
-  it('names a data table with the same data and hides the drawing', () => {
+  it('names a data table with the same data and hides the drawing (WCAG 1.1.1, 1.3.1)', () => {
     const { container } = render(<BarList {...base} />);
     const table = screen.getByRole('table', { name: 'Compliance by branch' });
-    expect(table).toHaveClass('sr-only');
+    expect(table.parentElement).toHaveClass('sr-only');
     expect(
       within(table)
         .getAllByRole('columnheader')
@@ -40,9 +42,10 @@ describe('BarList', () => {
     expect(rowOf('Sport').querySelector('[data-part="fill"]')).toHaveStyle({ width: '86%' });
   });
 
-  it('shows the alert icon only at risk', () => {
+  it('adds the figure and the alert icon to the colour of a row at risk (WCAG 1.4.1)', () => {
     render(<BarList {...base} />);
     expect(rowOf('Study').querySelector('svg')).toBeInTheDocument();
+    expect(rowOf('Study')).toHaveTextContent('42%');
     expect(rowOf('Sport').querySelector('svg')).not.toBeInTheDocument();
   });
 
@@ -95,5 +98,29 @@ describe('BarList', () => {
   it('renders nothing with no items', () => {
     const { container } = render(<BarList {...base} items={[]} />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('keeps the name and the percentage at 4.5:1 on bg and surface, in light and dark (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const text of ['fg', 'fg-muted'] as const)
+        for (const background of ['bg', 'surface'] as const)
+          expect(
+            contrastRatio(color[text], color[background]),
+            `${text} on ${background} in ${mode}`,
+          ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('hides the data table in a 1 px box that is not the table, so long names never widen the page', () => {
+    render(
+      <BarList
+        {...base}
+        items={[{ id: 'a', label: 'Read twenty pages of a book before going to sleep', value: 73 }]}
+      />,
+    );
+    const table = screen.getByRole('table');
+    expect(table).not.toHaveClass('sr-only');
+    expect(table.parentElement).toHaveClass('sr-only');
   });
 });
