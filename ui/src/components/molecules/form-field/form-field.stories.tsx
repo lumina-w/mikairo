@@ -200,7 +200,7 @@ export const DatePickerOpen: Story = {
     maxLength: undefined,
     counterLabel: undefined,
   },
-  decorators: [(Story) => <div className="w-[20rem] pb-[23rem]">{Story()}</div>],
+  decorators: [(Story) => <div className="w-full max-w-80 pb-[23rem]">{Story()}</div>],
 };
 export const TimePickerOpen: Story = {
   name: 'Time picker open',

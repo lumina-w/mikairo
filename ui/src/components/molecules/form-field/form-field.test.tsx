@@ -56,11 +56,23 @@ describe('FormField', () => {
     expect(html).toContain('A short name');
   });
 
-  it('ties the label, the helper and the counter to the input', () => {
+  it('ties the label, the helper and the counter to the input (WCAG 1.3.1)', () => {
     render(<FormField {...text} defaultValue="Read" />);
     const input = screen.getByRole('textbox', { name: 'Habit name' });
     expect(input).toHaveAccessibleDescription('A short name 4 of 40 characters');
     expect(input).toHaveAttribute('maxlength', '40');
+  });
+
+  it('passes the autofill hint to the control (WCAG 1.3.5)', () => {
+    render(<FormField {...text} type="email" label="Email" autoComplete="email" />);
+    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAttribute('autocomplete', 'email');
+  });
+
+  it('names the control by its label and exposes required and invalid (WCAG 4.1.2)', () => {
+    render(<FormField {...text} required error="This name is taken" />);
+    const input = screen.getByRole('textbox', { name: 'Habit name' });
+    expect(input).toBeRequired();
+    expect(input).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('counts as the person types', async () => {
@@ -70,13 +82,13 @@ describe('FormField', () => {
     expect(screen.getByText('3 of 40 characters')).toBeInTheDocument();
   });
 
-  it('marks a required field with an asterisk and the required attribute', () => {
+  it('marks a required field with an asterisk and the required attribute (WCAG 3.3.2)', () => {
     const { container } = render(<FormField {...text} required />);
     expect(screen.getByRole('textbox', { name: 'Habit name' })).toBeRequired();
     expect(container.querySelector('label [data-required]')).not.toBeNull();
   });
 
-  it('waits for the person to leave before it shows an error, then checks every change', async () => {
+  it('waits for the person to leave before it shows an error, then checks every change (WCAG 3.3.1)', async () => {
     render(<FormField {...text} required />);
     const input = screen.getByRole('textbox');
     await userEvent.click(input);
@@ -89,7 +101,7 @@ describe('FormField', () => {
     expect(screen.getByText('A short name')).toBeInTheDocument();
   });
 
-  it('checks an email for its shape and a dot in the domain', async () => {
+  it('checks an email for its shape and a dot in the domain, suggesting the fix (WCAG 3.3.3)', async () => {
     render(
       <FormField
         {...text}
@@ -191,7 +203,7 @@ describe('FormField', () => {
     expect(screen.getByRole('button', { name: 'Wednesday, December 9, 2026' })).toHaveFocus();
   });
 
-  it('opens the calendar with Alt and Down from the field', async () => {
+  it('opens the calendar with Alt and Down from the field (WCAG 2.1.1)', async () => {
     const { container } = render(
       <FormField
         type="date"

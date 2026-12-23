@@ -38,7 +38,7 @@ It is built from these library components:
 4. **Message:** a FieldMessage with the helper, or the error in its place. Without a helper the line collapses until an error shows.
 5. **Counter (text and multiline; email and password only when asked):** a Text with the length against `maxLength`, such as 15/40, at the end of the message row, and its VisuallyHidden sentence. `email` and `password` show it only when both `counterLabel` and `maxLength` are passed: the length of an address or a password tells the person nothing, so sign in, sign up and the password screens leave it out, and `maxLength` alone still limits the input. `number`, `date` and `time` have none, since their shape already limits them.
 
-<ThemePreview of={FormFieldStories.Playground} />
+<ThemePreview of={FormFieldStories.Playground} layout="light" />
 
 ## Variants
 
@@ -57,11 +57,15 @@ One line of free text, with a counter.
 <ThemePreview of={FormFieldStories.Playground} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Control', token: '--mk-color-surface' },
-    { part: 'Border', token: '--mk-color-border-control' },
-    { part: 'Value', token: '--mk-text-style-body' },
-    { part: 'Counter', token: '--mk-text-style-caption' },
+    { part: 'Control', component: 'Atoms/Input', value: 'type text' },
+    {
+      part: 'Counter',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'tabular-nums',
+    },
   ]}
 />
 
@@ -78,12 +82,8 @@ An email address, with the email keyboard and autofill, and no counter unless `c
 <ThemePreview of={FormFieldStories.Email} />
 
 <ComponentTokens
-  rows={[
-    { part: 'Control', token: '--mk-color-surface' },
-    { part: 'Border', token: '--mk-color-border-control' },
-    { part: 'Value', token: '--mk-text-style-body' },
-    { part: 'Counter, when asked', token: '--mk-text-style-caption' },
-  ]}
+  componentColumn
+  rows={[{ part: 'Control', component: 'Atoms/Input', value: 'type email' }]}
 />
 
 ### Password
@@ -99,11 +99,9 @@ A masked value with the `field` IconButton that shows it, named by `revealLabel`
 <ThemePreview of={FormFieldStories.Password} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Control', token: '--mk-color-surface' },
-    { part: 'Border', token: '--mk-color-border-control' },
-    { part: 'Value', token: '--mk-text-style-body' },
-    { part: 'Toggle', token: '--mk-color-fg-muted' },
+    { part: 'Toggle', component: 'Atoms/IconButton', token: '--mk-color-fg-muted', value: 'field' },
   ]}
 />
 
@@ -120,11 +118,8 @@ A whole number, with the numeric keyboard and no counter.
 <ThemePreview of={FormFieldStories.NumberType} />
 
 <ComponentTokens
-  rows={[
-    { part: 'Control', token: '--mk-color-surface' },
-    { part: 'Border', token: '--mk-color-border-control' },
-    { part: 'Value', token: '--mk-text-style-body' },
-  ]}
+  componentColumn
+  rows={[{ part: 'Control', component: 'Atoms/Input', value: 'type number' }]}
 />
 
 ### Date
@@ -140,10 +135,11 @@ A calendar date and no counter. The person types it in the field, or picks it in
 <ThemePreview of={FormFieldStories.DateType} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Control', token: '--mk-color-surface' },
-    { part: 'Border', token: '--mk-color-border-control' },
-    { part: 'Value', token: '--mk-text-style-body' },
+    { part: 'Open button', component: 'Atoms/IconButton', value: 'Calendar icon' },
+    { part: 'Panel', component: 'Atoms/Popover', value: 'as wide as the field' },
+    { part: 'Picker', component: 'Molecules/Calendar' },
   ]}
 />
 
@@ -160,10 +156,11 @@ A time of day and no counter. The person types it in the field, or picks it in t
 <ThemePreview of={FormFieldStories.Time} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Control', token: '--mk-color-surface' },
-    { part: 'Border', token: '--mk-color-border-control' },
-    { part: 'Value', token: '--mk-text-style-body' },
+    { part: 'Open button', component: 'Atoms/IconButton', value: 'Clock icon' },
+    { part: 'Panel', component: 'Atoms/Popover', value: 'as wide as the field' },
+    { part: 'Picker', component: 'Molecules/TimeList' },
   ]}
 />
 
@@ -180,180 +177,319 @@ A [Textarea](?path=/docs/atoms-textarea--docs) for text over several lines, with
 <ThemePreview of={FormFieldStories.Multiline} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Control', token: '--mk-color-surface' },
-    { part: 'Border', token: '--mk-color-border-control' },
-    { part: 'Value', token: '--mk-text-style-body' },
-    { part: 'Counter', token: '--mk-text-style-caption' },
+    { part: 'Control', component: 'Atoms/Textarea', value: 'rows 3 by default' },
+    {
+      part: 'Counter',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'tabular-nums',
+    },
   ]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Height token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>control-md</code>
-      </td>
-      <td>The default (44 px), for every form.</td>
-      <ThemePreview of={FormFieldStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code>
-      </td>
-      <td>
-        <code>control-lg</code>
-      </td>
-      <td>48 px, for the fields of a sign-in or onboarding screen next to a large Button.</td>
-      <ThemePreview of={FormFieldStories.Large} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 `size` applies to the single-line types. `multiline` ignores it: its height comes from `rows` (3 by default), and the person can drag it taller. The label and the messages keep their text styles at every size.
+
+### Medium
+
+`md`, the default: a 44 px control.
+
+**When to use:** every form.
+
+**When not to use:** next to a large Button on a sign-in or onboarding screen; use `lg`.
+
+<ThemePreview of={FormFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Control height', component: 'Atoms/Input', token: '--mk-size-control-md' }]}
+/>
+
+### Large
+
+`lg`: a 48 px control.
+
+**When to use:** the fields of a sign-in or onboarding screen next to a large Button.
+
+**When not to use:** the fields of a dialog or a settings section; use `md`.
+
+<ThemePreview of={FormFieldStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Control height', component: 'Atoms/Input', token: '--mk-size-control-lg' }]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>The field is ready for a value: the placeholder and the helper show.</td>
-      <ThemePreview of={FormFieldStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over the control: its border turns <code>fg-subtle</code>. A disabled,
-        read-only or invalid control keeps its border.
-      </td>
-      <ThemePreview of={FormFieldStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        The control has keyboard focus: the focus outline goes around the whole box, end button
-        included.
-      </td>
-      <ThemePreview of={FormFieldStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Required (<code>required</code>)
-      </td>
-      <td>The label carries a red asterisk and an empty value fails.</td>
-      <ThemePreview of={FormFieldStories.Required} layout="cells" />
-    </tr>
-    <tr>
-      <td>No helper</td>
-      <td>
-        The label says it all, such as the email of a sign-in form: <code>helper</code> is left out,
-        the message line collapses and the control has no description. An error still shows in that
-        line, is announced and describes the control.
-      </td>
-      <ThemePreview of={FormFieldStories.NoHelper} layout="cells" />
-    </tr>
-    <tr>
-      <td>Filled</td>
-      <td>The value shows and the counter follows its length.</td>
-      <ThemePreview of={FormFieldStories.Filled} layout="cells" />
-    </tr>
-    <tr>
-      <td>Error</td>
-      <td>
-        The value fails a check after the person leaves the field or submits, or the product passes
-        <code>error</code>: the error replaces the helper, is announced and marks the control
-        invalid. From then on every change is checked again.
-      </td>
-      <ThemePreview of={FormFieldStories.Invalid} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>)
-      </td>
-      <td>
-        The value cannot change now: the label turns <code>fg-subtle</code> and the control fades on
-        a sunken surface. It stays focusable, and a Tooltip on hover and focus gives{' '}
-        <code>disabledReason</code>.
-      </td>
-      <ThemePreview of={FormFieldStories.Disabled} layout="cells" />
-    </tr>
-    <tr>
-      <td>Disabled date or time</td>
-      <td>
-        A disabled or read-only <code>date</code> or <code>time</code> field leaves out the button
-        that opens the Calendar or the TimeList; the browser's own icon shows, inert.
-      </td>
-      <ThemePreview of={FormFieldStories.DisabledDate} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Read-only (<code>readOnly</code>)
-      </td>
-      <td>
-        The value is shown but set elsewhere: it sits on a sunken surface, at full contrast, and
-        cannot change; a Tooltip on hover and focus gives <code>readOnlyReason</code>.
-      </td>
-      <ThemePreview of={FormFieldStories.ReadOnly} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Date picker open (<code>calendar.defaultOpen</code>)
-      </td>
-      <td>
-        After the end button or <kbd>Alt</kbd> + <kbd>↓</kbd>, the Popover shows below the field
-        (above it when there is no room), as wide as the field, with the Calendar on the current
-        value. It closes when a day is chosen, with <kbd>Escape</kbd> or a click outside, and the
-        focus returns to the button. <code>calendar.defaultOpen</code> shows it on mount without
-        moving the focus.
-      </td>
-      <ThemePreview of={FormFieldStories.DatePickerOpen} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Time picker open (<code>clock.defaultOpen</code>)
-      </td>
-      <td>
-        The same panel with the TimeList: choosing the hour or the period keeps it open, choosing
-        the minute completes the time and closes it. <code>clock.defaultOpen</code> shows it on
-        mount without moving the focus.
-      </td>
-      <ThemePreview of={FormFieldStories.TimePickerOpen} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The field shows the states of its control, and adds the required mark, the messages and the open pickers.
+
+### Rest
+
+The field is ready for a value: the placeholder and the helper show.
+
+**When to use:** every field before the person types.
+
+**When not to use:** never set by the product; it is the default.
+
+<ThemePreview of={FormFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Helper', component: 'Molecules/FieldMessage', value: 'helper' }]}
+/>
+
+### Hover
+
+A pointer is over the control: its border turns `fg-subtle`. A disabled, read-only or invalid control keeps its border.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={FormFieldStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Border, hover', component: 'Atoms/Input', token: '--mk-color-fg-subtle' }]}
+/>
+
+### Focus
+
+The control has keyboard focus: the shared 2 px `action` outline goes around the whole box, end button included.
+
+**When to use:** shown by the browser when the field is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={FormFieldStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Required
+
+`required`: the label carries a red asterisk and an empty value fails.
+
+**When to use:** a value the form cannot be sent without.
+
+**When not to use:** an optional field; never mark every field required.
+
+<ThemePreview of={FormFieldStories.Required} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Required mark', component: 'Atoms/Label', token: '--mk-color-danger-text' }]}
+/>
+
+### No helper
+
+The label says it all, such as the email of a sign-in form: `helper` is left out, the message line collapses and the control has no description. An error still shows in that line, is announced and describes the control.
+
+**When to use:** a field whose label leaves nothing to explain.
+
+**When not to use:** a field with a format or a limit to know; give it a helper.
+
+<ThemePreview of={FormFieldStories.NoHelper} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Message line', value: 'collapsed until an error' }]}
+/>
+
+### Filled
+
+The value shows and the counter follows its length.
+
+**When to use:** shown by itself once the person types.
+
+**When not to use:** never set to fake a value; pass `defaultValue` or `value`.
+
+<ThemePreview of={FormFieldStories.Filled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Counter',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
+
+### Error
+
+The value fails a check after the person leaves the field or submits, or the product passes `error`: the error replaces the helper, is announced and marks the control invalid. From then on every change is checked again.
+
+**When to use:** a value that fails a check, or an error from the server.
+
+**When not to use:** while the person is still typing a first value; wait until they leave the field.
+
+<ThemePreview of={FormFieldStories.Invalid} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Error', component: 'Molecules/FieldMessage', value: 'error' },
+    { part: 'Border, invalid', component: 'Atoms/Input', token: '--mk-color-danger' },
+  ]}
+/>
+
+### Disabled
+
+`disabled` with `disabledReason`: the value cannot change now. The label turns `fg-subtle` and the control fades on a sunken surface; it stays focusable, and a Tooltip on hover and focus gives the reason.
+
+**When to use:** a value that cannot change for now, with a reason the person can act on.
+
+**When not to use:** a value set elsewhere; use read-only. Never put the reason in visible text.
+
+<ThemePreview of={FormFieldStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Label, disabled', component: 'Atoms/Label', token: '--mk-color-fg-subtle' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+### Disabled date or time
+
+A disabled or read-only `date` or `time` field leaves out the button that opens the Calendar or the TimeList; the browser's own icon shows, inert.
+
+**When to use:** a date or a time that cannot change, such as the start date of a habit with logs.
+
+**When not to use:** to hide the value; it stays visible.
+
+<ThemePreview of={FormFieldStories.DisabledDate} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Open button', component: 'Atoms/IconButton', value: 'left out' }]}
+/>
+
+### Read-only
+
+`readOnly` with `readOnlyReason`: the value is shown but set elsewhere. It sits on a sunken surface, at full contrast, and cannot change; a Tooltip on hover and focus gives the reason.
+
+**When to use:** a value that comes from another place, such as an email from a Google account.
+
+**When not to use:** a value that can change later; use disabled.
+
+<ThemePreview of={FormFieldStories.ReadOnly} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Control', component: 'Atoms/Input', token: '--mk-color-surface-sunken' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'readOnlyReason' },
+  ]}
+/>
+
+### Date picker open
+
+After the end button or <kbd>Alt</kbd> + <kbd>↓</kbd>, the Popover shows below the field (above it when there is no room), as wide as the field, with the Calendar on the current value. It closes when a day is chosen, with <kbd>Escape</kbd> or a click outside, and the focus returns to the button. `calendar.defaultOpen` shows it on mount without moving the focus.
+
+**When to use:** a step whose only task is picking the date, with `calendar.defaultOpen`.
+
+**When not to use:** a form with other fields first; let the person open it.
+
+<ThemePreview of={FormFieldStories.DatePickerOpen} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Panel', component: 'Atoms/Popover', value: 'below the field' },
+    { part: 'Picker', component: 'Molecules/Calendar' },
+  ]}
+/>
+
+### Time picker open
+
+The same panel with the TimeList: choosing the hour or the period keeps it open, choosing the minute completes the time and closes it. `clock.defaultOpen` shows it on mount without moving the focus.
+
+**When to use:** a step whose only task is picking the time, with `clock.defaultOpen`.
+
+**When not to use:** a form with other fields first; let the person open it.
+
+<ThemePreview of={FormFieldStories.TimePickerOpen} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Panel', component: 'Atoms/Popover', value: 'below the field' },
+    { part: 'Picker', component: 'Molecules/TimeList' },
+  ]}
+/>
+
+## Responsive
+
+The field takes the width of its container at every size; the pickers open as wide as the field.
+
+### Phone
+
+Below 768 px the field fills the column; a long helper wraps and the counter keeps its place at the end of the message row.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={FormFieldStories.Filled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Message row', utility: 'flex items-start gap-2', value: 'counter at the end' }]}
+/>
+
+### Tablet
+
+From 768 px the field keeps the width its form gives it, such as a column of a two-column form.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={FormFieldStories.Email} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Field', utility: 'flex flex-col', value: 'width of its container' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the picker panels stay as wide as the field.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={FormFieldStories.DateType} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel', component: 'Atoms/Popover', value: 'as wide as the field' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Gap', token: '--mk-space-1' },
-    { part: 'Required mark', token: '--mk-color-danger-text' },
-    { part: 'Counter', token: '--mk-text-style-caption' },
-    { part: 'Counter', token: '--mk-color-fg-muted' },
-    { part: 'Label (disabled)', token: '--mk-color-fg-subtle' },
+    { part: 'Control', component: 'Atoms/Input', token: '--mk-color-surface' },
+    { part: 'Border', component: 'Atoms/Input', token: '--mk-color-border-control' },
+    { part: 'Value', component: 'Atoms/Input', token: '--mk-text-style-body' },
+    { part: 'Gap', token: '--mk-space-1', utility: 'gap-1' },
   ]}
 />
 
@@ -374,88 +510,13 @@ A [Textarea](?path=/docs/atoms-textarea--docs) for text over several lines, with
 
 `type` decides which props the field takes, and TypeScript rejects the others:
 
-<table>
-  <thead>
-    <tr>
-      <th>Type</th>
-      <th>Requires</th>
-      <th>Also takes</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>text</code> (default)
-      </td>
-      <td>
-        <code>maxLength</code>, <code>counterLabel</code>
-      </td>
-      <td>None</td>
-    </tr>
-    <tr>
-      <td>
-        <code>email</code>
-      </td>
-      <td>None</td>
-      <td>
-        <code>maxLength</code>, <code>counterLabel</code> (the counter shows with both)
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>multiline</code>
-      </td>
-      <td>
-        <code>maxLength</code>, <code>counterLabel</code>
-      </td>
-      <td>
-        <code>rows</code>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>password</code>
-      </td>
-      <td>
-        <code>revealLabel</code>
-      </td>
-      <td>
-        <code>maxLength</code>, <code>counterLabel</code> (the counter shows with both)
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>number</code>
-      </td>
-      <td>None</td>
-      <td>
-        <code>min</code>, <code>max</code>, <code>step</code> (numbers)
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>date</code>
-      </td>
-      <td>
-        <code>calendar</code>
-      </td>
-      <td>
-        <code>min</code>, <code>max</code> (<code>YYYY-MM-DD</code>)
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <code>time</code>
-      </td>
-      <td>
-        <code>clock</code>
-      </td>
-      <td>
-        <code>min</code>, <code>max</code> (<code>HH:MM</code>), <code>step</code> (seconds)
-      </td>
-    </tr>
-  </tbody>
-</table>
+- **`text` (default):** requires `maxLength` and `counterLabel`.
+- **`email`:** requires nothing more; also takes `maxLength` and `counterLabel` (the counter shows with both).
+- **`multiline`:** requires `maxLength` and `counterLabel`; also takes `rows`.
+- **`password`:** requires `revealLabel`; also takes `maxLength` and `counterLabel` (the counter shows with both).
+- **`number`:** requires nothing more; also takes `min`, `max` and `step` (numbers).
+- **`date`:** requires `calendar`; also takes `min` and `max` (`YYYY-MM-DD`).
+- **`time`:** requires `clock`; also takes `min` and `max` (`HH:MM`) and `step` (seconds).
 
 `errorMessages` maps each failure the browser reports (`valueMissing`, `badInput`, `typeMismatch`, `patternMismatch`, `tooShort`, `tooLong`, `rangeUnderflow`, `rangeOverflow`, `stepMismatch`) to the product's translated message; when several fail, the first of that list shows. A reason left out falls back to the browser's own message. `error` wins over every check and shows at once, before the person leaves the field.
 
@@ -463,13 +524,13 @@ A [Textarea](?path=/docs/atoms-textarea--docs) for text over several lines, with
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label points at the control, and the message and counter describe it. Verified by `src/components/molecules/form-field/form-field.test.tsx`.
-- [1.3.5 Identify Input Purpose](https://www.w3.org/TR/WCAG22/#identify-input-purpose). Fields about the user expose their purpose. `autoComplete` is passed through to the control. Verified for the Input by `src/components/atoms/input/input.test.tsx`; that FormField forwards it is not yet verified, and a FormField test asserting the `autocomplete` attribute would verify it.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. The control, the password toggle and the picker button are reached with Tab, and <kbd>Alt</kbd> + <kbd>↓</kbd> opens the picker from the field. Verified by `src/components/molecules/form-field/form-field.test.tsx` (Alt and Down); Escape closing the panel is verified by `src/components/atoms/popover/popover.test.tsx`.
-- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A failed check marks the control invalid, describes it and is announced. Verified by `src/components/molecules/form-field/form-field.test.tsx`.
-- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided when content requires user input. Every field has a visible label and a placeholder, a helper unless the label says it all, and an error in words, and a required field is marked and exposes `required`. Verified by `src/components/molecules/form-field/form-field.test.tsx`.
-- [3.3.3 Error Suggestion](https://www.w3.org/TR/WCAG22/#error-suggestion). A detected error comes with a suggestion. Each failure shows the product's message for that reason, such as Enter an email like name@example.com. Verified by `src/components/molecules/form-field/form-field.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The control is named by the label and exposes `aria-invalid` and `required`. Verified by `src/components/molecules/form-field/form-field.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label points at the control, and the message and counter describe it.
+- [1.3.5 Identify Input Purpose](https://www.w3.org/TR/WCAG22/#identify-input-purpose). Fields about the user expose their purpose. `autoComplete` is passed through to the control.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. The control, the password toggle and the picker button are reached with Tab, and <kbd>Alt</kbd> + <kbd>↓</kbd> opens the picker from the field.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A failed check marks the control invalid, describes it and is announced.
+- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided when content requires user input. Every field has a visible label and a placeholder, a helper unless the label says it all, and an error in words, and a required field is marked and exposes `required`.
+- [3.3.3 Error Suggestion](https://www.w3.org/TR/WCAG22/#error-suggestion). A detected error comes with a suggestion. Each failure shows the product's message for that reason, such as Enter an email like name@example.com.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The control is named by the label and exposes `aria-invalid` and `required`.
 
 <table>
   <thead>
