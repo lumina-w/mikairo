@@ -24,9 +24,11 @@ A load more closes a paginated list, such as the habits of `GET /habits` or the 
 2. **Button:** a small secondary Button with a chevron down, under the status, while a page is left.
 3. **Error (optional):** a FieldMessage in the error tone under the button.
 
-<ThemePreview of={LoadMoreStories.Playground} />
+<ThemePreview of={LoadMoreStories.Playground} layout="light" />
 
 ## Variants
+
+The status with a button while a page is left, or the status alone once the list is complete.
 
 ### More to load
 
@@ -38,6 +40,11 @@ The status and the button.
 
 <ThemePreview of={LoadMoreStories.Playground} />
 
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', component: 'Atoms/Button', value: 'secondary, sm, ChevronDown' }]}
+/>
+
 ### All shown
 
 Only the status, which says the list is complete.
@@ -48,80 +55,167 @@ Only the status, which says the list is complete.
 
 <ThemePreview of={LoadMoreStories.AllShown} />
 
+<ComponentTokens componentColumn rows={[{ part: 'Button', value: 'left out' }]} />
+
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>One size: a small Button under a caption, centred in the list's width.</td>
-      <td>Every list, from a 320 px phone.</td>
-      <ThemePreview of={LoadMoreStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+LoadMore has one size.
+
+### Default
+
+A small Button under a caption, centred in the list's width.
+
+**When to use:** every list, from a 320 px phone.
+
+**When not to use:** a primary action of the page; the button is secondary.
+
+<ThemePreview of={LoadMoreStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Button',
+      component: 'Atoms/Button',
+      token: '--mk-size-control-sm',
+      utility: 'h-control-sm',
+    },
+    { part: 'Padding', token: '--mk-space-2', utility: 'py-2' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>A page is left: the status and the button.</td>
-      <ThemePreview of={LoadMoreStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Loading (<code>loading</code>)
-      </td>
-      <td>
-        The next page is fetched: the button shows its spinner and says <code>loadingReason</code>{' '}
-        in its tooltip.
-      </td>
-      <ThemePreview of={LoadMoreStories.Loading} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Error (<code>error</code>)
-      </td>
-      <td>The page did not load: the message, announced, and the button to try again.</td>
-      <ThemePreview of={LoadMoreStories.WithError} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        All shown (<code>hasMore</code> false)
-      </td>
-      <td>The list is complete: only the status.</td>
-      <ThemePreview of={LoadMoreStories.AllShown} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The load more rests, loads, reports an error or says the list is complete.
+
+### Rest
+
+A page is left: the status and the button.
+
+**When to use:** after each page while another is left.
+
+**When not to use:** a list that fits in one page.
+
+<ThemePreview of={LoadMoreStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Status', component: 'Atoms/Text', value: 'role status' }]}
+/>
+
+### Loading
+
+`loading`: the next page is fetched, so the button shows its spinner and says `loadingReason` in its tooltip.
+
+**When to use:** while the request for the next page runs.
+
+**When not to use:** the first load of the list; use the list's skeleton.
+
+<ThemePreview of={LoadMoreStories.Loading} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', component: 'Atoms/Button', value: 'loading, aria-busy' }]}
+/>
+
+### Error
+
+`error`: the page did not load, so the message is announced and the button stays to try again.
+
+**When to use:** a failed request for the next page.
+
+**When not to use:** an error of the whole list; show it in a banner.
+
+<ThemePreview of={LoadMoreStories.WithError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Message',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-danger-text',
+      value: 'error',
+    },
+  ]}
+/>
+
+### All shown
+
+`hasMore` is false: the list is complete, so only the status shows. If the button had the focus, the focus moves to the status.
+
+**When to use:** after the last page.
+
+**When not to use:** while a page is left.
+
+<ThemePreview of={LoadMoreStories.AllShown} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Status', component: 'Atoms/Text', value: 'tabIndex -1' }]}
+/>
+
+## Responsive
+
+The load more centres itself in the width of its list at every size.
+
+### Phone
+
+Below 768 px the status and the button sit centred under the list; a long status wraps.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LoadMoreStories.WithError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column', utility: 'flex flex-col items-center text-center' }]}
+/>
+
+### Tablet
+
+From 768 px the button keeps its own width, centred under a wider list.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={LoadMoreStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', component: 'Atoms/Button', value: 'its own width' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={LoadMoreStories.AllShown} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Status', value: 'centred under the list' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Status', token: '--mk-color-fg-muted' },
-    { part: 'Gap', token: '--mk-space-2' },
+    {
+      part: 'Status',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    { part: 'Status colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Gap', token: '--mk-space-2', utility: 'gap-2' },
   ]}
 />
-
-The button and the message keep their own tokens; see their pages.
 
 ## Props
 
@@ -131,9 +225,9 @@ The button and the message keep their own tokens; see their pages.
 
 ## Accessibility
 
-- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The status is `role="status"`, so the new count is read after each page; the error is `role="alert"`. Verified by `src/components/molecules/load-more/load-more.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. When the last page removes the focused button, the focus moves to the status, not to the top of the page. Verified by `src/components/molecules/load-more/load-more.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button is named by `label` and is `aria-busy` while it loads. Verified by `src/components/molecules/load-more/load-more.test.tsx`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The status is `role="status"`, so the new count is read after each page; the error is `role="alert"`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. When the last page removes the focused button, the focus moves to the status, not to the top of the page.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button is named by `label` and is `aria-busy` while it loads.
 
 <table>
   <thead>

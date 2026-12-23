@@ -13,7 +13,7 @@ const base: ComponentProps<typeof LoadMore> = {
 };
 
 describe('LoadMore', () => {
-  it('says how much shows in a polite status and loads the next page', async () => {
+  it('says how much shows in a polite status and loads the next page (WCAG 4.1.3)', async () => {
     const onLoadMore = vi.fn();
     render(<LoadMore {...base} onLoadMore={onLoadMore} />);
     expect(screen.getByRole('status')).toHaveTextContent('20 of 54 habits');
@@ -21,7 +21,7 @@ describe('LoadMore', () => {
     expect(onLoadMore).toHaveBeenCalledOnce();
   });
 
-  it('loads in place and ignores clicks while it loads', async () => {
+  it('loads in place, named and busy, and ignores clicks while it loads (WCAG 4.1.2)', async () => {
     const onLoadMore = vi.fn();
     render(<LoadMore {...base} loading onLoadMore={onLoadMore} />);
     const button = screen.getByRole('button', { name: 'Load more habits' });
@@ -36,7 +36,7 @@ describe('LoadMore', () => {
     expect(screen.getByRole('status')).toHaveTextContent('All 54 habits');
   });
 
-  it('moves the focus to the status when the last page removes the focused button', async () => {
+  it('moves the focus to the status when the last page removes the focused button (WCAG 2.4.3)', async () => {
     const { rerender } = render(<LoadMore {...base} />);
     await userEvent.tab();
     expect(screen.getByRole('button')).toHaveFocus();
