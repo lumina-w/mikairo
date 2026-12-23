@@ -32,166 +32,251 @@ The group is the Radix radio group, which gives the roles, the roving tab stop a
 2. **Radio group:** a `radiogroup` laid out as a grid of six columns, as wide as its swatches.
 3. **Swatches:** 12 radio [ColorSwatch](?path=/docs/atoms-colorswatch--docs) atoms in the palette order, blue to slate, each in a 44 px hit area, with no gap between the hit areas.
 
-<ThemePreview of={ColorPickerStories.Playground} />
+<ThemePreview of={ColorPickerStories.Playground} layout="light" />
 
 ## Variants
 
+The label shown above the swatches, or hidden under a heading.
+
 ### Visible label
 
-The default: the label sits above the swatches.
+The default: the label sits 4 px above the swatches.
 
 **When to use:** in a form, where every field shows its name.
 
 **When not to use:** under a heading that already says Color; hide the label.
 
-<table>
-  <thead>
-    <tr>
-      <th>Example</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>None chosen</td>
-      <ThemePreview of={ColorPickerStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Teal chosen</td>
-      <ThemePreview of={ColorPickerStories.Chosen} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+<ThemePreview of={ColorPickerStories.Chosen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Label',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    { part: 'Label gap', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
 
 ### Hidden label
 
-`labelHidden`: the label still names the group for assistive technology and is not shown.
+`labelHidden`: the label still names the group for assistive technology and is not shown. The preview has violet chosen.
 
 **When to use:** a sheet or a step whose heading already says what is picked.
 
 **When not to use:** in a form with other visible field labels; keep the label.
 
-<table>
-  <thead>
-    <tr>
-      <th>Example</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>None chosen</td>
-      <ThemePreview of={ColorPickerStories.LabelHidden} layout="cells" />
-    </tr>
-    <tr>
-      <td>Violet chosen</td>
-      <ThemePreview of={ColorPickerStories.LabelHiddenChosen} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+<ThemePreview of={ColorPickerStories.LabelHiddenChosen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label', component: 'Atoms/VisuallyHidden', value: 'read, not shown' }]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        ColorPicker has one size: two rows of six 44 px hit areas (<code>tap</code>), 264 px wide,
-        each holding a 28 px disc.
-      </td>
-      <ThemePreview of={ColorPickerStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+ColorPicker has one size.
+
+### Default
+
+Two rows of six 44 px hit areas (`tap`), 264 px wide, each holding a 28 px disc, with no gap between the hit areas.
+
+**When to use:** every category color.
+
+**When not to use:** a free color; the product only uses the 12 category colors.
+
+<ThemePreview of={ColorPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Hit area',
+      component: 'Atoms/ColorSwatch',
+      token: '--mk-size-tap',
+      utility: 'size-tap',
+    },
+    { part: 'Disc', component: 'Atoms/ColorSwatch', token: '--mk-size-color-swatch' },
+    { part: 'Grid', utility: 'grid w-fit grid-cols-6', value: 'six per row' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>
-        No color is chosen yet: no <code>value</code> and no <code>defaultValue</code>.
-      </td>
-      <ThemePreview of={ColorPickerStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over a swatch: its hit area fills with <code>surface-sunken</code>.
-      </td>
-      <ThemePreview of={ColorPickerStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        The group has keyboard focus: the focus outline rings the hit area of the checked swatch, or
-        of the first one when none is checked.
-      </td>
-      <ThemePreview of={ColorPickerStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>Chosen</td>
-      <td>
-        One color is checked (<code>aria-checked="true"</code>): the ring of its color and the white
-        check.
-      </td>
-      <ThemePreview of={ColorPickerStories.Chosen} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus and chosen</td>
-      <td>The focus outline rings the hit area around the ring of the chosen color.</td>
-      <ThemePreview of={ColorPickerStories.FocusChosen} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+At rest, hovered, focused, chosen, or focused and chosen. The hover fill changes with a `micro` transition; the ring and the check appear at once, so there is no movement to reduce. A category always has a color to pick, so ColorPicker has no disabled state and no error.
 
-The hover fill changes with a `micro` transition; the ring and the check appear at once, so there is no movement to reduce. A category always has a color to pick, so ColorPicker has no disabled state and no error.
+### Rest
+
+No color is chosen yet: no `value` and no `defaultValue`.
+
+**When to use:** a new category.
+
+**When not to use:** an existing category; pass its color.
+
+<ThemePreview of={ColorPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Disc, blue',
+      component: 'Atoms/ColorSwatch',
+      token: '--mk-color-category-blue',
+      utility: 'bg-category-blue',
+    },
+  ]}
+/>
+
+### Hover
+
+A pointer is over a swatch: its hit area fills with `surface-sunken`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never changed by the product.
+
+<ThemePreview of={ColorPickerStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Hit area on hover',
+      component: 'Atoms/ColorSwatch',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+  ]}
+/>
+
+### Focus
+
+The group has keyboard focus: the shared 2 px `action` outline rings the hit area of the checked swatch, or of the first one when none is checked.
+
+**When to use:** shown by the browser when the group is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={ColorPickerStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Chosen
+
+One color is checked (`aria-checked="true"`): a ring of its color, a gap of `surface` before it, and the white check.
+
+**When to use:** the color of the category.
+
+**When not to use:** more than one color; a category has one.
+
+<ThemePreview of={ColorPickerStories.Chosen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring', component: 'Atoms/ColorSwatch', token: '--mk-border-width-strong' },
+    { part: 'Gap before the ring', token: '--mk-offset-selection' },
+    { part: 'Gap colour', token: '--mk-color-surface' },
+    {
+      part: 'Check',
+      component: 'Atoms/Icon',
+      token: '--mk-color-on-category',
+      utility: 'text-on-category',
+    },
+  ]}
+/>
+
+### Focus and chosen
+
+The focus outline rings the hit area around the ring of the chosen color.
+
+**When to use:** shown by the browser when the group is reached with a color chosen.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={ColorPickerStories.FocusChosen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focus outline', token: '--mk-color-action', value: 'around the hit area' }]}
+/>
+
+## Responsive
+
+The picker keeps its 264 px grid at every size.
+
+### Phone
+
+Below 768 px the two rows of six keep their 44 px hit areas, 264 px wide, which fits a 320 px phone with its margins.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ColorPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Grid width', token: '--mk-size-tap', value: '6 by 44px' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes; the picker sits in its sheet or form column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ColorPickerStories.Chosen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Grid', utility: 'w-fit', value: 'as wide as its swatches' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes: the grid stays six per row and never stretches.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ColorPickerStories.LabelHiddenChosen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Grid', utility: 'grid-cols-6', value: 'two rows of six' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Label', token: '--mk-text-style-label' },
-    { part: 'Label gap', token: '--mk-space-1' },
-    { part: 'Hit area', token: '--mk-size-tap' },
-    { part: 'Hit area on hover', token: '--mk-color-surface-sunken' },
-    { part: 'Disc', token: '--mk-size-color-swatch' },
-    { part: 'Ring', token: '--mk-border-width-strong' },
-    { part: 'Gap before the ring', token: '--mk-offset-selection' },
-    { part: 'Disc and ring, blue', token: '--mk-color-category-blue' },
-    { part: 'Disc and ring, indigo', token: '--mk-color-category-indigo' },
-    { part: 'Disc and ring, violet', token: '--mk-color-category-violet' },
-    { part: 'Disc and ring, fuchsia', token: '--mk-color-category-fuchsia' },
-    { part: 'Disc and ring, rose', token: '--mk-color-category-rose' },
-    { part: 'Disc and ring, orange', token: '--mk-color-category-orange' },
-    { part: 'Disc and ring, amber', token: '--mk-color-category-amber' },
-    { part: 'Disc and ring, lime', token: '--mk-color-category-lime' },
-    { part: 'Disc and ring, green', token: '--mk-color-category-green' },
-    { part: 'Disc and ring, teal', token: '--mk-color-category-teal' },
-    { part: 'Disc and ring, cyan', token: '--mk-color-category-cyan' },
-    { part: 'Disc and ring, slate', token: '--mk-color-category-slate' },
-    { part: 'Gap before the ring', token: '--mk-color-surface' },
-    { part: 'Check', token: '--mk-color-on-category' },
-    { part: 'Focus outline', token: '--mk-border-width-focus' },
-    { part: 'Focus outline', token: '--mk-offset-focus' },
+    { part: 'Swatches', component: 'Atoms/ColorSwatch', value: 'every disc, ring and check' },
+    { part: 'Disc, indigo', token: '--mk-color-category-indigo' },
+    { part: 'Disc, violet', token: '--mk-color-category-violet' },
+    { part: 'Disc, fuchsia', token: '--mk-color-category-fuchsia' },
+    { part: 'Disc, rose', token: '--mk-color-category-rose' },
+    { part: 'Disc, orange', token: '--mk-color-category-orange' },
+    { part: 'Disc, amber', token: '--mk-color-category-amber' },
+    { part: 'Disc, lime', token: '--mk-color-category-lime' },
+    { part: 'Disc, green', token: '--mk-color-category-green' },
+    { part: 'Disc, teal', token: '--mk-color-category-teal' },
+    { part: 'Disc, cyan', token: '--mk-color-category-cyan' },
+    { part: 'Disc, slate', token: '--mk-color-category-slate' },
   ]}
 />
 
@@ -205,11 +290,11 @@ The swatches take every token from [ColorSwatch](?path=/docs/atoms-colorswatch--
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The swatches sit in one `radiogroup` named by the label through `aria-labelledby`, hidden or not. Verified by `src/components/molecules/color-picker/color-picker.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each swatch is named by its color, and the checked one shows a ring and a check. Verified by `src/components/molecules/color-picker/color-picker.test.tsx` and `src/components/atoms/color-swatch/color-swatch.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The group is one tab stop; the arrow keys move the focus and check, and Space checks the focused swatch. Verified by `src/components/molecules/color-picker/color-picker.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every swatch takes clicks over a 44 by 44 hit area. Verified by `src/components/molecules/color-picker/color-picker.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each swatch is a `radio` named by its color with `aria-checked`. Verified by `src/components/molecules/color-picker/color-picker.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The swatches sit in one `radiogroup` named by the label through `aria-labelledby`, hidden or not.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each swatch is named by its color, and the checked one shows a ring and a check.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The group is one tab stop; the arrow keys move the focus and check, and Space checks the focused swatch.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every swatch takes clicks over a 44 by 44 hit area.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each swatch is a `radio` named by its color with `aria-checked`.
 
 <table>
   <thead>

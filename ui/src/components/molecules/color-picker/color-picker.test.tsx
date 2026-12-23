@@ -35,7 +35,7 @@ const order = [
 const base = { label: 'Color', colorLabels };
 
 describe('ColorPicker', () => {
-  it('renders on the server as a radio group named by its label', () => {
+  it('renders on the server as a radio group named by its label (WCAG 1.3.1)', () => {
     const html = renderToStaticMarkup(<ColorPicker {...base} />);
     expect(html).toContain('role="radiogroup"');
     expect(html).toContain('aria-labelledby=');
@@ -45,11 +45,18 @@ describe('ColorPicker', () => {
     expect(group).toBeInTheDocument();
   });
 
-  it('shows the 12 colors in the palette order, each named by its label', () => {
+  it('shows the 12 colors in the palette order, each a radio named by its label (WCAG 4.1.2)', () => {
     render(<ColorPicker {...base} />);
     const radios = screen.getAllByRole('radio');
     expect(radios.map((radio) => radio.getAttribute('aria-label'))).toEqual(order);
     expect(radios.every((radio) => radio.getAttribute('aria-checked') === 'false')).toBe(true);
+  });
+
+  it('shows the chosen color by its name and its check, not by colour alone (WCAG 1.4.1)', () => {
+    render(<ColorPicker {...base} defaultValue="teal" />);
+    const chosen = screen.getByRole('radio', { checked: true });
+    expect(chosen).toHaveAccessibleName(base.colorLabels.teal);
+    expect(chosen.querySelector('svg')?.getAttribute('class')).toContain('lucide-check');
   });
 
   it('lays the swatches out six per row', () => {
@@ -57,7 +64,7 @@ describe('ColorPicker', () => {
     expect(screen.getByRole('radiogroup').className).toContain('grid-cols-6');
   });
 
-  it('keeps every swatch on a 44 px hit area', () => {
+  it('keeps every swatch on a 44 px hit area (WCAG 2.5.8)', () => {
     render(<ColorPicker {...base} />);
     for (const radio of screen.getAllByRole('radio')) expect(radio.className).toContain('size-tap');
   });
@@ -92,7 +99,7 @@ describe('ColorPicker', () => {
     expect(screen.getByRole('radio', { name: 'Green' })).toBeChecked();
   });
 
-  it('is one tab stop whose arrow keys move the focus and the choice', async () => {
+  it('is one tab stop whose arrow keys move the focus and the choice (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     render(
       <>
