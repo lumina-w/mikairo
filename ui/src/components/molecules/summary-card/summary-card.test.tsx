@@ -15,7 +15,7 @@ describe('SummaryCard', () => {
     expect(html).toContain('aria-labelledby');
   });
 
-  it('is a region named by its title, with the value and the detail', () => {
+  it('is a region named by its title, with the value and the detail (WCAG 1.3.1)', () => {
     render(
       <SummaryCard
         icon={TrendingUp}
@@ -46,7 +46,7 @@ describe('SummaryCard', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Your level' })).toBeInTheDocument();
   });
 
-  it('renders a link action with its full name', () => {
+  it('renders a link action with its full name, starting with its visible label (WCAG 2.4.6, 2.5.3)', () => {
     render(
       <SummaryCard
         icon={TrendingUp}
@@ -55,10 +55,10 @@ describe('SummaryCard', () => {
         action={{ label: 'Change level', ariaLabel: 'Change level: your level', href: '#level' }}
       />,
     );
-    expect(screen.getByRole('link', { name: 'Change level: your level' })).toHaveAttribute(
-      'href',
-      '#level',
-    );
+    const link = screen.getByRole('link', { name: 'Change level: your level' });
+    expect(link).toHaveAttribute('href', '#level');
+    expect(link).toHaveTextContent('Change level');
+    expect('Change level: your level'.startsWith(link.textContent ?? '')).toBe(true);
   });
 
   it('renders a button action that acts in place', async () => {
@@ -75,7 +75,7 @@ describe('SummaryCard', () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it('draws skeletons while loading, marks itself busy and hides the action', () => {
+  it('draws skeletons while loading, marks itself busy and hides the action (WCAG 4.1.2)', () => {
     const { container } = render(
       <SummaryCard
         loading

@@ -312,7 +312,6 @@ export const legacyPages = new Set([
   'molecules/stage-heading',
   'molecules/startable-habit-row',
   'molecules/streak-shield-slots',
-  'molecules/summary-card',
   'molecules/sync-indicator',
   'molecules/tabs',
   'molecules/time-chip',
