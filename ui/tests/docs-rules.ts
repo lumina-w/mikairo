@@ -309,7 +309,6 @@ export const legacyPages = new Set([
   'molecules/tabs',
   'molecules/toast',
   'molecules/volume-field',
-  'molecules/week-strip',
   'organisms/backlog-picker-sheet',
   'organisms/bar-list',
   'organisms/bottom-nav',

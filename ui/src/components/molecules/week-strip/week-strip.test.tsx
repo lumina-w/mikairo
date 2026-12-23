@@ -22,7 +22,7 @@ const day = (date: string, due: number, met: number, extra: Partial<WeekStripDay
 });
 
 describe('WeekStrip', () => {
-  it('is a list named by its label, one item per day', () => {
+  it('is a list named by its label, one item per day (WCAG 1.3.1)', () => {
     render(
       <WeekStrip
         days={[day('2026-12-14', 4, 4), day('2026-12-15', 4, 2)]}
@@ -34,7 +34,7 @@ describe('WeekStrip', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
   });
 
-  it('marks today, a complete day and a day with nothing scheduled', () => {
+  it('names each day by its label, hides the ring and the figures, and marks today (WCAG 1.1.1)', () => {
     const { container } = render(
       <WeekStrip
         days={[day('2026-12-14', 4, 4), day('2026-12-15', 4, 2), day('2026-12-16', 0, 0)]}
@@ -47,6 +47,8 @@ describe('WeekStrip', () => {
       'date',
     );
     const items = container.querySelectorAll('li');
+    expect(items[0]!.querySelector('svg')!.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(items[1]!.querySelector('[role="img"] > span')).toHaveAttribute('aria-hidden', 'true');
     expect(items[0]).toHaveAttribute('data-complete');
     expect(items[0]!.querySelector('[data-part="fill"]')).toHaveClass('stroke-success');
     expect(items[1]!.querySelector('[data-part="fill"]')).toHaveClass('stroke-action');
@@ -89,5 +91,19 @@ describe('WeekStrip', () => {
     const link = screen.getByRole('link', { name: 'Wednesday 9: 1 of 3 met' });
     expect(link).toHaveTextContent(/^09$/);
     expect(link.closest('li')).toHaveTextContent('M');
+  });
+
+  it('keeps every linked day at least 44 px high across its whole column (WCAG 2.5.8)', () => {
+    render(
+      <WeekStrip
+        days={[day('2026-12-14', 1, 1, { href: '/calendar/2026-12-14' })]}
+        label="This week"
+        today="2026-12-15"
+      />,
+    );
+    expect(screen.getByRole('link', { name: '2026-12-14: 1 of 1' })).toHaveClass(
+      'min-h-tap',
+      'w-full',
+    );
   });
 });

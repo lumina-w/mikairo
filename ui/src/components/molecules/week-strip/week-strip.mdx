@@ -27,9 +27,11 @@ A week strip shows the days of the current week on Today, from the `week_days` o
 5. **Unscheduled day:** a dashed `border` circle with no ring.
 6. **Link (optional):** with `href` or `link`, the ring and date become a link at least 44 px high, named by `label`; the weekday stays above it.
 
-<ThemePreview of={WeekStripStories.Playground} />
+<ThemePreview of={WeekStripStories.Playground} layout="light" />
 
 ## Variants
+
+Days that lead to their detail, days that do not, and a short week.
 
 ### Linked days
 
@@ -41,6 +43,11 @@ Each day is a link to its detail (`href` or `link`).
 
 <ThemePreview of={WeekStripStories.Playground} />
 
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Link', token: '--mk-size-tap', utility: 'min-h-tap w-full' }]}
+/>
+
 ### Static days
 
 The days without addresses: each is an image named by its label.
@@ -50,6 +57,8 @@ The days without addresses: each is an image named by its label.
 **When not to use:** on Today, where the days lead to their detail.
 
 <ThemePreview of={WeekStripStories.Static} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Day', value: 'role img, named by label' }]} />
 
 ### Transition week
 
@@ -61,80 +70,196 @@ Fewer than seven days, when the person's first day of the week changed.
 
 <ThemePreview of={WeekStripStories.TransitionWeek} />
 
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Columns', utility: 'auto-cols-fr', value: 'one per day sent' }]}
+/>
+
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>One size: 36 px rings in equal columns, each day at least 44 px high.</td>
-      <td>The Today aside and narrow columns, from a 320 px phone.</td>
-      <ThemePreview of={WeekStripStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+WeekStrip has one size.
+
+### Default
+
+36 px rings in equal columns, each day at least 44 px high, from a 320 px phone.
+
+**When to use:** the Today aside and narrow columns.
+
+**When not to use:** a month view; use the calendar.
+
+<ThemePreview of={WeekStripStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring size', token: '--mk-size-control-sm', utility: 'size-control-sm' },
+    { part: 'Day height', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Gap', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Complete</td>
-      <td>Everything due was met: a full green ring.</td>
-      <ThemePreview of={WeekStripStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Partial</td>
-      <td>
-        Part was met: the ring filled to the share in <code>action</code>.
-      </td>
-      <ThemePreview of={WeekStripStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Nothing scheduled</td>
-      <td>
-        <code>due</code> is 0: a dashed circle.
-      </td>
-      <ThemePreview of={WeekStripStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover and focus</td>
-      <td>
-        A linked day under the pointer: <code>surface-sunken</code>; with the keyboard, the focus
-        ring.
-      </td>
-      <ThemePreview of={WeekStripStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The result of each day, today, and a linked day under the pointer or the keyboard. The preview shows a complete Monday, partial days, today on Wednesday and a Saturday with nothing scheduled.
+
+### Complete
+
+Everything due was met: a full green ring.
+
+**When to use:** shown by itself when `met` reaches `due`.
+
+**When not to use:** never set by hand; pass the counts.
+
+<ThemePreview of={WeekStripStories.Static} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Ring, complete', token: '--mk-color-success', utility: 'stroke-success' }]}
+/>
+
+### Partial
+
+Part was met: the ring filled to the share in `action`, over the `track` circle.
+
+**When to use:** shown by itself when some of what was due was met.
+
+**When not to use:** never set by hand; pass the counts.
+
+<ThemePreview of={WeekStripStories.Static} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring, partial', token: '--mk-color-action', utility: 'stroke-action' },
+    { part: 'Ring track', token: '--mk-color-track', utility: 'stroke-track' },
+  ]}
+/>
+
+### Today
+
+The day of `today`: an `action-subtle` disc and `action-text` figures, `aria-current="date"`.
+
+**When to use:** always pass `today`, so the person finds the current day.
+
+**When not to use:** to mark a day the person picked; this marks only the current date.
+
+<ThemePreview of={WeekStripStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Today', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Today figures', token: '--mk-color-action-text', utility: 'text-action-text' },
+  ]}
+/>
+
+### Nothing scheduled
+
+`due` is 0: a dashed circle with no ring.
+
+**When to use:** shown by itself for a day with nothing due.
+
+**When not to use:** a day whose results are not known yet; it keeps its ring.
+
+<ThemePreview of={WeekStripStories.Static} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Unscheduled day', token: '--mk-color-border', utility: 'border-dashed' }]}
+/>
+
+### Day hover
+
+A linked day under the pointer: it fills with `surface-sunken`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={WeekStripStories.DayHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day, hover', token: '--mk-color-surface-sunken', utility: 'hover:bg-surface-sunken' },
+  ]}
+/>
+
+### Day focus
+
+A linked day has keyboard focus: the focus outline appears around its column.
+
+**When to use:** shown by the browser when a day is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={WeekStripStories.DayFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+## Responsive
+
+The days share the width of the strip at every size.
+
+### Phone
+
+Below 768 px the columns share the width of the column, from 320 px; the rings keep their 36 px.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={WeekStripStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Columns', utility: 'grid-flow-col auto-cols-fr', value: 'equal share' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes; the aside sets the width.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={WeekStripStories.Static} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Ring', token: '--mk-size-control-sm', value: 'same at every width' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={WeekStripStories.TransitionWeek} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Day', utility: 'w-full', value: 'width of its column' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Ring track', token: '--mk-color-track' },
-    { part: 'Ring, partial', token: '--mk-color-action' },
-    { part: 'Ring, complete', token: '--mk-color-success' },
-    { part: 'Today', token: '--mk-color-action-subtle' },
-    { part: 'Today figures', token: '--mk-color-action-text' },
-    { part: 'Unscheduled day', token: '--mk-color-border' },
-    { part: 'Weekday', token: '--mk-color-fg-muted' },
-    { part: 'Ring size', token: '--mk-size-control-sm' },
+    { part: 'Weekday', component: 'Atoms/Text', token: '--mk-color-fg-muted' },
+    { part: 'Date', token: '--mk-text-style-label', utility: 'tabular-nums' },
+    { part: 'Day corner', token: '--mk-radius-control', utility: 'rounded-control' },
   ]}
 />
 
@@ -146,8 +271,8 @@ Pass `week_days` as they come, with `today` from the Today `date`. Inside a rout
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. Each day is named by `label`, with the result in words; the ring and the figures are hidden. Verified by `src/components/molecules/week-strip/week-strip.test.tsx`.
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The strip is an ordered list named by `label`, and today carries `aria-current="date"`. Verified by `src/components/molecules/week-strip/week-strip.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. Each day is named by `label`, with the result in words; the ring and the figures are hidden.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The strip is an ordered list named by `label`, and today carries `aria-current="date"`.
 - [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. A linked day holds only its number, which its `label` repeats; the weekday letter sits above the link.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Each linked day is a column at least 44 px high.
 

@@ -59,3 +59,13 @@ export const TransitionWeek: Story = {
   tags: ['!dev'],
   args: { days: week(true).slice(2), label: 'This week, from Wednesday' },
 };
+
+export const DayHover: Story = {
+  tags: ['!dev'],
+  parameters: { pseudo: { hover: ['li:nth-child(3) a'] } },
+};
+
+export const DayFocus: Story = {
+  tags: ['!dev'],
+  parameters: { pseudo: { focusVisible: ['li:nth-child(3) a'] } },
+};
