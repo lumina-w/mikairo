@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -70,7 +71,7 @@ describe('SyncIndicator', () => {
     expect(status).toHaveTextContent('Synced');
   });
 
-  it('is a 44 px icon button with no visible text by default', () => {
+  it('is a 44 px icon button with no visible text by default (WCAG 2.5.8)', () => {
     render(<SyncIndicator {...shown} />);
     const button = screen.getByRole('button', { name: 'Synced' });
     expect(button).toHaveClass('min-h-tap', 'min-w-tap');
@@ -99,11 +100,53 @@ describe('SyncIndicator', () => {
     expect(button.querySelector('svg')).toHaveClass(icon);
   });
 
-  it('spins the icon only while syncing, with the animation reduced motion turns off', () => {
+  it('gives every state its own icon and says it in words, not by colour alone (WCAG 1.4.1)', () => {
+    const icons = new Set<string>();
+    for (const state of ['synced', 'syncing', 'pending', 'offline', 'error'] as const) {
+      const { unmount } = render(
+        state === 'offline' ? (
+          <SyncIndicator {...shown} state={state} label={`State ${state}`} offlineLabel="Off" />
+        ) : (
+          <SyncIndicator {...shown} state={state} label={`State ${state}`} />
+        ),
+      );
+      const icon = screen.getByRole('button', { name: `State ${state}` }).querySelector('svg');
+      icons.add(
+        icon
+          ?.getAttribute('class')
+          ?.match(/lucide-[\w-]+/g)
+          ?.join(' ') ?? '',
+      );
+      unmount();
+    }
+    expect(icons.size).toBe(5);
+  });
+
+  it('names the offline button with a label that starts with its visible word (WCAG 2.5.3)', () => {
+    render(
+      <SyncIndicator
+        {...required}
+        state="offline"
+        offlineLabel="Offline"
+        label="Offline, 2 records pending"
+        items={items}
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Offline, 2 records pending' });
+    expect(button).toHaveTextContent('Offline2');
+    expect(button).toHaveAccessibleName(expect.stringMatching(/^Offline/));
+  });
+
+  it('spins the icon only while syncing, with the animation reduced motion turns off (WCAG 2.3.3)', () => {
     const { rerender } = render(<SyncIndicator {...required} state="syncing" />);
     expect(screen.getByRole('button').querySelector('svg')).toHaveClass('animate-sync');
     rerender(<SyncIndicator {...shown} state="synced" />);
     expect(screen.getByRole('button').querySelector('svg')).not.toHaveClass('animate-sync');
+    const reduced =
+      readFileSync('src/styles/theme.css', 'utf8').split(
+        '@media (prefers-reduced-motion: reduce)',
+      )[1] ?? '';
+    expect(reduced).toMatch(/\.animate-sync,\s*\.animate-loading-bar \{\s*animation: none;/);
   });
 
   it('shows the label next to the icon with showLabel', () => {
@@ -173,7 +216,7 @@ describe('SyncIndicator', () => {
     expect(container.querySelector('[data-part="count"]')).toBeNull();
   });
 
-  it('announces each new label politely', () => {
+  it('announces each new label politely (WCAG 4.1.3)', () => {
     const { rerender } = render(<SyncIndicator {...required} />);
     const status = screen.getByRole('status');
     expect(status).toHaveTextContent('Synced');
@@ -181,7 +224,7 @@ describe('SyncIndicator', () => {
     expect(status).toHaveTextContent('Syncing');
   });
 
-  it('opens a panel named by its title with the pending items and Retry', async () => {
+  it('opens a panel named by its title with the pending items and Retry (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onRetry = vi.fn();
     render(
@@ -197,6 +240,7 @@ describe('SyncIndicator', () => {
     const button = screen.getByRole('button', { name: 'Sync error' });
     await user.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog');
     const panel = screen.getByRole('dialog', { name: 'Sync' });
     expect(within(panel).getByText('We could not sync 2 records.')).toBeInTheDocument();
     const rows = within(panel).getAllByRole('listitem');
@@ -275,7 +319,7 @@ describe('SyncIndicator', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 
-  it('opens with the keyboard and closes with Escape, back on the button', async () => {
+  it('opens with the keyboard and closes with Escape, back on the button (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     render(<SyncIndicator {...required} state="pending" label="2 pending" items={items} />);
     await user.tab();
