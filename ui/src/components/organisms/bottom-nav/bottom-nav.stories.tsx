@@ -41,7 +41,7 @@ const meta = {
   argTypes: { children: { control: false } },
   decorators: [
     (Story) => (
-      <div className="w-90">
+      <div className="w-full max-w-90">
         <Story />
       </div>
     ),
@@ -65,7 +65,7 @@ export const Narrow: Story = {
   tags: ['!dev'],
   decorators: [
     (Story) => (
-      <div className="w-80">
+      <div className="mx-auto w-full max-w-80">
         <Story />
       </div>
     ),

@@ -16,14 +16,14 @@ function renderNav(onMore = () => undefined) {
 }
 
 describe('BottomNav', () => {
-  it('is a named navigation landmark with a list of its items', () => {
+  it('is a named navigation landmark with a list of its items (WCAG 1.3.1, 2.4.1)', () => {
     renderNav();
     const nav = screen.getByRole('navigation', { name: 'Main' });
     const list = within(nav).getByRole('list');
     expect(within(list).getAllByRole('listitem')).toHaveLength(3);
   });
 
-  it('gives its items the bar layout in equal columns', () => {
+  it('gives its items the bar layout in equal columns and marks the current page (WCAG 2.4.8)', () => {
     renderNav();
     const today = screen.getByRole('link', { name: 'Today' });
     expect(today).toHaveAttribute('data-layout', 'bar');
@@ -48,7 +48,7 @@ describe('BottomNav', () => {
     expect(onMore).toHaveBeenCalledOnce();
   });
 
-  it('reaches its items in order with Tab', async () => {
+  it('reaches its items in order with Tab (WCAG 1.3.2)', async () => {
     renderNav();
     await userEvent.tab();
     expect(screen.getByRole('link', { name: 'Today' })).toHaveFocus();
@@ -56,5 +56,16 @@ describe('BottomNav', () => {
     expect(screen.getByRole('link', { name: 'Goals' })).toHaveFocus();
     await userEvent.tab();
     expect(screen.getByRole('button', { name: 'More' })).toHaveFocus();
+  });
+
+  it('makes each item at least 44 px high and its column wide (WCAG 2.5.8)', () => {
+    renderNav();
+    for (const item of [
+      screen.getByRole('link', { name: 'Today' }),
+      screen.getByRole('button', { name: 'More' }),
+    ]) {
+      expect(item).toHaveClass('min-h-tap', 'w-full');
+      expect(item.closest('li')).toHaveClass('flex-1');
+    }
   });
 });

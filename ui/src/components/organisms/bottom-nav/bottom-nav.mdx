@@ -28,90 +28,162 @@ BottomNav renders the [NavItems](?path=/docs/molecules-navitem--docs) it is give
 3. **Items:** [NavItems](?path=/docs/molecules-navitem--docs) in their bar layout: an icon in a pill over an 11 px label, the current one filled in `action-subtle`.
 4. **More:** the last item, a button that opens the rest of the destinations.
 
-<ThemePreview of={BottomNavStories.Playground} />
+<ThemePreview of={BottomNavStories.Playground} layout="light" />
 
 ## Variants
 
 BottomNav has one look; its items carry the states (see [NavItem](?path=/docs/molecules-navitem--docs)).
 
-<ThemePreview of={BottomNavStories.Playground} />
+### Default
+
+Four pages and More, each a NavItem in its bar layout.
+
+**When to use:** the main navigation below 768 px, on every page of the AppShell.
+
+**When not to use:** from 768 px; the AppShell shows the [SideNav](?path=/docs/organisms-sidenav--docs).
+
+<ThemePreview of={BottomNavStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Items', component: 'Molecules/NavItem', value: 'layout bar' },
+    { part: 'Columns', utility: 'flex-1', value: 'equal width' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Width</th>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>360 px</td>
-      <td>
-        <code>size-bottom-nav</code> (84 px) high; five columns of 70 px
-      </td>
-      <td>A common phone.</td>
-      <ThemePreview of={BottomNavStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>320 px</td>
-      <td>Five columns of 62 px; each label stays on one line</td>
-      <td>The narrowest phone.</td>
-      <ThemePreview of={BottomNavStories.Narrow} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+One height; the columns share the width of the screen.
+
+### Default
+
+`size-bottom-nav`, 84 px high with the safe area under the items; five columns of 70 px on a 360 px phone and of 62 px on a 320 px one, each label on one line.
+
+**When to use:** every phone, the narrowest included.
+
+**When not to use:** more than five destinations; put the rest under More.
+
+<ThemePreview of={BottomNavStories.Narrow} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar height', token: '--mk-size-bottom-nav', utility: 'min-h-nav' },
+    { part: 'Safe area', utility: 'pb-[env(safe-area-inset-bottom)]', value: 'the device inset' },
+    { part: 'Sides', token: '--mk-space-1', utility: 'px-1 pt-1' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>A page of the bar is open</td>
-      <td>
-        Its item is current: the pill filled in <code>action-subtle</code> and the label in{' '}
-        <code>action-text</code>.
-      </td>
-      <ThemePreview of={BottomNavStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>A page of More is open</td>
-      <td>More is current, so the person still sees where they are.</td>
-      <ThemePreview of={BottomNavStories.MoreCurrent} layout="cells" />
-    </tr>
-    <tr>
-      <td>More is open</td>
-      <td>
-        Its sheet is open: More has <code>aria-expanded="true"</code> and the sheet covers the bar.
-      </td>
-      <ThemePreview of={BottomNavStories.MoreOpen} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 BottomNav has no disabled or loading state: every destination opens, offline too.
+
+### Page of the bar open
+
+Its item is current: the pill filled in `action-subtle` and the label in `action-text`.
+
+**When to use:** one of the four pages of the bar is open.
+
+**When not to use:** a page under More; More is current then.
+
+<ThemePreview of={BottomNavStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Current pill', component: 'Molecules/NavItem', token: '--mk-color-action-subtle' },
+    { part: 'Current label', component: 'Molecules/NavItem', token: '--mk-color-action-text' },
+  ]}
+/>
+
+### Page of More open
+
+More is current, so the person still sees where they are.
+
+**When to use:** a page reached from More, such as Settings, is open.
+
+**When not to use:** a page of the bar; its own item is current.
+
+<ThemePreview of={BottomNavStories.MoreCurrent} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'More, current', component: 'Molecules/NavItem', value: 'current' }]}
+/>
+
+### More open
+
+Its sheet is open: More has `aria-expanded="true"` and the sheet covers the bar.
+
+**When to use:** while the sheet of More is open.
+
+**When not to use:** to mark the current page; use `current`.
+
+<ThemePreview of={BottomNavStories.MoreOpen} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'More', component: 'Molecules/NavItem', value: 'expanded' }]}
+/>
+
+## Responsive
+
+The bar lives below 768 px; from there the AppShell shows the SideNav instead.
+
+### Phone
+
+Below 768 px the bar fills the bottom edge and its five columns share the width.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BottomNavStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', utility: 'w-full', value: 'the width of the screen' }]}
+/>
+
+### Tablet
+
+From 768 px the [AppShell](?path=/docs/templates-appshell--docs) hides the bar and shows the [SideNav](?path=/docs/organisms-sidenav--docs) rail; the bar itself still fills any width it is given.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BottomNavStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', token: '--mk-breakpoint-md', value: 'hidden by the AppShell' }]}
+/>
+
+### Desktop
+
+From 1024 px the SideNav takes its full width with labels; the bar stays hidden.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BottomNavStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', token: '--mk-breakpoint-lg', value: 'hidden by the AppShell' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Bar', token: '--mk-size-bottom-nav' },
-    { part: 'Bar', token: '--mk-color-surface' },
-    { part: 'Top border', token: '--mk-color-border' },
-    { part: 'Top border', token: '--mk-border-width-default' },
-    { part: 'Sides', token: '--mk-space-1' },
+    { part: 'Bar', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Top border', token: '--mk-color-border', utility: 'border-t border-border' },
+    { part: 'Border width', token: '--mk-border-width-default' },
   ]}
 />
 
@@ -123,12 +195,11 @@ BottomNav has no disabled or loading state: every destination opens, offline too
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `nav` landmark named by `label`, with a list of its items. Verified by `src/components/organisms/bottom-nav/bottom-nav.test.tsx`.
-- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order, from the start edge. Verified by `src/components/organisms/bottom-nav/bottom-nav.test.tsx`.
-- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A landmark lets assistive technology jump over the navigation. Verified by `src/components/organisms/bottom-nav/bottom-nav.test.tsx`.
-- [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the person's location is available. The current item carries `aria-current="page"`, and More is current while one of its pages is open. Verified by `src/components/molecules/nav-item/nav-item.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Each item is at least 44 px high and its column wide. Verified by `src/components/molecules/nav-item/nav-item.test.tsx`.
-- [3.2.3 Consistent Navigation](https://www.w3.org/TR/WCAG22/#consistent-navigation). Navigation repeated on several pages keeps its order. The product passes the same items in the same order on every page. Not yet verified by a test: the order is the product's.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `nav` landmark named by `label`, with a list of its items.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order, from the start edge.
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A landmark lets assistive technology jump over the navigation.
+- [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the person's location is available. The current item carries `aria-current="page"`, and More is current while one of its pages is open.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Each item is at least 44 px high and its column wide.
 
 <table>
   <thead>

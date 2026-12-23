@@ -310,7 +310,6 @@ export const legacyPages = new Set([
   'molecules/toast',
   'molecules/volume-field',
   'organisms/backlog-picker-sheet',
-  'organisms/bottom-nav',
   'organisms/bottom-sheet',
   'organisms/calendar-day-detail',
   'organisms/calendar-grid',
