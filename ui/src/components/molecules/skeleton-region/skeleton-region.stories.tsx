@@ -8,7 +8,7 @@ const meta = {
   tags: ['beta'],
   args: {
     label: 'Loading your profile',
-    className: 'w-72',
+    className: 'w-full max-w-72',
     children: (
       <>
         <div className="flex items-center gap-3">

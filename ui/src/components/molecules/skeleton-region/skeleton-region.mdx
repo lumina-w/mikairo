@@ -31,13 +31,15 @@ The product passes the blocks as `children`: [Skeleton](?path=/docs/atoms-skelet
 3. **Bar:** a 3 px track across the top of the region, rounded and `aria-hidden`. Inside it a rounded bar in `action`, two fifths of the width, crosses from left to right every `motion-duration-loading-bar` (1400 ms), easing in and out.
 4. **Skeletons:** the `children`, still [Skeleton](?path=/docs/atoms-skeleton--docs) blocks in the shape of the content.
 
-<ThemePreview of={SkeletonRegionStories.Playground} />
+<ThemePreview of={SkeletonRegionStories.Playground} layout="light" />
 
 ## Variants
 
+SkeletonRegion has one variant: the bar on top, the skeletons under it.
+
 ### Default
 
-The only variant: the bar on top, the skeletons under it.
+The only variant: the bar on top, the skeletons in the shape of the content under it.
 
 **When to use:** every part of a page whose content loads and whose shape is known.
 
@@ -46,74 +48,117 @@ The only variant: the bar on top, the skeletons under it.
 <ThemePreview of={SkeletonRegionStories.Playground} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Bar', token: '--mk-color-action' },
-    { part: 'Bar', token: '--mk-motion-duration-loading-bar' },
-    { part: 'Region', token: '--mk-timing-loading-delay' },
+    { part: 'Bar', token: '--mk-color-action', utility: 'bg-action' },
+    { part: 'Blocks', component: 'Atoms/Skeleton', token: '--mk-color-skeleton' },
   ]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        SkeletonRegion has no size scale: it is as wide as its container, or as{' '}
-        <code>className</code> sets, and as tall as the skeletons it holds. The bar always spans the
-        full width, whatever the region holds, such as three lines of a list:
-      </td>
-      <ThemePreview of={SkeletonRegionStories.List} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+SkeletonRegion has no size scale: it takes the width of its container and the height of its skeletons.
+
+### Default
+
+As wide as its container, or as `className` sets, and as tall as the skeletons it holds. The bar always spans the full width, whatever the region holds, such as three lines of a list.
+
+**When to use:** every loading part of a layout, sized by the content it stands for.
+
+**When not to use:** a whole layout loading at once; use PageLoading.
+
+<ThemePreview of={SkeletonRegionStories.List} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar track', utility: 'h-0.75 inset-x-0', value: '3 px, full width' },
+    { part: 'Bar', utility: 'w-2/5', value: 'two fifths' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Loading</td>
-      <td>
-        The only state. For the first 400 ms nothing shows; then the region fades in and the bar
-        crosses the top again and again while the skeletons stay still. With reduced motion the
-        region waits the same 400 ms and appears with the reduced fade, and the bar stops as a
-        full-width line in <code>action-subtle</code>. The product removes the region when the
-        content arrives.
-      </td>
-      <ThemePreview of={SkeletonRegionStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+SkeletonRegion has one state: loading. The product removes it when the content arrives.
+
+### Loading
+
+For the first 400 ms nothing shows; then the region fades in and the bar crosses the top again and again while the skeletons stay still. With reduced motion the region waits the same 400 ms and appears with the reduced fade, and the bar stops as a full-width line in `action-subtle`.
+
+**When to use:** from the moment the request starts until the content arrives.
+
+**When not to use:** after the content arrives or fails; show the content or its error.
+
+<ThemePreview of={SkeletonRegionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Delay', token: '--mk-timing-loading-delay', utility: 'animate-loading-in' },
+    { part: 'Entrance', token: '--mk-motion-duration-micro' },
+    { part: 'Entrance, reduced motion', token: '--mk-motion-reduced-fade' },
+    { part: 'Bar sweep', token: '--mk-motion-duration-loading-bar' },
+    { part: 'Bar, reduced motion', token: '--mk-color-action-subtle' },
+  ]}
+/>
+
+## Responsive
+
+The region takes the width of its container at every size.
+
+### Phone
+
+Below 768 px the region fills the column, and the skeletons take the shape of the phone layout.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SkeletonRegionStories.List} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Region', utility: 'flex flex-col', value: 'width of the column' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes in the region; the skeletons follow the layout they stand for.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SkeletonRegionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Skeletons', component: 'Atoms/Skeleton', value: 'shape of the content' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the bar keeps the full width of the region.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SkeletonRegionStories.List} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', utility: 'absolute inset-x-0 top-0', value: 'full width' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Gap', token: '--mk-space-3' },
-    { part: 'Top padding', token: '--mk-space-3' },
-    { part: 'Bar', token: '--mk-color-action' },
-    { part: 'Bar', token: '--mk-radius-full' },
-    { part: 'Bar sweep', token: '--mk-motion-duration-loading-bar' },
-    { part: 'Bar with reduced motion', token: '--mk-color-action-subtle' },
-    { part: 'Delay', token: '--mk-timing-loading-delay' },
-    { part: 'Entrance', token: '--mk-motion-duration-micro' },
-    { part: 'Entrance with reduced motion', token: '--mk-motion-reduced-fade' },
+    { part: 'Gap', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Top padding', token: '--mk-space-3', utility: 'pt-3' },
+    { part: 'Bar', token: '--mk-radius-full', utility: 'rounded-full' },
   ]}
 />
 
@@ -125,9 +170,9 @@ The only variant: the bar on top, the skeletons under it.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The skeletons sit in an `aria-busy` part beside the status, and the bar and every skeleton are `aria-hidden`, so the label is the only text of the region. Verified by `src/components/molecules/skeleton-region/skeleton-region.test.tsx`.
-- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving content that starts on its own and lasts more than five seconds can be stopped. Only the bar moves, and it stops under `prefers-reduced-motion`. Verified by `src/components/molecules/skeleton-region/skeleton-region.test.tsx` and `tests/foundations.test.ts`.
-- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The label sits in a `status`. Verified by `src/components/molecules/skeleton-region/skeleton-region.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The skeletons sit in an `aria-busy` part beside the status, and the bar and every skeleton are `aria-hidden`, so the label is the only text of the region.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving content that starts on its own and lasts more than five seconds can be stopped. Only the bar moves, and it stops under `prefers-reduced-motion`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The label sits in a `status`.
 
 SkeletonRegion has no keyboard interaction.
 
