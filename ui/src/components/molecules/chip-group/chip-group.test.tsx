@@ -18,7 +18,7 @@ const base = { label: 'Category', options };
 const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
 
 describe('ChipGroup', () => {
-  it('renders on the server as a named group of toggle buttons', () => {
+  it('renders on the server as a named group of toggle buttons (WCAG 1.3.1)', () => {
     const html = renderToStaticMarkup(<ChipGroup {...base} />);
     expect(html).toContain('role="group"');
     expect(html).toContain('aria-pressed="false"');
@@ -94,7 +94,7 @@ describe('ChipGroup', () => {
     expect(pressed('Work')).toBe('false');
   });
 
-  it('works from the keyboard: Tab reaches each chip, Space and Enter press it', async () => {
+  it('works from the keyboard: Tab reaches each chip, Space and Enter press it (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     render(<ChipGroup {...base} selectionMode="multiple" />);
     await user.tab();
@@ -141,7 +141,7 @@ describe('ChipGroup', () => {
     expect(pressed('Work')).toBe('false');
   });
 
-  it('blocks the other chips at the maximum, says why and frees them again', async () => {
+  it('blocks the other chips at the maximum, says why politely and frees them again (WCAG 4.1.3)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     const message = 'You can pick up to two. Unselect one to change it.';
@@ -174,7 +174,7 @@ describe('ChipGroup', () => {
     expect(live).toBeEmptyDOMElement();
   });
 
-  it('keeps every chip focusable but inert when disabled, and gives its reason', async () => {
+  it('keeps every chip focusable but inert when disabled, and gives its reason (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(
@@ -204,6 +204,20 @@ describe('ChipGroup', () => {
   ])('passes the %s size to every chip', (size, height) => {
     render(<ChipGroup {...base} size={size} allLabel="All" />);
     for (const chip of screen.getAllByRole('button')) expect(chip.className).toContain(height);
+  });
+
+  it('shows a pressed chip by its check mark and its outline, not by colour alone (WCAG 1.4.1)', () => {
+    render(<ChipGroup {...base} outlined defaultValue="health" />);
+    const health = screen.getByRole('button', { name: 'Health' });
+    expect(health).toHaveAttribute('aria-pressed', 'true');
+    expect(health.querySelector('svg')?.getAttribute('class')).toContain('lucide-check');
+    expect(health.className).toContain('border-action');
+  });
+
+  it('keeps a 44 px hit area on every small chip (WCAG 2.5.8)', () => {
+    render(<ChipGroup {...base} allLabel="All" />);
+    for (const chip of screen.getAllByRole('button'))
+      expect(chip.className).toContain('before:h-tap');
   });
 
   it('draws the outline, the icons and the category dots of the chips', () => {
