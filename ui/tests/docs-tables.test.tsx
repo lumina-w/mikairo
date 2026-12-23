@@ -2,7 +2,15 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ColorTable, ComponentTokens, PracticeExample, TokenTable } from '@/foundations/blocks';
+import {
+  ColorTable,
+  ComponentTokens,
+  longestPixels,
+  PracticeExample,
+  rulerScale,
+  TokenTable,
+} from '@/foundations/blocks';
+import { labelTableCells } from '@/foundations/docs-table-labels';
 import { practiceCenteringProblems } from './docs-rules';
 
 // Vitest leaves CSS out, so the stylesheets the blocks read their token values from come from disk.
@@ -107,5 +115,31 @@ describe('docs tables', () => {
     expect(light!.querySelector('[data-inline-value]')?.textContent).toBe(
       '0 4px 12px -2px #1018281A, 0 2px 4px -2px #1018280F',
     );
+  });
+
+  it('label each foundations table cell with its column for the phone layout', () => {
+    document.body.innerHTML = `
+      <table><thead><tr><th>Token</th><th><div>Preview<button>Pause animations</button></div></th></tr></thead>
+        <tbody>
+          <tr><td>a</td><td>b</td></tr>
+          <tr><td colspan="2">wide</td></tr>
+          <tr><td data-label="Kept">c</td><td>d</td></tr>
+        </tbody></table>
+      <table><thead><tr><th>Do</th><th>Don't</th></tr></thead>
+        <tbody><tr><td><div data-practice-example></div></td><td></td></tr></tbody></table>`;
+    labelTableCells(document.body);
+    const labels = [...document.querySelectorAll('td')].map((cell) =>
+      cell.getAttribute('data-label'),
+    );
+    expect(labels).toEqual(['Token', 'Preview', null, 'Kept', 'Preview', null, null]);
+  });
+
+  it('shrink every ruler of a table by one factor only when the longest does not fit', () => {
+    expect(longestPixels({ sm: '360px', xl: '1440px', fluid: 'clamp(20px, 4cqi, 40px)' })).toBe(
+      1440,
+    );
+    expect(rulerScale(952, 1440)).toBeCloseTo(0.661, 3);
+    expect(rulerScale(1600, 1440)).toBe(1);
+    expect(rulerScale(952, 0)).toBe(1);
   });
 });

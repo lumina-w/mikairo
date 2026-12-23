@@ -375,3 +375,64 @@ body:has(.sbdocs-wrapper) {
   white-space: pre-wrap !important;
   overflow-wrap: anywhere;
 }
+
+/* Below 640 px of docs column a Foundations table stacks like a ComponentTokens table: each row a
+   card, each cell a block with its column name (data-label, from docs-table-labels.ts) above its
+   value. Do and don't tables keep their own stacking. */
+@media (max-width: 719.98px) {
+  [data-docs-section='foundations']
+    .sbdocs-content
+    table:not(:has([data-practice-example])):not([data-theme-preview] *)
+    :is(colgroup, thead) {
+    display: none;
+  }
+  [data-docs-section='foundations']
+    .sbdocs-content
+    table:not(:has([data-practice-example])):not([data-theme-preview] *)
+    > tbody,
+  [data-docs-section='foundations']
+    .sbdocs-content
+    table:not(:has([data-practice-example])):not([data-theme-preview] *)
+    > tbody
+    > tr {
+    display: block;
+    width: 100%;
+  }
+  [data-docs-section='foundations']
+    .sbdocs-content
+    table:not(:has([data-practice-example])):not([data-theme-preview] *)
+    > tbody
+    > tr {
+    border-width: 1px;
+    border-style: solid;
+  }
+  [data-docs-section='foundations']
+    .sbdocs-content
+    table:not(:has([data-practice-example])):not([data-theme-preview] *)
+    > tbody
+    > tr
+    + tr {
+    border-top-width: 0;
+  }
+  [data-docs-section='foundations']
+    .sbdocs-content.sbdocs-content
+    table:not(:has([data-practice-example])):not([data-theme-preview] *)
+    > tbody
+    > tr
+    > td {
+    display: block;
+    width: 100%;
+    border-width: 0;
+  }
+  [data-docs-section='foundations']
+    .sbdocs-content
+    table:not(:has([data-practice-example])):not([data-theme-preview] *)
+    > tbody
+    > tr
+    > td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+  }
+}

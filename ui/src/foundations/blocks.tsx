@@ -539,6 +539,28 @@ function MotionPreview({
   );
 }
 
+/**
+ * The factor every horizontal ruler of a table is drawn at: 1 (actual size) while the longest one
+ * fits the column, less in a narrower column, the same for every row so the rulers still compare.
+ */
+const RulerScale = createContext(1);
+
+/** The longest plain pixel value of a token group (`1440px`), or 0 when it has none. */
+export function longestPixels(values: Record<string, unknown>): number {
+  return Math.max(
+    0,
+    ...Object.values(values)
+      .map(String)
+      .filter((value) => /^\d+(\.\d+)?px$/.test(value))
+      .map(parseFloat),
+  );
+}
+
+/** The ruler factor for a row `available` px wide whose longest ruler is `longest` px. */
+export function rulerScale(available: number, longest: number): number {
+  return longest > 0 && available > 0 ? Math.min(1, available / longest) : 1;
+}
+
 function SpacingRuler({
   length,
   vertical = false,
@@ -546,6 +568,13 @@ function SpacingRuler({
   length: string | number;
   vertical?: boolean;
 }) {
+  const scale = useContext(RulerScale);
+  const drawn =
+    vertical || scale === 1
+      ? length
+      : typeof length === 'number'
+        ? length * scale
+        : `calc(${length} * ${scale})`;
   const tick = 'var(--mk-space-3)';
   const line = 'var(--mk-border-width-default) solid var(--mk-color-action)';
   return (
@@ -553,7 +582,7 @@ function SpacingRuler({
       aria-hidden="true"
       data-spacing-ruler=""
       style={{
-        width: vertical ? tick : length,
+        width: vertical ? tick : drawn,
         height: vertical ? length : tick,
         position: 'relative',
         flexShrink: 0,
@@ -756,82 +785,100 @@ export function TokenTable({
   const sample = (name: string, variable: string, mode: 'light' | 'dark' = 'light') => (
     <TokenPreview kind={preview} group={group} name={name} variable={variable} mode={mode} />
   );
+  // Wide previews draw rulers at their actual size; in a column narrower than the longest one,
+  // every ruler shrinks by the same factor, leaving room for the cell padding.
+  const wrapper = useRef<HTMLDivElement>(null);
+  const [rulerFactor, setRulerFactor] = useState(1);
+  useLayoutEffect(() => {
+    const element = wrapper.current;
+    if (!widePreview || !element) return;
+    const longest = longestPixels(values);
+    const update = () => setRulerFactor(rulerScale(element.clientWidth - 48, longest));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [widePreview, values]);
 
   return (
-    <div className="max-w-full overflow-x-auto">
-      <table>
-        <thead>
-          <tr>
-            <th data-property-column="">CSS custom property</th>
-            <th>Tailwind</th>
-            {darkValues ? (
-              <>
-                <th>Light</th>
-                <th>Dark</th>
-              </>
-            ) : (
-              <th>Value</th>
-            )}
-            {uses && <th>Use</th>}
-            {!widePreview && !darkValues && (
-              <th>
-                {loops ? (
-                  <div className="flex flex-wrap items-center justify-between gap-inline">
-                    Preview
-                    <MotionPauseButton paused={paused} onToggle={() => setPaused(!paused)} />
-                  </div>
-                ) : (
-                  'Preview'
-                )}
-              </th>
-            )}
-          </tr>
-        </thead>
-        <MotionPaused.Provider value={paused}>
-          <tbody>
-            {entries.map(([name, value]) => {
-              const variable = tokenVariable(group, name);
-              return (
-                <Fragment key={name}>
-                  <tr>
-                    <td>
-                      <BreakableCode text={String(variable)} />
-                    </td>
-                    <td>
-                      <Utilities variable={variable} group={group} name={name} />
-                    </td>
-                    {darkValues ? (
-                      (['light', 'dark'] as const).map((mode) => (
-                        <PreviewCell key={mode} inline>
-                          {sample(name, variable, mode)}
-                          <InlineValue text={String(mode === 'light' ? value : darkValues[name])} />
-                        </PreviewCell>
-                      ))
-                    ) : (
-                      <td>
-                        <BreakableCode text={String(value)} />
-                      </td>
-                    )}
-                    {uses && <td>{uses[name]}</td>}
-                    {!widePreview &&
-                      !darkValues &&
-                      (typographic ? (
-                        <td>{sample(name, variable)}</td>
-                      ) : (
-                        <PreviewCell>{sample(name, variable)}</PreviewCell>
-                      ))}
-                  </tr>
-                  {widePreview && (
-                    <tr>
-                      <td colSpan={columns}>{sample(name, variable)}</td>
-                    </tr>
+    <div ref={wrapper} className="max-w-full overflow-x-auto">
+      <RulerScale.Provider value={rulerFactor}>
+        <table>
+          <thead>
+            <tr>
+              <th data-property-column="">CSS custom property</th>
+              <th>Tailwind</th>
+              {darkValues ? (
+                <>
+                  <th>Light</th>
+                  <th>Dark</th>
+                </>
+              ) : (
+                <th>Value</th>
+              )}
+              {uses && <th>Use</th>}
+              {!widePreview && !darkValues && (
+                <th>
+                  {loops ? (
+                    <div className="flex flex-wrap items-center justify-between gap-inline">
+                      Preview
+                      <MotionPauseButton paused={paused} onToggle={() => setPaused(!paused)} />
+                    </div>
+                  ) : (
+                    'Preview'
                   )}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </MotionPaused.Provider>
-      </table>
+                </th>
+              )}
+            </tr>
+          </thead>
+          <MotionPaused.Provider value={paused}>
+            <tbody>
+              {entries.map(([name, value]) => {
+                const variable = tokenVariable(group, name);
+                return (
+                  <Fragment key={name}>
+                    <tr>
+                      <td>
+                        <BreakableCode text={String(variable)} />
+                      </td>
+                      <td>
+                        <Utilities variable={variable} group={group} name={name} />
+                      </td>
+                      {darkValues ? (
+                        (['light', 'dark'] as const).map((mode) => (
+                          <PreviewCell key={mode} inline>
+                            {sample(name, variable, mode)}
+                            <InlineValue
+                              text={String(mode === 'light' ? value : darkValues[name])}
+                            />
+                          </PreviewCell>
+                        ))
+                      ) : (
+                        <td>
+                          <BreakableCode text={String(value)} />
+                        </td>
+                      )}
+                      {uses && <td>{uses[name]}</td>}
+                      {!widePreview &&
+                        !darkValues &&
+                        (typographic ? (
+                          <td>{sample(name, variable)}</td>
+                        ) : (
+                          <PreviewCell>{sample(name, variable)}</PreviewCell>
+                        ))}
+                    </tr>
+                    {widePreview && (
+                      <tr>
+                        <td colSpan={columns}>{sample(name, variable)}</td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </MotionPaused.Provider>
+        </table>
+      </RulerScale.Provider>
     </div>
   );
 }
@@ -1425,13 +1472,15 @@ export function IconCatalog() {
   return (
     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
       {Object.entries(icons).map(([name, Icon]) => (
-        <li className="flex items-center gap-2" key={name}>
+        <li className="flex min-w-0 items-center gap-2" key={name}>
           <Icon
             aria-hidden="true"
+            className="shrink-0"
             style={{ width: tokens.size.iconLg, height: tokens.size.iconLg }}
             strokeWidth={1.75}
           />
-          <code>{name}</code>
+          {/* A long name such as MonitorSmartphone wraps between its words on a phone. */}
+          <BreakableCode className="min-w-0" text={name} />
         </li>
       ))}
     </ul>

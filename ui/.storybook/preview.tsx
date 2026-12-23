@@ -4,12 +4,13 @@ import {
   type DocsContainerProps,
 } from '@storybook/addon-docs/blocks';
 import type { Preview } from '@storybook/react-vite';
-import { type ComponentProps, Fragment, type ReactNode } from 'react';
+import { type ComponentProps, Fragment, type ReactNode, useEffect } from 'react';
 import { themes } from 'storybook/theming';
 import '../src/styles/index.css';
 import './docs.css';
 import { separatorBreaks } from '@/foundations/blocks';
 import { DocsContents } from '@/foundations/docs-contents';
+import { labelTableCells } from '@/foundations/docs-table-labels';
 
 // The documentation is shown only in the default (light) theme, whatever the OS preference.
 document.documentElement.setAttribute('data-theme', 'light');
@@ -49,6 +50,23 @@ function markDocsSection() {
   else document.documentElement.removeAttribute('data-docs-section');
 }
 
+/**
+ * On a Foundations page, labels every table cell with its column name (and the rows a story adds
+ * later), so the tables can stack on a phone like the component tables.
+ */
+function FoundationsTableLabels() {
+  useEffect(() => {
+    if (document.documentElement.getAttribute('data-docs-section') !== 'foundations') return;
+    const root = document.querySelector('.sbdocs-content');
+    if (!root) return;
+    labelTableCells(root);
+    const observer = new MutationObserver(() => labelTableCells(root));
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  });
+  return null;
+}
+
 const preview: Preview = {
   parameters: {
     layout: 'padded',
@@ -63,6 +81,7 @@ const preview: Preview = {
           <DocsContainer context={context} theme={themes.light}>
             {children}
             <DocsContents />
+            <FoundationsTableLabels />
           </DocsContainer>
         );
       },

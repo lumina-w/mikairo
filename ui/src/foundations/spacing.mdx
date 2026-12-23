@@ -65,7 +65,7 @@ Spacing governs the distance between elements, available content width and share
 
 ### Layout roles
 
-Container widths are shown at their actual size. The fluid gutter and section-spacing previews use the 360 px mobile example.
+Container widths are drawn at their actual size when the column has room; in a narrower column every ruler of the table shrinks by the same factor, so they still compare, and the Value column gives the real width. The fluid gutter and section-spacing previews use the 360 px mobile example.
 
 <TokenTable group="layout" values={tokens.layout} preview="layout" />
 
@@ -123,7 +123,7 @@ The icon-size scale is in [Iconography](?path=/docs/foundations-iconography--doc
 
 <TokenTable group="breakpoint" values={tokens.breakpoint} preview="breakpoint" scale />
 
-Breakpoint widths are shown at their actual size. The page scrollbar accommodates the longer rulers.
+Breakpoint widths are drawn at their actual size when the column has room; otherwise every ruler shrinks by the same factor and the Value column gives the real width.
 
 The Tailwind breakpoint aliases are available as responsive prefixes. Native CSS media conditions use the documented literal breakpoint because custom properties are not available in media query conditions.
 
