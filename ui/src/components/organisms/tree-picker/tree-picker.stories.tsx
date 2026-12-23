@@ -68,8 +68,22 @@ const areas: TreePickerArea[] = [
   },
 ];
 
-const column: Decorator = (Story) => (
-  <div className="w-full max-w-120">
+// The empty sentence keeps 12 px of padding under itself, so a story that ends on it gets 12 px on
+// top to stay centred; with no areas the frame also hugs the legend and the sentence.
+const column: Decorator = (Story, { args }) => (
+  <div
+    className={
+      Array.isArray(args.areas) && args.areas.length === 0
+        ? 'w-fit max-w-120 pt-3'
+        : 'w-full max-w-120'
+    }
+  >
+    <Story />
+  </div>
+);
+
+const sentenceRoom: Decorator = (Story) => (
+  <div className="pt-3">
     <Story />
   </div>
 );
@@ -138,7 +152,11 @@ export const Loading: Story = { tags: ['!dev'], args: { loading: true } };
 // "drink" is in the name of none: Water and Sugar are found by their keywords.
 export const Search: Story = { tags: ['!dev'], args: { defaultQuery: 'drink' } };
 
-export const NoMatches: Story = { tags: ['!dev'], args: { defaultQuery: 'piano' } };
+export const NoMatches: Story = {
+  tags: ['!dev'],
+  args: { defaultQuery: 'piano' },
+  decorators: [sentenceRoom],
+};
 
 export const Empty: Story = {
   tags: ['!dev'],

@@ -30,9 +30,11 @@ A tree picker places a habit in the life area tree, in step 1 of the create a ha
 7. **Hint and error (optional):** FieldMessages in the helper and the error tones, under the picker.
 8. **Search (optional):** a SearchField under the legend, with the count of matches under it. While it holds text, the matches replace the level: a radio group named by the legend, each row with its area and category in the `caption` style above its name.
 
-<ThemePreview of={TreePickerStories.Playground} />
+<ThemePreview of={TreePickerStories.Playground} layout="light" />
 
 ## Variants
+
+One per level of the tree, and the search across all of them.
 
 ### Areas
 
@@ -42,7 +44,12 @@ The first level: every area of `areas` with its description.
 
 **When not to use:** to filter the areas; the product passes only the areas it offers.
 
-<ThemePreview of={TreePickerStories.Playground} />
+<ThemePreview of={TreePickerStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', component: 'Molecules/ListRow', value: 'button, description' }]}
+/>
 
 ### Categories
 
@@ -52,9 +59,15 @@ The categories of the open area, under its heading and back button.
 
 **When not to use:** to skip the areas when the product offers one; pass `defaultPath` and keep the back button.
 
-<ThemePreview of={TreePickerStories.Categories} />
+<ThemePreview of={TreePickerStories.Categories} layout="rows" />
 
-<ThemePreview of={TreePickerStories.Chosen} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Back', component: 'Atoms/IconButton', value: 'ghost, ChevronLeft' },
+    { part: 'Heading', component: 'Atoms/Text', value: 'heading3' },
+  ]}
+/>
 
 ### Subcategories
 
@@ -64,9 +77,26 @@ The subcategories of the open category as radios, then Other. It opens here when
 
 **When not to use:** to rename or delete the person's own subcategories; that lives in the habit settings.
 
-<ThemePreview of={TreePickerStories.Subcategories} />
+<ThemePreview of={TreePickerStories.Subcategories} layout="rows" />
 
-<ThemePreview of={TreePickerStories.OtherBlocked} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Build',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, TrendingUp',
+    },
+    {
+      part: 'Quit',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'warning, TrendingDown',
+    },
+    { part: 'Other', component: 'Atoms/Button', value: 'secondary, sm, Plus' },
+  ]}
+/>
 
 ### Search
 
@@ -76,117 +106,237 @@ The SearchField finds subcategories in every area and category at once: by name,
 
 **When not to use:** to filter the areas the product offers; pass only those in `areas`.
 
-<ThemePreview of={TreePickerStories.Search} />
+<ThemePreview of={TreePickerStories.Search} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Search', component: 'Molecules/SearchField', value: 'searchLabel' },
+    {
+      part: 'Path above a match',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'caption',
+    },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>One size: the width of the form column, every row at least 44 px high.</td>
-      <td>Every screen, from a 320 px phone.</td>
-      <ThemePreview of={TreePickerStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+TreePicker has one size.
+
+### Default
+
+The width of the form column, every row at least 44 px high, 12 px between its parts.
+
+**When to use:** every screen, from a 320 px phone.
+
+**When not to use:** beside other fields in a row; give it the column.
+
+<ThemePreview of={TreePickerStories.Chosen} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Row height',
+      component: 'Molecules/ListRow',
+      token: '--mk-size-tap',
+      utility: 'min-h-tap',
+    },
+    { part: 'Gap between parts', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>The areas listed, nothing chosen.</td>
-      <ThemePreview of={TreePickerStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Chosen (<code>value</code>)
-      </td>
-      <td>A subcategory is checked, and the rows above it show its name.</td>
-      <ThemePreview of={TreePickerStories.Chosen} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Other blocked (<code>otherDisabled</code>)
-      </td>
-      <td>
-        The person has 30 subcategories of their own: Other stays focusable and says why in its
-        tooltip.
-      </td>
-      <ThemePreview of={TreePickerStories.OtherBlocked} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Loading (<code>loading</code>)
-      </td>
-      <td>The tree is being fetched: four still skeleton rows under the loading bar, busy.</td>
-      <ThemePreview of={TreePickerStories.Loading} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Error (<code>error</code>)
-      </td>
-      <td>
-        The person went on without a subcategory: the message under the picker, announced, and the
-        group marked invalid.
-      </td>
-      <ThemePreview of={TreePickerStories.WithError} layout="cells" />
-    </tr>
-    <tr>
-      <td>Search results</td>
-      <td>
-        The search holds text: the matches with their area and category, and the count announced
-        under the field.
-      </td>
-      <ThemePreview of={TreePickerStories.Search} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        No matches (<code>noMatchesLabel</code>)
-      </td>
-      <td>Nothing in the tree matches: the sentence in place of the results.</td>
-      <ThemePreview of={TreePickerStories.NoMatches} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Empty (<code>emptyLabel</code>)
-      </td>
-      <td>The tree has no areas: the sentence in place of the list, and no search field.</td>
-      <ThemePreview of={TreePickerStories.Empty} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The rows, the pills, the buttons, the skeletons and the messages keep their own states; see their pages.
+
+### Rest
+
+The areas listed, nothing chosen.
+
+**When to use:** a new habit.
+
+**When not to use:** a habit that has its subcategory; pass `value`.
+
+<ThemePreview of={TreePickerStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row hover', component: 'Molecules/ListRow', token: '--mk-color-surface-sunken' }]}
+/>
+
+### Chosen
+
+`value`: a subcategory is checked, and the rows above it show its name.
+
+**When to use:** editing a habit, or after the person chose.
+
+**When not to use:** to suggest a subcategory the person did not pick.
+
+<ThemePreview of={TreePickerStories.Chosen} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Checked', component: 'Atoms/Radio', token: '--mk-color-action' }]}
+/>
+
+### Other blocked
+
+`otherDisabled`: the person has 30 subcategories of their own, so Other stays focusable and says why in its tooltip.
+
+**When to use:** the limit of own subcategories is reached.
+
+**When not to use:** to hide Other; it stays with its reason.
+
+<ThemePreview of={TreePickerStories.OtherBlocked} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Other, blocked',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+### Loading
+
+`loading`: the tree is being fetched, so four still skeleton rows sit under the loading bar, busy.
+
+**When to use:** while the tree is fetched.
+
+**When not to use:** a spinner over the list; the skeleton rows keep its shape.
+
+<ThemePreview of={TreePickerStories.Loading} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Region', component: 'Molecules/SkeletonRegion', value: 'after 400 ms' },
+    { part: 'Rows', component: 'Atoms/Skeleton', value: 'four, still' },
+  ]}
+/>
+
+### Error
+
+`error`: the person went on without a subcategory. The message shows under the picker, is announced, and the group is marked invalid.
+
+**When to use:** a required subcategory left unchosen.
+
+**When not to use:** a blocked Other; it says why in its tooltip.
+
+<ThemePreview of={TreePickerStories.WithError} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Message',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-danger-text',
+      value: 'error',
+    },
+  ]}
+/>
+
+### No matches
+
+`noMatchesLabel`: nothing in the tree matches the search, so the sentence takes the place of the results.
+
+**When to use:** shown by itself when the search finds nothing.
+
+**When not to use:** an empty tree; use `emptyLabel`.
+
+<ThemePreview of={TreePickerStories.NoMatches} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Sentence', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'bodySm' },
+  ]}
+/>
+
+### Empty
+
+`emptyLabel`: the tree has no areas, so the sentence takes the place of the list and the search field hides.
+
+**When to use:** shown by itself when `areas` is empty.
+
+**When not to use:** while loading.
+
+<ThemePreview of={TreePickerStories.Empty} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Sentence', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'bodySm' },
+  ]}
+/>
+
+## Responsive
+
+The picker fills the form column at every size; the rows wrap their text.
+
+### Phone
+
+Below 768 px the picker takes the width of the page; one level shows at a time.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TreePickerStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', component: 'Molecules/ListRow', value: 'wraps' }]}
+/>
+
+### Tablet
+
+From 768 px the picker takes the form column; nothing else changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TreePickerStories.Categories} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Picker', value: 'width of the form column' }]} />
+
+### Desktop
+
+From 1024 px the picker keeps the width of its column; still one level at a time.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TreePickerStories.Subcategories} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Picker', value: 'width of the form column' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'List', token: '--mk-color-surface' },
-    { part: 'List line and dividers', token: '--mk-color-border' },
-    { part: 'List', token: '--mk-radius-card' },
-    { part: 'Subcategory row hover', token: '--mk-color-surface-sunken' },
-    { part: 'Gap between parts', token: '--mk-space-3' },
+    { part: 'List', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'List line and dividers', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'List corner', token: '--mk-radius-card', utility: 'rounded-card' },
+    {
+      part: 'Legend',
+      component: 'Atoms/Label',
+      token: '--mk-text-style-label-font-size',
+      value: 'label',
+    },
   ]}
 />
-
-The rows, the pills, the buttons, the skeletons and the messages keep their own tokens; see their pages.
 
 ## Props
 
@@ -196,12 +346,12 @@ TreePicker works controlled, with `value` and `onValueChange`, or uncontrolled, 
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The picker is a fieldset named by its legend; each level is a list or a `radiogroup` named by its heading, and the radio group is described by the hint and the error. Verified by `src/components/organisms/tree-picker/tree-picker.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The polarity shows a word and an icon besides its tone. Verified by `src/components/organisms/tree-picker/tree-picker.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Every row and back button is a button, and the subcategories are one tab stop moved with the arrow keys. Verified by `src/components/organisms/tree-picker/tree-picker.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. Opening a level moves the focus to its heading, and going back returns it to the row that opened the level. Verified by `src/components/organisms/tree-picker/tree-picker.test.tsx`.
-- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). Errors are described in text. The error shows under the picker, describes the radio group and marks it `aria-invalid`. Verified by `src/components/organisms/tree-picker/tree-picker.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each subcategory is a radio named by its name and described by its polarity; a blocked Other is `aria-disabled`. Verified by `src/components/organisms/tree-picker/tree-picker.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The picker is a fieldset named by its legend; each level is a list or a `radiogroup` named by its heading, and the radio group is described by the hint and the error.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The polarity shows a word and an icon besides its tone.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Every row and back button is a button, and the subcategories are one tab stop moved with the arrow keys.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. Opening a level moves the focus to its heading, and going back returns it to the row that opened the level.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). Errors are described in text. The error shows under the picker, describes the radio group and marks it `aria-invalid`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each subcategory is a radio named by its name and described by its polarity; a blocked Other is `aria-disabled`.
 
 <table>
   <thead>

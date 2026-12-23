@@ -54,7 +54,7 @@ const base: ComponentProps<typeof TreePicker> = {
 };
 
 describe('TreePicker', () => {
-  it('opens on the areas, named by the legend, with their descriptions', () => {
+  it('opens on the areas, named by the legend, with their descriptions (WCAG 1.3.1)', () => {
     render(<TreePicker {...base} />);
     expect(
       screen.getByRole('group', { name: 'Where does this habit belong?' }),
@@ -67,7 +67,7 @@ describe('TreePicker', () => {
     ).toEqual(['HealthBody, rest, food and movement.', 'Mind']);
   });
 
-  it('drills from area to category to subcategory, focusing each heading', async () => {
+  it('drills from area to category to subcategory, focusing each heading (WCAG 2.4.3)', async () => {
     const onValueChange = vi.fn();
     render(<TreePicker {...base} onValueChange={onValueChange} />);
     await userEvent.click(screen.getByRole('button', { name: /Health/ }));
@@ -79,7 +79,7 @@ describe('TreePicker', () => {
     expect(screen.getByRole('radio', { name: 'Run' })).toBeChecked();
   });
 
-  it('lists the factory subcategories first, then the own ones, each with its polarity', () => {
+  it('lists the factory subcategories first, then the own ones, each with its polarity (WCAG 1.4.1, 4.1.2)', () => {
     render(<TreePicker {...base} defaultPath={{ area: 'health', category: 'movement' }} />);
     const group = screen.getByRole('radiogroup', { name: 'Movement' });
     const radios = within(group).getAllByRole('radio');
@@ -95,7 +95,7 @@ describe('TreePicker', () => {
     expect(screen.getByRole('button', { name: /Food/ })).toHaveTextContent('FoodSugar');
   });
 
-  it('returns the focus to the row that opened the level', async () => {
+  it('returns the focus to the row that opened the level (WCAG 2.4.3)', async () => {
     render(<TreePicker {...base} defaultPath={{ area: 'health', category: 'food' }} />);
     await userEvent.click(screen.getByRole('button', { name: 'Back to categories' }));
     await waitFor(() => expect(screen.getByRole('button', { name: /Food/ })).toHaveFocus());
@@ -103,7 +103,7 @@ describe('TreePicker', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: /Health/ })).toHaveFocus());
   });
 
-  it('asks for Other with the open category, and blocks it with a reason', async () => {
+  it('asks for Other with the open category, and blocks it with a reason (WCAG 4.1.2)', async () => {
     const onOther = vi.fn();
     const { rerender } = render(
       <TreePicker
@@ -129,7 +129,7 @@ describe('TreePicker', () => {
     expect(onOther).toHaveBeenCalledTimes(1);
   });
 
-  it('describes the subcategories with the hint and the error', () => {
+  it('describes the subcategories with the hint and the error (WCAG 1.3.1, 3.3.1)', () => {
     render(
       <TreePicker
         {...base}
@@ -150,6 +150,16 @@ describe('TreePicker', () => {
     expect(
       container.querySelector('[data-slot="skeleton-region"] [aria-busy="true"]'),
     ).not.toBeNull();
+  });
+
+  it('opens each level from the keyboard (WCAG 2.1.1)', async () => {
+    render(<TreePicker {...base} />);
+    screen.getByRole('button', { name: /Health/ }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('heading', { name: 'Health' })).toHaveFocus();
+    screen.getByRole('button', { name: /Movement/ }).focus();
+    await userEvent.keyboard(' ');
+    expect(screen.getByRole('heading', { name: 'Movement' })).toHaveFocus();
   });
 
   describe('search', () => {
