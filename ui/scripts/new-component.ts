@@ -132,9 +132,9 @@ ${block('Disabled')}
 
 ## Responsive
 
-${responsive('Phone', 'container below 640 px')}
+${responsive('Phone', 'container below 768 px')}
 
-${responsive('Tablet', 'container from 640 to 1023 px')}
+${responsive('Tablet', 'container from 768 to 1023 px')}
 
 ${responsive('Desktop', 'container from 1024 px')}
 

@@ -70,8 +70,9 @@ read.
   `<ThemePreview of={…Stories.Playground} layout="light" />`.
 - Variants, Sizes, States and Responsive are H3 blocks, never tables. Each
   block: a one-line description, **When to use:** and **When not to use:**
-  (Responsive: **Applies:** a container range, Phone below 640 px, Tablet
-  640 to 1023 px, Desktop from 1024 px, and **Behaviour:** `fixed`, `fill` or
+  (Responsive: **Applies:** a container range on the named container sizes,
+  Phone below 768 px, Tablet 768 to 1023 px (`@tablet`), Desktop from 1024 px
+  (`@desktop`), and **Behaviour:** `fixed`, `fill` or
   `reflow`), a light and dark preview, and a `ComponentTokens componentColumn`
   table with only that block's tokens. Pairs used by several blocks go to
   Shared tokens.
