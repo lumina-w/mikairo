@@ -508,15 +508,6 @@ export function docsOverflowProblems(): string[] {
   return problems;
 }
 
-/** The WCAG success criteria the Accessibility section of a page claims, such as 2.1.1. */
-export function claimedCriteria(docs: string): string[] {
-  return [
-    ...new Set(
-      [...section(docs, 'Accessibility').matchAll(/\[(\d\.\d+\.\d+) /g)].map(([, id]) => id ?? ''),
-    ),
-  ];
-}
-
 /** The WCAG criteria the titles of a test file cite, as in it('… (WCAG 2.1.1, 2.4.7)'). */
 export function citedCriteria(tests: string): string[] {
   const titles = [
@@ -536,20 +527,37 @@ export function citedCriteria(tests: string): string[] {
   ];
 }
 
+/** The bullets of the Accessibility section, each with the criterion it claims. */
+function criterionBullets(docs: string): { id: string; text: string }[] {
+  return [...section(docs, 'Accessibility').matchAll(/^- \[(\d\.\d+\.\d+) [^\n]*/gm)].map(
+    ([text, id]) => ({ id: id ?? '', text }),
+  );
+}
+
 /**
  * The guarantee of the Accessibility section lives in the tests: every criterion a page claims is
- * cited by a test of the component, and the page never says "Verified by".
+ * cited in the title of a test, and the page names no test or file ("Verified by"). With
+ * allowNotYet (Foundations), a criterion still without its test says "Not yet verified by a
+ * test:" and what will check it; a cited criterion may say it too, for the part still unchecked.
  */
-export function wcagCitationProblems(docs: string, tests: string): string[] {
+export function citationProblems(docs: string, tests: string, allowNotYet = false): string[] {
   const cited = new Set(citedCriteria(tests));
-  return [
-    ...(section(docs, 'Accessibility').includes('Verified by')
-      ? ['Accessibility says "Verified by"; a test title cites the criterion instead']
-      : []),
-    ...claimedCriteria(docs)
-      .filter((id) => !cited.has(id))
-      .map((id) => `WCAG ${id} is claimed in Accessibility but no test title cites (WCAG ${id})`),
-  ];
+  const problems: string[] = [];
+  if (section(docs, 'Accessibility').includes('Verified by'))
+    problems.push('Accessibility says "Verified by"; a test title cites the criterion instead');
+  for (const { id, text } of criterionBullets(docs)) {
+    if (/`[^`]*(\.(test|spec)\.tsx?|\/[\w-]+\.tsx?)`|`(src|tests|e2e)\//.test(text))
+      problems.push(`WCAG ${id} names a test or a file; the bullet ends at the value it meets`);
+    const pending = allowNotYet && text.includes('Not yet verified by a test:');
+    if (!pending && !cited.has(id))
+      problems.push(`WCAG ${id} is claimed in Accessibility but no test title cites (WCAG ${id})`);
+  }
+  return [...new Set(problems)];
+}
+
+/** A component page: every claimed criterion is cited by a test of the component. */
+export function wcagCitationProblems(docs: string, tests: string): string[] {
+  return citationProblems(docs, tests);
 }
 
 /**

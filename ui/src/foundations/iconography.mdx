@@ -126,8 +126,8 @@ Light and dark modes change the inherited foreground role. Lucide glyphs draw in
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Provide a name for an icon that communicates meaning independently, and hide icons that only accompany visible text. Icon is decorative (`aria-hidden`) without `label` and an image with that name when it has one, verified by `icon.test.tsx`; IconButton requires `aria-label` in its type.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Meaningful graphical elements require 3:1 with their adjacent colors; every variant in Color variants shows its measured ratio. Verified by `e2e/foundations.a11y.spec.ts`, which measures every icon of these pages.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Provide a name for an icon that communicates meaning independently, and hide icons that only accompany visible text. Icon is decorative (`aria-hidden`) without `label` and an image with that name when it has one; IconButton requires `aria-label` in its type.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Meaningful graphical elements require 3:1 with their adjacent colors; every variant in Color variants shows its measured ratio.
 - [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name of an icon control with visible text includes the visible text. A Button with an icon and text takes its name from that text, so the icon stays decorative; IconButton has no visible text, so the criterion does not apply to it.
 
 ## In code

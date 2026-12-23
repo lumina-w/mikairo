@@ -69,8 +69,8 @@ Dark mode selects the dark shadow values (the Dark column above); the layer orde
 
 ## Accessibility
 
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A boundary that identifies an interactive surface or its state must meet 3:1. A shadow is decorative and disappears under forced colors, so every floating surface keeps a system-color border there. Verified by `e2e/components.a11y.spec.ts` for Popover, Tooltip, Toast and ConfirmDialog.
-- [2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum). Keep the focused item at least partly visible when a header, sheet or modal is present. The layer order above keeps popovers, toasts and tooltips over a modal. Verified by `tests/foundations.test.ts` for the order of `modal`, `popover`, `toast` and `tooltip`; that no layer covers the focused item is not verified by a test.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A boundary that identifies an interactive surface or its state must meet 3:1. A shadow is decorative and disappears under forced colors, so every floating surface keeps a system-color border there. Not yet verified by a test: a forced-colors check of the floating surfaces, added when Elevation moves to the docs standard.
+- [2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum). Keep the focused item at least partly visible when a header, sheet or modal is present. The layer order above keeps popovers, toasts and tooltips over a modal.
 
 ## In code
 

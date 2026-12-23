@@ -12,6 +12,7 @@ import {
   tooltipContainmentProblems,
   tooltipSourceProblems,
   standardPageProblems,
+  citationProblems,
   wcagCitationProblems,
   wordBreakProblems,
 } from './docs-rules';
@@ -152,8 +153,18 @@ describe('docs rules', () => {
     const tests = readFileSync('tests/fixtures/uncited-accessibility.tests.txt', 'utf8');
     expect(wcagCitationProblems(fixture('uncited-accessibility'), tests)).toEqual([
       'Accessibility says "Verified by"; a test title cites the criterion instead',
+      'WCAG 2.1.1 names a test or a file; the bullet ends at the value it meets',
       'WCAG 2.1.1 is claimed in Accessibility but no test title cites (WCAG 2.1.1)',
       'WCAG 4.1.2 is claimed in Accessibility but no test title cites (WCAG 4.1.2)',
+    ]);
+  });
+
+  it('reject a Foundations page that names files or leaves a criterion unproven', () => {
+    const tests = readFileSync('tests/fixtures/uncited-accessibility.tests.txt', 'utf8');
+    expect(citationProblems(fixture('uncited-foundation'), tests, true)).toEqual([
+      'WCAG 1.4.3 names a test or a file; the bullet ends at the value it meets',
+      'WCAG 1.4.3 is claimed in Accessibility but no test title cites (WCAG 1.4.3)',
+      'WCAG 2.5.8 is claimed in Accessibility but no test title cites (WCAG 2.5.8)',
     ]);
   });
 });

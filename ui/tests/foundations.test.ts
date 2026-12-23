@@ -1,16 +1,23 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { render, screen } from '@testing-library/react';
+import { Mail, Save } from 'lucide-react';
+import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
+import { Button } from '../src/components/atoms/button';
+import { Icon } from '../src/components/atoms/icon';
+import { Text } from '../src/components/atoms/text';
 import { contrastRatio } from '../src/foundations/contrast';
 import { contrastPairs, minimumContrast } from '../src/foundations/contrast-pairs';
 import tokens from '../src/tokens/tokens.json';
+import { citationProblems } from './docs-rules';
 
 describe('foundation tokens', () => {
-  it('provides a touch target at least 24 CSS pixels wide', () => {
+  it('provides a touch target at least 24 CSS pixels wide (WCAG 2.5.8)', () => {
     expect(parseFloat(tokens.size.tap)).toBeGreaterThanOrEqual(24);
   });
 
-  it('removes all token durations under reduced motion', () => {
+  it('removes all token durations under reduced motion (WCAG 2.3.3)', () => {
     const css = readFileSync('src/styles/tokens.css', 'utf8');
     const reduced = css.split('@media (prefers-reduced-motion: reduce)')[1];
     for (const name of Object.keys(tokens.motion.duration)) {
@@ -31,7 +38,7 @@ describe('foundation tokens', () => {
     expect(themeReduced).toContain('animation: fade-in var(--mk-motion-reduced-fade) linear;');
   });
 
-  it('stops the spinner and loading bar loops under reduced motion', () => {
+  it('stops the spinner and loading bar loops under reduced motion (WCAG 2.2.2)', () => {
     const theme = readFileSync('src/styles/theme.css', 'utf8');
     const themeReduced = theme.split('@media (prefers-reduced-motion: reduce)')[1]!;
     expect(themeReduced).toMatch(/\.animate-sync,\s*\.animate-loading-bar\s*\{\s*animation: none;/);
@@ -86,7 +93,7 @@ describe('color contrast', () => {
     (pair) => pair.kind !== 'decorative',
   )) {
     for (const mode of ['light', 'dark'] as const) {
-      it(`${foreground} on ${background} meets ${minimumContrast[kind]}:1 in ${mode}`, () => {
+      it(`${foreground} on ${background} meets ${minimumContrast[kind]}:1 in ${mode} (WCAG 1.4.3, 1.4.11)`, () => {
         const ratio = contrastRatio(tokens.color[mode][foreground], tokens.color[mode][background]);
         expect(ratio).toBeGreaterThanOrEqual(minimumContrast[kind]);
       });
@@ -128,7 +135,7 @@ describe('text styles and sizes', () => {
       expect(theme).toContain(`--spacing-control-${size}: var(--mk-size-control-${size});`);
   });
 
-  it('stacks popovers, toasts and tooltips above a modal', () => {
+  it('stacks popovers, toasts and tooltips above a modal (WCAG 2.4.11)', () => {
     const { modal, popover, toast, tooltip } = tokens.zIndex;
     expect(popover).toBeGreaterThan(modal);
     expect(toast).toBeGreaterThan(popover);
@@ -208,7 +215,7 @@ describe('brand files', () => {
     expect(existsSync('src/brands/source/icon-source.svg')).toBe(false);
   });
 
-  it('uses the approved product name in the vector marks', () => {
+  it('uses the approved product name in the vector marks (WCAG 1.1.1)', () => {
     const marks = readdirSync('src/brands/source').filter(
       (name) => name === 'mark.svg' || /^mikairo-logo.*\.svg$/.test(name),
     );
@@ -254,5 +261,51 @@ describe('iconography', () => {
       ),
     );
     expect([...used].filter((name) => !listed.has(name))).toEqual([]);
+  });
+});
+
+// The criteria the Foundations pages claim, each proven here by the piece that applies it.
+describe('foundation criteria', () => {
+  // The owner's rule: every criterion a Foundations page claims is cited by a test here or in
+  // e2e/foundations.a11y.spec.ts, or says what will check it.
+  const tests = ['tests/foundations.test.ts', 'e2e/foundations.a11y.spec.ts']
+    .map((path) => readFileSync(join(process.cwd(), path), 'utf8'))
+    .join('\n');
+  it.each(
+    readdirSync(join(process.cwd(), 'src/foundations')).filter((file) => file.endsWith('.mdx')),
+  )('%s cites a test for every criterion it claims', (file) => {
+    const docs = readFileSync(join(process.cwd(), 'src/foundations', file), 'utf8');
+    expect(citationProblems(docs, tests, true)).toEqual([]);
+  });
+
+  it('names an icon that carries meaning and hides a decorative one (WCAG 1.1.1)', () => {
+    render(
+      createElement(
+        'div',
+        null,
+        createElement(Icon, { icon: Mail, label: 'Email' }),
+        createElement(Icon, { icon: Save }),
+      ),
+    );
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+    expect(screen.getByRole('img', { name: 'Email' })).toBeInTheDocument();
+  });
+
+  it('names a button with an icon by its visible text alone (WCAG 2.5.3)', () => {
+    render(createElement(Button, { icon: Save }, 'Save changes'));
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeInTheDocument();
+  });
+
+  it('takes the heading level from as, never from the text style (WCAG 1.3.1)', () => {
+    render(createElement(Text, { as: 'h2', variant: 'body' }, 'Your habits'));
+    expect(screen.getByRole('heading', { level: 2, name: 'Your habits' })).toBeInTheDocument();
+  });
+
+  it('draws the 2 px action outline on every keyboard focus (WCAG 2.4.7)', () => {
+    const base = readFileSync(join(process.cwd(), 'src/styles/base.css'), 'utf8');
+    expect(base).toMatch(
+      /:focus-visible \{\s*outline: var\(--mk-border-width-focus\) solid var\(--mk-color-action\);/,
+    );
+    expect(tokens.borderWidth.focus).toBe('2px');
   });
 });

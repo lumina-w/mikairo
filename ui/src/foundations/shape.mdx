@@ -36,8 +36,8 @@ Radii stay constant across light and dark modes and reduced motion. Under forced
 
 ## Accessibility
 
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Required control boundaries and focus states need 3:1 with adjacent colors. `border-control` and the `action` outline pass in both modes. Verified by `tests/foundations.test.ts` through the pairs of [Colors](?path=/docs/foundations-colors--docs).
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Provide a visible indicator when the user navigates by keyboard. The base styles draw a 2 px `action` outline on every `:focus-visible` element. Verified by `e2e/components.a11y.spec.ts`, which checks that the first control a keyboard user reaches in each story shows the outline; the outline under forced colors is not verified.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Required control boundaries and focus states need 3:1 with adjacent colors. `border-control` and the `action` outline pass in both modes.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Provide a visible indicator when the user navigates by keyboard. The base styles draw a 2 px `action` outline on every `:focus-visible` element.
 
 ## In code
 

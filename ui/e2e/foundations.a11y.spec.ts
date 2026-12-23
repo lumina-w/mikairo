@@ -33,7 +33,7 @@ test('keeps the documentation in the light theme under a dark OS preference', as
 });
 
 for (const name of documentationPages) {
-  test(`checks text and icon contrast in ${name}`, async ({ page }) => {
+  test(`checks text and icon contrast in ${name} (WCAG 1.4.3, 1.4.11)`, async ({ page }) => {
     await page.goto(`/iframe.html?id=${name}--docs&viewMode=docs`);
     await expect(page.locator('.sbdocs-content table').last()).toBeVisible();
     const results = await new AxeBuilder({ page })

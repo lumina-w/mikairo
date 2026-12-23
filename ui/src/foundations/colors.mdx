@@ -57,9 +57,9 @@ The two modes set `color-scheme` and select the corresponding semantic colors us
 
 ## Accessibility
 
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Convey status through visible text or iconography in addition to color. Every feedback and achievement role above names the label or icon that goes with it. Not yet verified by a test: each component checks it on its own page.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Use 4.5:1 for ordinary text and 3:1 for large text (at least 24 CSS px, or 18.66 CSS px bold). Every text pair the roles define is in the contrast table and passes in both modes. Verified by `tests/foundations.test.ts`, which reads the pairs from `src/foundations/contrast-pairs.ts`; a new role adds its pairs there.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Control boundaries (`border-control`), the `action` focus outline and status indicators need 3:1 and pass in both modes; pairs marked Decorative never identify a control or carry meaning alone. Verified by `tests/foundations.test.ts`, with the same list of pairs.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Convey status through visible text or iconography in addition to color. Every feedback and achievement role above names the label or icon that goes with it. Not yet verified by a test: each component cites it in its own tests as its page moves to the docs standard.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Use 4.5:1 for ordinary text and 3:1 for large text (at least 24 CSS px, or 18.66 CSS px bold). Every text pair the roles define is in the contrast table and passes in both modes.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Control boundaries (`border-control`), the `action` focus outline and status indicators need 3:1 and pass in both modes; pairs marked Decorative never identify a control or carry meaning alone.
 
 ## In code
 

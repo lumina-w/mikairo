@@ -133,8 +133,8 @@ Spacing and breakpoint values remain unchanged across light and dark modes, redu
 
 ## Accessibility
 
-- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content must reflow at 320 CSS px without horizontal scrolling, except content that inherently requires two-dimensional layout, such as a data table. The base layout works below the first 360 px breakpoint and the gutters are fluid. Not verified by a test: no test renders AuthTemplate or another layout at 320 px. This page scrolls horizontally on purpose, to show rulers at their real size.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The AA criterion specifies 24 CSS px targets with defined exceptions. The shared touch target `tap` is 44 CSS px and `control-md` reaches it. The token values are verified by `tests/foundations.test.ts`; the 44 px hit areas of Segment and Tab by their own tests. The other controls are not verified by a test.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content must reflow at 320 CSS px without horizontal scrolling, except content that inherently requires two-dimensional layout, such as a data table. The base layout works below the first 360 px breakpoint and the gutters are fluid. Not yet verified by a test: a 320 px reflow check of the templates, added when the templates move to the docs standard. This page scrolls horizontally on purpose, to show rulers at their real size.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The AA criterion specifies 24 CSS px targets with defined exceptions. The shared touch target `tap` is 44 CSS px and `control-md` reaches it.
 
 ## In code
 

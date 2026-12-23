@@ -88,7 +88,10 @@ read.
 - Accessibility lists the WCAG criteria and a Key and Action table, never
   "Verified by": every criterion it claims is cited in the title of a test
   of the component, as in `it('… (WCAG 2.1.1)')` (owner rule, 22-12-2026;
-  Button's tests wait in `wcagCitationPending`).
+  Button's tests wait in `wcagCitationPending`). Foundations pages follow the
+  same rule with the tests of `tests/foundations.test.ts` and
+  `e2e/foundations.a11y.spec.ts`; a criterion still without its test says
+  "Not yet verified by a test:" and what will check it, never a path.
 - Do and don't is a two-column table with four rows, each with a centered
   PracticeExample. Inside a `<td>`, use `<code>`, not backticks.
 - The page links every library component the source imports.

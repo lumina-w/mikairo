@@ -39,8 +39,8 @@ Light and dark modes require the matching artwork. The on-action variant follows
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). A mark that supplies the accessible name uses "Mi Kairo" as its alternative; a mark beside a visible product name is decorative (`alt=""`). Verified by `tests/foundations.test.ts`, which checks the product name in the vector marks; the Logo atom applies it through its `label` (`role="img"` with that name) and stays decorative without one.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A mark used to identify a control needs 3:1 against its adjacent colors; the Mark contrast table shows the ratio of each treatment on its background. `src/foundations/contrast-pairs.ts` verifies `action` on `bg` and `surface`, `streak` on `surface` and `on-action` on `action` in both themes; the `streak` dot on an `action` fill is not verified yet.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). A mark that supplies the accessible name uses "Mi Kairo" as its alternative; a mark beside a visible product name is decorative (`alt=""`). The Logo atom applies it through its `label` (`role="img"` with that name) and stays decorative without one.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A mark used to identify a control needs 3:1 against its adjacent colors; the Mark contrast table shows the ratio of each treatment on its background. `action` on `bg` and `surface`, `streak` on `surface` and `on-action` on `action` meet 3:1 in both themes. Not yet verified by a test: the `streak` dot on an `action` fill, which gets its contrast pair when the Brand page moves to the docs standard.
 
 ## In code
 
