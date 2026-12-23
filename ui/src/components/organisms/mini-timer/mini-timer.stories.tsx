@@ -1,9 +1,14 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { MiniTimer } from '@/components/organisms/mini-timer';
 
-// A typed decorator: an inline one would make Storybook infer the union props as never.
-const frame: Decorator = (Story) => (
-  <div className="w-full max-w-90 p-2">
+// A typed decorator: an inline one would make Storybook infer the union props as never. The
+// floating card takes the width of a phone; the header pill keeps its own width, centred.
+const frame: Decorator = (Story, { args }) => (
+  <div
+    className={
+      args.layout === 'header' ? 'flex w-full max-w-90 justify-center p-2' : 'w-full max-w-90 p-2'
+    }
+  >
     <Story />
   </div>
 );

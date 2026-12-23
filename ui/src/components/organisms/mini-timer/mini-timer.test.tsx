@@ -29,7 +29,7 @@ const base: MiniTimerProps = {
 };
 
 describe('MiniTimer', () => {
-  it('links to the session, named by the habit, the phase and the time in words', () => {
+  it('links to the session, named by the habit, the phase and the time in words (WCAG 2.4.4)', () => {
     render(<MiniTimer {...base} />);
     const link = screen.getByRole('link');
     expect(link).toHaveAttribute('href', '/sessions/active');
@@ -37,7 +37,7 @@ describe('MiniTimer', () => {
     expect(link).not.toContainElement(screen.queryByRole('timer'));
   });
 
-  it('pauses with its button, which is not part of the link', async () => {
+  it('pauses with its button, which is not part of the link (WCAG 4.1.2)', async () => {
     const onPause = vi.fn();
     render(<MiniTimer {...base} onPause={onPause} />);
     const pause = screen.getByRole('button', { name: 'Pause' });
@@ -53,7 +53,7 @@ describe('MiniTimer', () => {
     expect(onResume).toHaveBeenCalledOnce();
   });
 
-  it('keeps the focus on the button when Pause becomes Resume', async () => {
+  it('keeps the focus on the button when Pause becomes Resume (WCAG 2.4.3)', async () => {
     const { rerender } = render(<MiniTimer {...base} />);
     const button = screen.getByRole('button', { name: 'Pause' });
     button.focus();
@@ -62,7 +62,7 @@ describe('MiniTimer', () => {
     expect(button).toHaveFocus();
   });
 
-  it('reaches the link, then the button, with Tab', async () => {
+  it('reaches the link, then the button, with Tab (WCAG 2.4.3)', async () => {
     render(<MiniTimer {...base} />);
     await userEvent.tab();
     expect(screen.getByRole('link')).toHaveFocus();
@@ -85,5 +85,26 @@ describe('MiniTimer', () => {
   it('puts the habit and the phase on one line in the header', () => {
     render(<MiniTimer {...base} layout="header" phaseLabel="Focus" />);
     expect(screen.getByRole('link')).toHaveAccessibleName('Read · Focus 18 minutes 5 seconds left');
+  });
+
+  it('hides the phase dot and the digits, and reads the time in words (WCAG 1.1.1)', () => {
+    const { container } = render(<MiniTimer {...base} />);
+    const root = container.querySelector('[data-layout]')!;
+    expect(root.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('link')).toHaveAccessibleName(/18 minutes 5 seconds left$/);
+    expect(screen.getByText('18:05').closest('[aria-hidden="true"]')).not.toBeNull();
+  });
+
+  it('writes the phase in the phase line, not only in the dot colour (WCAG 1.4.1)', () => {
+    render(<MiniTimer {...base} phase="break" phaseLabel="Break · cycle 2 of 4" />);
+    expect(screen.getByText('Break · cycle 2 of 4')).toBeVisible();
+  });
+
+  it('keeps the button at 44 px floating and 32 px in the header, the link over the rest (WCAG 2.5.8)', () => {
+    const { rerender } = render(<MiniTimer {...base} />);
+    expect(screen.getByRole('button', { name: 'Pause' })).toHaveClass('size-tap');
+    expect(screen.getByRole('link')).toHaveClass('after:inset-0');
+    rerender(<MiniTimer {...base} layout="header" phaseLabel="Focus" />);
+    expect(screen.getByRole('button', { name: 'Pause' })).toHaveClass('size-8');
   });
 });
