@@ -32,9 +32,11 @@ DeletionSheet is a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) that r
 
 The parts are 16 px apart.
 
-<ThemePreview of={DeletionSheetStories.Playground} />
+<ThemePreview of={DeletionSheetStories.Playground} layout="light" />
 
 ## Variants
+
+The confirmation follows how the person signs in, and the export offer shows unless an archive is fresh.
 
 ### Password account
 
@@ -44,7 +46,12 @@ A password field to sign in again, then the email.
 
 **When not to use:** an account that signs in with Google only.
 
-<ThemePreview of={DeletionSheetStories.Playground} />
+<ThemePreview of={DeletionSheetStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Confirmation', component: 'Molecules/FormField', value: 'password, then email' }]}
+/>
 
 ### Google account
 
@@ -54,7 +61,12 @@ A [ProviderButton](?path=/docs/molecules-providerbutton--docs) to sign in again 
 
 **When not to use:** an account with a password; ask for it.
 
-<ThemePreview of={DeletionSheetStories.GoogleAccount} />
+<ThemePreview of={DeletionSheetStories.GoogleAccount} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Sign in again', component: 'Molecules/ProviderButton', value: 'google' }]}
+/>
 
 ### Without export
 
@@ -64,82 +76,173 @@ No "Export first", when the person just downloaded the archive.
 
 **When not to use:** otherwise; offer the export.
 
-<ThemePreview of={DeletionSheetStories.WithoutExport} />
+<ThemePreview of={DeletionSheetStories.WithoutExport} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Export first', component: 'Atoms/Button', value: 'left out' }]}
+/>
 
 ## Sizes
 
-DeletionSheet takes its layout from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs); its content scrolls on short screens, between the title and the actions.
+DeletionSheet takes its size from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs); its content scrolls on short screens, between the title and the actions.
 
-<table>
-  <thead>
-    <tr>
-      <th>Layout</th>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Sheet, below 768 px</td>
-      <td>The full width, on the bottom edge, with the handle.</td>
-      <td>Phones.</td>
-      <ThemePreview of={DeletionSheetStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Modal, from 768 px</td>
-      <td>Up to 480 px wide, centred, without the handle.</td>
-      <td>Tablets and desktops.</td>
-      <ThemePreview of={DeletionSheetStories.Modal} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Default
+
+The parts sit in one column 16 px apart, and the two actions share the footer at equal widths.
+
+**When to use:** every account deletion.
+
+**When not to use:** deleting a habit or a log; use a [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs).
+
+<ThemePreview of={DeletionSheetStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between parts', token: '--mk-space-4', utility: 'gap-4' },
+    { part: 'Gap between actions', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Blocked</td>
-      <td>
-        <code>deleteDisabled</code> is true, such as before the email is typed: Delete stays
-        focusable, ignores presses and gives its reason in a Tooltip.
-      </td>
-      <ThemePreview of={DeletionSheetStories.Blocked} layout="cells" />
-    </tr>
-    <tr>
-      <td>Deleting</td>
-      <td>
-        <code>deleting</code> is true: Delete shows a spinner, is busy and ignores presses.
-      </td>
-      <ThemePreview of={DeletionSheetStories.Deleting} layout="cells" />
-    </tr>
-    <tr>
-      <td>Sign-in failed</td>
-      <td>The password is not right: the product shows a Banner over the list.</td>
-      <ThemePreview of={DeletionSheetStories.WrongPassword} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 Enter in a field deletes, like Delete, once nothing blocks it. The product owns `open`: Keep, the X, Escape and the swipe call `onClose`, and nothing changes.
+
+### Blocked
+
+`deleteDisabled` is true, such as before the email is typed: Delete stays focusable, ignores presses and gives its reason in a Tooltip.
+
+**When to use:** until the confirmation is complete.
+
+**When not to use:** to hide Delete; it stays with its reason.
+
+<ThemePreview of={DeletionSheetStories.Blocked} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Delete, blocked',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+### Deleting
+
+`deleting` is true: Delete shows a spinner, is busy and ignores presses.
+
+**When to use:** while the API closes the account.
+
+**When not to use:** before the person presses Delete.
+
+<ThemePreview of={DeletionSheetStories.Deleting} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Delete, busy', component: 'Atoms/Button', value: 'loading, aria-busy' }]}
+/>
+
+### Sign-in failed
+
+The password is not right: the product shows a Banner over the list.
+
+**When to use:** the API refuses the sign-in.
+
+**When not to use:** an empty field; the field says so itself.
+
+<ThemePreview of={DeletionSheetStories.WrongPassword} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Banner',
+      component: 'Molecules/Banner',
+      token: '--mk-color-danger-subtle',
+      value: 'tone error',
+    },
+  ]}
+/>
+
+## Responsive
+
+The [BottomSheet](?path=/docs/organisms-bottomsheet--docs) switches the shell by the screen width; the content stays one column.
+
+### Phone
+
+Below 768 px the sheet rises from the bottom edge, the full width, with the handle.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={DeletionSheetStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Shell',
+      component: 'Organisms/BottomSheet',
+      token: '--mk-radius-sheet',
+      value: 'sheet',
+    },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the sheet turns into a modal up to 480 px wide, centred, without the handle.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={DeletionSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Modal width',
+      token: '--mk-container-modal',
+      utility: 'md:max-w-(--mk-container-modal)',
+    },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the modal keeps its 480 px.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={DeletionSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Modal width', token: '--mk-container-modal', value: '480 px' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Gap between parts', token: '--mk-space-4' },
-    { part: 'Gap between actions', token: '--mk-space-3' },
-    { part: 'Delete', token: '--mk-color-danger' },
+    {
+      part: 'Delete',
+      component: 'Atoms/Button',
+      token: '--mk-color-danger',
+      value: 'danger, Trash2',
+    },
+    { part: 'Keep', component: 'Atoms/Button', value: 'ghost' },
+    { part: 'Divider', component: 'Atoms/Divider', token: '--mk-color-border' },
   ]}
 />
 
@@ -159,10 +262,10 @@ The sheet, the list, the fields and the buttons keep their own tokens; see their
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a modal `dialog` named by its title and described by what happens; what is deleted is a list; the fields are in a form whose submit button is Delete. Verified by `src/components/organisms/deletion-sheet/deletion-sheet.test.tsx`.
-- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: what is deleted, the export, the confirmation, then Keep and Delete. Verified by `src/components/organisms/deletion-sheet/deletion-sheet.test.tsx`.
-- [3.3.4 Error Prevention (Legal, Financial, Data)](https://www.w3.org/TR/WCAG22/#error-prevention-legal-financial-data). A submission that deletes data is checked and reversible. The person signs in again and types the email before Delete, and the deletion can be cancelled during the grace days. Verified by `src/components/organisms/deletion-sheet/deletion-sheet.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked Delete is `aria-disabled` and described by its reason, and a deleting one is `aria-busy`. Verified by `src/components/organisms/deletion-sheet/deletion-sheet.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a modal `dialog` named by its title and described by what happens; what is deleted is a list; the fields are in a form whose submit button is Delete.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: what is deleted, the export, the confirmation, then Keep and Delete.
+- [3.3.4 Error Prevention (Legal, Financial, Data)](https://www.w3.org/TR/WCAG22/#error-prevention-legal-financial-data). A submission that deletes data is checked first. Delete stays blocked until the person signs in again and types the email.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked Delete is `aria-disabled` and described by its reason, and a deleting one is `aria-busy`.
 
 <table>
   <thead>

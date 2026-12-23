@@ -122,10 +122,10 @@ export function DeletionSheet({
       onClose={onClose}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" fullWidth onClick={onClose}>
             {cancelLabel}
           </Button>
-          <Button type="submit" form={formId} variant="danger" icon={Trash2} {...blocked}>
+          <Button type="submit" form={formId} variant="danger" icon={Trash2} fullWidth {...blocked}>
             {deleteLabel}
           </Button>
         </>

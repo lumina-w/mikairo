@@ -21,7 +21,7 @@ const base: DeletionSheetProps = {
 };
 
 describe('DeletionSheet', () => {
-  it('is a modal dialog named by its title and described by what happens', () => {
+  it('is a modal dialog named by its title and described by what happens (WCAG 1.3.1)', () => {
     render(<DeletionSheet {...base} />);
     const dialog = screen.getByRole('dialog', { name: 'Delete your account?' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
@@ -30,7 +30,7 @@ describe('DeletionSheet', () => {
     );
   });
 
-  it('lists what is deleted before the confirmation fields', () => {
+  it('lists what is deleted before the confirmation fields (WCAG 1.3.1, 1.3.2)', () => {
     render(<DeletionSheet {...base} />);
     const list = screen.getByRole('list');
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
@@ -75,7 +75,7 @@ describe('DeletionSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps a blocked Delete focusable, says why and does not delete', async () => {
+  it('keeps a blocked Delete focusable, says why and does not delete (WCAG 3.3.4, 4.1.2)', async () => {
     const onDelete = vi.fn();
     render(
       <DeletionSheet
@@ -93,7 +93,7 @@ describe('DeletionSheet', () => {
     expect(onDelete).not.toHaveBeenCalled();
   });
 
-  it('marks Delete busy while the account is closed', async () => {
+  it('marks Delete busy while the account is closed (WCAG 4.1.2)', async () => {
     const onDelete = vi.fn();
     render(
       <DeletionSheet
@@ -107,5 +107,15 @@ describe('DeletionSheet', () => {
     expect(remove).toHaveAttribute('aria-busy', 'true');
     await userEvent.click(remove);
     expect(onDelete).not.toHaveBeenCalled();
+  });
+
+  it('stretches each footer action to its share of the row, a blocked one with its reason too (WCAG 1.4.10)', () => {
+    render(
+      <DeletionSheet {...base} deleteDisabled deleteDisabledReason="Type your email to confirm" />,
+    );
+    const footer = document.querySelector('[data-part="footer"]');
+    expect(footer?.children).toHaveLength(2);
+    // A blocked action sits in its Tooltip wrapper, which must fill the share as well.
+    for (const action of Array.from(footer?.children ?? [])) expect(action).toHaveClass('w-full');
   });
 });
