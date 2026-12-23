@@ -17,7 +17,7 @@ const inTrack: Decorator = (Story, { parameters }) => (
       }
       className={cn(
         (parameters as { scale?: boolean }).scale
-          ? 'grid w-60 grid-cols-5 gap-2'
+          ? 'grid w-fit grid-cols-1'
           : cn(
               'inline-flex rounded-control bg-surface-sunken p-1',
               (parameters as { track?: 'sm' | 'md' }).track === 'sm'
