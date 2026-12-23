@@ -31,9 +31,11 @@ A habit picker list lets the person pick one or several of their habits: the hab
 7. **Meta (optional):** a second line in the `caption` style in `fg-muted`, which describes the control.
 8. **Message (with `max`):** a polite status line under the rows with `maxReachedMessage` once `max` habits are picked.
 
-<ThemePreview of={HabitPickerListStories.Playground} />
+<ThemePreview of={HabitPickerListStories.Playground} layout="light" />
 
 ## Variants
+
+One habit with radios, or several with checkboxes.
 
 ### Single
 
@@ -43,9 +45,12 @@ A radio group: one tab stop, the arrow keys move the choice, a click on a row pi
 
 **When not to use:** more than one habit can be picked; use `multiple`.
 
-<ThemePreview of={HabitPickerListStories.Single} />
+<ThemePreview of={HabitPickerListStories.Single} layout="rows" />
 
-<ComponentTokens rows={[{ part: 'Picked radio', token: '--mk-color-action' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Picked radio', component: 'Atoms/Radio', token: '--mk-color-action' }]}
+/>
 
 ### Multiple
 
@@ -55,106 +60,205 @@ A group of checkboxes, each its own tab stop; the list reports the picked ids in
 
 **When not to use:** exactly one habit is needed; use `single`, so a second pick replaces the first.
 
-<ThemePreview of={HabitPickerListStories.Multiple} />
+<ThemePreview of={HabitPickerListStories.Multiple} layout="rows" />
 
-<ComponentTokens rows={[{ part: 'Picked box', token: '--mk-color-action' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Picked box', component: 'Atoms/Checkbox', token: '--mk-color-action' }]}
+/>
 
 ## Sizes
 
-HabitPickerList has one size: it fills the width of its container, and each row is at least 44 px high and grows when the name or the second line wraps. The previews show it at 320 px, a phone's width.
+HabitPickerList has one size.
 
-<table>
-  <thead>
-    <tr>
-      <th>Rows</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>With a second line</td>
-      <td>
-        A row with <code>meta</code> shows it in the <code>caption</code> style under the name.
-      </td>
-      <ThemePreview of={HabitPickerListStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Default
+
+It fills the width of its container; each row is at least 44 px high and grows when the name or the second line wraps. A row with `meta` shows it in the `caption` style under the name.
+
+**When to use:** every habit list, in a page, a Dialog or a BottomSheet.
+
+**When not to use:** a list squeezed beside other content; give it the full width of its column.
+
+<ThemePreview of={HabitPickerListStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row height, control square', token: '--mk-size-tap', utility: 'min-h-tap size-tap' },
+    { part: 'Gap inside a row', token: '--mk-gap-inline', utility: 'gap-inline' },
+    {
+      part: 'Meta',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption-font-size',
+      value: 'caption',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Picked</td>
-      <td>
-        The radio shows its dot or the box its check, in <code>action</code>. The list owns the
-        picked ids from <code>defaultValue</code>, or the product owns them through{' '}
-        <code>value</code> and <code>onValueChange</code>.
-      </td>
-      <ThemePreview of={HabitPickerListStories.Multiple} layout="cells" />
-    </tr>
-    <tr>
-      <td>Disabled habit</td>
-      <td>
-        A habit with <code>disabled</code> and <code>disabledReason</code>: its name turns{' '}
-        <code>fg-subtle</code>, its control stays focusable but cannot be picked, and a tooltip on
-        it says why on hover and on focus.
-      </td>
-      <ThemePreview of={HabitPickerListStories.Single} layout="cells" />
-    </tr>
-    <tr>
-      <td>Maximum reached</td>
-      <td>
-        Once <code>max</code> habits are picked in <code>multiple</code>, the unpicked rows are
-        blocked with <code>maxReachedMessage</code> in their tooltip, and the message shows under
-        the rows and is announced.
-      </td>
-      <ThemePreview of={HabitPickerListStories.MaxReached} layout="cells" />
-    </tr>
-    <tr>
-      <td>Searching</td>
-      <td>
-        With <code>searchLabel</code>, the rows whose name holds the text stay, whatever the case
-        and the accents; a picked habit stays picked while it is hidden. When none matches,{' '}
-        <code>noMatchesLabel</code> takes the place of the rows.
-      </td>
-      <ThemePreview of={HabitPickerListStories.WithSearch} layout="cells" />
-    </tr>
-    <tr>
-      <td>Empty</td>
-      <td>
-        With no habits, <code>emptyLabel</code> takes the place of the rows and the search field
-        hides.
-      </td>
-      <ThemePreview of={HabitPickerListStories.Empty} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The list owns the picked ids from `defaultValue`, or the product owns them through `value` and `onValueChange`.
+
+### Picked
+
+The radio shows its dot or the box its check, in `action`.
+
+**When to use:** shown by itself once the person picks a habit, or from `defaultValue` or `value`.
+
+**When not to use:** to suggest a habit the person did not pick; leave it unpicked.
+
+<ThemePreview of={HabitPickerListStories.Multiple} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Check', component: 'Atoms/Checkbox', token: '--mk-color-action', value: 'checked' },
+  ]}
+/>
+
+### Disabled habit
+
+A habit with `disabled` and `disabledReason`: its name turns `fg-subtle`, its control stays focusable but cannot be picked, and a tooltip on it says why on hover and on focus.
+
+**When to use:** a habit that exists but cannot be picked here, such as one already linked to another goal.
+
+**When not to use:** a habit that never belongs in the list; leave it out.
+
+<ThemePreview of={HabitPickerListStories.Single} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Disabled name',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-subtle',
+      utility: 'text-fg-subtle',
+    },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+### Maximum reached
+
+Once `max` habits are picked in `multiple`, the unpicked rows are blocked with `maxReachedMessage` in their tooltip, and the message shows under the rows and is announced.
+
+**When to use:** a goal that allows only a few habits.
+
+**When not to use:** `single`; a second pick there replaces the first.
+
+<ThemePreview of={HabitPickerListStories.MaxReached} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Message',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
+
+### Searching
+
+With `searchLabel`, the rows whose name holds the text stay, whatever the case and the accents; a picked habit stays picked while it is hidden. When none matches, `noMatchesLabel` takes the place of the rows.
+
+**When to use:** a long list of habits.
+
+**When not to use:** three or four habits; they fit without a search.
+
+<ThemePreview of={HabitPickerListStories.WithSearch} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Search field', component: 'Molecules/SearchField', value: 'searchLabel' },
+    { part: 'Gap under the field', token: '--mk-gap-stack', utility: 'gap-stack' },
+  ]}
+/>
+
+### Empty
+
+With no habits, `emptyLabel` takes the place of the rows and the search field hides.
+
+**When to use:** shown by itself when the person has no habits of the kind asked.
+
+**When not to use:** a list still loading; show a Skeleton.
+
+<ThemePreview of={HabitPickerListStories.Empty} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Empty text', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'bodySm' },
+  ]}
+/>
+
+## Responsive
+
+The list fills its container at every size; the names and the second lines wrap.
+
+### Phone
+
+Below 768 px the list takes the width of the page or the sheet, and a long name wraps under itself.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitPickerListStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Name, meta', utility: 'min-w-0 flex-1', value: 'wrap' }]}
+/>
+
+### Tablet
+
+From 768 px the list sits in a Dialog or a form column; the rows keep their height.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitPickerListStories.Multiple} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List', utility: 'flex flex-col', value: 'width of the column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the list stretches with its column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitPickerListStories.WithSearch} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List', utility: 'min-w-0', value: 'width of the column' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Row height and control square', token: '--mk-size-tap' },
-    { part: 'Line between rows', token: '--mk-color-border' },
-    { part: 'Gap inside a row', token: '--mk-gap-inline' },
-    { part: 'Gap under the search field', token: '--mk-gap-stack' },
-    { part: 'Name', token: '--mk-text-style-label' },
-    { part: 'Meta', token: '--mk-text-style-caption' },
-    { part: 'Meta and empty text', token: '--mk-color-fg-muted' },
-    { part: 'Disabled name', token: '--mk-color-fg-subtle' },
-    { part: 'Category dot', token: '--mk-size-indicator-dot' },
+    { part: 'Line between rows', token: '--mk-color-border', utility: 'border-border' },
+    {
+      part: 'Name',
+      component: 'Atoms/Label',
+      token: '--mk-text-style-label-font-size',
+      value: 'label',
+    },
+    { part: 'Meta', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Category dot', component: 'Atoms/CategoryDot', token: '--mk-size-indicator-dot' },
   ]}
 />
 
@@ -166,13 +270,13 @@ HabitPickerList has one size: it fills the width of its container, and each row 
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The rows are a fieldset named by its legend, and in `single` a `radiogroup` named by it too; each control is named by the habit's name and described by its second line. Verified by `src/components/organisms/habit-picker-list/habit-picker-list.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The category dot is decorative, the name says the habit; a picked radio shows a dot and a picked box a check. Verified by `src/components/organisms/habit-picker-list/habit-picker-list.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. In `single` the group is one tab stop and the arrow keys move and pick; in `multiple` Tab reaches each box and Space toggles it. Verified by `src/components/organisms/habit-picker-list/habit-picker-list.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 px. The whole row, at least 44 px high, picks the habit, and each control sits in a 44 px square. Verified by `src/components/organisms/habit-picker-list/habit-picker-list.test.tsx`.
-- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Inputs have labels. A blocked habit says why in a tooltip that also describes its control, and the maximum is announced once reached. Verified by `src/components/organisms/habit-picker-list/habit-picker-list.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name, role and state. A blocked control is `aria-disabled` and stays focusable. Verified by `src/components/organisms/habit-picker-list/habit-picker-list.test.tsx`.
-- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The maximum message and the search's match count are polite status regions. Verified by `src/components/organisms/habit-picker-list/habit-picker-list.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The rows are a fieldset named by its legend, and in `single` a `radiogroup` named by it too; each control is named by the habit's name and described by its second line.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The category dot is decorative, the name says the habit; a picked radio shows a dot and a picked box a check.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. In `single` the group is one tab stop and the arrow keys move and pick; in `multiple` Tab reaches each box and Space toggles it.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 px. The whole row, at least 44 px high, picks the habit, and each control sits in a 44 px square.
+- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Inputs have labels. A blocked habit says why in a tooltip that also describes its control, and the maximum is announced once reached.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name, role and state. A blocked control is `aria-disabled` and stays focusable.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The maximum message and the search's match count are polite status regions.
 
 <table>
   <thead>

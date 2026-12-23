@@ -18,11 +18,16 @@ const habits: HabitPickerItem[] = [
 
 // A plain Decorator: inferred from HabitPickerList, its args would be the intersection of both
 // modes, which is never.
-const phoneWidth: Decorator = (Story) => (
-  <div className="w-84 p-2">
-    <Story />
-  </div>
-);
+// With no habits only the legend and one sentence remain: the frame hugs them, and drops its bottom
+// padding because the sentence brings its own.
+const phoneWidth: Decorator = (Story, { args }) => {
+  const empty = Array.isArray(args.habits) && args.habits.length === 0;
+  return (
+    <div className={empty ? 'w-fit max-w-84 px-2 pt-2' : 'w-full max-w-84 p-2'}>
+      <Story />
+    </div>
+  );
+};
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {

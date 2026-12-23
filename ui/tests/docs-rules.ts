@@ -334,7 +334,6 @@ export const legacyPages = new Set([
   'organisms/focus-timer',
   'organisms/group-result-card',
   'organisms/habit-card',
-  'organisms/habit-picker-list',
   'organisms/heatmap',
   'organisms/horizon-card',
   'organisms/log-sheet',

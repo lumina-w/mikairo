@@ -27,7 +27,7 @@ const search = {
 };
 
 describe('HabitPickerList', () => {
-  it('renders on the server and names the group with its legend', () => {
+  it('renders on the server and names the group with its legend (WCAG 1.3.1)', () => {
     const html = renderToStaticMarkup(<HabitPickerList {...base} mode="single" />);
     expect(html).toContain('Lectura');
     render(<HabitPickerList {...base} mode="multiple" />);
@@ -35,14 +35,14 @@ describe('HabitPickerList', () => {
     expect(screen.getAllByRole('checkbox')).toHaveLength(4);
   });
 
-  it('names each control by the habit and describes it with its second line', () => {
+  it('names each control by the habit and describes it with its second line (WCAG 1.3.1, 4.1.2)', () => {
     render(<HabitPickerList {...base} mode="single" />);
     const read = screen.getByRole('radio', { name: 'Lectura' });
     expect(read).toHaveAccessibleDescription('Personal growth');
     expect(screen.getByRole('radio', { name: 'Correr' })).not.toHaveAttribute('aria-describedby');
   });
 
-  it('single: a radio group with one tab stop, arrow keys and a click anywhere on the row', async () => {
+  it('single: a radio group with one tab stop, arrow keys and a click anywhere on the row (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<HabitPickerList {...base} mode="single" onValueChange={onValueChange} />);
@@ -72,7 +72,7 @@ describe('HabitPickerList', () => {
     expect(screen.getByRole('radio', { name: 'Lectura' })).toBeChecked();
   });
 
-  it('keeps a disabled habit focusable, unpickable and says why', async () => {
+  it('keeps a disabled habit focusable, unpickable and says why (WCAG 3.3.2, 4.1.2)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<HabitPickerList {...base} mode="single" onValueChange={onValueChange} />);
@@ -118,7 +118,7 @@ describe('HabitPickerList', () => {
     expect(screen.getByTestId('picked')).toHaveTextContent('run,read');
   });
 
-  it('multiple: blocks the unpicked habits at the maximum and announces why', async () => {
+  it('multiple: blocks the unpicked habits at the maximum and announces why (WCAG 3.3.2, 4.1.3)', async () => {
     const user = userEvent.setup();
     render(
       <HabitPickerList
@@ -146,7 +146,32 @@ describe('HabitPickerList', () => {
     );
   });
 
-  it('filters by name with the search field, ignoring case and accents', async () => {
+  it('multiple: Tab reaches each box and Space toggles it (WCAG 2.1.1)', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<HabitPickerList {...base} mode="multiple" onValueChange={onValueChange} />);
+    await user.tab();
+    expect(screen.getByRole('checkbox', { name: 'Lectura' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('checkbox', { name: 'Correr' })).toHaveFocus();
+    await user.keyboard(' ');
+    expect(onValueChange).toHaveBeenLastCalledWith(['run']);
+  });
+
+  it('says the habit in words and the pick with a mark, never by colour alone (WCAG 1.4.1)', () => {
+    const { container } = render(<HabitPickerList {...base} mode="single" defaultValue="read" />);
+    for (const row of container.querySelectorAll('[data-part="row"]'))
+      expect(row.children[1]).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('radio', { name: 'Lectura' })).toBeChecked();
+    expect(
+      screen.getByRole('radio', { name: 'Lectura' }).querySelector('[data-part="dot"]'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('radio', { name: 'Correr' }).querySelector('[data-part="dot"]'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('filters by name with the search field, ignoring case and accents, and announces the count (WCAG 4.1.3)', async () => {
     const user = userEvent.setup();
     render(
       <HabitPickerList
@@ -192,7 +217,7 @@ describe('HabitPickerList', () => {
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
   });
 
-  it('makes each row at least 44 px high with its control in a 44 px square', () => {
+  it('makes each row at least 44 px high with its control in a 44 px square (WCAG 2.5.8)', () => {
     render(<HabitPickerList {...base} mode="single" />);
     const row = screen.getByText('Lectura').closest('[data-part="row"]');
     expect(row).toHaveClass('min-h-tap');
