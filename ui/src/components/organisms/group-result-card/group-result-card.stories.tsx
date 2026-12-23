@@ -3,8 +3,9 @@ import { Text } from '@/components/atoms/text';
 import { GroupResultCard } from '@/components/organisms/group-result-card';
 
 /** A phone-wide column, like the summary of a report. */
-const inColumn: Decorator = (Story) => (
-  <div className="w-96">
+// A phone column; `wide` gives the 640 px of a tablet or desktop column instead.
+const inColumn: Decorator = (Story, { parameters }) => (
+  <div className={parameters.wide ? 'w-full max-w-160' : 'w-full max-w-96'}>
     <Story />
   </div>
 );
@@ -139,3 +140,6 @@ export const NotEvaluated: Story = {
     ),
   },
 };
+
+// From 512 px of content the figures take three columns.
+export const Wide: Story = { tags: ['!dev'], parameters: { wide: true } };

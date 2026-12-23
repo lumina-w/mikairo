@@ -31,7 +31,7 @@ const figure = (label: string) =>
   screen.getByText(label).closest('p')!.parentElement as HTMLElement;
 
 describe('GroupResultCard', () => {
-  it('is a region named by its title, with the heading level asked for', () => {
+  it('is a region named by its title heading, with the heading level asked for (WCAG 1.3.1, 2.4.6)', () => {
     const { rerender } = render(<GroupResultCard {...base} />);
     const region = screen.getByRole('region', { name: 'All habits' });
     expect(within(region).getByRole('heading', { level: 2, name: 'All habits' })).toBeVisible();
@@ -50,7 +50,7 @@ describe('GroupResultCard', () => {
     expect(container.querySelector('[data-result]')).toHaveAttribute('data-result', result);
   });
 
-  it('shows the six figures formatted in the locale', () => {
+  it('shows the six figures, each next to its label, formatted in the locale (WCAG 1.3.1, 2.4.6)', () => {
     render(<GroupResultCard {...base} />);
     expect(within(figure('Compliance')).getByText('90%')).toBeInTheDocument();
     expect(within(figure('Compliance')).getByText('27 of 30 due, 27 required')).toBeInTheDocument();
@@ -86,5 +86,23 @@ describe('GroupResultCard', () => {
     );
     expect(screen.getByText('One habit is not evaluated this week.')).toBeInTheDocument();
     expect(container.querySelector('button, a, [tabindex]')).not.toBeInTheDocument();
+  });
+
+  it('writes each result in words with its own icon, not only in a colour (WCAG 1.4.1)', () => {
+    const icons = new Set<string>();
+    for (const [result, label] of [
+      ['approved', 'Approved'],
+      ['approved_target', 'Approved at target'],
+      ['failed', 'Failed'],
+    ] as const) {
+      const { unmount } = render(<GroupResultCard {...base} result={result} resultLabel={label} />);
+      const pill = screen.getByText(label).closest('[data-tone]') as HTMLElement;
+      expect(pill).toHaveTextContent(label);
+      const icon = pill.querySelector('svg');
+      expect(icon).not.toBeNull();
+      icons.add(icon!.getAttribute('class') ?? '');
+      unmount();
+    }
+    expect(icons.size).toBe(3);
   });
 });
