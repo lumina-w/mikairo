@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { PeriodResultRow } from '@/components/molecules/period-result-row';
 
 describe('PeriodResultRow', () => {
-  it('shows the period, the total and the result in words', () => {
+  it('shows the period, the total and the result in words, not by colour alone (WCAG 1.4.1)', () => {
     const { container } = render(
       <PeriodResultRow period="Mon 8 Dec" state="partial" stateLabel="Partial" total="2,100 ml" />,
     );
@@ -44,7 +44,7 @@ describe('PeriodResultRow', () => {
     );
   });
 
-  it('shows the freeze and the streak after the period', () => {
+  it('shows the freeze and the streak after the period, the flame named in words (WCAG 1.1.1)', () => {
     render(
       <PeriodResultRow
         freezeLabel="Freeze used"
@@ -61,10 +61,10 @@ describe('PeriodResultRow', () => {
       'data-tone',
       'info',
     );
-    expect(screen.getByLabelText('12 day streak')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: '12 day streak' })).toBeInTheDocument();
   });
 
-  it('renders as a list item in a list', () => {
+  it('renders as a list item in a list (WCAG 1.3.1)', () => {
     render(
       <ul>
         <PeriodResultRow as="li" period="p" state="target" stateLabel="Target" total="1" />

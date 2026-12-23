@@ -26,9 +26,11 @@ A period result row is one evaluated period of a habit in its history, from `GET
 4. **Freeze pill (optional):** a shield in the info tone when a freeze kept the streak.
 5. **Streak (optional):** the flame and the streak after the period.
 
-<ThemePreview of={PeriodResultRowStories.Playground} />
+<ThemePreview of={PeriodResultRowStories.Playground} layout="light" />
 
 ## Variants
+
+One variant per result the API sends, plus the freeze pill and the compliance of a longer horizon.
 
 ### Day at target
 
@@ -38,7 +40,19 @@ A trophy in gold: the day reached the target (`target`).
 
 **When not to use:** for a longer period; it ends in `approved_target`.
 
-<ThemePreview of={PeriodResultRowStories.Playground} />
+<ThemePreview of={PeriodResultRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-reward-subtle',
+      value: 'gold, Trophy',
+    },
+  ]}
+/>
 
 ### Day partial
 
@@ -48,7 +62,19 @@ A check in a circle in green: the day passed the minimum without the target (`pa
 
 **When not to use:** to show the day as failed; a partial day counts as met.
 
-<ThemePreview of={PeriodResultRowStories.Partial} />
+<ThemePreview of={PeriodResultRowStories.Partial} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, CircleCheck',
+    },
+  ]}
+/>
 
 ### Day at the minimum
 
@@ -58,7 +84,19 @@ A check in green: the day met the minimum, or stayed at the limit of a habit to 
 
 **When not to use:** for a longer period; it ends in `approved`.
 
-<ThemePreview of={PeriodResultRowStories.Minimum} />
+<ThemePreview of={PeriodResultRowStories.Minimum} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, Check',
+    },
+  ]}
+/>
 
 ### Failed
 
@@ -68,7 +106,19 @@ A cross in danger: the period missed the minimum (`failed`).
 
 **When not to use:** for a day a freeze protected; add the freeze pill.
 
-<ThemePreview of={PeriodResultRowStories.Failed} />
+<ThemePreview of={PeriodResultRowStories.Failed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-danger-subtle',
+      value: 'danger, CircleX',
+    },
+  ]}
+/>
 
 ### Frozen
 
@@ -78,7 +128,19 @@ The result and a freeze pill: a freeze kept the streak through the period (`prot
 
 **When not to use:** to replace the result; the period still failed.
 
-<ThemePreview of={PeriodResultRowStories.Frozen} />
+<ThemePreview of={PeriodResultRowStories.Frozen} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Freeze',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'info, ShieldCheck',
+    },
+  ]}
+/>
 
 ### Longer horizon
 
@@ -88,81 +150,200 @@ The compliance after the total, and the result `approved` or `approved_target`.
 
 **When not to use:** for a day; a day has no compliance.
 
-<ThemePreview of={PeriodResultRowStories.Week} />
-<ThemePreview of={PeriodResultRowStories.WeekAtTarget} />
+<ThemePreview of={PeriodResultRowStories.Week} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Compliance',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'after the total',
+    },
+    { part: 'Streak', component: 'Atoms/StreakFlame', value: 'unit weeks' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        One size: a row as wide as its list; the pills wrap under the period when it is narrow.
-      </td>
-      <td>Every history, from a 320 px phone.</td>
-      <ThemePreview of={PeriodResultRowStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+PeriodResultRow has one size.
+
+### Default
+
+A row as wide as its list, with 16 px at the sides and 12 px above and below; the pills wrap under the period when it is narrow.
+
+**When to use:** every history, from a 320 px phone.
+
+**When not to use:** a summary of a single period; use the report's own card.
+
+<ThemePreview of={PeriodResultRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Side padding', token: '--mk-space-4', utility: 'px-4' },
+    { part: 'Padding', token: '--mk-space-3', utility: 'py-3' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Met</td>
-      <td>
-        <code>minimum</code>, <code>partial</code>, <code>approved</code>: a green pill.
-      </td>
-      <ThemePreview of={PeriodResultRowStories.Partial} layout="cells" />
-    </tr>
-    <tr>
-      <td>At target</td>
-      <td>
-        <code>target</code>, <code>approved_target</code>: a gold pill with a trophy.
-      </td>
-      <ThemePreview of={PeriodResultRowStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Failed</td>
-      <td>
-        <code>failed</code>: a danger pill and, with no freeze, an unlit flame.
-      </td>
-      <ThemePreview of={PeriodResultRowStories.Failed} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Protected (<code>protectedByFreeze</code>)
-      </td>
-      <td>A freeze kept the streak: the freeze pill after the result.</td>
-      <ThemePreview of={PeriodResultRowStories.Frozen} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+One state per kind of result; the row has no controls, so it has no hover, focus or disabled state.
+
+### Met
+
+`minimum`, `partial`, `approved`: a green pill.
+
+**When to use:** a period that met its minimum.
+
+**When not to use:** a period at target; it shows gold.
+
+<ThemePreview of={PeriodResultRowStories.Week} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-text',
+      value: 'success',
+    },
+  ]}
+/>
+
+### At target
+
+`target`, `approved_target`: a gold pill with a trophy.
+
+**When to use:** a period that reached its target.
+
+**When not to use:** a period between the minimum and the target.
+
+<ThemePreview of={PeriodResultRowStories.WeekAtTarget} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-reward-text',
+      value: 'gold',
+    },
+  ]}
+/>
+
+### Failed
+
+`failed`: a danger pill and, with no freeze, an unlit flame.
+
+**When to use:** a period that missed its minimum.
+
+**When not to use:** to hide the streak lost; the flame shows 0.
+
+<ThemePreview of={PeriodResultRowStories.Failed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-danger-text',
+      value: 'danger',
+    },
+    { part: 'Streak', component: 'Atoms/StreakFlame', value: 'count 0, unlit' },
+  ]}
+/>
+
+### Protected
+
+`protectedByFreeze`: a freeze kept the streak, so the freeze pill follows the result.
+
+**When to use:** a period the API marks as protected by a freeze.
+
+**When not to use:** a period that met its minimum on its own.
+
+<ThemePreview of={PeriodResultRowStories.Frozen} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Freeze',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-text',
+      value: 'freezeLabel',
+    },
+  ]}
+/>
+
+## Responsive
+
+The row fills its list at every size; the pills wrap under the period when it is narrow.
+
+### Phone
+
+Below 768 px the pills may wrap onto a second line under the period, 8 px below.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={PeriodResultRowStories.Frozen} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row', utility: 'flex flex-wrap', value: 'pills wrap under' },
+    { part: 'Gap between lines', token: '--mk-space-2', utility: 'gap-y-2' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the period and the pills share one line, the pills at the end.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PeriodResultRowStories.Week} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'justify-between', value: 'pills at the end' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the row keeps the width of its list.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PeriodResultRowStories.Playground} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row', value: 'width of the list' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Total and compliance', token: '--mk-color-fg-muted' },
-    { part: 'Divider', token: '--mk-color-border' },
-    { part: 'Padding', token: '--mk-space-4' },
+    { part: 'Period', component: 'Atoms/Text', token: '--mk-text-style-label', value: 'label' },
+    {
+      part: 'Total and compliance',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'caption',
+    },
+    { part: 'Gap between parts', token: '--mk-gap-stack', utility: 'gap-x-stack' },
+    { part: 'Gap between pills', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Divider', token: '--mk-color-border', utility: 'not-first:border-t' },
   ]}
 />
 
@@ -176,9 +357,9 @@ The product formats `period`, `total` and `compliance` in the person's locale, a
 
 ## Accessibility
 
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The result is in words in its pill, and the icon repeats it. Verified by `src/components/molecules/period-result-row/period-result-row.test.tsx`.
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The flame is an image named by `streak.label`, with the number in words. Verified by `src/components/molecules/period-result-row/period-result-row.test.tsx`.
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. A history is a `ul` of `li` rows, read in order. Verified by `src/components/molecules/period-result-row/period-result-row.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The result is in words in its pill, and the icon repeats it.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The flame is an image named by `streak.label`, with the number in words.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. A history is a `ul` of `li` rows, read in order.
 
 <table>
   <thead>
