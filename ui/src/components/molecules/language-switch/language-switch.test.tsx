@@ -25,7 +25,7 @@ describe('LanguageSwitch', () => {
     expect(html).toContain('English');
   });
 
-  it('names the group with its visible label', () => {
+  it('names the group of radios with its visible label (WCAG 1.3.1)', () => {
     render(<LanguageSwitch {...required} />);
     const group = screen.getByRole('radiogroup', { name: 'Language' });
     const label = screen.getByText('Language');
@@ -42,7 +42,7 @@ describe('LanguageSwitch', () => {
     expect(screen.queryByText('Language')).toBeNull();
   });
 
-  it('shows each language by its name, in its own language', () => {
+  it('shows each language by its name, in its own language (WCAG 3.1.2)', () => {
     render(<LanguageSwitch {...required} />);
     const spanish = screen.getByRole('radio', { name: 'Español' });
     const english = screen.getByRole('radio', { name: 'English' });
@@ -52,13 +52,35 @@ describe('LanguageSwitch', () => {
     expect(spanish).not.toHaveAttribute('aria-label');
   });
 
-  it('shows the codes and keeps the full names for assistive technology with display="code"', () => {
+  it('shows the codes and keeps the full names, which start with them, with display="code" (WCAG 2.5.3)', () => {
     render(<LanguageSwitch {...required} display="code" hideLabel />);
     const spanish = screen.getByRole('radio', { name: 'Español' });
     expect(spanish).toHaveTextContent('ES');
     expect(spanish).toHaveAttribute('aria-label', 'Español');
     expect(spanish).toHaveAttribute('lang', 'es');
     expect(screen.getByRole('radio', { name: 'English' })).toHaveTextContent('EN');
+  });
+
+  it('exposes the chosen language as checked and the other as not (WCAG 4.1.2)', () => {
+    render(<LanguageSwitch {...required} defaultValue="en" />);
+    expect(screen.getByRole('radio', { name: 'English' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: 'Español' })).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('raises the chosen language with a border and a semibold label, not colour alone (WCAG 1.4.1)', () => {
+    render(<LanguageSwitch {...required} defaultValue="es" />);
+    const spanish = screen.getByRole('radio', { name: 'Español' });
+    expect(spanish).toHaveAttribute('data-state', 'checked');
+    expect(spanish).toHaveClass(
+      'border',
+      'data-[state=checked]:font-(weight:--mk-font-weight-semibold)',
+    );
+  });
+
+  it('gives each language a hit area of at least 44 px, also at sm (WCAG 2.5.8)', () => {
+    render(<LanguageSwitch {...required} display="code" hideLabel size="sm" />);
+    for (const radio of screen.getAllByRole('radio'))
+      expect(radio).toHaveClass('min-w-tap', 'before:h-tap');
   });
 
   it('selects the default language when uncontrolled and reports a click', async () => {
@@ -89,7 +111,7 @@ describe('LanguageSwitch', () => {
     expect(screen.getByRole('radio', { name: 'Español' })).toHaveAttribute('aria-checked', 'true');
   });
 
-  it('is one tab stop and the arrow keys move the selection', async () => {
+  it('is one tab stop and the arrow keys move the selection (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(

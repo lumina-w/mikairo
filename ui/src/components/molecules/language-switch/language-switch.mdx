@@ -30,9 +30,11 @@ A language switch picks the language of the app between the two the product spea
 3. **Language:** a radio per language, with its name or its code and its own `lang`.
 4. **Selected language:** raised with a border, a shadow and a semibold label.
 
-<ThemePreview of={LanguageSwitchStories.Playground} />
+<ThemePreview of={LanguageSwitchStories.Playground} layout="light" />
 
 ## Variants
+
+Each language shown by its full name, or by its short code where there is no room.
 
 ### Names
 
@@ -44,12 +46,16 @@ Each language shows its full name, written in that language: Español and Englis
 
 <ThemePreview of={LanguageSwitchStories.Playground} />
 
-<ThemePreview of={LanguageSwitchStories.English} />
-
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Label', token: '--mk-text-style-label' },
-    { part: 'Label gap', token: '--mk-gap-inline' },
+    {
+      part: 'Label',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    { part: 'Label gap', token: '--mk-gap-inline', utility: 'gap-inline' },
   ]}
 />
 
@@ -63,121 +69,205 @@ Each language shows its full name, written in that language: Español and Englis
 
 <ThemePreview of={LanguageSwitchStories.Codes} />
 
-<ThemePreview of={LanguageSwitchStories.CodesEnglish} />
-
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Track', token: '--mk-size-control-sm' },
-    { part: 'Language', token: '--mk-size-tap' },
+    { part: 'Switch', utility: 'w-fit', value: 'its own width' },
+    { part: 'Language', component: 'Atoms/Segment', value: 'aria-label, the full name' },
   ]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Height token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>
-        <code>control-sm</code>
-      </td>
-      <td>Headers, with the codes; each language keeps a 44 px hit area.</td>
-      <ThemePreview of={LanguageSwitchStories.Small} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>control-md</code>
-      </td>
-      <td>The default, in onboarding and settings.</td>
-      <ThemePreview of={LanguageSwitchStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Any width</td>
-      <td>Any size</td>
-      <td>
-        With names (<code>display="name"</code>) it always takes the width of its container and the
-        two languages share it equally, as in the onboarding form. With codes it keeps its own
-        width, as in the footer of the auth screens.
-      </td>
-      <ThemePreview of={LanguageSwitchStories.FullWidth} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Two heights, from the SegmentedControl.
+
+### Small
+
+`size="sm"`: the `control-sm` height, for headers, with the codes; each language keeps a 44 px hit area.
+
+**When to use:** the header of the auth screens.
+
+**When not to use:** a form; use `md`.
+
+<ThemePreview of={LanguageSwitchStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Track',
+      component: 'Molecules/SegmentedControl',
+      token: '--mk-size-control-sm',
+      utility: 'h-control-sm',
+    },
+    {
+      part: 'Hit area',
+      component: 'Atoms/Segment',
+      token: '--mk-size-tap',
+      utility: 'before:h-tap',
+    },
+  ]}
+/>
+
+### Medium
+
+`size="md"`, the default: the `control-md` height, in onboarding and settings.
+
+**When to use:** every switch among other fields.
+
+**When not to use:** a header with little room; use `sm`.
+
+<ThemePreview of={LanguageSwitchStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Track',
+      component: 'Molecules/SegmentedControl',
+      token: '--mk-size-control-md',
+      utility: 'h-control-md',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>The current language is selected and raised; the other is flat and muted.</td>
-      <ThemePreview of={LanguageSwitchStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over the other language: its name turns <code>fg</code> and the cursor turns
-        into a pointer.
-      </td>
-      <ThemePreview of={LanguageSwitchStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>The selected language has keyboard focus: the focus outline appears.</td>
-      <ThemePreview of={LanguageSwitchStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Selected (<code>value</code>, <code>onChange</code>)
-      </td>
-      <td>
-        The person chose the other language by click or arrow key: it rises and{' '}
-        <code>onChange</code> gets its <code>value</code>. A controlled switch shows it once the
-        product passes the new <code>value</code>.
-      </td>
-      <ThemePreview of={LanguageSwitchStories.English} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The switch rests on the current language, reacts to the pointer and the keyboard, and moves to the language chosen. It has no disabled, error or loading state: both languages can always be chosen, and the choice applies at once.
 
-LanguageSwitch has no disabled, error or loading state: both languages can always be chosen, and the choice applies at once.
+### Rest
+
+The current language is selected and raised; the other is flat and muted.
+
+**When to use:** the switch as the page shows it.
+
+**When not to use:** to show a language that is not in use; select the current one.
+
+<ThemePreview of={LanguageSwitchStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Other language', component: 'Atoms/Segment', token: '--mk-color-fg-muted' },
+    { part: 'Selected', component: 'Atoms/Segment', token: '--mk-color-surface' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over the other language: its name turns `fg` and the cursor turns into a pointer.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to preview the other language; the choice applies on click.
+
+<ThemePreview of={LanguageSwitchStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Other language', component: 'Atoms/Segment', token: '--mk-color-fg' }]}
+/>
+
+### Focus
+
+The selected language has keyboard focus: the focus outline appears.
+
+**When to use:** shown by itself when the keyboard reaches the switch.
+
+**When not to use:** to draw another ring; the outline is global.
+
+<ThemePreview of={LanguageSwitchStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focus outline', token: '--mk-color-action', value: '2 px' }]}
+/>
+
+### Selected
+
+The person chose the other language by click or arrow key: it rises and `onChange` gets its `value`. A controlled switch shows it once the product passes the new `value`.
+
+**When to use:** after the person picks the other language.
+
+**When not to use:** to change the language for the person; let them choose.
+
+<ThemePreview of={LanguageSwitchStories.English} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Selected', component: 'Atoms/Segment', token: '--mk-color-border-control' },
+    { part: 'Selected label', component: 'Atoms/Segment', token: '--mk-font-weight-semibold' },
+  ]}
+/>
+
+## Responsive
+
+With names the switch takes the width of its container; with codes it keeps its own.
+
+### Phone
+
+Below 768 px the switch with names takes the width of the form column and the two languages share it equally.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LanguageSwitchStories.FullWidth} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Switch', utility: 'w-full', value: 'two equal halves' }]}
+/>
+
+### Tablet
+
+From 768 px the switch with codes keeps its own width in the header.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={LanguageSwitchStories.CodesEnglish} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Switch', utility: 'w-fit', value: 'its own width' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the switch with names keeps the width of its column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LanguageSwitchStories.English} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Switch', utility: 'w-full', value: 'width of the column' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Label', token: '--mk-color-fg' },
-    { part: 'Track', token: '--mk-color-surface-sunken' },
-    { part: 'Track', token: '--mk-radius-control' },
-    { part: 'Language', token: '--mk-text-style-control' },
-    { part: 'Language', token: '--mk-color-fg-muted' },
-    { part: 'Selected language', token: '--mk-color-surface' },
-    { part: 'Selected language', token: '--mk-color-border-control' },
-    { part: 'Selected label', token: '--mk-font-weight-semibold' },
-    { part: 'Hit area', token: '--mk-size-tap' },
-    { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Label', component: 'Atoms/Text', token: '--mk-color-fg' },
+    {
+      part: 'Track',
+      component: 'Molecules/SegmentedControl',
+      token: '--mk-color-surface-sunken',
+    },
+    {
+      part: 'Track radius',
+      component: 'Molecules/SegmentedControl',
+      token: '--mk-radius-control',
+    },
+    { part: 'Language', component: 'Atoms/Segment', token: '--mk-text-style-control' },
+    { part: 'Transition', component: 'Atoms/Segment', token: '--mk-motion-duration-micro' },
   ]}
 />
 
@@ -189,13 +279,13 @@ LanguageSwitch has no disabled, error or loading state: both languages can alway
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The languages are radios inside a radio group named by its label. Verified by `src/components/molecules/language-switch/language-switch.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The selected language is raised with a border and a semibold label. Verified by `src/components/molecules/segmented-control/segmented-control.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Tab reaches the selected language and the arrow keys move the selection. Verified by `src/components/molecules/language-switch/language-switch.test.tsx`.
-- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible label. With codes, each name (Español) starts with its code (ES). Verified by `src/components/molecules/language-switch/language-switch.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Each language has a hit area of at least 44 by 44 px, also at `sm`. Verified by `e2e/components.a11y.spec.ts`.
-- [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. Each language carries its own `lang`. Verified by `src/components/molecules/language-switch/language-switch.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The group is named by `label` and each language exposes `aria-checked`. Verified by `src/components/molecules/language-switch/language-switch.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The languages are radios inside a radio group named by its label.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The selected language is raised with a border and a semibold label.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Tab reaches the selected language and the arrow keys move the selection.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible label. With codes, each name (Español) starts with its code (ES).
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Each language has a hit area of at least 44 by 44 px, also at `sm`.
+- [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. Each language carries its own `lang`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The group is named by `label` and each language exposes `aria-checked`.
 
 <table>
   <thead>
