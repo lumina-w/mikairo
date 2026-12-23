@@ -27,178 +27,239 @@ StatusPill renders one other component of the library: an [Icon](?path=/docs/ato
 2. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) at the `xs` size (12 px), the size the Icon page gives a status pill, decorative, in the colour of the words, 4 px before them.
 3. **Words:** the `children`, 12 px (`font-size-xs`) at the `semibold` weight (600, the heaviest weight shipped for Inter), on one line that never wraps, in the text role of the tone.
 
-<ThemePreview of={StatusPillStories.Playground} />
+<ThemePreview of={StatusPillStories.Playground} layout="light" />
 
 ## Variants
 
-### Tones
+`tone` picks the fill and the text colour; `neutral` by default. Each tone pairs a `-subtle` fill with its `-text` role, so the words meet 4.5:1 on the fill in both themes. `icon` is required: each state keeps one icon across the product, and only the words name it.
 
-`tone` picks the fill and the text colour; `neutral` by default. Each tone pairs a `-subtle` fill with its `-text` role, so the words meet 4.5:1 on the fill in both themes.
+### Neutral
 
-<table>
-  <thead>
-    <tr>
-      <th>Tone</th>
-      <th>Use</th>
-      <th>Roles</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>neutral</code>
-      </td>
-      <td>Active, Archived and Rescheduled: a state that asks nothing of the person.</td>
-      <td>
-        <code>surface-sunken</code>, <code>fg-muted</code>
-      </td>
-      <ThemePreview of={StatusPillStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>info</code>
-      </td>
-      <td>A fact about a value, such as the starting value of a reading.</td>
-      <td>
-        <code>info-subtle</code>, <code>info-text</code>
-      </td>
-      <ThemePreview of={StatusPillStories.Info} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>success</code>
-      </td>
-      <td>A state that went well, such as an approved goal.</td>
-      <td>
-        <code>success-subtle</code>, <code>success-text</code>
-      </td>
-      <ThemePreview of={StatusPillStories.Success} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>warning</code>
-      </td>
-      <td>A state that asks for action soon, such as a goal to close.</td>
-      <td>
-        <code>warning-subtle</code>, <code>warning-text</code>
-      </td>
-      <ThemePreview of={StatusPillStories.Warning} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>danger</code>
-      </td>
-      <td>A state that went wrong, such as a failed goal.</td>
-      <td>
-        <code>danger-subtle</code>, <code>danger-text</code>
-      </td>
-      <ThemePreview of={StatusPillStories.Danger} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>gold</code>
-      </td>
-      <td>A reward, such as a target reached.</td>
-      <td>
-        <code>reward-subtle</code>, <code>reward-text</code>
-      </td>
-      <ThemePreview of={StatusPillStories.Gold} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`tone="neutral"`, the default: Active, Archived and Rescheduled, a state that asks nothing of the person.
 
-### Icons
+**When to use:** a state that asks nothing, such as Active with `CircleDot`.
 
-`icon` is required: a status always shows an icon and words (the design accessibility rule). Each state keeps one icon across the product, imported from `lucide-react` by the product, and only the words name it. The goal states use:
+**When not to use:** a state that asks for action; use `warning`.
 
-- **Active:** `CircleDot`, `neutral`.
-- **To close:** `Clock`, `warning`.
-- **Approved:** `Check`, `success`.
-- **Failed:** `X`, `danger`.
-- **Archived:** `Archive`, `neutral`.
-- **Rescheduled:** `CalendarSync`, `neutral`.
-- **Target reached:** `Trophy`, `gold`.
-- **Starting value** of a reading: `Flag`, `info`.
+<ThemePreview of={StatusPillStories.Playground} />
 
-**When to use:** every pill; the icon tells apart the `neutral` states at a glance, such as Archived and Rescheduled.
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill, neutral', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Words, neutral', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+### Info
+
+`tone="info"`: a fact about a value, such as the starting value of a reading.
+
+**When to use:** the Starting value of a reading, with `Flag`.
+
+**When not to use:** a state of a goal; use its own tone.
+
+<ThemePreview of={StatusPillStories.Info} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill, info', token: '--mk-color-info-subtle', utility: 'bg-info-subtle' },
+    { part: 'Words, info', token: '--mk-color-info-text', utility: 'text-info-text' },
+  ]}
+/>
+
+### Success
+
+`tone="success"`: a state that went well, such as an approved goal.
+
+**When to use:** Approved, with `Check`.
+
+**When not to use:** a target reached; use `gold`.
+
+<ThemePreview of={StatusPillStories.Success} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill, success', token: '--mk-color-success-subtle', utility: 'bg-success-subtle' },
+    { part: 'Words, success', token: '--mk-color-success-text', utility: 'text-success-text' },
+  ]}
+/>
+
+### Warning
+
+`tone="warning"`: a state that asks for action soon, such as a goal to close.
+
+**When to use:** To close, with `Clock`.
+
+**When not to use:** a state that already went wrong; use `danger`.
+
+<ThemePreview of={StatusPillStories.Warning} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill, warning', token: '--mk-color-warning-subtle', utility: 'bg-warning-subtle' },
+    { part: 'Words, warning', token: '--mk-color-warning-text', utility: 'text-warning-text' },
+  ]}
+/>
+
+### Danger
+
+`tone="danger"`: a state that went wrong, such as a failed goal.
+
+**When to use:** Failed, with `X`.
+
+**When not to use:** an error the person must fix now; use an inline error message.
+
+<ThemePreview of={StatusPillStories.Danger} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill, danger', token: '--mk-color-danger-subtle', utility: 'bg-danger-subtle' },
+    { part: 'Words, danger', token: '--mk-color-danger-text', utility: 'text-danger-text' },
+  ]}
+/>
+
+### Gold
+
+`tone="gold"`: a reward, such as a target reached.
+
+**When to use:** Target reached, with `Trophy`.
+
+**When not to use:** a plain success; use `success`.
+
+<ThemePreview of={StatusPillStories.Gold} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill, gold', token: '--mk-color-reward-subtle', utility: 'bg-reward-subtle' },
+    { part: 'Words, gold', token: '--mk-color-reward-text', utility: 'text-reward-text' },
+  ]}
+/>
+
+### Archived
+
+A `neutral` pill with `Archive`: the icon tells it apart from the other neutral states at a glance.
+
+**When to use:** an archived goal or habit.
 
 **When not to use:** an icon that differs from the one the state uses elsewhere in the product.
 
 <ThemePreview of={StatusPillStories.Archived} />
 
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Icon, archived', component: 'Atoms/Icon', value: 'Archive' }]}
+/>
+
+### Rescheduled
+
+A `neutral` pill with `CalendarSync`.
+
+**When to use:** a block moved to another time.
+
+**When not to use:** a cancelled block; it is not rescheduled.
+
 <ThemePreview of={StatusPillStories.Rescheduled} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Icon, rescheduled', value: 'CalendarSync' }]} />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        StatusPill has one size: 24 px high, with the <code>xs</code> icon and 12 px words. It sits
-        in a card row or next to a title without changing their height.
-      </td>
-      <ThemePreview of={StatusPillStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+StatusPill has one size.
+
+### Default
+
+24 px high, with the `xs` icon and 12 px words. It sits in a card row or next to a title without changing their height.
+
+**When to use:** every pill.
+
+**When not to use:** a heading or a large label; it is a status, not a title.
+
+<ThemePreview of={StatusPillStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Height', token: '--mk-size-status-pill', utility: 'h-(--mk-size-status-pill)' },
+    { part: 'Icon size', token: '--mk-size-icon-xs', utility: 'size-(--mk-size-icon-xs)' },
+    { part: 'Words size', token: '--mk-font-size-xs', utility: 'text-xs' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Static</td>
-      <td>
-        StatusPill has one state: it is static text and never interactive, so it has no hover,
-        focus, pressed or disabled look. A state that changes is shown by a new pill with other
-        words, never by dimming the pill.
-      </td>
-      <ThemePreview of={StatusPillStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+StatusPill has one state.
+
+### Static
+
+It is static text and never interactive, so it has no hover, focus, pressed or disabled look. A state that changes is shown by a new pill with other words, never by dimming the pill.
+
+**When to use:** every pill.
+
+**When not to use:** as a button or a filter; use a Chip.
+
+<ThemePreview of={StatusPillStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Static', value: 'no interaction' }]} />
+
+## Responsive
+
+A pill keeps its size at every width and never wraps.
+
+### Phone
+
+Below 768 px the pill keeps its height and its words stay on one line.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={StatusPillStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Words at phone', utility: 'whitespace-nowrap', value: 'one line' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={StatusPillStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Pill at tablet', value: '24px high' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={StatusPillStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Pill at desktop', value: '24px high' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Pill', token: '--mk-size-status-pill' },
-    { part: 'Pill', token: '--mk-radius-full' },
-    { part: 'Padding', token: '--mk-space-2' },
-    { part: 'Gap between icon and words', token: '--mk-space-1' },
-    { part: 'Icon', token: '--mk-size-icon-xs' },
-    { part: 'Words', token: '--mk-font-size-xs' },
-    { part: 'Words', token: '--mk-line-height-xs' },
-    { part: 'Words', token: '--mk-font-weight-semibold' },
-    { part: 'Neutral', token: '--mk-color-surface-sunken' },
-    { part: 'Neutral', token: '--mk-color-fg-muted' },
-    { part: 'Info', token: '--mk-color-info-subtle' },
-    { part: 'Info', token: '--mk-color-info-text' },
-    { part: 'Success', token: '--mk-color-success-subtle' },
-    { part: 'Success', token: '--mk-color-success-text' },
-    { part: 'Warning', token: '--mk-color-warning-subtle' },
-    { part: 'Warning', token: '--mk-color-warning-text' },
-    { part: 'Danger', token: '--mk-color-danger-subtle' },
-    { part: 'Danger', token: '--mk-color-danger-text' },
-    { part: 'Gold', token: '--mk-color-reward-subtle' },
-    { part: 'Gold', token: '--mk-color-reward-text' },
+    { part: 'Corners', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Padding', token: '--mk-space-2', utility: 'px-2' },
+    { part: 'Gap', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Words weight', token: '--mk-font-weight-semibold' },
+    { part: 'Words line height', token: '--mk-line-height-xs' },
   ]}
 />
 
@@ -210,10 +271,10 @@ StatusPill renders one other component of the library: an [Icon](?path=/docs/ato
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The icon is `aria-hidden`, since the words already say the state. Verified by `src/components/atoms/status-pill/status-pill.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Every pill shows an icon and the state in words, as the design accessibility rule asks of a status; the tone only repeats them. Verified by `src/components/atoms/status-pill/status-pill.test.tsx`, which reads the words of the pill.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. Each tone's text role on its subtle fill, in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
-- [1.4.12 Text Spacing](https://www.w3.org/TR/WCAG22/#text-spacing). Content adapts when the reader increases text spacing. The pill has a fixed height but no fixed width, and its words do not wrap, so wider letter and word spacing widens the pill instead of clipping the words. Not yet verified by a test: the e2e suite does not apply text spacing overrides.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The icon is `aria-hidden`, since the words already say the state.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Every pill shows an icon and the state in words, as the design accessibility rule asks of a status; the tone only repeats them.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. Each tone's text role keeps 4.5:1 on its subtle fill, in both themes.
+- [1.4.12 Text Spacing](https://www.w3.org/TR/WCAG22/#text-spacing). Content adapts when the reader increases text spacing. The pill has a fixed height but no fixed width, and its words do not wrap, so wider letter and word spacing widens the pill instead of clipping the words.
 
 StatusPill takes no keyboard input: it is not focusable, and a screen reader reads its words in the flow of the text around it.
 
