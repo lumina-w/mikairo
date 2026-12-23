@@ -180,7 +180,6 @@ function LocaleSheet({ user, onClose }: SheetProps) {
       <SegmentedControl
         aria-label={t('preferences.language')}
         value={value}
-        fullWidth
         onValueChange={setValue}
         options={[
           { value: 'es', label: t('preferences.spanish'), lang: 'es' },
@@ -210,7 +209,6 @@ function ThemeSheet({ user, onClose }: SheetProps) {
       <SegmentedControl
         aria-label={t('preferences.theme')}
         value={value}
-        fullWidth
         onValueChange={setValue}
         options={[
           { value: 'system', label: t('preferences.system') },

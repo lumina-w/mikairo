@@ -149,7 +149,6 @@ export function RegisterPage() {
         <Tabs
           aria-label={t('register.tabs.label')}
           invalidLabel={t('ui.hasErrors')}
-          fullWidth
           value={step}
           onValueChange={(value) => setStep(value as Step)}
           items={[

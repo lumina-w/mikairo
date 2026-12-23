@@ -325,7 +325,6 @@ export function PreferencesStep({ user }: StepProps) {
         <SegmentedControl
           aria-label={t('step1.language')}
           value={locale}
-          fullWidth
           onValueChange={(value) => {
             const next = value === 'en' ? 'en' : 'es';
             setLocale(next);
@@ -353,7 +352,6 @@ export function PreferencesStep({ user }: StepProps) {
         <SegmentedControl
           aria-label={t('step1.weekStart')}
           value={String(weekStart)}
-          fullWidth
           onValueChange={(value) => setWeekStart(Number(value) as WeekStartDay)}
           options={[
             { value: '0', label: t('step1.monday') },

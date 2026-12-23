@@ -11,7 +11,6 @@ export function GoogleButton({ next }: { next?: string }) {
   return (
     <ProviderButton
       provider="google"
-      fullWidth
       {...busy(redirecting, t('ui.openingGoogle'))}
       onClick={() => {
         setRedirecting(true);
