@@ -16,10 +16,10 @@ const list = (
   </ul>
 );
 
-/** A phone-wide column, like the Plan tab of a habit. */
+/** A column up to 480 px, like the Plan tab of a habit; it fills a narrower preview. */
 const decorators: Meta['decorators'] = [
   (Story) => (
-    <div className="w-80">
+    <div className="w-full max-w-120">
       <Story />
     </div>
   ),

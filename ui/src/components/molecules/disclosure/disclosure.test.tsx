@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -20,7 +21,7 @@ describe('Disclosure', () => {
     expect(html).toContain('hidden=""');
   });
 
-  it('ties the button to a region it labels and controls', () => {
+  it('ties the button to a region it labels and controls (WCAG 1.3.1)', () => {
     render(
       <Disclosure label="Done" defaultOpen>
         {content}
@@ -33,7 +34,7 @@ describe('Disclosure', () => {
     expect(region).toBeVisible();
   });
 
-  it('shows and hides the content on click, Enter and Space, keeping it mounted', async () => {
+  it('shows and hides the content on click, Enter and Space, keeping it mounted (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     render(<Disclosure label="Done">{content}</Disclosure>);
     const button = screen.getByRole('button', { name: 'Done' });
@@ -51,13 +52,31 @@ describe('Disclosure', () => {
     expect(screen.getByLabelText('Note')).toHaveValue('kept');
   });
 
-  it('formats the count with the locale and reads it with the label', () => {
+  it('names the button with the label and the count, formatted with the locale (WCAG 4.1.2)', () => {
     render(
       <Disclosure label="Done" count={1234} locale="es-CO">
         {content}
       </Disclosure>,
     );
     expect(screen.getByRole('button', { name: 'Done 1.234' })).toBeInTheDocument();
+  });
+
+  it('keeps the button at least 44 px high (WCAG 2.5.8)', () => {
+    render(<Disclosure label="Done">{content}</Disclosure>);
+    expect(screen.getByRole('button', { name: 'Done' })).toHaveClass('min-h-control-md', 'w-full');
+  });
+
+  it('turns the chevron over with no movement and keeps a short fade under reduced motion (WCAG 2.3.3)', () => {
+    const theme = readFileSync('src/styles/theme.css', 'utf8');
+    const transition = /@utility transition-control \{\s*transition-property: ([^;]+);/.exec(
+      theme,
+    )?.[1];
+    expect(transition).toBeDefined();
+    expect(transition).not.toMatch(/rotate|transform|all/);
+    const reduced = theme.split('@media (prefers-reduced-motion: reduce)')[1] ?? '';
+    expect(reduced).toMatch(
+      /\.animate-fade-in \{\s*animation: fade-in var\(--mk-motion-reduced-fade\) linear;/,
+    );
   });
 
   it('shows no number without a count or with one that is not a number', () => {

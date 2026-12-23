@@ -29,9 +29,11 @@ What the group holds comes from the product through `children`, such as the done
 4. **Chevron:** the `ChevronDown` [Icon](?path=/docs/atoms-icon--docs) at `md` in `fg-muted` at the end of the button, hidden from assistive technology; it points up while the group is open.
 5. **Region:** a `region` labelled by the button, 8 px below it, that holds `children`; hidden while the group is closed, and it fades in when the group opens.
 
-<ThemePreview of={DisclosureStories.Playground} />
+<ThemePreview of={DisclosureStories.Playground} layout="light" />
 
 ## Variants
+
+The label with a count, or the label alone.
 
 ### With a count
 
@@ -41,7 +43,12 @@ The label is followed by how many things the group holds, such as the done items
 
 **When not to use:** a group whose size means nothing, such as a block of settings.
 
-<ThemePreview of={DisclosureStories.Playground} />
+<ThemePreview of={DisclosureStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Count', token: '--mk-color-fg-muted', utility: 'text-fg-muted tabular-nums' }]}
+/>
 
 ### Without a count
 
@@ -51,90 +58,178 @@ Only the label and the chevron.
 
 **When not to use:** a list of items, where the count tells the person what waits inside.
 
-<ThemePreview of={DisclosureStories.WithoutCount} />
+<ThemePreview of={DisclosureStories.WithoutCount} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label', token: '--mk-text-style-label', utility: 'text-style-label truncate' }]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Disclosure has one size: the button is at least <code>control-md</code> high and as wide as
-        its container, and the region takes the height of its content.
-      </td>
-      <ThemePreview of={DisclosureStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Disclosure has one size.
+
+### Default
+
+The button is at least `control-md` high and as wide as its container, and the region takes the height of its content.
+
+**When to use:** every group that shows and hides.
+
+**When not to use:** a single line of help; show it.
+
+<ThemePreview of={DisclosureStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Button height', token: '--mk-size-control-md', utility: 'min-h-control-md' },
+    { part: 'Button padding', token: '--mk-space-2', utility: 'px-2' },
+    { part: 'Chevron', component: 'Atoms/Icon', token: '--mk-size-icon-md' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Collapsed (<code>aria-expanded="false"</code>)
-      </td>
-      <td>
-        The default: only the button shows, with the chevron pointing down. The region is hidden but
-        stays mounted.
-      </td>
-      <ThemePreview of={DisclosureStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Expanded (<code>aria-expanded="true"</code>)
-      </td>
-      <td>
-        The person clicked or pressed the button, or <code>open</code> or <code>defaultOpen</code>{' '}
-        is true: the region fades in below and the chevron points up.
-      </td>
-      <ThemePreview of={DisclosureStories.Open} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over the button: its fill turns <code>surface-sunken</code>.
-      </td>
-      <ThemePreview of={DisclosureStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>The button has keyboard focus: the focus outline.</td>
-      <ThemePreview of={DisclosureStories.Focus} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Collapsed, expanded, hovered or focused.
+
+### Collapsed
+
+`aria-expanded="false"`, the default: only the button shows, with the chevron pointing down. The region is hidden but stays mounted.
+
+**When to use:** a group the person opens when needed, such as Done.
+
+**When not to use:** a group the person reads first; open it with `defaultOpen`.
+
+<ThemePreview of={DisclosureStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Chevron',
+      component: 'Atoms/Icon',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
+
+### Expanded
+
+`aria-expanded="true"`: the person clicked or pressed the button, or `open` or `defaultOpen` is true; the region fades in 8 px below and the chevron points up.
+
+**When to use:** the open group.
+
+**When not to use:** content that never hides; leave the Disclosure out.
+
+<ThemePreview of={DisclosureStories.Open} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Region gap', token: '--mk-space-2', utility: 'pt-2' },
+    { part: 'Region fade', token: '--mk-motion-duration-micro', utility: 'animate-fade-in' },
+    { part: 'Chevron', utility: 'group-aria-expanded:rotate-180', value: 'points up' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over the button: its fill turns `surface-sunken`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={DisclosureStories.Hover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Button, hover',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+  ]}
+/>
+
+### Focus
+
+The button has keyboard focus: the shared 2 px `action` outline.
+
+**When to use:** shown by the browser when the button is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={DisclosureStories.Focus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+## Responsive
+
+The button fills its column at every size; a long label is cut with an ellipsis.
+
+### Phone
+
+Below 768 px the button takes the width of the column and the label is cut before the count and the chevron.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={DisclosureStories.Open} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', utility: 'w-full', value: 'width of the column' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes; the button fills the Plan column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={DisclosureStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label', utility: 'min-w-0 truncate', value: 'cut with an ellipsis' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the chevron stays at the end of the button.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={DisclosureStories.WithoutCount} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chevron', component: 'Atoms/Icon', utility: 'ms-auto', value: 'at the end' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Button height', token: '--mk-size-control-md' },
-    { part: 'Button', token: '--mk-radius-control' },
-    { part: 'Button padding', token: '--mk-space-2' },
-    { part: 'Label', token: '--mk-text-style-label' },
-    { part: 'Label', token: '--mk-color-fg' },
-    { part: 'Count and chevron', token: '--mk-color-fg-muted' },
-    { part: 'Button hover', token: '--mk-color-surface-sunken' },
-    { part: 'Focus outline', token: '--mk-color-action' },
-    { part: 'Region gap', token: '--mk-space-2' },
-    { part: 'Fill change and region fade', token: '--mk-motion-duration-micro' },
+    { part: 'Button corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Label colour', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Fill change', token: '--mk-motion-duration-micro', utility: 'transition-control' },
   ]}
 />
 
@@ -148,11 +243,11 @@ Only the label and the chevron.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The button controls the region through `aria-controls`, the region is labelled by the button, and with `headingLevel` the button sits in a heading. Verified by `src/components/molecules/disclosure/disclosure.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The button is a native button: Enter and Space show and hide the region. Verified by `src/components/molecules/disclosure/disclosure.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The button controls the region through `aria-controls`, the region is labelled by the button, and with `headingLevel` the button sits in a heading.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The button is a native button: Enter and Space show and hide the region.
 - [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion triggered by interaction can be disabled. The chevron turns over with no movement, and under reduced motion the region keeps only a short fade.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The button is at least `control-md` (44 px) high and as wide as its container.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button is named by the label and the count, such as Done 3, and exposes `aria-expanded`. Verified by `src/components/molecules/disclosure/disclosure.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button is named by the label and the count, such as Done 3, and exposes `aria-expanded`.
 
 <table>
   <thead>
