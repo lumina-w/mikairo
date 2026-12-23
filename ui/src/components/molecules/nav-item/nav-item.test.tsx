@@ -3,9 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { CalendarCheck, Ellipsis } from 'lucide-react';
 import { describe, expect, it, vi } from 'vitest';
 import { NavItem, NavItemLayoutProvider } from '@/components/molecules/nav-item';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 describe('NavItem', () => {
-  it('is a link named by its label, with a hidden icon', () => {
+  it('is a link named by its label, with a hidden icon (WCAG 1.1.1)', () => {
     render(<NavItem href="/today" icon={CalendarCheck} label="Today" />);
     const item = screen.getByRole('link', { name: 'Today' });
     expect(item).toHaveAttribute('href', '/today');
@@ -13,7 +15,7 @@ describe('NavItem', () => {
     expect(item.className).toContain('h-tap');
   });
 
-  it('marks the open page with aria-current and the action-subtle fill', () => {
+  it('marks the open page with aria-current, the action-subtle fill and a heavier label (WCAG 1.3.1, 1.4.1)', () => {
     render(<NavItem href="/today" icon={CalendarCheck} label="Today" current />);
     const item = screen.getByRole('link');
     expect(item).toHaveAttribute('aria-current', 'page');
@@ -64,7 +66,7 @@ describe('NavItem', () => {
     expect(screen.getByRole('link', { name: 'Sessions 3 sessions waiting' })).toBeInTheDocument();
   });
 
-  it('is a button that says it opens a dialog when it opens a panel', async () => {
+  it('is a button that says it opens a dialog when it opens a panel (WCAG 4.1.2)', async () => {
     const onClick = vi.fn();
     render(<NavItem icon={Ellipsis} label="More" expanded={false} onClick={onClick} current />);
     const more = screen.getByRole('button', { name: 'More' });
@@ -86,5 +88,58 @@ describe('NavItem', () => {
     const item = screen.getByRole('link', { name: 'Today' });
     expect(item).toHaveAttribute('data-router');
     expect(item.querySelector('svg')).not.toBeNull();
+  });
+
+  it('is reached with Tab and opens with Enter, as a link and as the More button (WCAG 2.1.1)', async () => {
+    const onClick = vi.fn();
+    render(
+      <>
+        <NavItem href="/today" icon={CalendarCheck} label="Today" />
+        <NavItem icon={Ellipsis} label="More" expanded={false} onClick={onClick} />
+      </>,
+    );
+    await userEvent.tab();
+    expect(screen.getByRole('link', { name: 'Today' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'More' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('makes every layout at least 44 px high (WCAG 2.5.8)', () => {
+    const layouts = ['row', 'bar', 'rail', 'responsive'] as const;
+    render(
+      <>
+        {layouts.map((layout) => (
+          <NavItem
+            key={layout}
+            href={`/${layout}`}
+            icon={CalendarCheck}
+            label={layout}
+            layout={layout}
+          />
+        ))}
+      </>,
+    );
+    for (const layout of layouts) {
+      const item = screen.getByRole('link', { name: layout });
+      expect(item.className).toMatch(/\b(min-)?h-tap\b/);
+    }
+  });
+
+  it('keeps the label at 4.5:1 at rest, under the pointer and current, in light and dark (WCAG 1.4.3)', () => {
+    const pairs = [
+      ['fg-muted', 'surface'],
+      ['fg', 'surface-sunken'],
+      ['action-text', 'action-subtle'],
+    ] as const;
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const [text, bg] of pairs)
+        expect(
+          contrastRatio(color[text], color[bg]),
+          `${text} on ${bg} in ${mode}`,
+        ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

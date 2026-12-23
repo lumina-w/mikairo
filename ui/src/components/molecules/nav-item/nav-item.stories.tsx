@@ -3,17 +3,17 @@ import { CalendarCheck, Ellipsis } from 'lucide-react';
 import { NavItem } from '@/components/molecules/nav-item';
 
 const inSidebar: Decorator = (Story) => (
-  <div className="w-56 bg-surface p-2">
+  <div className="w-full max-w-56 bg-surface p-2">
     <Story />
   </div>
 );
 const inBar: Decorator = (Story) => (
-  <div className="flex w-18 bg-surface">
+  <div className="flex w-full max-w-18 bg-surface">
     <Story />
   </div>
 );
 const inRail: Decorator = (Story) => (
-  <div className="flex w-18 justify-center bg-surface py-2">
+  <div className="flex w-full max-w-18 justify-center bg-surface py-2">
     <Story />
   </div>
 );
