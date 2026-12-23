@@ -4,13 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { Illustration, illustrationNames } from '@/components/atoms/illustration';
 
 describe('Illustration', () => {
-  it('renders a decorative image at the medium size by default', () => {
+  it('renders a decorative image at the medium size by default (WCAG 1.1.1)', () => {
     const html = renderToStaticMarkup(<Illustration name="verify-email" />);
     expect(html).toContain('alt=""');
     expect(html).toContain('size-24');
   });
 
-  it('takes its label as the text alternative', () => {
+  it('takes its label as the text alternative (WCAG 1.1.1)', () => {
     render(<Illustration name="verify-email" label="An envelope" size="lg" />);
     expect(screen.getByRole('img', { name: 'An envelope' }).className).toContain('size-30');
   });

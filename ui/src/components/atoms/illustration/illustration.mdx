@@ -28,189 +28,301 @@ Illustration uses no other component of the library and no library component ren
 
 1. **Image:** the SVG file, as an `img` with `alt` from `label` (empty by default), at a fixed square size. It cannot be dragged or selected, and it never shrinks in a flex row.
 
-<ThemePreview of={IllustrationStories.Playground} />
+<ThemePreview of={IllustrationStories.Playground} layout="light" />
 
 ## Variants
 
 Illustration has one look; `name` picks the drawing, one per file of `src/assets/illustrations`. The drawings keep their own fixed colours, so they look the same in light and dark. The empty and waiting drawings are drawn on a 120 px square and the milestone drawings on a 200 px one; every size scales them to its square.
 
-<table>
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Shows</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>empty-archive</code>
-      </td>
-      <td>The archive has nothing in it yet.</td>
-      <ThemePreview of={IllustrationStories.EmptyArchive} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>empty-dashboard</code>
-      </td>
-      <td>A dashboard or report with no data yet.</td>
-      <ThemePreview of={IllustrationStories.EmptyDashboard} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>empty-sessions</code>
-      </td>
-      <td>No focus sessions yet.</td>
-      <ThemePreview of={IllustrationStories.EmptySessions} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>empty-today</code>
-      </td>
-      <td>No habits yet for today.</td>
-      <ThemePreview of={IllustrationStories.EmptyToday} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>milestone-clean-days</code>
-      </td>
-      <td>A milestone of clean days, the days without a relapse of a habit the person quits.</td>
-      <ThemePreview of={IllustrationStories.MilestoneCleanDays} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>milestone-consolidated</code>
-      </td>
-      <td>A habit the person has consolidated.</td>
-      <ThemePreview of={IllustrationStories.MilestoneConsolidated} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>milestone-streak</code>
-      </td>
-      <td>A streak milestone.</td>
-      <ThemePreview of={IllustrationStories.MilestoneStreak} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>notifications-blocked</code>
-      </td>
-      <td>The browser blocks notifications, so reminders cannot arrive.</td>
-      <ThemePreview of={IllustrationStories.NotificationsBlocked} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>sessions-locked-calendar</code>
-      </td>
-      <td>Sessions need a connected calendar first.</td>
-      <ThemePreview of={IllustrationStories.SessionsLockedCalendar} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>verify-email</code>
-      </td>
-      <td>Check your email, such as after sign-up.</td>
-      <ThemePreview of={IllustrationStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Empty archive
+
+`name="empty-archive"`. The archive has nothing in it yet.
+
+**When to use:** the empty archive.
+
+**When not to use:** a list that is only filtered empty; say so in text.
+
+<ThemePreview of={IllustrationStories.EmptyArchive} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Drawing, empty-archive', value: '120px canvas' }]}
+/>
+
+### Empty dashboard
+
+`name="empty-dashboard"`. A dashboard or report with no data yet.
+
+**When to use:** a dashboard or report before its first data.
+
+**When not to use:** a report that failed to load; show the error.
+
+<ThemePreview of={IllustrationStories.EmptyDashboard} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Drawing, empty-dashboard', value: '120px canvas' }]}
+/>
+
+### Empty sessions
+
+`name="empty-sessions"`. No focus sessions yet.
+
+**When to use:** the sessions screen before the first session.
+
+**When not to use:** sessions that need a calendar; use `sessions-locked-calendar`.
+
+<ThemePreview of={IllustrationStories.EmptySessions} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Drawing, empty-sessions', value: '120px canvas' }]}
+/>
+
+### Empty today
+
+`name="empty-today"`. No habits yet for today.
+
+**When to use:** Today with no habit due.
+
+**When not to use:** a day whose habits are all done; that is a success, not an empty state.
+
+<ThemePreview of={IllustrationStories.EmptyToday} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Drawing, empty-today', value: '120px canvas' }]} />
+
+### Milestone clean days
+
+`name="milestone-clean-days"`. A milestone of clean days, the days without a relapse of a habit the person quits.
+
+**When to use:** the clean days milestone of a habit to quit.
+
+**When not to use:** a streak of a habit to build; use `milestone-streak`.
+
+<ThemePreview of={IllustrationStories.MilestoneCleanDays} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Drawing, milestone-clean-days', value: '200px canvas' }]}
+/>
+
+### Milestone consolidated
+
+`name="milestone-consolidated"`. A habit the person has consolidated.
+
+**When to use:** the message that a habit is consolidated.
+
+**When not to use:** a single streak milestone.
+
+<ThemePreview of={IllustrationStories.MilestoneConsolidated} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Drawing, milestone-consolidated', value: '200px canvas' }]}
+/>
+
+### Milestone streak
+
+`name="milestone-streak"`. A streak milestone.
+
+**When to use:** a streak milestone of a habit to build.
+
+**When not to use:** a habit to quit; use `milestone-clean-days`.
+
+<ThemePreview of={IllustrationStories.MilestoneStreak} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Drawing, milestone-streak', value: '200px canvas' }]}
+/>
+
+### Notifications blocked
+
+`name="notifications-blocked"`. The browser blocks notifications, so reminders cannot arrive.
+
+**When to use:** the notice that reminders are blocked by the browser.
+
+**When not to use:** reminders turned off in the app; that is a setting, not a block.
+
+<ThemePreview of={IllustrationStories.NotificationsBlocked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Drawing, notifications-blocked', value: '120px canvas' }]}
+/>
+
+### Sessions locked calendar
+
+`name="sessions-locked-calendar"`. Sessions need a connected calendar first.
+
+**When to use:** the sessions screen before a calendar is connected.
+
+**When not to use:** a calendar error after it was connected.
+
+<ThemePreview of={IllustrationStories.SessionsLockedCalendar} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Drawing, sessions-locked-calendar', value: '120px canvas' }]}
+/>
+
+### Verify email
+
+`name="verify-email"`. Check your email, such as after sign-up.
+
+**When to use:** the screen that asks to confirm the email.
+
+**When not to use:** any other message about email.
+
+<ThemePreview of={IllustrationStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Drawing, verify-email', value: '120px canvas' }]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Width and height</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>
-        <code>size-18 (72 px)</code>
-      </td>
-      <td>Inside a card or a sheet.</td>
-      <ThemePreview of={IllustrationStories.Small} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>size-24 (96 px)</code>
-      </td>
-      <td>Empty states.</td>
-      <ThemePreview of={IllustrationStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code>
-      </td>
-      <td>
-        <code>size-30 (120 px)</code>
-      </td>
-      <td>A full-screen message, such as verify email.</td>
-      <ThemePreview of={IllustrationStories.Large} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`size` sets the square; the sizes are fixed by the request and have no size token yet.
+
+### Small
+
+`size="sm"`, 72 px. Inside a card or a sheet.
+
+**When to use:** an empty state inside a card or a sheet.
+
+**When not to use:** a full screen; use `lg`.
+
+<ThemePreview of={IllustrationStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Square, sm', utility: 'size-18', value: '72px' }]}
+/>
+
+### Medium
+
+`size="md"`, 96 px. The default, for empty states.
+
+**When to use:** an empty state of a list or a screen section.
+
+**When not to use:** inside a small card; use `sm`.
+
+<ThemePreview of={IllustrationStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Square, md', utility: 'size-24', value: '96px' }]}
+/>
+
+### Large
+
+`size="lg"`, 120 px. A full-screen message, such as verify email.
+
+**When to use:** a full-screen message.
+
+**When not to use:** inside a card; it crowds the text.
+
+<ThemePreview of={IllustrationStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Square, lg', utility: 'size-30', value: '120px' }]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Decorative (<code>alt=""</code>)
-      </td>
-      <td>
-        The default, when the text nearby says the same thing: <code>alt</code> is empty and screen
-        readers skip it.
-      </td>
-      <ThemePreview of={IllustrationStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Labelled (<code>label</code>)
-      </td>
-      <td>
-        The drawing carries meaning the text does not: <code>label</code> becomes its{' '}
-        <code>alt</code> and it is announced as an image.
-      </td>
-      <ThemePreview of={IllustrationStories.Labelled} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Illustration is never interactive; it is decorative or labelled.
+
+### Decorative
+
+The default, when the text nearby says the same thing: `alt` is empty and screen readers skip it.
+
+**When to use:** every drawing next to a title that says what it shows.
+
+**When not to use:** a drawing that carries meaning no text gives; label it.
+
+<ThemePreview of={IllustrationStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Alt, decorative', value: 'empty' }]} />
+
+### Labelled
+
+The drawing carries meaning the text does not: `label` becomes its `alt` and it is announced as an image.
+
+**When to use:** a drawing whose meaning no text nearby gives.
+
+**When not to use:** a drawing that repeats its title.
+
+<ThemePreview of={IllustrationStories.Labelled} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Alt, labelled', value: 'label' }]} />
+
+## Responsive
+
+An illustration keeps its square at every width; the text around it reflows.
+
+### Phone
+
+Below 768 px the drawing never shrinks in a flex row.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={IllustrationStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Image', utility: 'shrink-0', value: 'never shrinks' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={IllustrationStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Image at tablet', value: 'square, fixed' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={IllustrationStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Image at desktop', value: 'square, fixed' }]} />
 
 ## Shared tokens
 
-The sizes are fixed by the request (72, 96 and 120 px) and have no size token yet, and the drawings carry their own colours, so Illustration uses no shared token.
+The drawings carry their own colours, so Illustration uses no colour token.
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Display', utility: 'block', value: 'block' },
+    { part: 'Selection', utility: 'select-none', value: 'none' },
+    { part: 'Drag', value: 'off' },
+  ]}
+/>
 
 ## Props
 
 <PropsTable of={IllustrationStories} />
 
-`name` takes only the names of the table above; a test checks the list against the files of the folder, so a new drawing needs its name added. `size` is the only way to size it: `className` places it, never stretches it.
+`name` takes only the names of the Variants blocks above; a test checks the list against the files of the folder, so a new drawing needs its name added. `size` is the only way to size it: `className` places it, never stretches it.
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative, or is marked decorative. `alt` is empty by default and takes `label` when given. Verified by `src/components/atoms/illustration/illustration.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative, or is marked decorative. `alt` is empty by default and takes `label` when given.
 
 Illustration has no keyboard interaction.
 
