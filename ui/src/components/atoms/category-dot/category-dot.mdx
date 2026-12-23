@@ -25,13 +25,15 @@ CategoryDot uses no other component of the library. It is built for the habit ca
 
 1. **Dot:** an empty inline `span`, round (`full` radius), 8 px (`indicator-dot`) at the default `sm` size, filled with the category colour token named by `color`, the same in light and dark, which keeps its colour in forced colors. It is `aria-hidden` unless it has a `label`.
 
-<ThemePreview of={CategoryDotStories.Playground} />
+<ThemePreview of={CategoryDotStories.Playground} layout="light" />
 
 ## Variants
 
+`color` or `hex` sets the fill, and `label` decides whether the dot is decorative or an image.
+
 ### Colours
 
-`color` picks one of the twelve category colour tokens, in the order the colour picker shows them: `blue`, `indigo`, `violet`, `fuchsia`, `rose`, `orange`, `amber`, `lime`, `green`, `teal`, `cyan` and `slate`. The library exports them as `categoryColors`.
+`color` picks one of the twelve category colour tokens, in the order the colour picker shows them; the library exports them as `categoryColors`.
 
 **When to use:** the colour the category was given; one colour per category across the product.
 
@@ -39,11 +41,27 @@ CategoryDot uses no other component of the library. It is built for the habit ca
 
 <ThemePreview of={CategoryDotStories.Palette} />
 
-<ThemePreview of={CategoryDotStories.Playground} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Blue', token: '--mk-color-category-blue', utility: 'bg-category-blue' },
+    { part: 'Indigo', token: '--mk-color-category-indigo', utility: 'bg-category-indigo' },
+    { part: 'Violet', token: '--mk-color-category-violet', utility: 'bg-category-violet' },
+    { part: 'Fuchsia', token: '--mk-color-category-fuchsia', utility: 'bg-category-fuchsia' },
+    { part: 'Rose', token: '--mk-color-category-rose', utility: 'bg-category-rose' },
+    { part: 'Orange', token: '--mk-color-category-orange', utility: 'bg-category-orange' },
+    { part: 'Amber', token: '--mk-color-category-amber', utility: 'bg-category-amber' },
+    { part: 'Lime', token: '--mk-color-category-lime', utility: 'bg-category-lime' },
+    { part: 'Green', token: '--mk-color-category-green', utility: 'bg-category-green' },
+    { part: 'Teal', token: '--mk-color-category-teal', utility: 'bg-category-teal' },
+    { part: 'Cyan', token: '--mk-color-category-cyan', utility: 'bg-category-cyan' },
+    { part: 'Slate', token: '--mk-color-category-slate', utility: 'bg-category-slate' },
+  ]}
+/>
 
 ### Calendar colour
 
-`hex` paints the dot in the colour a connected calendar has at its provider, as the API sends it in the `color` of a calendar source, such as `#039be5` for a Google calendar. It takes a 3 or 6 digit hex colour only; any other value paints `slate`, so nothing but a colour reaches the style.
+`hex` paints the dot in the colour a connected calendar has at its provider, as the API sends it in the `color` of a calendar source, such as `#039be5`. It takes a 3 or 6 digit hex colour only; any other value paints `slate`, so nothing but a colour reaches the style.
 
 **When to use:** next to the name of a connected calendar or of one of its series, so it matches the colour the person knows from their calendar app.
 
@@ -51,98 +69,157 @@ CategoryDot uses no other component of the library. It is built for the habit ca
 
 <ThemePreview of={CategoryDotStories.CalendarColour} />
 
-### Decorative and labelled
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Dot fill', value: 'the provider hex, the same in both themes' },
+    { part: 'Fallback fill', token: '--mk-color-category-slate', utility: 'bg-category-slate' },
+  ]}
+/>
 
-Without `label` the dot is decorative and the name beside it says the category. With `label` it is an image named by it, for a dot without a visible name.
+### Decorative
 
-**When to use:** decorative next to the name, nearly always; labelled only where the layout leaves no room for the name, such as a crowded calendar cell.
+Without `label` the dot is `aria-hidden` and the name beside it says the category.
 
-**When not to use:** a label that repeats the name beside the dot; a screen reader would say it twice.
+**When to use:** next to the category name, nearly always.
+
+**When not to use:** a dot with no name beside it; give it a `label`.
 
 <ThemePreview of={CategoryDotStories.InMetaRow} />
 
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Dot fill', token: '--mk-color-category-teal', utility: 'bg-category-teal' }]}
+/>
+
+### Labelled
+
+With `label` the dot is an image (`role="img"`) named by it.
+
+**When to use:** where the layout leaves no room for the name, such as a crowded calendar cell.
+
+**When not to use:** a dot that already has its name beside it; a screen reader would say it twice.
+
 <ThemePreview of={CategoryDotStories.Labelled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Dot fill', token: '--mk-color-category-rose', utility: 'bg-category-rose' }]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>
-        <code>indicator-dot</code> (8 px)
-      </td>
-      <td>The default, in a habit's meta row and a calendar row.</td>
-      <ThemePreview of={CategoryDotStories.InMetaRow} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>2.5 spacing steps (10 px)</td>
-      <td>In a chart legend, next to the 14 px name.</td>
-      <ThemePreview of={CategoryDotStories.InLegend} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`size` sets the diameter; the default is `sm`.
+
+### Small
+
+`sm`, the default: 8 px (`indicator-dot`).
+
+**When to use:** in a habit's meta row and a calendar row, next to 12 px text.
+
+**When not to use:** in a chart legend; use `md`.
+
+<ThemePreview of={CategoryDotStories.InMetaRow} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Dot', token: '--mk-size-indicator-dot', utility: 'size-(--mk-size-indicator-dot)' },
+  ]}
+/>
+
+### Medium
+
+`md`: 10 px (2.5 spacing steps).
+
+**When to use:** in a chart legend, next to the 14 px name.
+
+**When not to use:** in a meta row or a calendar row; use `sm`.
+
+<ThemePreview of={CategoryDotStories.InLegend} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Dot', token: '--mk-space-2-5', utility: 'size-2.5' }]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Static</td>
-      <td>
-        CategoryDot has one state: it is static and never interactive, so it has no hover, focus,
-        pressed or disabled look. A category that changes colour shows the new token at the next
-        render.
-      </td>
-      <ThemePreview of={CategoryDotStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+CategoryDot is static and never interactive: it has no hover, focus, pressed or disabled state. A category that changes colour shows the new token at the next render.
+
+### Default
+
+The dot as it renders, filled with its colour, which it keeps under forced colors.
+
+**When to use:** every dot.
+
+**When not to use:** to show a state such as done or missed; use a [StatusPill](?path=/docs/atoms-statuspill--docs).
+
+<ThemePreview of={CategoryDotStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Forced colors', utility: 'forced-color-adjust-none', value: 'keeps its own fill' },
+  ]}
+/>
+
+## Responsive
+
+A dot keeps its size at every width; only the text beside it wraps.
+
+### Phone
+
+Below 640 px the dot keeps its size and never shrinks next to a long name.
+
+**Applies:** container below 640 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CategoryDotStories.InMetaRow} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Dot', utility: 'flex-none', value: 'never shrinks' }]}
+/>
+
+### Tablet
+
+From 640 px nothing changes.
+
+**Applies:** container from 640 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CategoryDotStories.InMetaRow} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Dot', token: '--mk-size-indicator-dot', utility: 'size-(--mk-size-indicator-dot)' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the legend of a chart uses `md`.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CategoryDotStories.InLegend} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Dot', token: '--mk-space-2-5', utility: 'size-2.5' }]}
+/>
 
 ## Shared tokens
 
-The dot paints each colour with its own category colour token, from `--mk-color-category-blue` to `--mk-color-category-slate`, through the Tailwind classes `bg-category-blue` to `bg-category-slate`. The category tokens have the same value in light and dark, so a category keeps its colour across themes. A calendar colour in `hex` is the provider's value, also the same in both themes, and uses no token.
-
 <ComponentTokens
-  rows={[
-    { part: 'Dot (sm)', token: '--mk-size-indicator-dot' },
-    { part: 'Dot (md)', token: '--mk-space-2-5' },
-    { part: 'Dot', token: '--mk-radius-full' },
-    { part: 'Blue', token: '--mk-color-category-blue' },
-    { part: 'Indigo', token: '--mk-color-category-indigo' },
-    { part: 'Violet', token: '--mk-color-category-violet' },
-    { part: 'Fuchsia', token: '--mk-color-category-fuchsia' },
-    { part: 'Rose', token: '--mk-color-category-rose' },
-    { part: 'Orange', token: '--mk-color-category-orange' },
-    { part: 'Amber', token: '--mk-color-category-amber' },
-    { part: 'Lime', token: '--mk-color-category-lime' },
-    { part: 'Green', token: '--mk-color-category-green' },
-    { part: 'Teal', token: '--mk-color-category-teal' },
-    { part: 'Cyan', token: '--mk-color-category-cyan' },
-    { part: 'Slate', token: '--mk-color-category-slate' },
-  ]}
+  componentColumn
+  rows={[{ part: 'Dot shape', token: '--mk-radius-full', utility: 'rounded-full' }]}
 />
 
 ## Props
@@ -153,9 +230,9 @@ The dot paints each colour with its own category colour token, from `--mk-color-
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The dot is `aria-hidden` next to the category name, and an image named by `label` when it stands alone. Verified by `src/components/atoms/category-dot/category-dot.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The category name is always shown next to the dot, or said by its `label`, so no one has to tell colours apart. Verified by `src/components/atoms/category-dot/category-dot.test.tsx`, which checks the label; the visible name next to the dot is the product's to show.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Elements expose their name and role. A labelled dot is an `img` named by `label`; a decorative dot is not exposed. Verified by `src/components/atoms/category-dot/category-dot.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The dot is `aria-hidden` next to the category name, and an image named by `label` when it stands alone.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The category name is always shown next to the dot, or said by its `label`, so no one has to tell colours apart. Showing the name next to the dot is the job of the screen that uses it.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Elements expose their name and role. A labelled dot is an `img` named by `label`; a decorative dot is not exposed.
 
 CategoryDot takes no keyboard input: it is not focusable, and it has no text of its own.
 

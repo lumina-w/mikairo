@@ -5,7 +5,7 @@ import { CategoryDot, categoryColors, type CategoryColor } from '@/components/at
 const dot = (container: HTMLElement) => container.firstElementChild as HTMLElement;
 
 describe('CategoryDot', () => {
-  it('is a decorative round 8 px span by default, hidden from assistive technology', () => {
+  it('is a decorative round 8 px span by default, hidden from assistive technology (WCAG 1.1.1)', () => {
     const { container } = render(<CategoryDot color="teal" />);
     const element = dot(container);
     expect(element.tagName).toBe('SPAN');
@@ -23,7 +23,7 @@ describe('CategoryDot', () => {
       expect(element.className).toContain(name);
   });
 
-  it('becomes an image named by its label when it stands without the category name', () => {
+  it('becomes an image named by its label when it stands without the category name (WCAG 1.1.1, 1.4.1, 4.1.2)', () => {
     const { container } = render(<CategoryDot color="rose" label="Health" />);
     const element = screen.getByRole('img', { name: 'Health' });
     expect(element).toBe(dot(container));
