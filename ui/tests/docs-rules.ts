@@ -293,7 +293,6 @@ export const legacyPages = new Set([
   'molecules/metric-row',
   'molecules/month-day-picker',
   'molecules/nav-item',
-  'molecules/notification-bell',
   'molecules/number-with-unit',
   'molecules/password-requirements',
   'molecules/period-counter',
