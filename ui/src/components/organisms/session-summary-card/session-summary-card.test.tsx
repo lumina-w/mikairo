@@ -31,7 +31,7 @@ describe('SessionSummaryCard', () => {
     expect(html).toContain('Session completed');
   });
 
-  it('is a region named by its title, with the status in words', () => {
+  it('is a region named by its title, with the status in words (WCAG 1.3.1, 1.4.1)', () => {
     render(<SessionSummaryCard {...base} description="Running" />);
     const region = screen.getByRole('region', { name: 'Session completed' });
     expect(screen.getByRole('heading', { level: 2, name: 'Session completed' })).toBeVisible();
@@ -60,7 +60,7 @@ describe('SessionSummaryCard', () => {
     expect(screen.getByText('0')).toBeInTheDocument();
   });
 
-  it('shows the plan progress as a bar with its value in words', () => {
+  it('shows the plan progress as a bar with its value in words (WCAG 1.4.1, 4.1.2)', () => {
     render(<SessionSummaryCard {...base} />);
     const bar = screen.getByRole('progressbar', { name: 'Plan' });
     expect(bar).toHaveAttribute('aria-valuenow', '3');
@@ -85,7 +85,7 @@ describe('SessionSummaryCard', () => {
     expect(screen.getByText('No plan')).toBeInTheDocument();
   });
 
-  it('lists the items left pending under their heading', () => {
+  it('lists the items left pending under their heading (WCAG 1.3.1, 2.4.6)', () => {
     render(
       <SessionSummaryCard
         {...base}
@@ -135,7 +135,7 @@ describe('SessionSummaryCard', () => {
     expect(screen.getByText('Finished early')).toBeInTheDocument();
   });
 
-  it('nests its headings one level down inside a section', () => {
+  it('nests its headings one level down inside a section (WCAG 1.3.1, 2.4.6)', () => {
     render(<SessionSummaryCard {...base} headingLevel={3} note="Good focus" />);
     expect(screen.getByRole('heading', { level: 3, name: 'Session completed' })).toBeVisible();
     expect(screen.queryByRole('heading', { name: 'Note' })).not.toBeInTheDocument();

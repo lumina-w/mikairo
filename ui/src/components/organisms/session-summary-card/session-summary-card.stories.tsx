@@ -6,7 +6,7 @@ import { SessionSummaryCard } from '@/components/organisms/session-summary-card'
 
 /** A phone-wide column, like the summary screen of a session. */
 const inColumn: Decorator = (Story) => (
-  <div className="w-96">
+  <div className="w-full max-w-96">
     <Story />
   </div>
 );

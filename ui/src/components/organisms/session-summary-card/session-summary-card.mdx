@@ -32,9 +32,11 @@ SessionSummaryCard renders six other components of the library: a [Card](?path=/
 7. **Note:** with a `note`, a heading `noteLabel` and the note, trimmed, keeping its line breaks.
 8. **Actions:** optional `actions`, stacked at the end.
 
-<ThemePreview of={SessionSummaryCardStories.Playground} />
+<ThemePreview of={SessionSummaryCardStories.Playground} layout="light" />
 
 ## Variants
+
+How the session ended: at its end, or early.
 
 ### Completed
 
@@ -44,8 +46,19 @@ SessionSummaryCard renders six other components of the library: a [Card](?path=/
 
 **When not to use:** a session the person finished early; use `interrupted`.
 
-<ThemePreview of={SessionSummaryCardStories.Playground} />
-<ThemePreview of={SessionSummaryCardStories.AllDone} />
+<ThemePreview of={SessionSummaryCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, Check',
+    },
+  ]}
+/>
 
 ### Interrupted
 
@@ -55,107 +68,222 @@ SessionSummaryCard renders six other components of the library: a [Card](?path=/
 
 **When not to use:** a session that reached its end.
 
-<ThemePreview of={SessionSummaryCardStories.Interrupted} />
-<ThemePreview of={SessionSummaryCardStories.InterruptedNoPlan} />
+<ThemePreview of={SessionSummaryCardStories.Interrupted} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-surface-sunken',
+      value: 'neutral, Square',
+    },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>One size</td>
-      <td>The full width of its container.</td>
-      <ThemePreview of={SessionSummaryCardStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+SessionSummaryCard has one size.
 
-SessionSummaryCard has one size: the full width of its container, with 24 px of padding and 20 px between its parts. The two figures share the width in two columns with 12 px between them, and each section after them has a `border` line above with 16 px over it. Pending titles wrap.
+### Default
+
+The full width of its container, with 24 px of padding and 20 px between its parts. The two figures share the width in two columns with 12 px between them, and each section after them has a `border` line above with 16 px over it. Pending titles wrap.
+
+**When to use:** the summary page after a session.
+
+**When not to use:** a list of past sessions; it is one session's summary.
+
+<ThemePreview of={SessionSummaryCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', component: 'Atoms/Card', token: '--mk-space-6', value: 'padding lg' },
+    { part: 'Gap between parts', token: '--mk-space-5', utility: 'gap-5' },
+    { part: 'Gap between figures', token: '--mk-space-3', utility: 'grid-cols-2 gap-3' },
+    { part: 'Section padding', token: '--mk-space-4', utility: 'pt-4' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Items pending</td>
-      <td>
-        Part of the plan is done: the bar fills in <code>action</code> and the pending items are
-        listed.
-      </td>
-      <ThemePreview of={SessionSummaryCardStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Plan done</td>
-      <td>
-        Every item is done: the bar fills in <code>success</code> and no pending list shows.
-      </td>
-      <ThemePreview of={SessionSummaryCardStories.AllDone} layout="cells" />
-    </tr>
-    <tr>
-      <td>No plan</td>
-      <td>
-        <code>plan</code> is <code>null</code> (or has no items): <code>noPlanLabel</code> takes the
-        place of the progress and no bar shows.
-      </td>
-      <ThemePreview of={SessionSummaryCardStories.NoPlan} layout="cells" />
-    </tr>
-    <tr>
-      <td>With a note</td>
-      <td>
-        <code>note</code> is not blank: the note shows under its heading.
-      </td>
-      <ThemePreview of={SessionSummaryCardStories.WithNote} layout="cells" />
-    </tr>
-    <tr>
-      <td>With content and actions</td>
-      <td>
-        The product passes the habit's progress as <code>children</code> and its buttons as{' '}
-        <code>actions</code>.
-      </td>
-      <ThemePreview of={SessionSummaryCardStories.WithContentAndActions} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 The card is static: only the controls the product passes in `actions` or `children` take the focus. The bar's fill keeps the [ProgressBar](?path=/docs/atoms-progressbar--docs)'s transition, which reduced motion turns off.
+
+### Items pending
+
+Part of the plan is done: the bar fills in `action` and the pending items are listed.
+
+**When to use:** shown by itself when items of the plan are left.
+
+**When not to use:** a plan all done; the pending list hides.
+
+<ThemePreview of={SessionSummaryCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Plan fill', component: 'Atoms/ProgressBar', token: '--mk-color-action' },
+    {
+      part: 'Pending icons',
+      component: 'Atoms/Icon',
+      token: '--mk-color-fg-muted',
+      value: 'CornerDownRight',
+    },
+  ]}
+/>
+
+### Plan done
+
+Every item is done: the bar fills in `success` and no pending list shows.
+
+**When to use:** shown by itself when the plan is done.
+
+**When not to use:** a session with no plan; pass `plan={null}`.
+
+<ThemePreview of={SessionSummaryCardStories.AllDone} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Plan fill', component: 'Atoms/ProgressBar', token: '--mk-color-success' }]}
+/>
+
+### No plan
+
+`plan` is `null` (or has no items): `noPlanLabel` takes the place of the progress and no bar shows.
+
+**When to use:** a session started without a plan.
+
+**When not to use:** a plan with nothing done; it still shows its bar.
+
+<ThemePreview of={SessionSummaryCardStories.NoPlan} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'No plan', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'bodySm' },
+  ]}
+/>
+
+### With a note
+
+`note` is not blank: the note shows under its heading, keeping its line breaks.
+
+**When to use:** the person wrote a note during the session.
+
+**When not to use:** a blank note; the section hides by itself.
+
+<ThemePreview of={SessionSummaryCardStories.WithNote} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Note', component: 'Atoms/Text', utility: 'whitespace-pre-line', value: 'bodySm' },
+  ]}
+/>
+
+### With content and actions
+
+The product passes the habit's progress as `children` and its buttons as `actions`, stacked at the end.
+
+**When to use:** the summary page, with its way back to Today.
+
+**When not to use:** actions that belong to the page header.
+
+<ThemePreview of={SessionSummaryCardStories.WithContentAndActions} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Actions',
+      component: 'Atoms/Button',
+      token: '--mk-space-2',
+      utility: 'flex-col gap-2',
+    },
+  ]}
+/>
+
+## Responsive
+
+The card fills its column at every size; the two figures always share its width.
+
+### Phone
+
+Below 768 px the card takes the width of the page; the figures keep two columns and the titles wrap.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SessionSummaryCardStories.InterruptedNoPlan} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Figures',
+      component: 'Molecules/KpiCard',
+      utility: 'grid-cols-2',
+      value: 'two columns',
+    },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the card sits in the content column; nothing else changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SessionSummaryCardStories.WithNote} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of the column' }]}
+/>
+
+### Desktop
+
+From 1024 px the card keeps the width of its column; the bar stretches with it.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SessionSummaryCardStories.AllDone} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Plan bar', component: 'Atoms/ProgressBar', value: 'full width' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Card', token: '--mk-color-surface' },
-    { part: 'Card and section lines', token: '--mk-color-border' },
-    { part: 'Card', token: '--mk-radius-card' },
-    { part: 'Padding', token: '--mk-space-6' },
-    { part: 'Gap between parts', token: '--mk-space-5' },
-    { part: 'Gap between figures', token: '--mk-space-3' },
-    { part: 'Section padding', token: '--mk-space-4' },
-    { part: 'Title', token: '--mk-text-style-heading-3' },
-    { part: 'Section headings', token: '--mk-text-style-label' },
-    { part: 'Description, progress and pending icons', token: '--mk-color-fg-muted' },
-    { part: 'Figure values', token: '--mk-font-size-kpi' },
+    { part: 'Card', component: 'Atoms/Card', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Card and section lines', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Corners', token: '--mk-radius-card', utility: 'rounded-card' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-heading-3-font-size',
+      value: 'heading3',
+    },
+    {
+      part: 'Section headings',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label-font-size',
+      value: 'label',
+    },
+    { part: 'Description, progress', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Figure values', component: 'Molecules/KpiCard', token: '--mk-font-size-kpi' },
     { part: 'Figure icons', token: '--mk-color-action-text' },
-    { part: 'Plan track', token: '--mk-color-track' },
-    { part: 'Plan fill', token: '--mk-color-action' },
-    { part: 'Plan fill, all done', token: '--mk-color-success' },
-    { part: 'Completed pill', token: '--mk-color-success-subtle' },
-    { part: 'Interrupted pill', token: '--mk-color-surface-sunken' },
+    { part: 'Plan track', component: 'Atoms/ProgressBar', token: '--mk-color-track' },
   ]}
 />
 
@@ -167,10 +295,10 @@ The card is static: only the controls the product passes in `actions` or `childr
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its title, its parts have headings one level down, and the pending items are a list named by their heading. Verified by `src/components/organisms/session-summary-card/session-summary-card.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The status is in words in the pill, and the plan's progress is in words beside the bar. Verified by `src/components/organisms/session-summary-card/session-summary-card.test.tsx`.
-- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings and labels describe topic or purpose. The title says what happened and each section has its heading. Verified by `src/components/organisms/session-summary-card/session-summary-card.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The plan bar is a `progressbar` named by `planLabel`, with its count and `planValueText` as its value. Verified by `src/components/organisms/session-summary-card/session-summary-card.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its title, its parts have headings one level down, and the pending items are a list named by their heading.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The status is in words in the pill, and the plan's progress is in words beside the bar.
+- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings and labels describe topic or purpose. The title says what happened and each section has its heading.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The plan bar is a `progressbar` named by `planLabel`, with its count and `planValueText` as its value.
 
 <table>
   <thead>

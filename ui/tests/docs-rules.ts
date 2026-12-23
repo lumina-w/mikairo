@@ -300,7 +300,6 @@ export const legacyPages = new Set([
   'organisms/filter-sheet',
   'organisms/focus-timer',
   'organisms/series-picker',
-  'organisms/session-summary-card',
   'organisms/side-nav',
   'organisms/stopwatch-panel',
   'organisms/stopwatch-stop-sheet',
