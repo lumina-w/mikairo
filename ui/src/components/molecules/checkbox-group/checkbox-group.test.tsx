@@ -56,7 +56,7 @@ describe('CheckboxGroup', () => {
     expect(html).toContain('aria-live="polite"');
   });
 
-  it('names the group and each option, and describes an option with its description', () => {
+  it('names the group and each option, and describes an option with its description (WCAG 1.3.1)', () => {
     render(<CheckboxGroup {...base} />);
     expect(screen.getByRole('group', { name: 'Choose up to three areas' })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Home' })).toHaveAccessibleDescription(
@@ -64,7 +64,7 @@ describe('CheckboxGroup', () => {
     );
   });
 
-  it('reports the values in the order they were checked and updates the live counter', async () => {
+  it('reports the values in the order they were checked and updates the live counter (WCAG 4.1.3)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<Controlled onValueChange={onValueChange} />);
@@ -77,7 +77,7 @@ describe('CheckboxGroup', () => {
     expect(screen.getByText('1 of 3 chosen')).toBeInTheDocument();
   });
 
-  it('blocks the unchecked options at the maximum and keeps them focusable', async () => {
+  it('blocks the unchecked options at the maximum and keeps them focusable (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<Controlled value={['health', 'work']} onValueChange={onValueChange} />);
@@ -98,7 +98,7 @@ describe('CheckboxGroup', () => {
     expect(onValueChange).toHaveBeenLastCalledWith(['health', 'money', 'home']);
   });
 
-  it('describes the group with the hint then the error, marks it invalid and announces it', () => {
+  it('describes the group with the hint then the error, marks it invalid and announces it (WCAG 3.3.1)', () => {
     render(<CheckboxGroup {...base} hint="You can change them later" error="Choose one area" />);
     const group = screen.getByRole('group', { name: 'Choose up to three areas' });
     expect(group).toHaveAttribute('aria-invalid', 'true');
@@ -112,6 +112,25 @@ describe('CheckboxGroup', () => {
     expect(group).not.toHaveAttribute('aria-invalid');
     expect(group).not.toHaveAttribute('aria-describedby');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('reaches every option with Tab and toggles it with Space (WCAG 2.1.1)', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(<Controlled onValueChange={onValueChange} />);
+    await user.tab();
+    const first = screen.getAllByRole('checkbox')[0];
+    expect(first).toHaveFocus();
+    await user.keyboard(' ');
+    expect(first).toBeChecked();
+    await user.tab();
+    expect(screen.getAllByRole('checkbox')[1]).toHaveFocus();
+  });
+
+  it('keeps every box 44 px square (WCAG 2.5.8)', () => {
+    render(<CheckboxGroup {...base} />);
+    for (const box of screen.getAllByRole('checkbox'))
+      expect(box.parentElement?.className).toContain('size-tap');
   });
 
   it('blocks every option when disabled, still reachable with Tab', async () => {
