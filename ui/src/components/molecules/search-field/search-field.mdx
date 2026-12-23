@@ -35,9 +35,11 @@ It is built from these library components:
 4. **Clear button (when there is text):** an [IconButton](?path=/docs/atoms-iconbutton--docs) in the `field` variant at the end of the field, named by `clearLabel`.
 5. **Result line (optional):** `resultsLabel` in [Text](?path=/docs/atoms-text--docs) `caption`, `muted`, 4 px under the field. The live region is always in the page; while it is empty it takes no room.
 
-<ThemePreview of={SearchFieldStories.Playground} />
+<ThemePreview of={SearchFieldStories.Playground} layout="light" />
 
 ## Variants
+
+An empty field, or a field with the count of what it found.
 
 ### Empty
 
@@ -49,6 +51,14 @@ The field before the person types: the placeholder shows and there is no clear b
 
 <ThemePreview of={SearchFieldStories.Playground} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Placeholder', component: 'Atoms/Input', token: '--mk-color-fg-subtle' },
+    { part: 'Search icon', component: 'Atoms/Icon', token: '--mk-color-fg-muted', value: 'Search' },
+  ]}
+/>
+
 ### With a result count
 
 The field with text and `resultsLabel`, such as 3 habits found, or a sentence when nothing matches.
@@ -59,121 +69,242 @@ The field with text and `resultsLabel`, such as 3 habits found, or a sentence wh
 
 <ThemePreview of={SearchFieldStories.WithResults} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result line',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      value: 'caption, muted',
+    },
+    { part: 'Gap', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
+
+### No results
+
+The same line with a sentence that says nothing matched the text.
+
+**When to use:** a search that found nothing.
+
+**When not to use:** an error of the request; that is the screen's error, not a count.
+
 <ThemePreview of={SearchFieldStories.NoResults} />
 
-<ThemePreview of={SearchFieldStories.Calendar} />
-
 <ComponentTokens
-  rows={[
-    { part: 'Search icon', token: '--mk-color-fg-muted' },
-    { part: 'Result line', token: '--mk-color-fg-muted' },
-  ]}
+  componentColumn
+  rows={[{ part: 'Result line', token: '--mk-color-fg-muted', utility: 'text-fg-muted' }]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Height token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>control-md</code>
-      </td>
-      <td>The default: above a list, in a panel or a sheet.</td>
-      <ThemePreview of={SearchFieldStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code>
-      </td>
-      <td>
-        <code>control-lg</code>
-      </td>
-      <td>
-        Next to other <code>lg</code> controls, so the row keeps one height.
-      </td>
-      <ThemePreview of={SearchFieldStories.Large} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The two heights of [Input](?path=/docs/atoms-input--docs).
+
+### Medium
+
+`md`, the default: `control-md` high.
+
+**When to use:** above a list, in a panel or a sheet.
+
+**When not to use:** next to `lg` controls; match their height.
+
+<ThemePreview of={SearchFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Height',
+      component: 'Atoms/Input',
+      token: '--mk-size-control-md',
+      utility: 'h-control-md',
+    },
+  ]}
+/>
+
+### Large
+
+`lg`: `control-lg` high.
+
+**When to use:** next to other `lg` controls, so the row keeps one height.
+
+**When not to use:** a panel or a sheet; keep `md`.
+
+<ThemePreview of={SearchFieldStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Height',
+      component: 'Atoms/Input',
+      token: '--mk-size-control-lg',
+      utility: 'h-control-lg',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>Empty, with the placeholder and no clear button.</td>
-      <ThemePreview of={SearchFieldStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over the field: its border turns <code>fg-subtle</code>.
-      </td>
-      <ThemePreview of={SearchFieldStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>The field has keyboard focus: the focus outline is around the whole field.</td>
-      <ThemePreview of={SearchFieldStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>Filled</td>
-      <td>There is text: the clear button shows at the end of the field.</td>
-      <ThemePreview of={SearchFieldStories.Filled} layout="cells" />
-    </tr>
-    <tr>
-      <td>Clear hover</td>
-      <td>
-        A pointer is over the clear button: its icon turns <code>fg</code>.
-      </td>
-      <ThemePreview of={SearchFieldStories.ClearHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>)
-      </td>
-      <td>
-        Searching is not possible, such as offline: the field is dimmed, keeps its text, has no
-        clear button, stays focusable and shows <code>disabledReason</code> in a tooltip.
-      </td>
-      <ThemePreview of={SearchFieldStories.Disabled} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+One state per text, pointer, focus and permission.
+
+### Rest
+
+Empty, with the placeholder and no clear button.
+
+**When to use:** a list nobody has searched yet.
+
+**When not to use:** a field with text; it shows the clear button.
+
+<ThemePreview of={SearchFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Border', component: 'Atoms/Input', token: '--mk-color-border-control' }]}
+/>
+
+### Hover
+
+A pointer is over the field: its border turns `fg-subtle`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark the field as active; focus does that.
+
+<ThemePreview of={SearchFieldStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Border', component: 'Atoms/Input', token: '--mk-color-fg-subtle' }]}
+/>
+
+### Focus
+
+The field has keyboard focus: the focus outline is around the whole field.
+
+**When to use:** shown by itself when the keyboard reaches the field.
+
+**When not to use:** a pointer press; the outline shows for the keyboard only.
+
+<ThemePreview of={SearchFieldStories.Focus} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Outline', token: '--mk-color-focus-ring' }]} />
+
+### Filled
+
+There is text: the clear button shows at the end of the field.
+
+**When to use:** any text in the field.
+
+**When not to use:** an empty field; the button would clear nothing.
+
+<ThemePreview of={SearchFieldStories.Filled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Clear button',
+      component: 'Atoms/IconButton',
+      token: '--mk-size-tap',
+      value: 'field, X',
+    },
+  ]}
+/>
+
+### Clear hover
+
+A pointer is over the clear button: its icon turns `fg`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** an empty field; there is no button.
+
+<ThemePreview of={SearchFieldStories.ClearHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Clear icon', component: 'Atoms/IconButton', token: '--mk-color-fg' }]}
+/>
+
+### Disabled
+
+`disabled`: searching is not possible, such as offline. The field is dimmed, keeps its text, has no clear button, stays focusable and shows `disabledReason` in a tooltip.
+
+**When to use:** a search the person cannot run now.
+
+**When not to use:** a list with nothing to search; leave the field out.
+
+<ThemePreview of={SearchFieldStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Field and icon', token: '--mk-opacity-disabled', value: 'aria-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+## Responsive
+
+The field fills its container at every size.
+
+### Phone
+
+Below 768 px the field fills the width above the list.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SearchFieldStories.WithResults} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Field', utility: 'w-full', value: 'width of the container' }]}
+/>
+
+### Tablet
+
+From 768 px the field keeps the width of its panel or column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SearchFieldStories.Calendar} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Field', utility: 'w-full', value: 'width of the panel' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; next to `lg` controls it takes `lg`.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SearchFieldStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Field', utility: 'w-full', value: 'width of the column' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Field height', token: '--mk-size-control-md' },
-    { part: 'Large field height', token: '--mk-size-control-lg' },
-    { part: 'Search icon', token: '--mk-size-icon-md' },
-    { part: 'Search icon', token: '--mk-color-fg-muted' },
-    { part: 'Clear button', token: '--mk-size-tap' },
-    { part: 'Result line', token: '--mk-color-fg-muted' },
-    { part: 'Gap between parts', token: '--mk-space-1' },
-    { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Label', component: 'Atoms/Label', token: '--mk-text-style-label' },
+    { part: 'Search icon', component: 'Atoms/Icon', token: '--mk-size-icon-md', value: 'size md' },
+    { part: 'Search icon colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Icon inset', token: '--mk-space-3', utility: 'start-3' },
+    { part: 'Text start', token: '--mk-space-10', utility: 'ps-10' },
   ]}
 />
 
@@ -185,11 +316,11 @@ Without `value` the field keeps its own text, starting from `defaultValue`; with
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label names the field through `htmlFor`, and the result line describes it through `aria-describedby`. Verified by `src/components/molecules/search-field/search-field.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Escape clears the text, and the clear button is reached with Tab. Verified by `src/components/molecules/search-field/search-field.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The clear button is 44 by 44 px (`size-tap`).
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The field has the `searchbox` role from its type, and the clear button is named by `clearLabel`. A disabled field is `aria-disabled` and stays focusable, so its reason is read. Verified by `src/components/molecules/search-field/search-field.test.tsx`.
-- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving the focus. The result line is a `status` region that stays in the page, so each new count is read while the focus stays in the field. Verified by `src/components/molecules/search-field/search-field.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label names the field through `htmlFor`, and the result line describes it through `aria-describedby`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Escape clears the text, and the clear button is reached with Tab.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The clear button is 44 by 44 px.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The field has the `searchbox` role from its type, and the clear button is named by `clearLabel`. A disabled field is `aria-disabled` and stays focusable, so its reason is read.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving the focus. The result line is a `status` region that stays in the page, so each new count is read while the focus stays in the field.
 
 <table>
   <thead>

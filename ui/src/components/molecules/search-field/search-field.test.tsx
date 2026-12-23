@@ -8,7 +8,7 @@ import { SearchField } from '@/components/molecules/search-field';
 const base = { label: 'Search habits', placeholder: 'Reading', clearLabel: 'Clear search' };
 
 describe('SearchField', () => {
-  it('renders on the server a labelled search box with no clear button while empty', () => {
+  it('renders on the server a labelled search box with no clear button while empty (WCAG 1.3.1, 4.1.2)', () => {
     const html = renderToStaticMarkup(<SearchField {...base} />);
     expect(html).toContain('type="search"');
     render(<SearchField {...base} />);
@@ -39,7 +39,7 @@ describe('SearchField', () => {
     expect(screen.queryByRole('button', { name: 'Clear search' })).not.toBeInTheDocument();
   });
 
-  it('clears with Escape, and leaves Escape alone while empty', async () => {
+  it('clears with Escape, and leaves Escape alone while empty (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<SearchField {...base} defaultValue="Read" onValueChange={onValueChange} />);
@@ -70,7 +70,7 @@ describe('SearchField', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('');
   });
 
-  it('keeps a polite status in place and describes the field with the result count', () => {
+  it('keeps a polite status in place and describes the field with the result count (WCAG 1.3.1, 4.1.3)', () => {
     const { rerender } = render(<SearchField {...base} />);
     const status = screen.getByRole('status');
     expect(status).toBeEmptyDOMElement();
@@ -82,7 +82,7 @@ describe('SearchField', () => {
     expect(screen.getByRole('searchbox')).toHaveAccessibleDescription('3 habits found');
   });
 
-  it('stays focusable when disabled, says why and takes no text', async () => {
+  it('stays focusable when disabled, says why and takes no text (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(
@@ -119,5 +119,22 @@ describe('SearchField', () => {
     expect(<SearchField placeholder="Reading" clearLabel="Clear search" />).toBeTruthy();
     // @ts-expect-error A disabled field says why.
     expect(<SearchField {...base} disabled />).toBeTruthy();
+  });
+
+  it('reaches the clear button with Tab and clears with Enter (WCAG 2.1.1)', async () => {
+    const user = userEvent.setup();
+    render(<SearchField {...base} defaultValue="Read" />);
+    await user.tab();
+    expect(screen.getByRole('searchbox')).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Clear search' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+    expect(screen.getByRole('searchbox')).toHaveFocus();
+  });
+
+  it('gives the clear button a 44 px target (WCAG 2.5.8)', () => {
+    render(<SearchField {...base} defaultValue="Read" />);
+    expect(screen.getByRole('button', { name: 'Clear search' })).toHaveClass('size-tap');
   });
 });

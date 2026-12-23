@@ -3,7 +3,7 @@ import { SearchField } from '@/components/molecules/search-field';
 
 // A typed decorator: an inline one would make Storybook infer the union props as never.
 const column: Decorator = (Story) => (
-  <div className="w-80 max-w-full">
+  <div className="w-full max-w-80">
     <Story />
   </div>
 );
