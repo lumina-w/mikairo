@@ -7,7 +7,7 @@ import { ScaleField, type ScaleFieldProps } from '@/components/molecules/scale-f
 function Render(args: ScaleFieldProps) {
   const [value, setValue] = useState(args.value);
   return (
-    <div className="w-80 max-w-full">
+    <div className="w-full max-w-80">
       <ScaleField
         {...args}
         value={value}

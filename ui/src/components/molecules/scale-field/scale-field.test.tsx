@@ -44,7 +44,7 @@ describe('ScaleField', () => {
     expect(html).toContain('data-variant="tile"');
   });
 
-  it('names the group by its legend and the end tiles by their number and anchor', () => {
+  it('names the group by its legend and the end tiles by their number and anchor (WCAG 1.3.1, 2.5.3)', () => {
     render(<ScaleField {...base} labels={{ ...base.labels, valueLabel: (n) => `${n} of 10` }} />);
     expect(group()).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: '1 of 10, No experience' })).toBeInTheDocument();
@@ -74,7 +74,7 @@ describe('ScaleField', () => {
     expect(screen.getByRole('radio', { name: '7' })).toBeChecked();
   });
 
-  it('keeps one tab stop, moves with the arrows and jumps to the ends with Home and End', async () => {
+  it('keeps one tab stop, moves with the arrows and jumps to the ends with Home and End (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<Controlled value={4} onValueChange={onValueChange} />);
@@ -98,7 +98,7 @@ describe('ScaleField', () => {
     expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
   });
 
-  it('describes the group with the hint then the error, marks it invalid and required', () => {
+  it('describes the group with the hint then the error, marks it invalid and required (WCAG 3.3.1)', () => {
     render(<ScaleField {...base} required hint="No right answer" error="Choose a number" />);
     expect(group()).toHaveAttribute('aria-invalid', 'true');
     expect(group()).toHaveAttribute('aria-required', 'true');
@@ -112,7 +112,7 @@ describe('ScaleField', () => {
     expect(group()).not.toHaveAttribute('aria-describedby');
   });
 
-  it('keeps every tile focusable but inert when disabled, and says why', async () => {
+  it('keeps every tile focusable but inert when disabled, and says why (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(
@@ -146,5 +146,22 @@ describe('ScaleField', () => {
     expect(screen.getByRole('radio', { name: '4, A lot of experience' }).parentElement).toHaveClass(
       'grid-cols-3',
     );
+  });
+
+  it('fills the selected tile and sets its number semibold, not by colour alone (WCAG 1.4.1)', () => {
+    render(<ScaleField {...base} value={7} />);
+    const seven = screen.getByRole('radio', { name: '7' });
+    expect(seven).toHaveAttribute('data-state', 'checked');
+    expect(seven).toHaveAttribute('aria-checked', 'true');
+    expect(seven.className).toContain(
+      'data-[state=checked]:font-(weight:--mk-font-weight-semibold)',
+    );
+  });
+
+  it('gives every tile a target of at least 44 by 44 px (WCAG 2.5.8)', () => {
+    render(<ScaleField {...base} />);
+    const tiles = screen.getAllByRole('radio');
+    expect(tiles).toHaveLength(10);
+    for (const tile of tiles) expect(tile).toHaveClass('min-h-tap', 'min-w-tap');
   });
 });

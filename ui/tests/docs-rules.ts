@@ -292,7 +292,6 @@ export const legacyPages = new Set([
   'molecules/provider-button',
   'molecules/radio-card-group',
   'molecules/reading-row',
-  'molecules/scale-field',
   'molecules/search-field',
   'molecules/segmented-control',
   'molecules/select-field',
