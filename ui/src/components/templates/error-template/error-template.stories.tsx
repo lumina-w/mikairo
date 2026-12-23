@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import {
   CalendarCheck,
   Clock,
@@ -14,7 +14,31 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/atoms/button/button';
 import { ErrorTemplate } from '@/components/templates/error-template';
-import { deviceFrame } from '@/foundations/desktop-frame';
+import { DesktopFrame } from '@/foundations/desktop-frame';
+import { cn } from '@/lib/cn';
+
+/**
+ * The window the page fills, drawn as a visible frame: a phone up to 360 by 640 by default, up to 800 px
+ * wide with `parameters.wide`, and the shared 1280 px screen with `parameters.desktop`.
+ */
+const screenFrame: Decorator = (Story, { parameters }) => {
+  if (parameters.desktop)
+    return (
+      <DesktopFrame>
+        <Story />
+      </DesktopFrame>
+    );
+  return (
+    <div
+      className={cn(
+        'h-160 overflow-hidden rounded-card border border-border',
+        parameters.wide ? 'w-full max-w-200' : 'w-full max-w-90',
+      )}
+    >
+      <Story />
+    </div>
+  );
+};
 
 const tryAgain = (
   <Button icon={RefreshCw} fullWidth>
@@ -40,7 +64,7 @@ const meta = {
     className: 'h-full',
   },
   argTypes: { actions: { control: false }, icon: { control: false } },
-  decorators: [deviceFrame('h-160 w-90 overflow-hidden border border-border')],
+  decorators: [screenFrame],
 } satisfies Meta<typeof ErrorTemplate>;
 
 export default meta;
@@ -135,6 +159,8 @@ export const NewVersion: Story = {
     ),
   },
 };
+
+export const Tablet: Story = { tags: ['!dev'], parameters: { wide: true } };
 
 // A 1280 px wide screen, scaled to the width of the docs column.
 export const Desktop: Story = { tags: ['!dev'], parameters: { desktop: true } };

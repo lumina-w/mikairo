@@ -18,13 +18,13 @@ const base = {
 const reference = { label: 'Support reference', value: '3f2b8c1e-7d4a-4e9b-a6c2-91d05e7f3a18' };
 
 describe('ErrorTemplate', () => {
-  it('renders on the server with one h1 inside the main landmark', () => {
+  it('renders on the server with one h1 inside the main landmark (WCAG 1.3.1)', () => {
     const html = renderToStaticMarkup(<ErrorTemplate {...base} />);
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain('<main');
   });
 
-  it('names the logo, titles the page and hides the decorative icon', () => {
+  it('names the logo, titles the page and hides the decorative icon (WCAG 1.1.1, 2.4.1)', () => {
     const { container } = render(<ErrorTemplate {...base} mainId="main" />);
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
     expect(screen.getByRole('img', { name: 'Product' })).toBeInTheDocument();
@@ -54,7 +54,7 @@ describe('ErrorTemplate', () => {
     expect(icon()).toHaveClass('bg-streak-subtle', 'text-streak-text');
   });
 
-  it('puts the actions in their column and the support reference after them', () => {
+  it('puts the actions in their column and the support reference after them (WCAG 1.3.2, 2.4.2)', () => {
     const { container } = render(
       <ErrorTemplate {...base} reference={reference} documentTitle="Error · Product" />,
     );
@@ -67,7 +67,7 @@ describe('ErrorTemplate', () => {
     expect(document.title).toBe('Error · Product');
   });
 
-  it('fits the window and scrolls only its column', () => {
+  it('fits the window and scrolls only its column (WCAG 1.4.10)', () => {
     const { container } = render(<ErrorTemplate {...base} />);
     expect(container.firstElementChild).toHaveClass('h-dvh', 'overflow-hidden');
     const column = container.querySelector('[data-slot="scroll"]');

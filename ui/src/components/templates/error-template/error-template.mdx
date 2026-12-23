@@ -43,9 +43,11 @@ ErrorTemplate centres one column on a page exactly as high as the window: the is
 
 The parts of the column are 24 px apart, centred both ways, in a column up to 384 px wide with 24 px of side padding and 40 px above and below.
 
-<ThemePreview of={ErrorTemplateStories.Playground} />
+<ThemePreview of={ErrorTemplateStories.Playground} layout="light" />
 
 ## Variants
+
+One page per state with no content to show; the icon, the words and the ways out change, the column does not.
 
 ### Not found
 
@@ -55,7 +57,15 @@ A compass in `action`, a title that says the page is not there, and one way back
 
 **When not to use:** an object of another person; the API answers not found for it too, and this same page keeps it private.
 
-<ThemePreview of={ErrorTemplateStories.Playground} />
+<ThemePreview of={ErrorTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Disc', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+  ]}
+/>
 
 ### General error
 
@@ -65,7 +75,16 @@ With `tone="streak"` the icon is warm, the actions are Try again and Report the 
 
 **When not to use:** a failed save in a form; keep the form and show its error in a Banner.
 
-<ThemePreview of={ErrorTemplateStories.GeneralError} />
+<ThemePreview of={ErrorTemplateStories.GeneralError} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-streak-text', utility: 'text-streak-text' },
+    { part: 'Disc', token: '--mk-color-streak-subtle', utility: 'bg-streak-subtle' },
+    { part: 'Report', component: 'Atoms/Button', value: 'secondary, fullWidth' },
+  ]}
+/>
 
 ### Session expired
 
@@ -75,7 +94,15 @@ A clock and Sign in as the only action.
 
 **When not to use:** the first visit of a person who never signed in; send them to the sign-in page.
 
-<ThemePreview of={ErrorTemplateStories.SessionExpired} />
+<ThemePreview of={ErrorTemplateStories.SessionExpired} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Sign in', component: 'Atoms/Button', value: 'primary, fullWidth' },
+  ]}
+/>
 
 ### Offline
 
@@ -85,7 +112,15 @@ No connection, with Try again, and what stays safe on the device.
 
 **When not to use:** a screen that works offline; let it work and show the sync state.
 
-<ThemePreview of={ErrorTemplateStories.Offline} />
+<ThemePreview of={ErrorTemplateStories.Offline} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Try again', component: 'Atoms/Button', value: 'primary, fullWidth' },
+  ]}
+/>
 
 ### Service unavailable
 
@@ -95,7 +130,15 @@ A warm cloud, Try again, and the support reference.
 
 **When not to use:** a single failed request; use the general error.
 
-<ThemePreview of={ErrorTemplateStories.ServiceUnavailable} />
+<ThemePreview of={ErrorTemplateStories.ServiceUnavailable} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-streak-text', utility: 'text-streak-text' },
+    { part: 'Disc', token: '--mk-color-streak-subtle', utility: 'bg-streak-subtle' },
+  ]}
+/>
 
 ### Too many attempts
 
@@ -105,7 +148,15 @@ An hourglass, the wait in words, and a way back.
 
 **When not to use:** a wrong password on its first tries; show the error in the form.
 
-<ThemePreview of={ErrorTemplateStories.TooManyAttempts} />
+<ThemePreview of={ErrorTemplateStories.TooManyAttempts} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Back to sign in', component: 'Atoms/Button', value: 'primary, fullWidth' },
+  ]}
+/>
 
 ### New version available
 
@@ -115,108 +166,180 @@ Sparkles and Reload.
 
 **When not to use:** an optional update; tell the person in a Banner and let them go on.
 
-<ThemePreview of={ErrorTemplateStories.NewVersion} />
+<ThemePreview of={ErrorTemplateStories.NewVersion} layout="rows" />
 
-### Wide
-
-The same column, centred both ways on a wide screen.
-
-**When to use:** laptops and desktops; the page does not change with the width.
-
-**When not to use:** it is picked by the width, never by a prop.
-
-<DesktopPreview of={ErrorTemplateStories.DesktopGeneralError} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Reload', component: 'Atoms/Button', value: 'primary, fullWidth' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Width</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Any width</td>
-      <td>
-        One column up to 384 px wide, centred both ways, with 24 px of side padding; on a phone it
-        fills the width.
-      </td>
-      <ThemePreview of={ErrorTemplateStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>From 1024 px</td>
-      <td colSpan={3}>
-        The same column in the middle of the screen. The preview draws it on a 1280 px screen scaled
-        to the column, light above dark.
-      </td>
-    </tr>
-    <tr>
-      <ThemePreview of={ErrorTemplateStories.Desktop} layout="desktop" />
-    </tr>
-  </tbody>
-</table>
+The page is exactly as high as the window; the column has fixed widths.
+
+### Column
+
+Up to 384 px wide, centred both ways, with 24 px at the sides and 40 px above and below; on a phone it fills the width.
+
+**When to use:** always; no prop moves it.
+
+**When not to use:** a long explanation; link to a help page from an action.
+
+<ThemePreview of={ErrorTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column', utility: 'm-auto max-w-96', value: '384px at most' },
+    { part: 'Padding', token: '--mk-space-6', utility: 'px-6 py-10' },
+  ]}
+/>
+
+### Icon disc
+
+A 56 px icon on a 104 px round disc, the largest icon of the library.
+
+**When to use:** every variant; the icon tells the state at a glance.
+
+**When not to use:** a small state inside a page; use an [EmptyState](?path=/docs/molecules-emptystate--docs).
+
+<ThemePreview of={ErrorTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-hero', value: '56px' },
+    { part: 'Disc padding', token: '--mk-space-6', value: 'icon + 2 x 24px' },
+  ]}
+/>
+
+### Actions column
+
+The actions take the full width of a column up to 320 px, 12 px apart, the primary first.
+
+**When to use:** one or two ways out.
+
+**When not to use:** three or more; pick the two that matter.
+
+<ThemePreview of={ErrorTemplateStories.GeneralError} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Actions', component: 'Atoms/Stack', utility: 'max-w-80', value: 'gap 3' },
+    { part: 'Gap between actions', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>One action</td>
-      <td>The page with its icon, title, body and one way out, centred both ways.</td>
-      <ThemePreview of={ErrorTemplateStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Two actions and support reference (<code>reference</code>)
-      </td>
-      <td>
-        A failure support can trace: the second action under the first and the small reference line
-        under both; the column stays centred.
-      </td>
-      <ThemePreview of={ErrorTemplateStories.GeneralError} layout="cells" />
-    </tr>
-    <tr>
-      <td>Two actions and support reference, desktop</td>
-      <td colSpan={3}>The same page on a 1280 px screen, still centred both ways.</td>
-    </tr>
-    <tr>
-      <ThemePreview of={ErrorTemplateStories.DesktopGeneralError} layout="desktop" />
-    </tr>
-  </tbody>
-</table>
-
 ErrorTemplate has no interactive state of its own; its Buttons and Links carry theirs.
+
+### One way out
+
+The title, the body and one action.
+
+**When to use:** a state with one clear next step, such as Sign in.
+
+**When not to use:** a failure support may need to trace; add the reference.
+
+<ThemePreview of={ErrorTemplateStories.SessionExpired} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Body', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'muted' }]}
+/>
+
+### With support reference
+
+A failure support can trace: the second action under the first and the small reference line under both; the column stays centred.
+
+**When to use:** a failure of the server or the app, with the id of the failed request.
+
+**When not to use:** a state the person caused or can fix, such as offline; never an HTTP status.
+
+<ThemePreview of={ErrorTemplateStories.GeneralError} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Reference',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-subtle',
+      value: 'caption, subtle',
+    },
+    {
+      part: 'Reference value',
+      utility: 'tabular-nums select-all wrap-anywhere',
+      value: 'one click selects it',
+    },
+  ]}
+/>
+
+## Responsive
+
+The page does not change with the width: the same column stays centred both ways.
+
+### Phone
+
+Below 768 px the column fills the width with 24 px at the sides; the reference breaks anywhere so a long id never overflows.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ErrorTemplateStories.GeneralError} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column', utility: 'w-full px-6', value: 'fills the width' }]}
+/>
+
+### Tablet
+
+From 768 px the column stops at 384 px and stays in the middle.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ErrorTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column', utility: 'max-w-96', value: '384px at most' }]}
+/>
+
+### Desktop
+
+From 1024 px the same column sits in the middle of the screen.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<DesktopPreview of={ErrorTemplateStories.DesktopGeneralError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column', utility: 'm-auto', value: 'centred both ways' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Page', token: '--mk-color-bg' },
-    { part: 'Icon', token: '--mk-size-icon-hero' },
-    { part: 'Icon disc padding', token: '--mk-space-6' },
-    { part: 'Icon (action)', token: '--mk-color-action-text' },
-    { part: 'Icon disc (action)', token: '--mk-color-action-subtle' },
-    { part: 'Icon (streak)', token: '--mk-color-streak-text' },
-    { part: 'Icon disc (streak)', token: '--mk-color-streak-subtle' },
-    { part: 'Title', token: '--mk-text-style-heading-1' },
-    { part: 'Body', token: '--mk-color-fg-muted' },
-    { part: 'Support reference', token: '--mk-color-fg-subtle' },
-    { part: 'Column gap', token: '--mk-space-6' },
-    { part: 'Gap between title and body', token: '--mk-space-2' },
-    { part: 'Gap between actions', token: '--mk-space-3' },
-    { part: 'Scrollbar width, when the content cannot fit', token: '--mk-size-scrollbar' },
+    { part: 'Page', token: '--mk-color-bg', utility: 'bg-bg' },
+    { part: 'Logo', component: 'Atoms/Logo', value: 'isotype, md' },
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-heading-1', value: 'h1' },
+    { part: 'Column gap', token: '--mk-space-6', utility: 'gap-6' },
+    { part: 'Gap between title and body', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Scrollbar width', token: '--mk-size-scrollbar', utility: 'scrollbar-brand' },
     { part: 'Scrollbar thumb', token: '--mk-color-action' },
   ]}
 />
@@ -229,11 +352,12 @@ ErrorTemplate has no interactive state of its own; its Buttons and Links carry t
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The page is the `main` landmark with one `h1`, the title. Verified by `src/components/templates/error-template/error-template.test.tsx`.
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is hidden. The logo is named by the product, and the big icon is hidden, since the title says it in words. Verified by `src/components/templates/error-template/error-template.test.tsx`.
-- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the title, the body, the actions, then the support reference. Verified by `src/components/templates/error-template/error-template.test.tsx`.
-- [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Web pages have titles that describe topic or purpose. `documentTitle` names the browser tab after the error. Verified by `src/components/templates/error-template/error-template.test.tsx`.
-- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide without scrolling in two directions. Only the column scrolls, up and down, when the content cannot fit. Verified by `src/components/templates/error-template/error-template.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is hidden. The logo is named by the product, and the big icon is hidden, since the title says it in words.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The page is the `main` landmark with one `h1`, the title.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the title, the body, the actions, then the support reference.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide without scrolling in two directions. Only the column scrolls, up and down, when the content cannot fit.
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A mechanism skips repeated content. `mainId` gives the `main` landmark the id the product's skip link targets.
+- [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Web pages have titles that describe topic or purpose. `documentTitle` names the browser tab after the error.
 
 ErrorTemplate takes no keyboard input of its own. Tab moves through its actions, in order; their keys are in their own pages.
 
