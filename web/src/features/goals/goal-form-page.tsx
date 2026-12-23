@@ -28,6 +28,7 @@ import {
   type GoalPlace,
   MAX_METRICS,
   metricProblems,
+  metricDraftOf,
   newMetric,
   toGoalCreate,
 } from '@/features/goals/goal-draft';
@@ -41,6 +42,7 @@ import {
 import { MetricEditor } from '@/features/goals/metric-editor';
 import {
   type Goal,
+  type Subgoal,
   useCreateGoal,
   useGoal,
   useGoalLocks,
@@ -118,8 +120,24 @@ function draftOf(goal: Goal): GoalDraft {
   };
 }
 
+/** The failed goal's texts, area, metrics and habits, for the goal that replaces it. */
+function rescheduleDraft(goal: Goal | Subgoal, deadline: string, area: string): GoalDraft {
+  return {
+    area,
+    category: 'category' in goal ? (goal.category ?? '') : '',
+    title: goal.title,
+    why: goal.why,
+    verification: goal.verification,
+    deadline,
+    notes: goal.notes ?? '',
+    metrics: goal.metrics.map(metricDraftOf),
+    habits: 'category' in goal ? [] : goal.habits,
+  };
+}
+
 /** Where the form starts: the goal's place and its first draft, known once the data arrived. */
 interface FormStart {
+  source: Goal | undefined;
   editGoal: Goal | undefined;
   parent: Goal | undefined;
   subgoalOf: string | null;
@@ -145,14 +163,21 @@ export function GoalFormPage() {
   const subgoalOf = params.get('subgoal_of_id');
   const parentId = params.get('parent_id');
   const above = useGoal(subgoalOf ?? parentId ?? undefined);
+  const rescheduledFrom = params.get('rescheduled_from');
+  const failed = useGoal(rescheduledFrom ?? undefined);
   const title = editId
     ? t('form.editTitle')
-    : subgoalOf
-      ? t('form.newSubgoal')
-      : t('form.newTitle');
+    : rescheduledFrom
+      ? t('form.rescheduleTitle')
+      : subgoalOf
+        ? t('form.newSubgoal')
+        : t('form.newTitle');
   const user = me.data;
   const waiting =
-    tree.isPending || (editId && !editing.data) || ((subgoalOf || parentId) && !above.data);
+    tree.isPending ||
+    (editId && !editing.data) ||
+    ((subgoalOf || parentId) && !above.data) ||
+    (rescheduledFrom && !failed.data);
   if (waiting || !user)
     return (
       <PageTemplate title={title}>
@@ -166,9 +191,11 @@ export function GoalFormPage() {
   const weekStartDay = user.week_start_day as WeekStartDay;
   const parent = above.data;
   const editGoal = editing.data;
+  const source = failed.data;
   const asked = params.get('horizon');
   const horizon: GoalHorizon =
     editGoal?.horizon ??
+    source?.horizon ??
     (subgoalOf ? parent?.horizon : undefined) ??
     (isHorizon(asked) ? asked : 'monthly');
   const periods = creatablePeriods(horizon, today, weekStartDay);
@@ -181,13 +208,15 @@ export function GoalFormPage() {
     (parentId && requested ? requested : periods.includes(requested) ? requested : periods[0]);
   const draft = editGoal
     ? draftOf(editGoal)
-    : emptyDraft(periodEndOf(horizon, periodStart), parent?.area ?? '');
+    : source
+      ? rescheduleDraft(source, periodEndOf(horizon, periodStart), source.area)
+      : emptyDraft(periodEndOf(horizon, periodStart), parent?.area ?? '');
   return (
     <GoalForm
       title={title}
       today={today}
       weekStartDay={weekStartDay}
-      start={{ editGoal, parent, subgoalOf, parentId, horizon, periodStart, draft }}
+      start={{ source, editGoal, parent, subgoalOf, parentId, horizon, periodStart, draft }}
     />
   );
 }
@@ -212,7 +241,7 @@ function GoalForm({
   const locks = useGoalLocks(online);
   const create = useCreateGoal();
   const update = useUpdateGoal();
-  const { editGoal, parent, subgoalOf, parentId } = start;
+  const { source, editGoal, parent, subgoalOf, parentId } = start;
   const editId = editGoal?.id;
   const fixedPlace = Boolean(parentId || subgoalOf || editGoal);
   const [horizon, setHorizon] = useState<GoalHorizon>(start.horizon);
@@ -225,7 +254,9 @@ function GoalForm({
     ? { kind: 'subgoal', of: subgoalOf }
     : editGoal
       ? null
-      : { kind: 'goal', horizon, periodStart, parent: parentId };
+      : source
+        ? { kind: 'goal', horizon, periodStart, parent: source.parent, rescheduledFrom: source.id }
+        : { kind: 'goal', horizon, periodStart, parent: parentId };
   const lastDay = periodEndOf(horizon, periodStart);
   const firstDay = today > periodStart ? today : periodStart;
   const started = Boolean(editGoal && today >= editGoal.period_start);
@@ -286,7 +317,16 @@ function GoalForm({
           },
         });
       } else if (place) {
-        await create.mutateAsync(toGoalCreate(draft, place, 'cop'));
+        const created = await create.mutateAsync(toGoalCreate(draft, place, 'cop'));
+        // The reschedule carries the sub-goals over; the API moves the habits (decision 7).
+        for (const sub of source?.subgoals ?? [])
+          await create.mutateAsync(
+            toGoalCreate(
+              rescheduleDraft(sub, lastDay, draft.area),
+              { kind: 'subgoal', of: created.id },
+              'cop',
+            ),
+          );
       }
       toast(t('form.saved'), { tone: 'success' });
       close();
@@ -353,24 +393,31 @@ function GoalForm({
             </Text>
           ) : (
             <>
-              <Labeled id={`${ids}-horizon`} label={t('form.horizon')}>
-                <SegmentedControl
-                  aria-labelledby={`${ids}-horizon`}
-                  value={horizon}
-                  onValueChange={(value) => {
-                    if (!isHorizon(value)) return;
-                    const [current] = creatablePeriods(value, today, weekStartDay);
-                    setHorizon(value);
-                    setPeriodStart(current);
-                    change({ deadline: periodEndOf(value, current) });
-                  }}
-                  options={[
-                    { value: 'weekly', label: t('horizon.weekly') },
-                    { value: 'monthly', label: t('horizon.monthly') },
-                    { value: 'quarterly', label: t('horizon.quarterly') },
-                  ]}
-                />
-              </Labeled>
+              {source ? (
+                <Text>
+                  {t('form.rescheduledFrom', { goal: source.title })} ·{' '}
+                  {t(`horizonGoal.${horizon}`)}
+                </Text>
+              ) : (
+                <Labeled id={`${ids}-horizon`} label={t('form.horizon')}>
+                  <SegmentedControl
+                    aria-labelledby={`${ids}-horizon`}
+                    value={horizon}
+                    onValueChange={(value) => {
+                      if (!isHorizon(value)) return;
+                      const [current] = creatablePeriods(value, today, weekStartDay);
+                      setHorizon(value);
+                      setPeriodStart(current);
+                      change({ deadline: periodEndOf(value, current) });
+                    }}
+                    options={[
+                      { value: 'weekly', label: t('horizon.weekly') },
+                      { value: 'monthly', label: t('horizon.monthly') },
+                      { value: 'quarterly', label: t('horizon.quarterly') },
+                    ]}
+                  />
+                </Labeled>
+              )}
               <RadioCardGroup
                 legend={t('form.period')}
                 legendHidden

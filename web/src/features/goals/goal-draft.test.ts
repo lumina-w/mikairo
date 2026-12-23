@@ -3,6 +3,7 @@ import {
   goalProblems,
   type GoalDraft,
   type MetricDraft,
+  metricDraftOf,
   metricProblems,
   newMetric,
   toGoalCreate,
@@ -110,5 +111,50 @@ describe('goal fields (flow 13, step 4)', () => {
     );
     expect(sub).toMatchObject({ subgoal_of: 'g1', category: 'career' });
     expect(sub).not.toHaveProperty('horizon');
+  });
+});
+
+describe('reschedule (flow 14, decision 7)', () => {
+  it('starts an outcome metric from its last value and sends the failed goal', () => {
+    const metric = metricDraftOf({
+      id: 'm1',
+      goal: 'g1',
+      title: 'Kilómetros',
+      kind: 'outcome',
+      process_source: null,
+      habit: null,
+      unit: 'meters',
+      currency: null,
+      direction: 'up',
+      start_value: 5000,
+      minimum: 15000,
+      target: 25000,
+      current_value: 9000,
+      progress_pct: 20,
+      reached_minimum: false,
+      reached_target: false,
+      sort_order: 0,
+      created_at: '',
+      updated_at: '',
+    });
+    expect(metric).toMatchObject({
+      start: '9000',
+      minimum: '15000',
+      target: '25000',
+      unit: 'meters',
+    });
+    const body = toGoalCreate(
+      { ...draft, metrics: [metric] },
+      {
+        kind: 'goal',
+        horizon: 'monthly',
+        periodStart: '2027-01-01',
+        parent: null,
+        rescheduledFrom: 'g1',
+      },
+      'cop',
+    );
+    expect(body).toMatchObject({ rescheduled_from: 'g1', period_start: '2027-01-01' });
+    expect(body.metrics[0]).toMatchObject({ start_value: 9000 });
   });
 });

@@ -2,6 +2,7 @@ import { HttpResponse } from 'msw';
 import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
 import { http, problem } from '@/mocks/http';
+import { addDaysLocal, todayIn, weekStartFor } from '@/shared/lib/dates';
 
 type Habit = components['schemas']['Habit'];
 type LifeAreaTree = components['schemas']['LifeAreaTree'];
@@ -11,6 +12,8 @@ type GoalCreate = components['schemas']['GoalCreate'];
 type GoalLock = components['schemas']['GoalLock'];
 type Subgoal = components['schemas']['Subgoal'];
 type GoalMetric = components['schemas']['GoalMetric'];
+type MetricReading = components['schemas']['MetricReading'];
+type ReadingInput = components['schemas']['ReadingInput'];
 type Subcategory = components['schemas']['Subcategory'];
 type Page<T> = { count: number; next: null; previous: null; results: T[] };
 
@@ -27,9 +30,103 @@ export const mockDb = {
   tree: example<LifeAreaTree[]>('getLifeAreaTree'),
   labels: example<Page<Label>>('listLabels').results,
   habits: withTimedHabit(example<Page<Habit>>('listHabits').results),
-  goals: example<Goal[]>('listGoals'),
+  goals: [...example<Goal[]>('listGoals'), lastWeekGoal()],
   goalLocks: example<GoalLock[]>('listGoalLocks'),
+  readings: [] as MetricReading[],
 };
+
+/**
+ * A weekly goal of last week, inside its closing window and with its minimum reached, so the
+ * close and archive steps of flow 14 have something to close.
+ */
+function lastWeekGoal(): Goal {
+  const [base] = example<Goal[]>('listGoals');
+  const start = addDaysLocal(weekStartFor(todayIn('America/Bogota'), 0), -7);
+  const end = addDaysLocal(start, 6);
+  const id = '7e6d5c4b-3a29-4180-9f6e-5d4c3b2a1908';
+  return {
+    ...base!,
+    id,
+    horizon: 'weekly',
+    period_start: start,
+    period_end: end,
+    title: 'Beber agua todos los días',
+    why: 'Me siento con más energía',
+    verification: 'El registro del hábito',
+    first_day: start,
+    deadline: end,
+    closing_ends_on: addDaysLocal(end, 3),
+    progress_pct: 100,
+    expected_pct: 100,
+    metrics: [
+      {
+        ...base!.metrics[0]!,
+        id: '6d5c4b3a-2918-4f07-8e6d-5c4b3a291807',
+        goal: id,
+        title: 'Vasos al día',
+        unit: 'times',
+        start_value: 2,
+        minimum: 6,
+        target: 8,
+        current_value: 7,
+        progress_pct: 83,
+        reached_minimum: true,
+      },
+    ],
+    habits: ['3f2e1d0c-9b8a-4765-8432-10fedcba9876'],
+    subgoals: [],
+  };
+}
+
+/** A goal or sub-goal and its parent, by the id of the goal or of one of its metrics. */
+function findGoal(
+  by: (goal: Goal | Subgoal) => boolean,
+): { goal: Goal | Subgoal; root: Goal } | null {
+  for (const root of mockDb.goals) {
+    if (by(root)) return { goal: root, root };
+    const sub = root.subgoals.find(by);
+    if (sub) return { goal: sub, root };
+  }
+  return null;
+}
+
+/** The readings of a metric, newest day first, starting with its starting value. */
+function readingsOf(metric: GoalMetric): MetricReading[] {
+  if (
+    metric.start_value !== null &&
+    !mockDb.readings.some((r) => r.metric === metric.id && r.is_start)
+  )
+    mockDb.readings.push({
+      id: crypto.randomUUID(),
+      metric: metric.id,
+      local_date: metric.created_at.slice(0, 10),
+      value: metric.start_value,
+      note: null,
+      is_start: true,
+      created_at: metric.created_at,
+      updated_at: metric.created_at,
+    });
+  return mockDb.readings
+    .filter((reading) => reading.metric === metric.id)
+    .sort((a, b) => (a.local_date < b.local_date ? 1 : -1));
+}
+
+/** The value of the latest day and the progress it gives, as the API recomputes them. */
+function refresh(metric: GoalMetric) {
+  const [latest] = readingsOf(metric);
+  const start = metric.start_value ?? 0;
+  metric.current_value = latest?.value ?? metric.start_value;
+  const value = metric.current_value ?? start;
+  const span = metric.target - start;
+  metric.progress_pct =
+    span === 0 ? 100 : Math.max(0, Math.min(100, Math.round(((value - start) / span) * 100)));
+  const up = metric.direction === 'up';
+  metric.reached_minimum = up ? value >= metric.minimum : value <= metric.minimum;
+  metric.reached_target = up ? value >= metric.target : value <= metric.target;
+  Object.assign(metric, { updated_at: now() });
+}
+
+const GOAL_COINS = { weekly: 20, monthly: 100, quarterly: 300 } as const;
 
 /** The contract examples have no free habit counted in minutes; the stopwatch (flow 09) needs one. */
 function withTimedHabit(habits: Habit[]): Habit[] {
@@ -230,6 +327,97 @@ export const categoryHabitHandlers = [
     };
     mockDb.goals.push(goal);
     return HttpResponse.json(goal, { status: 201 });
+  }),
+  http.get('/goal-metrics/{id}/readings', ({ params }) => {
+    const found = findGoal((goal) => goal.metrics.some((metric) => metric.id === params.id));
+    const metric = found?.goal.metrics.find((item) => item.id === params.id);
+    return metric
+      ? HttpResponse.json(readingsOf(metric))
+      : HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+  }),
+  http.post('/goal-metrics/{id}/readings', async ({ params, request }) => {
+    const found = findGoal((goal) => goal.metrics.some((metric) => metric.id === params.id));
+    const metric = found?.goal.metrics.find((item) => item.id === params.id);
+    if (!found || !metric)
+      return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+    if (metric.kind !== 'outcome')
+      return HttpResponse.json(problem(422, 'metric_not_outcome', 'Not an outcome metric'), {
+        status: 422,
+      });
+    if (found.goal.status !== 'active')
+      return HttpResponse.json(problem(422, 'goal_not_open', 'Goal closed'), { status: 422 });
+    const body: ReadingInput = await request.json();
+    if (body.local_date < found.goal.first_day || body.local_date > found.goal.deadline)
+      return HttpResponse.json(
+        problem(400, 'validation_error', 'Invalid', {
+          local_date: [{ code: 'out_of_range', message: 'Out of the goal days.' }],
+        }),
+        { status: 400 },
+      );
+    readingsOf(metric);
+    const same = mockDb.readings.find(
+      (reading) => reading.metric === metric.id && reading.local_date === body.local_date,
+    );
+    const reading: MetricReading = same ?? {
+      id: crypto.randomUUID(),
+      metric: metric.id,
+      local_date: body.local_date,
+      value: body.value,
+      note: null,
+      is_start: false,
+      created_at: now(),
+      updated_at: now(),
+    };
+    Object.assign(reading, { value: body.value, note: body.note || null, updated_at: now() });
+    if (!same) mockDb.readings.push(reading);
+    refresh(metric);
+    return HttpResponse.json(reading, { status: same ? 200 : 201 });
+  }),
+  http.delete('/metric-readings/{id}', ({ params }) => {
+    const reading = mockDb.readings.find((item) => item.id === params.id);
+    if (!reading) return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+    if (reading.is_start)
+      return HttpResponse.json(problem(409, 'reading_is_start', 'Starting value'), {
+        status: 409,
+      });
+    mockDb.readings = mockDb.readings.filter((item) => item.id !== reading.id);
+    const found = findGoal((goal) => goal.metrics.some((metric) => metric.id === reading.metric));
+    const metric = found?.goal.metrics.find((item) => item.id === reading.metric);
+    if (metric) refresh(metric);
+    return new HttpResponse(null, { status: 204 });
+  }),
+  http.post('/goals/{id}/close', ({ params }) => {
+    const goal = mockDb.goals.find((item) => item.id === params.id);
+    if (!goal) return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+    if (goal.status !== 'active')
+      return HttpResponse.json(problem(422, 'goal_not_open', 'Goal closed'), { status: 422 });
+    if (todayIn('America/Bogota') <= goal.deadline)
+      return HttpResponse.json(problem(409, 'goal_not_due', 'Not due'), { status: 409 });
+    const close = (item: Goal | Subgoal, share: number) => {
+      const approved = item.metrics.every((metric) => metric.reached_minimum);
+      const coins = Math.round(GOAL_COINS[goal.horizon] * share);
+      item.status = approved ? 'approved' : 'failed';
+      item.coins = approved ? coins : -2 * coins;
+      item.closed_at = now();
+      Object.assign(item, { updated_at: now() });
+    };
+    close(goal, 1);
+    goal.subgoals.forEach((sub) => close(sub, 0.3));
+    return HttpResponse.json(goal);
+  }),
+  http.post('/goals/{id}/archive', async ({ params, request }) => {
+    const goal = mockDb.goals.find((item) => item.id === params.id);
+    if (!goal) return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+    if (goal.status !== 'approved')
+      return HttpResponse.json(problem(422, 'goal_not_approved', 'Not approved'), {
+        status: 422,
+      });
+    const body: { habits?: string[] } = await request.json();
+    goal.status = 'archived';
+    Object.assign(goal, { updated_at: now() });
+    for (const habit of mockDb.habits)
+      if (body.habits?.includes(habit.id)) Object.assign(habit, { status: 'archived' });
+    return HttpResponse.json(goal);
   }),
   http.patch('/goals/{id}', async ({ params, request }) => {
     const goal = mockDb.goals.find((item) => item.id === params.id);

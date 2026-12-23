@@ -1,5 +1,5 @@
 import type { components } from '@/shared/api/schema.gen';
-import type { GoalCreate, MetricInput } from '@/features/goals/use-goals';
+import type { GoalCreate, GoalMetric, MetricInput } from '@/features/goals/use-goals';
 
 type MetricUnit = components['schemas']['MetricUnit'];
 type ProcessSource = components['schemas']['ProcessSource'];
@@ -71,6 +71,26 @@ export function newMetric(): MetricDraft {
     start: '',
     minimum: '',
     target: '',
+  };
+}
+
+/**
+ * A metric of a failed goal as the reschedule form starts it (flow 14, decision 7): the same
+ * kind, unit and amounts, an outcome starting from its last value.
+ */
+export function metricDraftOf(metric: GoalMetric): MetricDraft {
+  const start = metric.current_value ?? metric.start_value;
+  return {
+    key: crypto.randomUUID(),
+    kind: metric.kind,
+    title: metric.title,
+    unit: metric.kind === 'outcome' ? metric.unit : '',
+    direction: metric.direction,
+    source: metric.process_source ?? '',
+    habit: metric.habit ?? '',
+    start: start === null ? '' : String(start),
+    minimum: String(metric.minimum),
+    target: String(metric.target),
   };
 }
 
@@ -151,7 +171,14 @@ export function toMetricInput(metric: MetricDraft, currency: string): MetricInpu
 
 /** Where the new goal sits: its period and area, or the parent it hangs from as a sub-goal. */
 export type GoalPlace =
-  | { kind: 'goal'; horizon: GoalCreate['horizon']; periodStart: string; parent: string | null }
+  | {
+      kind: 'goal';
+      horizon: GoalCreate['horizon'];
+      periodStart: string;
+      parent: string | null;
+      /** The failed goal this one replaces (flow 14, decision 7). */
+      rescheduledFrom?: string;
+    }
   | { kind: 'subgoal'; of: string };
 
 export function toGoalCreate(draft: GoalDraft, place: GoalPlace, currency: string): GoalCreate {
@@ -172,5 +199,6 @@ export function toGoalCreate(draft: GoalDraft, place: GoalPlace, currency: strin
         period_start: place.periodStart,
         area: draft.area as GoalCreate['area'],
         parent: place.parent,
+        ...(place.rescheduledFrom ? { rescheduled_from: place.rescheduledFrom } : {}),
       };
 }

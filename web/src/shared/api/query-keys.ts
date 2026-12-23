@@ -43,6 +43,7 @@ export const queryKeys = {
       ['goals', 'list', horizon, periodStart] as const,
     detail: (id: string) => ['goals', 'detail', id] as const,
     locks: () => ['goals', 'locks'] as const,
+    readings: (metricId: string) => ['goals', 'readings', metricId] as const,
   },
   habits: {
     all: ['habits'] as const,

@@ -4,18 +4,20 @@ import {
   EmptyState,
   GoalPaceRow,
   HabitCardSkeleton,
+  Link,
   PageTemplate,
   PeriodNavigator,
   type PeriodNavigatorCurrentProps,
   SkeletonRegion,
   Stack,
+  StatusPill,
   Tabs,
   Text,
 } from '@mikairo/ui';
-import { Pencil, Plus, RefreshCw, ShoppingBag } from 'lucide-react';
+import { Clock, Pencil, Plus, RefreshCw, ShoppingBag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { blockedBy } from '@/features/habits/habit-form/form-helpers';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import {
   childHorizonOf,
@@ -73,8 +75,16 @@ function GoalBlock({
   const childStart = child
     ? [creatablePeriods(child, today, weekStartDay)[0], goal.period_start].sort().at(-1)
     : undefined;
+  const toClose = goal.status === 'active' && today > goal.deadline;
   return (
     <Stack gap={3}>
+      {toClose ? (
+        <Stack direction="horizontal">
+          <StatusPill icon={Clock} tone="warning">
+            {t('toClose')}
+          </StatusPill>
+        </Stack>
+      ) : null}
       {pace(goal.title, goal)}
       {goal.subgoals.length > 0 ? (
         <Stack gap={2}>
@@ -84,7 +94,14 @@ function GoalBlock({
           {goal.subgoals.map((sub, index) => pace(sub.title, sub, index > 0))}
         </Stack>
       ) : null}
-      <Stack direction="horizontal" gap={2} wrap>
+      <Stack direction="horizontal" gap={2} wrap align="center">
+        <Link
+          asChild
+          variant="standalone"
+          aria-label={t('actions.openNamed', { goal: goal.title })}
+        >
+          <RouterLink to={`/goals/${goal.id}`}>{t('actions.open')}</RouterLink>
+        </Link>
         <Button
           type="button"
           variant="secondary"

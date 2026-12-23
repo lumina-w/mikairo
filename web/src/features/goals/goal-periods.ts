@@ -64,3 +64,8 @@ export function parentHorizonOf(horizon: GoalHorizon): GoalHorizon | null {
 export function childHorizonOf(horizon: GoalHorizon): GoalHorizon | null {
   return horizon === 'quarterly' ? 'monthly' : horizon === 'monthly' ? 'weekly' : null;
 }
+
+/** Whether the goal is past its deadline and still open: its closing window (decision 1). */
+export function inClosingWindow(goal: { status: string; deadline: string }, today: string) {
+  return goal.status === 'active' && today > goal.deadline;
+}
