@@ -31,7 +31,7 @@ function renderShell(layout?: AppShellLayout, withTimer = false) {
 }
 
 describe('AppShell', () => {
-  it('puts the content in the main landmark', () => {
+  it('puts the content in the main landmark (WCAG 1.3.1, 2.4.1)', () => {
     renderShell();
     const main = screen.getByRole('main');
     expect(main).toHaveAttribute('id', 'main');
@@ -39,7 +39,7 @@ describe('AppShell', () => {
     expect(within(main).getByRole('heading', { name: 'Today' })).toBeInTheDocument();
   });
 
-  it('keeps the tab order: side nav, header, content, bottom nav', async () => {
+  it('keeps the tab order: side nav, header, content, bottom nav (WCAG 1.3.2, 2.4.3)', async () => {
     renderShell('responsive');
     const order = ['Today side', 'Notifications', 'Today bottom'];
     for (const name of order) {
@@ -48,7 +48,7 @@ describe('AppShell', () => {
     }
   });
 
-  it('shows the bottom nav and hides the side nav on a phone', () => {
+  it('shows the bottom nav and hides the side nav on a phone (WCAG 1.4.10)', () => {
     const { container } = renderShell('mobile');
     expect(container.querySelector('[data-part="side"]')?.className).toContain('hidden');
     expect(container.querySelector('[data-part="bottom"]')?.className).not.toContain('hidden');
@@ -60,12 +60,28 @@ describe('AppShell', () => {
     expect(container.querySelector('[data-part="bottom"]')?.className).toContain('hidden');
   });
 
-  it('floats the mini timer over the bottom nav and leaves room for it below 768 px', () => {
+  it('floats the mini timer over the bottom nav and leaves room for it below 768 px (WCAG 2.4.11)', () => {
     const { container } = renderShell('responsive', true);
     const timer = container.querySelector('[data-part="mini-timer"]');
     expect(timer?.className).toContain('fixed');
-    expect(timer?.className).toContain('md:hidden');
+    expect(timer?.className).toContain('bottom-[calc(var(--spacing-nav)');
     expect(screen.getByRole('main').className).toContain('--mk-size-mini-timer');
+  });
+
+  it('keeps the mini timer floating beside the rail until the header holds it (WCAG 2.4.11)', () => {
+    const { container } = renderShell('responsive', true);
+    const timer = container.querySelector('[data-part="mini-timer"]');
+    expect(timer?.className).not.toContain('md:hidden');
+    expect(timer?.className).toContain('md:start-[calc(var(--spacing-rail)');
+    expect(timer?.className).toContain('lg:hidden');
+    expect(screen.getByRole('main').className).toContain(
+      'md:pb-[calc(var(--mk-size-mini-timer)+var(--mk-space-8))] lg:pb-6',
+    );
+  });
+
+  it('never floats the mini timer on the desktop layout', () => {
+    const { container } = renderShell('desktop', true);
+    expect(container.querySelector('[data-part="mini-timer"]')?.className).toContain('hidden');
   });
 
   it('takes another id for the main landmark', () => {

@@ -20,8 +20,9 @@ export interface AppShellProps {
   /** The id of the `main` landmark; `main` by default. */
   mainId?: string;
   /**
-   * The MiniTimer of a running session or stopwatch, floating over the BottomNav below 768 px.
-   * From 1024 px the AppHeader holds it instead, through its `timer`.
+   * The MiniTimer of a running session or stopwatch, floating below 1024 px: over the BottomNav
+   * below 768 px, beside the SideNav rail from 768 px. From 1024 px the AppHeader holds it instead,
+   * through its `timer`.
    */
   miniTimer?: ReactNode;
   /** Layers over every page, such as the Toast region and the global dialogs. */
@@ -48,7 +49,15 @@ const mainClasses: Record<AppShellLayout, string> = {
   responsive: 'px-4 pt-2 md:p-6 lg:px-10 lg:pt-8',
 };
 
-// Below 768 px the content ends above the BottomNav, and above the MiniTimer when it floats there.
+// The MiniTimer floats below 1024 px: over the BottomNav on a phone, and from 768 px at the bottom
+// beside the rail of the SideNav. From 1024 px the AppHeader holds it.
+const timerClasses: Record<AppShellLayout, string> = {
+  mobile: '',
+  desktop: 'hidden',
+  responsive: 'md:bottom-4 md:start-[calc(var(--spacing-rail)+var(--mk-space-3))] lg:hidden',
+};
+
+// Below 768 px the content ends above the BottomNav, and above the MiniTimer while it floats.
 const mainEndClasses: Record<AppShellLayout, [string, string]> = {
   mobile: [
     'pb-[calc(var(--spacing-nav)+var(--mk-space-6))]',
@@ -57,7 +66,7 @@ const mainEndClasses: Record<AppShellLayout, [string, string]> = {
   desktop: ['', ''],
   responsive: [
     'pb-[calc(var(--spacing-nav)+var(--mk-space-6))] md:pb-6',
-    'pb-[calc(var(--spacing-nav)+var(--mk-size-mini-timer)+var(--mk-space-8))] md:pb-6',
+    'pb-[calc(var(--spacing-nav)+var(--mk-size-mini-timer)+var(--mk-space-8))] md:pb-[calc(var(--mk-size-mini-timer)+var(--mk-space-8))] lg:pb-6',
   ],
 };
 
@@ -105,7 +114,7 @@ export function AppShell({
           data-part="mini-timer"
           className={cn(
             'fixed inset-x-3 bottom-[calc(var(--spacing-nav)+var(--mk-space-2))] z-(--mk-z-index-mini-timer)',
-            bottomClasses[layout],
+            timerClasses[layout],
           )}
         >
           {miniTimer}

@@ -290,7 +290,6 @@ export const legacyPages = new Set([
   'organisms/trend-line',
   'organisms/wallet-balance-card',
   'organisms/week-table',
-  'templates/app-shell',
 ]);
 
 /** The H3 blocks of a section: each heading with the text up to the next H3. */

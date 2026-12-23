@@ -136,7 +136,9 @@ const meta = {
     children: { control: false },
   },
   decorators: [
-    deviceFrame('relative h-160 w-90 translate-x-0 overflow-hidden border border-border'),
+    deviceFrame(
+      'relative h-160 w-full max-w-90 translate-x-0 overflow-hidden rounded-card border border-border',
+    ),
   ],
 } satisfies Meta<typeof AppShell>;
 
@@ -154,5 +156,33 @@ export const Desktop: Story = {
 export const DesktopWithTimer: Story = {
   tags: ['!dev'],
   args: { layout: 'desktop', header: header('desktop', true) },
+  parameters: { desktop: true },
+};
+
+const railNav = (
+  <SideNav
+    label="Main"
+    productName="Mi Kairo"
+    layout="rail"
+    className="h-full"
+    secondary={
+      <>
+        <NavItem href="#shop" icon={ShoppingBag} label="Shop" />
+        <NavItem href="#settings" icon={Settings} label="Settings" />
+      </>
+    }
+  >
+    <NavItem href="#today" icon={CalendarCheck} label="Today" current />
+    <NavItem href="#goals" icon={Target} label="Goals" />
+    <NavItem href="#habits" icon={ListChecks} label="Habits" />
+    <NavItem href="#sessions" icon={Timer} label="Sessions" />
+    <NavItem href="#calendar" icon={CalendarDays} label="Calendar" />
+  </SideNav>
+);
+
+// The tablet arrangement: the SideNav as a rail beside the desktop header.
+export const Tablet: Story = {
+  tags: ['!dev'],
+  args: { layout: 'desktop', header: header('desktop'), sideNav: railNav },
   parameters: { desktop: true },
 };
