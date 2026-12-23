@@ -35,3 +35,4 @@ export const SelectedHover: Story = {
   parameters: { pseudo: { hover: ['button'] } },
 };
 export const Disabled: Story = { tags: ['!dev'], args: { disabled: true } };
+export const Period: Story = { tags: ['!dev'], args: { children: 'PM' } };

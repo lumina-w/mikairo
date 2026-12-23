@@ -3,28 +3,28 @@ import { describe, expect, it, vi } from 'vitest';
 import { TimeOption } from '@/components/atoms/time-option';
 
 describe('TimeOption', () => {
-  it('is a toggle button that is not pressed by default', () => {
+  it('is a toggle button named by its value, not pressed by default (WCAG 4.1.2)', () => {
     render(<TimeOption>08</TimeOption>);
     const option = screen.getByRole('button', { name: '08' });
     expect(option).toHaveAttribute('type', 'button');
     expect(option).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('marks the chosen option as pressed with the action fill', () => {
+  it('marks the chosen option as pressed, not only with the action fill (WCAG 1.4.1, 4.1.2)', () => {
     render(<TimeOption selected>08</TimeOption>);
     const option = screen.getByRole('button', { name: '08' });
     expect(option).toHaveAttribute('aria-pressed', 'true');
     expect(option.className).toContain('bg-action');
   });
 
-  it('stays focusable but marked unavailable when disabled', () => {
+  it('stays focusable but marked unavailable when disabled (WCAG 1.4.1, 4.1.2)', () => {
     render(<TimeOption disabled>23</TimeOption>);
     const option = screen.getByRole('button', { name: '23' });
     expect(option).toHaveAttribute('aria-disabled', 'true');
     expect(option).not.toBeDisabled();
   });
 
-  it('stays 36 px high, as wide as its column, with the focus outline inside its edge', () => {
+  it('stays 36 px high, as wide as its column, with the focus outline inside its edge (WCAG 2.4.7, 2.5.8)', () => {
     render(<TimeOption>08</TimeOption>);
     const option = screen.getByRole('button', { name: '08' });
     expect(option.className).toContain('h-(--mk-size-control-sm)');
