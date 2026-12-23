@@ -8,11 +8,16 @@ import { cn } from '@/lib/cn';
 const items = ['Pick the reading list', 'Buy the first book'];
 
 /**
- * A phone-wide column with the stage's items under the heading, which the toggle controls. A docs
- * preview clips what floats out of it, so a stage with actions reserves the room of its open menu.
+ * A phone-wide column with the stage's items under the heading, which the toggle controls. A
+ * read-only stage has nothing at the end of its row, so its frame hugs the title and the items.
  */
 const inColumn: Decorator = (Story, { args }) => (
-  <div className={cn('w-80', 'actions' in args && args.actions !== undefined && 'pb-50')}>
+  <div
+    className={cn(
+      'max-w-120',
+      'actions' in args && args.actions !== undefined ? 'w-full' : 'w-fit',
+    )}
+  >
     <Story />
     <ul
       id="research-items"
@@ -129,10 +134,10 @@ export const Disabled: Story = {
 
 export const ToggleHover: Story = {
   tags: ['!dev'],
-  parameters: { pseudo: { hover: ['[aria-expanded]'] } },
+  parameters: { pseudo: { hover: ['button.group[aria-expanded]'] } },
 };
 
 export const ToggleFocus: Story = {
   tags: ['!dev'],
-  parameters: { pseudo: { focusVisible: ['[aria-expanded]'] } },
+  parameters: { pseudo: { focusVisible: ['button.group[aria-expanded]'] } },
 };

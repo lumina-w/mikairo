@@ -46,7 +46,7 @@ describe('StageHeading', () => {
     expect(screen.getByRole('heading', { level: 4, name: 'Research 1.200 pending items' }));
   });
 
-  it('folds and unfolds the items it controls, with aria-expanded', async () => {
+  it('folds and unfolds the items it controls, with aria-expanded (WCAG 1.3.1, 4.1.2)', async () => {
     const user = userEvent.setup();
     function Stage() {
       const [expanded, setExpanded] = useState(true);
@@ -90,7 +90,7 @@ describe('StageHeading', () => {
     expect(onRename).toHaveBeenCalledTimes(1);
   });
 
-  it('moves the stage up and down from its drag handle with the arrow keys', async () => {
+  it('moves the stage up and down from its drag handle with the arrow keys (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onMove = vi.fn();
     render(
@@ -104,6 +104,46 @@ describe('StageHeading', () => {
     handle.focus();
     await user.keyboard('{ArrowUp}{ArrowDown}');
     expect(onMove.mock.calls).toEqual([['up'], ['down']]);
+  });
+
+  it('offers Move up and Move down in the menu, each a single click (WCAG 2.5.7)', async () => {
+    const user = userEvent.setup();
+    const onUp = vi.fn();
+    const onDown = vi.fn();
+    render(
+      <StageHeading
+        title="Research"
+        move={{ label: 'Move Research', instructions: 'Use the arrow keys', onMove: vi.fn() }}
+        actions={[
+          { value: 'up', label: 'Move up', onSelect: onUp },
+          { value: 'down', label: 'Move down', onSelect: onDown },
+        ]}
+        actionsLabel="Actions for Research"
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Actions for Research' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Move up' }));
+    expect(onUp).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'Actions for Research' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Move down' }));
+    expect(onDown).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the handle, the toggle and the menu button 44 px high (WCAG 2.5.8)', () => {
+    render(
+      <StageHeading
+        title="Research"
+        controls="stage-items"
+        expanded
+        onExpandedChange={vi.fn()}
+        move={{ label: 'Move Research', instructions: 'Use the arrow keys', onMove: vi.fn() }}
+        actions={actions()}
+        actionsLabel="Actions for Research"
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Research' })).toHaveClass('min-h-tap');
+    expect(screen.getByRole('button', { name: 'Move Research' })).toHaveClass('size-tap');
+    expect(screen.getByRole('button', { name: 'Actions for Research' })).toHaveClass('size-tap');
   });
 
   it('keeps the handle and the menu focusable but inert while disabled, with the reason', async () => {

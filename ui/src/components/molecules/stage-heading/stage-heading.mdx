@@ -30,9 +30,11 @@ StageHeading renders five other components of the library: the [DragHandle](?pat
 5. **Count:** an optional `count` in the `body-sm` style in `fg-muted` with tabular figures, formatted with `Intl.NumberFormat` in `locale`; assistive technology reads `countLabel` with the formatted number instead, through [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs).
 6. **Menu:** an optional ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with the ellipsis icon at the end, named by `actionsLabel`, that opens a [Menu](?path=/docs/molecules-menu--docs) of `actions`.
 
-<ThemePreview of={StageHeadingStories.Playground} />
+<ThemePreview of={StageHeadingStories.Playground} layout="light" />
 
 ## Variants
+
+A heading that folds its stage, a static one, or one without a handle and a menu.
 
 ### Collapsible
 
@@ -42,8 +44,20 @@ StageHeading renders five other components of the library: the [DragHandle](?pat
 
 **When not to use:** a stage of one or two items, where folding saves nothing.
 
-<ThemePreview of={StageHeadingStories.Playground} />
-<ThemePreview of={StageHeadingStories.Collapsed} />
+<ThemePreview of={StageHeadingStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Chevron',
+      component: 'Atoms/Icon',
+      token: '--mk-size-icon-md',
+      value: 'ChevronRight',
+    },
+    { part: 'Toggle radius', token: '--mk-radius-control', utility: 'rounded-control' },
+  ]}
+/>
 
 ### Static
 
@@ -53,8 +67,12 @@ Without `controls`, the heading is plain text and the items always show. The cou
 
 **When not to use:** a long backlog, where folding helps a person find a stage.
 
-<ThemePreview of={StageHeadingStories.Static} />
-<ThemePreview of={StageHeadingStories.StaticNoCount} />
+<ThemePreview of={StageHeadingStories.StaticNoCount} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title', utility: 'px-2', token: '--mk-space-2', value: 'no chevron' }]}
+/>
 
 ### Read only
 
@@ -64,124 +82,253 @@ Without `move` and `actions`, the heading has no handle and no menu, as on an ar
 
 **When not to use:** offline; use `disabled` instead, so the controls stay in place and say why they do nothing.
 
-<ThemePreview of={StageHeadingStories.ReadOnly} />
-<ThemePreview of={StageHeadingStories.ReadOnlyCollapsed} />
+<ThemePreview of={StageHeadingStories.ReadOnly} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Handle', component: 'Atoms/DragHandle', value: 'left out' },
+    { part: 'Menu', component: 'Molecules/Menu', value: 'left out' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        StageHeading has one size: the full width of its container and 44 px high, with 4 px between
-        the handle, the heading and the menu. The toggle takes the whole width left between them,
-        with 8 px of padding at each side and 8 px between the chevron, the title and the count. The
-        handle and the menu button are 44 by 44 px. A long title is cut with an ellipsis; renaming
-        shows the field at the full width.
-      </td>
-      <ThemePreview of={StageHeadingStories.LongTitle} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+StageHeading has one size: 44 px high and the full width of its container.
+
+### Default
+
+The full width of its container and 44 px high, with 4 px between the handle, the heading and the menu. The toggle takes the whole width left between them, with 8 px of padding at each side and 8 px between the chevron, the title and the count. The handle and the menu button are 44 by 44 px. A long title is cut with an ellipsis.
+
+**When to use:** every stage of a backlog.
+
+**When not to use:** a page or section title; use a heading of the page.
+
+<ThemePreview of={StageHeadingStories.LongTitle} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Height', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Handle, menu button', component: 'Atoms/IconButton', token: '--mk-size-tap' },
+    { part: 'Gap', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Toggle padding, gap', token: '--mk-space-2', utility: 'px-2 gap-2' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Open</td>
-      <td>
-        <code>expanded</code>: the chevron points down and the toggle exposes{' '}
-        <code>aria-expanded="true"</code>.
-      </td>
-      <ThemePreview of={StageHeadingStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Folded</td>
-      <td>
-        <code>expanded</code> is <code>false</code>: the chevron points right, the toggle exposes{' '}
-        <code>aria-expanded="false"</code> and the product hides the items.
-      </td>
-      <ThemePreview of={StageHeadingStories.Collapsed} layout="cells" />
-    </tr>
-    <tr>
-      <td>Toggle hover</td>
-      <td>
-        A pointer is over the toggle: it fills with <code>surface-sunken</code>.
-      </td>
-      <ThemePreview of={StageHeadingStories.ToggleHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Toggle focus</td>
-      <td>The toggle has keyboard focus: the shared focus outline appears around it.</td>
-      <ThemePreview of={StageHeadingStories.ToggleFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>Renaming</td>
-      <td>
-        <code>renaming</code>: an InlineTextField replaces the whole heading, takes the focus with
-        the title selected, saves with Enter or its ✓ button through <code>onRename</code> and
-        cancels with Escape or its X button through <code>onRenameCancel</code>, at every width.
-      </td>
-      <ThemePreview of={StageHeadingStories.Renaming} layout="cells" />
-    </tr>
-    <tr>
-      <td>Renaming refused</td>
-      <td>
-        <code>renameField.error</code>, such as the API refusing the title: the field shows the
-        message in the danger colour and announces it.
-      </td>
-      <ThemePreview of={StageHeadingStories.RenamingError} layout="cells" />
-    </tr>
-    <tr>
-      <td>Disabled</td>
-      <td>
-        <code>disabled</code>, such as offline: the handle and the menu button dim, stay focusable,
-        ignore presses and show <code>disabledReason</code> in a tooltip. The toggle still works.
-      </td>
-      <ThemePreview of={StageHeadingStories.Disabled} layout="cells" />
-    </tr>
-    <tr>
-      <td>Read only</td>
-      <td>
-        No <code>move</code> and no <code>actions</code>, such as on an archived habit: only the
-        title, the count and the toggle remain.
-      </td>
-      <ThemePreview of={StageHeadingStories.ReadOnly} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Open or folded, hovered or focused, renaming, disabled or read only.
+
+### Open
+
+`expanded`: the chevron points down and the toggle exposes `aria-expanded="true"`.
+
+**When to use:** a stage whose items show.
+
+**When not to use:** a static heading; leave `expanded` out.
+
+<ThemePreview of={StageHeadingStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chevron', utility: 'group-aria-expanded:rotate-90', value: 'points down' }]}
+/>
+
+### Folded
+
+`expanded` is `false`: the chevron points right, the toggle exposes `aria-expanded="false"` and the product hides the items.
+
+**When to use:** a stage the person folded away.
+
+**When not to use:** to hide a stage; its heading always shows.
+
+<ThemePreview of={StageHeadingStories.Collapsed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Chevron',
+      component: 'Atoms/Icon',
+      token: '--mk-color-fg-muted',
+      value: 'points right',
+    },
+  ]}
+/>
+
+### Toggle hover
+
+A pointer is over the toggle: it fills with `surface-sunken`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={StageHeadingStories.ToggleHover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Toggle, hover',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+  ]}
+/>
+
+### Toggle focus
+
+The toggle has keyboard focus: the shared focus outline appears around it.
+
+**When to use:** shown by the browser when the toggle is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={StageHeadingStories.ToggleFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Renaming
+
+`renaming`: an InlineTextField replaces the whole heading, takes the focus with the title selected, saves with Enter or its save button through `onRename` and cancels with Escape or its cancel button through `onRenameCancel`.
+
+**When to use:** after the person picks Rename in the menu.
+
+**When not to use:** to create a stage; the backlog has its own field for that.
+
+<ThemePreview of={StageHeadingStories.Renaming} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Field',
+      component: 'Molecules/InlineTextField',
+      value: 'mode rename',
+    },
+  ]}
+/>
+
+### Renaming refused
+
+`renameField.error`, such as the API refusing the title: the field shows the message in the danger colour and announces it.
+
+**When to use:** a title the product could not save.
+
+**When not to use:** a blank title; the field says `tooShortMessage` by itself.
+
+<ThemePreview of={StageHeadingStories.RenamingError} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Error',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-danger-text',
+    },
+  ]}
+/>
+
+### Disabled
+
+`disabled`, such as offline: the handle and the menu button dim, stay focusable, ignore presses and show `disabledReason` in a tooltip. The toggle still works.
+
+**When to use:** offline, while the backlog cannot change.
+
+**When not to use:** an archived habit; leave `move` and `actions` out.
+
+<ThemePreview of={StageHeadingStories.Disabled} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Handle, menu button', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+### Read only state
+
+No `move` and no `actions`, such as on an archived habit: only the title, the count and the toggle remain, folded here.
+
+**When to use:** an archived habit whose stages still fold.
+
+**When not to use:** a backlog the person can edit.
+
+<ThemePreview of={StageHeadingStories.ReadOnlyCollapsed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Toggle', utility: 'flex-1', value: 'whole width' }]}
+/>
+
+## Responsive
+
+The heading fills its column at every size; a long title is cut.
+
+### Phone
+
+Below 768 px a long title is cut with an ellipsis; the handle and the menu keep their 44 px.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={StageHeadingStories.LongTitle} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title', utility: 'min-w-0 truncate', value: 'one line' }]}
+/>
+
+### Tablet
+
+From 768 px the toggle takes the extra width and most titles fit.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={StageHeadingStories.Collapsed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Heading', utility: 'flex-1', value: 'width left by the controls' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; renaming shows the field at the full width.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={StageHeadingStories.Renaming} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Rename field', utility: 'flex-1', value: 'full width' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Title', token: '--mk-text-style-title' },
-    { part: 'Title', token: '--mk-color-fg' },
-    { part: 'Count', token: '--mk-text-style-body-sm' },
-    { part: 'Count, chevron, handle and menu icons', token: '--mk-color-fg-muted' },
-    { part: 'Height, handle and menu button', token: '--mk-size-tap' },
-    { part: 'Chevron', token: '--mk-size-icon-md' },
-    { part: 'Gap', token: '--mk-space-1' },
-    { part: 'Toggle padding and gap', token: '--mk-space-2' },
-    { part: 'Toggle radius', token: '--mk-radius-control' },
-    { part: 'Toggle hover', token: '--mk-color-surface-sunken' },
-    { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Title', token: '--mk-text-style-title', utility: 'text-style-title' },
+    { part: 'Title', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Count', token: '--mk-text-style-body-sm', utility: 'text-style-body-sm' },
+    { part: 'Count', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
   ]}
 />
 
@@ -193,11 +340,11 @@ Without `move` and `actions`, the heading has no handle and no menu, as on an ar
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The stage title is a heading of `level`, and the toggle names the items it shows and hides with `aria-controls`. Verified by `src/components/molecules/stage-heading/stage-heading.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. The arrow keys on the handle move the stage, so dragging is never the only way, and Enter or Space folds the stage and opens the menu. Verified by `src/components/molecules/stage-heading/stage-heading.test.tsx`.
-- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). Dragging has a single-pointer alternative. The menu offers Move up and Move down when the product puts them in `actions`. Verified by `src/components/molecules/stage-heading/stage-heading.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The handle, the toggle and the menu button are 44 px high. Verified by `e2e/components.a11y.spec.ts`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The toggle is named by the title and the count in words and exposes `aria-expanded`; a disabled handle or menu button is `aria-disabled` and described by its reason. Verified by `src/components/molecules/stage-heading/stage-heading.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The stage title is a heading of `level`, and the toggle names the items it shows and hides with `aria-controls`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. The arrow keys on the handle move the stage, so dragging is never the only way, and Enter or Space folds the stage and opens the menu.
+- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). Dragging has a single-pointer alternative. The menu offers Move up and Move down when the product puts them in `actions`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The handle, the toggle and the menu button are 44 px high.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The toggle is named by the title and the count in words and exposes `aria-expanded`; a disabled handle or menu button is `aria-disabled` and described by its reason.
 
 <table>
   <thead>
