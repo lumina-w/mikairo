@@ -31,6 +31,11 @@ the library itself win where they disagree.
   `src/components/{atoms,molecules,organisms,templates}`.
 - Never product or business logic, data fetching, routing or translations:
   every text comes in through props, in the product's language.
+- **Guides are frozen** (owner, 23-12-2026): no agent edits `src/guides/`
+  (Installation, Brand files) or any style, block or rule that changes how
+  those pages render. If a change needs to touch them, stop and ask the owner
+  first, saying what would change and why. Styles meant for Foundations are
+  scoped to `[data-docs-section='foundations']`, never to every docs page.
 
 ## Rules
 
