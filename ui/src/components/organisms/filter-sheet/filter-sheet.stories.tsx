@@ -67,7 +67,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="p-2">
+      <div className="w-full p-2">
         <Story />
       </div>
     ),

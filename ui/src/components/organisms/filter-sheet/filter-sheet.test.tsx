@@ -80,7 +80,7 @@ function Harness({
 const chip = (name: string) => screen.getByRole('button', { name });
 
 describe('FilterSheet', () => {
-  it('is a named, described dialog with a labelled group per filter that has options', () => {
+  it('is a named, described dialog with a labelled group per filter that has options (WCAG 1.3.1)', () => {
     render(<FilterSheet {...base} />);
     const dialog = screen.getByRole('dialog', { name: 'Filters' });
     expect(dialog).toHaveAccessibleDescription('Every section recomputes for the group you form.');
@@ -164,7 +164,7 @@ describe('FilterSheet', () => {
     expect(chip('Health')).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('keeps a disabled filter focusable and inert, with its reason', async () => {
+  it('keeps a disabled filter focusable and inert, with its reason (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<FilterSheet {...base} onValueChange={onValueChange} />);
@@ -177,7 +177,7 @@ describe('FilterSheet', () => {
     expect(await screen.findAllByText('Choose a category first')).not.toHaveLength(0);
   });
 
-  it('moves between chips and the footer with Tab and closes with Escape', async () => {
+  it('moves between chips with Tab, presses them with Space and Enter and closes with Escape (WCAG 2.1.1, 4.1.2)', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     render(<FilterSheet {...base} onClose={onClose} />);
@@ -194,5 +194,16 @@ describe('FilterSheet', () => {
   it('renders in place for previews', () => {
     render(<FilterSheet {...base} inline="sheet" open={false} />);
     expect(screen.getByRole('dialog', { name: 'Filters' })).toBeInTheDocument();
+  });
+
+  it('takes the focus on open and gives it back to its opener on close (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    render(<Harness onApply={() => undefined} />);
+    const opener = screen.getByRole('button', { name: 'Filter' });
+    await user.click(opener);
+    expect(screen.getByRole('dialog', { name: 'Filters' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
   });
 });

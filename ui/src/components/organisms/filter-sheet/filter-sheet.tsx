@@ -127,10 +127,10 @@ export function FilterSheet({
       onClose={onClose}
       footer={
         <>
-          <Button variant="ghost" onClick={() => commit({})}>
+          <Button variant="ghost" fullWidth onClick={() => commit({})}>
             {clearLabel}
           </Button>
-          <Button icon={Check} onClick={() => onApply(chosen)}>
+          <Button icon={Check} fullWidth onClick={() => onApply(chosen)}>
             {applyLabel}
           </Button>
         </>
