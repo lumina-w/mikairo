@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 import {
   DayPicker,
   type DayPickerDayLabels,
@@ -26,7 +28,7 @@ const names = () =>
     .map((button) => button.querySelector('span:not([aria-hidden])')?.textContent ?? null);
 
 describe('DayPicker', () => {
-  it('renders on the server as a named group of seven toggle buttons', () => {
+  it('renders on the server as a named group of seven toggle buttons (WCAG 1.3.1)', () => {
     const html = renderToStaticMarkup(<DayPicker label="Días" dayLabels={labels} />);
     expect(html).toContain('>Lunes</span>');
     expect(html).not.toContain('aria-label="Lunes"');
@@ -101,7 +103,7 @@ describe('DayPicker', () => {
     );
   });
 
-  it('is reached with Tab and pressed with Enter and Space', async () => {
+  it('is reached with Tab and pressed with Enter and Space (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<DayPicker label="Días" dayLabels={labels} onValueChange={onValueChange} />);
@@ -116,7 +118,7 @@ describe('DayPicker', () => {
     expect(onValueChange).toHaveBeenLastCalledWith([1, 2]);
   });
 
-  it('is a radio group with one checked day in single mode', async () => {
+  it('is a radio group with one checked day in single mode (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(
@@ -216,7 +218,7 @@ describe('DayPicker', () => {
     expect(screen.getByText('Días').className).toMatch(/sr-only/);
   });
 
-  it('describes the group with its error and announces it', () => {
+  it('describes the group with its error and announces it (WCAG 4.1.3)', () => {
     render(<DayPicker label="Días" dayLabels={labels} error="Elige al menos un día" />);
     expect(screen.getByRole('group', { name: 'Días' })).toHaveAccessibleDescription(
       'Elige al menos un día',
@@ -224,7 +226,7 @@ describe('DayPicker', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Elige al menos un día');
   });
 
-  it('draws 44 px circles, filled when pressed and outlined when not', () => {
+  it('draws 44 px circles that never shrink below 24 px, filled when pressed and outlined when not (WCAG 2.5.8)', () => {
     render(<DayPicker label="Días" dayLabels={labels} defaultValue={[1]} />);
     const monday = screen.getByRole('button', { name: 'Lunes' });
     const tuesday = screen.getByRole('button', { name: 'Martes' });
@@ -236,5 +238,26 @@ describe('DayPicker', () => {
     );
     expect(monday).toHaveClass('bg-action', 'text-on-action');
     expect(tuesday).toHaveClass('border-border-control', 'bg-surface');
+  });
+
+  it('outlines a day that is not pressed at 3:1 against its surface, in light and dark (WCAG 1.4.11)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      expect(contrastRatio(color['border-control'], color.surface), mode).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(color.action, color.surface), mode).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('shows the shared focus outline on a day reached with the keyboard (WCAG 2.4.7)', async () => {
+    const user = userEvent.setup();
+    render(<DayPicker label="Días" dayLabels={labels} />);
+    await user.tab();
+    const monday = screen.getByRole('button', { name: 'Lunes' });
+    expect(monday).toHaveFocus();
+    expect(monday).toHaveClass(
+      'focus-visible:outline-action',
+      'focus-visible:outline-(length:--mk-border-width-focus)',
+      'focus-visible:outline-offset-(--mk-offset-focus)',
+    );
   });
 });

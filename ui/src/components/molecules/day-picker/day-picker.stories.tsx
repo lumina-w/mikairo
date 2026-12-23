@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { DayPicker, type DayPickerDayLabels } from '@/components/molecules/day-picker';
 
 const englishLabels: DayPickerDayLabels = [
@@ -11,6 +11,14 @@ const englishLabels: DayPickerDayLabels = [
   { letter: 'Su', name: 'Sunday' },
 ];
 
+// A typed decorator: an inline one would make Storybook infer the union props as never. The full
+// width lets the circles shrink in a narrow preview, as they do in a narrow column.
+const width: Decorator = (Story) => (
+  <div className="w-full">
+    <Story />
+  </div>
+);
+
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
   title: 'Molecules/DayPicker',
@@ -21,6 +29,7 @@ const meta = {
     locale: 'es-CO',
     defaultValue: [1, 3, 5],
   },
+  decorators: [width],
 } satisfies Meta<typeof DayPicker>;
 
 export default meta;
