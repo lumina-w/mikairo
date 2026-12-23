@@ -281,7 +281,6 @@ export const legacyPages = new Set([
   'molecules/menu',
   'molecules/metric-row',
   'molecules/month-day-picker',
-  'molecules/number-with-unit',
   'molecules/password-requirements',
   'molecules/period-counter',
   'molecules/provider-button',

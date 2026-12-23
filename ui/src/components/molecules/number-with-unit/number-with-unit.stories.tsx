@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { NumberWithUnit } from '@/components/molecules/number-with-unit';
 
 const errorMessages = {
@@ -12,6 +12,14 @@ const volumes = [
   { value: 'ml', label: 'ml', description: 'Millilitres' },
   { value: 'l', label: 'L', description: 'Litres' },
 ];
+
+// A field is as wide as a form column. Typed on its own: inferred inline, the unions of the props
+// collapse the story args to never.
+const inColumn: Decorator = (Story) => (
+  <div className="w-full max-w-80">
+    <Story />
+  </div>
+);
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
@@ -29,6 +37,7 @@ const meta = {
     locale: 'en',
   },
   argTypes: { errorMessages: { control: false }, units: { control: false } },
+  decorators: [inColumn],
 } satisfies Meta<typeof NumberWithUnit>;
 
 export default meta;

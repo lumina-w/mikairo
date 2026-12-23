@@ -34,7 +34,7 @@ const menu = {
 };
 
 describe('NumberWithUnit', () => {
-  it('renders on the server with the label, the unit and the helper', () => {
+  it('renders on the server, named by the label and the unit, described by the helper (WCAG 1.3.1)', () => {
     const html = renderToStaticMarkup(<NumberWithUnit {...base} />);
     expect(html).toContain('Daily goal');
     expect(html).toContain('min');
@@ -56,7 +56,7 @@ describe('NumberWithUnit', () => {
     expect(onValueChange).toHaveBeenLastCalledWith(null);
   });
 
-  it('checks the value only after the person leaves the field, then on every change', async () => {
+  it('checks the value only after the person leaves the field, then on every change (WCAG 3.3.1)', async () => {
     const user = userEvent.setup();
     render(<NumberWithUnit {...base} />);
     const input = screen.getByRole('textbox');
@@ -148,7 +148,7 @@ describe('NumberWithUnit', () => {
     expect(screen.getByRole('textbox')).toHaveAccessibleDescription('The server refused it');
   });
 
-  it('opens a menu of units from the segment and picks one with the keyboard', async () => {
+  it('opens a menu of units from the segment and picks one with the keyboard (WCAG 2.1.1, 4.1.2)', async () => {
     const user = userEvent.setup();
     const onUnitChange = vi.fn();
     render(<NumberWithUnit {...menu} onUnitChange={onUnitChange} />);
@@ -259,7 +259,7 @@ describe('NumberWithUnit', () => {
     expect(input).toHaveValue('30');
   });
 
-  it('marks the label of a required field and sets each size', () => {
+  it('marks the label of a required field and sets each size (WCAG 3.3.2)', () => {
     const { container, rerender } = render(<NumberWithUnit {...base} required />);
     expect(container.querySelector('[data-required]')).toBeInTheDocument();
     expect(screen.getByRole('textbox')).toHaveAttribute('aria-required', 'true');
