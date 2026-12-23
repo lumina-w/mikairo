@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { GoalPaceRow, type GoalPaceRowProps } from '@/components/molecules/goal-pace-row';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const race: GoalPaceRowProps = {
   title: 'Run a 10 km race',
@@ -24,7 +26,7 @@ describe('GoalPaceRow', () => {
     expect(html).not.toContain('<button');
   });
 
-  it('lists the progress and the expected pace as terms and percentages', () => {
+  it('lists the progress and the expected pace as terms and percentages (WCAG 1.3.1)', () => {
     const { container } = render(<GoalPaceRow {...race} />);
     const terms = Array.from(container.querySelectorAll('dt'), (term) => term.textContent);
     const values = Array.from(container.querySelectorAll('dd'), (value) => value.textContent);
@@ -37,7 +39,7 @@ describe('GoalPaceRow', () => {
     expect(screen.getByText(/40\s%/)).toBeInTheDocument();
   });
 
-  it('exposes a progressbar named by the title with the pace marker and the value in words', () => {
+  it('exposes a progressbar named by the title with the pace marker and the value in words (WCAG 4.1.2)', () => {
     const { container } = render(<GoalPaceRow {...race} />);
     const bar = screen.getByRole('progressbar', { name: 'Run a 10 km race' });
     expect(bar).toHaveAttribute('aria-valuenow', '40');
@@ -45,10 +47,31 @@ describe('GoalPaceRow', () => {
     expect(container.querySelector('[data-part="pace"]')).toHaveStyle({ left: '55%' });
   });
 
-  it('marks an active goal behind its pace and fills it in warning', () => {
+  it('marks an active goal behind its pace and fills it in warning, the status in words (WCAG 1.4.1)', () => {
     const { container } = render(<GoalPaceRow {...race} />);
     expect(container.firstElementChild).toHaveAttribute('data-behind', 'true');
     expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'warning');
+    expect(screen.getByText('Active')).toBeInTheDocument();
+  });
+
+  it('keeps the pills and the figures at 4.5:1, in light and dark (WCAG 1.4.3)', () => {
+    const pairs = [
+      ['success-text', 'success-subtle'],
+      ['danger-text', 'danger-subtle'],
+      ['fg-muted', 'surface-sunken'],
+      ['fg', 'surface'],
+      ['fg-muted', 'surface'],
+      ['fg', 'bg'],
+      ['fg-muted', 'bg'],
+    ] as const;
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const [text, background] of pairs)
+        expect(
+          contrastRatio(color[text], color[background]),
+          `${text} on ${background} in ${mode}`,
+        ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('fills an active goal on its pace in action', () => {

@@ -282,7 +282,6 @@ export const legacyPages = new Set([
   'atoms/time-option',
   'atoms/tooltip',
   'atoms/visually-hidden',
-  'molecules/goal-pace-row',
   'molecules/habit-card-skeleton',
   'molecules/habit-result-row',
   'molecules/habit-row',
