@@ -13,7 +13,7 @@ describe('Chip', () => {
     expect(html).toContain('aria-pressed="false"');
   });
 
-  it('toggles with the pointer, Space and Enter while uncontrolled', async () => {
+  it('toggles with the pointer, Space and Enter while uncontrolled (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onSelectedChange = vi.fn();
     render(<Chip onSelectedChange={onSelectedChange}>Work</Chip>);
@@ -29,7 +29,7 @@ describe('Chip', () => {
     expect(onSelectedChange).toHaveBeenCalledTimes(3);
   });
 
-  it('is reached with Tab and draws the shared focus outline', async () => {
+  it('is reached with Tab and draws the shared focus outline (WCAG 2.4.7)', async () => {
     const user = userEvent.setup();
     render(<Chip>Work</Chip>);
     await user.tab();
@@ -89,7 +89,7 @@ describe('Chip', () => {
     expect(rest.className).toContain('border-border');
   });
 
-  it('shows a decorative leading icon, replaced by a check mark once selected', async () => {
+  it('shows a decorative leading icon, replaced by a check mark once selected (WCAG 1.1.1)', async () => {
     const user = userEvent.setup();
     render(<Chip icon={Briefcase}>Work</Chip>);
     const chip = screen.getByRole('button', { name: 'Work' });
@@ -103,7 +103,7 @@ describe('Chip', () => {
     expect(chip).toHaveTextContent(/^Work$/);
   });
 
-  it('always shows the check mark once selected, so the selection never rests on colour alone', async () => {
+  it('always shows the check mark once selected, so the selection never rests on colour alone (WCAG 1.4.1)', async () => {
     const user = userEvent.setup();
     render(
       <>
@@ -139,12 +139,20 @@ describe('Chip', () => {
     for (const name of classes) expect(chip.className).toContain(name);
   });
 
-  it('keeps the 44 px hit area only on the small chip', () => {
-    render(<Chip size="md">Custom</Chip>);
-    expect(screen.getByRole('button', { name: 'Custom' }).className).not.toContain('before:h-tap');
+  it('keeps a 44 px hit area on the small chip and is 44 px tall at md (WCAG 2.5.8)', () => {
+    render(
+      <>
+        <Chip>Filter</Chip>
+        <Chip size="md">Custom</Chip>
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'Filter' }).className).toContain('before:h-tap');
+    const md = screen.getByRole('button', { name: 'Custom' }).className;
+    expect(md).toContain('h-control-md');
+    expect(md).not.toContain('before:h-tap');
   });
 
-  it('stays focusable but inert when disabled, and gives its reason', async () => {
+  it('stays focusable but inert when disabled, and gives its reason (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onSelectedChange = vi.fn();
     const onClick = vi.fn();
@@ -208,5 +216,21 @@ describe('Chip', () => {
     expect(chip.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     await user.tab();
     expect(document.body).toHaveFocus();
+  });
+
+  it('closes the reason with Escape and keeps the focus on the chip (WCAG 1.4.13)', async () => {
+    const user = userEvent.setup();
+    render(
+      <Chip disabled disabledReason="Pick a category first">
+        Work
+      </Chip>,
+    );
+    await user.tab();
+    expect(
+      await screen.findByText('Pick a category first', { selector: '[data-side]' }),
+    ).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByText('Pick a category first', { selector: '[data-side]' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Work' })).toHaveFocus();
   });
 });
