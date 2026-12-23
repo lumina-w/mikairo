@@ -23,12 +23,11 @@ import { amountText } from '@/features/habits/habit-detail/habit-amount';
 import { rowStreak } from '@/features/habits/habit-list/habit-groups';
 import { useHabitStats } from '@/features/habits/use-habit-detail';
 import { type Habit, useArchiveHabit } from '@/features/habits/use-habits';
+import { APPROVAL_PCT } from '@/shared/rules/r3-r4-evaluation';
 import { addDaysLocal, compareLocalDates, formatLocalDate } from '@/shared/lib/dates';
 
 const PERIODS = ['week', 'month', 'quarter'] as const;
 type Period = (typeof PERIODS)[number];
-/** A month and a quarter horizon pass with 90 % of their due occurrences (ADR 0019, section 4). */
-const APPROVAL_THRESHOLD = 90;
 
 const shortDate = { day: 'numeric', month: 'short' } as const;
 const longDate = { day: 'numeric', month: 'long', year: 'numeric' } as const;
@@ -124,10 +123,10 @@ export function HabitSummary({
             : {
                 compliance: {
                   value: horizon.compliance_pct,
-                  threshold: APPROVAL_THRESHOLD,
+                  threshold: APPROVAL_PCT,
                   text: t('page.horizon.compliance', {
                     value: Math.round(horizon.compliance_pct),
-                    threshold: APPROVAL_THRESHOLD,
+                    threshold: APPROVAL_PCT,
                   }),
                 },
               })}

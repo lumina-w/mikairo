@@ -7,6 +7,7 @@ import type { components } from '@/shared/api/schema.gen';
 import { sumDecimal } from '@/shared/lib/format';
 import { db } from '@/shared/offline/db';
 import { pendingHabitIds, writeLocal } from '@/shared/offline/outbox';
+import { dayState } from '@/shared/rules/r3-r4-evaluation';
 
 export type Today = components['schemas']['Today'];
 export type TodayHabit = components['schemas']['TodayHabit'];
@@ -69,18 +70,12 @@ export function estimateDayState(
 ): TodayHabit['today']['day_state'] {
   const current = item.today.day_state;
   if (current === null) return null;
-  if (item.habit.unit === 'yes_no' && item.habit.kind !== 'negative')
-    return total > 0 ? 'target' : 'failed';
-  if (item.period.horizon !== 'day') return current;
-  const { minimum, target } = item.period;
-  if (item.habit.kind === 'negative') {
-    if (total > minimum) return 'failed';
-    if (total === minimum && minimum > target) return 'minimum';
-    return total <= target ? 'target' : 'partial';
-  }
-  if (total >= target) return 'target';
-  if (total > minimum) return 'partial';
-  return total === minimum && minimum > 0 ? 'minimum' : 'failed';
+  const yesNo = item.habit.unit === 'yes_no' && item.habit.kind !== 'negative';
+  if (!yesNo && item.period.horizon !== 'day') return current;
+  return dayState(
+    { ...item.habit, minimum: item.period.minimum, target: item.period.target },
+    total,
+  );
 }
 
 /** Live local logs of the day the write functions edit (removals). */
