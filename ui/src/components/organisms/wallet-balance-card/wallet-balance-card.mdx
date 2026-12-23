@@ -30,9 +30,11 @@ WalletBalanceCard renders one other component of the library: a [Text](?path=/do
 5. **Ways to earn:** optional content of the product, such as static [Chips](?path=/docs/atoms-chip--docs), in a row that wraps with 6 px between items.
 6. **Actions:** optional controls of the product, such as a [Button](?path=/docs/atoms-button--docs), in a row that wraps with 12 px between them.
 
-<ThemePreview of={WalletBalanceCardStories.Playground} />
+<ThemePreview of={WalletBalanceCardStories.Playground} layout="light" />
 
 ## Variants
+
+What the product adds under the balance.
 
 ### With ways to earn
 
@@ -42,7 +44,15 @@ WalletBalanceCard renders one other component of the library: a [Text](?path=/do
 
 **When not to use:** a screen that already explains the coins next to the card; leave it out.
 
-<ThemePreview of={WalletBalanceCardStories.Playground} />
+<ThemePreview of={WalletBalanceCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ways to earn', component: 'Atoms/Chip', value: 'static' },
+    { part: 'Gap between ways to earn', token: '--mk-space-1', utility: 'gap-1.5', value: '6 px' },
+  ]}
+/>
 
 ### Balance only
 
@@ -52,7 +62,12 @@ No `waysToEarn` and no `actions`: the title and the balance.
 
 **When not to use:** the Shop's first view; the person needs to know how coins are earned.
 
-<ThemePreview of={WalletBalanceCardStories.BalanceOnly} />
+<ThemePreview of={WalletBalanceCardStories.BalanceOnly} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Coin', token: '--mk-size-icon-coin-lg', value: 'the library coin' }]}
+/>
 
 ### With an action
 
@@ -62,94 +77,150 @@ No `waysToEarn` and no `actions`: the title and the balance.
 
 **When not to use:** the buy actions of the freeze or a horizon; they belong to their own cards.
 
-<ThemePreview of={WalletBalanceCardStories.WithAction} />
+<ThemePreview of={WalletBalanceCardStories.WithAction} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Actions', component: 'Atoms/Button' },
+    { part: 'Gap between actions', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>One size</td>
-      <td>The width its layout gives it.</td>
-      <ThemePreview of={WalletBalanceCardStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+WalletBalanceCard has one size.
 
-WalletBalanceCard has one size: it fills the width its layout gives it and never sets a width of its own, so the product passes a grid span in `className` when it needs one. Its height follows its content: the ways to earn and the actions wrap onto more lines on a narrow screen, and a balance too long for one line breaks between its digits.
+### Default
+
+It fills the width its layout gives it and never sets a width of its own, so the product passes a grid span in `className` when it needs one. Its height follows its content: the ways to earn and the actions wrap onto more lines on a narrow screen, and a balance too long for one line breaks between its digits.
+
+**When to use:** the width its layout gives it.
+
+**When not to use:** to set a fixed width; pass a grid span instead.
+
+<ThemePreview of={WalletBalanceCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', token: '--mk-space-5', utility: 'p-5' },
+    { part: 'Gap between parts', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Balance', token: '--mk-font-size-5xl', utility: 'text-5xl', value: '44 px' },
+    { part: 'Balance line', token: '--mk-line-height-4xl' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>
-        The balance with the ways to earn. The card is never interactive: it has no hover, focus,
-        pressed or disabled look; only the actions the product passes have them.
-      </td>
-      <ThemePreview of={WalletBalanceCardStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Zero</td>
-      <td>
-        The person holds no coins: the card shows 0, in the same colours, so it never reads as an
-        error.
-      </td>
-      <ThemePreview of={WalletBalanceCardStories.Zero} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Another locale (<code>locale</code>)
-      </td>
-      <td>
-        The balance is formatted for the locale the product passes, here <code>es-CO</code>, with
-        its own group separator. A fraction is dropped.
-      </td>
-      <ThemePreview of={WalletBalanceCardStories.Spanish} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 The card shows the balance it receives; the product updates it after a purchase or a reward, and announces the change with a [Toast](?path=/docs/molecules-toast--docs).
+
+### Rest
+
+The balance with the ways to earn. The card is never interactive: it has no hover, focus, pressed or disabled look; only the actions the product passes have them.
+
+**When to use:** shown by itself whenever the person holds coins.
+
+**When not to use:** a stale balance; the product refreshes it first.
+
+<ThemePreview of={WalletBalanceCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', token: '--mk-color-reward-subtle', utility: 'bg-reward-subtle' }]}
+/>
+
+### Zero
+
+The person holds no coins: the card shows 0, in the same colours, so it never reads as an error.
+
+**When to use:** shown by itself when the balance is 0.
+
+**When not to use:** to hide the card; it still says how to earn.
+
+<ThemePreview of={WalletBalanceCardStories.Zero} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Balance', token: '--mk-color-fg', utility: 'text-fg', value: '0' }]}
+/>
+
+### Another locale
+
+`locale`: the balance is formatted for the locale the product passes, here `es-CO`, with its own group separator. A fraction is dropped.
+
+**When to use:** always pass the person's locale.
+
+**When not to use:** to format the number yourself; pass the number.
+
+<ThemePreview of={WalletBalanceCardStories.Spanish} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Balance', utility: 'tabular-nums', value: 'Intl.NumberFormat' }]}
+/>
+
+## Responsive
+
+The card fills its layout at every size; only its rows wrap.
+
+### Phone
+
+Below 768 px the card takes the width of the page; the ways to earn wrap onto more lines.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={WalletBalanceCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Ways to earn', utility: 'flex-wrap', value: 'wrap' }]}
+/>
+
+### Tablet
+
+From 768 px the card takes the grid span the product gives it.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={WalletBalanceCardStories.WithAction} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Card', value: 'grid span in className' }]} />
+
+### Desktop
+
+From 1024 px the card keeps its span; a long balance breaks between digits.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={WalletBalanceCardStories.BalanceOnly} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Balance', utility: 'break-all', value: 'breaks between digits' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Card', token: '--mk-color-reward-subtle' },
-    { part: 'Corner', token: '--mk-radius-sheet' },
-    { part: 'Padding', token: '--mk-space-5' },
-    { part: 'Gap between parts', token: '--mk-space-3' },
-    { part: 'Title', token: '--mk-text-style-label' },
-    { part: 'Title', token: '--mk-color-reward-text' },
-    { part: 'Coin', token: '--mk-size-icon-coin-lg' },
-    { part: 'Balance', token: '--mk-color-fg' },
-    { part: 'Balance', token: '--mk-font-size-5xl' },
-    { part: 'Balance', token: '--mk-line-height-4xl' },
-    { part: 'Balance', token: '--mk-font-weight-semibold' },
-    { part: 'Balance', token: '--mk-letter-spacing-kpi' },
-    { part: 'Gap between ways to earn', token: '--mk-space-1' },
+    { part: 'Card', token: '--mk-color-reward-subtle', utility: 'bg-reward-subtle' },
+    { part: 'Corner', token: '--mk-radius-sheet', utility: 'rounded-sheet' },
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-color-reward-text', value: 'label' },
+    { part: 'Balance', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Balance weight', token: '--mk-font-weight-semibold' },
+    { part: 'Balance tracking', token: '--mk-letter-spacing-kpi', utility: 'tracking-kpi' },
   ]}
 />
 
-The gap between the ways to earn, 6 px, is a step and a half of `space-1`. The coin is the library's coin image, the same one CoinCounter and CoinAmount show, and carries its own gold. The balance is `font-size-5xl` (44 px) next to a `size-icon-coin-lg` (36 px) coin, as the design draws them.
+The coin is the library's coin image, the same one CoinCounter and CoinAmount show, and carries its own gold. The balance is `font-size-5xl` (44 px) next to a `size-icon-coin-lg` (36 px) coin, as the design draws them.
 
 ## Props
 
@@ -159,10 +230,10 @@ The gap between the ways to earn, 6 px, is a step and a half of `space-1`. The c
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). The coin and the figures form one image named by `balanceLabel`, which says the number and the unit in words; the coin alone has an empty `alt`. Verified by `src/components/organisms/wallet-balance-card/wallet-balance-card.test.tsx`.
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its title, a heading of the level the product picks. Verified by `src/components/organisms/wallet-balance-card/wallet-balance-card.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). The title in `reward-text` and the balance in `fg` keep at least 4.5:1 on `reward-subtle` in both themes. Verified by `e2e/components.a11y.spec.ts`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The card takes no focus; Tab goes straight to the actions the product passes, in their visual order. Verified by `src/components/organisms/wallet-balance-card/wallet-balance-card.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). The coin and the figures form one image named by `balanceLabel`, which says the number and the unit in words; the coin alone has an empty `alt`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its title, a heading of the level the product picks.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). The title in `reward-text` and the balance in `fg` keep at least 4.5:1 on `reward-subtle` in both themes.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The card takes no focus; Tab goes straight to the actions the product passes, in their visual order.
 
 <table>
   <thead>

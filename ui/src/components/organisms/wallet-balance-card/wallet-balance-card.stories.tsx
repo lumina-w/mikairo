@@ -25,7 +25,7 @@ const meta = {
   argTypes: { waysToEarn: { control: false }, actions: { control: false } },
   decorators: [
     (Story) => (
-      <div className="w-80 max-w-full p-4">
+      <div className="w-full max-w-80 p-4">
         <Story />
       </div>
     ),

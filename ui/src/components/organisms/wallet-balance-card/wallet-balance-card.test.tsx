@@ -5,6 +5,8 @@ import {
   WalletBalanceCard,
   type WalletBalanceCardProps,
 } from '@/components/organisms/wallet-balance-card';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const base: WalletBalanceCardProps = {
   title: 'Balance',
@@ -14,7 +16,7 @@ const base: WalletBalanceCardProps = {
 };
 
 describe('WalletBalanceCard', () => {
-  it('is a section named by its title, with the balance as a named image', () => {
+  it('is a section named by its title, with the balance as a named image (WCAG 1.1.1, 1.3.1)', () => {
     render(<WalletBalanceCard {...base} />);
     const region = screen.getByRole('region', { name: 'Balance' });
     expect(region).toHaveClass('bg-reward-subtle');
@@ -41,7 +43,7 @@ describe('WalletBalanceCard', () => {
     expect(screen.getByRole('img', { name: '0 coins' })).toHaveTextContent('0');
   });
 
-  it('renders the title as an h2 by default and as an h3 when asked', () => {
+  it('renders the title as an h2 by default and as an h3 when asked (WCAG 1.3.1)', () => {
     const { unmount } = render(<WalletBalanceCard {...base} />);
     expect(screen.getByRole('heading', { level: 2, name: 'Balance' })).toHaveClass(
       'text-reward-text',
@@ -51,7 +53,7 @@ describe('WalletBalanceCard', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Balance' })).toBeInTheDocument();
   });
 
-  it('has no slots and takes no focus without ways to earn or actions', async () => {
+  it('has no slots and takes no focus without ways to earn or actions (WCAG 2.4.3)', async () => {
     const user = userEvent.setup();
     render(<WalletBalanceCard {...base} />);
     expect(document.querySelector('[data-part="ways-to-earn"]')).toBeNull();
@@ -79,7 +81,7 @@ describe('WalletBalanceCard', () => {
     expect(balance.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('puts the actions last and lets them take the focus', async () => {
+  it('puts the actions last and lets them take the focus (WCAG 2.4.3)', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(
@@ -105,5 +107,17 @@ describe('WalletBalanceCard', () => {
   it('keeps the layout classes the product passes', () => {
     render(<WalletBalanceCard {...base} className="col-span-2" />);
     expect(screen.getByRole('region')).toHaveClass('col-span-2', 'rounded-sheet');
+  });
+
+  it('keeps the title and the balance at 4.5:1 on the card, in both themes (WCAG 1.4.3)', () => {
+    render(<WalletBalanceCard {...base} />);
+    expect(screen.getByRole('heading', { name: 'Balance' })).toHaveClass('text-reward-text');
+    expect(screen.getByRole('img', { name: '1,240 coins' })).toHaveClass('text-fg');
+    for (const mode of ['light', 'dark'] as const)
+      for (const role of ['reward-text', 'fg'] as const)
+        expect(
+          contrastRatio(tokens.color[mode][role], tokens.color[mode]['reward-subtle']),
+          `${role} on reward-subtle in ${mode}`,
+        ).toBeGreaterThanOrEqual(4.5);
   });
 });
