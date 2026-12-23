@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ExportStatusCard } from '@/components/molecules/export-status-card';
 
 describe('ExportStatusCard', () => {
-  it('is a section named by its title that offers the export', async () => {
+  it('is a section named by its title that offers the export (WCAG 1.3.1)', async () => {
     const onExport = vi.fn();
     render(
       <ExportStatusCard
@@ -21,7 +21,7 @@ describe('ExportStatusCard', () => {
     expect(onExport).toHaveBeenCalledOnce();
   });
 
-  it('says the archive is being prepared in a live region and offers nothing', () => {
+  it('says the archive is being prepared in a live region and offers nothing (WCAG 4.1.3)', () => {
     render(
       <ExportStatusCard
         title="Your data"
@@ -37,7 +37,7 @@ describe('ExportStatusCard', () => {
     expect(screen.queryByRole('link')).toBeNull();
   });
 
-  it('links to the ready archive as a download', () => {
+  it('links to the ready archive as a download, its state written in the pill (WCAG 1.4.1)', () => {
     render(
       <ExportStatusCard
         title="Your data"
@@ -71,7 +71,7 @@ describe('ExportStatusCard', () => {
     expect(onExport).toHaveBeenCalledOnce();
   });
 
-  it('keeps a blocked export focusable, says why and does not run it', async () => {
+  it('keeps a blocked export focusable, says why and does not run it (WCAG 4.1.2)', async () => {
     const onExport = vi.fn();
     render(
       <ExportStatusCard

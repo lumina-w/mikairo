@@ -30,9 +30,11 @@ ExportStatusCard renders five other components of the library: a [Card](?path=/d
 
 The title row and the detail form a polite live region, so the change of state is announced.
 
-<ThemePreview of={ExportStatusCardStories.Playground} />
+<ThemePreview of={ExportStatusCardStories.Playground} layout="light" />
 
 ## Variants
+
+One per export status: idle, pending, ready and failed.
 
 ### Idle
 
@@ -42,7 +44,12 @@ No archive yet, or the last one expired: the card offers the export.
 
 **When not to use:** while an export is pending; it shows the pending state.
 
-<ThemePreview of={ExportStatusCardStories.Playground} />
+<ThemePreview of={ExportStatusCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Action', component: 'Atoms/Button', value: 'secondary, Download icon' }]}
+/>
 
 ### Pending
 
@@ -52,7 +59,12 @@ The archive is being prepared: the pill says so and the card offers nothing, sin
 
 **When not to use:** once it is ready; link to it.
 
-<ThemePreview of={ExportStatusCardStories.Pending} />
+<ThemePreview of={ExportStatusCardStories.Pending} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'State', component: 'Atoms/StatusPill', value: 'info, Hourglass' }]}
+/>
 
 ### Ready
 
@@ -62,7 +74,15 @@ The archive is ready: the detail gives its size and when the link expires, and t
 
 **When not to use:** after the link expired; offer the export again.
 
-<ThemePreview of={ExportStatusCardStories.Ready} />
+<ThemePreview of={ExportStatusCardStories.Ready} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'State', component: 'Atoms/StatusPill', value: 'success, CircleCheck' },
+    { part: 'Download', component: 'Atoms/Link', value: 'standalone, download' },
+  ]}
+/>
 
 ### Failed
 
@@ -72,72 +92,146 @@ The archive could not be made: the card says the data is safe and offers to try 
 
 **When not to use:** a network error of the request itself; show it with a Toast.
 
-<ThemePreview of={ExportStatusCardStories.Failed} />
+<ThemePreview of={ExportStatusCardStories.Failed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'State', component: 'Atoms/StatusPill', value: 'danger, CircleAlert' },
+    { part: 'Action', component: 'Atoms/Button', value: 'secondary, RefreshCw icon' },
+  ]}
+/>
 
 ## Sizes
 
-ExportStatusCard takes the width of its container; its height follows the detail.
+ExportStatusCard has one size; its height follows the detail.
 
-<table>
-  <thead>
-    <tr>
-      <th>Width</th>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Container</td>
-      <td>
-        The width of the settings column; the pill moves under the title when the row is short.
-      </td>
-      <td>Every screen.</td>
-      <ThemePreview of={ExportStatusCardStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Container
+
+The width of the settings column, with 16 px of padding; the pill moves under the title when the row is short.
+
+**When to use:** every screen.
+
+**When not to use:** a narrow side column; the card needs the settings column.
+
+<ThemePreview of={ExportStatusCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', component: 'Atoms/Card', value: 'padding md, 16px' },
+    { part: 'Gap between parts', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Gap under the title', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Offline</td>
-      <td>
-        <code>exportDisabled</code> is true: the button stays focusable, ignores presses and gives
-        its reason in a Tooltip.
-      </td>
-      <ThemePreview of={ExportStatusCardStories.Offline} layout="cells" />
-    </tr>
-    <tr>
-      <td>Pending</td>
-      <td>The archive is being prepared; there is no action to block.</td>
-      <ThemePreview of={ExportStatusCardStories.Pending} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The button and the link show their own hover and focus states. The card itself has no state beyond its export status and a blocked export.
 
-The button and the link show their own hover and focus states. The card itself has no state beyond its export status.
+### Offline
+
+`exportDisabled` with `exportDisabledReason`: the button stays focusable, ignores presses and gives its reason in a Tooltip.
+
+**When to use:** while the device is offline.
+
+**When not to use:** to hide the export; it stays visible with its reason. Never put the reason in visible text.
+
+<ThemePreview of={ExportStatusCardStories.Offline} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Action, disabled', component: 'Atoms/Button', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'exportDisabledReason' },
+  ]}
+/>
+
+### Pending
+
+The archive is being prepared; there is no action to block.
+
+**When to use:** from the request until the archive is ready.
+
+**When not to use:** to block a ready archive; its link always works.
+
+<ThemePreview of={ExportStatusCardStories.Pending} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'State region', value: 'role status, polite' }]} />
+
+## Responsive
+
+The card fills the settings column at every size; the title row wraps.
+
+### Phone
+
+Below 768 px the card takes the width of the screen less its margins; a long title pushes the pill under it.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={ExportStatusCardStories.Ready} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Title row',
+      utility: 'flex flex-wrap justify-between gap-2',
+      value: 'pill wraps under',
+    },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the title and the pill fit one row.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ExportStatusCardStories.Failed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', utility: 'min-w-0', value: 'width of the settings column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the card keeps the width of the settings column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ExportStatusCardStories.Pending} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'flat, full width' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Title', token: '--mk-text-style-title' },
-    { part: 'Detail', token: '--mk-color-fg-muted' },
-    { part: 'Gap between parts', token: '--mk-space-3' },
-    { part: 'Gap under the title', token: '--mk-space-1' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-title',
+      utility: 'text-style-title',
+    },
+    {
+      part: 'Detail',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+    { part: 'Detail style', token: '--mk-text-style-body-sm', utility: 'text-style-body-sm' },
   ]}
 />
 
@@ -161,10 +255,10 @@ The card, the pill, the button and the link keep their own tokens; see their pag
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its title, a heading of the level the page needs. Verified by `src/components/molecules/export-status-card/export-status-card.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Color is not the only visual means of conveying information. The state is written in the pill, with its icon. Verified by `src/components/molecules/export-status-card/export-status-card.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked export button is `aria-disabled` and described by its reason. Verified by `src/components/molecules/export-status-card/export-status-card.test.tsx`.
-- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages can be read without receiving focus. The state and its detail are a `status` region, so Ready is announced while the person is elsewhere on the page. Verified by `src/components/molecules/export-status-card/export-status-card.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `section` named by its title, a heading of the level the page needs.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Color is not the only visual means of conveying information. The state is written in the pill, with its icon.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked export button is `aria-disabled` and described by its reason.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages can be read without receiving focus. The state and its detail are a `status` region, so Ready is announced while the person is elsewhere on the page.
 
 <table>
   <thead>
