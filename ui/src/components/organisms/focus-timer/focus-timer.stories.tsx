@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FocusTimer } from '@/components/organisms/focus-timer';
+import { DesktopFrame } from '@/foundations/desktop-frame';
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
@@ -67,7 +68,20 @@ export const Medium: Story = { tags: ['!dev'], args: { size: 'md' } };
 
 export const MediumBreak: Story = { tags: ['!dev'], args: { ...Break.args, size: 'md' } };
 
-export const ExtraLarge: Story = { tags: ['!dev'], args: { size: 'xl' } };
+// The desktop session size: drawn on the 1280 px desktop screen, centred on it.
+export const ExtraLarge: Story = {
+  tags: ['!dev'],
+  args: { size: 'xl' },
+  decorators: [
+    (Story) => (
+      <DesktopFrame>
+        <div className="grid h-full place-items-center">
+          <Story />
+        </div>
+      </DesktopFrame>
+    ),
+  ],
+};
 
 export const FinishHover: Story = {
   tags: ['!dev'],

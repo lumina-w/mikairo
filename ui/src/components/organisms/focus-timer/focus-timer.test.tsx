@@ -25,7 +25,7 @@ const base: FocusTimerProps = {
 };
 
 describe('FocusTimer', () => {
-  it('shows the time left as a quiet timer named in words, with the phase and the cycle', () => {
+  it('shows the time left as a quiet timer named in words, with the phase in a status region (WCAG 1.3.1, 2.2.2, 4.1.3)', () => {
     const { container } = render(<FocusTimer {...base} />);
     const timer = screen.getByRole('timer');
     expect(timer).toHaveTextContent('18:05');
@@ -51,7 +51,7 @@ describe('FocusTimer', () => {
     expect(screen.getByRole('timer')).toHaveTextContent('01:00');
   });
 
-  it('offers Finish and Pause during focus, without Skip break', async () => {
+  it('offers Finish and Pause during focus, without Skip break (WCAG 2.2.2)', async () => {
     const onFinish = vi.fn();
     const onPause = vi.fn();
     render(<FocusTimer {...base} onFinish={onFinish} onPause={onPause} />);
@@ -81,7 +81,7 @@ describe('FocusTimer', () => {
     expect(onSkipBreak).toHaveBeenCalledOnce();
   });
 
-  it('moves the focus to the main button when Skip break leaves', async () => {
+  it('moves the focus to the main button when Skip break leaves (WCAG 2.4.3)', async () => {
     const props: FocusTimerProps = { ...base, phase: 'break', phaseLabel: 'Break' };
     const { rerender } = render(<FocusTimer {...props} />);
     const skip = screen.getByRole('button', { name: 'Skip break' });
@@ -91,7 +91,7 @@ describe('FocusTimer', () => {
     expect(screen.getByRole('button', { name: 'Pause' })).toHaveFocus();
   });
 
-  it('says it is paused, greys the ring and offers Resume', async () => {
+  it('says it is paused in words, greys the ring and offers Resume (WCAG 1.4.1)', async () => {
     const onResume = vi.fn();
     const { container } = render(<FocusTimer {...base} paused onResume={onResume} />);
     expect(screen.getByRole('status')).toHaveTextContent('Paused');
@@ -100,7 +100,7 @@ describe('FocusTimer', () => {
     expect(onResume).toHaveBeenCalledOnce();
   });
 
-  it('keeps the focus on the main button when Pause becomes Resume', async () => {
+  it('keeps the focus on the main button when Pause becomes Resume (WCAG 2.4.3)', async () => {
     const { rerender } = render(<FocusTimer {...base} />);
     const main = screen.getByRole('button', { name: 'Pause' });
     main.focus();
@@ -109,7 +109,7 @@ describe('FocusTimer', () => {
     expect(main).toHaveFocus();
   });
 
-  it('pauses and resumes with Space while the focus is on no control', () => {
+  it('pauses and resumes with Space while the focus is on no control (WCAG 2.1.1)', () => {
     const onPause = vi.fn();
     const onResume = vi.fn();
     const { rerender } = render(<FocusTimer {...base} onPause={onPause} onResume={onResume} />);
@@ -120,7 +120,7 @@ describe('FocusTimer', () => {
     expect(onResume).toHaveBeenCalledOnce();
   });
 
-  it('leaves Space to a text field or a button that has the focus', () => {
+  it('leaves Space to a text field or a button that has the focus (WCAG 2.1.4)', () => {
     const onPause = vi.fn();
     render(
       <>
@@ -133,7 +133,7 @@ describe('FocusTimer', () => {
     expect(onPause).not.toHaveBeenCalled();
   });
 
-  it('ignores Space when the shortcut is off', () => {
+  it('ignores Space when the shortcut is off (WCAG 2.1.4)', () => {
     const onPause = vi.fn();
     render(<FocusTimer {...base} onPause={onPause} spaceShortcut={false} />);
     fireEvent.keyDown(document.body, { key: ' ' });
@@ -150,5 +150,16 @@ describe('FocusTimer', () => {
   it('formats the digits in the locale', () => {
     render(<FocusTimer {...base} locale="ar-EG" />);
     expect(screen.getByRole('timer')).toHaveTextContent('١٨:٠٥');
+  });
+
+  it('keeps every control at least 44 px, its label inside the target, at the smallest size (WCAG 2.5.8)', () => {
+    render(<FocusTimer {...base} phase="break" phaseLabel="Break" size="md" />);
+    const buttons = screen.getAllByRole('button');
+    expect(buttons).toHaveLength(3);
+    for (const button of buttons) {
+      expect(button).toHaveClass('min-w-tap');
+      expect(button.firstElementChild).toHaveClass('size-tap');
+      expect(button).toHaveTextContent(/\S/);
+    }
   });
 });

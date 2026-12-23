@@ -288,7 +288,6 @@ export const legacyPages = new Set([
   'molecules/select-field',
   'organisms/calendar-grid',
   'organisms/filter-sheet',
-  'organisms/focus-timer',
   'organisms/series-picker',
   'organisms/side-nav',
   'organisms/stopwatch-stop-sheet',

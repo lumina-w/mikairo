@@ -1,6 +1,12 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import * as FocusTimerStories from './focus-timer.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
 
 <Meta of={FocusTimerStories} />
 
@@ -32,9 +38,11 @@ FocusTimer renders a decorative [ProgressRing](?path=/docs/atoms-progressring--d
 7. **Pause or Resume:** the main round button in the phase colour, `streak` with `on-streak` in focus and `action` with `on-action` in a break, with a pause or play icon and its label under it.
 8. **Skip break:** an outlined round button with a skip icon and `skipBreakLabel` under it, during a break only.
 
-<ThemePreview of={FocusTimerStories.Playground} />
+<ThemePreview of={FocusTimerStories.Playground} layout="light" />
 
 ## Variants
+
+The phase sets the colour of the ring and the main button, and whether Skip break shows.
 
 ### Focus
 
@@ -44,8 +52,21 @@ The work part of a cycle: the ring and the main button in `streak`, and no Skip 
 
 **When not to use:** a break, even a long one; set `phase` to `break`.
 
-<ThemePreview of={FocusTimerStories.Playground} />
-<ThemePreview of={FocusTimerStories.FocusEnding} />
+<ThemePreview of={FocusTimerStories.FocusEnding} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Ring',
+      component: 'Atoms/ProgressRing',
+      token: '--mk-color-streak',
+      value: 'tone streak',
+    },
+    { part: 'Phase', token: '--mk-color-streak-text', utility: 'text-streak-text' },
+    { part: 'Main', token: '--mk-color-on-streak', utility: 'bg-streak text-on-streak' },
+  ]}
+/>
 
 ### Break
 
@@ -55,128 +76,241 @@ The rest between two work cycles: the ring and the main button in `action`, and 
 
 **When not to use:** the work part of a cycle.
 
-<ThemePreview of={FocusTimerStories.Break} />
-<ThemePreview of={FocusTimerStories.MediumBreak} />
+<ThemePreview of={FocusTimerStories.Break} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Ring',
+      component: 'Atoms/ProgressRing',
+      token: '--mk-color-action',
+      value: 'tone action',
+    },
+    { part: 'Phase', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Main', token: '--mk-color-on-action', utility: 'bg-action text-on-action' },
+  ]}
+/>
 
 ## Sizes
 
 `size` sets the ring, the digits, the phase line and the controls together. The labels under the controls stay at 12 px.
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Ring and digits</th>
-      <th>Controls</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>150 px ring, 28 px digits</td>
-      <td>44 px, 8 px apart</td>
-      <td>A side panel.</td>
-      <ThemePreview of={FocusTimerStories.Medium} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code> (default)
-      </td>
-      <td>280 px ring, 60 px digits</td>
-      <td>60 px, the main one 80 px, 20 px apart</td>
-      <td>The running session on phones.</td>
-      <ThemePreview of={FocusTimerStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>xl</code>
-      </td>
-      <td>400 px ring, 88 px digits</td>
-      <td>60 px, the main one 88 px, 24 px apart</td>
-      <td>The running session on desktops.</td>
-      <ThemePreview of={FocusTimerStories.ExtraLarge} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Medium
+
+`md`: a 150 px ring, 28 px digits and 44 px controls 8 px apart.
+
+**When to use:** a side panel.
+
+**When not to use:** the running session screen; it takes `lg` or `xl`.
+
+<ThemePreview of={FocusTimerStories.Medium} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring', component: 'Atoms/ProgressRing', value: 'size md' },
+    { part: 'Controls', token: '--mk-size-tap', utility: 'size-tap' },
+    { part: 'Gap between controls', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+### Large
+
+`lg`, the default: a 280 px ring, 60 px digits, and 60 px controls, the main one 80 px, 20 px apart.
+
+**When to use:** the running session on phones.
+
+**When not to use:** a side panel; it takes `md`.
+
+<ThemePreview of={FocusTimerStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Ring',
+      component: 'Atoms/ProgressRing',
+      token: '--mk-size-progress-ring-lg',
+      value: 'size lg',
+    },
+    { part: 'Time', token: '--mk-font-size-timer-mobile' },
+    { part: 'Main, others', utility: 'size-20, size-15', value: '80 px, 60 px' },
+    { part: 'Gap between controls', token: '--mk-space-5', utility: 'gap-5' },
+  ]}
+/>
+
+### Extra large
+
+`xl`: a 400 px ring, 88 px digits, and 60 px controls, the main one 88 px, 24 px apart.
+
+**When to use:** the running session on desktops.
+
+**When not to use:** a phone; the ring does not fit.
+
+<DesktopPreview of={FocusTimerStories.ExtraLarge} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Time', token: '--mk-font-size-timer-desktop' },
+    { part: 'Main, others', utility: 'size-22, size-15', value: '88 px, 60 px' },
+    { part: 'Gap between controls', token: '--mk-space-6', utility: 'gap-6' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Running</td>
-      <td>The phase counts down; the main button pauses.</td>
-      <ThemePreview of={FocusTimerStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Paused</td>
-      <td>
-        <code>paused</code>: the ring turns <code>subtle</code>, the phase line says{' '}
-        <code>pausedLabel</code> with a pause icon and the main button resumes with a play icon.
-      </td>
-      <ThemePreview of={FocusTimerStories.Paused} layout="cells" />
-    </tr>
-    <tr>
-      <td>Paused break</td>
-      <td>A break on pause: the main button keeps the break colour and Skip break stays.</td>
-      <ThemePreview of={FocusTimerStories.PausedBreak} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over an outlined control: its circle fills with <code>surface-sunken</code>.
-        The break's main button turns <code>action-hover</code>.
-      </td>
-      <ThemePreview of={FocusTimerStories.FinishHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        A control has keyboard focus: the shared focus outline goes around its circle and label.
-      </td>
-      <ThemePreview of={FocusTimerStories.MainFocus} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+A press scales the circle to 97 %; with reduced motion only the colour changes. The arc steps with each second and never animates its length, and only its colour eases between phases, which reduced motion makes instant. The Space key pauses and resumes while the focus is on no control or text field, unless `spaceShortcut` is `false`.
 
-A press scales the circle to 97 %; with reduced motion only the colour changes. The arc steps with each second and never animates its length, and only its colour eases between phases, which reduced motion makes instant. Pause and Resume are one button in one place, so the focus stays on it; Skip break moves the focus to that button before the break ends. The Space key pauses and resumes while the focus is on no control or text field, unless `spaceShortcut` is `false`.
+### Running
+
+The phase counts down; the main button pauses.
+
+**When to use:** while the session runs.
+
+**When not to use:** a paused session; set `paused`.
+
+<ThemePreview of={FocusTimerStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Ring track', token: '--mk-color-track', utility: 'stroke-track' }]}
+/>
+
+### Paused
+
+`paused`: the ring turns `subtle`, the phase line says `pausedLabel` with a pause icon and the main button resumes with a play icon. Pause and Resume are one button in one place, so the focus stays on it.
+
+**When to use:** while the person has paused the session.
+
+**When not to use:** a finished session; show its summary.
+
+<ThemePreview of={FocusTimerStories.Paused} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring, paused', token: '--mk-color-fg-subtle', value: 'tone subtle' },
+    { part: 'Phase, paused', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+### Paused break
+
+A break on pause: the main button keeps the break colour and Skip break stays.
+
+**When to use:** a break the person has paused.
+
+**When not to use:** a paused focus phase; it has no Skip break.
+
+<ThemePreview of={FocusTimerStories.PausedBreak} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Main', token: '--mk-color-action', utility: 'bg-action' }]}
+/>
+
+### Hover
+
+A pointer is over an outlined control: its circle fills with `surface-sunken`. The break's main button turns `action-hover`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark the main action; it is filled already.
+
+<ThemePreview of={FocusTimerStories.FinishHover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Outlined hover',
+      token: '--mk-color-surface-sunken',
+      utility: 'group-hover:bg-surface-sunken',
+    },
+    {
+      part: 'Main, break hover',
+      token: '--mk-color-action-hover',
+      utility: 'group-hover:bg-action-hover',
+    },
+  ]}
+/>
+
+### Focus
+
+A control has keyboard focus: the shared focus outline goes around its circle and label. Skip break moves the focus to the main button before the break ends.
+
+**When to use:** shown by itself while a keyboard moves through the controls.
+
+**When not to use:** to mark the running phase; the ring does.
+
+<ThemePreview of={FocusTimerStories.MainFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline', token: '--mk-color-focus-ring', value: 'the shared focus outline' },
+  ]}
+/>
+
+## Responsive
+
+The product picks the size by the screen; the timer itself never changes inside one size.
+
+### Phone
+
+Below 768 px the running session shows the `lg` timer.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={FocusTimerStories.Playground} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Size', value: 'lg' }]} />
+
+### Tablet
+
+From 768 px a side panel can hold the `md` timer, while the session screen keeps `lg`.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={FocusTimerStories.MediumBreak} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Size', value: 'md in a side panel' }]} />
+
+### Desktop
+
+From 1024 px the session screen shows the `xl` timer.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<DesktopPreview of={FocusTimerStories.ExtraLarge} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Size', token: '--mk-breakpoint-lg', value: 'xl' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Ring, focus', token: '--mk-color-streak' },
-    { part: 'Ring, break', token: '--mk-color-action' },
-    { part: 'Ring, paused', token: '--mk-color-fg-subtle' },
-    { part: 'Ring track', token: '--mk-color-track' },
-    { part: 'Ring', token: '--mk-size-progress-ring-lg' },
-    { part: 'Phase, focus', token: '--mk-color-streak-text' },
-    { part: 'Phase, break', token: '--mk-color-action-text' },
-    { part: 'Phase tracking', token: '--mk-letter-spacing-eyebrow' },
-    { part: 'Time', token: '--mk-font-size-timer-mobile' },
-    { part: 'Cycle line, labels', token: '--mk-color-fg-muted' },
-    { part: 'Main, focus', token: '--mk-color-on-streak' },
-    { part: 'Main, break', token: '--mk-color-on-action' },
-    { part: 'Main, break hover', token: '--mk-color-action-hover' },
-    { part: 'Outlined controls', token: '--mk-color-border-control' },
-    { part: 'Outlined controls', token: '--mk-color-surface' },
-    { part: 'Outlined hover', token: '--mk-color-surface-sunken' },
-    { part: 'Control sizes', token: '--mk-space-1' },
-    { part: 'Smallest control', token: '--mk-size-tap' },
-    { part: 'Labels', token: '--mk-font-size-xs' },
+    { part: 'Phase tracking', token: '--mk-letter-spacing-eyebrow', utility: 'tracking-eyebrow' },
+    { part: 'Cycle line, labels', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Labels', token: '--mk-font-size-xs', utility: 'text-xs' },
+    {
+      part: 'Outlined controls',
+      token: '--mk-color-border-control',
+      utility: 'border-border-control bg-surface',
+    },
+    { part: 'Cycle dots', component: 'Atoms/CycleDots' },
   ]}
 />
 
@@ -188,14 +322,14 @@ A press scales the circle to 97 %; with reduced motion only the colour changes. 
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The time is a `timer` region named in words, the cycle dots an image named by the cycle, and each control is named by the label under it. Verified by `src/components/organisms/focus-timer/focus-timer.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The phase and the pause are written in the phase line, with their own icon. Verified by `src/components/organisms/focus-timer/focus-timer.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Every control is a native button, and Space pauses or resumes from anywhere but a control or a text field. Verified by `src/components/organisms/focus-timer/focus-timer.test.tsx`.
-- [2.1.4 Character Key Shortcuts](https://www.w3.org/TR/WCAG22/#character-key-shortcuts). A single key shortcut can be turned off. `spaceShortcut={false}` turns the Space key off, and it never fires inside a text field. Verified by `src/components/organisms/focus-timer/focus-timer.test.tsx`.
-- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving, updating content can be paused. The time does not announce each second, it is read on demand, and the session pauses from the main button. Verified by `src/components/organisms/focus-timer/focus-timer.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. Pause and Resume share one button, and Skip break hands the focus to it before it leaves. Verified by `src/components/organisms/focus-timer/focus-timer.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every control is at least 44 px, its label included in the target. Verified by `src/components/organisms/focus-timer/focus-timer.test.tsx`.
-- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The phase line is a `status` region, so a new phase or a pause is read out. Verified by `src/components/organisms/focus-timer/focus-timer.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The time is a `timer` region named in words, the cycle dots an image named by the cycle, and each control is named by the label under it.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The phase and the pause are written in the phase line, with their own icon.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Every control is a native button, and Space pauses or resumes from anywhere but a control or a text field.
+- [2.1.4 Character Key Shortcuts](https://www.w3.org/TR/WCAG22/#character-key-shortcuts). A single key shortcut can be turned off. `spaceShortcut={false}` turns the Space key off, and it never fires inside a text field.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving, updating content can be paused. The time does not announce each second, it is read on demand, and the session pauses from the main button.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. Pause and Resume share one button, and Skip break hands the focus to it before it leaves.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every control is at least 44 px, its label included in the target.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The phase line is a `status` region, so a new phase or a pause is read out.
 
 <table>
   <thead>
