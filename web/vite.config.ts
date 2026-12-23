@@ -188,6 +188,9 @@ export default defineConfig(({ mode }) => {
       include: ['src/**/*.test.{ts,tsx}'],
       css: false,
       restoreMocks: true,
+      // Form tests type whole passphrases and walk several steps; on a busy machine they outlast
+      // the 5 s default, so the suite failed at random. Waits for the DOM get 3 s (setup.ts).
+      testTimeout: 15000,
       coverage: {
         provider: 'v8',
         include: [

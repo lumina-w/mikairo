@@ -1,10 +1,13 @@
 import '@testing-library/jest-dom/vitest';
 import 'fake-indexeddb/auto';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { initTestI18n } from '@/test/i18n';
 
 initTestI18n();
+
+// The default 1 s for findBy and waitFor is too short when the whole suite shares a busy machine.
+configure({ asyncUtilTimeout: 3000 });
 
 // jsdom has no matchMedia: every media query reports "no match".
 Object.defineProperty(window, 'matchMedia', {
