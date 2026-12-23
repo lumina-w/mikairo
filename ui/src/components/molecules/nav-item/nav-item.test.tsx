@@ -106,6 +106,29 @@ describe('NavItem', () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
+  it('reaches every layout with Tab and keeps the base focus outline (WCAG 2.4.7)', async () => {
+    const layouts = ['row', 'bar', 'rail', 'responsive'] as const;
+    render(
+      <>
+        {layouts.map((layout) => (
+          <NavItem
+            key={layout}
+            href={`/${layout}`}
+            icon={CalendarCheck}
+            label={layout}
+            layout={layout}
+          />
+        ))}
+      </>,
+    );
+    for (const layout of layouts) {
+      await userEvent.tab();
+      const item = screen.getByRole('link', { name: layout });
+      expect(item).toHaveFocus();
+      expect(item.className).not.toMatch(/outline-none|outline-0|outline-hidden/);
+    }
+  });
+
   it('makes every layout at least 44 px high (WCAG 2.5.8)', () => {
     const layouts = ['row', 'bar', 'rail', 'responsive'] as const;
     render(

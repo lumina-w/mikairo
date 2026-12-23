@@ -298,6 +298,7 @@ From 1024 px the dashboard lays five cards in a row; each card keeps its look.
 - [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order keeps the meaning. The label, the value and the delta are read in that order, as they are shown.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The delta says in words what moved, such as "+6 pts vs. week 44" or the names of the habits at risk; `deltaTone` only repeats it.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The label, the value and every delta tone use the `fg`, `fg-muted` or a `-text` role on `surface` or `reward-subtle`, in both themes.
+- [1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text). Text can be resized up to 200 percent. The card has no fixed height, so larger text makes it taller; the label is cut with an ellipsis instead of overflowing the card.
 
 KpiCard takes no keyboard input: it is not focusable, and a screen reader reads its label, value and delta in the flow of the page, as the dashboard focus order in the design asks (KPI cards are not focusable).
 

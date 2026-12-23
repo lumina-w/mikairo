@@ -36,6 +36,14 @@ describe('KpiCard', () => {
     );
   });
 
+  it('grows with larger text and cuts a long label with an ellipsis (WCAG 1.4.4)', () => {
+    render(<KpiCard {...required} />);
+    const label = screen.getByText('Overall completion');
+    const card = label.closest('[data-variant]') as HTMLElement;
+    expect(card.className).not.toMatch(/(^|\s)(h|max-h)-/);
+    expect(label).toHaveClass('min-w-0', 'truncate');
+  });
+
   it('formats the value with the locale and the options it gets', () => {
     const spanish = new Intl.NumberFormat('es-CO', { style: 'percent' }).format(0.78);
     const { rerender } = render(<KpiCard {...required} locale="es-CO" />);
