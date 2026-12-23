@@ -19,9 +19,17 @@ const setups: ChipGroupOption[] = [
   { value: 'custom', label: 'Custom' },
 ];
 
-// A typed decorator: an inline one would make Storybook infer the union props as never.
+// Typed decorators: an inline one would make Storybook infer the union props as never. The group
+// takes the width of its chips, up to 640 px, so the preview centres it.
 const width: Decorator = (Story) => (
-  <div className="w-full max-w-120">
+  <div className="w-fit max-w-160">
+    <Story />
+  </div>
+);
+
+// A phone column, drawn as a frame so the preview centres it, where a long group wraps.
+const phone: Decorator = (Story) => (
+  <div className="w-70 max-w-full rounded-card border border-border p-3">
     <Story />
   </div>
 );
@@ -109,4 +117,9 @@ export const Focus: Story = {
   tags: ['!dev'],
   args: { defaultValue: 'health' },
   parameters: { pseudo: { focusVisible: ['button[data-value="health"]'] } },
+};
+export const OnPhone: Story = {
+  tags: ['!dev'],
+  args: WithColors.args,
+  decorators: [phone],
 };

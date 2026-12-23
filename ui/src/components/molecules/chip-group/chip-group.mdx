@@ -16,7 +16,7 @@ In both modes every chip is a toggle button (`aria-pressed`) inside a `group` na
 
 It is built from these library components:
 
-- [Chip](?path=/docs/atoms-chip--docs): one toggle chip per option, and the all chip. A blocked chip uses its `disabled` and `disabledReason`, so it stays focusable and its tooltip gives the reason.
+- [Chip](?path=/docs/atoms-chip--docs): one toggle chip per option, and the all chip. The Chip draws the option's `icon`, and the check mark of a pressed chip in its place, with an [Icon](?path=/docs/atoms-icon--docs) at the `sm` size. A blocked chip uses its `disabled` and `disabledReason`, so it stays focusable and its tooltip gives the reason.
 - [CategoryDot](?path=/docs/atoms-categorydot--docs): the decorative 8 px dot of an option with a `color`, before its label.
 - [Text](?path=/docs/atoms-text--docs): the visible label in the `label` style.
 - [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the label when `labelHidden` is set, kept as the name of the group.
@@ -35,7 +35,7 @@ It is built from these library components:
 1. **Label:** what the chips choose, in the `label` style, 8 px above the chips; it names the group through `aria-labelledby`. With `labelHidden` it is read but not shown.
 2. **Group:** a `group` that lays the chips in a row with 8 px between them and wraps them onto new lines.
 3. **All chip (optional):** with `allLabel`, a first [Chip](?path=/docs/atoms-chip--docs) pressed while nothing else is.
-4. **Chips:** one toggle [Chip](?path=/docs/atoms-chip--docs) per option, in the order of `options`, each with its optional `icon` and category dot before the label.
+4. **Chips:** one toggle [Chip](?path=/docs/atoms-chip--docs) per option, in the order of `options`, each with its optional [Icon](?path=/docs/atoms-icon--docs) (the `icon` of the option, or the check mark while pressed) and category dot before the label.
 5. **Maximum message (with `max`):** a polite live region under the chips that shows `maxMessage`, as a FieldMessage, once the maximum is reached.
 
 <ThemePreview of={ChipGroupStories.Playground} layout="light" />
@@ -115,20 +115,37 @@ The default: one chip at most is pressed, and pressing another moves the selecti
   ]}
 />
 
-### With icons or category colors
+### With icons
 
-An option may lead with a decorative `icon`, or with the dot of its category `color`, before its label. Both are `aria-hidden`: the label names the chip. The preview shows the category dots with the all chip.
+An option may lead with a decorative `icon`, a Lucide icon the product imports from `lucide-react`, drawn by the Chip at the `sm` size and `aria-hidden`: the label names the chip. A pressed chip shows the check mark in place of its icon.
 
-**When to use:** category dots on the category filters, as the dashboard draws them; icons for options a word alone does not show.
+**When to use:** icons for options a word alone does not show, such as the areas of a life.
 
 **When not to use:** icons that only repeat the label; setup choices, which are short values.
+
+<ThemePreview of={ChipGroupStories.WithIcons} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-sm' },
+    { part: 'Icon gap', utility: 'gap-1.5', value: '6px' },
+  ]}
+/>
+
+### With category colors
+
+An option may lead with the dot of its category `color` before its label, `aria-hidden` like an icon. The preview shows the category dots with the all chip.
+
+**When to use:** category dots on the category filters, as the dashboard draws them.
+
+**When not to use:** options that are not categories; a dot means a category everywhere in the product.
 
 <ThemePreview of={ChipGroupStories.WithColors} layout="rows" />
 
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-sm' },
     { part: 'Category dot', component: 'Atoms/CategoryDot', token: '--mk-size-indicator-dot' },
     { part: 'Category dot, blue', token: '--mk-color-category-blue', utility: 'bg-category-blue' },
   ]}
@@ -328,7 +345,7 @@ Below 768 px the chips wrap onto as many lines as they need, 8 px apart.
 
 **Behaviour:** `reflow`.
 
-<ThemePreview of={ChipGroupStories.WithColors} layout="rows" />
+<ThemePreview of={ChipGroupStories.OnPhone} />
 
 <ComponentTokens
   componentColumn
