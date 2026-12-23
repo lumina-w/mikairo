@@ -275,7 +275,6 @@ export const legacyPages = new Set([
   'atoms/time-option',
   'atoms/tooltip',
   'atoms/visually-hidden',
-  'molecules/habit-row',
   'molecules/label-picker',
   'molecules/language-switch',
   'molecules/menu',

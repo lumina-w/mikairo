@@ -12,7 +12,7 @@ function RouterLink({ to, children, ...rest }: ComponentProps<'a'> & { to: strin
 }
 
 describe('HabitRow', () => {
-  it('is one link to the habit named by its title, rule, kind and streak', () => {
+  it('is one link to the habit named by its title, rule, kind and streak (WCAG 2.4.4)', () => {
     render(
       <HabitRow
         color="blue"
@@ -57,6 +57,42 @@ describe('HabitRow', () => {
     );
     expect(screen.getByText('Archived')).toBeInTheDocument();
     expect(container.firstElementChild).toHaveAttribute('data-archived');
+  });
+
+  it('names the streak flame with its label (WCAG 1.1.1)', () => {
+    render(
+      <HabitRow
+        color="indigo"
+        href="#"
+        kind="build"
+        kindLabel="Build"
+        locale="en"
+        streak={{ count: 6, label: '6 week streak', unit: 'weeks' }}
+        title="Read a chapter"
+      />,
+    );
+    expect(screen.getByRole('img', { name: '6 week streak' })).toBeInTheDocument();
+  });
+
+  it('says the kind and the archived state in words, so colour is not the only cue (WCAG 1.4.1)', () => {
+    render(
+      <HabitRow
+        archived
+        archivedLabel="Archived"
+        color="violet"
+        href="#"
+        kind="quit"
+        kindLabel="Quit"
+        title="Less scrolling"
+      />,
+    );
+    expect(screen.getByRole('link')).toHaveTextContent(/Quit/);
+    expect(screen.getByRole('link')).toHaveTextContent(/Archived/);
+  });
+
+  it('makes the whole row a target at least 44 px high (WCAG 2.5.8)', () => {
+    render(<HabitRow color="blue" href="#" kind="build" kindLabel="Build" title="Drink water" />);
+    expect(screen.getByRole('link')).toHaveClass('min-h-tap', 'w-full');
   });
 
   it('renders as the router link it is given, inside a list item', () => {
