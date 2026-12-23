@@ -33,7 +33,7 @@ It usually sits between a [ProviderButton](?path=/docs/molecules-providerbutton-
 1. **Lines:** two [Divider](?path=/docs/atoms-divider--docs) lines, `border-width-default` thick in `border`, that share the width left by the word, hidden from assistive technology.
 2. **Label:** the word, in a [Text](?path=/docs/atoms-text--docs) of the `caption` text style and `fg-muted`, centred between the lines, 12 px (`space-3`) from each.
 
-<ThemePreview of={LabeledDividerStories.Playground} />
+<ThemePreview of={LabeledDividerStories.Playground} layout="light" />
 
 ## Variants
 
@@ -50,61 +50,115 @@ One word or a short phrase between the lines, passed in the product's language.
 <ThemePreview of={LabeledDividerStories.Playground} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Line', token: '--mk-color-border' },
-    { part: 'Line', token: '--mk-border-width-default' },
-    { part: 'Label', token: '--mk-text-style-caption' },
-    { part: 'Label', token: '--mk-color-fg-muted' },
+    {
+      part: 'Label',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      value: 'caption, muted',
+    },
   ]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        LabeledDivider has one size: it takes the width of its container, and the label keeps its
-        text on one line while the lines share the rest, so a longer phrase leaves shorter lines.
-      </td>
-      <ThemePreview of={LabeledDividerStories.LongerLabel} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+LabeledDivider has one size; it takes the width of its container.
+
+### Default
+
+The label keeps its text on one line while the lines share the rest, so a longer phrase leaves shorter lines.
+
+**When to use:** every divider between two alternatives.
+
+**When not to use:** a phrase too long for the narrowest screen; shorten it.
+
+<ThemePreview of={LabeledDividerStories.LongerLabel} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Label', component: 'Atoms/Text', utility: 'shrink-0', value: 'one line' },
+    { part: 'Lines', component: 'Atoms/Divider', utility: 'w-auto flex-1' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>
-        Always; the divider is not interactive and has no hover, focus or disabled state. The
-        preview shows the Spanish label.
-      </td>
-      <ThemePreview of={LabeledDividerStories.Spanish} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The divider is not interactive and has no hover, focus or disabled state.
+
+### Rest
+
+Always shown this way; the preview shows the Spanish label.
+
+**When to use:** every divider.
+
+**When not to use:** to mark a selection or a step; it only splits.
+
+<ThemePreview of={LabeledDividerStories.Spanish} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Lines', component: 'Atoms/Divider', value: 'aria-hidden' }]}
+/>
+
+## Responsive
+
+The row takes the width of its container at every size.
+
+### Phone
+
+Below 768 px the row takes the width of the form column; the lines shrink and the word stays whole.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LabeledDividerStories.LongerLabel} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex w-full', value: 'width of the column' }]}
+/>
+
+### Tablet
+
+From 768 px the column is wider and the lines grow with it.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LabeledDividerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Lines', component: 'Atoms/Divider', utility: 'flex-1' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the row keeps the width of its column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LabeledDividerStories.Spanish} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row', value: 'width of the column' }]} />
 
 ## Shared tokens
 
-<ComponentTokens rows={[{ part: 'Gap', token: '--mk-space-3' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Line', component: 'Atoms/Divider', token: '--mk-color-border' },
+    { part: 'Line width', component: 'Atoms/Divider', token: '--mk-border-width-default' },
+    { part: 'Label', component: 'Atoms/Text', token: '--mk-color-fg-muted' },
+    { part: 'Gap', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
 
 ## Props
 
@@ -114,8 +168,8 @@ LabeledDivider takes only `label` and `className`; it passes no other attribute 
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The lines are decorative and hidden, so only the word is read, between the two alternatives. Verified by `src/components/molecules/labeled-divider/labeled-divider.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast of at least 4.5:1. The label is `fg-muted` on the page background. Verified by `e2e/components.a11y.spec.ts`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The lines are decorative and hidden, so only the word is read, between the two alternatives.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast of at least 4.5:1. The label is `fg-muted` on the page background.
 
 <table>
   <thead>

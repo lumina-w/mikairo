@@ -280,7 +280,6 @@ export const legacyPages = new Set([
   'molecules/habit-row',
   'molecules/kpi-card',
   'molecules/label-picker',
-  'molecules/labeled-divider',
   'molecules/language-switch',
   'molecules/limit-proposal-card',
   'molecules/list-row',
