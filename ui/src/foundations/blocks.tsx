@@ -152,9 +152,9 @@ type Value = string | number;
  * The table cell of a preview column: it wraps its example and centers it both ways. Every
  * preview column of the docs uses it, except Typography, whose samples read from the start.
  */
-export function PreviewCell({ children }: { children: ReactNode }) {
+export function PreviewCell({ children, label }: { children: ReactNode; label?: string }) {
   return (
-    <td data-preview-cell="">
+    <td data-preview-cell="" data-label={label}>
       <div className="flex flex-col items-center justify-center gap-2 text-center">{children}</div>
     </td>
   );
@@ -1903,22 +1903,26 @@ export function ComponentTokens({
         <tbody>
           {rows.map((row) => (
             <tr key={`${row.part}-${row.token ?? row.utility ?? row.component ?? ''}`}>
-              <td>{row.part}</td>
+              <td data-label="Part">{row.part}</td>
               {componentColumn && (
-                <td>{row.component && <ComponentLink title={row.component} />}</td>
+                <td data-label="Component">
+                  {row.component && <ComponentLink title={row.component} />}
+                </td>
               )}
-              <td>{row.token && <BreakableCode text={row.token} />}</td>
-              <td>
+              <td data-label="CSS custom property">
+                {row.token && <BreakableCode text={row.token} />}
+              </td>
+              <td data-label="Tailwind">
                 {row.utility ? (
                   <BreakableCode text={row.utility} />
                 ) : (
                   row.token && <ComponentTokenUtilities variable={row.token} />
                 )}
               </td>
-              <PreviewCell>
+              <PreviewCell label="Light">
                 <RowValue row={row} mode="light" />
               </PreviewCell>
-              <PreviewCell>
+              <PreviewCell label="Dark">
                 <RowValue row={row} mode="dark" />
               </PreviewCell>
             </tr>
@@ -2058,21 +2062,23 @@ export function PropsTable({
         <tbody>
           {rows.map((row) => (
             <tr key={row.name}>
-              <td>
+              <td data-label="Name">
                 <BreakableCode text={row.name} />
               </td>
-              <td>{row.required ? 'Required' : (requiredWhen[row.name] ?? 'Optional')}</td>
-              <td>
+              <td data-label="Required">
+                {row.required ? 'Required' : (requiredWhen[row.name] ?? 'Optional')}
+              </td>
+              <td data-label="Type">
                 <BreakableCode text={row.typeSummary ?? 'unknown'} />
               </td>
-              <td>
+              <td data-label="Default">
                 {row.table?.defaultValue?.summary ? (
                   <BreakableCode text={row.table.defaultValue.summary} />
                 ) : (
                   'None'
                 )}
               </td>
-              <td>
+              <td data-label="Description">
                 <WithInlineCode text={row.description ?? ''} />
               </td>
             </tr>

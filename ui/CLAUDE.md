@@ -85,6 +85,9 @@ read.
 - Docs tables take the full width, center everything both ways and never cut
   or break a word: code wraps only at its separators (`BreakableCode`).
   Column widths are fixed per table kind in `blocks.tsx` and `docs.css`.
+  Below 720 px of window a ComponentTokens or Props table stacks: each row a
+  card, each filled cell its column name above its value. No table cell
+  spills into the next (`docsOverflowProblems`, checked at 390, 800 and 1440 px).
 - Tooltip bubbles render in a portal, so no card, cell or overflow clips them.
 - Accessibility lists the WCAG criteria and a Key and Action table, never
   "Verified by": every criterion it claims is cited in the title of a test

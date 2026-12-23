@@ -276,3 +276,55 @@ body:has(.sbdocs-wrapper) {
     content: "Don't";
   }
 }
+
+/* Below 640 px of docs column a ComponentTokens or Props table has no room for its five or six
+   columns: each row becomes a card and each filled cell a block, its column name above its value
+   in place of the hidden header row. The doubled class and :not() outrank the 1% width a preview
+   cell takes in a table row. */
+@media (max-width: 719.98px) {
+  .sbdocs-content
+    :is(table[data-table-kind='component-tokens'], [data-props-table] table)
+    :is(colgroup, thead) {
+    display: none;
+  }
+  .sbdocs-content
+    :is(table[data-table-kind='component-tokens'], [data-props-table] table)
+    :is(tbody, tr) {
+    display: block;
+    width: 100%;
+  }
+  .sbdocs-content
+    :is(table[data-table-kind='component-tokens'], [data-props-table] table)
+    tbody
+    > tr {
+    border-width: 1px;
+    border-style: solid;
+  }
+  .sbdocs-content
+    :is(table[data-table-kind='component-tokens'], [data-props-table] table)
+    tbody
+    > tr
+    + tr {
+    border-top-width: 0;
+  }
+  .sbdocs-content.sbdocs-content
+    :is(table[data-table-kind='component-tokens'], [data-props-table] table)
+    td:not([data-theme-preview] *) {
+    display: block;
+    width: 100%;
+    border-width: 0;
+  }
+  .sbdocs-content.sbdocs-content
+    :is(table[data-table-kind='component-tokens'], [data-props-table] table)
+    td:not([data-theme-preview] *):is(:empty, :has(> div:empty), :has(> code:empty)) {
+    display: none;
+  }
+  .sbdocs-content
+    :is(table[data-table-kind='component-tokens'], [data-props-table] table)
+    td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+  }
+}

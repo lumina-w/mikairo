@@ -460,7 +460,8 @@ export const overflowWidths = [390, 800, 1440] as const;
 
 /**
  * Run in the browser on a rendered docs page (it reads the layout, so it cannot run in jsdom): the
- * page must not scroll sideways, and no preview card may clip its story. Self-contained, so
+ * page must not scroll sideways, no preview card may clip its story and no table cell may spill
+ * its content into the next one. Self-contained, so
  * Playwright can pass it to page.evaluate.
  */
 export function docsOverflowProblems(): string[] {
@@ -499,6 +500,20 @@ export function docsOverflowProblems(): string[] {
       problems.push(
         `a ${card.getAttribute('data-theme-preview')} preview clips its story (${Math.round(
           clipped.getBoundingClientRect().width,
+        )} px in ${Math.round(box.width)} px)`,
+      );
+  }
+  for (const cell of Array.from(document.querySelectorAll<HTMLElement>('td, th'))) {
+    if (cell.closest('[data-theme-preview]')) continue;
+    const box = cell.getBoundingClientRect();
+    const spilled = Array.from(cell.querySelectorAll<HTMLElement>('*')).find((element) => {
+      const inner = element.getBoundingClientRect();
+      return inner.width > 0 && (inner.left < box.left - 1 || inner.right > box.right + 1);
+    });
+    if (spilled)
+      problems.push(
+        `a table cell spills its content ("${spilled.textContent?.trim().slice(0, 30)}", ${Math.round(
+          spilled.getBoundingClientRect().width,
         )} px in ${Math.round(box.width)} px)`,
       );
   }
