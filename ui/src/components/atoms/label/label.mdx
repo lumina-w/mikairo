@@ -26,86 +26,157 @@ A label names a form field. It is a native `label` linked to its field with `htm
 1. **Text:** the field name in the `label` text style.
 2. **Required mark (required fields):** an [Icon](?path=/docs/atoms-icon--docs) of the [Lucide](?path=/docs/foundations-iconography--docs) Asterisk at `icon-xs` in the `danger` tone (`danger-text`), centred on the text and hidden from assistive technology.
 
-<ThemePreview of={LabelStories.Playground} />
+<ThemePreview of={LabelStories.Playground} layout="light" />
 
 ## Variants
 
-Label has no variants: every label has the same look, and only its state changes.
+Label has no `variant`: every label has the same look, and only its state changes.
+
+### Default
+
+The field name in the `label` text style, in `fg`.
+
+**When to use:** above or beside every field, linked with `htmlFor`.
+
+**When not to use:** a group of checkboxes or radios; their fieldset legend names them.
+
+<ThemePreview of={LabelStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text colour', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Label has one size, the <code>label</code> text style; the asterisk is <code>icon-xs</code>.
-      </td>
-      <ThemePreview of={LabelStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Label has one size.
+
+### Default
+
+The `label` text style; the asterisk is `icon-xs`.
+
+**When to use:** every label.
+
+**When not to use:** a heading over a section; use Text.
+
+<ThemePreview of={LabelStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text style', token: '--mk-text-style-label', utility: 'text-style-label' }]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>The field is available.</td>
-      <ThemePreview of={LabelStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Required (<code>required</code>)
-      </td>
-      <td>The field cannot be left empty: a red asterisk follows the name.</td>
-      <ThemePreview of={LabelStories.Required} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>)
-      </td>
-      <td>
-        Its field is disabled: the text turns <code>fg-subtle</code>, which keeps 4.5:1, and the
-        pointer shows not-allowed.
-      </td>
-      <ThemePreview of={LabelStories.Disabled} layout="cells" />
-    </tr>
-    <tr>
-      <td>Disabled and required</td>
-      <td>
-        A required field that is disabled: the text softens and the asterisk keeps{' '}
-        <code>danger-text</code>.
-      </td>
-      <ThemePreview of={LabelStories.DisabledRequired} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Label follows the state of its field; it is never interactive by itself.
+
+### Rest
+
+The field is available.
+
+**When to use:** every label of an available field.
+
+**When not to use:** to mark a field as optional; name only the required ones.
+
+<ThemePreview of={LabelStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Cursor', value: 'default' }]} />
+
+### Required
+
+`required`: the field cannot be left empty, and a red asterisk follows the name.
+
+**When to use:** a field the form cannot send empty, with `required` on the control too.
+
+**When not to use:** as the only cue; the control is also announced as required.
+
+<ThemePreview of={LabelStories.Required} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Required mark', component: 'Atoms/Icon', token: '--mk-size-icon-xs' }]}
+/>
+
+### Disabled
+
+`disabled`: its field is disabled, the text turns `fg-subtle`, which keeps 4.5:1, and the pointer shows not-allowed.
+
+**When to use:** the label of a disabled field.
+
+**When not to use:** the label of a read-only field; it keeps its colour.
+
+<ThemePreview of={LabelStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Text, disabled', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' },
+    { part: 'Cursor, disabled', utility: 'cursor-not-allowed', value: 'not-allowed' },
+  ]}
+/>
+
+### Disabled and required
+
+A required field that is disabled: the text softens and the asterisk keeps `danger-text`.
+
+**When to use:** a required field that is disabled for now.
+
+**When not to use:** to show the field is no longer required; drop `required` then.
+
+<ThemePreview of={LabelStories.DisabledRequired} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Mark while disabled', value: 'unchanged' }]} />
+
+## Responsive
+
+A label wraps with its text and keeps its style at every width.
+
+### Phone
+
+Below 768 px a long label wraps; the asterisk stays on the last line.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={LabelStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Layout', utility: 'inline-flex', value: 'wraps' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={LabelStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Label at tablet', value: 'unchanged' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={LabelStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Label at desktop', value: 'unchanged' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Text', token: '--mk-text-style-label' },
-    { part: 'Text', token: '--mk-color-fg' },
-    { part: 'Required mark', token: '--mk-color-danger-text' },
-    { part: 'Required mark', token: '--mk-size-icon-xs' },
-    { part: 'Text (disabled)', token: '--mk-color-fg-subtle' },
+    { part: 'Required mark colour', token: '--mk-color-danger-text', utility: 'text-danger-text' },
+    { part: 'Gap to the mark', utility: 'gap-1', value: '4px' },
   ]}
 />
 
@@ -117,10 +188,10 @@ Label has no variants: every label has the same look, and only its state changes
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. `htmlFor` links the label to its field. Verified by `src/components/atoms/label/label.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `fg` and `fg-subtle` are contrast pairs of the [Colors](?path=/docs/foundations-colors--docs) foundation. Verified by `tests/foundations.test.ts`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The required asterisk has 3:1 against its background: `danger-text` is a text pair at 4.5:1 or more. Verified by `tests/foundations.test.ts`.
-- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Fields that take input have labels. A required field says so with the asterisk and, for screen readers, with the control's `required`; the asterisk is never the only cue, since the control is also announced as required. Verified by `src/components/atoms/label/label.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. `htmlFor` links the label to its field.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `fg` and `fg-subtle` are contrast pairs of the [Colors](?path=/docs/foundations-colors--docs) foundation.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The required asterisk has 3:1 against its background: `danger-text` is a text pair at 4.5:1 or more.
+- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Fields that take input have labels. A required field says so with the asterisk and, for screen readers, with the control's `required`; the asterisk is never the only cue, since the control is also announced as required.
 
 Label has no keyboard interaction.
 
