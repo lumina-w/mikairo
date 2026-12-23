@@ -28,7 +28,7 @@ export function MilestoneQueue() {
       onContinue={() => markSeen(milestone.id)}
       onViewArchive={() => {
         markSeen(milestone.id);
-        void navigate('/archive');
+        void navigate('/habits?tab=archived');
       }}
     />
   );

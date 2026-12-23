@@ -29,7 +29,8 @@ identifiers (the app is bilingual, so a Spanish-only URL rule does not apply).
 | `/habits` | Habits (flow 07): tabs Active and Archived, views list, by area and by label, title search and filters, kept in the address | Signed in |
 | `/archive`, `/categories/:id?` | Redirect to `/habits` (archived tab, by-area view): Habits absorbs them (navigation.md) | Signed in |
 | `/habits/new` | Create a habit (flow 06): full-screen stepped form, draft kept on the device | Signed in |
-| `/habits/:id`, `/habits/:id/edit` | Habit detail and edit; show the redesign notice until flow 07 rebuilds them | Signed in |
+| `/habits/:id` | Habit detail (flow 07): breadcrumb, Summary (rule, pending change, horizon, streak, stats by week, month or quarter with the extra unit trend) and History (closed results, latest logs); menu to edit, archive or unarchive and delete, each confirmed and disabled offline | Signed in |
+| `/habits/:id/edit` | Habit edit (flow 07): the flow 06 fields that can change, the fixed ones read-only (R26); sends only the changed fields with `updated_at`, keeps the person's changes on `stale_update` | Signed in |
 | `/shop` | Shop (wallet, coin activity, streak freezes) | Signed in |
 | `/settings` and sub-routes (`calendar`, `notifications`, `focus`, `privacy`, `sessions`, `sync`) | Settings; profile, onboarding answers and preferences are on the index (flow 04) | Signed in |
 

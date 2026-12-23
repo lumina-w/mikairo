@@ -107,17 +107,7 @@ export function PlaceStep({
   otherReason: string | undefined;
   /** Why a polarity cannot be chosen for a new subcategory, such as the onboarding's intent. */
   polarityReasons?: Partial<Record<Polarity, string>>;
-  labels: {
-    options: readonly Label[];
-    value: string | null;
-    onChange: (value: string | null) => void;
-    onCreate: (name: string) => Promise<boolean>;
-    creating: boolean;
-    error: string | undefined;
-    existing: string | undefined;
-    onReset: () => void;
-    limitReason: string | undefined;
-  } | null;
+  labels: LabelFieldProps['labels'] | null;
   label: (item: { name_es: string | null; name_en: string | null }) => string;
 }) {
   const { t, i18n } = useTranslation('habitForm');
@@ -232,40 +222,61 @@ export function PlaceStep({
           loading: t('onboarding:firstHabit.tree.loading'),
         }}
       />
-      {labels ? (
-        <LabelPicker
-          label={t('create.label.label')}
-          noneLabel={t('create.label.none')}
-          addLabel={t('create.label.create')}
-          adding={labels.creating}
-          addingReason={t('create.label.adding')}
-          createLabel={t('create.label.add')}
-          cancelLabel={t('create.label.cancel')}
-          labels={labels.options.map((item) => ({
-            id: item.id,
-            name: label({ name_es: item.name, name_en: item.name_alt }),
-          }))}
-          value={labels.value}
-          onValueChange={labels.onChange}
-          onCreate={labels.onCreate}
-          onCreateOpenChange={labels.onReset}
-          {...(labels.error ? { createError: labels.error } : {})}
-          {...(labels.existing
-            ? { existing: { id: labels.existing, actionLabel: t('create.label.useExisting') } }
-            : {})}
-          {...(labels.limitReason
-            ? { createDisabled: true as const, createDisabledReason: labels.limitReason }
-            : { createDisabled: false as const })}
-          nameField={{
-            label: t('create.label.name'),
-            helper: t('create.label.nameHelper'),
-            placeholder: t('create.label.namePlaceholder'),
-            counterLabel: (count, max) => t('onboarding:firstHabit.counter', { count, max }),
-            errorMessages: { valueMissing: t('create.label.nameRequired') },
-          }}
-        />
-      ) : null}
+      {labels ? <LabelField labels={labels} label={label} /> : null}
     </Stack>
+  );
+}
+
+export interface LabelFieldProps {
+  labels: {
+    options: readonly Label[];
+    value: string | null;
+    onChange: (value: string | null) => void;
+    onCreate: (name: string) => Promise<boolean>;
+    creating: boolean;
+    error: string | undefined;
+    existing: string | undefined;
+    onReset: () => void;
+    limitReason: string | undefined;
+  };
+  label: (item: { name_es: string | null; name_en: string | null }) => string;
+}
+
+/** The label of a habit: pick one of the person's labels or create one (flows 06 and 07). */
+export function LabelField({ labels, label }: LabelFieldProps) {
+  const { t } = useTranslation('habitForm');
+  return (
+    <LabelPicker
+      label={t('create.label.label')}
+      noneLabel={t('create.label.none')}
+      addLabel={t('create.label.create')}
+      adding={labels.creating}
+      addingReason={t('create.label.adding')}
+      createLabel={t('create.label.add')}
+      cancelLabel={t('create.label.cancel')}
+      labels={labels.options.map((item) => ({
+        id: item.id,
+        name: label({ name_es: item.name, name_en: item.name_alt }),
+      }))}
+      value={labels.value}
+      onValueChange={labels.onChange}
+      onCreate={labels.onCreate}
+      onCreateOpenChange={labels.onReset}
+      {...(labels.error ? { createError: labels.error } : {})}
+      {...(labels.existing
+        ? { existing: { id: labels.existing, actionLabel: t('create.label.useExisting') } }
+        : {})}
+      {...(labels.limitReason
+        ? { createDisabled: true as const, createDisabledReason: labels.limitReason }
+        : { createDisabled: false as const })}
+      nameField={{
+        label: t('create.label.name'),
+        helper: t('create.label.nameHelper'),
+        placeholder: t('create.label.namePlaceholder'),
+        counterLabel: (count, max) => t('onboarding:firstHabit.counter', { count, max }),
+        errorMessages: { valueMissing: t('create.label.nameRequired') },
+      }}
+    />
   );
 }
 
@@ -605,7 +616,17 @@ export function FrequencyStep({
   );
 }
 
-export function MeasureStep({ draft, update, show }: StepProps) {
+/**
+ * `fixed`: editing a habit (flow 07), so unit, currency, serving and repeatable stay out (R26).
+ * `errors`: what the server refused on the minimum or the target, such as a raised limit.
+ */
+export function MeasureStep({
+  draft,
+  update,
+  show,
+  fixed = false,
+  errors = {},
+}: StepProps & { fixed?: boolean; errors?: { minimum?: string; target?: string } }) {
   const { t, i18n } = useTranslation('habitForm');
   const ids = useId();
   const locale = i18n.language;
@@ -699,7 +720,7 @@ export function MeasureStep({ draft, update, show }: StepProps) {
 
   return (
     <Stack gap={6}>
-      {!calendar && draft.subcategory.allowed_units.length > 1 ? (
+      {!fixed && !calendar && draft.subcategory.allowed_units.length > 1 ? (
         <SelectField
           label={t('create.measure.unit')}
           placeholder={t('create.measure.unitPlaceholder')}
@@ -714,7 +735,7 @@ export function MeasureStep({ draft, update, show }: StepProps) {
           }))}
         />
       ) : null}
-      {unit === 'money' ? (
+      {!fixed && unit === 'money' ? (
         <Labeled id={`${ids}-currency`} label={t('create.measure.currency')}>
           <SegmentedControl
             aria-labelledby={`${ids}-currency`}
@@ -731,7 +752,7 @@ export function MeasureStep({ draft, update, show }: StepProps) {
           />
         </Labeled>
       ) : null}
-      {unit === 'milliliters' && !calendar ? (
+      {!fixed && unit === 'milliliters' && !calendar ? (
         <ServingField
           label={t('onboarding:firstHabit.serving.label')}
           helper={t('onboarding:firstHabit.serving.helper')}
@@ -755,7 +776,7 @@ export function MeasureStep({ draft, update, show }: StepProps) {
             helper: t(quit ? 'create.measure.limitHelper' : 'create.measure.minimumHelper'),
             error: show('minimum')
               ? t(quit ? 'create.measure.limitInvalid' : 'create.measure.minimumInvalid')
-              : undefined,
+              : errors.minimum,
             value: draft.minimum,
             onValueChange: (minimum) => update({ minimum }),
           })}
@@ -775,14 +796,14 @@ export function MeasureStep({ draft, update, show }: StepProps) {
             helper: t(quit ? 'create.measure.targetHelperQuit' : 'create.measure.targetHelper'),
             error: show('target')
               ? t(quit ? 'create.measure.targetInvalidQuit' : 'create.measure.targetInvalid')
-              : undefined,
+              : errors.target,
             value: draft.sameAsMinimum ? draft.minimum : draft.target,
             onValueChange: (target) => update({ target }),
             disabled: draft.sameAsMinimum,
           })}
         </>
       ) : null}
-      {canRepeat(draft) ? (
+      {!fixed && canRepeat(draft) ? (
         <Switch
           label={t('create.measure.repeatable')}
           checked={draft.repeatable || draft.serving !== null}
@@ -818,7 +839,13 @@ export function MeasureStep({ draft, update, show }: StepProps) {
   );
 }
 
-export function HorizonStep({ draft, update, goal }: StepProps & { goal: Goal | undefined }) {
+/** `fixed`: editing a habit (flow 07), whose start is already set. */
+export function HorizonStep({
+  draft,
+  update,
+  goal,
+  fixed = false,
+}: StepProps & { goal: Goal | undefined; fixed?: boolean }) {
   const { t, i18n } = useTranslation('habitForm');
   const ids = useId();
   if (goal)
@@ -844,18 +871,20 @@ export function HorizonStep({ draft, update, goal }: StepProps & { goal: Goal | 
           ]}
         />
       </Labeled>
-      <RadioCardGroup
-        legend={t('create.horizon.start')}
-        size="sm"
-        value={draft.start}
-        onValueChange={(value) =>
-          update({ start: value === 'next_month' ? 'next_month' : 'today' })
-        }
-        options={[
-          { value: 'today', label: t('create.horizon.today') },
-          { value: 'next_month', label: t('create.horizon.nextMonth') },
-        ]}
-      />
+      {fixed ? null : (
+        <RadioCardGroup
+          legend={t('create.horizon.start')}
+          size="sm"
+          value={draft.start}
+          onValueChange={(value) =>
+            update({ start: value === 'next_month' ? 'next_month' : 'today' })
+          }
+          options={[
+            { value: 'today', label: t('create.horizon.today') },
+            { value: 'next_month', label: t('create.horizon.nextMonth') },
+          ]}
+        />
+      )}
     </Stack>
   );
 }

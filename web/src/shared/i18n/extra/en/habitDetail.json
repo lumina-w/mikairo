@@ -9,5 +9,105 @@
   "link": {
     "free": "Free",
     "broken": "The calendar block no longer exists."
+  },
+  "page": {
+    "back": "Back to habits",
+    "breadcrumb": "Where this habit sits",
+    "loading": "Loading the habit",
+    "dismiss": "Close the notice",
+    "retry": "Try again",
+    "notFoundTitle": "We could not find this habit",
+    "notFound": "You may have deleted it. Go back to your habits.",
+    "failedTitle": "We could not load the habit",
+    "failed": "Check your connection and try again.",
+    "menu": "Habit actions",
+    "offlineReason": "You need a connection to change the habit.",
+    "cancel": "Cancel",
+    "closeDialog": "Close",
+    "deleting": "Deleting the habit",
+    "unarchived": "Habit unarchived.",
+    "archiveDialog": {
+      "title": "Archive {{habit}}?",
+      "body": "It leaves Today, takes no logs or sessions and is not evaluated. You keep its history and streaks, and you can unarchive it any time.",
+      "confirm": "Archive",
+      "saving": "Saving"
+    },
+    "unarchiveDialog": {
+      "title": "Unarchive {{habit}}?",
+      "body": "It returns to Today from today. Archived days do not count and its streaks resume where they stopped.",
+      "confirm": "Unarchive"
+    },
+    "archivedTitle": "This habit is archived",
+    "archivedBody": "It takes no logs and is not evaluated. Unarchive it from the menu to track it again.",
+    "goal": "Part of the goal {{goal}}",
+    "goalBody": "Its horizon follows the goal's period.",
+    "tabs": "Habit sections",
+    "tabsInvalid": "Check this section",
+    "summary": "Summary",
+    "range": "{{start}} to {{end}}",
+    "rules": "Rule",
+    "link": "Link",
+    "calendarLink": "Calendar",
+    "started": "Started",
+    "yesNo_one": "Done",
+    "yesNo_other": "Done {{count}} times",
+    "pending": {
+      "title": "The rule changes on {{date}}",
+      "body": "From that period: minimum {{minimum}}, target {{target}}, {{frequency}}."
+    },
+    "brokenTitle": "The calendar link broke",
+    "horizon": {
+      "title": "Implementation horizon",
+      "compliance": "{{value}}% met; it passes at {{threshold}}%",
+      "offer": "Archive the habit",
+      "result": {
+        "open": "Running",
+        "approved": "Approved",
+        "failed": "Not approved",
+        "dropped": "Closed"
+      }
+    },
+    "periods": {
+      "name": "Stats period",
+      "navigator": "Period shown",
+      "week": "Week",
+      "month": "Month",
+      "quarter": "Quarter",
+      "current": "Go to current",
+      "noFuture": "The next period has not started yet.",
+      "previous": {
+        "week": "Previous week",
+        "month": "Previous month",
+        "quarter": "Previous quarter"
+      },
+      "next": {
+        "week": "Next week",
+        "month": "Next month",
+        "quarter": "Next quarter"
+      }
+    },
+    "met": "{{met}} of {{due}} met",
+    "total": "Period total",
+    "trend": "Period trend",
+    "trendPeriod": "Date",
+    "trendValue": "Logged",
+    "results": "Results",
+    "noResults": "No closed periods yet.",
+    "compliance": "{{value}}%",
+    "freeze": "Protected by a freeze",
+    "state": {
+      "failed": "Not met",
+      "minimum": "Minimum",
+      "partial": "Partial",
+      "target": "Target",
+      "approved": "Approved",
+      "approved_target": "Approved at target"
+    },
+    "source": {
+      "manual": "Manual",
+      "serving": "Serving",
+      "stopwatch": "Stopwatch"
+    },
+    "actionFailed": "We could not save the change"
   }
 }

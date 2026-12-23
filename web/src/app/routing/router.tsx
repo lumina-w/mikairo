@@ -112,10 +112,6 @@ export const routes: RouteObject[] = [
                     ),
                   },
                   {
-                    path: '/habits/:id/edit',
-                    ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
-                  },
-                  {
                     ...page(() => import('@/app/layout/app-shell'), 'AppShell'),
                     children: [
                       { path: '/', element: <Navigate to="/today" replace /> },
@@ -138,8 +134,20 @@ export const routes: RouteObject[] = [
                         ]),
                       },
                       {
+                        path: '/habits/:id/edit',
+                        ...page(
+                          () => import('@/features/habits/habit-edit/habit-edit-page'),
+                          'HabitEditPage',
+                          ['habitForm', 'habitDetail', 'categories', 'onboarding'],
+                        ),
+                      },
+                      {
                         path: '/habits/:id',
-                        ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
+                        ...page(
+                          () => import('@/features/habits/habit-detail/habit-detail-page'),
+                          'HabitDetailPage',
+                          ['habitDetail', 'habitForm', 'categories', 'onboarding'],
+                        ),
                       },
                       {
                         path: '/habits',

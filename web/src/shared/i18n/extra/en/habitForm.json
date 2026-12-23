@@ -299,5 +299,33 @@
       "previousYear": "Previous year",
       "previousYears": "Previous years"
     }
+  },
+  "edit": {
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "saved": "Changes saved.",
+    "offline": "You cannot save changes offline. What you type stays here.",
+    "offlineReason": "You need a connection to save.",
+    "staleTitle": "The habit changed on another device",
+    "stale": "We loaded the latest version and kept your changes on screen. Review them and save again.",
+    "fixed": "Fixed",
+    "fixedReason": "The place, kind, link, unit, currency, serving and several logs a day are set when the habit is created. If you need others, create a new habit.",
+    "kind": "Kind",
+    "yes": "Yes",
+    "no": "No",
+    "rulesTitle": "Frequency, minimum and target change from the next period",
+    "rules": "Until then the current rule holds. Lowering the minimum or the target waits for the next horizon.",
+    "rulesQuit": "Until then the current rule holds. A habit to quit never raises its limit or its target.",
+    "limitCannotIncrease": "A habit to quit cannot raise its limit.",
+    "targetCannotIncrease": "A habit to quit cannot raise its target.",
+    "requiresRepeatable": "Moments of the day only apply when the habit takes several logs a day.",
+    "monthDayConfirm": "Got it, save",
+    "parts": {
+      "name": "Name and label",
+      "frequency": "Frequency",
+      "measure": "Measure",
+      "horizon": "Horizon",
+      "reminders": "Reminders"
+    }
   }
 }

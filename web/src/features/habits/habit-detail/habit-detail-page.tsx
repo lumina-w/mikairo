@@ -1,0 +1,187 @@
+import {
+  Banner,
+  Breadcrumb,
+  type BreadcrumbItem,
+  Button,
+  HabitCardSkeleton,
+  PageTemplate,
+  SkeletonRegion,
+  Stack,
+  Tabs,
+} from '@mikairo/ui';
+import { ArrowLeft, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useNavigate, useParams } from 'react-router';
+import { useMe } from '@/features/account/use-me';
+import { useLifeTree } from '@/features/categories/use-life-tree';
+import { HabitActions } from '@/features/habits/habit-detail/habit-actions';
+import { HabitHistory } from '@/features/habits/habit-detail/habit-history';
+import { HabitSummary } from '@/features/habits/habit-detail/habit-summary';
+import { useGoals, useLabels } from '@/features/habits/habit-form/use-habit-form-data';
+import { branchesOf } from '@/features/habits/habit-list/habit-groups';
+import { useHabit } from '@/features/habits/use-habits';
+import { isApiError } from '@/shared/api/problem';
+import { todayIn } from '@/shared/lib/dates';
+
+const TABS = ['summary', 'history'] as const;
+type Tab = (typeof TABS)[number];
+
+function nameIn(item: { name_es: string | null; name_en: string | null }, locale: string): string {
+  const english = locale.startsWith('en');
+  return (english ? item.name_en : item.name_es) ?? item.name_es ?? item.name_en ?? '';
+}
+
+/** `/habits/:id` (flow 07, step 2): where the habit sits, its rules, results and logs, and its menu. */
+export function HabitDetailPage() {
+  const { t, i18n } = useTranslation(['habitDetail', 'categories']);
+  const locale = i18n.language;
+  const { id = '' } = useParams();
+  const navigate = useNavigate();
+  const habit = useHabit(id);
+  const tree = useLifeTree();
+  const labels = useLabels();
+  const goals = useGoals();
+  const me = useMe();
+  const [tab, setTab] = useState<Tab>('summary');
+  const [failure, setFailure] = useState<string | null>(null);
+  const today = me.data ? todayIn(me.data.timezone) : '';
+
+  const back = (
+    <Button
+      type="button"
+      variant="secondary"
+      icon={ArrowLeft}
+      onClick={() => void navigate('/habits')}
+    >
+      {t('page.back')}
+    </Button>
+  );
+
+  if (habit.isError)
+    return (
+      <PageTemplate title={t('page.notFoundTitle')}>
+        <Banner
+          tone="error"
+          title={
+            isApiError(habit.error) && habit.error.status === 404
+              ? t('page.notFoundTitle')
+              : t('page.failedTitle')
+          }
+          dismissLabel={t('page.dismiss')}
+          action={
+            isApiError(habit.error) && habit.error.status === 404 ? (
+              back
+            ) : (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                icon={RefreshCw}
+                onClick={() => void habit.refetch()}
+              >
+                {t('page.retry')}
+              </Button>
+            )
+          }
+        >
+          {isApiError(habit.error) && habit.error.status === 404
+            ? t('page.notFound')
+            : t('page.failed')}
+        </Banner>
+      </PageTemplate>
+    );
+
+  if (!habit.data || !today)
+    return (
+      <PageTemplate title={t('page.loading')}>
+        <SkeletonRegion label={t('page.loading')}>
+          <HabitCardSkeleton />
+        </SkeletonRegion>
+      </PageTemplate>
+    );
+
+  const data = habit.data;
+  const branch = branchesOf(tree.data ?? []).get(data.subcategory);
+  const label = labels.data?.find((item) => item.id === data.label);
+  const goal = goals.data?.find((item) => item.id === data.goal);
+  const crumbs: BreadcrumbItem[] = [
+    { label: t('categories:habits.title'), link: <Link to="/habits" /> },
+    ...(branch
+      ? [
+          {
+            label: nameIn(branch.area, locale),
+            link: <Link to={`/habits?view=area&area=${branch.area.key}`} />,
+          },
+          { label: nameIn(branch.category, locale) },
+          { label: nameIn(branch.subcategory, locale) },
+        ]
+      : []),
+    ...(label ? [{ label: label.name, link: <Link to={`/habits?label=${label.id}`} /> }] : []),
+    { label: data.title, current: true },
+  ];
+
+  return (
+    <PageTemplate
+      title={data.title}
+      {...(data.description ? { description: data.description } : {})}
+      actions={<HabitActions habit={data} onError={setFailure} />}
+    >
+      <Stack gap={6}>
+        <Breadcrumb label={t('page.breadcrumb')} items={crumbs} />
+        {failure ? (
+          <Banner
+            tone="error"
+            title={t('page.actionFailed')}
+            dismissLabel={t('page.dismiss')}
+            onDismiss={() => setFailure(null)}
+            action={null}
+          >
+            {failure}
+          </Banner>
+        ) : null}
+        {data.status === 'archived' ? (
+          <Banner
+            tone="info"
+            title={t('page.archivedTitle')}
+            dismissLabel={t('page.dismiss')}
+            action={null}
+          >
+            {t('page.archivedBody')}
+          </Banner>
+        ) : null}
+        {goal ? (
+          <Banner
+            tone="info"
+            title={t('page.goal', { goal: goal.title })}
+            dismissLabel={t('page.dismiss')}
+            action={null}
+          >
+            {t('page.goalBody')}
+          </Banner>
+        ) : null}
+        <Tabs
+          aria-label={t('page.tabs')}
+          invalidLabel={t('page.tabsInvalid')}
+          value={tab}
+          onValueChange={(value) => setTab(TABS.find((item) => item === value) ?? 'summary')}
+          items={[
+            {
+              value: 'summary',
+              label: t('page.summary'),
+              panel:
+                tab === 'summary' ? (
+                  <HabitSummary habit={data} today={today} onError={setFailure} />
+                ) : null,
+            },
+            {
+              value: 'history',
+              label: t('history.title'),
+              panel: tab === 'history' ? <HabitHistory habit={data} today={today} /> : null,
+            },
+          ]}
+        />
+      </Stack>
+    </PageTemplate>
+  );
+}

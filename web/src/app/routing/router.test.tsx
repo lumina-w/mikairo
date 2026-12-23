@@ -20,17 +20,18 @@ const isOnboardedGuard = (route: RouteObject) =>
   isValidElement(route.element) && route.element.type === RequireOnboarded;
 
 describe('routes', () => {
-  it.each(['/habits/new', '/habits/:id/edit'])(
-    'mounts %s full screen, outside the app shell, for onboarded accounts',
+  it('mounts the stepped habit form full screen, outside the app shell, for onboarded accounts', () => {
+    const chain = chainTo('/habits/new');
+    expect(chain.length).toBeGreaterThan(0);
+    expect(chain.some(isShell)).toBe(false);
+    expect(chain.some(isOnboardedGuard)).toBe(true);
+  });
+
+  // The edit is a PageTemplate (flow 07), not the full-screen SteppedFormTemplate.
+  it.each(['/habits', '/habits/:id', '/habits/:id/edit'])(
+    'keeps %s inside the app shell',
     (path) => {
-      const chain = chainTo(path);
-      expect(chain.length).toBeGreaterThan(0);
-      expect(chain.some(isShell)).toBe(false);
-      expect(chain.some(isOnboardedGuard)).toBe(true);
+      expect(chainTo(path).some(isShell)).toBe(true);
     },
   );
-
-  it('keeps the habit detail inside the app shell', () => {
-    expect(chainTo('/habits/:id').some(isShell)).toBe(true);
-  });
 });

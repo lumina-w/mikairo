@@ -245,3 +245,116 @@ export function toHabitCreate(draft: HabitDraft, monthDaysConfirmed = false): Ha
       : {}),
   };
 }
+
+type Habit = components['schemas']['Habit'];
+type HabitUpdate = components['schemas']['HabitUpdate'];
+
+/** The form's values for an existing habit (flow 07, step 2), in what the person types. */
+export function draftFromHabit(
+  habit: Habit,
+  subcategory: Subcategory,
+  reminders: readonly string[],
+): HabitDraft {
+  const currency = habit.currency ?? 'cop';
+  const factor = habit.serving ?? moneyFactor(habit.unit, currency);
+  const typed = (value: number) => value / factor;
+  return {
+    subcategory,
+    label: habit.label,
+    title: habit.title,
+    description: habit.description ?? '',
+    linkType: habit.link_type,
+    goal: habit.goal,
+    series: habit.calendar_series,
+    unit: habit.unit,
+    currency,
+    serving: habit.serving,
+    minimum: typed(habit.minimum),
+    target: typed(habit.target),
+    sameAsMinimum: habit.minimum === habit.target,
+    repeatable: habit.repeatable,
+    moments: habit.moments ?? [],
+    extraUnit: habit.extra_unit,
+    frequency: habit.frequency,
+    days: habit.schedule_days
+      ? ALL_DAYS.filter((day) => habit.schedule_days?.includes(day))
+      : ALL_DAYS,
+    timesPerPeriod: habit.times_per_period ?? 3,
+    monthlyMode: habit.monthly_mode ?? 'weekdays',
+    nthWeek: habit.nth_week ?? 1,
+    monthDays: habit.month_days ?? [1],
+    recurrenceEnd: habit.recurrence_end,
+    endDate: habit.end_date ?? '',
+    endCount: habit.end_count ?? 10,
+    horizon: habit.horizon_days ?? 30,
+    start: 'today',
+    reminders,
+  };
+}
+
+/** The fields of `PATCH /habits/{id}` the form may change (flow 07); R26 keeps the rest fixed. */
+const EDITABLE = [
+  'label',
+  'title',
+  'description',
+  'extra_unit',
+  'minimum',
+  'target',
+  'moments',
+  'frequency',
+  'schedule_days',
+  'times_per_period',
+  'monthly_mode',
+  'nth_week',
+  'month_days',
+  'recurrence_end',
+  'end_date',
+  'end_count',
+  'horizon_days',
+] as const;
+
+/** What the form would send for each editable field, in the contract's units. */
+function editableOf(draft: HabitDraft, habit: Habit): Record<(typeof EDITABLE)[number], unknown> {
+  const create = toHabitCreate(draft);
+  return {
+    label: draft.label,
+    title: create.title,
+    description: create.description ?? null,
+    extra_unit: create.extra_unit ?? null,
+    minimum: create.minimum,
+    target: create.target,
+    moments: create.moments ?? null,
+    frequency: create.frequency,
+    schedule_days: create.schedule_days ?? null,
+    times_per_period: create.times_per_period ?? null,
+    monthly_mode: create.monthly_mode ?? null,
+    nth_week: create.nth_week ?? null,
+    month_days: create.month_days ?? null,
+    recurrence_end: create.recurrence_end,
+    end_date: create.end_date ?? null,
+    end_count: create.end_count ?? null,
+    horizon_days: habit.goal ? habit.horizon_days : create.horizon_days,
+  };
+}
+
+/**
+ * The body of `PATCH /habits/{id}`: only the fields the person changed, compared with the form
+ * as it opened, so an untouched rule never schedules a new version (R6); plus `updated_at` for
+ * `stale_update`.
+ */
+export function toHabitUpdate(
+  draft: HabitDraft,
+  habit: Habit,
+  monthDaysConfirmed = false,
+): HabitUpdate {
+  const wanted = editableOf(draft, habit);
+  const opened = editableOf(draftFromHabit(habit, draft.subcategory, draft.reminders), habit);
+  const changed = EDITABLE.filter(
+    (key) => JSON.stringify(wanted[key]) !== JSON.stringify(opened[key]),
+  );
+  return {
+    ...Object.fromEntries(changed.map((key) => [key, wanted[key]])),
+    month_days_confirmed: monthDaysConfirmed,
+    updated_at: habit.updated_at,
+  };
+}

@@ -299,5 +299,33 @@
       "previousYear": "Año anterior",
       "previousYears": "Años anteriores"
     }
+  },
+  "edit": {
+    "save": "Guardar cambios",
+    "cancel": "Cancelar",
+    "saved": "Cambios guardados.",
+    "offline": "Sin conexión no puedes guardar cambios. Lo que escribas sigue aquí.",
+    "offlineReason": "Necesitas conexión para guardar.",
+    "staleTitle": "El hábito cambió en otro dispositivo",
+    "stale": "Cargamos la versión más reciente y dejamos tus cambios en pantalla. Revísalos y guarda de nuevo.",
+    "fixed": "No cambian",
+    "fixedReason": "El lugar, el tipo, el vínculo, la unidad, la moneda, la porción y los varios registros al día quedan fijos al crear el hábito. Si necesitas otros, crea un hábito nuevo.",
+    "kind": "Tipo",
+    "yes": "Sí",
+    "no": "No",
+    "rulesTitle": "Frecuencia, mínimo y objetivo cambian desde el próximo periodo",
+    "rules": "Hasta entonces sigue la regla actual. Bajar el mínimo o el objetivo espera al próximo horizonte.",
+    "rulesQuit": "Hasta entonces sigue la regla actual. En un hábito para dejar, el límite y el objetivo nunca suben.",
+    "limitCannotIncrease": "En un hábito para dejar, el límite no puede subir.",
+    "targetCannotIncrease": "En un hábito para dejar, el objetivo no puede subir.",
+    "requiresRepeatable": "Los momentos del día solo aplican si el hábito admite varios registros al día.",
+    "monthDayConfirm": "Entendido, guardar",
+    "parts": {
+      "name": "Nombre y etiqueta",
+      "frequency": "Frecuencia",
+      "measure": "Medida",
+      "horizon": "Horizonte",
+      "reminders": "Recordatorios"
+    }
   }
 }

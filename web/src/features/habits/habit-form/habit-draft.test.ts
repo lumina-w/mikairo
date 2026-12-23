@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
+  draftFromHabit,
   draftProblems,
   type HabitDraft,
   needsMonthDayConfirmation,
   newDraft,
   toHabitCreate,
+  toHabitUpdate,
 } from '@/features/habits/habit-form/habit-draft';
 import { example } from '@/mocks/examples';
 import type { components } from '@/shared/api/schema.gen';
 
 type LifeAreaTree = components['schemas']['LifeAreaTree'];
 type Subcategory = components['schemas']['Subcategory'];
+type Habit = components['schemas']['Habit'];
 
 const [health] = example<LifeAreaTree[]>('getLifeAreaTree');
 const water = health?.categories[0]?.subcategories[0] as Subcategory;
@@ -185,5 +188,38 @@ describe('the body of POST /habits', () => {
         { local_time: '20:00', enabled: true },
       ],
     });
+  });
+});
+
+describe('the edit body of flow 07', () => {
+  const habit: Habit = { ...example<Habit>('getHabit'), serving: null, currency: null };
+  const opened = () => draftFromHabit(habit, water, ['09:00']);
+
+  it('sends nothing but the version when nothing changed', () => {
+    expect(toHabitUpdate(opened(), habit)).toEqual({
+      month_days_confirmed: false,
+      updated_at: habit.updated_at,
+    });
+  });
+
+  it('sends the changed rule in the contract units', () => {
+    const body = toHabitUpdate(
+      { ...opened(), minimum: 2500, frequency: 'weekly', days: [1, 3, 5], timesPerPeriod: 2 },
+      habit,
+    );
+    expect(body).toEqual({
+      minimum: 2500,
+      frequency: 'weekly',
+      schedule_days: [1, 3, 5],
+      times_per_period: 2,
+      month_days_confirmed: false,
+      updated_at: habit.updated_at,
+    });
+  });
+
+  it('reads a USD amount back from cents', () => {
+    const money: Habit = { ...habit, unit: 'money', currency: 'usd', minimum: 1250, target: 2000 };
+    const values = draftFromHabit(money, water, []);
+    expect([values.minimum, values.target, values.sameAsMinimum]).toEqual([12.5, 20, false]);
   });
 });
