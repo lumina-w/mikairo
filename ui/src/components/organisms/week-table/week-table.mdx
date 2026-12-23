@@ -30,9 +30,11 @@ The WeekTable is the grid of the week screen (`/week`): one row per habit and on
 7. **Quit separator:** a row with `labels.quit` and a top border, shown only when there are habits to quit.
 8. **Footer:** `labels.day`, the share of each day and, in the corner, the share of the week, in bold.
 
-<ThemePreview of={WeekTableStories.Playground} />
+<ThemePreview of={WeekTableStories.Playground} layout="light" />
 
 ## Variants
+
+The week shown, and the sections its habits fill.
 
 ### Current week
 
@@ -42,7 +44,15 @@ Today is highlighted; the closed days show their status, today's cells are butto
 
 **When not to use:** a week already closed; pass that week's statuses without buttons.
 
-<ThemePreview of={WeekTableStories.Playground} />
+<ThemePreview of={WeekTableStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Today header', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Today cells', component: 'Atoms/StatusControl', value: 'buttons' },
+  ]}
+/>
 
 ### Past week
 
@@ -52,7 +62,12 @@ Every scheduled day shows its final status and the footer gives the share of eac
 
 **When not to use:** to compare months; use the calendar.
 
-<ThemePreview of={WeekTableStories.PastWeek} />
+<ThemePreview of={WeekTableStories.PastWeek} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Day cells', component: 'Atoms/StatusControl', value: 'displays' }]}
+/>
 
 ### Habits to build only
 
@@ -62,102 +77,185 @@ With no habit to quit, the separator and its title are left out.
 
 **When not to use:** never pass an empty quit section on purpose; the table hides it by itself.
 
-<ThemePreview of={WeekTableStories.BuildOnly} />
+<ThemePreview of={WeekTableStories.BuildOnly} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Quit separator', token: '--mk-color-border', value: 'not rendered' }]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Width</th>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Container</td>
-      <td>
-        Full width; the day cells are <code>size-tap</code> (44 px)
-      </td>
-      <td>Tablet and desktop, where the whole week fits.</td>
-      <ThemePreview of={WeekTableStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>320 px</td>
-      <td>The table keeps its width and scrolls sideways; the habit names stay on the left</td>
-      <td>The narrowest phone.</td>
-      <ThemePreview of={WeekTableStories.Narrow} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The table takes the width of its card; the day cells keep their size.
+
+### Container
+
+Full width; the day cells are `size-tap` (44 px).
+
+**When to use:** tablet and desktop, where the whole week fits.
+
+**When not to use:** to shrink the cells to fit a phone; the table scrolls instead.
+
+<ThemePreview of={WeekTableStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day cell', token: '--mk-size-tap', utility: 'size-tap' },
+    { part: 'Card padding', component: 'Atoms/Card', token: '--mk-space-3', value: 'padding sm' },
+  ]}
+/>
+
+### 320 px
+
+The table keeps its width and scrolls sideways; the habit names stay on the left.
+
+**When to use:** the narrowest phone.
+
+**When not to use:** to hide days; every day keeps its column.
+
+<ThemePreview of={WeekTableStories.Narrow} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Scroll region', utility: 'overflow-x-auto' },
+    { part: 'Habit names', utility: 'sticky left-0 max-w-24', value: '96 px' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Today and empty day share</td>
-      <td>
-        <code>today</code> falls in the week: its header is filled with <code>action-subtle</code>,
-        in <code>action-text</code>, and carries <code>aria-current="date"</code>. A day with
-        nothing counted yet shows <code>labels.noneScheduled</code> in <code>fg-subtle</code>.
-      </td>
-      <ThemePreview of={WeekTableStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Scheduled and unscheduled days</td>
-      <td>
-        A scheduled day still to come is a dashed ring in <code>border</code>; a day the habit is
-        not scheduled is an empty cell. Each reads its <code>label</code> in its place.
-      </td>
-      <ThemePreview of={WeekTableStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over a pending status button: its ring darkens to <code>fg-subtle</code>.
-      </td>
-      <ThemePreview of={WeekTableStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        A status button or the scroll region has keyboard focus: the shared <code>action</code>{' '}
-        outline.
-      </td>
-      <ThemePreview of={WeekTableStories.Focus} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 The WeekTable has no loading or disabled state of its own: the page shows a skeleton until the week arrives.
+
+### Today and empty day share
+
+`today` falls in the week: its header is filled with `action-subtle`, in `action-text`, and carries `aria-current="date"`. A day with nothing counted yet shows `labels.noneScheduled` in `fg-subtle`.
+
+**When to use:** shown by itself on the current week.
+
+**When not to use:** a past week; no column is today.
+
+<ThemePreview of={WeekTableStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Today header text', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Empty day share', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' },
+  ]}
+/>
+
+### Scheduled and unscheduled days
+
+A scheduled day still to come is a dashed ring in `border`; a day the habit is not scheduled is an empty cell. Each reads its `label` in its place.
+
+**When to use:** the days after today, and the days off of each habit.
+
+**When not to use:** a missed day; it shows its status.
+
+<ThemePreview of={WeekTableStories.BuildOnly} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Scheduled ring', token: '--mk-color-border', utility: 'border-dashed border-border' },
+    { part: 'Label', component: 'Atoms/VisuallyHidden' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over a pending status button: its ring darkens to `fg-subtle`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** a status display; it does not react.
+
+<ThemePreview of={WeekTableStories.Hover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Pending ring', component: 'Atoms/StatusControl', token: '--mk-color-fg-subtle' }]}
+/>
+
+### Focus
+
+A status button or the scroll region has keyboard focus: the shared `action` outline.
+
+**When to use:** shown by itself on keyboard focus.
+
+**When not to use:** a pointer press; the outline shows only for the keyboard.
+
+<ThemePreview of={WeekTableStories.Focus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline', token: '--mk-color-action', utility: 'focus-visible:outline-action' },
+  ]}
+/>
+
+## Responsive
+
+The table keeps its 44 px cells at every size; the card scrolls when the week does not fit.
+
+### Phone
+
+Below 768 px the table scrolls sideways inside its card, and the habit names, cut at 96 px, stay on the left.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={WeekTableStories.Narrow} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Habit names', utility: 'max-w-24', value: '96 px' }]}
+/>
+
+### Tablet
+
+From 768 px the whole week fits and the habit names grow to 240 px.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={WeekTableStories.PastWeek} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Habit names', utility: 'md:max-w-60', value: '240 px' }]}
+/>
+
+### Desktop
+
+From 1024 px the table keeps the width of its card; nothing else changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={WeekTableStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Table', utility: 'w-full', value: 'width of the card' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Card', token: '--mk-color-surface' },
-    { part: 'Card border, separators and scheduled ring', token: '--mk-color-border' },
-    { part: 'Card corner', token: '--mk-radius-card' },
-    { part: 'Card padding', token: '--mk-space-3' },
-    { part: 'Today header', token: '--mk-color-action-subtle' },
-    { part: 'Today header text', token: '--mk-color-action-text' },
-    { part: 'Day name and section titles', token: '--mk-color-fg-muted' },
-    { part: 'Counter met', token: '--mk-color-success-text' },
-    { part: 'Empty day share', token: '--mk-color-fg-subtle' },
-    { part: 'Day cell and scheduled ring', token: '--mk-size-tap' },
-    { part: 'Focus outline', token: '--mk-color-action' },
+    { part: 'Card', component: 'Atoms/Card', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Card border and separators', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Card corner', token: '--mk-radius-card', utility: 'rounded-card' },
+    { part: 'Day name and section titles', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Counter met', token: '--mk-color-success-text', utility: 'text-success-text' },
+    { part: 'Habit dot', component: 'Atoms/CategoryDot' },
   ]}
 />
 
@@ -169,12 +267,12 @@ A row's `cells` follow the column order, from `weekStartDay`. A cell is `{ type:
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `<table>` with a caption, a column header for each day and a row header for each habit, so each cell is read with its habit and its day. Verified by `src/components/organisms/week-table/week-table.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each status has its own icon and name, a scheduled day to come is a dashed ring and an unscheduled day an empty cell, each with a label, and a met counter also shows its numbers. Verified by `src/components/organisms/week-table/week-table.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `<table>` with a caption, a column header for each day and a row header for each habit, so each cell is read with its habit and its day.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each status has its own icon and name, a scheduled day to come is a dashed ring and an unscheduled day an empty cell, each with a label, and a met counter also shows its numbers.
 - [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. A data table is the exception the criterion allows: it scrolls sideways inside its card while the page does not, and the habit names stay in view.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The scroll region takes the focus so the arrow keys scroll it, and each status button runs on Enter and Space. Verified by `src/components/organisms/week-table/week-table.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Each status button is 44 px. Verified by `src/components/organisms/week-table/week-table.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each StatusControl has its `label`, and a toggle its `aria-pressed`; today's header has `aria-current="date"`. Verified by `src/components/organisms/week-table/week-table.test.tsx`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The scroll region takes the focus so the arrow keys scroll it, and each status button runs on Enter and Space.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Each status button is 44 px.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each StatusControl has its `label`, and a toggle its `aria-pressed`; today's header has `aria-current="date"`.
 
 <table>
   <thead>

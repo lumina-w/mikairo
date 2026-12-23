@@ -49,7 +49,7 @@ function renderTable(props: Partial<WeekTableProps> = {}) {
 }
 
 describe('WeekTable', () => {
-  it('is a named table inside a focusable scroll region', () => {
+  it('is a named table inside a focusable scroll region (WCAG 1.3.1, 2.1.1)', () => {
     renderTable();
     const table = screen.getByRole('table', { name: 'Completion by habit and day' });
     expect(table).toBeInTheDocument();
@@ -57,7 +57,7 @@ describe('WeekTable', () => {
     expect(region).toHaveAttribute('tabindex', '0');
   });
 
-  it('starts the columns on Monday and marks today', () => {
+  it('starts the columns on Monday and marks today (WCAG 4.1.2)', () => {
     renderTable();
     const headers = screen.getAllByRole('columnheader');
     expect(headers).toHaveLength(9);
@@ -87,7 +87,7 @@ describe('WeekTable', () => {
     expect(screen.queryByText('Habits to quit')).not.toBeInTheDocument();
   });
 
-  it('shows the counter and reads it with the counter label', () => {
+  it('shows the counter and reads it with the counter label (WCAG 1.4.1)', () => {
     renderTable();
     const reading = screen.getByRole('row', { name: /^Reading/ });
     expect(within(reading).getByText('5/5')).toHaveAttribute('aria-hidden', 'true');
@@ -97,7 +97,7 @@ describe('WeekTable', () => {
     expect(within(quit).getByText('5/7')).toHaveClass('text-fg');
   });
 
-  it('renders status displays, scheduled and unscheduled days and custom content', () => {
+  it('renders status displays, scheduled and unscheduled days and custom content (WCAG 1.4.1)', () => {
     const cells: WeekTableCell[] = [
       shown('Reading, Monday: minimum met'),
       unscheduled('Reading, Tuesday: not scheduled'),
@@ -117,7 +117,7 @@ describe('WeekTable', () => {
     expect(screen.getByRole('row', { name: /^Reading/ }).querySelectorAll('td')).toHaveLength(8);
   });
 
-  it('runs a status button from the pointer and the keyboard', async () => {
+  it('runs a status button from the pointer and the keyboard (WCAG 2.1.1, 4.1.2)', async () => {
     const onClick = vi.fn();
     renderTable({
       rows: [
@@ -134,7 +134,7 @@ describe('WeekTable', () => {
     expect(onClick).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps status buttons and unscheduled cells at 44 px', () => {
+  it('keeps status buttons and unscheduled cells at 44 px (WCAG 2.5.8)', () => {
     renderTable({
       rows: [
         row('r', 'Reading', 'build', [
@@ -147,6 +147,13 @@ describe('WeekTable', () => {
     expect(screen.getByText('Reading, Tuesday: not scheduled').parentElement).toHaveClass(
       'size-tap',
     );
+  });
+
+  it('scrolls sideways inside its card with the habit names fixed on the left (WCAG 1.4.10)', () => {
+    renderTable();
+    const region = screen.getByRole('region', { name: 'Completion by habit and day' });
+    expect(region).toHaveClass('overflow-x-auto');
+    expect(screen.getByRole('rowheader', { name: /Reading/ })).toHaveClass('sticky', 'left-0');
   });
 
   it('formats the day shares and the week total, with the empty label for a day with none', () => {

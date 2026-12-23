@@ -270,7 +270,6 @@ export const legacyPages = new Set<string>([
   'atoms/text',
   'atoms/textarea',
   'organisms/series-picker',
-  'organisms/week-table',
 ]);
 
 /** The H3 blocks of a section: each heading with the text up to the next H3. */

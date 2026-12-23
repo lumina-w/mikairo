@@ -168,7 +168,7 @@ export const Narrow: Story = {
   tags: ['!dev'],
   decorators: [
     (Story) => (
-      <div className="w-80">
+      <div className="w-full max-w-80">
         <Story />
       </div>
     ),
