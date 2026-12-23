@@ -1,11 +1,36 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { CalendarDays, Check, ChevronRight, Pencil, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { Banner } from '@/components/molecules/banner';
 import { RadioCardGroup } from '@/components/molecules/radio-card-group';
 import { TreePicker } from '@/components/organisms/tree-picker';
 import { SteppedFormTemplate } from '@/components/templates/stepped-form-template';
-import { deviceFrame } from '@/foundations/desktop-frame';
+import { DesktopFrame } from '@/foundations/desktop-frame';
+import { cn } from '@/lib/cn';
+
+/**
+ * The window the page fills, drawn as a visible frame: a phone up to 360 by 640 by default, up to 800 px
+ * wide with `parameters.wide` (the tablet column once the card is that wide), and the shared
+ * 1280 px screen with `parameters.desktop`. The footer lays out by the template's own width.
+ */
+const screenFrame: Decorator = (Story, { parameters }) => {
+  if (parameters.desktop)
+    return (
+      <DesktopFrame>
+        <Story />
+      </DesktopFrame>
+    );
+  return (
+    <div
+      className={cn(
+        'h-160 overflow-hidden rounded-card border border-border',
+        parameters.wide ? 'w-full max-w-200' : 'w-full max-w-90',
+      )}
+    >
+      <Story />
+    </div>
+  );
+};
 
 const tree = (
   <TreePicker
@@ -71,7 +96,7 @@ const linkType = (
 );
 
 const next = (
-  <Button type="submit" icon={ChevronRight} fullWidth className="sm:w-auto">
+  <Button type="submit" icon={ChevronRight} fullWidth className="@regular:w-auto">
     Next
   </Button>
 );
@@ -96,7 +121,7 @@ const meta = {
     banner: { control: false },
     children: { control: false },
   },
-  decorators: [deviceFrame('h-160 w-90 overflow-hidden border border-border')],
+  decorators: [screenFrame],
 } satisfies Meta<typeof SteppedFormTemplate>;
 
 export default meta;
@@ -120,7 +145,7 @@ export const LastStep: Story = {
   args: {
     ...MiddleStep.args,
     actions: (
-      <Button type="submit" icon={Check} fullWidth className="sm:w-auto">
+      <Button type="submit" icon={Check} fullWidth className="@regular:w-auto">
         Create habit
       </Button>
     ),
@@ -141,7 +166,7 @@ export const Saving: Story = {
         loading
         loadingReason="Creating the habit"
         fullWidth
-        className="sm:w-auto"
+        className="@regular:w-auto"
       >
         Create habit
       </Button>
@@ -171,6 +196,12 @@ export const WithBanner: Story = {
       </Banner>
     ),
   },
+};
+
+export const Tablet: Story = {
+  tags: ['!dev'],
+  args: { ...MiddleStep.args },
+  parameters: { wide: true },
 };
 
 // The content column of a 1280 px wide screen, scaled to the width of the docs column.

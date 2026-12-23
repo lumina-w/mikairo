@@ -293,7 +293,6 @@ export const legacyPages = new Set([
   'templates/app-shell',
   'templates/error-template',
   'templates/onboarding-template',
-  'templates/stepped-form-template',
 ]);
 
 /** The H3 blocks of a section: each heading with the text up to the next H3. */

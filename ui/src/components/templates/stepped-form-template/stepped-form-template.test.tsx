@@ -14,7 +14,7 @@ const base: ComponentProps<typeof SteppedFormTemplate> = {
 };
 
 describe('SteppedFormTemplate', () => {
-  it('titles the step as the only h1 and shows the progress of the form', () => {
+  it('titles the step as the only h1 and shows the progress of the form (WCAG 1.3.1, 4.1.2)', () => {
     render(<SteppedFormTemplate {...base} subtitle="Give it a short name." />);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { name: 'Name your habit' })).toBeInTheDocument();
@@ -25,7 +25,7 @@ describe('SteppedFormTemplate', () => {
     expect(screen.getByText('Give it a short name.')).toBeInTheDocument();
   });
 
-  it('submits the step with Enter in a field and with the action', async () => {
+  it('submits the step with Enter in a field and with the action (WCAG 2.1.1)', async () => {
     const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
     render(<SteppedFormTemplate {...base} onSubmit={onSubmit} />);
     await userEvent.type(screen.getByRole('textbox', { name: 'Title' }), 'Walk{Enter}');
@@ -33,7 +33,7 @@ describe('SteppedFormTemplate', () => {
     expect(onSubmit).toHaveBeenCalledTimes(2);
   });
 
-  it('goes back without submitting, and has no back button on the first step', async () => {
+  it('goes back without submitting, and has no back button on the first step (WCAG 2.1.1)', async () => {
     const onBack = vi.fn();
     const onSubmit = vi.fn();
     const { rerender } = render(
@@ -46,14 +46,14 @@ describe('SteppedFormTemplate', () => {
     expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
   });
 
-  it('leaves the form with the close button', async () => {
+  it('leaves the form with the named close button (WCAG 4.1.2)', async () => {
     const onClose = vi.fn();
     render(<SteppedFormTemplate {...base} close={{ label: 'Close the form', onClose }} />);
     await userEvent.click(screen.getByRole('button', { name: 'Close the form' }));
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('keeps the fields and the back button out of reach while it saves', () => {
+  it('keeps the fields and the back button out of reach while it saves (WCAG 4.1.2)', () => {
     const { container } = render(
       <SteppedFormTemplate {...base} busy back={{ label: 'Back', onBack: () => {} }} />,
     );
@@ -63,19 +63,19 @@ describe('SteppedFormTemplate', () => {
     expect(screen.getByText('Back').closest('[inert]')).not.toBeNull();
   });
 
-  it('names the browser tab after the form', () => {
+  it('names the browser tab after the form (WCAG 2.4.2)', () => {
     render(<SteppedFormTemplate {...base} documentTitle="New habit · Mi Kairo" />);
     expect(document.title).toBe('New habit · Mi Kairo');
   });
 
-  it('shows the banner above the fields', () => {
+  it('shows the banner above the fields (WCAG 1.3.2)', () => {
     render(<SteppedFormTemplate {...base} banner={<div role="status">Offline</div>} />);
     const banner = screen.getByRole('status');
     const field = screen.getByRole('textbox', { name: 'Title' });
     expect(banner.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('fits the window and scrolls only the step, keeping the progress and the footer', () => {
+  it('fits the window and scrolls only the step, keeping the progress and the footer (WCAG 1.4.10)', () => {
     const { container } = render(<SteppedFormTemplate {...base} />);
     expect(container.firstElementChild).toHaveClass('h-dvh', 'overflow-hidden');
     const step = container.querySelector('[data-slot="scroll"]');
