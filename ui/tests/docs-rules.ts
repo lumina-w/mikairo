@@ -329,7 +329,6 @@ export const legacyPages = new Set([
   'molecules/volume-field',
   'molecules/week-start-preview',
   'molecules/week-strip',
-  'organisms/app-header',
   'organisms/backlog-picker-sheet',
   'organisms/bar-list',
   'organisms/bottom-nav',

@@ -35,9 +35,11 @@ AppHeader renders a [Logo](?path=/docs/atoms-logo--docs). The controls at the en
 4. **Timer:** the optional [MiniTimer](?path=/docs/organisms-minitimer--docs) in its `header` layout, from 1024 px only, before the controls.
 5. **Controls:** what the product passes, 4 px apart: the [SyncIndicator](?path=/docs/molecules-syncindicator--docs), the [NotificationBell](?path=/docs/molecules-notificationbell--docs) and the [CoinCounter](?path=/docs/molecules-coincounter--docs).
 
-<ThemePreview of={AppHeaderStories.Playground} />
+<ThemePreview of={AppHeaderStories.Playground} layout="light" />
 
 ## Variants
+
+The phone bar and the desktop bar; `responsive`, the default, switches between them by the screen width.
 
 ### Mobile
 
@@ -47,7 +49,15 @@ AppHeader renders a [Logo](?path=/docs/atoms-logo--docs). The controls at the en
 
 **When not to use:** a preview of the desktop bar; set `desktop`.
 
-<ThemePreview of={AppHeaderStories.Playground} />
+<ThemePreview of={AppHeaderStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar', token: '--mk-color-header-bg', utility: 'bg-header-bg backdrop-blur' },
+    { part: 'Mark', component: 'Atoms/Logo', value: 'size sm' },
+  ]}
+/>
 
 ### Desktop
 
@@ -59,111 +69,200 @@ AppHeader renders a [Logo](?path=/docs/atoms-logo--docs). The controls at the en
 
 <DesktopPreview of={AppHeaderStories.Desktop} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Bottom border', token: '--mk-color-border', utility: 'border-b border-border' },
+  ]}
+/>
+
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Layout</th>
-      <th>Size token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Mobile</td>
-      <td>
-        <code>size-header</code> (56 px)
-      </td>
-      <td>Below 768 px.</td>
-      <ThemePreview of={AppHeaderStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Desktop</td>
-      <td>
-        <code>size-header-desktop</code> (64 px)
-      </td>
-      <td colSpan={3}>From 768 px.</td>
-    </tr>
-    <tr>
-      <ThemePreview of={AppHeaderStories.Desktop} layout="desktop" />
-    </tr>
-  </tbody>
-</table>
+One height per layout.
+
+### Mobile height
+
+`size-header`, 56 px, with 16 px at the sides.
+
+**When to use:** below 768 px.
+
+**When not to use:** from 768 px; the desktop bar is taller.
+
+<ThemePreview of={AppHeaderStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar height', token: '--mk-size-header', utility: 'h-header' },
+    { part: 'Sides', token: '--mk-space-4', utility: 'px-4' },
+  ]}
+/>
+
+### Desktop height
+
+`size-header-desktop`, 64 px, with 24 px at the sides.
+
+**When to use:** from 768 px.
+
+**When not to use:** a phone; use the mobile bar.
+
+<DesktopPreview of={AppHeaderStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar height', token: '--mk-size-header-desktop', utility: 'h-header-lg' },
+    { part: 'Sides', token: '--mk-space-6', utility: 'px-6' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Synced</td>
-      <td>
-        Everything is saved: the SyncIndicator draws nothing, so the bell and the coins remain.
-      </td>
-      <ThemePreview of={AppHeaderStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Offline</td>
-      <td>The SyncIndicator shows the offline state with the pending count.</td>
-      <ThemePreview of={AppHeaderStories.Offline} layout="cells" />
-    </tr>
-    <tr>
-      <td>Nothing unread</td>
-      <td>The bell has no badge.</td>
-      <ThemePreview of={AppHeaderStories.NothingUnread} layout="cells" />
-    </tr>
-    <tr>
-      <td>Without dates</td>
-      <td>
-        No <code>subheading</code>: the week alone.
-      </td>
-      <ThemePreview of={AppHeaderStories.WithoutDates} layout="cells" />
-    </tr>
-    <tr>
-      <td>Timer running</td>
-      <td colSpan={3}>
-        From 1024 px a session or a stopwatch runs: the MiniTimer pill sits before the controls.
-      </td>
-    </tr>
-    <tr>
-      <ThemePreview of={AppHeaderStories.DesktopWithTimer} layout="desktop" />
-    </tr>
-  </tbody>
-</table>
-
 The states of the controls belong to them (see [SyncIndicator](?path=/docs/molecules-syncindicator--docs), [NotificationBell](?path=/docs/molecules-notificationbell--docs) and [CoinCounter](?path=/docs/molecules-coincounter--docs)). AppHeader has no interactive state of its own.
+
+### Synced
+
+Everything is saved: the SyncIndicator draws nothing, so the bell and the coins remain.
+
+**When to use:** the usual state of the bar.
+
+**When not to use:** never set by the product; the SyncIndicator follows the outbox.
+
+<ThemePreview of={AppHeaderStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Sync', component: 'Molecules/SyncIndicator', value: 'synced, hidden' }]}
+/>
+
+### Offline
+
+The SyncIndicator shows the offline state with the pending count.
+
+**When to use:** shown by itself while the device is offline.
+
+**When not to use:** to hide the controls; they stay.
+
+<ThemePreview of={AppHeaderStories.Offline} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Sync', component: 'Molecules/SyncIndicator', value: 'offline' }]}
+/>
+
+### Nothing unread
+
+The bell has no badge.
+
+**When to use:** shown by itself when every notification is read.
+
+**When not to use:** to hide the bell; it stays.
+
+<ThemePreview of={AppHeaderStories.NothingUnread} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bell', component: 'Molecules/NotificationBell', value: 'count 0' }]}
+/>
+
+### Without dates
+
+No `subheading`: the week alone.
+
+**When to use:** a page whose week has no dates to show.
+
+**When not to use:** the Today page; it always gives the dates.
+
+<ThemePreview of={AppHeaderStories.WithoutDates} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Week', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Timer running
+
+From 1024 px a session or a stopwatch runs: the MiniTimer pill sits before the controls.
+
+**When to use:** while a focus session or a stopwatch runs.
+
+**When not to use:** below 1024 px; the MiniTimer floats over the page there.
+
+<DesktopPreview of={AppHeaderStories.DesktopWithTimer} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Timer', component: 'Organisms/MiniTimer', value: 'layout header' },
+    { part: 'Timer gap', token: '--mk-space-2', utility: 'me-2' },
+  ]}
+/>
+
+## Responsive
+
+`responsive` switches the bar by the screen width.
+
+### Phone
+
+Below 768 px the bar is 56 px on the translucent `header-bg`, with the mark and the two lines stacked; each line truncates.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={AppHeaderStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Lines', utility: 'flex-col truncate', value: 'stacked' }]}
+/>
+
+### Tablet
+
+From 768 px the bar turns 64 px on `surface` with a bottom border, the mark leaves and the lines share a baseline; the timer still hides.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<DesktopPreview of={AppHeaderStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Layout switch', token: '--mk-breakpoint-md', utility: 'md:h-header-lg md:bg-surface' },
+    { part: 'Lines', utility: 'md:flex-row md:items-baseline', value: 'one baseline' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the MiniTimer of a running session or stopwatch shows before the controls.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<DesktopPreview of={AppHeaderStories.DesktopWithTimer} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Timer switch', token: '--mk-breakpoint-lg', utility: 'lg:flex' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Bar, mobile', token: '--mk-size-header' },
-    { part: 'Bar, mobile', token: '--mk-color-header-bg' },
-    { part: 'Bar, desktop', token: '--mk-size-header-desktop' },
-    { part: 'Bar, desktop', token: '--mk-color-surface' },
-    { part: 'Bottom border', token: '--mk-color-border' },
-    { part: 'Bottom border', token: '--mk-border-width-default' },
-    { part: 'Sides, mobile', token: '--mk-space-4' },
-    { part: 'Sides, desktop', token: '--mk-space-6' },
-    { part: 'Layout switch', token: '--mk-breakpoint-md' },
-    { part: 'Timer switch', token: '--mk-breakpoint-lg' },
-    { part: 'Week', token: '--mk-font-size-sm' },
-    { part: 'Week', token: '--mk-font-weight-semibold' },
-    { part: 'Week', token: '--mk-color-fg' },
-    { part: 'Dates', token: '--mk-font-size-xs' },
-    { part: 'Dates', token: '--mk-font-weight-medium' },
-    { part: 'Dates', token: '--mk-color-fg-muted' },
-    { part: 'Gap between controls', token: '--mk-space-1' },
+    { part: 'Week', token: '--mk-font-size-sm', utility: 'text-sm font-semibold text-fg' },
+    { part: 'Week weight', token: '--mk-font-weight-semibold' },
+    { part: 'Dates', token: '--mk-font-size-xs', utility: 'text-xs font-medium text-fg-muted' },
+    { part: 'Dates weight', token: '--mk-font-weight-medium' },
+    { part: 'Dates colour', token: '--mk-color-fg-muted' },
+    { part: 'Gap between controls', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Border width', token: '--mk-border-width-default' },
   ]}
 />
 
@@ -175,11 +274,11 @@ The states of the controls belong to them (see [SyncIndicator](?path=/docs/molec
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The mark is an image named by `productName`. Verified by `src/components/organisms/app-header/app-header.test.tsx`.
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `header`, the `banner` landmark, with the week as text. Verified by `src/components/organisms/app-header/app-header.test.tsx`.
-- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the week, the timer, then the controls. Verified by `src/components/organisms/app-header/app-header.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. `fg` and `fg-muted` on `header-bg` and `surface` in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
-- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two directions. The lines truncate and the timer leaves below 1024 px, so the bar fits a 320 px screen. Verified by `src/components/organisms/app-header/app-header.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The mark is an image named by `productName`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `header`, the `banner` landmark, with the week as text.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the week, the timer, then the controls.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. `fg` and `fg-muted` on `header-bg` and `surface` in both themes.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two directions. The lines truncate and the timer leaves below 1024 px, so the bar fits a 320 px screen.
 
 AppHeader takes no keyboard input of its own. Tab reaches the timer and then each control, in order; their keys are in their own pages.
 

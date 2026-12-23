@@ -50,7 +50,7 @@ const meta = {
     children: controls(),
   },
   argTypes: { children: { control: false }, timer: { control: false } },
-  decorators: [deviceFrame('w-90', { height: 'auto' })],
+  decorators: [deviceFrame('w-full max-w-90', { height: 'auto' })],
 } satisfies Meta<typeof AppHeader>;
 
 export default meta;

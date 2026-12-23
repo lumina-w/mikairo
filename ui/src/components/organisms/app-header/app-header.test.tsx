@@ -2,6 +2,21 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { AppHeader, type AppHeaderLayout } from '@/components/organisms/app-header';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
+
+/** `header-bg` is translucent: flatten it over the page background behind the bar. */
+function over(top: string, below: string) {
+  const channel = (hex: string, index: number) =>
+    parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
+  const alpha = top.length === 9 ? channel(top, 3) / 255 : 1;
+  const mixed = [0, 1, 2].map((index) =>
+    Math.round(channel(top, index) * alpha + channel(below, index) * (1 - alpha))
+      .toString(16)
+      .padStart(2, '0'),
+  );
+  return `#${mixed.join('')}`;
+}
 
 function renderHeader(layout?: AppHeaderLayout, timer = false) {
   return render(
@@ -19,14 +34,14 @@ function renderHeader(layout?: AppHeaderLayout, timer = false) {
 }
 
 describe('AppHeader', () => {
-  it('is the banner with the week and its dates', () => {
+  it('is the banner with the week and its dates (WCAG 1.3.1)', () => {
     renderHeader();
     const header = screen.getByRole('banner');
     expect(within(header).getByText('Week 51')).toBeInTheDocument();
     expect(within(header).getByText('15 to 21 December')).toBeInTheDocument();
   });
 
-  it('shows the named mark and stacks the lines on a phone', () => {
+  it('shows the named mark and stacks the lines on a phone (WCAG 1.1.1)', () => {
     renderHeader('mobile');
     const header = screen.getByRole('banner');
     expect(within(header).getByRole('img', { name: 'Mi Kairo' })).toBeVisible();
@@ -57,12 +72,37 @@ describe('AppHeader', () => {
     expect(timer?.className).toContain('hidden');
   });
 
-  it('reaches the timer and the controls in order with Tab', async () => {
+  it('reaches the timer and the controls in order with Tab (WCAG 1.3.2)', async () => {
     renderHeader('desktop', true);
     await userEvent.tab();
     expect(screen.getByRole('link', { name: 'Focus 12:05' })).toHaveFocus();
     await userEvent.tab();
     expect(screen.getByRole('link', { name: 'Notifications' })).toHaveFocus();
+  });
+
+  it('truncates the lines and drops the timer below 1024 px, so the bar fits 320 px (WCAG 1.4.10)', () => {
+    renderHeader('responsive', true);
+    const header = screen.getByRole('banner');
+    for (const line of header.querySelectorAll('[data-part="week"] p'))
+      expect(line).toHaveClass('truncate');
+    expect(header.querySelector('[data-part="week"]')).toHaveClass('min-w-0');
+    expect(header.querySelector('[data-part="timer"]')).toHaveClass('hidden', 'lg:flex');
+  });
+
+  it('keeps the week and the dates at 4.5:1 on header-bg and surface, in light and dark (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      const backgrounds = {
+        'header-bg': over(color['header-bg'], color.bg),
+        surface: color.surface,
+      };
+      for (const text of ['fg', 'fg-muted'] as const)
+        for (const [name, background] of Object.entries(backgrounds))
+          expect(
+            contrastRatio(color[text], background),
+            `${text} on ${name} in ${mode}`,
+          ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('leaves the second line out without dates', () => {
