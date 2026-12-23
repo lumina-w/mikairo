@@ -27,9 +27,11 @@ It takes the length limits from the product, such as 1 to 120 characters for a b
 2. **Message (optional):** a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) 4 px under the field: the `helper` in `fg-muted`, or the error, which replaces it.
 3. **Counter:** the length and `maxLength`, such as 0/120, at the end of the line in the `caption` style and `fg-muted`. The visible numbers are hidden from assistive technology, which reads `counterLabel` instead; the field is described by the message and the counter.
 
-<ThemePreview of={InlineTextFieldStories.Playground} />
+<ThemePreview of={InlineTextFieldStories.Playground} layout="light" />
 
 ## Variants
+
+One mode to add items one after another, and one to rename a title in place.
 
 ### Add
 
@@ -41,6 +43,11 @@ The default (`mode="add"`): Enter submits the trimmed text and empties the field
 
 <ThemePreview of={InlineTextFieldStories.Playground} />
 
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Field', component: 'Atoms/Input', value: 'enterKeyHint enter' }]}
+/>
+
 ### Rename
 
 `mode="rename"`: the field takes the focus and selects its text when it mounts, without scrolling the page; Enter submits the trimmed text and keeps it in the field. The keyboard of a phone shows a Done key. A ghost save button (`Check`, named by `saveLabel`) and a cancel button (`X`, named by `cancelLabel`) follow the field at every width, since a touch screen has no Escape key: they do what Enter and Escape do.
@@ -51,109 +58,221 @@ The default (`mode="add"`): Enter submits the trimmed text and empties the field
 
 <ThemePreview of={InlineTextFieldStories.Rename} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Save, cancel', component: 'Atoms/IconButton', value: 'Check, X' },
+    { part: 'Gap', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
+
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        InlineTextField has one size: the field is <code>control-md</code> (44 px) high and as wide
-        as its container, and the message and the counter share the line under it.
-      </td>
-      <ThemePreview of={InlineTextFieldStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+InlineTextField has one size.
+
+### Default
+
+The field is `control-md` (44 px) high and as wide as its container, and the message and the counter share the line under it.
+
+**When to use:** every inline field, in a list or in place of a title.
+
+**When not to use:** a field in a form; use a FormField.
+
+<ThemePreview of={InlineTextFieldStories.Filled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Field height',
+      component: 'Atoms/Input',
+      token: '--mk-size-control-md',
+      utility: 'h-control-md',
+    },
+    { part: 'Field padding', component: 'Atoms/Input', token: '--mk-space-3' },
+    { part: 'Message gap', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Empty</td>
-      <td>
-        No text yet: the <code>placeholder</code> shows and the counter reads 0.
-      </td>
-      <ThemePreview of={InlineTextFieldStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Filled</td>
-      <td>The field holds text: the counter follows its length.</td>
-      <ThemePreview of={InlineTextFieldStories.Filled} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over the field: its line turns <code>fg-subtle</code>.
-      </td>
-      <ThemePreview of={InlineTextFieldStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>The field has the focus: the focus outline around it.</td>
-      <ThemePreview of={InlineTextFieldStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Error (<code>error</code>)
-      </td>
-      <td>
-        The product refuses the text, such as a backlog at its limit, or Enter was pressed with a
-        text shorter than <code>minLength</code>, which shows <code>tooShortMessage</code>: the{' '}
-        <code>danger</code> line and the message with its alert icon, announced. Typing clears{' '}
-        <code>tooShortMessage</code>; the product clears <code>error</code>.
-      </td>
-      <ThemePreview of={InlineTextFieldStories.WithError} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>)
-      </td>
-      <td>
-        Editing cannot happen now, such as while offline: dimmed on <code>surface-sunken</code>. It
-        stays focusable, takes no text, submits nothing on Enter, and shows{' '}
-        <code>disabledReason</code> in a tooltip on hover and on focus.
-      </td>
-      <ThemePreview of={InlineTextFieldStories.Disabled} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The field rests empty or filled, reacts to the pointer and the keyboard, refuses a text or waits disabled.
+
+### Empty
+
+No text yet: the `placeholder` shows and the counter reads 0.
+
+**When to use:** the field before the person types, and in `add` after each submit.
+
+**When not to use:** a rename; it starts with the title.
+
+<ThemePreview of={InlineTextFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Placeholder',
+      component: 'Atoms/Input',
+      token: '--mk-color-fg-subtle',
+      utility: 'placeholder:text-fg-subtle',
+    },
+  ]}
+/>
+
+### Filled
+
+The field holds text: the counter follows its length.
+
+**When to use:** shown by itself while the person types.
+
+**When not to use:** to show a saved value; the field only edits.
+
+<ThemePreview of={InlineTextFieldStories.Filled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text', component: 'Atoms/Input', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Hover
+
+A pointer is over the field: its line turns `fg-subtle`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark the field to fill next; the focus does that.
+
+<ThemePreview of={InlineTextFieldStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Line', component: 'Atoms/Input', token: '--mk-color-fg-subtle' }]}
+/>
+
+### Focus
+
+The field has the focus: the focus outline around it.
+
+**When to use:** shown by itself when the field has the focus.
+
+**When not to use:** to draw another ring; the outline is global.
+
+<ThemePreview of={InlineTextFieldStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focus outline', token: '--mk-color-action', value: '2 px' }]}
+/>
+
+### Error
+
+The product refuses the text, such as a backlog at its limit, or Enter was pressed with a text shorter than `minLength`, which shows `tooShortMessage`: the `danger` line and the message with its alert icon, announced. Typing clears `tooShortMessage`; the product clears `error`.
+
+**When to use:** a text the product refuses, or a submit with too little text.
+
+**When not to use:** while the person is still typing a valid text.
+
+<ThemePreview of={InlineTextFieldStories.WithError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Line', component: 'Atoms/Input', token: '--mk-color-danger' },
+    { part: 'Message', component: 'Molecules/FieldMessage', token: '--mk-color-danger-text' },
+  ]}
+/>
+
+### Disabled
+
+Editing cannot happen now, such as while offline: dimmed on `surface-sunken`. It stays focusable, takes no text, submits nothing on Enter, and shows `disabledReason` in a tooltip on hover and on focus.
+
+**When to use:** the field while the product cannot take a text, with the reason.
+
+**When not to use:** a list that takes no more items for good; leave the field out.
+
+<ThemePreview of={InlineTextFieldStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Field', component: 'Atoms/Input', token: '--mk-color-surface-sunken' },
+    { part: 'Dimmed', component: 'Atoms/Input', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+## Responsive
+
+The field takes the width of its container at every size.
+
+### Phone
+
+Below 768 px the field fills the list column; a long message wraps and the counter keeps its place at the end.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={InlineTextFieldStories.WithError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Counter', utility: 'ms-auto shrink-0', value: 'end of the line' }]}
+/>
+
+### Tablet
+
+From 768 px the field keeps the width of its column; in `rename` the buttons stay after it.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={InlineTextFieldStories.Rename} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Field', utility: 'min-w-0 flex-1', value: 'width of the column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={InlineTextFieldStories.Filled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Field', component: 'Atoms/Input', value: 'width of the column' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Field', token: '--mk-color-surface' },
-    { part: 'Field', token: '--mk-color-border-control' },
-    { part: 'Field', token: '--mk-radius-control' },
-    { part: 'Field height', token: '--mk-size-control-md' },
-    { part: 'Field padding', token: '--mk-space-3' },
-    { part: 'Text', token: '--mk-text-style-body' },
-    { part: 'Text', token: '--mk-color-fg' },
-    { part: 'Placeholder and hover line', token: '--mk-color-fg-subtle' },
-    { part: 'Error line', token: '--mk-color-danger' },
-    { part: 'Error message', token: '--mk-color-danger-text' },
-    { part: 'Helper and counter', token: '--mk-color-fg-muted' },
-    { part: 'Counter', token: '--mk-text-style-caption' },
-    { part: 'Message gap', token: '--mk-space-1' },
-    { part: 'Disabled field', token: '--mk-color-surface-sunken' },
-    { part: 'Disabled field', token: '--mk-opacity-disabled' },
-    { part: 'Focus outline', token: '--mk-color-action' },
+    { part: 'Field', component: 'Atoms/Input', token: '--mk-color-surface' },
+    { part: 'Field line', component: 'Atoms/Input', token: '--mk-color-border-control' },
+    { part: 'Field radius', component: 'Atoms/Input', token: '--mk-radius-control' },
+    { part: 'Text', component: 'Atoms/Input', token: '--mk-text-style-body' },
+    {
+      part: 'Helper',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+    {
+      part: 'Counter',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'tabular-nums',
+    },
+    { part: 'Counter words', component: 'Atoms/VisuallyHidden', value: 'counterLabel' },
   ]}
 />
 
@@ -168,11 +287,11 @@ The default (`mode="add"`): Enter submits the trimmed text and empties the field
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The field is described by its message and its counter through `aria-describedby`. Verified by `src/components/molecules/inline-text-field/inline-text-field.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Enter submits and Escape cancels, with no button to reach. Verified by `src/components/molecules/inline-text-field/inline-text-field.test.tsx`.
-- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A refused text shows its reason under the field, marks the field `aria-invalid` and is announced as an alert. Verified by `src/components/molecules/inline-text-field/inline-text-field.test.tsx`.
-- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided when content requires user input. The field is named by `label`, the `helper` says how to submit and cancel, and the counter shows the limit. Verified by `src/components/molecules/inline-text-field/inline-text-field.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The field exposes `label` as its name, and a disabled field exposes `aria-disabled` and is described by its reason. Verified by `src/components/molecules/inline-text-field/inline-text-field.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The field is described by its message and its counter through `aria-describedby`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Enter submits and Escape cancels, with no button to reach.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A refused text shows its reason under the field, marks the field `aria-invalid` and is announced as an alert.
+- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided when content requires user input. The field is named by `label`, the `helper` says how to submit and cancel, and the counter shows the limit.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The field exposes `label` as its name, and a disabled field exposes `aria-disabled` and is described by its reason.
 
 <table>
   <thead>

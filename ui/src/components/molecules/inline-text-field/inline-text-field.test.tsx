@@ -21,7 +21,7 @@ describe('InlineTextField', () => {
     expect(html).toContain('0 of 120 characters');
   });
 
-  it('adds several in a row: Enter submits the trimmed text, empties the field, keeps the focus', async () => {
+  it('adds several in a row: Enter submits the trimmed text, empties the field, keeps the focus (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     render(<InlineTextField {...base} onSubmit={onSubmit} />);
@@ -37,7 +37,7 @@ describe('InlineTextField', () => {
     expect(field).toHaveAttribute('enterkeyhint', 'enter');
   });
 
-  it('refuses a text shorter than minLength with the message, and clears it on typing', async () => {
+  it('refuses a text shorter than minLength with the message, and clears it on typing (WCAG 3.3.1)', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     render(<InlineTextField {...base} minLength={3} onSubmit={onSubmit} />);
@@ -147,7 +147,7 @@ describe('InlineTextField', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('shows the product error and the helper', () => {
+  it('describes the field by the helper and the counter, then by the product error (WCAG 1.3.1, 3.3.2)', () => {
     const { rerender } = render(
       <InlineTextField {...base} helper="Enter adds it, Esc cancels" onSubmit={() => {}} />,
     );
@@ -166,7 +166,7 @@ describe('InlineTextField', () => {
     expect(field).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('stays focusable but submits nothing while disabled, and says why', async () => {
+  it('stays focusable but submits nothing while disabled, and says why (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     render(

@@ -1,17 +1,15 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { InlineTextField } from '@/components/molecules/inline-text-field';
 
 const counterLabel = (length: number, maxLength: number) => `${length} of ${maxLength} characters`;
 
 /** A phone-wide column, like the Plan tab of a habit. */
-const decorators: Meta['decorators'] = [
-  (Story) => (
-    <div className="w-80">
-      <Story />
-    </div>
-  ),
-];
+const phoneColumn: Decorator = (Story) => (
+  <div className="w-full max-w-80">
+    <Story />
+  </div>
+);
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
@@ -30,7 +28,7 @@ const meta = {
     onCancel: fn(),
   },
   argTypes: { counterLabel: { control: false } },
-  decorators,
+  decorators: [phoneColumn],
 } satisfies Meta<typeof InlineTextField>;
 
 export default meta;
