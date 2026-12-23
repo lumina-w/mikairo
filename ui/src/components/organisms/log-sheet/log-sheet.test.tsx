@@ -87,7 +87,7 @@ const dateInput = () => screen.getByLabelText<HTMLInputElement>(/^Day/);
 const noteInput = () => screen.getByRole('textbox', { name: /Note/ });
 
 describe('LogSheet', () => {
-  it('is a modal dialog named by its title with the value, the day and the note', () => {
+  it('is a modal dialog named by its title with the value, the day and the note (WCAG 1.3.1)', () => {
     render(<LogSheet {...base} />);
     expect(screen.getByRole('dialog', { name: 'Log Drink water' })).toHaveAttribute(
       'aria-modal',
@@ -124,7 +124,7 @@ describe('LogSheet', () => {
     });
   });
 
-  it('saves the moment and the extra value when the habit has them', async () => {
+  it('saves the moment and the extra value when the habit has them (WCAG 1.3.1, 4.1.2)', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     render(
@@ -171,7 +171,7 @@ describe('LogSheet', () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ moment: null }));
   });
 
-  it('saves with Enter in the value field', async () => {
+  it('saves with Enter in the value field (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     render(<LogSheet {...base} onSave={onSave} defaultValue={250} />);
@@ -180,7 +180,7 @@ describe('LogSheet', () => {
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ value: 250 }));
   });
 
-  it('does not save an empty value or a day out of range, and says why on the field', async () => {
+  it('does not save an empty value or a day out of range, and says why on the field (WCAG 3.3.1)', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     render(<LogSheet {...base} onSave={onSave} />);
@@ -217,7 +217,7 @@ describe('LogSheet', () => {
     expect(valueInput()).toHaveValue('250');
   });
 
-  it('keeps a blocked Save focusable, says why and does not save', async () => {
+  it('keeps a blocked Save focusable, says why and does not save (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     render(
@@ -242,7 +242,7 @@ describe('LogSheet', () => {
     ).toBeTruthy();
   });
 
-  it('marks Save busy while the log is written and closes with Cancel', async () => {
+  it('marks Save busy while the log is written and closes with Cancel (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     const onClose = vi.fn();
@@ -262,5 +262,17 @@ describe('LogSheet', () => {
     expect(onSave).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives each field a visible label and a helper that says what it expects (WCAG 3.3.2)', () => {
+    render(<LogSheet {...base} />);
+    for (const label of ['Amount', 'Day', 'Note'])
+      expect(screen.getAllByText(label)[0]).toBeVisible();
+    for (const helper of [
+      'How much you drank',
+      'The day the log counts for',
+      'Optional, for your own record',
+    ])
+      expect(screen.getByText(helper)).toBeVisible();
   });
 });
