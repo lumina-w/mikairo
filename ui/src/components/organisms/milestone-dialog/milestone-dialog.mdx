@@ -33,9 +33,11 @@ MilestoneDialog renders four other components of the library: a [Dialog](?path=/
 8. **Queue:** a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-subtle`, from `queue.label`, only when more than one milestone waits.
 9. **Actions:** one primary action with an arrow, or, when consolidated, a primary action with an Archive icon and a ghost one.
 
-<ThemePreview of={MilestoneDialogStories.Playground} />
+<ThemePreview of={MilestoneDialogStories.Playground} layout="light" />
 
 ## Variants
+
+The kind of habit sets the disc, the icon and the actions.
 
 ### Build
 
@@ -45,8 +47,17 @@ The default: a streak of a habit to build, a flame on a `streak` disc over a `st
 
 **When not to use:** a habit to quit; use `quit`.
 
-<ThemePreview of={MilestoneDialogStories.Playground} />
-<ThemePreview of={MilestoneDialogStories.BuildWeeks} />
+<ThemePreview of={MilestoneDialogStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Disc, ring', token: '--mk-color-streak', utility: 'bg-streak' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-on-streak', value: 'Flame' },
+    { part: 'Halo', token: '--mk-color-streak-subtle', utility: 'bg-streak-subtle' },
+    { part: 'Kicker', component: 'Atoms/Text', token: '--mk-color-streak-text', value: 'eyebrow' },
+  ]}
+/>
 
 ### Quit
 
@@ -56,8 +67,17 @@ A clean run of a habit to quit: a check on a `success` disc over a `success-subt
 
 **When not to use:** a habit that became routine; use `consolidated`.
 
-<ThemePreview of={MilestoneDialogStories.Quit} />
-<ThemePreview of={MilestoneDialogStories.QuitMonths} />
+<ThemePreview of={MilestoneDialogStories.Quit} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Disc, ring', token: '--mk-color-success', utility: 'bg-success' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-on-success', value: 'Check' },
+    { part: 'Halo', token: '--mk-color-success-subtle', utility: 'bg-success-subtle' },
+    { part: 'Kicker', component: 'Atoms/Text', token: '--mk-color-success-text', value: 'eyebrow' },
+  ]}
+/>
 
 ### Consolidated
 
@@ -67,106 +87,176 @@ A habit that became routine and moves to the Archive: a sprout on an `achievemen
 
 **When not to use:** a milestone that changes nothing in Today; use `build` or `quit`.
 
-<ThemePreview of={MilestoneDialogStories.Consolidated} />
-<ThemePreview of={MilestoneDialogStories.ConsolidatedWithoutCoins} />
+<ThemePreview of={MilestoneDialogStories.Consolidated} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Disc, ring', token: '--mk-color-achievement', utility: 'bg-achievement' },
+    {
+      part: 'Icon',
+      component: 'Atoms/Icon',
+      token: '--mk-color-on-achievement',
+      utility: 'text-on-achievement',
+      value: 'Sprout',
+    },
+    { part: 'Note', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Note line', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Note corner', token: '--mk-radius-card', utility: 'rounded-card' },
+    { part: 'Actions', component: 'Atoms/Button', value: 'primary, ghost' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>One size</td>
-      <td>
-        A Dialog of the <code>sm</code> size, up to 360 px wide.
-      </td>
-      <ThemePreview of={MilestoneDialogStories.Spanish} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+MilestoneDialog has one size.
 
-MilestoneDialog has one size: a Dialog of the `sm` size, up to 360 px wide and as wide as the screen less 16 px on each side below that. The art is 208 px square; a long title wraps, and the content scrolls when the card reaches its height limit.
+### Default
+
+A Dialog of the `sm` size, up to 360 px wide and as wide as the screen less 16 px on each side below that. The art is 208 px square: the disc is twice `size-icon-hero` (112 px) and the art adds twice `space-12` around it. A long title wraps, and the content scrolls when the card reaches its height limit.
+
+**When to use:** every milestone.
+
+**When not to use:** a reward that is not a milestone, such as coins for a day; use a Toast.
+
+<ThemePreview of={MilestoneDialogStories.Spanish} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', component: 'Organisms/Dialog', token: '--mk-size-dialog-sm', value: 'size sm' },
+    { part: 'Disc', token: '--mk-size-icon-hero', value: 'twice, 112 px' },
+    { part: 'Art', token: '--mk-space-12', value: '208 px square' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Open</td>
-      <td>
-        <code>open</code> is true: the card enters as a Dialog does, the disc scales up from 60% and
-        fades in over <code>motion-duration-sheet</code>, the sparks fade in, and the focus lands on
-        the card.
-      </td>
-      <ThemePreview of={MilestoneDialogStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Without coins or next</td>
-      <td>
-        No <code>coins</code> and no <code>next</code>: the pills row is left out.
-      </td>
-      <ThemePreview of={MilestoneDialogStories.WithoutExtras} layout="cells" />
-    </tr>
-    <tr>
-      <td>Queued</td>
-      <td>
-        <code>queue.total</code> is above 1: the queue line says which milestone this is.
-      </td>
-      <ThemePreview of={MilestoneDialogStories.Queued} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Closed, nothing renders, and the focus goes back to the control that had it. The product owns `open`: the X and Escape call `onClose`, the action calls its own handler, and the product marks the milestone seen and opens the next one. There is no sound and no confetti.
 
-Closed, nothing renders, and the focus goes back to the control that had it. The product owns `open`: the X and Escape call `onClose`, the action calls its own handler, and the product marks the milestone seen and opens the next one. With reduced motion the disc, the sparks and the card only fade in. There is no sound and no confetti.
+### Open
+
+`open` is true: the card enters as a Dialog does, the disc scales up from 60% and fades in over `motion-duration-sheet`, the sparks fade in, and the focus lands on the card. With reduced motion the disc, the sparks and the card only fade in.
+
+**When to use:** a milestone the person has not seen yet.
+
+**When not to use:** a milestone already seen; the product marks it.
+
+<ThemePreview of={MilestoneDialogStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Disc enter', token: '--mk-motion-duration-sheet', utility: 'animate-milestone-disc' },
+    { part: 'Enter easing', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+### Without coins or next
+
+No `coins` and no `next`: the pills row is left out.
+
+**When to use:** a milestone that pays no coins and is the last of its kind.
+
+**When not to use:** to hide coins the person earned.
+
+<ThemePreview of={MilestoneDialogStories.WithoutExtras} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Pills', value: 'not rendered' }]} />
+
+### Queued
+
+`queue.total` is above 1: the queue line says which milestone this is.
+
+**When to use:** more than one milestone waits to be seen.
+
+**When not to use:** a single milestone; the line hides by itself.
+
+<ThemePreview of={MilestoneDialogStories.Queued} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Queue', component: 'Atoms/Text', token: '--mk-color-fg-subtle', value: 'caption' },
+  ]}
+/>
+
+## Responsive
+
+The [Dialog](?path=/docs/organisms-dialog--docs) keeps the card centred at every size; only its width follows a narrow screen.
+
+### Phone
+
+Below 768 px the card is 360 px wide, or the screen less 16 px on each side on a narrower phone; the pills wrap.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={MilestoneDialogStories.BuildWeeks} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Pills', utility: 'flex flex-wrap justify-center gap-2', value: 'wrap' }]}
+/>
+
+### Tablet
+
+From 768 px the card keeps its 360 px, centred over the scrim.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={MilestoneDialogStories.QuitMonths} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', component: 'Organisms/Dialog', token: '--mk-size-dialog-sm', value: '360 px' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the card stays 360 px wide.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={MilestoneDialogStories.ConsolidatedWithoutCoins} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', component: 'Organisms/Dialog', token: '--mk-size-dialog-sm', value: '360 px' },
+  ]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Card', token: '--mk-size-dialog-sm' },
-    { part: 'Disc', token: '--mk-size-icon-hero' },
-    { part: 'Art', token: '--mk-space-12' },
-    { part: 'Build disc, ring', token: '--mk-color-streak' },
-    { part: 'Build icon', token: '--mk-color-on-streak' },
-    { part: 'Build halo', token: '--mk-color-streak-subtle' },
-    { part: 'Build kicker', token: '--mk-color-streak-text' },
-    { part: 'Quit disc, ring', token: '--mk-color-success' },
-    { part: 'Quit icon', token: '--mk-color-on-success' },
-    { part: 'Quit and consolidated halo', token: '--mk-color-success-subtle' },
-    { part: 'Quit and consolidated kicker', token: '--mk-color-success-text' },
-    { part: 'Consolidated disc, ring', token: '--mk-color-achievement' },
-    { part: 'Consolidated icon', token: '--mk-color-on-achievement' },
-    { part: 'Sparks', token: '--mk-color-reward' },
-    { part: 'Sparks', token: '--mk-color-action' },
-    { part: 'Kicker', token: '--mk-text-style-eyebrow' },
-    { part: 'Pills', token: '--mk-size-control-sm' },
-    { part: 'Coins pill', token: '--mk-color-reward-subtle' },
-    { part: 'Next pill', token: '--mk-color-surface-sunken' },
-    { part: 'Note', token: '--mk-color-surface' },
-    { part: 'Note border', token: '--mk-color-border' },
-    { part: 'Note corner', token: '--mk-radius-card' },
-    { part: 'Queue', token: '--mk-color-fg-subtle' },
-    { part: 'Disc enter', token: '--mk-motion-duration-sheet' },
-    { part: 'Enter', token: '--mk-motion-easing-standard' },
+    { part: 'Sparks', token: '--mk-color-reward', utility: 'bg-reward' },
+    { part: 'Sparks', token: '--mk-color-action', utility: 'bg-action' },
+    {
+      part: 'Kicker style',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-eyebrow-font-size',
+      value: 'eyebrow',
+    },
+    { part: 'Pill height', token: '--mk-size-control-sm' },
+    {
+      part: 'Coins pill',
+      component: 'Atoms/CoinAmount',
+      token: '--mk-color-reward-subtle',
+      utility: 'bg-reward-subtle',
+    },
+    { part: 'Next pill', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
   ]}
 />
-
-The art has no token of its own: the disc is twice `size-icon-hero` (112 px) and the art adds twice `space-12` around it (208 px).
 
 ## Props
 
@@ -188,12 +278,12 @@ The art has no token of its own: the disc is twice `size-icon-hero` (112 px) and
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `dialog` with `aria-modal="true"`, named by its title and described by the message; the title is a heading, and the art is hidden. Verified by `src/components/organisms/milestone-dialog/milestone-dialog.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The kind of milestone is said by the kicker and the title, not by the colour of the disc. Verified by `src/components/organisms/milestone-dialog/milestone-dialog.test.tsx`.
-- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it. Verified by `src/components/organisms/milestone-dialog/milestone-dialog.test.tsx`.
-- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. With reduced motion the disc, the sparks and the card only fade in. Verified by `src/components/organisms/milestone-dialog/milestone-dialog.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the dialog itself, so its name and message are read first, then Tab reaches the X and the actions; it returns to the control that had it. Verified by `src/components/organisms/milestone-dialog/milestone-dialog.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The X and the actions are at least 44 px high. Verified by `src/components/organisms/milestone-dialog/milestone-dialog.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `dialog` with `aria-modal="true"`, named by its title and described by the message; the title is a heading, and the art is hidden.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The kind of milestone is said by the kicker and the title, not by the colour of the disc.
+- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. With reduced motion the disc, the sparks and the card only fade in.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the dialog itself, so its name and message are read first, then Tab reaches the X and the actions; it returns to the control that had it.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The X and the actions are at least 44 px high.
 
 <table>
   <thead>
