@@ -239,18 +239,19 @@ body:has(.sbdocs-wrapper) {
   width: 30%;
 }
 
-/* Props: Name, Required, Type, Default, Description. */
+/* Props: Name, Required, Type, Default, Description. Default holds a whole literal such as
+   "horizontal", which never breaks, so it gets the width Required does not need. */
 .sbdocs-content [data-props-table] th:nth-child(1):not([data-theme-preview] *) {
   width: 20%;
 }
 .sbdocs-content [data-props-table] th:nth-child(2):not([data-theme-preview] *) {
-  width: 16%;
+  width: 13%;
 }
 .sbdocs-content [data-props-table] th:nth-child(3):not([data-theme-preview] *) {
   width: 20%;
 }
 .sbdocs-content [data-props-table] th:nth-child(4):not([data-theme-preview] *) {
-  width: 14%;
+  width: 18%;
 }
 
 /* Below 640 px of docs column (720 px of window, the column has 40 px of padding on each side and
