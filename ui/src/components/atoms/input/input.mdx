@@ -40,84 +40,101 @@ It is built from other parts of the library:
 4. **Trailing slot (optional):** `trailing`, after the text and the toggle, such as a unit in [Text](?path=/docs/atoms-text--docs) or the picker button FormField adds to a date or a time.
 5. **Tooltip (disabled or read-only only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the whole box with the reason, linked to the `input` through `aria-describedby`.
 
-<ThemePreview of={InputStories.Playground} />
+<ThemePreview of={InputStories.Playground} layout="light" />
 
 ## Variants
 
-Input has no visual variants: `type` changes the keyboard and the browser behaviour, not the look. Date and time keep the browser's own picker, styled with the product's tokens: the segments in `fg`, the separators and an empty value in `fg-subtle`, the focused segment on `action-subtle`, and the calendar or clock icon in `fg-muted` (`fg` on hover). The picker panel follows the theme through `color-scheme` and `accent-color`, the only hooks browsers give it.
+Input has no visual variants: `type` changes the keyboard and the browser behaviour, not the look. Date and time keep the browser's own picker, styled with the product's tokens (listed under Shared tokens); the picker panel follows the theme through `color-scheme` and `accent-color`, the only hooks browsers give it. The type defaults come before the props, so an explicit `inputMode`, `pattern` or `step` replaces them.
 
-### Types
+### Text
 
-<table>
-  <thead>
-    <tr>
-      <th>Type</th>
-      <th>What it adds</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>text</code>
-      </td>
-      <td>The default: one line of free text, such as a name or a title.</td>
-      <ThemePreview of={InputStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>email</code>
-      </td>
-      <td>
-        The email keyboard (<code>inputMode="email"</code>) and a <code>pattern</code> that needs a
-        dot in the domain, since the browser's own check accepts <code>name@host</code>.
-      </td>
-      <ThemePreview of={InputStories.Email} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>password</code>
-      </td>
-      <td>
-        A masked value; with <code>revealLabel</code> it adds the toggle that shows it.
-      </td>
-      <ThemePreview of={InputStories.Password} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>number</code>
-      </td>
-      <td>
-        The numeric keyboard (<code>inputMode="numeric"</code>) and <code>step=1</code>, so it takes
-        whole numbers only, in tabular figures.
-      </td>
-      <ThemePreview of={InputStories.NumberType} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>date</code>
-      </td>
-      <td>
-        The browser's date segments and picker; the format shows in <code>fg-subtle</code> while it
-        is empty.
-      </td>
-      <ThemePreview of={InputStories.DateType} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>time</code>
-      </td>
-      <td>
-        The browser's time segments and picker; the format shows in <code>fg-subtle</code> while it
-        is empty.
-      </td>
-      <ThemePreview of={InputStories.Time} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`type="text"`, the default: one line of free text, such as a name or a title.
 
-The type defaults come before the props, so an explicit `inputMode`, `pattern` or `step` replaces them.
+**When to use:** a name, a title or any short free text.
+
+**When not to use:** several lines; use a Textarea.
+
+<ThemePreview of={InputStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Keyboard, text', value: 'default' }]} />
+
+### Email
+
+`type="email"`: the email keyboard (`inputMode="email"`) and a `pattern` that needs a dot in the domain, since the browser's own check accepts `name@host`.
+
+**When to use:** an email address.
+
+**When not to use:** a username that is not an email.
+
+<ThemePreview of={InputStories.Email} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Keyboard, email', value: 'email' },
+    { part: 'Pattern, email', value: 'dot in domain' },
+  ]}
+/>
+
+### Password
+
+`type="password"`: a masked value; with `revealLabel` it adds the toggle that shows it.
+
+**When to use:** a password, with `revealLabel` so the person can check it.
+
+**When not to use:** a code sent by email; it is not secret once read.
+
+<ThemePreview of={InputStories.Password} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Toggle', component: 'Atoms/IconButton', value: 'field' },
+    { part: 'Text fade on toggle', token: '--mk-motion-duration-base' },
+  ]}
+/>
+
+### Number
+
+`type="number"`: the numeric keyboard (`inputMode="numeric"`) and `step=1`, so it takes whole numbers only, in tabular figures.
+
+**When to use:** a count, such as a target or a length in minutes.
+
+**When not to use:** a phone number or a code; they are text.
+
+<ThemePreview of={InputStories.NumberType} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Keyboard, number', value: 'numeric' },
+    { part: 'Figures', utility: 'tabular-nums', value: 'tabular' },
+  ]}
+/>
+
+### Date
+
+`type="date"`: the browser's date segments and picker; the format shows in `fg-subtle` while it is empty.
+
+**When to use:** a single day, such as a start date.
+
+**When not to use:** a range or a week; use the Calendar.
+
+<ThemePreview of={InputStories.DateType} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Picker, date', value: 'browser' }]} />
+
+### Time
+
+`type="time"`: the browser's time segments and picker; the format shows in `fg-subtle` while it is empty.
+
+**When to use:** a time of day, such as a reminder.
+
+**When not to use:** a duration; use a number with its unit.
+
+<ThemePreview of={InputStories.Time} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Picker, time', value: 'browser' }]} />
 
 ### Trailing content
 
@@ -129,159 +146,263 @@ The type defaults come before the props, so an explicit `inputMode`, `pattern` o
 
 <ThemePreview of={InputStories.WithTrailing} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Trailing slot', utility: 'shrink-0', value: 'no padding' },
+    { part: 'Unit', component: 'Atoms/Text', value: 'muted' },
+  ]}
+/>
+
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Height token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>control-md</code>
-      </td>
-      <td>Most forms.</td>
-      <ThemePreview of={InputStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code>
-      </td>
-      <td>
-        <code>control-lg</code>
-      </td>
-      <td>A single-field screen, such as sign-in on a phone.</td>
-      <ThemePreview of={InputStories.Large} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`size` sets the height; both are at least 44 px.
+
+### Medium
+
+`size="md"`, the default, at `control-md`.
+
+**When to use:** most forms.
+
+**When not to use:** a single-field screen on a phone; use `lg`.
+
+<ThemePreview of={InputStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Height, md', token: '--mk-size-control-md', utility: 'h-control-md' }]}
+/>
+
+### Large
+
+`size="lg"`, at `control-lg`.
+
+**When to use:** a single-field screen, such as sign-in on a phone.
+
+**When not to use:** a form with several fields; the rows grow too tall.
+
+<ThemePreview of={InputStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Height, lg', token: '--mk-size-control-lg', utility: 'h-control-lg' }]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>Empty, with its placeholder.</td>
-      <ThemePreview of={InputStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Filled</td>
-      <td>
-        It holds a value, in <code>fg</code>.
-      </td>
-      <ThemePreview of={InputStories.Filled} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Empty date or time (<code>data-empty</code>)
-      </td>
-      <td>
-        A date or time input with no value: the browser's format shows in <code>fg-subtle</code>,
-        and the segments turn <code>fg</code> once it has a value.
-      </td>
-      <ThemePreview of={InputStories.DateType} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over it: the border turns <code>fg-subtle</code>. An invalid, disabled or
-        read-only input keeps its border.
-      </td>
-      <ThemePreview of={InputStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>It has keyboard focus: the box shows the focus outline.</td>
-      <ThemePreview of={InputStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Password shown (<code>aria-pressed</code>)
-      </td>
-      <td>
-        The person pressed the toggle: the value shows as text, the glyph turns into EyeOff and the
-        text fades in. Pressing it again masks the value.
-      </td>
-      <ThemePreview of={InputStories.PasswordShown} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Invalid (<code>aria-invalid</code>)
-      </td>
-      <td>
-        The value failed validation: the border turns <code>danger</code>; pair it with an error
-        message.
-      </td>
-      <ThemePreview of={InputStories.Invalid} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>aria-disabled</code>)
-      </td>
-      <td>
-        The field is unavailable: it stays focusable and read-only, fades to the disabled opacity on
-        <code>surface-sunken</code>, and a tooltip on hover and focus gives the reason.
-      </td>
-      <ThemePreview of={InputStories.Disabled} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Read-only (<code>readonly</code>)
-      </td>
-      <td>
-        The value can be read, copied and is sent with the form, but not changed; it sits on{' '}
-        <code>surface-sunken</code> and a tooltip on hover and focus says why. Unlike disabled, the
-        text keeps full contrast.
-      </td>
-      <ThemePreview of={InputStories.ReadOnly} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+A disabled or read-only input keeps its border on hover.
+
+### Rest
+
+Empty, with its placeholder.
+
+**When to use:** every empty field.
+
+**When not to use:** a placeholder in place of a label; the label stays.
+
+<ThemePreview of={InputStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Placeholder', token: '--mk-color-fg-subtle', utility: 'placeholder:text-fg-subtle' },
+  ]}
+/>
+
+### Filled
+
+It holds a value, in `fg`.
+
+**When to use:** every field with a value.
+
+**When not to use:** to show a value that cannot change; use read-only.
+
+<ThemePreview of={InputStories.Filled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Value', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Empty date or time
+
+A date or time input with no value (`data-empty`): the browser's format shows in `fg-subtle`, and the segments turn `fg` once it has a value.
+
+**When to use:** shown by itself while a date or time has no value.
+
+**When not to use:** on text inputs; they never get it.
+
+<ThemePreview of={InputStories.DateType} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Empty marker', value: 'data-empty' }]} />
+
+### Hover
+
+A pointer is over it: the border turns `fg-subtle`. An invalid, disabled or read-only input keeps its border.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** as a sign that the field is required.
+
+<ThemePreview of={InputStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Border on hover', token: '--mk-color-fg-subtle', utility: 'hover:border-fg-subtle' },
+  ]}
+/>
+
+### Focus
+
+It has keyboard focus: the box shows the focus outline, while the native input draws none.
+
+**When to use:** shown by the browser when the field is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={InputStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Password shown
+
+The person pressed the toggle (`aria-pressed`): the value shows as text, the glyph turns into EyeOff and the text fades in. Pressing it again masks the value.
+
+**When to use:** while the person checks what they typed.
+
+**When not to use:** by default; the password starts masked.
+
+<ThemePreview of={InputStories.PasswordShown} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Toggle glyph, shown', value: 'EyeOff' }]} />
+
+### Invalid
+
+The value failed validation (`aria-invalid`): the border turns `danger`; pair it with an error message.
+
+**When to use:** a value that failed validation, with its message.
+
+**When not to use:** before the person has finished typing.
+
+<ThemePreview of={InputStories.Invalid} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Border, invalid', token: '--mk-color-danger', utility: 'border-danger' }]}
+/>
+
+### Disabled
+
+The field is unavailable (`aria-disabled`): it stays focusable and read-only, fades to the disabled opacity, and a tooltip on hover and focus gives the reason.
+
+**When to use:** a field that cannot change now, with the reason.
+
+**When not to use:** a value the person may read but not edit; use read-only.
+
+<ThemePreview of={InputStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Disabled',
+      token: '--mk-opacity-disabled',
+      utility: 'opacity-(--mk-opacity-disabled)',
+    },
+    { part: 'Disabled cursor', utility: 'cursor-not-allowed', value: 'not-allowed' },
+    { part: 'Reason, disabled', component: 'Atoms/Tooltip' },
+  ]}
+/>
+
+### Read-only
+
+The value can be read, copied and is sent with the form, but not changed (`readonly`); a tooltip on hover and focus says why. Unlike disabled, the text keeps full contrast.
+
+**When to use:** a value that comes from elsewhere, such as a Google account email.
+
+**When not to use:** a field that is off for now; use disabled.
+
+<ThemePreview of={InputStories.ReadOnly} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Reason, read-only', component: 'Atoms/Tooltip' }]}
+/>
+
+## Responsive
+
+An input fills the width of its container at every size; its height stays.
+
+### Phone
+
+Below 768 px the input fills the form column.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={InputStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', utility: 'w-full', value: 'container' }]}
+/>
+
+### Tablet
+
+From 768 px it still fills its column; the form sets the column width.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={InputStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Width at tablet', value: 'form column' }]} />
+
+### Desktop
+
+From 1024 px it still fills its column; the form container caps it.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={InputStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Width at desktop', value: 'form column' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Container', token: '--mk-color-surface' },
-    { part: 'Border', token: '--mk-color-border-control' },
-    { part: 'Border on hover', token: '--mk-color-fg-subtle' },
-    { part: 'Border (invalid)', token: '--mk-color-danger' },
-    { part: 'Container (read-only, disabled)', token: '--mk-color-surface-sunken' },
-    { part: 'Container', token: '--mk-radius-control' },
-    { part: 'Text', token: '--mk-text-style-body' },
-    { part: 'Text', token: '--mk-color-fg' },
-    { part: 'Placeholder', token: '--mk-color-fg-subtle' },
-    { part: 'Focus outline', token: '--mk-border-width-focus' },
-    { part: 'Focus outline', token: '--mk-offset-focus' },
-    { part: 'Disabled', token: '--mk-opacity-disabled' },
-    { part: 'Transition', token: '--mk-motion-duration-micro' },
-    { part: 'Transition', token: '--mk-motion-easing-standard' },
-    { part: 'Password text fade', token: '--mk-motion-duration-base' },
-    { part: 'Date and time: separators, empty value', token: '--mk-color-fg-subtle' },
-    { part: 'Date and time: focused segment', token: '--mk-color-action-subtle' },
-    { part: 'Date and time: focused segment', token: '--mk-radius-sm' },
-    { part: 'Date and time: picker icon', token: '--mk-color-fg-muted' },
-    { part: 'Date and time: picker icon on hover', token: '--mk-color-fg' },
-    { part: 'Date and time: picker icon', token: '--mk-size-icon-md' },
-    { part: 'Date and time: picker panel accent', token: '--mk-color-action' },
+    { part: 'Box', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Border', token: '--mk-color-border-control', utility: 'border-border-control' },
+    { part: 'Border width', token: '--mk-border-width-default', utility: 'border' },
+    { part: 'Corners', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Text style', token: '--mk-text-style-body', utility: 'text-style-body' },
+    {
+      part: 'Box, read-only and disabled',
+      token: '--mk-color-surface-sunken',
+      utility: 'bg-surface-sunken',
+    },
+    { part: 'Transition duration', token: '--mk-motion-duration-micro' },
+    { part: 'Transition easing', token: '--mk-motion-easing-standard' },
+    { part: 'Date and time separators', token: '--mk-color-fg-subtle' },
+    { part: 'Date and time focused segment', token: '--mk-color-action-subtle' },
+    { part: 'Date and time segment corners', token: '--mk-radius-sm' },
+    { part: 'Picker icon', token: '--mk-color-fg-muted' },
+    { part: 'Picker icon size', token: '--mk-size-icon-md' },
+    { part: 'Picker panel accent', token: '--mk-color-action' },
   ]}
 />
 
@@ -302,14 +423,14 @@ Every other attribute of a native `input` (`name`, `value`, `defaultValue`, `onC
 
 ## Accessibility
 
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid input sets `aria-invalid` and its form shows an error message. Verified by `src/components/atoms/input/input.test.tsx`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The border is `border-control`, a non-text pair on `bg`, `surface` and `surface-sunken`. Verified by `tests/foundations.test.ts`.
-- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or read-only input closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native `input`. Verified by `src/components/atoms/input/input.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs to the control and reads the computed outline.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Both sizes are at least 44 px high (`control-md` and `control-lg`). Verified by `src/components/atoms/input/input.test.tsx` and `tests/foundations.test.ts`.
-- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. `invalid` sets `aria-invalid`; the message comes from the form. Verified by `src/components/atoms/input/input.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The type requires a name, `aria-disabled` and `aria-invalid` expose the state, the tooltip describes a disabled or read-only input, and the password toggle is named by `revealLabel` with `aria-pressed`. Verified by `src/components/atoms/input/input.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid input sets `aria-invalid` and its form shows an error message.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The border is `border-control`, a non-text pair on `bg`, `surface` and `surface-sunken`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled or read-only input closes with Escape and stays open while the pointer is over it.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native `input`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Both sizes are at least 44 px high (`control-md` and `control-lg`).
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. `invalid` sets `aria-invalid`; the message comes from the form.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The type requires a name, `aria-disabled` and `aria-invalid` expose the state, the tooltip describes a disabled or read-only input, and the password toggle is named by `revealLabel` with `aria-pressed`.
 
 <table>
   <thead>

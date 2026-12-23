@@ -3,15 +3,17 @@ import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Input } from '@/components/atoms/input';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 describe('Input', () => {
-  it('renders on the server as a text input at the medium height', () => {
+  it('renders on the server as a text input at the 44 px medium height (WCAG 2.5.8)', () => {
     const html = renderToStaticMarkup(<Input placeholder="Example" aria-label="Name" />);
     expect(html).toContain('type="text"');
     expect(html).toContain('h-control-md');
   });
 
-  it('passes autocomplete and inputMode through and takes typing', async () => {
+  it('passes autocomplete and inputMode through and takes typing (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     render(
       <Input
@@ -52,14 +54,14 @@ describe('Input', () => {
     expect(screen.getByRole('textbox', { name: 'Name' })).not.toHaveAttribute('data-empty');
   });
 
-  it('marks itself invalid with aria-invalid and the danger border', () => {
+  it('marks itself invalid with aria-invalid, not only the danger border (WCAG 1.4.1, 3.3.1)', () => {
     render(<Input placeholder="Example" aria-label="Email" invalid />);
     const input = screen.getByRole('textbox', { name: 'Email' });
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input.parentElement?.className).toContain('border-danger');
   });
 
-  it('renders the trailing slot, the large size and the unavailable states', () => {
+  it('renders the trailing slot, the large size and the unavailable states (WCAG 4.1.2)', () => {
     render(
       <>
         <Input
@@ -119,7 +121,7 @@ describe('Input', () => {
     expect(screen.getByRole('button', { name: 'Show password' })).toBeInTheDocument();
   });
 
-  it('shows and hides the password with its toggle, cross-fading the icons', async () => {
+  it('shows and hides the password with its toggle, cross-fading the icons (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const animate = vi.fn();
     Object.assign(HTMLElement.prototype, { animate });
@@ -181,5 +183,49 @@ describe('Input disabled', () => {
     ).toBeVisible();
     await user.keyboard('x');
     expect(screen.getByRole('textbox')).toHaveValue('a@b.co');
+  });
+});
+
+describe('Input accessibility', () => {
+  it('is reached with Tab and draws the focus outline on its box (WCAG 2.4.7)', async () => {
+    const user = userEvent.setup();
+    render(<Input placeholder="Example" aria-label="Name" />);
+    await user.tab();
+    const input = screen.getByRole('textbox', { name: 'Name' });
+    expect(input).toHaveFocus();
+    const box = input.parentElement?.className ?? '';
+    expect(box).toContain('has-[input:focus-visible]:outline-action');
+    expect(box).toContain('has-[input:focus-visible]:outline-(length:--mk-border-width-focus)');
+    expect(box).toContain('has-[input:focus-visible]:outline-offset-(--mk-offset-focus)');
+  });
+
+  it('keeps its border at 3:1 on every surface it sits on, in both themes (WCAG 1.4.11)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const surface of ['bg', 'surface', 'surface-sunken'] as const)
+        expect(
+          contrastRatio(tokens.color[mode]['border-control'], tokens.color[mode][surface]),
+          `border-control on ${surface} in ${mode}`,
+        ).toBeGreaterThanOrEqual(3);
+  });
+
+  it('closes the reason with Escape and keeps the focus in the field (WCAG 1.4.13)', async () => {
+    const user = userEvent.setup();
+    render(
+      <Input
+        placeholder="Example"
+        aria-label="Email"
+        readOnly
+        readOnlyReason="It comes from your Google account"
+      />,
+    );
+    await user.tab();
+    expect(
+      await screen.findByText('It comes from your Google account', { selector: '[data-side]' }),
+    ).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(
+      screen.queryByText('It comes from your Google account', { selector: '[data-side]' }),
+    ).toBeNull();
+    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveFocus();
   });
 });
