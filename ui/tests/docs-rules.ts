@@ -559,8 +559,5 @@ export function wcagCitationProblems(docs: string, tests: string): string[] {
   return citationProblems(docs, tests);
 }
 
-/**
- * Pages on the standard whose tests do not cite their criteria yet. Button is the frozen
- * reference and its tests are not edited until the owner says so.
- */
-export const wcagCitationPending = new Set(['atoms/button']);
+/** Pages on the standard whose tests do not cite their criteria yet: none since 22-12-2026. */
+export const wcagCitationPending = new Set<string>();

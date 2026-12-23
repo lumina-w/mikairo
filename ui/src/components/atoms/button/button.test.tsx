@@ -4,9 +4,11 @@ import { Mail, Save } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from '@/components/atoms/button';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 describe('Button', () => {
-  it('renders on the server as a type="button" with its label', () => {
+  it('renders on the server as a type="button" named by its label (WCAG 4.1.2)', () => {
     const html = renderToStaticMarkup(
       <Button variant="secondary" icon={Save}>
         Save
@@ -16,7 +18,7 @@ describe('Button', () => {
     expect(html).toContain('Save');
   });
 
-  it('calls onClick with the pointer and the keyboard', async () => {
+  it('calls onClick with the pointer and the keyboard (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(
@@ -31,7 +33,7 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledTimes(3);
   });
 
-  it('stays focusable, ignores clicks and says why when disabled', async () => {
+  it('stays focusable, ignores clicks and says why when disabled (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(
@@ -70,7 +72,7 @@ describe('Button', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('keeps a 44 px hit area on the small size and fills the width when asked', () => {
+  it('keeps a 44 px hit area on the small size and fills the width when asked (WCAG 2.5.8)', () => {
     render(
       <>
         <Button icon={Save} size="sm">
@@ -85,11 +87,12 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Wide' }).className).toContain('w-full');
   });
 
-  it('leads with a decorative icon and shows a pointer', () => {
+  it('leads with a decorative icon, so its name is the label alone, and shows a pointer (WCAG 2.5.3)', () => {
     render(<Button icon={Mail}>Send link</Button>);
     const button = screen.getByRole('button');
     expect(button.firstElementChild?.tagName.toLowerCase()).toBe('svg');
     expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(button).toHaveAccessibleName('Send link');
     expect(button.className).toContain('cursor-pointer');
   });
 
@@ -111,5 +114,56 @@ describe('Button', () => {
     expect(button).toHaveClass('bg-transparent', 'text-toast-action-text');
     expect(button.className).toMatch(/hover:bg-toast-action-subtle/);
     expect(button.className).toMatch(/focus-visible:outline-toast-action-text/);
+  });
+
+  it('keeps every label at 4.5:1 on its fill, in both themes (WCAG 1.4.3)', () => {
+    // [label, fill] of each variant; the transparent ones over the surfaces they sit on.
+    const pairs = [
+      ['on-action', 'action'],
+      ['fg', 'surface'],
+      ['action-text', 'surface'],
+      ['action-text', 'bg'],
+      ['on-danger', 'danger-strong'],
+      ['danger-text', 'surface'],
+      ['danger-text', 'bg'],
+      ['toast-action-text', 'toast-bg'],
+    ] as const;
+    for (const mode of ['light', 'dark'] as const)
+      for (const [label, fill] of pairs)
+        expect(
+          contrastRatio(tokens.color[mode][label], tokens.color[mode][fill]),
+          `${label} on ${fill} in ${mode}`,
+        ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps the focus outline on every variant, the toast one in its own colour (WCAG 2.4.7)', () => {
+    render(
+      <>
+        <Button icon={Save}>Save</Button>
+        <Button variant="toast">Undo</Button>
+      </>,
+    );
+    for (const button of screen.getAllByRole('button'))
+      expect(button.className).not.toMatch(/outline-none|outline-0/);
+    expect(screen.getByRole('button', { name: 'Undo' }).className).toMatch(
+      /focus-visible:outline-toast-action-text/,
+    );
+  });
+
+  it('closes the reason with Escape and keeps it while focused (WCAG 1.4.13)', async () => {
+    const user = userEvent.setup();
+    render(
+      <Button icon={Save} disabled disabledReason="Fill in every field first">
+        Save
+      </Button>,
+    );
+    await user.tab();
+    const bubble = await screen.findByText('Fill in every field first', {
+      selector: '[data-side]',
+    });
+    expect(bubble).toBeVisible();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByText('Fill in every field first', { selector: '[data-side]' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
   });
 });
