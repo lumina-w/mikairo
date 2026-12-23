@@ -11,7 +11,7 @@ const meta = {
   argTypes: { preview: { control: false } },
   decorators: [
     (Story) => (
-      <div className="relative h-56 w-80">
+      <div className="relative h-56 w-full max-w-80">
         <Story />
       </div>
     ),

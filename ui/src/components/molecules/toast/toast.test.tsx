@@ -1,8 +1,11 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Toast, type ToastTone } from '@/components/molecules/toast';
+import { Toast, Toaster, dismissToast, toast, type ToastTone } from '@/components/molecules/toast';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const advance = (ms: number) =>
   act(() => {
@@ -34,7 +37,7 @@ describe('Toast', () => {
     );
   });
 
-  it('leads every tone with its own hidden icon', () => {
+  it('leads every tone with its own hidden icon (WCAG 1.4.1)', () => {
     const icons = (['success', 'info'] as ToastTone[]).map((tone) => {
       const { container, unmount } = render(<Toast tone={tone}>Message</Toast>);
       const icon = container.querySelector('svg[aria-hidden="true"]');
@@ -44,6 +47,49 @@ describe('Toast', () => {
       return name.split(' ').find((part) => part.startsWith('lucide-') && part !== 'lucide-icon');
     });
     expect(new Set(icons).size).toBe(2);
+  });
+
+  it('keeps its text and its buttons at 4.5:1 on the inverse surface, in light and dark (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      expect(contrastRatio(color['toast-fg'], color['toast-bg'])).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(color['toast-action-text'], color['toast-bg'])).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    }
+  });
+
+  it('draws a CanvasText border under forced colors, where the shadow disappears (WCAG 1.4.11)', () => {
+    render(<Toast>Habit saved</Toast>);
+    expect(screen.getByText('Habit saved').parentElement).toHaveClass(
+      'shadow-float',
+      'forced-colors:border',
+      'forced-colors:border-[CanvasText]',
+    );
+  });
+
+  it('neither rises nor drops under reduced motion, only fading in (WCAG 2.3.3)', () => {
+    render(<Toast>Habit saved</Toast>);
+    expect(screen.getByText('Habit saved').parentElement).toHaveClass('animate-toast-in');
+    const reduced = readFileSync('src/styles/theme.css', 'utf8').split(
+      '@media (prefers-reduced-motion: reduce)',
+    )[1];
+    expect(reduced).toMatch(
+      /\.animate-toast-in,[^{]*\{\s*animation: fade-in var\(--mk-motion-reduced-fade\)/,
+    );
+    advance(3200);
+    expect(screen.getByText('Habit saved').parentElement).toHaveClass(
+      'motion-reduce:translate-y-0',
+    );
+  });
+
+  it('is announced by the polite live region of the Toaster (WCAG 4.1.3)', () => {
+    render(<Toaster label="Notifications" />);
+    act(() => toast('Habit saved'));
+    const region = screen.getByRole('region', { name: 'Notifications' });
+    expect(region).toHaveAttribute('aria-live', 'polite');
+    expect(region).toHaveTextContent('Habit saved');
+    act(() => dismissToast());
   });
 
   it('carries no button unless the product asks for Undo or close', () => {
@@ -67,7 +113,7 @@ describe('Toast', () => {
     expect(screen.queryByText('Habit archived')).toBeNull();
   });
 
-  it('closes from the named close button', async () => {
+  it('closes from the named close button with Tab and Enter (WCAG 2.1.1, 4.1.2)', async () => {
     vi.useRealTimers();
     const user = userEvent.setup();
     const onDismiss = vi.fn();
@@ -82,7 +128,7 @@ describe('Toast', () => {
     await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1));
   });
 
-  it('hands the focus to the next control when its close button leaves', async () => {
+  it('hands the focus to the next control when its close button leaves (WCAG 2.4.3)', async () => {
     vi.useRealTimers();
     const user = userEvent.setup();
     render(
@@ -127,7 +173,7 @@ describe('Toast', () => {
     expect(screen.queryByText('Habit saved')).toBeNull();
   });
 
-  it('pauses while hovered and resumes with the time it had left', () => {
+  it('pauses while hovered and resumes with the time it had left (WCAG 2.2.1)', () => {
     const onDismiss = vi.fn();
     render(<Toast onDismiss={onDismiss}>Habit saved</Toast>);
     const toast = screen.getByText('Habit saved').parentElement as HTMLElement;
