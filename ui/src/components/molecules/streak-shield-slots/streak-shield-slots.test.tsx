@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 import {
   StreakShieldSlots,
   type StreakShieldSlotState,
@@ -21,7 +23,7 @@ describe('StreakShieldSlots', () => {
     expect(html).toContain('aria-label="1 of 3 shields"');
   });
 
-  it('is one image named by the label, with one slot per shield the person can hold', () => {
+  it('is one image named by the label, with one slot per shield the person can hold (WCAG 1.1.1)', () => {
     render(<StreakShieldSlots label="2 of 3 shields" max={3} owned={2} />);
     const row = screen.getByRole('img', { name: '2 of 3 shields' });
     expect(row).not.toHaveAttribute('tabindex');
@@ -53,7 +55,7 @@ describe('StreakShieldSlots', () => {
     expect(states('Shields')).toEqual(['empty']);
   });
 
-  it('paints each state with its own shape, so the state is not told by colour alone', () => {
+  it('paints each state with its own shape, so the state is not told by colour alone (WCAG 1.4.1)', () => {
     render(<StreakShieldSlots label="Shields" max={3} owned={1} used={1} />);
     const [filled, used, empty] = Array.from(
       screen.getByRole('img', { name: 'Shields' }).querySelectorAll('[data-state]'),
@@ -73,5 +75,20 @@ describe('StreakShieldSlots', () => {
   it('draws no used slot by default', () => {
     render(<StreakShieldSlots label="Shields" max={3} owned={2} />);
     expect(states('Shields')).not.toContain('used');
+  });
+
+  it('keeps the empty outline and the check mark at 3:1, in light and dark (WCAG 1.4.11)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const background of ['surface', 'bg'] as const)
+        expect(
+          contrastRatio(color['fg-subtle'], color[background]),
+          `fg-subtle on ${background} in ${mode}`,
+        ).toBeGreaterThanOrEqual(3);
+      expect(
+        contrastRatio(color['reward-text'], color['reward-subtle']),
+        `reward-text on reward-subtle in ${mode}`,
+      ).toBeGreaterThanOrEqual(3);
+    }
   });
 });

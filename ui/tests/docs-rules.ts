@@ -299,7 +299,6 @@ export const legacyPages = new Set([
   'molecules/segmented-control',
   'molecules/select-field',
   'molecules/stage-heading',
-  'molecules/streak-shield-slots',
   'molecules/tabs',
   'molecules/toast',
   'molecules/volume-field',
