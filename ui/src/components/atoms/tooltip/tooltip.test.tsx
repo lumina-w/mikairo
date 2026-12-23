@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Tooltip } from '@/components/atoms/tooltip';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const bubble = () => document.querySelector<HTMLElement>('[data-side]');
 
@@ -18,7 +20,7 @@ describe('Tooltip', () => {
     expect(html).not.toContain('data-side');
   });
 
-  it('describes its trigger, keeping an existing description', () => {
+  it('describes its trigger, keeping an existing description (WCAG 4.1.2)', () => {
     render(
       <Tooltip content="Fill in every field first">
         <button type="button" aria-describedby="hint">
@@ -33,7 +35,7 @@ describe('Tooltip', () => {
     );
   });
 
-  it('opens on focus and on hover, and closes with Escape and on blur', async () => {
+  it('opens on focus and on hover, and closes with Escape and on blur (WCAG 1.4.13, 2.1.1)', async () => {
     const user = userEvent.setup();
     render(
       <Tooltip content="Fill in every field first" side="bottom">
@@ -56,7 +58,7 @@ describe('Tooltip', () => {
     ).toBeVisible();
   });
 
-  it('stays open while the pointer moves onto the bubble', async () => {
+  it('stays open while the pointer moves onto the bubble (WCAG 1.4.13)', async () => {
     const user = userEvent.setup();
     render(
       <Tooltip content="Fill in every field first">
@@ -70,7 +72,7 @@ describe('Tooltip', () => {
   });
 
   it.each(['top', 'right', 'bottom', 'left'] as const)(
-    'places the bubble on the %s side',
+    'places the bubble on the %s side, hidden from assistive technology (WCAG 4.1.2)',
     (side) => {
       render(
         <Tooltip content="Why" side={side} defaultOpen>
@@ -129,5 +131,24 @@ describe('Tooltip', () => {
     );
     expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Why');
     expect(document.getElementById('reason')).toHaveClass('sr-only');
+  });
+
+  it('keeps the bubble text at 4.5:1 on the bubble, in light and dark (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      expect(
+        contrastRatio(tokens.color[mode]['toast-fg'], tokens.color[mode]['toast-bg']),
+        `toast-fg on toast-bg in ${mode}`,
+      ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('draws a CanvasText border under forced colors, where the shadow disappears (WCAG 1.4.11)', () => {
+    render(
+      <Tooltip content="Why" open>
+        <button type="button">Save</button>
+      </Tooltip>,
+    );
+    expect(bubble()?.className.split(' ')).toEqual(
+      expect.arrayContaining(['forced-colors:border', 'forced-colors:border-[CanvasText]']),
+    );
   });
 });
