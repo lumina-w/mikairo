@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { TrendLine } from '@/components/organisms/trend-line';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const points = [
   { label: 'W1', text: 'Week 1: 5', value: 5 },
@@ -15,7 +17,7 @@ const props = {
 };
 
 describe('TrendLine', () => {
-  it('is an image named by its label over a line of the points', () => {
+  it('is an image named by its label over a line of the points (WCAG 1.1.1)', () => {
     const { container } = render(<TrendLine {...props} />);
     expect(screen.getByRole('img', { name: 'Water per week' })).toBeInTheDocument();
     expect(container.querySelector('[data-part="line"]')).toHaveAttribute(
@@ -24,7 +26,7 @@ describe('TrendLine', () => {
     );
   });
 
-  it('draws each guide dashed at its value, with its name', () => {
+  it('draws each guide dashed at its value, with its name (WCAG 1.4.1)', () => {
     const { container } = render(
       <TrendLine {...props} guides={[{ label: 'Minimum', value: 8 }]} />,
     );
@@ -34,7 +36,7 @@ describe('TrendLine', () => {
     expect(screen.getByText('Minimum')).toBeInTheDocument();
   });
 
-  it('reaches a running period with a dashed segment and a hollow point', () => {
+  it('reaches a running period with a dashed segment and a hollow point (WCAG 1.4.1)', () => {
     const { container } = render(
       <TrendLine {...props} points={[...points.slice(0, 2), { ...points[2]!, open: true }]} />,
     );
@@ -49,9 +51,20 @@ describe('TrendLine', () => {
     expect(labels.map((label) => label.textContent)).toEqual(['W1', 'W3']);
   });
 
-  it('repeats every period in a table', () => {
+  it('repeats every period in a table (WCAG 1.1.1)', () => {
     render(<TrendLine {...props} />);
-    expect(screen.getByRole('table', { name: 'Water per week' })).toBeInTheDocument();
+    const table = screen.getByRole('table', { name: 'Water per week' });
+    expect(table.parentElement).toHaveClass('sr-only');
     expect(screen.getByRole('cell', { name: 'Week 2: 10' })).toBeInTheDocument();
+  });
+
+  it('keeps the line at 3:1 against the surface, in both themes (WCAG 1.4.11)', () => {
+    const { container } = render(<TrendLine {...props} />);
+    expect(container.querySelector('[data-part="line"]')).toHaveClass('stroke-action');
+    for (const mode of ['light', 'dark'] as const)
+      expect(
+        contrastRatio(tokens.color[mode].action, tokens.color[mode].surface),
+        `action line on surface in ${mode}`,
+      ).toBeGreaterThanOrEqual(3);
   });
 });

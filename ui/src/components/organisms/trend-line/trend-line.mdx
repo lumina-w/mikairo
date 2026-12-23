@@ -27,9 +27,11 @@ A trend line shows a value over periods, such as the weekly total of a habit fro
 5. **Labels:** the short names of the periods, every `labelEvery` counted from the newest.
 6. **Table:** visually hidden, one row per period.
 
-<ThemePreview of={TrendLineStories.Playground} />
+<ThemePreview of={TrendLineStories.Playground} layout="light" />
 
 ## Variants
+
+The same line, shaped by the periods it shows.
 
 ### Closed periods
 
@@ -39,7 +41,15 @@ The line through every period, ending on a filled point.
 
 **When not to use:** with a running period last; mark it `open`.
 
-<ThemePreview of={TrendLineStories.Playground} />
+<ThemePreview of={TrendLineStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Line', token: '--mk-color-action', utility: 'stroke-action', value: '2.5 px' },
+    { part: 'Area', token: '--mk-color-action-subtle', utility: 'fill-action-subtle' },
+  ]}
+/>
 
 ### Running period
 
@@ -49,7 +59,15 @@ The last segment dashed, to a hollow point (`open`).
 
 **When not to use:** for a closed period with a low value.
 
-<ThemePreview of={TrendLineStories.OpenPeriod} />
+<ThemePreview of={TrendLineStories.OpenPeriod} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Running segment', token: '--mk-color-action', value: 'dashed' },
+    { part: 'Hollow point', token: '--mk-color-surface', utility: 'bg-surface' },
+  ]}
+/>
 
 ### Percentages
 
@@ -59,7 +77,15 @@ A compliance from 0 to 100, with the thresholds as guides.
 
 **When not to use:** without `max`; the top would follow the best period.
 
-<ThemePreview of={TrendLineStories.Compliance} />
+<ThemePreview of={TrendLineStories.Compliance} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Guides', token: '--mk-color-border', utility: 'stroke-border', value: 'dashed, 1 px' },
+    { part: 'Guide names', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
 
 ### Many periods
 
@@ -69,64 +95,139 @@ Every nth label, counted from the newest (`labelEvery`).
 
 **When not to use:** to hide periods from the table; it keeps them all.
 
-<ThemePreview of={TrendLineStories.ManyPeriods} />
+<ThemePreview of={TrendLineStories.ManyPeriods} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Labels',
+      token: '--mk-text-style-caption-font-size',
+      utility: 'text-fg-muted',
+      value: 'caption',
+    },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>One size: 140 px high, as wide as its column; the line stretches, its width does not.</td>
-      <td>Every column, from a 320 px phone.</td>
-      <ThemePreview of={TrendLineStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+TrendLine has one size.
+
+### Default
+
+140 px high, as wide as its column; the line stretches, its width does not.
+
+**When to use:** every column, from a 320 px phone.
+
+**When not to use:** a sparkline inside a row; it needs its own column.
+
+<ThemePreview of={TrendLineStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chart', utility: 'h-35 w-full', value: '140 px high' }]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Closed</td>
-      <td>Every period closed: a solid line to a filled point.</td>
-      <ThemePreview of={TrendLineStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Running (<code>open</code>)
-      </td>
-      <td>The newest period still runs: a dashed segment to a hollow point.</td>
-      <ThemePreview of={TrendLineStories.OpenPeriod} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The chart is static: it takes no focus, and its table carries the values.
+
+### Closed
+
+Every period closed: a solid line to a filled point.
+
+**When to use:** shown by itself when no period is `open`.
+
+**When not to use:** a running period; it would read as a drop.
+
+<ThemePreview of={TrendLineStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Last point', token: '--mk-color-action', utility: 'bg-action', value: 'filled' }]}
+/>
+
+### Running
+
+`open`: the newest period still runs, so a dashed segment reaches a hollow point.
+
+**When to use:** the current week, month or quarter.
+
+**When not to use:** a closed period.
+
+<ThemePreview of={TrendLineStories.OpenPeriod} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Last point',
+      token: '--mk-color-surface',
+      utility: 'bg-surface border-action',
+      value: 'hollow',
+    },
+  ]}
+/>
+
+## Responsive
+
+The chart fills its column at every size; only the labels thin out with `labelEvery`.
+
+### Phone
+
+Below 768 px the chart takes the width of the page; with many periods, set `labelEvery`.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TrendLineStories.ManyPeriods} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chart', utility: 'w-full', value: 'width of the page' }]}
+/>
+
+### Tablet
+
+From 768 px the chart takes the width of its column; the height stays 140 px.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TrendLineStories.Compliance} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chart', utility: 'h-35 w-full', value: 'width of the column' }]}
+/>
+
+### Desktop
+
+From 1024 px the chart keeps the width of its column; the line stretches, its stroke does not.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TrendLineStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Line', utility: 'non-scaling-stroke', value: '2.5 px at any width' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Line and point', token: '--mk-color-action' },
-    { part: 'Area', token: '--mk-color-action-subtle' },
-    { part: 'Guides', token: '--mk-color-border' },
-    { part: 'Labels', token: '--mk-color-fg-muted' },
-    { part: 'Hollow point', token: '--mk-color-surface' },
+    { part: 'Line and point', token: '--mk-color-action', utility: 'stroke-action' },
+    { part: 'Area', token: '--mk-color-action-subtle', utility: 'fill-action-subtle' },
+    { part: 'Guides', token: '--mk-color-border', utility: 'stroke-border' },
+    { part: 'Labels', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Hollow point', token: '--mk-color-surface', utility: 'bg-surface' },
   ]}
 />
 
@@ -138,8 +239,8 @@ Each point takes the period's `total_value` in the unit the person sees, or its 
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The chart is an image named by `label`, and a hidden table repeats every period with its value in words. Verified by `src/components/organisms/trend-line/trend-line.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A running period differs by its dashed segment and its hollow point, and each guide carries its name. Verified by `src/components/organisms/trend-line/trend-line.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The chart is an image named by `label`, and a hidden table repeats every period with its value in words.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A running period differs by its dashed segment and its hollow point, and each guide carries its name.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphical objects reach 3:1. The line in `action` reaches 3:1 against `surface` in both themes.
 
 <table>

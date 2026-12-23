@@ -170,23 +170,26 @@ export function TrendLine({
           ) : null,
         )}
       </div>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{tableHeaders.period}</th>
-            <th scope="col">{tableHeaders.value}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {points.map((point, index) => (
-            <tr key={`${point.label}-${index}`}>
-              <th scope="row">{point.label}</th>
-              <td>{point.text}</td>
+      {/* A table ignores its own 1 px width, so the hidden wrapper clips it. */}
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{tableHeaders.period}</th>
+              <th scope="col">{tableHeaders.value}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {points.map((point, index) => (
+              <tr key={`${point.label}-${index}`}>
+                <th scope="row">{point.label}</th>
+                <td>{point.text}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
