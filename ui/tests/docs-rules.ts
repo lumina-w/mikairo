@@ -281,7 +281,6 @@ export const legacyPages = new Set([
   'atoms/time-option',
   'atoms/tooltip',
   'atoms/visually-hidden',
-  'molecules/habit-card-skeleton',
   'molecules/habit-result-row',
   'molecules/habit-row',
   'molecules/inline-text-field',
@@ -454,12 +453,27 @@ export function docsOverflowProblems(): string[] {
   }
   for (const card of Array.from(document.querySelectorAll<HTMLElement>('[data-theme-preview]'))) {
     const box = card.getBoundingClientRect();
+    // A part hidden by an overflow box inside the card, such as the moving loading bar of a
+    // SkeletonRegion, is clipped by the story itself, not by the card.
+    const clippedInside = (element: HTMLElement) => {
+      for (
+        let parent = element.parentElement;
+        parent && parent !== card;
+        parent = parent.parentElement
+      ) {
+        if (getComputedStyle(parent).overflowX === 'visible') continue;
+        const frame = parent.getBoundingClientRect();
+        if (frame.left >= box.left - 1 && frame.right <= box.right + 1) return true;
+      }
+      return false;
+    };
     const clipped = Array.from(card.querySelectorAll<HTMLElement>('*')).find((element) => {
       const inner = element.getBoundingClientRect();
       return (
         inner.width > 0 &&
         (inner.left < box.left - 1 || inner.right > box.right + 1) &&
-        getComputedStyle(element).position !== 'fixed'
+        getComputedStyle(element).position !== 'fixed' &&
+        !clippedInside(element)
       );
     });
     if (clipped)

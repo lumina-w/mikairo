@@ -17,6 +17,7 @@ test('finds the overflow of a bad page', async ({ page }) => {
     readFileSync(join(process.cwd(), 'tests/fixtures/overflowing-docs.html'), 'utf8'),
   );
   const problems = await page.evaluate(docsOverflowProblems);
+  // The moving bar clipped by its own box inside the dark card is not a problem.
   expect(problems).toHaveLength(3);
   expect(problems[0]).toMatch(/^the page scrolls sideways .*<code> "src\/components/);
   expect(problems[1]).toMatch(/^a light preview clips its story \(288 px in 150 px\)$/);
