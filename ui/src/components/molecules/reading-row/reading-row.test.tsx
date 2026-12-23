@@ -7,7 +7,7 @@ import { ReadingRow } from '@/components/molecules/reading-row';
 const deleteLabel = (date: string) => `Delete the value of ${date}`;
 
 describe('ReadingRow', () => {
-  it('renders on the server with its day, value and note', () => {
+  it('renders on the server with its day in a time element, value and note (WCAG 1.3.1)', () => {
     const html = renderToStaticMarkup(
       <ReadingRow date="2026-12-14" locale="en-US" value={76} unit="kg" note="After the trip" />,
     );
@@ -37,7 +37,7 @@ describe('ReadingRow', () => {
     expect(screen.getByText('45%')).toBeInTheDocument();
   });
 
-  it('marks the starting value with a pill and never offers to delete it', () => {
+  it('marks the starting value with a pill in words and never offers to delete it (WCAG 1.4.1)', () => {
     const { container } = render(
       <ReadingRow
         date="2026-12-01"
@@ -52,7 +52,7 @@ describe('ReadingRow', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('deletes a reading from a button named with its day, reached with Tab', async () => {
+  it('deletes a reading from a button named with its day, reached with Tab (WCAG 2.1.1, 4.1.2)', async () => {
     const user = userEvent.setup();
     const onDelete = vi.fn();
     render(
@@ -95,7 +95,7 @@ describe('ReadingRow', () => {
     expect(button).toHaveAccessibleDescription('You are offline');
   });
 
-  it('is busy while the reading is deleted', async () => {
+  it('is busy while the reading is deleted (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onDelete = vi.fn();
     render(
@@ -115,7 +115,7 @@ describe('ReadingRow', () => {
     expect(onDelete).not.toHaveBeenCalled();
   });
 
-  it('is at least 44 px high and renders as a list item with a divider', () => {
+  it('is at least 44 px high and renders as a list item with a divider (WCAG 1.3.1)', () => {
     render(
       <ul>
         <ReadingRow as="li" divider date="2026-12-14" locale="en-US" value={76} />
@@ -126,5 +126,18 @@ describe('ReadingRow', () => {
     expect(items).toHaveLength(2);
     expect(items[0]).toHaveClass('min-h-tap');
     expect(items[1]).toHaveClass('not-first:border-t');
+  });
+
+  it('gives the delete button a 44 px target (WCAG 2.5.8)', () => {
+    render(
+      <ReadingRow
+        date="2026-12-14"
+        locale="en-US"
+        value={76}
+        onDelete={() => undefined}
+        deleteLabel={deleteLabel}
+      />,
+    );
+    expect(screen.getByRole('button')).toHaveClass('size-tap');
   });
 });
