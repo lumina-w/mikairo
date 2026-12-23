@@ -1,13 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ProgressBar } from '@/components/atoms/progress-bar';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const base = { label: 'Pages read', max: 20, value: 8, valueText: '8 of 20 pages' };
 const part = (name: string) =>
   screen.getByRole('progressbar').querySelector<HTMLElement>(`[data-part="${name}"]`);
 
 describe('ProgressBar', () => {
-  it('is a named progressbar with its range, value and words', () => {
+  it('is a named progressbar with its range, value and words (WCAG 1.1.1, 4.1.2)', () => {
     render(<ProgressBar {...base} />);
     const bar = screen.getByRole('progressbar', { name: 'Pages read' });
     expect(bar).toHaveAttribute('aria-valuemin', '0');
@@ -25,7 +27,7 @@ describe('ProgressBar', () => {
     expect(part('fill')).toHaveStyle({ width: '0%' });
   });
 
-  it('draws no marker by default, and each marker where its value falls', () => {
+  it('draws no marker by default, and each marker where its value falls, apart by place (WCAG 1.4.1)', () => {
     const { rerender } = render(<ProgressBar {...base} />);
     for (const name of ['minimum', 'goal', 'pace']) expect(part(name)).toBeNull();
     rerender(<ProgressBar {...base} minimum={15} goalMarker pace={10} />);
@@ -53,7 +55,7 @@ describe('ProgressBar', () => {
     expect(screen.getByRole('progressbar').className).toContain('h-(--mk-size-progress-track-sm)');
   });
 
-  it('dims a disabled bar, which keeps its value and words for assistive technology', () => {
+  it('dims a disabled bar, which keeps its value and words for assistive technology (WCAG 4.1.2)', () => {
     render(<ProgressBar {...base} disabled valueText="8 of 20 pages, goal closed" />);
     const bar = screen.getByRole('progressbar');
     expect(bar).toHaveAttribute('data-disabled', 'true');
@@ -61,9 +63,18 @@ describe('ProgressBar', () => {
     expect(bar.className).toContain('opacity-(--mk-opacity-disabled)');
   });
 
-  it('moves the fill with the base motion, which reduced motion sets to zero', () => {
+  it('moves the fill with the base motion, which reduced motion sets to zero (WCAG 2.3.3)', () => {
     render(<ProgressBar {...base} />);
     expect(part('fill')?.className).toContain('duration-base');
     expect(part('fill')?.className).toContain('ease-standard');
+  });
+
+  it('keeps every marker at 3:1 against its surface halo, in both themes (WCAG 1.4.11)', () => {
+    for (const mode of ['light', 'dark'] as const)
+      for (const role of ['fg', 'fg-subtle', 'action'] as const)
+        expect(
+          contrastRatio(tokens.color[mode][role], tokens.color[mode].surface),
+          `${role} marker on its surface halo in ${mode}`,
+        ).toBeGreaterThanOrEqual(3);
   });
 });

@@ -29,211 +29,276 @@ ProgressBar uses no other component of the library: the track, the fill and the 
 4. **Goal marker (optional):** the same shape in `fg-subtle` at the end of the track, with `goalMarker`.
 5. **Pace marker (optional):** the same shape in `action` at `pace / max`.
 
-<ThemePreview of={ProgressBarStories.Playground} />
+<ThemePreview of={ProgressBarStories.Playground} layout="light" />
 
 ## Variants
 
-### Tones
+`tone` paints the fill with the colour role of the same name; `action` by default. The product picks it, since only it knows the rule: the minimum reached, the goal reached or behind the pace. Markers are combined from `minimum`, `goalMarker` and `pace`; each is a 2 by 14 px bar with a `surface` halo, so it stays visible on the fill and on the track.
 
-`tone` paints the fill with the colour role of the same name; `action` by default. The product picks it, since only it knows the rule: the minimum reached, the goal reached or behind the pace.
+### Action tone
 
-<table>
-  <thead>
-    <tr>
-      <th>Tone</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>action</code>
-      </td>
-      <td>In progress, the default.</td>
-      <ThemePreview of={ProgressBarStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>success</code>
-      </td>
-      <td>The minimum is reached.</td>
-      <ThemePreview of={ProgressBarStories.Success} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>achievement</code>
-      </td>
-      <td>The goal is reached.</td>
-      <ThemePreview of={ProgressBarStories.Achievement} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>warning</code>
-      </td>
-      <td>Behind the pace.</td>
-      <ThemePreview of={ProgressBarStories.Warning} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`tone="action"`, the default: in progress.
 
-### Markers
+**When to use:** progress that has not reached its minimum or goal.
 
-Markers are combined from three props: `minimum`, `goalMarker` and `pace`. Each is a 2 by 14 px bar with a `surface` halo, so it stays visible on the fill and on the track.
+**When not to use:** progress behind the pace; use `warning`.
 
-<table>
-  <thead>
-    <tr>
-      <th>Markers</th>
-      <th>Props</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>None</td>
-      <td>None</td>
-      <td>A plain amount towards a goal.</td>
-      <ThemePreview of={ProgressBarStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Minimum</td>
-      <td>
-        <code>minimum</code>
-      </td>
-      <td>A habit with a minimum below its goal.</td>
-      <ThemePreview of={ProgressBarStories.Minimum} layout="cells" />
-    </tr>
-    <tr>
-      <td>Minimum and goal</td>
-      <td>
-        <code>minimum</code>, <code>goalMarker</code>
-      </td>
-      <td>The same, with the end of the track marked.</td>
-      <ThemePreview of={ProgressBarStories.MinimumAndGoal} layout="cells" />
-    </tr>
-    <tr>
-      <td>Pace</td>
-      <td>
-        <code>pace</code>
-      </td>
-      <td>A goal of a period: where the value should be by now.</td>
-      <ThemePreview of={ProgressBarStories.Pace} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+<ThemePreview of={ProgressBarStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill, action', token: '--mk-color-action', utility: 'bg-action' }]}
+/>
+
+### Success tone
+
+`tone="success"`: the minimum is reached.
+
+**When to use:** a habit whose minimum is met.
+
+**When not to use:** a goal fully reached; use `achievement`.
+
+<ThemePreview of={ProgressBarStories.Success} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill, success', token: '--mk-color-success', utility: 'bg-success' }]}
+/>
+
+### Achievement tone
+
+`tone="achievement"`: the goal is reached.
+
+**When to use:** a goal reached or passed.
+
+**When not to use:** a minimum only; use `success`.
+
+<ThemePreview of={ProgressBarStories.Achievement} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill, achievement', token: '--mk-color-achievement', utility: 'bg-achievement' }]}
+/>
+
+### Warning tone
+
+`tone="warning"`: behind the pace.
+
+**When to use:** a goal of a period that is behind its pace, with the pace marker.
+
+**When not to use:** a goal with no pace; nothing is late.
+
+<ThemePreview of={ProgressBarStories.Warning} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill, warning', token: '--mk-color-warning', utility: 'bg-warning' }]}
+/>
+
+### Minimum marker
+
+`minimum`: a bar in `fg` where the minimum falls; hidden when the minimum is not below `max`.
+
+**When to use:** a habit with a minimum below its goal.
+
+**When not to use:** a minimum equal to the goal; the marker hides itself.
+
+<ThemePreview of={ProgressBarStories.Minimum} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Minimum marker', token: '--mk-color-fg', utility: 'bg-fg' }]}
+/>
+
+### Minimum and goal markers
+
+`minimum` with `goalMarker`: the end of the track marked in `fg-subtle` too.
+
+**When to use:** a bar whose end must read as the goal, next to a minimum.
+
+**When not to use:** a plain amount; the end of the track already is the goal.
+
+<ThemePreview of={ProgressBarStories.MinimumAndGoal} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Goal marker', token: '--mk-color-fg-subtle', utility: 'bg-fg-subtle' }]}
+/>
+
+### Pace marker
+
+`pace`: a bar in `action` where the value should be by now.
+
+**When to use:** a goal of a period: where the value should be by now.
+
+**When not to use:** a goal with no period.
+
+<ThemePreview of={ProgressBarStories.Pace} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Pace marker', value: 'action, at pace / max' }]} />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Track height token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>progress-track</code> (8 px)
-      </td>
-      <td>The default, in a detail view.</td>
-      <ThemePreview of={ProgressBarStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>
-        <code>progress-track-sm</code> (4 px)
-      </td>
-      <td>In a card or a list row.</td>
-      <ThemePreview of={ProgressBarStories.Small} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`size` sets the track height; the markers keep their 14 px height at both sizes, centred on the track.
 
-The markers keep their 14 px height at both sizes, centred on the track.
+### Medium
+
+`size="md"`, the default: an 8 px track.
+
+**When to use:** a detail view.
+
+**When not to use:** a card or a list row; use `sm`.
+
+<ThemePreview of={ProgressBarStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Track, md',
+      token: '--mk-size-progress-track',
+      utility: 'h-(--mk-size-progress-track)',
+    },
+  ]}
+/>
+
+### Small
+
+`size="sm"`: a 4 px track.
+
+**When to use:** a card or a list row.
+
+**When not to use:** a detail view; it is too thin to read there.
+
+<ThemePreview of={ProgressBarStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Track, sm',
+      token: '--mk-size-progress-track-sm',
+      utility: 'h-(--mk-size-progress-track-sm)',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Empty</td>
-      <td>
-        <code>value</code> is 0 or less: the track shows alone.
-      </td>
-      <ThemePreview of={ProgressBarStories.Empty} layout="cells" />
-    </tr>
-    <tr>
-      <td>Partial</td>
-      <td>
-        <code>value</code> is between 0 and <code>max</code>: the fill covers its share.
-      </td>
-      <ThemePreview of={ProgressBarStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Complete</td>
-      <td>
-        <code>value</code> is <code>max</code> or more: the fill covers the whole track and stops
-        there.
-      </td>
-      <ThemePreview of={ProgressBarStories.Complete} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>)
-      </td>
-      <td>
-        Progress that can no longer change, such as a closed goal: dimmed with the{' '}
-        <code>disabled</code> opacity, while <code>valueText</code> says it in words.
-      </td>
-      <ThemePreview of={ProgressBarStories.Disabled} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+ProgressBar is not interactive: it has no hover, focus or pressed look. Under reduced motion the fill jumps to its new width.
 
-ProgressBar is not interactive: it has no hover, focus or pressed look. A change of `value` moves the fill with the `base` duration and the `standard` easing; under reduced motion the duration is 0, so the fill jumps to its new width.
+### Empty
+
+`value` is 0 or less: the track shows alone.
+
+**When to use:** progress that has not started.
+
+**When not to use:** to hide a goal with no progress; the empty track says it.
+
+<ThemePreview of={ProgressBarStories.Empty} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Fill, empty', value: '0%' }]} />
+
+### Partial
+
+`value` is between 0 and `max`: the fill covers its share.
+
+**When to use:** progress under way.
+
+**When not to use:** a value that is not a share of a whole.
+
+<ThemePreview of={ProgressBarStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Fill, partial', value: 'value / max' }]} />
+
+### Complete
+
+`value` is `max` or more: the fill covers the whole track and stops there.
+
+**When to use:** a goal reached or passed, with the achievement tone.
+
+**When not to use:** to show how far past the goal it went; say it in words.
+
+<ThemePreview of={ProgressBarStories.Complete} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Fill, complete', value: '100%, capped' }]} />
+
+### Disabled
+
+`disabled`: progress that can no longer change, such as a closed goal. It is dimmed, while `valueText` says it in words.
+
+**When to use:** a closed goal or a paused habit.
+
+**When not to use:** a goal that is only behind; use the warning tone.
+
+<ThemePreview of={ProgressBarStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Disabled',
+      token: '--mk-opacity-disabled',
+      utility: 'opacity-(--mk-opacity-disabled)',
+    },
+  ]}
+/>
+
+## Responsive
+
+The bar fills the width of its container at every width.
+
+### Phone
+
+Below 768 px the track fills its row; the markers keep their place as a share of it.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ProgressBarStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', utility: 'w-full', value: 'container' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ProgressBarStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Bar at tablet', value: 'container width' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ProgressBarStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Bar at desktop', value: 'container width' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Track', token: '--mk-color-track' },
-    { part: 'Track and fill', token: '--mk-radius-full' },
-    { part: 'Track (md)', token: '--mk-size-progress-track' },
-    { part: 'Track (sm)', token: '--mk-size-progress-track-sm' },
-    { part: 'Fill (action)', token: '--mk-color-action' },
-    { part: 'Fill (success)', token: '--mk-color-success' },
-    { part: 'Fill (achievement)', token: '--mk-color-achievement' },
-    { part: 'Fill (warning)', token: '--mk-color-warning' },
-    { part: 'Marker', token: '--mk-size-progress-marker-width' },
-    { part: 'Marker', token: '--mk-size-progress-marker-height' },
+    { part: 'Track', token: '--mk-color-track', utility: 'bg-track' },
+    { part: 'Track and fill corners', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Marker width', token: '--mk-size-progress-marker-width' },
+    { part: 'Marker height', token: '--mk-size-progress-marker-height' },
     { part: 'Marker halo', token: '--mk-color-surface' },
-    { part: 'Minimum marker', token: '--mk-color-fg' },
-    { part: 'Goal marker', token: '--mk-color-fg-subtle' },
-    { part: 'Pace marker', token: '--mk-color-action' },
-    { part: 'Disabled', token: '--mk-opacity-disabled' },
-    { part: 'Fill motion', token: '--mk-motion-duration-base' },
-    { part: 'Fill motion', token: '--mk-motion-easing-standard' },
+    { part: 'Fill motion duration', token: '--mk-motion-duration-base', utility: 'duration-base' },
+    { part: 'Fill motion easing', token: '--mk-motion-easing-standard', utility: 'ease-standard' },
   ]}
 />
 
@@ -245,11 +310,11 @@ ProgressBar is not interactive: it has no hover, focus or pressed look. A change
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. `valueText` says the value, the minimum and the pace in words, since the markers are only drawn. Verified by `src/components/atoms/progress-bar/progress-bar.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The tone repeats what the length of the fill and the words already say; the markers differ by place as well as colour. Verified by `src/components/atoms/progress-bar/progress-bar.test.tsx`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphics needed to understand the content have a contrast ratio of at least 3:1. The markers are separated from the fill and the track by their `surface` halo. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`; axe does not measure graphics, so the ratio of each marker is not yet verified by a test.
-- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. The fill moves with the `base` duration, which reduced motion sets to 0. Verified by `src/components/atoms/progress-bar/progress-bar.test.tsx`, which checks the `base` duration on the fill, and `tests/foundations.test.ts`, which checks that reduced motion sets it to 0.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Elements expose their name, role and value. A `progressbar` named by `label`, with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext`; a disabled bar keeps them, and its `valueText` says that the progress is closed, since a progress bar has no disabled state in ARIA. Verified by `src/components/atoms/progress-bar/progress-bar.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. `valueText` says the value, the minimum and the pace in words, since the markers are only drawn.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The tone repeats what the length of the fill and the words already say; the markers differ by place as well as colour.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphics needed to understand the content have a contrast ratio of at least 3:1. The markers are separated from the fill and the track by their `surface` halo, and each marker colour has 3:1 against it in both themes.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. The fill moves with the `base` duration, which reduced motion sets to 0.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Elements expose their name, role and value. A `progressbar` named by `label`, with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext`; a disabled bar keeps them, and its `valueText` says that the progress is closed, since a progress bar has no disabled state in ARIA.
 
 ProgressBar takes no keyboard input: it is not focusable, and a screen reader reads its name and `valueText` where it sits.
 
