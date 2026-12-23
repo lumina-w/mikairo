@@ -30,7 +30,7 @@ It is built from these library components:
 4. **Message:** the helper, or the error in its place.
 5. **Hidden input (`name` only):** the volume in whole millilitres, sent with the form.
 
-<ThemePreview of={VolumeFieldStories.Playground} />
+<ThemePreview of={VolumeFieldStories.Playground} layout="light" />
 
 ## Variants
 
@@ -46,121 +46,228 @@ A volume that is not whole litres, such as 1500 ml or 250 ml, opens in millilitr
 
 <ThemePreview of={VolumeFieldStories.Milliliters} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Unit segment',
+      component: 'Molecules/NumberWithUnit',
+      token: '--mk-color-surface-sunken',
+      value: 'ml',
+    },
+  ]}
+/>
+
 ### Litres
 
-A volume of whole litres, such as 2000 ml, opens in litres and reads 2. In litres the person may type a fraction, written with the locale's separator (1.5 in `en`, 1,5 in `es-CO`), which the field rounds to whole millilitres.
+A volume of whole litres, such as 2000 ml, opens in litres and reads 2. In litres the person may type a fraction, written with the locale's separator (1.5 in `en`, 1,5 in `es-CO`), which the field rounds to whole millilitres. The preview is `es-CO`.
 
 **When to use:** large volumes, such as a daily water target.
 
 **When not to use:** to store litres; the value is always millilitres.
 
-<ThemePreview of={VolumeFieldStories.Liters} />
-
 <ThemePreview of={VolumeFieldStories.SpanishLiters} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Unit menu', token: '--mk-color-surface-elevated' },
+    { part: 'Unit menu', component: 'Atoms/Popover', token: '--mk-color-surface-elevated' },
     { part: 'Active unit', token: '--mk-color-action-subtle' },
   ]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Height token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>control-md</code>
-      </td>
-      <td>The default (44 px), for the habit form.</td>
-      <ThemePreview of={VolumeFieldStories.Milliliters} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code>
-      </td>
-      <td>
-        <code>control-lg</code>
-      </td>
-      <td>48 px, for the onboarding forms, next to 48 px fields.</td>
-      <ThemePreview of={VolumeFieldStories.Large} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Two heights, the ones of the fields around it.
+
+### Medium
+
+The default `md` (44 px), for the habit form.
+
+**When to use:** the habit form and any 44 px form.
+
+**When not to use:** next to 48 px fields; use `lg`.
+
+<ThemePreview of={VolumeFieldStories.Milliliters} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Height',
+      component: 'Molecules/NumberWithUnit',
+      token: '--mk-size-control-md',
+      utility: 'h-control-md',
+    },
+  ]}
+/>
+
+### Large
+
+`size="lg"` (48 px), for the onboarding forms, next to 48 px fields.
+
+**When to use:** the onboarding forms.
+
+**When not to use:** the habit form; keep `md`.
+
+<ThemePreview of={VolumeFieldStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Height',
+      component: 'Molecules/NumberWithUnit',
+      token: '--mk-size-control-lg',
+      utility: 'h-control-lg',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>The field is empty, in millilitres, with the placeholder and the helper.</td>
-      <ThemePreview of={VolumeFieldStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Required (<code>required</code>)
-      </td>
-      <td>The label carries a red asterisk and an empty value fails.</td>
-      <ThemePreview of={VolumeFieldStories.Required} layout="cells" />
-    </tr>
-    <tr>
-      <td>Filled</td>
-      <td>The volume in the unit it reads best in: 1500 ml, or 2 L for 2000 ml.</td>
-      <ThemePreview of={VolumeFieldStories.Liters} layout="cells" />
-    </tr>
-    <tr>
-      <td>Error</td>
-      <td>
-        The volume fails a check, always measured in millilitres, or the product passes{' '}
-        <code>error</code>: the error replaces the helper and is announced.
-      </td>
-      <ThemePreview of={VolumeFieldStories.Invalid} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>)
-      </td>
-      <td>
-        The volume cannot change now: the unit menu turns into plain text, and a Tooltip gives{' '}
-        <code>disabledReason</code>.
-      </td>
-      <ThemePreview of={VolumeFieldStories.Disabled} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Empty, required, filled, in error or disabled.
+
+### Rest
+
+The field is empty, in millilitres, with the placeholder and the helper.
+
+**When to use:** a new habit with no target yet.
+
+**When not to use:** a habit that has a target; pass it as `value` or `defaultValue`.
+
+<ThemePreview of={VolumeFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Helper', component: 'Molecules/FieldMessage', token: '--mk-color-fg-muted' }]}
+/>
+
+### Required
+
+`required`: the label carries a red asterisk and an empty value fails.
+
+**When to use:** a volume the form cannot do without.
+
+**When not to use:** an optional volume; leave `required` out.
+
+<ThemePreview of={VolumeFieldStories.Required} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Asterisk', component: 'Atoms/Label', token: '--mk-color-danger-text' }]}
+/>
+
+### Filled
+
+The volume in the unit it reads best in: 1500 ml, or 2 L for 2000 ml.
+
+**When to use:** shown by itself once the field holds a volume.
+
+**When not to use:** never set by the product beyond the value.
+
+<ThemePreview of={VolumeFieldStories.Liters} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Number', token: '--mk-color-fg', utility: 'tabular-nums' }]}
+/>
+
+### Error
+
+The volume fails a check, always measured in millilitres, or the product passes `error`: the error replaces the helper and is announced.
+
+**When to use:** a volume out of range, or an error the server returned.
+
+**When not to use:** a hint before the person types; use the helper.
+
+<ThemePreview of={VolumeFieldStories.Invalid} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Border', token: '--mk-color-danger' },
+    { part: 'Message', component: 'Molecules/FieldMessage', token: '--mk-color-danger-text' },
+  ]}
+/>
+
+### Disabled
+
+`disabled`: the volume cannot change now. The unit menu turns into plain text, and a Tooltip gives `disabledReason`.
+
+**When to use:** a value the person cannot edit at this moment, with its reason.
+
+**When not to use:** to hide the field; it stays and says why.
+
+<ThemePreview of={VolumeFieldStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Field', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+## Responsive
+
+The field fills the width of its form at every size.
+
+### Phone
+
+Below 768 px the field takes the width of the form column; the unit menu keeps its width.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={VolumeFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Field', utility: 'w-full', value: 'width of the form' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes; the form sets the width.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={VolumeFieldStories.Milliliters} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Unit segment', component: 'Molecules/NumberWithUnit', value: 'width of its unit' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={VolumeFieldStories.Liters} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Input', component: 'Atoms/Input', value: 'takes the rest of the row' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
     { part: 'Box', token: '--mk-color-surface' },
     { part: 'Border', token: '--mk-color-border-control' },
-    { part: 'Border (error)', token: '--mk-color-danger' },
-    { part: 'Unit segment', token: '--mk-color-surface-sunken' },
-    { part: 'Height (md)', token: '--mk-size-control-md' },
-    { part: 'Height (lg)', token: '--mk-size-control-lg' },
+    { part: 'Radius', token: '--mk-radius-control', utility: 'rounded-control' },
     { part: 'Focus outline', token: '--mk-color-action' },
   ]}
 />
@@ -173,10 +280,10 @@ Every volume the field takes or gives is in millilitres: `value` and `defaultVal
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The input is named by the label and the shown unit together, so a screen reader reads Daily target L, and described by the message. Verified by `src/components/molecules/volume-field/volume-field.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Tab reaches the input and the unit button; the unit menu follows the arrow keys. Verified by `src/components/molecules/number-with-unit/number-with-unit.test.tsx`.
-- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A volume out of range shows its message in place of the helper, whichever unit it was typed in. Verified by `src/components/molecules/volume-field/volume-field.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The unit button is named by `labels.unit` and the chosen unit, and each unit is an `option` with `aria-selected`. Verified by `src/components/molecules/volume-field/volume-field.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The input is named by the label and the shown unit together, so a screen reader reads Daily target L, and described by the message.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Tab reaches the input and the unit button; the unit menu follows the arrow keys.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A volume out of range shows its message in place of the helper, whichever unit it was typed in.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The unit button is named by `labels.unit` and the chosen unit, and each unit is an `option` with `aria-selected`.
 
 <table>
   <thead>

@@ -33,7 +33,7 @@ describe('VolumeField', () => {
     expect(toMilliliters(null, 'l')).toBeNull();
   });
 
-  it('shows 2000 ml as 2 L and 1500 ml as 1500 ml', () => {
+  it('shows 2000 ml as 2 L and 1500 ml as 1500 ml, named by the label and the unit (WCAG 1.3.1)', () => {
     const { unmount } = render(<VolumeField {...base} defaultValue={2000} />);
     expect(field()).toHaveValue('2');
     expect(field()).toHaveAccessibleName('Daily target L');
@@ -41,6 +41,23 @@ describe('VolumeField', () => {
     render(<VolumeField {...base} defaultValue={1500} />);
     expect(field()).toHaveValue('1500');
     expect(field()).toHaveAccessibleName('Daily target ml');
+    expect(field()).toHaveAccessibleDescription('How much water completes the day');
+  });
+
+  it('switches the unit from the keyboard, each unit an option with its state (WCAG 2.1.1, 4.1.2)', async () => {
+    const user = userEvent.setup();
+    render(<VolumeField {...base} defaultValue={1500} />);
+    await user.tab();
+    expect(field()).toHaveFocus();
+    await user.tab();
+    const unit = screen.getByRole('button', { name: 'Unit ml' });
+    expect(unit).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('option', { name: /ml/ })).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(screen.getByRole('button', { name: 'Unit L' })).toHaveFocus();
+    expect(field()).toHaveValue('1.5');
+    expect(field()).toHaveAccessibleName('Daily target L');
   });
 
   it('reports whole millilitres for a volume typed in litres and sends them', async () => {
@@ -63,7 +80,7 @@ describe('VolumeField', () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
-  it('checks the range in millilitres whatever the unit', async () => {
+  it('checks the range in millilitres whatever the unit and says so in text (WCAG 3.3.1)', async () => {
     render(<VolumeField {...base} defaultValue={2000} min={500} max={3000} />);
     await userEvent.clear(field());
     await userEvent.type(field(), '4');

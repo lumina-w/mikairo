@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { VolumeField } from '@/components/molecules/volume-field';
 
 const errorMessages = {
@@ -7,6 +7,13 @@ const errorMessages = {
   rangeUnderflow: 'Enter at least 50 ml',
   rangeOverflow: 'Enter at most 10 L',
 };
+
+/** A form column: the field fills it, up to 320 px. */
+const inColumn: Decorator = (Story) => (
+  <div className="w-full max-w-80">
+    <Story />
+  </div>
+);
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
@@ -24,6 +31,7 @@ const meta = {
     locale: 'en',
   },
   argTypes: { errorMessages: { control: false }, labels: { control: false } },
+  decorators: [inColumn],
 } satisfies Meta<typeof VolumeField>;
 
 export default meta;
