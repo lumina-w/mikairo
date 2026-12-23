@@ -54,7 +54,13 @@ import {
   useLabels,
 } from '@/features/habits/habit-form/use-habit-form-data';
 import { useCreateHabit } from '@/features/habits/use-habits';
-import { useCalendarIntegration, useCalendarSeries } from '@/features/integrations/use-calendar';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '@/shared/offline/db';
+import {
+  useCalendarIntegration,
+  useCalendarSeries,
+  useCalendarSources,
+} from '@/features/integrations/use-calendar';
 import { type IsoWeekday, subcategoryRefusal } from '@/features/onboarding/first-habit';
 import type { Habit } from '@/features/habits/use-habits';
 import { describeError } from '@/shared/api/describe-error';
@@ -158,6 +164,12 @@ export function HabitForm({
   const calendar = useCalendarIntegration();
   const connected = calendar.data?.connected ?? false;
   const series = useCalendarSeries(connected);
+  const sources = useCalendarSources(connected);
+  const holders = useLiveQuery(
+    async () => new Map((await db.habits.toArray()).map((habit) => [habit.id, habit.title])),
+    [],
+    new Map<string, string>(),
+  );
   const create = useCreateHabit();
   const createLabel = useCreateLabel();
   const createSubcategory = useCreateSubcategory();
@@ -232,7 +244,9 @@ export function HabitForm({
     () => (goals.data ?? []).filter((goal) => area && isOpenGoalOf(goal, area, today)),
     [goals.data, area, today],
   );
-  const freeSeries = (series.data ?? []).filter((item) => item.is_active && !item.held_by);
+  // Every active series shows; one another habit holds stays blocked and names it (flow 12, decision 3).
+  const activeSeries = (series.data ?? []).filter((item) => item.is_active);
+  const colors = new Map((sources.data ?? []).map((source) => [source.name, source.color]));
   const chosenGoal = openGoals.find((goal) => goal.id === draft?.goal);
   const ownSubcategories = [...subcategories.values()].filter((item) => item.is_custom).length;
 
@@ -582,7 +596,10 @@ export function HabitForm({
                 show={shows}
                 calendarReason={calendarReason}
                 goals={openGoals}
-                series={freeSeries}
+                series={activeSeries}
+                holders={holders}
+                colors={colors}
+                timeZone={user?.timezone ?? 'UTC'}
                 seriesLoading={connected && series.isPending}
                 linkError={linkError}
               />

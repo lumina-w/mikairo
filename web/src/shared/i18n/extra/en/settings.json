@@ -15,7 +15,36 @@
     "never": "Never",
     "eventsThisWeek_one": "{{count}} event this week",
     "eventsThisWeek_other": "{{count}} events this week",
-    "disconnectHelp": "If you disconnect, your linked habits lose their block, keep their history and Sessions stays locked until you reconnect."
+    "disconnectHelp": "If you disconnect, your linked habits lose their block, keep their history and Sessions stays locked until you reconnect.",
+    "dismiss": "Dismiss",
+    "connectFailedTitle": "Could not connect",
+    "connecting": "Opening Google",
+    "reconnect": "Reconnect",
+    "statusBody": {
+      "error": "Google refused the access. Your habits keep their link; sessions wait until you reconnect.",
+      "revoked": "You revoked the access in Google. Your habits keep their link; reconnect to sync again.",
+      "active": "Connected."
+    },
+    "syncing": "Syncing",
+    "syncCooldown": "You can sync again in a minute.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "disconnecting": "Disconnecting",
+    "disconnected": "Google Calendar disconnected.",
+    "disconnectLinked": "These habits lose their block and keep their history: {{habits}}. Sessions stays blocked until you reconnect.",
+    "excludeTitle": "Exclude {{calendar}}?",
+    "excludeConfirm": "Exclude",
+    "excludeBody": "These habits stay flagged until you include it again: {{habits}}. They keep their history.",
+    "saving": "Saving",
+    "points": {
+      "point1Title": "Link habits to blocks",
+      "point1Body": "For example, Socia invisible Monday to Friday, 8:00 to 12:00.",
+      "point2Title": "Track real time with Sessions",
+      "point2Body": "Pomodoro-style focus that adds minutes to the block’s habit.",
+      "point3Title": "Planned vs. logged",
+      "point3Body": "The dashboard compares calendar hours with the hours you actually did."
+    },
+    "connectError": "We could not start the connection. Try again."
   },
   "broken": {
     "title": "The block of {{habit}} no longer exists in your calendar",

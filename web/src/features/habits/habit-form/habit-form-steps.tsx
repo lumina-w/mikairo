@@ -43,6 +43,7 @@ import {
   REMINDERS_MAX,
   unitOf,
 } from '@/features/habits/habit-form/habit-draft';
+import { parseRecurrence, weekdayName } from '@/shared/lib/recurrence';
 import type { Goal, Label } from '@/features/habits/habit-form/use-habit-form-data';
 import type { CalendarSeries } from '@/features/integrations/use-calendar';
 import {
@@ -342,6 +343,9 @@ export function LinkStep({
   goals,
   series,
   seriesLoading,
+  holders,
+  colors,
+  timeZone,
   linkError,
 }: StepProps & {
   /** Why a calendar habit is not possible here, or undefined. */
@@ -349,10 +353,25 @@ export function LinkStep({
   goals: readonly Goal[];
   series: readonly CalendarSeries[];
   seriesLoading: boolean;
+  /** Titles of the user's habits by id, to name the one that holds a series. */
+  holders: ReadonlyMap<string, string>;
+  /** The colour of each calendar by its name, from its source. */
+  colors: ReadonlyMap<string, string | null>;
+  timeZone: string;
   linkError: string | undefined;
 }) {
   const { t, i18n } = useTranslation('habitForm');
   const calendar = draft.linkType === 'calendar';
+  const recurrenceOf = (rule: string | null) => {
+    const recurrence = parseRecurrence(rule);
+    if (!recurrence) return {};
+    const every = t(`create.link.recurrence.${recurrence.frequency}`, {
+      count: recurrence.interval,
+    });
+    if (recurrence.weekdays.length === 0) return { recurrence: every };
+    const days = recurrence.weekdays.map((day) => weekdayName(day, i18n.language)).join(', ');
+    return { recurrence: t('create.link.recurrence.on', { every, days }) };
+  };
   const goalOptions = goals.map((goal) => ({
     value: goal.id,
     label: goal.title,
@@ -410,7 +429,33 @@ export function LinkStep({
               value: item.id,
               title: item.title,
               calendarName: item.source_name,
-              ...(item.recurrence ? { recurrence: item.recurrence } : {}),
+              calendarColor: colors.get(item.source_name) ?? null,
+              ...recurrenceOf(item.recurrence),
+              ...(item.next_instance
+                ? {
+                    next: t('create.link.seriesNext', {
+                      when: new Intl.DateTimeFormat(i18n.language, {
+                        weekday: 'short',
+                        day: 'numeric',
+                        month: 'short',
+                        hour: 'numeric',
+                        minute: '2-digit',
+                        timeZone,
+                      }).formatRange(
+                        new Date(item.next_instance.start_at),
+                        new Date(item.next_instance.end_at),
+                      ),
+                    }),
+                  }
+                : {}),
+              ...(item.held_by
+                ? {
+                    disabled: true as const,
+                    disabledReason: t('create.link.seriesHeld', {
+                      habit: holders.get(item.held_by) ?? t('create.link.seriesHeldOther'),
+                    }),
+                  }
+                : { disabled: false as const }),
             }))}
           />
           <RadioCardGroup

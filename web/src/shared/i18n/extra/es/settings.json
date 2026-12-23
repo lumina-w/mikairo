@@ -15,7 +15,36 @@
     "never": "Nunca",
     "eventsThisWeek_one": "{{count}} evento esta semana",
     "eventsThisWeek_other": "{{count}} eventos esta semana",
-    "disconnectHelp": "Si lo desconectas, tus hábitos vinculados pierden su bloque, conservan su historial y Sesiones queda bloqueado hasta reconectar."
+    "disconnectHelp": "Si lo desconectas, tus hábitos vinculados pierden su bloque, conservan su historial y Sesiones queda bloqueado hasta reconectar.",
+    "dismiss": "Cerrar",
+    "connectFailedTitle": "No se pudo conectar",
+    "connecting": "Abriendo Google",
+    "reconnect": "Reconectar",
+    "statusBody": {
+      "error": "Google rechazó el acceso. Tus hábitos conservan su vínculo; las sesiones esperan hasta que reconectes.",
+      "revoked": "Revocaste el acceso en Google. Tus hábitos conservan su vínculo; reconecta para volver a sincronizar.",
+      "active": "Conectado."
+    },
+    "syncing": "Sincronizando",
+    "syncCooldown": "Puedes volver a sincronizar en un minuto.",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "disconnecting": "Desconectando",
+    "disconnected": "Google Calendar desconectado.",
+    "disconnectLinked": "Estos hábitos pierden su bloque y conservan su historial: {{habits}}. Sesiones queda bloqueado hasta reconectar.",
+    "excludeTitle": "¿Excluir {{calendar}}?",
+    "excludeConfirm": "Excluir",
+    "excludeBody": "Estos hábitos quedan marcados hasta que lo incluyas de nuevo: {{habits}}. Conservan su historial.",
+    "saving": "Guardando",
+    "points": {
+      "point1Title": "Vincula hábitos a bloques",
+      "point1Body": "Por ejemplo, Socia invisible de lunes a viernes, 8:00 a 12:00.",
+      "point2Title": "Mide tiempo real con Sesiones",
+      "point2Body": "Enfoque tipo pomodoro que suma minutos al hábito del bloque.",
+      "point3Title": "Planeado contra registrado",
+      "point3Body": "El dashboard compara las horas del calendario con las que cumpliste."
+    },
+    "connectError": "No pudimos iniciar la conexión. Inténtalo de nuevo."
   },
   "broken": {
     "title": "El bloque de {{habit}} ya no existe en tu calendario",

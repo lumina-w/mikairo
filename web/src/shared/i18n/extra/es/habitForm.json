@@ -149,8 +149,8 @@
       "noTime": "Esta subcategoría no se mide en tiempo.",
       "noGoal": "Necesitas una meta abierta de esta área; podrás crearla aquí cuando lleguen las metas.",
       "series": "Serie de eventos",
-      "seriesHint": "Solo las series que ningún otro hábito activo usa.",
-      "seriesEmptyTitle": "No hay series libres",
+      "seriesHint": "Una serie la usa un solo hábito activo.",
+      "seriesEmptyTitle": "No hay series en tus calendarios",
       "seriesEmpty": "Crea un evento que se repita en tu calendario y sincroniza.",
       "seriesLoading": "Cargando las series",
       "seriesRequired": "Elige una serie.",
@@ -159,7 +159,21 @@
       "goalOptional": "Meta (opcional)",
       "goalNone": "Sin meta",
       "goalRequired": "Elige una meta.",
-      "goalPeriod": "Del {{start}} al {{end}}"
+      "goalPeriod": "Del {{start}} al {{end}}",
+      "seriesNext": "Próxima: {{when}}",
+      "seriesHeld": "La usa el hábito {{habit}}",
+      "seriesHeldOther": "otro hábito",
+      "recurrence": {
+        "DAILY_one": "Cada día",
+        "DAILY_other": "Cada {{count}} días",
+        "WEEKLY_one": "Cada semana",
+        "WEEKLY_other": "Cada {{count}} semanas",
+        "MONTHLY_one": "Cada mes",
+        "MONTHLY_other": "Cada {{count}} meses",
+        "YEARLY_one": "Cada año",
+        "YEARLY_other": "Cada {{count}} años",
+        "on": "{{every}}: {{days}}"
+      }
     },
     "frequency": {
       "label": "Frecuencia",

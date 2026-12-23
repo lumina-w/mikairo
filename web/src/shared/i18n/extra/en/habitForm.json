@@ -149,8 +149,8 @@
       "noTime": "This subcategory is not measured in time.",
       "noGoal": "You need an open goal of this area; you will create it here once goals arrive.",
       "series": "Event series",
-      "seriesHint": "Only series no other active habit uses.",
-      "seriesEmptyTitle": "No free series",
+      "seriesHint": "One active habit holds each series.",
+      "seriesEmptyTitle": "No series in your calendars",
       "seriesEmpty": "Create a repeating event in your calendar and sync.",
       "seriesLoading": "Loading the series",
       "seriesRequired": "Choose a series.",
@@ -159,7 +159,21 @@
       "goalOptional": "Goal (optional)",
       "goalNone": "No goal",
       "goalRequired": "Choose a goal.",
-      "goalPeriod": "From {{start}} to {{end}}"
+      "goalPeriod": "From {{start}} to {{end}}",
+      "seriesNext": "Next: {{when}}",
+      "seriesHeld": "The habit {{habit}} uses it",
+      "seriesHeldOther": "another habit",
+      "recurrence": {
+        "DAILY_one": "Every day",
+        "DAILY_other": "Every {{count}} days",
+        "WEEKLY_one": "Every week",
+        "WEEKLY_other": "Every {{count}} weeks",
+        "MONTHLY_one": "Every month",
+        "MONTHLY_other": "Every {{count}} months",
+        "YEARLY_one": "Every year",
+        "YEARLY_other": "Every {{count}} years",
+        "on": "{{every}}: {{days}}"
+      }
     },
     "frequency": {
       "label": "Frequency",
