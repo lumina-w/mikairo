@@ -9,6 +9,14 @@ test.describe('stopwatch (flow 09)', () => {
     await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
     await expectAccessible(page);
 
+    // Away from its screen the run stays in the shell: floating below 768 px, in the header above.
+    await page.goto('/today');
+    const timer = page.getByRole('link', { name: /Read/ });
+    await expect(timer).toBeVisible();
+    await expectAccessible(page);
+    await timer.click();
+    await expect(page).toHaveURL(/\/stopwatch$/);
+
     await page.getByRole('button', { name: 'Pausar' }).click();
     await expect(page.getByRole('button', { name: 'Reanudar' })).toBeVisible();
     await page.getByRole('button', { name: 'Detener' }).click();

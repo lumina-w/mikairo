@@ -52,14 +52,14 @@ the notices, an `onNavigate` callback for rows that are links, and `onClick` for
 `HabitCard` (check, quantity, multi, negative, calendar, plus the period
 row), `HeaderBar`, `BottomNav` (with the More sheet), `SideNav` (rail and
 collapsible sidebar with profile), `Dialog` (sheet, alert, dialog on the native `<dialog>`),
-`ConfirmDialog`, `UpdateBanner`, `FocusTimer`, `MiniTimer`
+`ConfirmDialog`, `UpdateBanner`, `FocusTimer`
 (floating and header), `Heatmap`, `BarList`, `PlannedVsLogged`, `ChartCard`
 (table alternative), `DonutChart` and `TrendLine` (Recharts; no screen uses them
 until the habit detail returns), `StreakShieldCard`, `MilestoneDialog`, `WeekStrip`, `WeekTable`, `CalendarGrid`, `CalendarDayDetail`, `CalendarDayList`, `IntegrationConnectCard`, `SyncReport`, `BrokenLinkCard`, `WalletBalanceCard`, `TodaySummary`, `CalendarBlockList`, `HabitSection`, `NotificationsBlockedCard`, `SessionCalendarBlock`, `HistoryGroup`, `CategoryList`.
 
 ## Templates (`templates/`)
 
-`SessionSummary`, `PreviewSection`, `SideColumn`, `SplitLayout`, `AppShellTemplate`, `Page` (document title, h1, focus after navigation),
+`SessionSummary`, `PreviewSection`, `SideColumn`, `SplitLayout`, `Page` (document title, h1, focus after navigation),
 `OnboardingTemplate`, `SettingsTemplate`.
 
 ## Design gaps covered with existing components

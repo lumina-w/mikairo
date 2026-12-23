@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { alertEnabled, showLocalNotification } from '@/features/notifications/local-notifications';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useRunningSession } from '@/features/sessions/use-running-session';
-import { MiniTimer } from '@/shared/ui/organisms/mini-timer';
 import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
-import { toast } from '@mikairo/ui';
+import { MiniTimer, toast } from '@mikairo/ui';
 
 /**
  * Keeps the session going on every screen: restores it after a reload,
@@ -59,22 +58,44 @@ export function SessionRunner() {
 }
 
 /** Mini timer for the shell: floating above the bottom nav on mobile, inside the header on desktop. */
+/** The running focus session on every screen but its own (Focus timer: MiniTimer). */
 export function ShellMiniTimer({ placement }: { placement: 'floating' | 'header' }) {
+  const { t, i18n } = useTranslation('sessions');
   const { state, habitTitle } = useRunningSession();
   const pause = useSessionStore((store) => store.pause);
   const resume = useSessionStore((store) => store.resume);
   const shown = useMiniTimerShown();
   if (!shown || !state || state.phase === 'done') return null;
+  const phase = state.paused
+    ? t('run.paused')
+    : state.phase === 'focus'
+      ? t('run.focus')
+      : t('run.break');
+  const cycle = t('run.cycle', { cycle: state.cycle, total: state.cycles });
   return (
     <MiniTimer
-      placement={placement}
-      habitTitle={habitTitle}
-      phase={state.phase}
+      asChild
+      layout={placement}
+      habit={habitTitle}
+      phase={state.phase === 'break' ? 'break' : 'focus'}
+      phaseLabel={`${phase} · ${cycle}`}
       paused={state.paused}
-      remainingSec={state.remainingSec}
-      cycle={state.cycle}
-      cycles={state.cycles}
-      onTogglePause={() => void (state.paused ? resume() : pause())}
-    />
+      time={state.remainingSec}
+      rounding="ceil"
+      timeLabel={t('run.timerAria', {
+        phase,
+        minutes: Math.floor(state.remainingSec / 60),
+        seconds: state.remainingSec % 60,
+        cycle: state.cycle,
+        total: state.cycles,
+      })}
+      locale={i18n.language}
+      pauseLabel={t('run.pause')}
+      resumeLabel={t('run.resume')}
+      onPause={() => void pause()}
+      onResume={() => void resume()}
+    >
+      <Link to="/sessions/active" />
+    </MiniTimer>
   );
 }

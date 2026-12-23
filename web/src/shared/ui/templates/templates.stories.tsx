@@ -1,11 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@/shared/ui/atoms/button';
-import { HabitCard } from '@/shared/ui/organisms/habit-card';
-import { habitFixtures } from '@/shared/ui/organisms/fixtures';
-import { BottomNav } from '@/shared/ui/organisms/bottom-nav';
-import { HeaderBar } from '@/shared/ui/organisms/header-bar';
-import { SideNav } from '@/shared/ui/organisms/side-nav';
-import { AppShellTemplate } from '@/shared/ui/templates/app-shell-template';
 import { OnboardingTemplate } from '@/shared/ui/templates/onboarding-template';
 import { Page } from '@/shared/ui/templates/page';
 import { SettingsTemplate } from '@/shared/ui/templates/settings-template';
@@ -17,45 +11,6 @@ const meta = {
 } satisfies Meta<typeof Page>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-export const Shell: Story = {
-  render: () => (
-    <AppShellTemplate
-      sideNav={<SideNav />}
-      header={
-        <HeaderBar
-          locale="es"
-          theme="system"
-          preferencesPending={false}
-          onLocaleChange={() => undefined}
-          onThemeChange={() => undefined}
-          weekTitle="Semana 46"
-          weekRange="9 al 15 nov"
-          coins={145}
-          sync={{ state: 'synced', online: true, pendingCount: 0 }}
-        />
-      }
-      bottomNav={<BottomNav />}
-    >
-      <Page title="Hoy" heading="Buenos días, Ana">
-        <div className="grid gap-3 md:grid-cols-2">
-          <HabitCard
-            habit={habitFixtures.quantity!}
-            status="in-progress"
-            detailsHref="#"
-            onLog={() => undefined}
-          />
-          <HabitCard
-            habit={habitFixtures.check!}
-            status="min-met"
-            detailsHref="#"
-            onLog={() => undefined}
-          />
-        </div>
-      </Page>
-    </AppShellTemplate>
-  ),
-};
 
 export const Onboarding: Story = {
   render: () => (

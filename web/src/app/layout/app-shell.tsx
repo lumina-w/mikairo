@@ -1,15 +1,16 @@
+import { AppShell as AppShellLayout } from '@mikairo/ui';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { markNavigated } from '@/app/routing/route-focus';
 import { PageLoader } from '@/app/layout/page-loader';
 import { BottomNav } from '@/shared/ui/organisms/bottom-nav';
 import { SideNav } from '@/shared/ui/organisms/side-nav';
-import { AppShellTemplate } from '@/shared/ui/templates/app-shell-template';
 import { Header } from '@/app/layout/header';
 import { MilestoneQueue } from '@/app/layout/milestone-queue';
 import { SessionRunner, ShellMiniTimer } from '@/app/layout/session-runner';
 import { ShellStopwatch } from '@/app/layout/shell-stopwatch';
 import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
+import { useStopwatchShown } from '@/app/layout/use-stopwatch-shown';
 import { ShellAlertBanner } from '@/app/layout/shell-alert-banner';
 import { useToasterPlacement } from '@/app/layout/toaster-placement';
 import { SessionExpired } from '@/app/layout/session-expired';
@@ -23,7 +24,7 @@ import { useReportAlert } from '@/app/layout/use-report-alert';
 import { useMe } from '@/features/account/use-me';
 import { SensitiveConsentBanner } from '@/features/privacy/sensitive-consent-banner';
 
-/** Signed-in shell container: route focus management plus the AppShell template. */
+/** Signed-in shell container: route focus management plus the library AppShell. */
 export function AppShell() {
   const location = useLocation();
   const lastPath = useRef(location.pathname);
@@ -33,7 +34,9 @@ export function AppShell() {
   useHabitReminders();
   const [syncOpen, setSyncOpen] = useState(false);
   const me = useMe();
-  const miniTimer = useMiniTimerShown();
+  const focusTimer = useMiniTimerShown();
+  const stopwatchTimer = useStopwatchShown();
+  const miniTimer = focusTimer || stopwatchTimer;
   const setToasterPlacement = useToasterPlacement((state) => state.setPlacement);
   const session = useSessionExpired();
 
@@ -53,7 +56,7 @@ export function AppShell() {
   if (session.expired) return <SessionExpired onSignIn={session.signIn} />;
 
   return (
-    <AppShellTemplate
+    <AppShellLayout
       sideNav={
         <SideNav
           profile={
@@ -73,10 +76,16 @@ export function AppShell() {
         />
       }
       bottomNav={<BottomNav />}
+      miniTimer={
+        focusTimer ? (
+          <ShellMiniTimer placement="floating" />
+        ) : stopwatchTimer ? (
+          <ShellStopwatch placement="floating" />
+        ) : undefined
+      }
       overlays={
         <>
           <SessionRunner />
-          <ShellMiniTimer placement="floating" />
           <UpdatePrompt />
           <SyncSheet open={syncOpen} onClose={() => setSyncOpen(false)} />
           <MilestoneQueue />
@@ -88,6 +97,6 @@ export function AppShell() {
       <Suspense fallback={<PageLoader />}>
         <Outlet />
       </Suspense>
-    </AppShellTemplate>
+    </AppShellLayout>
   );
 }

@@ -1,7 +1,7 @@
 import { MiniTimer } from '@mikairo/ui';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { useNow } from '@/features/sessions/use-now';
 import { durationWords } from '@/features/stopwatch/duration-words';
 import { elapsedSeconds } from '@/features/stopwatch/stopwatch-time';
@@ -12,9 +12,8 @@ import { db } from '@/shared/offline/db';
  * The open stopwatch run on every screen but its own (flow 09, "goes back to it"): a press opens
  * `/stopwatch`, and it pauses or resumes in place.
  */
-export function StopwatchMiniTimer({ placement }: { placement: 'header' }) {
+export function StopwatchMiniTimer({ placement }: { placement: 'floating' | 'header' }) {
   const { t, i18n } = useTranslation('stopwatch');
-  const location = useLocation();
   const run = useOpenRun();
   const actions = useStopwatchActions();
   const now = useNow(run?.status === 'running');
@@ -22,7 +21,7 @@ export function StopwatchMiniTimer({ placement }: { placement: 'header' }) {
     async () => (run ? await db.habits.get(run.habit) : undefined),
     [run?.habit],
   );
-  if (!run || !habit || location.pathname === '/stopwatch') return null;
+  if (!run || !habit) return null;
   const paused = run.status === 'paused';
   const elapsed = elapsedSeconds(run, now);
   return (

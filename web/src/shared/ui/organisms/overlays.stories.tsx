@@ -5,7 +5,6 @@ import { ConfirmDialog } from '@/shared/ui/organisms/confirm-dialog';
 import { Dialog } from '@/shared/ui/organisms/dialog';
 import { FocusTimer } from '@/shared/ui/organisms/focus-timer';
 import { MilestoneDialog } from '@/shared/ui/organisms/milestone-dialog';
-import { MiniTimer } from '@/shared/ui/organisms/mini-timer';
 import { StreakShieldCard } from '@/shared/ui/organisms/streak-shield-card';
 import { UpdateBanner } from '@/shared/ui/organisms/update-banner';
 
@@ -96,16 +95,6 @@ export const Timer: Story = {
         onResume={() => undefined}
         onSkipBreak={() => undefined}
         onEnd={() => undefined}
-      />
-      <MiniTimer
-        placement="header"
-        habitTitle="Socia invisible"
-        phase="focus"
-        paused={false}
-        remainingSec={1878}
-        cycle={2}
-        cycles={4}
-        onTogglePause={() => undefined}
       />
     </div>
   ),
