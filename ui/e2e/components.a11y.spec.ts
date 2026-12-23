@@ -2,21 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
+import { docsSections, legacyPages, standardSections } from '../tests/docs-rules';
 
-// Design System Documentation Standard, section 6: the page of every component.
-const sections = [
-  'Overview',
-  'When to use',
-  'Anatomy',
-  'Variants',
-  'Sizes',
-  'States',
-  'Shared tokens',
-  'Props',
-  'Accessibility',
-  'Content',
-  "Do and don't",
-];
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 // Transitions and enter animations would let axe measure half-faded colours.
 const stillStyles =
@@ -26,7 +13,12 @@ const layers = ['atoms', 'molecules', 'organisms', 'templates'];
 const components = layers.flatMap((layer) =>
   readdirSync(join(process.cwd(), 'src/components', layer), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
-    .map((entry) => ({ layer, id: `${layer}-${entry.name.replaceAll('-', '')}` })),
+    .map((entry) => ({
+      layer,
+      id: `${layer}-${entry.name.replaceAll('-', '')}`,
+      // A page on the docs standard has 12 sections; a page not yet migrated keeps the earlier 11.
+      sections: legacyPages.has(`${layer}/${entry.name}`) ? docsSections : standardSections,
+    })),
 );
 
 type IndexEntry = { id: string; type: 'docs' | 'story'; tags: string[] };
@@ -88,7 +80,7 @@ for (const { id } of components) {
   });
 }
 
-for (const { id } of components) {
+for (const { id, sections } of components) {
   test(`${id} has the page structure and passes axe`, async ({ page }) => {
     await page.goto(`/iframe.html?id=${id}--docs&viewMode=docs`);
     const content = page.locator('.sbdocs-content');
@@ -98,7 +90,7 @@ for (const { id } of components) {
       await content
         .locator('h2:not([data-theme-preview] *):not([data-practice-example] *)')
         .allTextContents(),
-    ).toEqual(sections);
+    ).toEqual([...sections]);
 
     // Every H3 under Variants shows the variant in both themes. Headings rendered inside previews are skipped.
     const variantPreviews = await content.evaluate((root) => {
@@ -135,9 +127,10 @@ for (const { id } of components) {
       'Description',
     ]);
 
-    expect(await content.locator('[data-theme-preview="light"]').count()).toBe(
-      await content.locator('[data-theme-preview="dark"]').count(),
-    );
+    // Every preview has its light and dark card, except the light-only one of Anatomy.
+    expect(
+      await content.locator('[data-theme-preview="light"]:not([data-light-preview] *)').count(),
+    ).toBe(await content.locator('[data-theme-preview="dark"]').count());
 
     const practice = content.locator('table').last();
     await expect(practice.locator('tbody tr')).toHaveCount(4);

@@ -1,13 +1,42 @@
-import { DocsContainer, type DocsContainerProps } from '@storybook/addon-docs/blocks';
+import {
+  CodeOrSourceMdx,
+  DocsContainer,
+  type DocsContainerProps,
+} from '@storybook/addon-docs/blocks';
 import type { Preview } from '@storybook/react-vite';
-import type { ReactNode } from 'react';
+import { type ComponentProps, Fragment, type ReactNode } from 'react';
 import { themes } from 'storybook/theming';
 import '../src/styles/index.css';
 import './docs.css';
+import { separatorBreaks } from '@/foundations/blocks';
 import { DocsContents } from '@/foundations/docs-contents';
 
 // The documentation is shown only in the default (light) theme, whatever the OS preference.
 document.documentElement.setAttribute('data-theme', 'light');
+
+/**
+ * Inline code of a docs page (Markdown backticks) wraps only at its separators, like the code of a
+ * docs table, so a long path or token never widens the page or breaks inside a word. Code blocks
+ * keep Storybook's own rendering.
+ */
+function DocsCode({ children, className, ...props }: ComponentProps<typeof CodeOrSourceMdx>) {
+  if (typeof children !== 'string' || className?.includes('language-') || children.includes('\n'))
+    return (
+      <CodeOrSourceMdx className={className} {...props}>
+        {children}
+      </CodeOrSourceMdx>
+    );
+  return (
+    <CodeOrSourceMdx className={className} {...props}>
+      {separatorBreaks(children).map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 && <wbr />}
+          {part}
+        </Fragment>
+      ))}
+    </CodeOrSourceMdx>
+  );
+}
 
 const preview: Preview = {
   parameters: {
@@ -15,6 +44,7 @@ const preview: Preview = {
     a11y: { test: 'error' },
     docs: {
       theme: themes.light,
+      components: { code: DocsCode },
       // Every docs page lists its H2 and H3 headings in the Contents list at its right.
       container: ({ children, context }: DocsContainerProps & { children: ReactNode }) => (
         <DocsContainer context={context} theme={themes.light}>

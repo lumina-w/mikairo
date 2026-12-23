@@ -252,3 +252,27 @@ body:has(.sbdocs-wrapper) {
 .sbdocs-content [data-props-table] th:nth-child(4):not([data-theme-preview] *) {
   width: 14%;
 }
+
+/* Below 640 px of docs column (720 px of window, the column has 40 px of padding on each side and
+   the Contents list only shows from 1024 px) a Do and don't table stacks: each example takes the
+   whole column, Do above Don't, labelled in place of the hidden header row. */
+@media (max-width: 719.98px) {
+  .sbdocs-content table:has([data-practice-example]) thead {
+    display: none;
+  }
+  .sbdocs-content table:has([data-practice-example]) :is(tbody, tr, td) {
+    display: block;
+    width: 100%;
+  }
+  .sbdocs-content table:has([data-practice-example]) td::before {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+  }
+  .sbdocs-content table:has([data-practice-example]) td:nth-child(1)::before {
+    content: 'Do';
+  }
+  .sbdocs-content table:has([data-practice-example]) td:nth-child(2)::before {
+    content: "Don't";
+  }
+}

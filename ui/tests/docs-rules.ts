@@ -457,3 +457,53 @@ export function standardPageProblems(docs: string): string[] {
   }
   return problems;
 }
+
+/** The window widths a docs page is checked at: a phone, a tablet and a desktop. */
+export const overflowWidths = [390, 800, 1440] as const;
+
+/**
+ * Run in the browser on a rendered docs page (it reads the layout, so it cannot run in jsdom): the
+ * page must not scroll sideways, and no preview card may clip its story. Self-contained, so
+ * Playwright can pass it to page.evaluate.
+ */
+export function docsOverflowProblems(): string[] {
+  const problems: string[] = [];
+  const page = document.documentElement;
+  if (page.scrollWidth > page.clientWidth + 1) {
+    const wide = Array.from(document.body.querySelectorAll<HTMLElement>('*')).filter((element) => {
+      const parent = element.parentElement;
+      return (
+        element.getBoundingClientRect().right > page.clientWidth + 1 &&
+        !!parent &&
+        parent.getBoundingClientRect().right <= page.clientWidth + 1
+      );
+    });
+    problems.push(
+      `the page scrolls sideways (${page.scrollWidth} px in ${page.clientWidth} px): ${wide
+        .slice(0, 3)
+        .map(
+          (element) =>
+            `<${element.tagName.toLowerCase()}> "${element.textContent?.trim().slice(0, 30)}"`,
+        )
+        .join(', ')}`,
+    );
+  }
+  for (const card of Array.from(document.querySelectorAll<HTMLElement>('[data-theme-preview]'))) {
+    const box = card.getBoundingClientRect();
+    const clipped = Array.from(card.querySelectorAll<HTMLElement>('*')).find((element) => {
+      const inner = element.getBoundingClientRect();
+      return (
+        inner.width > 0 &&
+        (inner.left < box.left - 1 || inner.right > box.right + 1) &&
+        getComputedStyle(element).position !== 'fixed'
+      );
+    });
+    if (clipped)
+      problems.push(
+        `a ${card.getAttribute('data-theme-preview')} preview clips its story (${Math.round(
+          clipped.getBoundingClientRect().width,
+        )} px in ${Math.round(box.width)} px)`,
+      );
+  }
+  return problems;
+}

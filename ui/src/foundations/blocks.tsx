@@ -2226,16 +2226,20 @@ export function ThemePreview({
         <ThemeCard of={of} mode="light" />
       </div>
     );
+  // Cards sit side by side only when the docs column is at least 640 px wide; below it they stack,
+  // light above dark, so no card is narrower than its story and nothing is clipped.
   return (
-    <div className={cn('my-4 grid gap-3', layout === 'cards' && 'sm:grid-cols-2')}>
-      {(['light', 'dark'] as const).map((mode) => (
-        <figure key={mode} className="m-0 grid content-start gap-1">
-          <figcaption className="text-caption text-fg-muted">
-            {mode === 'light' ? 'Light' : 'Dark'}
-          </figcaption>
-          <ThemeCard of={of} mode={mode} />
-        </figure>
-      ))}
+    <div className="@container my-4">
+      <div className={cn('grid gap-3', layout === 'cards' && '@min-[40rem]:grid-cols-2')}>
+        {(['light', 'dark'] as const).map((mode) => (
+          <figure key={mode} className="m-0 grid content-start gap-1">
+            <figcaption className="text-caption text-fg-muted">
+              {mode === 'light' ? 'Light' : 'Dark'}
+            </figcaption>
+            <ThemeCard of={of} mode={mode} />
+          </figure>
+        ))}
+      </div>
     </div>
   );
 }
