@@ -114,7 +114,7 @@ describe('docs rules', () => {
     ]);
   });
 
-  it('break code only after a separator that follows a word', () => {
+  it('break code only after a separator that follows a word, or between the words of a name', () => {
     expect(separatorBreaks('--mk-color-action-hover')).toEqual([
       '--mk-',
       'color-',
@@ -122,9 +122,19 @@ describe('docs rules', () => {
       'hover',
     ]);
     expect(separatorBreaks('--mk-space-*')).toEqual(['--mk-', 'space-', '*']);
-    expect(separatorBreaks('disabledReason')).toEqual(['disabledReason']);
+    expect(separatorBreaks('disabled')).toEqual(['disabled']);
+    expect(separatorBreaks('disabledReason')).toEqual(['disabled', 'Reason']);
+    expect(separatorBreaks('BacklogItemRowRenameField')).toEqual([
+      'Backlog',
+      'Item',
+      'Row',
+      'Rename',
+      'Field',
+    ]);
+    expect(separatorBreaks('HTMLElement')).toEqual(['HTMLElement']);
     expect(separatorBreaks("ReactElement<{ 'aria-describedby'?: string }>")).toEqual([
-      'ReactElement<',
+      'React',
+      'Element<',
       "{ 'aria-",
       "describedby'?: string }>",
     ]);

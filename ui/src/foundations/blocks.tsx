@@ -240,11 +240,12 @@ function tailwindUtilities(variable: string, group: string, name: string): strin
 
 /**
  * The pieces of a code token split after each separator (`-`, `.`, `/`, `:`, and the `<` that opens
- * a type argument) that follows a word, so `--mk-color-action-hover` breaks only at its dashes and
- * `ReactElement<{ … }>` after its `<`, never inside a word.
+ * a type argument) that follows a word, and before each capital that follows a lower-case letter,
+ * so `--mk-color-action-hover` breaks only at its dashes, `ReactElement<{ … }>` after its `<` and a
+ * long type name such as `BacklogItemRowRenameField` between its words, never inside one.
  */
 export function separatorBreaks(text: string): string[] {
-  return text.split(/(?<=[A-Za-z0-9*][-./:<]+)(?=[A-Za-z0-9*{'"])/);
+  return text.split(/(?<=[A-Za-z0-9*][-./:<]+)(?=[A-Za-z0-9*{'"])|(?<=[a-z])(?=[A-Z])/);
 }
 
 /** Code in a docs table: it wraps only at its separators, through a `<wbr>` after each one. */
