@@ -30,11 +30,30 @@ Option draws its leading glyph and its check mark with the [Icon](?path=/docs/at
 5. **Check mark:** a 20 px check in `action-text` at the end, only on the chosen option; its place is kept on every row so the labels line up.
 6. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) over the label that says why the option cannot be chosen, open while the pointer is over the label or the keyboard is on the row.
 
-<ThemePreview of={OptionStories.Playground} />
+<ThemePreview of={OptionStories.Playground} layout="light" />
 
 ## Variants
 
+Option has no `variant`: a description or an icon adds a part to the row.
+
+### Label only
+
+The label alone, with the place of the check mark kept at the end.
+
+**When to use:** a list whose labels are clear on their own, such as days.
+
+**When not to use:** a list whose options need a detail to tell them apart; add a description.
+
+<ThemePreview of={OptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label', token: '--mk-text-style-body', utility: 'text-style-body' }]}
+/>
+
 ### With a description
+
+A second line in the `caption` style and `fg-muted`, read after the label as part of the name.
 
 **When to use:** a detail that tells options apart, such as the offset of a timezone.
 
@@ -42,7 +61,17 @@ Option draws its leading glyph and its check mark with the [Icon](?path=/docs/at
 
 <ThemePreview of={OptionStories.WithDescription} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Description style', token: '--mk-text-style-caption', utility: 'text-style-caption' },
+    { part: 'Description colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
 ### With an icon
+
+A decorative 20 px icon in `fg-muted` before the label.
 
 **When to use:** a list whose options are told apart faster by a glyph, such as languages or providers.
 
@@ -50,126 +79,219 @@ Option draws its leading glyph and its check mark with the [Icon](?path=/docs/at
 
 <ThemePreview of={OptionStories.WithIcon} />
 
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Icon', component: 'Atoms/Icon', value: 'md, muted' }]}
+/>
+
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Height</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>md</code> (default)
-      </td>
-      <td>At least 48 px (`control-lg`), for a list on a phone.</td>
-      <ThemePreview of={OptionStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>At least 44 px (`control-md`), for a list in a compact select.</td>
-      <ThemePreview of={OptionStories.Small} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`size` sets the minimum height; both sizes grow with a description, so it never clips.
 
-Both sizes grow with a description, so it never clips.
+### Medium
+
+`size="md"`, the default: at least 48 px (`control-lg`).
+
+**When to use:** a list on a phone.
+
+**When not to use:** a compact select on a desktop form; use `sm`.
+
+<ThemePreview of={OptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Row height, md',
+      token: '--mk-size-control-lg',
+      utility: 'min-h-(--mk-size-control-lg)',
+    },
+  ]}
+/>
+
+### Small
+
+`size="sm"`: at least 44 px (`control-md`).
+
+**When to use:** a list in a compact select.
+
+**When not to use:** a list on a phone; keep `md`.
+
+<ThemePreview of={OptionStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Row height, sm',
+      token: '--mk-size-control-md',
+      utility: 'min-h-(--mk-size-control-md)',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>An option that is neither chosen nor under the keyboard.</td>
-      <ThemePreview of={OptionStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over the option: a <code>surface-sunken</code> fill and a pointer cursor.
-      </td>
-      <ThemePreview of={OptionStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Active (<code>active</code>)
-      </td>
-      <td>
-        The keyboard is on the option, which the listbox names with{' '}
-        <code>aria-activedescendant</code>: an <code>action-subtle</code> fill.
-      </td>
-      <ThemePreview of={OptionStories.Active} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Selected (<code>aria-selected="true"</code>)
-      </td>
-      <td>
-        The chosen value: a check mark in <code>action-text</code> and a semibold label.
-      </td>
-      <ThemePreview of={OptionStories.Selected} layout="cells" />
-    </tr>
-    <tr>
-      <td>Active and selected</td>
-      <td>The keyboard is back on the chosen option.</td>
-      <ThemePreview of={OptionStories.ActiveSelected} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>)
-      </td>
-      <td>
-        An option that cannot be chosen now: the label in <code>fg-subtle</code>, the icon dimmed
-        with the <code>disabled</code> opacity, <code>aria-disabled</code>, no hover fill, and
-        clicks are ignored. Its reason shows only in the tooltip; under the keyboard the row takes
-        the <code>surface-sunken</code> fill and opens the tooltip.
-      </td>
-      <ThemePreview of={OptionStories.Disabled} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 The change between states is a `micro` transition with the `standard` easing.
+
+### Rest
+
+An option that is neither chosen nor under the keyboard.
+
+**When to use:** every option the pointer and the keyboard are not on.
+
+**When not to use:** to hide options that cannot be chosen; disable them with a reason.
+
+<ThemePreview of={OptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label colour', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Hover
+
+A pointer is over the option: a `surface-sunken` fill and a pointer cursor.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** as the keyboard position; that is active.
+
+<ThemePreview of={OptionStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Fill on hover',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+  ]}
+/>
+
+### Active
+
+`active`: the keyboard is on the option, which the listbox names with `aria-activedescendant`: an `action-subtle` fill.
+
+**When to use:** the row the arrow keys are on.
+
+**When not to use:** the chosen value; that is selected.
+
+<ThemePreview of={OptionStories.Active} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill, active', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' }]}
+/>
+
+### Selected
+
+`selected` (`aria-selected="true"`): the chosen value, with a check mark in `action-text` and a semibold label.
+
+**When to use:** the current value of the list.
+
+**When not to use:** several values at once; a listbox chooses one.
+
+<ThemePreview of={OptionStories.Selected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Check mark', component: 'Atoms/Icon', token: '--mk-color-action-text' },
+    { part: 'Label, selected', token: '--mk-font-weight-semibold' },
+  ]}
+/>
+
+### Active and selected
+
+The keyboard is back on the chosen option: the active fill and the check mark together.
+
+**When to use:** shown when the keyboard returns to the chosen option.
+
+**When not to use:** as a separate look; it combines the two.
+
+<ThemePreview of={OptionStories.ActiveSelected} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Active and selected', value: 'both cues' }]} />
+
+### Disabled
+
+`disabled`: the option cannot be chosen now. The label turns `fg-subtle`, the icon dims, `aria-disabled` is set, there is no hover fill and clicks are ignored. The reason shows only in the tooltip; under the keyboard the row takes the `surface-sunken` fill and opens it.
+
+**When to use:** an option that exists but cannot be chosen now, with the reason.
+
+**When not to use:** an option that never applies; leave it out.
+
+<ThemePreview of={OptionStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Label, disabled', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' },
+    { part: 'Icon, disabled', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip' },
+  ]}
+/>
+
+## Responsive
+
+An option is as wide as its list at every width; a long label is cut with an ellipsis.
+
+### Phone
+
+Below 768 px the row fills the list, and a long label is cut on one line.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={OptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Width', utility: 'w-full', value: 'list' },
+    { part: 'Long label', utility: 'truncate', value: 'ellipsis' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px nothing changes; the list sets the width.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={OptionStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row at tablet', value: 'list width' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the list sets the width.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={OptionStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row at desktop', value: 'list width' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Row', token: '--mk-radius-control' },
-    { part: 'Row, md', token: '--mk-size-control-lg' },
-    { part: 'Row, sm', token: '--mk-size-control-md' },
-    { part: 'Padding, sides', token: '--mk-space-3' },
-    { part: 'Padding, top and bottom', token: '--mk-space-2' },
-    { part: 'Gap', token: '--mk-space-3' },
-    { part: 'Row on hover', token: '--mk-color-surface-sunken' },
-    { part: 'Active row', token: '--mk-color-action-subtle' },
-    { part: 'Label', token: '--mk-text-style-body' },
-    { part: 'Label', token: '--mk-color-fg' },
-    { part: 'Selected label', token: '--mk-font-weight-semibold' },
-    { part: 'Description', token: '--mk-text-style-caption' },
-    { part: 'Description and icon', token: '--mk-color-fg-muted' },
-    { part: 'Check mark', token: '--mk-color-action-text' },
-    { part: 'Icon and check mark', token: '--mk-size-icon-md' },
-    { part: 'Disabled label and icon', token: '--mk-color-fg-subtle' },
-    { part: 'Disabled and active fill', token: '--mk-color-surface-sunken' },
-    { part: 'Disabled icon', token: '--mk-opacity-disabled' },
-    { part: 'Transition', token: '--mk-motion-duration-micro' },
-    { part: 'Transition', token: '--mk-motion-easing-standard' },
+    { part: 'Row corners', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Padding, sides', token: '--mk-space-3', utility: 'px-3' },
+    { part: 'Padding, top and bottom', token: '--mk-space-2', utility: 'py-2' },
+    { part: 'Gap', utility: 'gap-3', value: '12px' },
+    { part: 'Icon and check size', token: '--mk-size-icon-md' },
+    { part: 'Transition duration', token: '--mk-motion-duration-micro' },
+    { part: 'Transition easing', token: '--mk-motion-easing-standard' },
   ]}
 />
 
@@ -181,13 +303,13 @@ The change between states is a `micro` transition with the `standard` easing.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label, the description and the hidden copy of the disabled reason are text of the option, read together as its name. Verified by `src/components/atoms/option/option.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The chosen option shows a check mark and a semibold label. Verified by `src/components/atoms/option/option.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The label, the description and the tooltip, on every fill and in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
-- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. The option is named by all its visible text. Verified by `src/components/atoms/option/option.test.tsx` and the axe run of every story in `e2e/components.a11y.spec.ts`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every option is at least 44 px high and as wide as the list. Verified by `src/components/atoms/option/option.test.tsx`.
-- [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. `lang` marks a language name written in its own language. Verified by `src/components/atoms/option/option.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. An option exposes its text as its name, `aria-selected` and `aria-disabled`. Verified by `src/components/atoms/option/option.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label, the description and the hidden copy of the disabled reason are text of the option, read together as its name.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The chosen option shows a check mark and a semibold label.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The label and the description keep it on every fill of the row, in both themes.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. The option is named by all its visible text.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every option is at least 44 px high and as wide as the list.
+- [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. `lang` marks a language name written in its own language.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. An option exposes its text as its name, `aria-selected` and `aria-disabled`.
 
 Option takes no keyboard input and is not tabbable: the listbox holds the focus, moves the active row with the arrow keys and chooses it with Enter, as the ARIA listbox pattern asks.
 
