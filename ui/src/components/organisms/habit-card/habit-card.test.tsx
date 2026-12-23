@@ -21,7 +21,7 @@ const base = {
 };
 
 describe('HabitCard', () => {
-  it('is an article named by its title heading, which links to the habit', () => {
+  it('is an article named by its title heading, which links to the habit (WCAG 1.3.1)', () => {
     render(<HabitCard {...base} href="/habits/1" meta="Health · Daily" />);
     expect(screen.getByRole('article', { name: 'Drink water' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: 'Drink water' })).toBeInTheDocument();
@@ -34,13 +34,13 @@ describe('HabitCard', () => {
     expect(screen.getByRole('link', { name: 'Drink water' })).toHaveAttribute('href', '/habits/2');
   });
 
-  it('shows the status control as a display without onStatusClick', () => {
+  it('shows the status control as an image named by the status without onStatusClick (WCAG 4.1.2)', () => {
     render(<HabitCard {...base} />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Drink water: in progress' })).toBeInTheDocument();
   });
 
-  it('makes the control a toggle for a yes or no habit', async () => {
+  it('makes the control a toggle with its pressed state for a yes or no habit (WCAG 4.1.2)', async () => {
     const onStatusClick = vi.fn();
     render(
       <HabitCard
@@ -59,7 +59,7 @@ describe('HabitCard', () => {
     expect(onStatusClick).toHaveBeenCalledOnce();
   });
 
-  it('draws the progress with its words and colours the bar by status', () => {
+  it('reads the progress value in words and writes the status beside its colour (WCAG 1.4.1, 4.1.2)', () => {
     render(
       <HabitCard
         {...base}
@@ -84,7 +84,7 @@ describe('HabitCard', () => {
     );
   });
 
-  it('adds the sync and risk pills, the week days and the note', () => {
+  it('writes the sync wait and the risk in words in their pills, with the week days and the note (WCAG 1.4.1)', () => {
     render(
       <HabitCard
         {...base}
@@ -116,5 +116,12 @@ describe('HabitCard', () => {
   it('places the actions the product passes', () => {
     render(<HabitCard {...base} actions={<button type="button">250 ml</button>} />);
     expect(screen.getByRole('button', { name: '250 ml' })).toBeInTheDocument();
+  });
+
+  it('makes the status control a 44 px target (WCAG 2.5.8)', () => {
+    render(<HabitCard {...base} onStatusClick={() => undefined} />);
+    expect(screen.getByRole('button', { name: 'Drink water: in progress' })).toHaveClass(
+      'size-tap',
+    );
   });
 });
