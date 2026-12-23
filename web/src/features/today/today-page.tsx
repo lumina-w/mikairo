@@ -16,7 +16,7 @@ import {
 import { CalendarCheck, Play, Plus, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { branchesOf, nameIn } from '@/features/habits/habit-list/habit-groups';
@@ -30,6 +30,7 @@ import {
   usePendingHabits,
   useToday,
 } from '@/features/today/use-today';
+import { useWeek } from '@/features/week/use-week';
 import { formatLocalDate } from '@/shared/lib/dates';
 
 const longDate = { weekday: 'long', day: 'numeric', month: 'long' } as const;
@@ -44,6 +45,7 @@ export function TodayPage() {
   const me = useMe();
   const tree = useLifeTree();
   const pending = usePendingHabits();
+  const week = useWeek(undefined);
   const date = today.data?.date;
   const { logQuantity, logServing, saveLog } = useLogActions(date);
   const [sheetFor, setSheetFor] = useState<TodayHabit | null>(null);
@@ -115,10 +117,15 @@ export function TodayPage() {
         day.due === 0
           ? t('week.dayFree', { day: name })
           : t('week.day', { day: name, met: day.met, due: day.due }),
-      link: <Link to={`/calendar/${day.date}`} />,
     };
   });
 
+  // The week cells match only the week Today is in; another week (a stale cache) has no dots.
+  const cells = new Map(
+    week.data?.week.start === data.week.start
+      ? week.data.habits.map((row) => [row.habit.id, row.cells] as const)
+      : [],
+  );
   const sorted = [...data.habits].sort((a, b) => a.priority - b.priority);
   const build = sorted.filter((item) => item.habit.kind !== 'negative');
   const quit = sorted.filter((item) => item.habit.kind === 'negative');
@@ -131,12 +138,14 @@ export function TodayPage() {
         <Text as="h2" variant="heading2">
           {title}
         </Text>
-        <Stack as="ul" gap={3}>
+        <Stack as="ul" columns={2} gap={3}>
           {items.map((item) => (
             <TodayHabitCard
               key={item.habit.id}
               item={item}
               meta={meta(item)}
+              today={data.date}
+              week={cells.get(item.habit.id)}
               notSynced={pending.has(item.habit.id)}
               onToggle={toggle}
               onServing={(next) => void logServing(next)}

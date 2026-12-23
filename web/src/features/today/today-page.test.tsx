@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TodayPage } from '@/features/today/today-page';
 import type { Today, TodayHabit } from '@/features/today/use-today';
+import type { components } from '@/shared/api/schema.gen';
 import { example } from '@/mocks/examples';
 import { http } from '@/mocks/http';
 import { mockSession } from '@/mocks/state';
@@ -41,6 +42,34 @@ const writing = habitLike('5b4c3d2e-1f0a-4987-a654-32fedcba9876', 'Escribir', {
   serving: null,
 });
 
+const gym = habitLike('2e7f8a9b-0c1d-4e2f-9a3b-4c5d6e7f8091', 'Gimnasio', {
+  unit: 'yes_no',
+  frequency: 'weekly',
+  repeatable: false,
+  serving: null,
+});
+gym.today = { ...gym.today, day_state: 'failed' };
+gym.period = { ...gym.period, horizon: 'week', due_occurrences: 3, met_occurrences: 0 };
+
+type Week = components['schemas']['Week'];
+const weekBase = example<Week>('getWeek');
+const gymWeek: Week = {
+  ...weekBase,
+  habits: [
+    ...weekBase.habits,
+    {
+      habit: { ...weekBase.habits[0]!.habit, id: gym.habit.id, title: 'Gimnasio' },
+      counters: weekBase.habits[0]!.counters,
+      cells: weekBase.days.map((date, index) => ({
+        date,
+        status: index % 2 === 0 && index < 5 ? 'pending' : 'not_due',
+        total_value: 0,
+        logs_count: 0,
+      })),
+    },
+  ],
+};
+
 let today: Today;
 
 function renderToday() {
@@ -60,7 +89,10 @@ beforeEach(async () => {
   await wipeLocalData();
   mockSession.signedIn = true;
   today = { ...base, habits: [water, meditate, read, writing] };
-  server.use(http.get('/today', () => HttpResponse.json(today)));
+  server.use(
+    http.get('/today', () => HttpResponse.json(today)),
+    http.get('/week', () => HttpResponse.json(gymWeek)),
+  );
 });
 
 describe('Today (flow 08)', { timeout: 20000 }, () => {
@@ -156,6 +188,16 @@ describe('Today (flow 08)', { timeout: 20000 }, () => {
     expect(
       within(card as HTMLElement).queryByRole('button', { name: /Registrar/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it("shows the week of a weekly habit and marks today's dot after a local log", async () => {
+    today = { ...base, habits: [gym] };
+    const { user } = renderToday();
+    expect(await screen.findByText('0 de 3 esta semana')).toBeInTheDocument();
+    expect(await screen.findByRole('img', { name: 'lunes: pendiente' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'martes: no programado' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Marcar Gimnasio como hecho' }));
+    expect(await screen.findByRole('img', { name: 'lunes: hecho' })).toBeInTheDocument();
   });
 
   it('invites to create a first habit when there is none', async () => {

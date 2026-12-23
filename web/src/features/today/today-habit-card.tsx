@@ -1,11 +1,36 @@
-import { Button, HabitCard, type HabitCardProgress, type HabitCardStatus } from '@mikairo/ui';
+import {
+  Button,
+  HabitCard,
+  type HabitCardDay,
+  type HabitCardProgress,
+  type HabitCardStatus,
+} from '@mikairo/ui';
 import type { TFunction } from 'i18next';
 import { PencilLine, Play, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { amountText } from '@/features/habits/habit-detail/habit-amount';
 import type { TodayHabit } from '@/features/today/use-today';
+import type { components } from '@/shared/api/schema.gen';
+import { formatLocalDate } from '@/shared/lib/dates';
 import { areaColor } from '@/shared/ui/atoms/category-colors';
+
+type DayCell = components['schemas']['DayCell'];
+type DayStatus = components['schemas']['DayStatus'];
+
+const DONE_STATES: ReadonlySet<string> = new Set([
+  'minimum',
+  'partial',
+  'target',
+  'logged',
+  'protected',
+]);
+
+/** A day of the week strip of the card: done, due or not scheduled (`not_due`). */
+function dotState(status: DayStatus): HabitCardDay['state'] {
+  if (status === 'not_due') return 'not-scheduled';
+  return DONE_STATES.has(status) ? 'done' : 'scheduled';
+}
 
 const STREAK_UNITS = {
   day: 'days',
@@ -62,6 +87,8 @@ function progressOf(item: TodayHabit, t: TFunction, locale: string): HabitCardPr
 export function TodayHabitCard({
   item,
   meta,
+  week,
+  today,
   notSynced,
   onToggle,
   onServing,
@@ -69,6 +96,10 @@ export function TodayHabitCard({
 }: {
   item: TodayHabit;
   meta: string;
+  /** The current week's cells of a weekly habit, from `GET /week`; no dots without them. */
+  week?: readonly DayCell[] | undefined;
+  /** Today's date (`Today.date`), whose dot follows Today instead of the week. */
+  today: string;
   notSynced: boolean;
   onToggle: (item: TodayHabit) => void;
   onServing: (item: TodayHabit) => void;
@@ -133,6 +164,27 @@ export function TodayHabitCard({
     </>
   );
 
+  // Today's dot follows Today, which a local log patches at once, so it stays right offline.
+  const todayState = item.today.day_state;
+  const days: HabitCardDay[] | null =
+    week && habit.frequency === 'weekly'
+      ? week.map((cell) => {
+          const state: HabitCardDay['state'] =
+            cell.date === today && cell.status !== 'not_due' && todayState !== null
+              ? DONE_STATES.has(todayState)
+                ? 'done'
+                : 'scheduled'
+              : dotState(cell.status);
+          return {
+            letter: formatLocalDate(cell.date, locale, { weekday: 'narrow' }),
+            state,
+            label: t(`card.day.${state}`, {
+              day: formatLocalDate(cell.date, locale, { weekday: 'long' }),
+            }),
+          };
+        })
+      : null;
+
   const streak = item.streak.current;
   return (
     <HabitCard
@@ -147,6 +199,17 @@ export function TodayHabitCard({
       {...control}
       {...(actions ? { actions } : {})}
       {...(yesNo ? {} : { progress: progressOf(item, t, locale) })}
+      {...(days
+        ? {
+            week: {
+              days,
+              summary: t('card.weekCount', {
+                met: item.period.met_occurrences,
+                due: item.period.due_occurrences,
+              }),
+            },
+          }
+        : {})}
       {...(streak > 0
         ? {
             streak: {

@@ -66,7 +66,13 @@
     "progress": "{{total}} · mín. {{minimum}} · objetivo {{target}}",
     "progressText": "{{total}} de {{target}}, mínimo {{minimum}}",
     "progressQuit": "{{total}} · límite {{limit}}",
-    "progressQuitText": "{{total}} de un límite de {{limit}}"
+    "progressQuitText": "{{total}} de un límite de {{limit}}",
+    "day": {
+      "done": "{{day}}: hecho",
+      "scheduled": "{{day}}: pendiente",
+      "not-scheduled": "{{day}}: no programado"
+    },
+    "weekCount": "{{met}} de {{due}} esta semana"
   },
   "relapseDialog": {
     "title": "¿Registrar una recaída?",

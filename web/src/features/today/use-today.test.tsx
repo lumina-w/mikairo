@@ -7,6 +7,7 @@ import { queryKeys } from '@/shared/api/query-keys';
 import { db, wipeLocalData } from '@/shared/offline/db';
 import { writeLocal } from '@/shared/offline/outbox';
 import {
+  estimateDayState,
   type Today,
   useLocalLogs,
   useLogActions,
@@ -192,5 +193,31 @@ describe('useLogActions', () => {
     await act(() => result.current.logQuantity(item, 1));
     expect(client.getQueryData(queryKeys.views.today())).toBeUndefined();
     expect(await db.habit_logs.count()).toBe(1);
+  });
+});
+
+describe('estimateDayState (R3, after a local log)', () => {
+  const item = (patch: Partial<Today['habits'][number]['habit']>, dayState: 'failed' | null) =>
+    ({
+      habit: { unit: 'milliliters', kind: 'positive', ...patch },
+      period: { horizon: 'day', minimum: 1500, target: 2000 },
+      today: { day_state: dayState },
+    }) as unknown as Today['habits'][number];
+
+  it('judges a daily habit against its minimum and target', () => {
+    const water = item({}, 'failed');
+    expect(estimateDayState(water, 1000)).toBe('failed');
+    expect(estimateDayState(water, 1500)).toBe('minimum');
+    expect(estimateDayState(water, 1800)).toBe('partial');
+    expect(estimateDayState(water, 2000)).toBe('target');
+  });
+
+  it('marks a yes or no habit done with one log', () => {
+    expect(estimateDayState(item({ unit: 'yes_no' }, 'failed'), 1)).toBe('target');
+    expect(estimateDayState(item({ unit: 'yes_no' }, 'failed'), 0)).toBe('failed');
+  });
+
+  it('keeps no state on a day that is not a due day of a day-specific form', () => {
+    expect(estimateDayState(item({}, null), 2000)).toBeNull();
   });
 });

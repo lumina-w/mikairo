@@ -66,6 +66,31 @@ function newLog(habit: string, date: string, patch: Partial<HabitLog>): HabitLog
   };
 }
 
+/**
+ * Today's state after a local log, until the server's evaluation replaces it (R3, ADR 0019). Only
+ * a due day of a day-specific form has one. A daily habit is judged against its period, which is
+ * the day; a yes or no habit is done with one log. Any other form keeps the server's state.
+ */
+export function estimateDayState(
+  item: TodayHabit,
+  total: number,
+): TodayHabit['today']['day_state'] {
+  const current = item.today.day_state;
+  if (current === null) return null;
+  if (item.habit.unit === 'yes_no' && item.habit.kind !== 'negative')
+    return total > 0 ? 'target' : 'failed';
+  if (item.period.horizon !== 'day') return current;
+  const { minimum, target } = item.period;
+  if (item.habit.kind === 'negative') {
+    if (total > minimum) return 'failed';
+    if (total === minimum && minimum > target) return 'minimum';
+    return total <= target ? 'target' : 'partial';
+  }
+  if (total >= target) return 'target';
+  if (total > minimum) return 'partial';
+  return total === minimum && minimum > 0 ? 'minimum' : 'failed';
+}
+
 /** Live local logs of the day the write functions edit (removals). */
 type DayLogs = readonly HabitLog[];
 
@@ -140,6 +165,7 @@ export function useLogActions(date: string | undefined) {
         today: {
           ...item.today,
           ...extra,
+          day_state: estimateDayState(item, total),
           total_value: total,
           logs_count: Math.max(0, item.today.logs_count + (total > item.today.total_value ? 1 : 0)),
         },

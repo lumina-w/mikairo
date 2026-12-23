@@ -66,7 +66,13 @@
     "progress": "{{total}} · min {{minimum}} · target {{target}}",
     "progressText": "{{total}} of {{target}}, minimum {{minimum}}",
     "progressQuit": "{{total}} · limit {{limit}}",
-    "progressQuitText": "{{total}} of a {{limit}} limit"
+    "progressQuitText": "{{total}} of a {{limit}} limit",
+    "day": {
+      "done": "{{day}}: done",
+      "scheduled": "{{day}}: to do",
+      "not-scheduled": "{{day}}: not scheduled"
+    },
+    "weekCount": "{{met}} of {{due}} this week"
   },
   "relapseDialog": {
     "title": "Log a relapse?",
