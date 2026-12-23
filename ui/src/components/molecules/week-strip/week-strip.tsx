@@ -52,50 +52,52 @@ export function WeekStrip({ className, days, label, today }: WeekStripProps) {
         const isToday = day.date === today;
         const share = day.due > 0 ? Math.min(Math.max(day.met / day.due, 0), 1) : 0;
         const complete = day.due > 0 && share >= 1;
+        // The letter stays outside the link, so the link's visible text is only the day number,
+        // which its name holds (WCAG 2.5.3); the full weekday is in the name too.
+        const letter = (
+          <Text as="span" variant="caption" tone="muted" aria-hidden="true">
+            {day.letter}
+          </Text>
+        );
         const content = (
-          <>
-            <Text as="span" variant="caption" tone="muted" aria-hidden="true">
-              {day.letter}
-            </Text>
-            <span
-              aria-hidden="true"
-              className={cn(
-                'relative grid size-control-sm place-items-center rounded-full text-style-label tabular-nums',
-                isToday && 'bg-action-subtle text-action-text',
-                day.due === 0 && 'border border-dashed border-border',
-              )}
-            >
-              {day.due > 0 && (
-                <svg viewBox="0 0 36 36" className="absolute inset-0 size-full -rotate-90">
+          <span
+            aria-hidden="true"
+            className={cn(
+              'relative grid size-control-sm place-items-center rounded-full text-style-label tabular-nums',
+              isToday && 'bg-action-subtle text-action-text',
+              day.due === 0 && 'border border-dashed border-border',
+            )}
+          >
+            {day.due > 0 && (
+              <svg viewBox="0 0 36 36" className="absolute inset-0 size-full -rotate-90">
+                <circle
+                  cx={18}
+                  cy={18}
+                  r={RADIUS}
+                  fill="none"
+                  strokeWidth={3}
+                  className="stroke-track"
+                />
+                {share > 0 && (
                   <circle
+                    data-part="fill"
                     cx={18}
                     cy={18}
                     r={RADIUS}
                     fill="none"
                     strokeWidth={3}
-                    className="stroke-track"
+                    strokeLinecap="round"
+                    strokeDasharray={`${share * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
+                    className={complete ? 'stroke-success' : 'stroke-action'}
                   />
-                  {share > 0 && (
-                    <circle
-                      data-part="fill"
-                      cx={18}
-                      cy={18}
-                      r={RADIUS}
-                      fill="none"
-                      strokeWidth={3}
-                      strokeLinecap="round"
-                      strokeDasharray={`${share * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
-                      className={complete ? 'stroke-success' : 'stroke-action'}
-                    />
-                  )}
-                </svg>
-              )}
-              <span className="relative">{day.number}</span>
-            </span>
-          </>
+                )}
+              </svg>
+            )}
+            <span className="relative">{day.number}</span>
+          </span>
         );
         const itemClasses =
-          'flex min-h-tap w-full flex-col items-center gap-1 rounded-control py-1 text-fg no-underline';
+          'flex min-h-tap w-full items-center justify-center rounded-control text-fg no-underline';
         const linkClasses = cn(
           itemClasses,
           'cursor-pointer transition-control hover:bg-surface-sunken hover:text-fg',
@@ -110,8 +112,9 @@ export function WeekStrip({ className, days, label, today }: WeekStripProps) {
             key={day.date}
             data-today={isToday ? '' : undefined}
             data-complete={complete ? '' : undefined}
-            className="flex"
+            className="flex flex-col items-center gap-1"
           >
+            {letter}
             {day.link ? (
               cloneElement(day.link as ReactElement<Record<string, unknown>>, {
                 ...common,

@@ -25,6 +25,7 @@ A week strip shows the days of the current week on Today, from the `week_days` o
 3. **Date:** the day of the month in the `label` style, tabular figures.
 4. **Today:** an `action-subtle` disc and `action-text` figures, `aria-current="date"`.
 5. **Unscheduled day:** a dashed `border` circle with no ring.
+6. **Link (optional):** with `href` or `link`, the ring and date become a link at least 44 px high, named by `label`; the weekday stays above it.
 
 <ThemePreview of={WeekStripStories.Playground} />
 
@@ -147,6 +148,7 @@ Pass `week_days` as they come, with `today` from the Today `date`. Inside a rout
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. Each day is named by `label`, with the result in words; the ring and the figures are hidden. Verified by `src/components/molecules/week-strip/week-strip.test.tsx`.
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The strip is an ordered list named by `label`, and today carries `aria-current="date"`. Verified by `src/components/molecules/week-strip/week-strip.test.tsx`.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. A linked day holds only its number, which its `label` repeats; the weekday letter sits above the link.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Each linked day is a column at least 44 px high.
 
 <table>

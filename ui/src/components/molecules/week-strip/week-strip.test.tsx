@@ -72,4 +72,22 @@ describe('WeekStrip', () => {
     expect(routed).toHaveAttribute('href', '/calendar/2026-12-15');
     expect(routed).toHaveAttribute('aria-current', 'date');
   });
+
+  it('keeps only the day number inside a linked day, so its name holds its visible text (WCAG 2.5.3)', () => {
+    render(
+      <WeekStrip
+        days={[
+          day('2026-12-09', 3, 1, {
+            href: '/calendar/2026-12-09',
+            label: 'Wednesday 9: 1 of 3 met',
+          }),
+        ]}
+        label="This week"
+        today="2026-12-15"
+      />,
+    );
+    const link = screen.getByRole('link', { name: 'Wednesday 9: 1 of 3 met' });
+    expect(link).toHaveTextContent(/^09$/);
+    expect(link.closest('li')).toHaveTextContent('M');
+  });
 });
