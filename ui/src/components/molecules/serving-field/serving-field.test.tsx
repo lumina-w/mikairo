@@ -27,20 +27,32 @@ const toggle = () => screen.getByRole('switch', { name: 'Measure in glasses' });
 const sizeField = () => screen.queryByRole('textbox', { name: /Glass size/ });
 
 describe('ServingField', () => {
-  it('starts off, without the size, described by its helper', () => {
+  it('starts off, without the size, described by its helper (WCAG 1.3.1)', () => {
     render(<ServingField {...base} />);
     expect(toggle()).not.toBeChecked();
     expect(toggle()).toHaveAccessibleDescription('Each tap adds one glass');
     expect(sizeField()).toBeNull();
   });
 
-  it('turns on with the default serving and reports it in millilitres', async () => {
+  it('turns on with the default serving, keeping the focus on the switch (WCAG 3.2.2)', async () => {
     const onValueChange = vi.fn();
     render(<ServingField {...base} onValueChange={onValueChange} />);
     await userEvent.click(toggle());
     expect(onValueChange).toHaveBeenLastCalledWith(250);
     expect(sizeField()).toHaveValue('250');
     expect(toggle()).toHaveFocus();
+  });
+
+  it('turns on with Space and reaches the size with Tab (WCAG 2.1.1)', async () => {
+    const onValueChange = vi.fn();
+    render(<ServingField {...base} onValueChange={onValueChange} />);
+    await userEvent.tab();
+    expect(toggle()).toHaveFocus();
+    await userEvent.keyboard(' ');
+    expect(onValueChange).toHaveBeenLastCalledWith(250);
+    expect(toggle()).toBeChecked();
+    await userEvent.tab();
+    expect(sizeField()).toHaveFocus();
   });
 
   it('reports a new size, and brings it back after turning off and on', async () => {
@@ -62,7 +74,7 @@ describe('ServingField', () => {
     expect(onValueChange).toHaveBeenLastCalledWith(330);
   });
 
-  it('keeps the serving when disabled and says why', async () => {
+  it('keeps the serving when disabled, focusable and blocked (WCAG 4.1.2)', async () => {
     const onValueChange = vi.fn();
     render(
       <ServingField
@@ -74,6 +86,9 @@ describe('ServingField', () => {
       />,
     );
     expect(toggle()).toHaveAttribute('aria-disabled', 'true');
+    expect(toggle()).toHaveAccessibleName('Measure in glasses');
+    await userEvent.tab();
+    expect(toggle()).toHaveFocus();
     await userEvent.click(toggle());
     expect(onValueChange).not.toHaveBeenCalled();
     expect(toggle()).toBeChecked();

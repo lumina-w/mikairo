@@ -310,7 +310,6 @@ export const legacyPages = new Set([
   'molecules/search-field',
   'molecules/segmented-control',
   'molecules/select-field',
-  'molecules/serving-field',
   'molecules/session-row',
   'molecules/skeleton-region',
   'molecules/stage-heading',

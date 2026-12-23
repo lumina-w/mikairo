@@ -30,9 +30,11 @@ It is built from these library components:
 2. **Helper (optional):** a FieldMessage in the helper tone under the switch, the switch's description.
 3. **Size:** a required VolumeField with the size of one serving, shown only while the switch is on, 12 px under the switch's block.
 
-<ThemePreview of={ServingFieldStories.Playground} />
+<ThemePreview of={ServingFieldStories.Playground} layout="light" />
 
 ## Variants
+
+Off, the habit counts millilitres, or on, the habit counts servings of a size.
 
 ### Off
 
@@ -43,6 +45,23 @@ The switch alone, with its helper: the habit counts millilitres.
 **When not to use:** to hide a serving the habit already has; pass its `value`.
 
 <ThemePreview of={ServingFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Switch track, off',
+      component: 'Atoms/Switch',
+      token: '--mk-color-border-control',
+    },
+    {
+      part: 'Helper',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
 
 ### On
 
@@ -55,95 +74,172 @@ The switch on and the size under it, prefilled with `defaultServing` the first t
 <ThemePreview of={ServingFieldStories.On} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Gap between the switch and the size', token: '--mk-space-3' },
-    { part: 'Switch (on)', token: '--mk-color-action' },
+    { part: 'Switch track, on', component: 'Atoms/Switch', token: '--mk-color-action' },
+    { part: 'Size', component: 'Molecules/VolumeField', value: 'required' },
+    { part: 'Gap before the size', token: '--mk-space-3', utility: 'gap-3' },
   ]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Height token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>control-md</code>
-      </td>
-      <td>The default (44 px) size field, for the habit form.</td>
-      <ThemePreview of={ServingFieldStories.On} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code>
-      </td>
-      <td>
-        <code>control-lg</code>
-      </td>
-      <td>
-        48 px with <code>size="lg"</code>, for the onboarding forms.
-      </td>
-      <ThemePreview of={ServingFieldStories.Large} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The size field comes in the two control heights of the form it sits in.
+
+### Medium
+
+The default 44 px size field, for the habit form.
+
+**When to use:** the habit form and the settings.
+
+**When not to use:** the onboarding forms; they take `lg`.
+
+<ThemePreview of={ServingFieldStories.On} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Size field height',
+      component: 'Molecules/VolumeField',
+      token: '--mk-size-control-md',
+      value: 'size md',
+    },
+  ]}
+/>
+
+### Large
+
+48 px with `size="lg"`, for the onboarding forms.
+
+**When to use:** a form whose other fields are `lg`, such as onboarding.
+
+**When not to use:** next to `md` fields; keep one height per form.
+
+<ThemePreview of={ServingFieldStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Size field height',
+      component: 'Molecules/VolumeField',
+      token: '--mk-size-control-lg',
+      value: 'size lg',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Off</td>
-      <td>No serving: the switch off and its helper.</td>
-      <ThemePreview of={ServingFieldStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>On</td>
-      <td>A serving: the switch on and the size of one serving under it.</td>
-      <ThemePreview of={ServingFieldStories.On} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>)
-      </td>
-      <td>
-        The serving cannot change, such as on a created habit: the switch and the size stay
-        focusable, faded, and a Tooltip gives <code>disabledReason</code>.
-      </td>
-      <ThemePreview of={ServingFieldStories.Disabled} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Off, on, or disabled when the serving can no longer change.
+
+### Off
+
+No serving: the switch off and its helper; the field reports `null`.
+
+**When to use:** a habit counted in millilitres.
+
+**When not to use:** a habit that has a serving; pass it in `value`.
+
+<ThemePreview of={ServingFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Switch', component: 'Atoms/Switch', value: 'unchecked' }]}
+/>
+
+### On
+
+A serving: the switch on and the size of one serving under it; the field reports it in whole millilitres.
+
+**When to use:** a habit counted in servings.
+
+**When not to use:** to show a size the person cannot change; use `disabled`.
+
+<ThemePreview of={ServingFieldStories.On} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Switch', component: 'Atoms/Switch', value: 'checked' }]}
+/>
+
+### Disabled
+
+`disabled`: the serving cannot change, such as on a created habit. The switch and the size stay focusable, faded, and a Tooltip gives `disabledReason`.
+
+**When to use:** a habit already created, whose serving never changes.
+
+**When not to use:** a field the person can still fill.
+
+<ThemePreview of={ServingFieldStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Faded', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+## Responsive
+
+The field takes the width of its form column at every size.
+
+### Phone
+
+Below 768 px the field fills the column, and a long switch label or helper wraps.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={ServingFieldStories.On} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Field', utility: 'flex flex-col', value: 'width of the column' }]}
+/>
+
+### Tablet
+
+From 768 px the form column caps the field; the switch label fits one line.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ServingFieldStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Field', value: 'width of the form column' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the field keeps the width of its form column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ServingFieldStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Size', component: 'Molecules/VolumeField', value: 'width of the field' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Gap', token: '--mk-space-3' },
-    { part: 'Switch track (off)', token: '--mk-color-border-control' },
-    { part: 'Switch track (on)', token: '--mk-color-action' },
-    { part: 'Helper', token: '--mk-color-fg-muted' },
-    { part: 'Size border', token: '--mk-color-border-control' },
-    { part: 'Faded (disabled)', token: '--mk-opacity-disabled' },
+    { part: 'Gap under the switch', token: '--mk-space-1', utility: 'gap-1' },
+    {
+      part: 'Size border',
+      component: 'Molecules/VolumeField',
+      token: '--mk-color-border-control',
+    },
+    { part: 'Switch label', component: 'Atoms/Switch', token: '--mk-color-fg' },
   ]}
 />
 
@@ -155,9 +251,10 @@ The serving is in whole millilitres: `value` and `defaultValue` (`null` for off)
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The switch is described by the helper with `aria-describedby`, and the size field by its own label and unit. Verified by `src/components/molecules/serving-field/serving-field.test.tsx`.
-- [3.2.2 On Input](https://www.w3.org/TR/WCAG22/#on-input). Changing a control does not change the context. Turning the switch on adds the size right under it and keeps the focus on the switch. Verified by `src/components/molecules/serving-field/serving-field.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The switch is a `switch` named by `label` with its checked state; disabled, it sets `aria-disabled` and keeps the focus. Verified by `src/components/molecules/serving-field/serving-field.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The switch is described by the helper with `aria-describedby`, and the size field by its own label and unit.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The switch is reached with Tab and turned with Space; Tab then moves to the size.
+- [3.2.2 On Input](https://www.w3.org/TR/WCAG22/#on-input). Changing a control does not change the context. Turning the switch on adds the size right under it and keeps the focus on the switch.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The switch is a `switch` named by `label` with its checked state; disabled, it sets `aria-disabled` and keeps the focus.
 
 <table>
   <thead>
