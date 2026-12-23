@@ -10,7 +10,7 @@ describe('VisuallyHidden', () => {
     );
   });
 
-  it('stays in the accessibility tree', () => {
+  it('stays in the accessibility tree and names the control around it (WCAG 1.3.1, 4.1.2)', () => {
     render(
       <button type="button">
         <VisuallyHidden>Close dialog</VisuallyHidden>
