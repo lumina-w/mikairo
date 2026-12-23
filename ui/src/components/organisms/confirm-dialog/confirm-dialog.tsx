@@ -170,8 +170,9 @@ export function ConfirmDialog({
           {cancel}
         </div>
       ) : (
-        // Two actions always share one row: cancel on the left, confirm on the right.
-        <div className="flex gap-3 *:flex-1">
+        // Two actions share one row in equal widths, cancel on the left and confirm on the right;
+        // labels too long for one row wrap instead of spilling past the card, confirm on top.
+        <div data-part="footer" className="flex flex-wrap-reverse gap-3 *:min-w-fit *:flex-[1_1_0]">
           {cancel}
           {confirm}
         </div>

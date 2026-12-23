@@ -304,7 +304,6 @@ export const legacyPages = new Set([
   'organisms/backlog-picker-sheet',
   'organisms/bottom-sheet',
   'organisms/calendar-grid',
-  'organisms/confirm-dialog',
   'organisms/deletion-sheet',
   'organisms/edit-field-sheet',
   'organisms/filter-sheet',

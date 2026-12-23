@@ -47,7 +47,7 @@ describe('ConfirmDialog', () => {
     expect(html).toContain('Keep deletion');
   });
 
-  it('is a named and described alert dialog that starts on the cancel action', async () => {
+  it('is a named and described alert dialog that starts on the cancel action (WCAG 1.3.1, 2.4.3)', async () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.click(screen.getByRole('button', { name: 'Open' }));
@@ -58,7 +58,7 @@ describe('ConfirmDialog', () => {
     expect(screen.getByRole('button', { name: 'Keep deletion' })).toHaveFocus();
   });
 
-  it('keeps the focus inside and returns it to the trigger after Escape', async () => {
+  it('keeps the focus inside and returns it to the trigger after Escape (WCAG 2.1.2, 2.4.3)', async () => {
     const user = userEvent.setup();
     const onCancel = vi.fn();
     render(<Harness onCancel={onCancel} />);
@@ -77,7 +77,7 @@ describe('ConfirmDialog', () => {
     expect(trigger).toHaveFocus();
   });
 
-  it('confirms through its action and cancels through its action and its X', async () => {
+  it('changes data only through its named confirm action, and cancels through its action and its X (WCAG 3.3.4, 4.1.2)', async () => {
     const user = userEvent.setup();
     const onConfirm = vi.fn();
     const onCancel = vi.fn();
@@ -89,15 +89,27 @@ describe('ConfirmDialog', () => {
     expect(onCancel).toHaveBeenCalledTimes(2);
   });
 
-  it('always puts two actions on one row in equal widths, cancel first', async () => {
+  it('puts two actions on one row in equal widths, cancel first (WCAG 1.3.2)', async () => {
     render(<ConfirmDialog {...base} />);
     const keep = await screen.findByRole('button', { name: 'Keep deletion' });
-    expect(keep.parentElement).toHaveClass('flex', '*:flex-1');
-    expect(keep.parentElement).not.toHaveClass('flex-col', 'flex-wrap');
+    expect(keep.parentElement).toHaveClass('flex', '*:flex-[1_1_0]');
+    expect(keep.parentElement).not.toHaveClass('flex-col');
     expect(keep.nextElementSibling).toHaveTextContent('Cancel deletion');
   });
 
-  it('blocks every action and Escape while loading', async () => {
+  it('wraps two labels too long for one row, confirm on top, instead of spilling past the card (WCAG 1.4.10)', async () => {
+    render(
+      <ConfirmDialog {...base} confirmLabel="Keep my deletion" cancelLabel="Cancel the deletion" />,
+    );
+    const footer = (await screen.findByRole('button', { name: 'Keep my deletion' })).parentElement;
+    // Each action is at least as wide as its label, so a row that cannot hold both wraps.
+    expect(footer).toHaveClass('flex-wrap-reverse', '*:min-w-fit');
+    expect(footer).not.toHaveClass('*:flex-1');
+    // Wrapped in reverse, confirm, last in the DOM, lands on the top line.
+    expect(footer?.lastElementChild).toHaveTextContent('Keep my deletion');
+  });
+
+  it('blocks every action and Escape while loading, with a busy confirm (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onConfirm = vi.fn();
     const onCancel = vi.fn();
@@ -121,7 +133,7 @@ describe('ConfirmDialog', () => {
     expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
 
-  it('paints the destructive tone and stacks three actions with confirm on top', async () => {
+  it('paints the destructive tone and stacks three actions with confirm on top (WCAG 1.3.2)', async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();
     render(
@@ -147,5 +159,13 @@ describe('ConfirmDialog', () => {
     expect(actions[0]?.parentElement).toHaveClass('flex-col');
     await user.click(screen.getByRole('button', { name: 'Archive instead' }));
     expect(onSelect).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the card apart under forced colors with a CanvasText border (WCAG 1.4.11)', () => {
+    render(<ConfirmDialog {...base} inline />);
+    expect(screen.getByRole('alertdialog')).toHaveClass(
+      'forced-colors:border',
+      'forced-colors:border-[CanvasText]',
+    );
   });
 });

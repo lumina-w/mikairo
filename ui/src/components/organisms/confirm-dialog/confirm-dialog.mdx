@@ -27,11 +27,13 @@ A confirm dialog stops the person before something that changes their data and a
 4. **Title:** a [Text](?path=/docs/atoms-text--docs) `h2` in the `heading-3` style, the dialog's name.
 5. **Body:** a [Text](?path=/docs/atoms-text--docs) paragraph in the `body-sm` style in `fg-muted`, the dialog's description; every dialog has one.
 6. **Close:** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X in the top corner, named by `closeLabel`; it cancels, like the cancel action.
-7. **Actions:** [Buttons](?path=/docs/atoms-button--docs). Two always sit on one row in equal widths, the ghost cancel action on the left and the confirm action on the right; three always stack, the confirm action on top, the secondary alternative in the middle and the cancel action at the bottom.
+7. **Actions:** [Buttons](?path=/docs/atoms-button--docs). Two sit on one row in equal widths, the ghost cancel action on the left and the confirm action on the right, and wrap with the confirm action on top when they do not fit; three always stack, the confirm action on top, the secondary alternative in the middle and the cancel action at the bottom.
 
-<ThemePreview of={ConfirmDialogStories.Playground} />
+<ThemePreview of={ConfirmDialogStories.Playground} layout="light" />
 
 ## Variants
+
+The tone of the confirm action follows what it does: a change or a deletion, with an optional safer alternative.
 
 ### Default
 
@@ -43,7 +45,13 @@ A primary confirm action.
 
 <ThemePreview of={ConfirmDialogStories.Playground} />
 
-<ComponentTokens rows={[{ part: 'Confirm', token: '--mk-color-action' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Confirm', component: 'Atoms/Button', token: '--mk-color-action', value: 'primary' },
+    { part: 'Icon disc', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+  ]}
+/>
 
 ### Destructive
 
@@ -56,9 +64,15 @@ A danger confirm action, with the icon disc in `danger-subtle`.
 <ThemePreview of={ConfirmDialogStories.Destructive} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Confirm', token: '--mk-color-danger-strong' },
-    { part: 'Icon disc', token: '--mk-color-danger-subtle' },
+    {
+      part: 'Confirm',
+      component: 'Atoms/Button',
+      token: '--mk-color-danger-strong',
+      value: 'danger',
+    },
+    { part: 'Icon disc', token: '--mk-color-danger-subtle', utility: 'bg-danger-subtle' },
   ]}
 />
 
@@ -72,91 +86,162 @@ An `alternative` between keeping and confirming; the three actions stack, the co
 
 <ThemePreview of={ConfirmDialogStories.ThreeActions} />
 
-<ComponentTokens rows={[{ part: 'Alternative', token: '--mk-color-border-control' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Alternative',
+      component: 'Atoms/Button',
+      token: '--mk-color-border-control',
+      value: 'secondary',
+    },
+  ]}
+/>
 
 ## Sizes
 
-ConfirmDialog has one size: the card is as wide as the screen less 16 px on each side, up to 360 px, and as tall as its content. Two actions always share one row in equal widths; three always stack. The previews show the card at 288 px, its width on a 320 px phone, the narrowest it gets.
+ConfirmDialog has one card size; its actions sit side by side or stack by their number. The previews show the card at 288 px, its width on a 320 px phone, the narrowest it gets.
 
-<table>
-  <thead>
-    <tr>
-      <th>Actions</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Side by side</td>
-      <td>
-        Two actions always share one row in equal widths, cancel on the left and confirm on the
-        right.
-      </td>
-      <ThemePreview of={ConfirmDialogStories.Destructive} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Stacked (<code>alternative</code>)
-      </td>
-      <td>Three actions always stack: confirm, the alternative, then cancel.</td>
-      <ThemePreview of={ConfirmDialogStories.ThreeActions} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Side by side
+
+Two actions share one row in equal widths, cancel on the left and confirm on the right; two labels too long for one row wrap, confirm on top.
+
+**When to use:** every dialog with two actions.
+
+**When not to use:** three actions; they stack.
+
+<ThemePreview of={ConfirmDialogStories.Destructive} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card width', token: '--mk-size-dialog-sm', utility: 'max-w-(--mk-size-dialog-sm)' },
+    { part: 'Actions', token: '--mk-space-3', utility: 'flex flex-wrap-reverse gap-3' },
+  ]}
+/>
+
+### Stacked
+
+With `alternative`, three actions always stack: confirm, the alternative, then cancel.
+
+**When to use:** a dialog with an alternative.
+
+**When not to use:** two actions; they share one row when they fit.
+
+<ThemePreview of={ConfirmDialogStories.ThreeActions} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Actions', token: '--mk-space-3', utility: 'flex-col gap-3' }]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Open</td>
-      <td>
-        The product sets <code>open</code>: the scrim fades in over{' '}
-        <code>motion-duration-micro</code>, the card scales up from 98% and fades in over{' '}
-        <code>motion-duration-base</code>, and the focus lands on the cancel action. While{' '}
-        <code>open</code> is <code>false</code> it renders nothing.
-      </td>
-      <ThemePreview of={ConfirmDialogStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Loading (<code>loading</code>)
-      </td>
-      <td>
-        The confirm action shows a spinner and <code>loadingReason</code> in a tooltip; the other
-        actions, the X and Escape are disabled with the same reason until it ends.
-      </td>
-      <ThemePreview of={ConfirmDialogStories.Loading} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+While `open` is `false` it renders nothing.
+
+### Open
+
+The product sets `open`: the scrim fades in over `motion-duration-micro`, the card scales up from 98% and fades in over `motion-duration-base`, and the focus lands on the cancel action.
+
+**When to use:** right before a change the person has to confirm.
+
+**When not to use:** a change that can be undone; do it and offer an undo in a toast.
+
+<ThemePreview of={ConfirmDialogStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Scrim enter', token: '--mk-motion-duration-micro', utility: 'animate-fade-in' },
+    { part: 'Card enter', token: '--mk-motion-duration-base', utility: 'animate-dialog-in' },
+  ]}
+/>
+
+### Loading
+
+`loading`: the confirm action shows a spinner and `loadingReason` in a tooltip; the other actions, the X and Escape are disabled with the same reason until it ends.
+
+**When to use:** while the confirmed change is being saved.
+
+**When not to use:** to wait for something before the person confirms.
+
+<ThemePreview of={ConfirmDialogStories.Loading} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Confirm', component: 'Atoms/Button', value: 'loading, aria-busy' },
+    {
+      part: 'Other actions',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+## Responsive
+
+The card is the same at every width; only the space around it grows.
+
+### Phone
+
+Below 768 px the card is the screen less 16 px on each side, centred on the scrim.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ConfirmDialogStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Margin', token: '--mk-space-4', utility: 'w-[calc(100%-2*var(--mk-space-4))]' }]}
+/>
+
+### Tablet
+
+From 768 px the card reaches its 360 px and stays centred.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ConfirmDialogStories.Destructive} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card width', token: '--mk-size-dialog-sm', value: '360 px' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes: the card keeps 360 px in the middle of the screen.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ConfirmDialogStories.ThreeActions} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Layer', token: '--mk-z-index-modal', utility: 'z-(--mk-z-index-modal)' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Scrim', token: '--mk-color-scrim' },
-    { part: 'Card', token: '--mk-color-surface-elevated' },
-    { part: 'Corner', token: '--mk-radius-sheet' },
-    { part: 'Shadow', token: '--mk-shadow-lg' },
-    { part: 'Padding', token: '--mk-space-6' },
-    { part: 'Title', token: '--mk-text-style-heading-3' },
-    { part: 'Body', token: '--mk-color-fg-muted' },
-    { part: 'Icon disc and close', token: '--mk-size-tap' },
-    { part: 'Gap between actions', token: '--mk-space-3' },
-    { part: 'Layer', token: '--mk-z-index-modal' },
-    { part: 'Scrim enter', token: '--mk-motion-duration-micro' },
-    { part: 'Card enter', token: '--mk-motion-duration-base' },
+    { part: 'Scrim', token: '--mk-color-scrim', utility: 'bg-scrim' },
+    { part: 'Card', token: '--mk-color-surface-elevated', utility: 'bg-surface-elevated' },
+    { part: 'Corner', token: '--mk-radius-sheet', utility: 'rounded-sheet' },
+    { part: 'Shadow', token: '--mk-shadow-lg', utility: 'shadow-lg' },
+    { part: 'Padding', token: '--mk-space-6', utility: 'p-6' },
+    { part: 'Title', component: 'Atoms/Text', value: 'heading3' },
+    { part: 'Body', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'bodySm, muted' },
+    { part: 'Icon disc and close', token: '--mk-size-tap', utility: 'size-tap' },
   ]}
 />
 
@@ -168,13 +253,14 @@ The product owns `open`: it sets it to `false` in `onCancel`, and after `onConfi
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is an `alertdialog` named by its title and described by its body. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
-- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order. Stacked actions read from the top, confirm first, in source order. Two actions on a row read from the left, cancel then confirm, in source order. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The card stays apart from the page under forced colors, where the shadow disappears and the card takes the `Canvas` color of the page: it gains a `CanvasText` border. Verified by `e2e/components.a11y.spec.ts`.
-- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it, which counts as cancelling. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the action that keeps things as they are and returns to the control that opened the dialog. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
-- [3.3.4 Error Prevention (Legal, Financial, Data)](https://www.w3.org/TR/WCAG22/#error-prevention-legal-financial-data). Submissions that change data can be checked or reversed. The dialog asks before the change and the body says what is lost. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. Each action is named by its label, the X by `closeLabel`; a loading confirm is `aria-busy`. Verified by `src/components/organisms/confirm-dialog/confirm-dialog.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is an `alertdialog` named by its title and described by its body.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order. Stacked actions read from the top, confirm first, in source order. Two actions on a row read from the left, cancel then confirm, in source order.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two dimensions. Two labels too long for one row wrap onto two, so they never spill past the card.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The card stays apart from the page under forced colors, where the shadow disappears and the card takes the `Canvas` color of the page: it gains a `CanvasText` border.
+- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it, which counts as cancelling.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the action that keeps things as they are and returns to the control that opened the dialog.
+- [3.3.4 Error Prevention (Legal, Financial, Data)](https://www.w3.org/TR/WCAG22/#error-prevention-legal-financial-data). Submissions that change data can be checked or reversed. The dialog asks before the change and the body says what is lost.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. Each action is named by its label, the X by `closeLabel`; a loading confirm is `aria-busy`.
 
 <table>
   <thead>
@@ -211,7 +297,7 @@ The product owns `open`: it sets it to `false` in `onCancel`, and after `onConfi
 - **Title:** one short question or fact (Delete this habit?).
 - **Body:** what happens if the person confirms, with the facts that matter: a date, a count (Its 42 logs are deleted too).
 - **Confirm:** a verb, never Yes or OK (Delete, Restore); add its object only if it still fits.
-- **Length:** two actions share one row, so each label fits half of it on a 320 px phone, 114 px with the icon: one or two short words.
+- **Length:** two actions share one row when each label fits half of it, 114 px with the icon on a 320 px phone: one or two short words. Longer labels wrap onto two rows.
 - **Cancel:** what keeps things as they are (Cancel, Sign out).
 - **Close:** `closeLabel` names the X, such as Close.
 - **Language:** every label comes in through props, translated by the product.
