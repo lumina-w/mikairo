@@ -32,7 +32,7 @@ function Picker({ defaultValue }: { defaultValue?: ColorSwatchColor }) {
 const disc = (element: HTMLElement) => element.querySelector<HTMLElement>('[data-part="disc"]');
 
 describe('ColorSwatch', () => {
-  it('is a radio named by its color, inside a named group, reporting its color', () => {
+  it('is a radio named by its color, inside a named group, reporting its color (WCAG 1.3.1, 4.1.2)', () => {
     render(<Picker defaultValue="teal" />);
     expect(screen.getByRole('radiogroup', { name: 'Color' })).toBeInTheDocument();
     expect(screen.getAllByRole('radio')).toHaveLength(12);
@@ -42,7 +42,7 @@ describe('ColorSwatch', () => {
     expect(screen.getByRole('radio', { name: 'Blue' })).not.toBeChecked();
   });
 
-  it('keeps a 44 px round hit area around a 28 px disc', () => {
+  it('keeps a 44 px round hit area around a 28 px disc (WCAG 2.5.8)', () => {
     render(<Picker />);
     const blue = screen.getByRole('radio', { name: 'Blue' });
     expect(blue.className).toContain('size-tap');
@@ -74,7 +74,7 @@ describe('ColorSwatch', () => {
     render(<ColorSwatch color="blue" variant="static" />);
   });
 
-  it('shows a ring of its color and a decorative check once checked, not color alone', () => {
+  it('shows a ring of its color and a decorative check once checked, not color alone (WCAG 1.4.1)', () => {
     render(<Picker defaultValue="rose" />);
     const rose = screen.getByRole('radio', { name: 'Rose' });
     for (const name of [
@@ -100,7 +100,7 @@ describe('ColorSwatch', () => {
     expect(disc(blue)?.className).toContain('forced-color-adjust-none');
   });
 
-  it('selects with the arrow keys and the pointer, with one tab stop', async () => {
+  it('selects with the arrow keys and the pointer, with one tab stop (WCAG 2.1.1)', async () => {
     render(
       <>
         <Picker defaultValue="blue" />
@@ -121,7 +121,16 @@ describe('ColorSwatch', () => {
     expect(screen.getByRole('radio', { name: 'Indigo' })).not.toBeChecked();
   });
 
-  it('checks the focused swatch with Space', async () => {
+  it('keeps the base focus outline on the hit area it reaches with Tab (WCAG 2.4.7)', async () => {
+    render(<Picker />);
+    await userEvent.tab();
+    const blue = screen.getByRole('radio', { name: 'Blue' });
+    expect(blue).toHaveFocus();
+    expect(blue.tagName).toBe('BUTTON');
+    expect(blue.className).not.toMatch(/outline-none|outline-0|outline-hidden/);
+  });
+
+  it('checks the focused swatch with Space (WCAG 2.1.1)', async () => {
     render(<Picker />);
     await userEvent.tab();
     const blue = screen.getByRole('radio', { name: 'Blue' });
@@ -130,7 +139,7 @@ describe('ColorSwatch', () => {
     expect(blue).toBeChecked();
   });
 
-  it('shows a chosen color as a named image in the static variant, not a control', () => {
+  it('shows a chosen color as a named image in the static variant, not a control (WCAG 1.1.1)', () => {
     render(<ColorSwatch color="green" label="Green" variant="static" />);
     const swatch = screen.getByRole('img', { name: 'Green' });
     expect(swatch.tagName).toBe('SPAN');

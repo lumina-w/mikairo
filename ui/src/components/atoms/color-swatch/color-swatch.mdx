@@ -31,9 +31,11 @@ Each color paints its own category color token, the same value in light and dark
 4. **Check (checked only):** the `Check` [Icon](?path=/docs/atoms-icon--docs) at `sm` in `on-category` (white in both themes), centred on the disc, decorative.
 5. **Focus outline:** the base focus outline of the library, 2 px of `action`, 2 px outside the hit area.
 
-<ThemePreview of={ColorSwatchStories.Playground} />
+<ThemePreview of={ColorSwatchStories.Playground} layout="light" />
 
 ## Variants
+
+`variant` sets whether the swatch is a choice or a chosen color; `color` sets which of the 12 it paints.
 
 ### Radio
 
@@ -43,25 +45,15 @@ The default: one option of a color picker, a radio of a Radix radio group that r
 
 **When not to use:** to show a color that cannot change here; use the static variant.
 
-<table>
-  <thead>
-    <tr>
-      <th>Example</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Not chosen</td>
-      <ThemePreview of={ColorSwatchStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Chosen</td>
-      <ThemePreview of={ColorSwatchStories.RadioTeal} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+<ThemePreview of={ColorSwatchStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Hit area', token: '--mk-size-tap', utility: 'size-tap' },
+    { part: 'Hit area element', value: 'button, radio role' },
+  ]}
+/>
 
 ### Static
 
@@ -71,130 +63,25 @@ The disc alone, without the hit area: an image named by `label`, not a control.
 
 **When not to use:** as a choice; a static swatch takes no focus and no click.
 
-<table>
-  <thead>
-    <tr>
-      <th>Example</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Blue</td>
-      <ThemePreview of={ColorSwatchStories.Static} layout="cells" />
-    </tr>
-    <tr>
-      <td>Rose</td>
-      <ThemePreview of={ColorSwatchStories.StaticRose} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+<ThemePreview of={ColorSwatchStories.StaticRose} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Disc element', value: 'image, no focus stop' }]} />
 
 ### Colors
 
-`color` takes one of the 12 category colors, in the order of the design palette: `blue`, `indigo`, `violet`, `fuchsia`, `rose`, `orange`, `amber`, `lime`, `green`, `teal`, `cyan` and `slate`.
+`color` takes one of the 12 category colors, in the order of the design palette. Each paints its own category token, the same value in light and dark, so a category keeps its color across themes.
 
-<table>
-  <thead>
-    <tr>
-      <th>Variant</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Radio, blue checked</td>
-      <ThemePreview of={ColorSwatchStories.Palette} layout="cells" />
-    </tr>
-    <tr>
-      <td>Static</td>
-      <ThemePreview of={ColorSwatchStories.StaticPalette} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+**When to use:** pass the color stored on the category, by its palette name.
 
-## Sizes
+**When not to use:** a raw value or a class; the swatch takes only a palette name.
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        ColorSwatch has one size: a 28 px disc (<code>color-swatch</code>) inside a <code>tap</code>{' '}
-        hit area in the radio variant. The static variant is the 28 px disc alone.
-      </td>
-      <ThemePreview of={ColorSwatchStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+<ThemePreview of={ColorSwatchStories.Palette} />
 
-## States
-
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Rest (<code>aria-checked="false"</code>)
-      </td>
-      <td>Not chosen: the disc alone.</td>
-      <ThemePreview of={ColorSwatchStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over the swatch: the hit area fills with <code>surface-sunken</code>.
-      </td>
-      <ThemePreview of={ColorSwatchStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        The swatch has keyboard focus, reached with Tab or moved by the arrow keys: the focus
-        outline rings the hit area.
-      </td>
-      <ThemePreview of={ColorSwatchStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Checked (<code>aria-checked="true"</code>)
-      </td>
-      <td>Chosen by click, Space or an arrow key: the ring of its color and the white check.</td>
-      <ThemePreview of={ColorSwatchStories.Checked} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus and checked</td>
-      <td>The focus outline rings the hit area around the ring of the chosen color.</td>
-      <ThemePreview of={ColorSwatchStories.FocusChecked} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
-The hover fill changes with a `micro` transition and the `standard` easing; the ring and the check appear at once, so there is no movement to reduce. The static variant is not interactive: it has no hover, focus or checked look. A color picker has no disabled color, so ColorSwatch has no disabled state.
-
-## Shared tokens
+<ThemePreview of={ColorSwatchStories.StaticPalette} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Hit area', token: '--mk-size-tap' },
-    { part: 'Disc', token: '--mk-size-color-swatch' },
-    { part: 'Hit area and disc', token: '--mk-radius-full' },
-    { part: 'Hit area on hover', token: '--mk-color-surface-sunken' },
     { part: 'Disc and ring, blue', token: '--mk-color-category-blue' },
     { part: 'Disc and ring, indigo', token: '--mk-color-category-indigo' },
     { part: 'Disc and ring, violet', token: '--mk-color-category-violet' },
@@ -207,19 +94,189 @@ The hover fill changes with a `micro` transition and the `standard` easing; the 
     { part: 'Disc and ring, teal', token: '--mk-color-category-teal' },
     { part: 'Disc and ring, cyan', token: '--mk-color-category-cyan' },
     { part: 'Disc and ring, slate', token: '--mk-color-category-slate' },
-    { part: 'Ring', token: '--mk-border-width-strong' },
-    { part: 'Gap before the ring', token: '--mk-offset-selection' },
-    { part: 'Gap before the ring', token: '--mk-color-surface' },
-    { part: 'Check', token: '--mk-size-icon-sm' },
-    { part: 'Check', token: '--mk-color-on-category' },
-    { part: 'Focus outline', token: '--mk-border-width-focus' },
-    { part: 'Focus outline', token: '--mk-offset-focus' },
-    { part: 'Transition', token: '--mk-motion-duration-micro' },
-    { part: 'Transition', token: '--mk-motion-easing-standard' },
   ]}
 />
 
-The disc and the ring of each color read its own category token, from `--mk-color-category-blue` to `--mk-color-category-slate`, through the Tailwind classes `bg-category-<color>` and `ring-category-<color>`. These tokens have the same value in light and dark. The 3 px gap before the ring is `offset-selection` in `surface`, as the design asks.
+## Sizes
+
+ColorSwatch has one size.
+
+### Default
+
+A 28 px disc, inside a 44 px hit area in the radio variant; the static variant is the disc alone.
+
+**When to use:** every swatch.
+
+**When not to use:** a larger chip of color; there is none in the library.
+
+<ThemePreview of={ColorSwatchStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Disc', token: '--mk-size-color-swatch', utility: 'size-(--mk-size-color-swatch)' },
+  ]}
+/>
+
+## States
+
+The static variant is not interactive: it has no hover, focus or checked look. A color picker has no disabled color, so ColorSwatch has no disabled state.
+
+### Rest
+
+Not chosen: the disc alone, in a transparent hit area.
+
+**When to use:** every color that is not the chosen one.
+
+**When not to use:** to mark a color as unavailable; every color can be picked.
+
+<ThemePreview of={ColorSwatchStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Hit area cursor', utility: 'cursor-pointer', value: 'pointer' }]}
+/>
+
+### Hover
+
+A pointer is over the swatch: the hit area fills with `surface-sunken`, with a `micro` transition.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** as the only sign of the choice; the checked state shows it.
+
+<ThemePreview of={ColorSwatchStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Hit area on hover',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+    { part: 'Transition duration', token: '--mk-motion-duration-micro' },
+    { part: 'Transition easing', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+### Focus
+
+The swatch has keyboard focus, reached with Tab or moved by the arrow keys: the base focus outline rings the hit area.
+
+**When to use:** shown by the browser when the group is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={ColorSwatchStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Checked
+
+Chosen by click, Space or an arrow key: a ring of its own color past a `surface` gap, and a white check. The ring and the check appear at once, so there is no movement to reduce.
+
+**When to use:** the color the category has now.
+
+**When not to use:** on more than one swatch; the group holds one choice.
+
+<ThemePreview of={ColorSwatchStories.Checked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring width', token: '--mk-border-width-strong' },
+    { part: 'Gap before the ring', token: '--mk-offset-selection' },
+    { part: 'Gap colour', token: '--mk-color-surface', utility: 'ring-offset-surface' },
+    { part: 'Check', component: 'Atoms/Icon', token: '--mk-size-icon-sm' },
+    { part: 'Check colour', token: '--mk-color-on-category', utility: 'text-on-category' },
+  ]}
+/>
+
+### Focus and checked
+
+The focus outline rings the hit area around the ring of the chosen color, so the two never merge.
+
+**When to use:** shown by the browser when the keyboard reaches the chosen color.
+
+**When not to use:** never restyled to match the color.
+
+<ThemePreview of={ColorSwatchStories.FocusChecked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Outline and ring', value: 'outline outside the ring' }]}
+/>
+
+## Responsive
+
+A swatch keeps its size at every width; the picker that holds it lays out the rows.
+
+### Phone
+
+Below 768 px the swatch never shrinks in a row of six.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ColorSwatchStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Swatch', utility: 'shrink-0', value: 'never shrinks' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ColorSwatchStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Swatch layout', utility: 'inline-flex', value: 'width of the swatch' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ColorSwatchStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Disc in the hit area', utility: 'items-center', value: 'centred' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Hit area and disc', token: '--mk-radius-full', utility: 'rounded-full' },
+    {
+      part: 'Disc in forced colors',
+      utility: 'forced-color-adjust-none',
+      value: 'keeps its color',
+    },
+  ]}
+/>
 
 ## Props
 
@@ -229,13 +286,13 @@ The disc and the ring of each color read its own category token, from `--mk-colo
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. A static swatch is an image named by `label`; the check is decorative, since the checked state is exposed. Verified by `src/components/atoms/color-swatch/color-swatch.test.tsx`.
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The swatches sit in a `radiogroup` named Color. Verified by `src/components/atoms/color-swatch/color-swatch.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A checked swatch shows a ring and a check, and each color is named by `label`. Verified by `src/components/atoms/color-swatch/color-swatch.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys move between swatches and check them; Space checks the focused one. Verified by `src/components/atoms/color-swatch/color-swatch.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base `:focus-visible` outline draws 2 px of `action` around the hit area, apart from the ring of the color. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs into the group and reads the outline width, colour and offset.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The hit area is 44 by 44. Verified by `src/components/atoms/color-swatch/color-swatch.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A radio swatch is named by `label` and exposes `aria-checked`. Verified by `src/components/atoms/color-swatch/color-swatch.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. A static swatch is an image named by `label`; the check is decorative, since the checked state is exposed.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The swatches sit in a `radiogroup` named Color.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A checked swatch shows a ring and a check, and each color is named by `label`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys move between swatches and check them; Space checks the focused one.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base `:focus-visible` outline draws 2 px of `action` around the hit area, apart from the ring of the color.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The hit area is 44 by 44.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A radio swatch is named by `label` and exposes `aria-checked`.
 
 The keys belong to the Radix radio group: one tab stop for the whole group, on the checked swatch or the first one.
 
