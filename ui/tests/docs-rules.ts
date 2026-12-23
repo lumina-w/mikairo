@@ -270,7 +270,6 @@ export const legacyPages = new Set<string>([
   'atoms/text',
   'atoms/textarea',
   'atoms/visually-hidden',
-  'molecules/month-day-picker',
   'molecules/period-counter',
   'organisms/series-picker',
   'organisms/side-nav',

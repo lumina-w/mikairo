@@ -26,19 +26,34 @@ A month day picker chooses days of the month in a grid of 31 round buttons, seve
 4. **Hint (optional):** a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) in the helper tone, 8 px under the grid.
 5. **Error (optional):** a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) in the error tone, 8 px under the grid or the hint.
 
-<ThemePreview of={MonthDayPickerStories.Playground} />
+<ThemePreview of={MonthDayPickerStories.Playground} layout="light" />
 
 ## Variants
 
+MonthDayPicker has one way to pick days; a hint explains the days some months lack.
+
 ### Days
 
-MonthDayPicker has one variant: each day is pressed and released on its own, and `onValueChange` gets the pressed days in order, whatever order they were pressed in.
+Each day is pressed and released on its own, and `onValueChange` gets the pressed days in order, whatever order they were pressed in.
 
 **When to use:** the days of the month a habit is due on, from none to all 31.
 
 **When not to use:** weekdays or a date of a given month; see When to use.
 
 <ThemePreview of={MonthDayPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Label',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    { part: 'Day', value: 'aria-pressed' },
+  ]}
+/>
 
 ### Late days
 
@@ -50,104 +65,213 @@ A day a month lacks, such as 31 in April or 30 in February, moves to that month'
 
 <ThemePreview of={MonthDayPickerStories.LateDay} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Hint',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-fg-muted',
+      value: 'helper',
+    },
+  ]}
+/>
+
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        MonthDayPicker has one size: seven columns of circles 44 px across, 4 px apart, 332 px in
-        all, the width of a DayPicker. In a narrower column the circles shrink together and stay
-        round: at a 320 px screen with 16 px margins each circle is about 37 px, above the 24 by 24
-        px minimum target.
-      </td>
-      <ThemePreview of={MonthDayPickerStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+MonthDayPicker has one size.
+
+### Default
+
+Seven columns of circles 44 px across, 4 px apart, 332 px in all, the width of a DayPicker. In a narrower column the circles shrink together and stay round: at a 320 px screen with 16 px margins each circle is about 37 px, above the 24 by 24 px minimum target.
+
+**When to use:** every monthly habit, from a 320 px phone.
+
+**When not to use:** a picker squeezed beside other fields; give it the column.
+
+<ThemePreview of={MonthDayPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Day',
+      token: '--mk-size-control-md',
+      utility: 'max-w-(--mk-size-control-md) aspect-square',
+    },
+    { part: 'Day gap', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Grid', utility: 'grid-cols-[repeat(7,…)]', value: 'seven columns' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>
-        Pressed days filled with <code>action</code>, the others outlined.
-      </td>
-      <ThemePreview of={MonthDayPickerStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Pressed hover</td>
-      <td>
-        A pointer is over a pressed day: the <code>action-hover</code> fill.
-      </td>
-      <ThemePreview of={MonthDayPickerStories.PressedHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over a day that is not pressed: the <code>surface-sunken</code> fill.
-      </td>
-      <ThemePreview of={MonthDayPickerStories.UnpressedHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>A day has keyboard focus: the shared focus outline around its circle.</td>
-      <ThemePreview of={MonthDayPickerStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Hint (<code>hint</code>)
-      </td>
-      <td>A day above 28 is pressed: the note under the grid, describing the group.</td>
-      <ThemePreview of={MonthDayPickerStories.LateDay} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Error (<code>error</code>)
-      </td>
-      <td>
-        The days do not pass the form's check, such as none picked: the message under the grid,
-        announced and describing the group.
-      </td>
-      <ThemePreview of={MonthDayPickerStories.WithError} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Each day is pressed or not, reacts to the pointer and the keyboard; the grid can carry a hint or an error.
+
+### Rest
+
+Pressed days filled with `action`, the others outlined.
+
+**When to use:** the picker as the form shows it.
+
+**When not to use:** to show days the person cannot change; write them as text.
+
+<ThemePreview of={MonthDayPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Pressed day', token: '--mk-color-action', utility: 'bg-action' },
+    { part: 'Pressed number', token: '--mk-color-on-action', utility: 'text-on-action' },
+    { part: 'Day line', token: '--mk-color-border-control', utility: 'border-border-control' },
+  ]}
+/>
+
+### Pressed hover
+
+A pointer is over a pressed day: the `action-hover` fill.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark a day as special; the fill only follows the pointer.
+
+<ThemePreview of={MonthDayPickerStories.PressedHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Pressed day', token: '--mk-color-action-hover', utility: 'hover:bg-action-hover' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over a day that is not pressed: the `surface-sunken` fill.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to preview a choice; the day presses on click.
+
+<ThemePreview of={MonthDayPickerStories.UnpressedHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Day', token: '--mk-color-surface-sunken', utility: 'hover:bg-surface-sunken' }]}
+/>
+
+### Focus
+
+A day has keyboard focus: the shared focus outline around its circle.
+
+**When to use:** shown by itself when the keyboard reaches a day.
+
+**When not to use:** to draw another ring; the outline is shared.
+
+<ThemePreview of={MonthDayPickerStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline', token: '--mk-color-action', utility: 'focus-visible:outline-action' },
+    { part: 'Outline width', token: '--mk-border-width-focus' },
+    { part: 'Outline offset', token: '--mk-offset-focus' },
+  ]}
+/>
+
+### Hint
+
+`hint`: a day above 28 is pressed, so the note shows under the grid, describing the group.
+
+**When to use:** while 29, 30 or 31 is pressed.
+
+**When not to use:** to say something is wrong; use `error`.
+
+<ThemePreview of={MonthDayPickerStories.LateDay} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Hint', component: 'Molecules/FieldMessage', value: 'helper' }]}
+/>
+
+### Error
+
+`error`: the days do not pass the form's check, such as none picked, so the message shows under the grid, announced and describing the group.
+
+**When to use:** after a submit that finds no day pressed.
+
+**When not to use:** while the person is still picking.
+
+<ThemePreview of={MonthDayPickerStories.WithError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Error',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-danger-text',
+      value: 'role alert',
+    },
+  ]}
+/>
+
+## Responsive
+
+The grid keeps seven columns at every size; the circles shrink in a narrow column.
+
+### Phone
+
+Below 768 px, in a column narrower than 332 px, the circles shrink together and stay round.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={MonthDayPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Grid', utility: 'max-w-full', value: 'circles shrink, stay round' }]}
+/>
+
+### Tablet
+
+From 768 px the grid keeps its 332 px and the circles their 44 px.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={MonthDayPickerStories.LateDay} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Grid', utility: 'w-fit', value: '332 px' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={MonthDayPickerStories.WithError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Day', token: '--mk-size-control-md', value: '44 px' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Label', token: '--mk-text-style-label-font-size' },
-    { part: 'Day', token: '--mk-size-control-md' },
-    { part: 'Day', token: '--mk-radius-full' },
-    { part: 'Day gap', token: '--mk-space-1' },
-    { part: 'Number', token: '--mk-font-size-caption' },
-    { part: 'Number', token: '--mk-font-weight-semibold' },
-    { part: 'Day', token: '--mk-color-surface' },
-    { part: 'Day line', token: '--mk-color-border-control' },
-    { part: 'Number', token: '--mk-color-fg' },
-    { part: 'Day hover', token: '--mk-color-surface-sunken' },
-    { part: 'Pressed day', token: '--mk-color-action' },
-    { part: 'Pressed number', token: '--mk-color-on-action' },
-    { part: 'Pressed day hover', token: '--mk-color-action-hover' },
+    { part: 'Day shape', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Day', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Number', token: '--mk-font-size-caption', utility: 'text-caption tabular-nums' },
+    { part: 'Number weight', token: '--mk-font-weight-semibold' },
+    { part: 'Number colour', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Gap under the label', token: '--mk-space-2', utility: 'gap-2' },
   ]}
 />
 
@@ -159,13 +283,13 @@ MonthDayPicker works controlled, with `value` and `onValueChange`, or uncontroll
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The days are a `group` labelled by `label` and described by `hint` and `error`, also with `labelHidden`. Verified by `src/components/molecules/month-day-picker/month-day-picker.test.tsx`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The boundary of a control has at least 3:1 contrast. A day that is not pressed is outlined in `border-control`, so its circle stays visible. The test checks the classes; the ratio comes from the token pair and is not measured by the suite.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Every day is a native button in the tab order, pressed with Enter or Space. Verified by `src/components/molecules/month-day-picker/month-day-picker.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Any keyboard operable interface has a visible focus indicator. Each day shows the shared focus outline, as the Focus state shows. Not yet verified by a test: the suite does not measure the outline.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Each day is 44 px across and about 37 px at the narrowest phone. The test checks the size classes; the narrow width is not measured.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each day is named by its number and says whether it is chosen with `aria-pressed`. Verified by `src/components/molecules/month-day-picker/month-day-picker.test.tsx`.
-- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The error has `role="alert"`. Verified by `src/components/molecules/month-day-picker/month-day-picker.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The days are a `group` labelled by `label` and described by `hint` and `error`, also with `labelHidden`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The boundary of a control has at least 3:1 contrast. A day that is not pressed is outlined in `border-control`, so its circle stays visible.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Every day is a native button in the tab order, pressed with Enter or Space.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Any keyboard operable interface has a visible focus indicator. Each day shows the shared focus outline, as the Focus state shows.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Each day is 44 px across and about 37 px at the narrowest phone.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each day is named by its number and says whether it is chosen with `aria-pressed`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The error has `role="alert"`.
 
 <table>
   <thead>
