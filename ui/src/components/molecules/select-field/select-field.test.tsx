@@ -2,6 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { SelectField, type SelectFieldOption } from '@/components/molecules/select-field';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const days: SelectFieldOption[] = [
   { value: '0', label: 'Monday' },
@@ -38,7 +40,7 @@ function renderDays(props: Partial<Parameters<typeof SelectField>[0]> = {}) {
 }
 
 describe('SelectField', () => {
-  it('names the combobox with its label and shows the placeholder until a choice', () => {
+  it('names the combobox with its label and shows the placeholder until a choice (WCAG 3.3.2, 4.1.2)', () => {
     const { combobox } = renderDays();
     expect(combobox).toHaveAttribute('aria-haspopup', 'listbox');
     expect(combobox).toHaveAttribute('aria-expanded', 'false');
@@ -46,7 +48,7 @@ describe('SelectField', () => {
     expect(combobox).toHaveAttribute('tabindex', '0');
   });
 
-  it('opens with the arrow keys on the chosen option and keeps the focus on the combobox', async () => {
+  it('opens with the arrow keys on the chosen option and keeps the focus on the combobox (WCAG 2.1.1, 4.1.2)', async () => {
     const { combobox } = renderDays({ defaultValue: '1' });
     combobox.focus();
     await userEvent.keyboard('{ArrowDown}');
@@ -70,7 +72,7 @@ describe('SelectField', () => {
     );
   });
 
-  it('stops on a disabled option without choosing it, jumps with Home and End, and chooses with Enter', async () => {
+  it('stops on a disabled option without choosing it, jumps with Home and End, and chooses with Enter (WCAG 2.1.1)', async () => {
     const { combobox, onValueChange } = renderDays();
     combobox.focus();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
@@ -113,7 +115,7 @@ describe('SelectField', () => {
     );
   });
 
-  it('closes with Escape and returns the focus to the combobox', async () => {
+  it('closes with Escape and returns the focus to the combobox (WCAG 2.4.3)', async () => {
     const { combobox, onValueChange } = renderDays();
     await userEvent.click(combobox);
     expect(screen.getByRole('listbox')).toBeInTheDocument();
@@ -143,7 +145,7 @@ describe('SelectField', () => {
     await waitFor(() => expect(combobox).toHaveFocus());
   });
 
-  it('describes the combobox with the hint, then the error, and marks it invalid and required', () => {
+  it('describes the combobox with the hint, then the error, and marks it invalid and required (WCAG 1.3.1, 3.3.1, 3.3.2)', () => {
     const { combobox } = renderDays({
       hint: 'Your weeks start on this day',
       error: 'Choose a day to continue',
@@ -170,7 +172,7 @@ describe('SelectField', () => {
     expect(combobox).toHaveAccessibleDescription('Set by your organization');
   });
 
-  it('keeps the control and every option at least 44 px high', async () => {
+  it('keeps the control and every option at least 44 px high (WCAG 2.5.8)', async () => {
     const { combobox } = renderDays();
     expect(combobox).toHaveClass('h-control-md');
     await userEvent.click(combobox);
@@ -196,7 +198,7 @@ describe('SelectField', () => {
     expect(container.querySelector('input[type="hidden"]')).toHaveValue('6');
   });
 
-  it('lists groups with their names and keeps their options together', async () => {
+  it('lists groups with their names and keeps their options together (WCAG 1.3.1)', async () => {
     render(
       <SelectField
         label="Timezone"
@@ -221,7 +223,7 @@ describe('SelectField', () => {
     );
   });
 
-  it('filters without case or accents, moves the focus to the filter and announces the count', async () => {
+  it('filters without case or accents, moves the focus to the filter and announces the count (WCAG 4.1.3)', async () => {
     const onValueChange = vi.fn();
     render(
       <SelectField
@@ -289,5 +291,42 @@ describe('SelectField', () => {
     renderDays({ defaultOpen: true });
     expect(screen.getByRole('listbox')).toBeInTheDocument();
     expect(document.body).toHaveFocus();
+  });
+
+  it('marks the chosen option with a check and a semibold label, not by colour alone (WCAG 1.4.1)', async () => {
+    const { combobox } = renderDays({ defaultValue: '1' });
+    await userEvent.click(combobox);
+    const chosen = screen.getByRole('option', { name: 'Tuesday' });
+    expect(chosen).toHaveAttribute('aria-selected', 'true');
+    expect(chosen.querySelector('svg')).not.toBeNull();
+    expect(screen.getByText('Tuesday', { selector: '[role=option] span' })).toHaveClass(
+      'font-(weight:--mk-font-weight-semibold)',
+    );
+    expect(screen.getByRole('option', { name: 'Monday' }).querySelector('svg')).toBeNull();
+  });
+
+  it('keeps the value, the placeholder and the messages at 4.5:1 in light and dark (WCAG 1.4.3)', () => {
+    renderDays({ hint: 'Your weeks start on this day' });
+    expect(screen.getByText('Choose a day')).toHaveClass('text-fg-subtle');
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const text of ['fg', 'fg-muted', 'fg-subtle', 'danger-text'] as const)
+        for (const background of ['surface', 'surface-elevated'] as const)
+          expect(
+            contrastRatio(color[text], color[background]),
+            `${text} on ${background} in ${mode}`,
+          ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('takes the focus with Tab and keeps the shared 2 px action outline (WCAG 2.4.7)', async () => {
+    const { combobox } = renderDays();
+    await userEvent.tab();
+    expect(combobox).toHaveFocus();
+    expect(combobox).toHaveClass(
+      'focus-visible:outline-(length:--mk-border-width-focus)',
+      'focus-visible:outline-offset-(--mk-offset-focus)',
+      'focus-visible:outline-action',
+    );
   });
 });

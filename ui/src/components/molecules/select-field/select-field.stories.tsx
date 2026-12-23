@@ -35,13 +35,19 @@ const timezoneLabels = {
 // A field is as wide as a form column. Typed on its own: inferred inline, the unions of the props
 // collapse the story args to never.
 const inColumn: Decorator = (Story) => (
-  <div className="w-72">
+  <div className="w-full max-w-72">
     <Story />
   </div>
 );
 // The open list floats below the field, so these previews reserve its room.
 const withRoom: Decorator = (Story) => (
-  <div className="w-72 pb-64">
+  <div className="w-full max-w-72 pb-64">
+    <Story />
+  </div>
+);
+
+const withMoreRoom: Decorator = (Story) => (
+  <div className="w-full max-w-72 pb-96">
     <Story />
   </div>
 );
@@ -123,7 +129,7 @@ export const Grouped: Story = {
     defaultOpen: true,
     defaultValue: 'America/Bogota',
   },
-  decorators: [(Story) => <div className="w-72 pb-96">{Story()}</div>],
+  decorators: [withMoreRoom],
 };
 export const Filterable: Story = {
   tags: ['!dev'],
@@ -135,7 +141,7 @@ export const Filterable: Story = {
     placeholder: 'Choose a timezone',
     defaultOpen: true,
   },
-  decorators: [(Story) => <div className="w-72 pb-96">{Story()}</div>],
+  decorators: [withMoreRoom],
 };
 export const Loading: Story = {
   tags: ['!dev'],

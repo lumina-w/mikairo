@@ -29,9 +29,11 @@ SelectField is built from library components: the [Label](?path=/docs/atoms-labe
 4. **List:** a [Popover](?path=/docs/atoms-popover--docs) as wide as the control, 4 px under it, holding the `listbox` of [Option](?path=/docs/atoms-option--docs) rows (`sm`, 44 px), at most 288 px high before it scrolls.
 5. **Hint and error (optional):** a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) each, under the control, the hint first.
 
-<ThemePreview of={SelectFieldStories.Playground} />
+<ThemePreview of={SelectFieldStories.Playground} layout="light" />
 
 ## Variants
+
+A plain list, a list split in groups, or a list with a filter on top.
 
 ### Open
 
@@ -43,6 +45,15 @@ The list as the person sees it after opening the control: the chosen option carr
 
 <ThemePreview of={SelectFieldStories.Open} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'List', component: 'Atoms/Popover', value: 'as wide as the control' },
+    { part: 'Option', component: 'Atoms/Option', token: '--mk-size-control-md', value: 'size sm' },
+    { part: 'Active option', component: 'Atoms/Option', token: '--mk-color-action-subtle' },
+  ]}
+/>
+
 ### Grouped
 
 Options with a `group` are listed under that group's name, in the order the groups first appear. Each group is a `group` named by its heading, and the keys move through the options in the listed order.
@@ -52,6 +63,14 @@ Options with a `group` are listed under that group's name, in the order the grou
 **When not to use:** a short list, or groups of one option.
 
 <ThemePreview of={SelectFieldStories.Grouped} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Group name', token: '--mk-text-style-eyebrow', utility: 'text-style-eyebrow' },
+    { part: 'Group name colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
 
 ### Filterable
 
@@ -63,183 +82,336 @@ Options with a `group` are listed under that group's name, in the order the grou
 
 <ThemePreview of={SelectFieldStories.Filterable} />
 
-## Sizes
-
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        SelectField has one size: its control is 44 px high (<code>control-md</code>), as tall as a
-        FormField's input, and every option is at least 44 px high, so the whole field is a
-        comfortable target on a phone. It fills the width of its column, and its list is as wide as
-        the control, so it fits at 320 px.
-      </td>
-      <ThemePreview of={SelectFieldStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
-## States
-
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Empty</td>
-      <td>
-        Nothing is chosen yet: the <code>placeholder</code> in <code>fg-subtle</code>.
-      </td>
-      <ThemePreview of={SelectFieldStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Chosen</td>
-      <td>
-        The chosen option's label, in its own language when it sets <code>lang</code>.
-      </td>
-      <ThemePreview of={SelectFieldStories.Chosen} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over the control: the border turns <code>fg-subtle</code>.
-      </td>
-      <ThemePreview of={SelectFieldStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        Keyboard focus on the control: a 2 px <code>action</code> outline, 2 px away.
-      </td>
-      <ThemePreview of={SelectFieldStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>With a hint</td>
-      <td>A sentence under the control that helps to choose, linked as its description.</td>
-      <ThemePreview of={SelectFieldStories.WithHint} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Required (<code>required</code>)
-      </td>
-      <td>
-        A red asterisk after the label and <code>aria-required</code> on the control.
-      </td>
-      <ThemePreview of={SelectFieldStories.Required} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Invalid (<code>error</code>)
-      </td>
-      <td>
-        A <code>danger</code> border that stays on hover, the error under the hint with its icon,
-        announced when it appears, and <code>aria-invalid</code>.
-      </td>
-      <ThemePreview of={SelectFieldStories.Invalid} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>)
-      </td>
-      <td>
-        The control keeps the focus but does not open: a <code>surface-sunken</code> fill, the{' '}
-        <code>disabled</code> opacity, a softer label and a tooltip that says why.
-      </td>
-      <ThemePreview of={SelectFieldStories.Disabled} layout="cells" />
-    </tr>
-    <tr>
-      <td>Disabled option</td>
-      <td>
-        An option that cannot be chosen now stays listed; the keys stop on it without choosing it,
-        and its reason shows only in its tooltip.
-      </td>
-      <ThemePreview of={SelectFieldStories.DisabledOption} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Loading (<code>loading</code>)
-      </td>
-      <td>
-        The options are on their way: a <code>Spinner</code> named by <code>labels.loading</code>{' '}
-        and <code>aria-busy</code> on the list.
-      </td>
-      <ThemePreview of={SelectFieldStories.Loading} layout="cells" />
-    </tr>
-    <tr>
-      <td>No match</td>
-      <td>
-        Nothing matches the filter: <code>labels.empty</code> in <code>fg-muted</code> under it.
-      </td>
-      <ThemePreview of={SelectFieldStories.Empty} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
-The border and the chevron change with a `micro` transition and the `standard` easing.
-
-## Shared tokens
-
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Wrapper gap', token: '--mk-space-1' },
-    { part: 'Control', token: '--mk-size-control-md' },
-    { part: 'Control', token: '--mk-radius-control' },
-    { part: 'Control', token: '--mk-color-surface' },
-    { part: 'Control border', token: '--mk-color-border-control' },
-    { part: 'Control border on hover', token: '--mk-color-fg-subtle' },
-    { part: 'Invalid border', token: '--mk-color-danger' },
-    { part: 'Value', token: '--mk-text-style-body' },
-    { part: 'Value', token: '--mk-color-fg' },
-    { part: 'Placeholder', token: '--mk-color-fg-subtle' },
-    { part: 'Chevron', token: '--mk-size-icon-md' },
-    { part: 'Chevron', token: '--mk-color-fg-muted' },
-    { part: 'Focus outline', token: '--mk-border-width-focus' },
-    { part: 'Focus outline', token: '--mk-offset-focus' },
-    { part: 'Focus outline', token: '--mk-color-action' },
-    { part: 'Disabled control', token: '--mk-color-surface-sunken' },
-    { part: 'Disabled control', token: '--mk-opacity-disabled' },
-    { part: 'Group name', token: '--mk-text-style-eyebrow' },
-    { part: 'Empty message', token: '--mk-text-style-body-sm' },
-    { part: 'Group name and empty message', token: '--mk-color-fg-muted' },
-    { part: 'Transition', token: '--mk-motion-duration-micro' },
-    { part: 'Transition', token: '--mk-motion-easing-standard' },
+    { part: 'Filter', component: 'Atoms/Input', token: '--mk-size-control-md' },
+    { part: 'Match count', component: 'Atoms/VisuallyHidden', value: 'role status' },
   ]}
 />
 
+## Sizes
+
+SelectField has one size.
+
+### Default
+
+The control is 44 px high (`control-md`), as tall as a FormField's input, and every option is at least 44 px high, so the whole field is a comfortable target on a phone. Its list is as wide as the control.
+
+**When to use:** every select of a form.
+
+**When not to use:** a filter in a dense toolbar; use a SegmentedControl or a ChipGroup.
+
+<ThemePreview of={SelectFieldStories.Chosen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Control', token: '--mk-size-control-md', utility: 'h-control-md' },
+    {
+      part: 'Option',
+      component: 'Atoms/Option',
+      token: '--mk-size-control-md',
+      utility: 'min-h-(--mk-size-control-md)',
+    },
+    { part: 'Value', token: '--mk-text-style-body' },
+  ]}
+/>
+
+## States
+
+One state per choice, pointer, focus, message, permission and list content. The border and the chevron change with a `micro` transition and the `standard` easing.
+
+### Empty
+
+Nothing is chosen yet: the `placeholder` in `fg-subtle`.
+
+**When to use:** a field the person has not answered.
+
+**When not to use:** to preselect a value the person did not give.
+
+<ThemePreview of={SelectFieldStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Placeholder', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' }]}
+/>
+
+### Chosen
+
+The chosen option's label, in its own language when it sets `lang`.
+
+**When to use:** a field with an answer.
+
+**When not to use:** a value the list does not hold.
+
+<ThemePreview of={SelectFieldStories.Chosen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Value', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Hover
+
+A pointer is over the control: the border turns `fg-subtle`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** an invalid field; its border stays danger.
+
+<ThemePreview of={SelectFieldStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Border', token: '--mk-color-fg-subtle', utility: 'hover:border-fg-subtle' }]}
+/>
+
+### Focus
+
+Keyboard focus on the control: a 2 px `action` outline, 2 px away.
+
+**When to use:** shown by itself when the keyboard reaches the control.
+
+**When not to use:** a pointer press; the outline shows for the keyboard only.
+
+<ThemePreview of={SelectFieldStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Outline', token: '--mk-color-action', utility: 'focus-visible:outline-action' },
+    { part: 'Outline width', token: '--mk-border-width-focus' },
+    { part: 'Outline offset', token: '--mk-offset-focus' },
+  ]}
+/>
+
+### With a hint
+
+`hint`: a sentence under the control that helps to choose, linked as its description.
+
+**When to use:** a choice whose effect is not obvious.
+
+**When not to use:** a hint that repeats the label.
+
+<ThemePreview of={SelectFieldStories.WithHint} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Hint',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-fg-muted',
+      value: 'helper',
+    },
+  ]}
+/>
+
+### Required
+
+`required`: a red asterisk after the label and `aria-required` on the control.
+
+**When to use:** a field the form cannot go on without.
+
+**When not to use:** an optional field.
+
+<ThemePreview of={SelectFieldStories.Required} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Asterisk', component: 'Atoms/Label', token: '--mk-color-danger-text' }]}
+/>
+
+### Invalid
+
+`error`: a `danger` border that stays on hover, the error under the hint with its icon, announced when it appears, and `aria-invalid`.
+
+**When to use:** a required field left empty after a submit.
+
+**When not to use:** before the person tries to go on.
+
+<ThemePreview of={SelectFieldStories.Invalid} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Border', token: '--mk-color-danger', utility: 'border-danger' },
+    {
+      part: 'Error',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-danger-text',
+      value: 'error',
+    },
+  ]}
+/>
+
+### Disabled
+
+`disabled`: the control keeps the focus but does not open, with a `surface-sunken` fill, the `disabled` opacity, a softer label and a tooltip that says why.
+
+**When to use:** a value set somewhere else, such as by an organization.
+
+**When not to use:** a field that never applies; leave it out.
+
+<ThemePreview of={SelectFieldStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Control', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Control', token: '--mk-opacity-disabled', value: 'aria-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+### Disabled option
+
+An option that cannot be chosen now stays listed; the keys stop on it without choosing it, and its reason shows only in its tooltip.
+
+**When to use:** an option the person can unlock later.
+
+**When not to use:** an option that never applies; leave it out of `options`.
+
+<ThemePreview of={SelectFieldStories.DisabledOption} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Option label', component: 'Atoms/Option', token: '--mk-color-fg-subtle' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+### Loading
+
+`loading`: the options are on their way. A [Spinner](?path=/docs/atoms-spinner--docs) named by `labels.loading` and `aria-busy` on the list.
+
+**When to use:** options the product fetches when the list opens.
+
+**When not to use:** options the product already has.
+
+<ThemePreview of={SelectFieldStories.Loading} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Spinner', component: 'Atoms/Spinner', value: 'labels.loading' },
+    { part: 'List', value: 'aria-busy' },
+  ]}
+/>
+
+### No match
+
+Nothing matches the filter, or the list is empty: `labels.empty` in `fg-muted`.
+
+**When to use:** a filter text that finds nothing.
+
+**When not to use:** a list that failed to load; that is the screen's error.
+
+<ThemePreview of={SelectFieldStories.Empty} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Empty message', token: '--mk-text-style-body-sm', utility: 'text-style-body-sm' },
+    { part: 'Empty message colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+## Responsive
+
+The field fills the width of its column, and its list is as wide as the control, so it fits at 320 px.
+
+### Phone
+
+Below 768 px the field fills the form column; a long label truncates inside the control.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SelectFieldStories.Chosen} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Control', utility: 'w-full', value: 'width of the column' },
+    { part: 'Value', utility: 'truncate', value: 'one line' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the field keeps the width of its form column; the list follows it.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SelectFieldStories.Invalid} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List', component: 'Atoms/Popover', value: 'as wide as the control' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the list opens below the control, or above it when there is no room.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SelectFieldStories.WithHint} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List', component: 'Atoms/Popover', value: 'below or above' }]}
+/>
+
+## Shared tokens
+
 The list's panel, its rows and the filter keep the tokens of the [Popover](?path=/docs/atoms-popover--docs), the [Option](?path=/docs/atoms-option--docs) and the [Input](?path=/docs/atoms-input--docs).
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Wrapper gap', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Control', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Control fill', token: '--mk-color-surface', utility: 'bg-surface' },
+    {
+      part: 'Control border',
+      token: '--mk-color-border-control',
+      utility: 'border-border-control',
+    },
+    { part: 'Chevron', component: 'Atoms/Icon', token: '--mk-size-icon-md', value: 'ChevronDown' },
+    { part: 'Chevron colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Transition', token: '--mk-motion-duration-micro', utility: 'transition-control' },
+    { part: 'Easing', token: '--mk-motion-easing-standard', utility: 'transition-control' },
+  ]}
+/>
 
 ## Props
 
 <PropsTable of={SelectFieldStories} />
 
-`options` lists `{ value, label, description?, group?, lang?, disabled?, disabledReason? }`; a disabled option needs its reason. Use `value` with `onValueChange` when the product owns the value, or `defaultValue` when the field does; `name` sends the value with a form in a hidden input. Every text comes from props: `labels.empty` always, and `labels.filter` and `labels.results` with `filterable`. `disabled` requires `disabledReason`. `ref` reaches the control, so a form library can focus it on an error. `defaultOpen` opens the list on mount without moving the focus, for previews.
+Each of the `options` has a `value` and a `label`, and may have a `description`, a `group`, a `lang`, `disabled` and a `disabledReason`; a disabled option needs its reason. Use `value` with `onValueChange` when the product owns the value, or `defaultValue` when the field does; `name` sends the value with a form in a hidden input. Every text comes from props: `labels.empty` always, and `labels.filter` and `labels.results` with `filterable`. `disabled` requires `disabledReason`. `ref` reaches the control, so a form library can focus it on an error. `defaultOpen` opens the list on mount without moving the focus, for previews.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label names the control and the list, the hint and the error describe the control in that order, and each group is a `group` named by its heading. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The chosen option shows a check mark and a semibold label; an error comes with its icon and words. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The label, the value, the placeholder, the options and the messages, in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Every key is in the table below; a disabled option takes the keyboard so its tooltip can say why. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. The control is one tab stop; the focus returns to it when the list closes. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Keyboard focus is visible. The control shows a 2 px `action` outline. Verified by the focus test of `e2e/components.a11y.spec.ts`, which tabs into the playground's control and reads the outline width, colour and offset.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The control and every option are 44 px high. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
-- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An error is identified and described in text. The error is a FieldMessage announced as an alert and linked to the control, which gets `aria-invalid`. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
-- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided. A visible label always, and the hint as the control's description. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The control is a `combobox` with `aria-expanded`, `aria-controls`, `aria-haspopup="listbox"`, `aria-activedescendant` and the chosen value as its text. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
-- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without focus. The number of filter matches is announced in a polite status. Verified by `src/components/molecules/select-field/select-field.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label names the control and the list, the hint and the error describe the control in that order, and each group is a `group` named by its heading.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The chosen option shows a check mark and a semibold label; an error comes with its icon and words.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The label, the value, the placeholder, the options and the messages, in both themes.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Every key is in the table below; a disabled option takes the keyboard so its tooltip can say why.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. The control is one tab stop; the focus returns to it when the list closes.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Keyboard focus is visible. The control shows a 2 px `action` outline.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The control and every option are 44 px high.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An error is identified and described in text. The error is a FieldMessage announced as an alert and linked to the control, which gets `aria-invalid`.
+- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided. A visible label always, and the hint as the control's description.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The control is a `combobox` with `aria-expanded`, `aria-controls`, `aria-haspopup="listbox"`, `aria-activedescendant` and the chosen value as its text.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without focus. The number of filter matches is announced in a polite status.
 
 <table>
   <thead>
@@ -290,9 +462,15 @@ The list's panel, its rows and the filter keep the tokens of the [Popover](?path
     </tr>
     <tr>
       <td>
-        <kbd>PageDown</kbd> <kbd>PageUp</kbd>
+        <kbd>PageDown</kbd>
       </td>
-      <td>On an open list, moves ten options down or up.</td>
+      <td>On an open list, moves ten options down.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>PageUp</kbd>
+      </td>
+      <td>On an open list, moves ten options up.</td>
     </tr>
     <tr>
       <td>
