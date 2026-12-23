@@ -182,6 +182,26 @@ export const routes: RouteObject[] = [
                         ),
                       },
                       {
+                        path: '/goals',
+                        ...page(() => import('@/features/goals/goals-page'), 'GoalsPage', [
+                          'goals',
+                        ]),
+                      },
+                      {
+                        path: '/goals/new',
+                        ...page(() => import('@/features/goals/goal-form-page'), 'GoalFormPage', [
+                          'goals',
+                          'habitForm',
+                        ]),
+                      },
+                      {
+                        path: '/goals/:id/edit',
+                        ...page(() => import('@/features/goals/goal-form-page'), 'GoalFormPage', [
+                          'goals',
+                          'habitForm',
+                        ]),
+                      },
+                      {
                         path: '/stopwatch',
                         ...page(
                           () => import('@/features/stopwatch/stopwatch-page'),

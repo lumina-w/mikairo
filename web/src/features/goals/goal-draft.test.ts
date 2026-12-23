@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import {
+  goalProblems,
+  type GoalDraft,
+  type MetricDraft,
+  metricProblems,
+  newMetric,
+  toGoalCreate,
+} from '@/features/goals/goal-draft';
+
+const followers: MetricDraft = {
+  ...newMetric(),
+  title: 'Seguidores',
+  unit: 'times',
+  start: '1200',
+  minimum: '1500',
+  target: '2000',
+};
+const draft: GoalDraft = {
+  area: 'work',
+  category: '',
+  title: 'Lanzar la tienda en línea',
+  why: 'Vivir de lo que hago',
+  verification: 'El primer pedido',
+  deadline: '2026-12-31',
+  notes: '',
+  metrics: [followers],
+  habits: [],
+};
+const rules = {
+  needsArea: true,
+  needsCategory: false,
+  firstDay: '2026-12-23',
+  lastDay: '2026-12-31',
+};
+
+describe('goal metrics (flow 13, step 5)', () => {
+  it('accepts an upward metric with start < minimum <= target', () => {
+    expect(metricProblems(followers)).toEqual([]);
+    expect(metricProblems({ ...followers, minimum: '1200' })).toEqual(['order']);
+  });
+
+  it('accepts a downward metric with start > minimum >= target >= 0', () => {
+    const weight = {
+      ...followers,
+      direction: 'down' as const,
+      start: '80',
+      minimum: '75',
+      target: '70',
+    };
+    expect(metricProblems(weight)).toEqual([]);
+    expect(metricProblems({ ...weight, target: '76' })).toEqual(['order']);
+  });
+
+  it('keeps percentages from 0 to 100 and asks for whole numbers', () => {
+    expect(
+      metricProblems({ ...followers, unit: 'percent', start: '0', minimum: '50', target: '120' }),
+    ).toEqual(['percent']);
+    expect(metricProblems({ ...followers, start: '1.5' })).toEqual(['start']);
+  });
+
+  it('needs the source and a linked habit on a process metric', () => {
+    const process: MetricDraft = {
+      ...newMetric(),
+      kind: 'process',
+      title: 'Constancia',
+      minimum: '70',
+      target: '90',
+    };
+    expect(metricProblems(process)).toEqual(['source']);
+    expect(metricProblems({ ...process, source: 'habit_total' })).toEqual(['habit']);
+    expect(metricProblems({ ...process, source: 'plan_progress' })).toEqual([]);
+  });
+});
+
+describe('goal fields (flow 13, step 4)', () => {
+  it('refuses digits in the title, empty why or verification and a deadline out of the period', () => {
+    expect(goalProblems(draft, rules)).toEqual([]);
+    expect(
+      goalProblems(
+        { ...draft, title: 'Correr 10 km', why: ' ', verification: '', deadline: '2027-01-02' },
+        rules,
+      ),
+    ).toEqual(['titleDigits', 'why', 'verification', 'deadline']);
+  });
+
+  it('builds a parent goal and a sub-goal body', () => {
+    const goal = toGoalCreate(
+      draft,
+      { kind: 'goal', horizon: 'monthly', periodStart: '2026-12-01', parent: null },
+      'COP',
+    );
+    expect(goal).toMatchObject({
+      horizon: 'monthly',
+      period_start: '2026-12-01',
+      area: 'work',
+      notes: null,
+    });
+    expect(goal.metrics[0]).toMatchObject({
+      kind: 'outcome',
+      start_value: 1200,
+      minimum: 1500,
+      target: 2000,
+      direction: 'up',
+    });
+    const sub = toGoalCreate(
+      { ...draft, category: 'career' },
+      { kind: 'subgoal', of: 'g1' },
+      'COP',
+    );
+    expect(sub).toMatchObject({ subgoal_of: 'g1', category: 'career' });
+    expect(sub).not.toHaveProperty('horizon');
+  });
+});

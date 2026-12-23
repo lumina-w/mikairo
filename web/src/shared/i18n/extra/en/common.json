@@ -2,7 +2,8 @@
   "nav": {
     "reports": "Reports",
     "habits": "Habits",
-    "stopwatch": "Stopwatch"
+    "stopwatch": "Stopwatch",
+    "goals": "Goals"
   },
   "a11y": {
     "mainNav": "Main",

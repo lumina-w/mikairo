@@ -1,0 +1,176 @@
+import type { components } from '@/shared/api/schema.gen';
+import type { GoalCreate, MetricInput } from '@/features/goals/use-goals';
+
+type MetricUnit = components['schemas']['MetricUnit'];
+type ProcessSource = components['schemas']['ProcessSource'];
+
+export const METRIC_UNITS: readonly MetricUnit[] = [
+  'times',
+  'minutes',
+  'pages',
+  'words',
+  'steps',
+  'meters',
+  'centimeters',
+  'grams',
+  'milliliters',
+  'kilocalories',
+  'money',
+  'percent',
+  'yes_no',
+];
+export const PROCESS_SOURCES: readonly ProcessSource[] = [
+  'habit_compliance',
+  'habit_total',
+  'plan_progress',
+];
+/** A goal or sub-goal holds 1 to 5 metrics, and a parent goal up to 5 sub-goals (decision 2). */
+export const MAX_METRICS = 5;
+export const MAX_SUBGOALS = 5;
+
+/** One metric as the form edits it: numbers stay text until saved. */
+export interface MetricDraft {
+  key: string;
+  kind: 'outcome' | 'process';
+  title: string;
+  unit: MetricUnit | '';
+  direction: 'up' | 'down';
+  source: ProcessSource | '';
+  habit: string;
+  start: string;
+  minimum: string;
+  target: string;
+}
+
+export interface GoalDraft {
+  area: string;
+  category: string;
+  title: string;
+  why: string;
+  verification: string;
+  deadline: string;
+  notes: string;
+  metrics: MetricDraft[];
+  habits: string[];
+}
+
+export type MetricProblem =
+  'title' | 'unit' | 'source' | 'habit' | 'start' | 'minimum' | 'target' | 'order' | 'percent';
+export type GoalProblem =
+  'area' | 'category' | 'titleShort' | 'titleDigits' | 'why' | 'verification' | 'deadline';
+
+export function newMetric(): MetricDraft {
+  return {
+    key: crypto.randomUUID(),
+    kind: 'outcome',
+    title: '',
+    unit: '',
+    direction: 'up',
+    source: '',
+    habit: '',
+    start: '',
+    minimum: '',
+    target: '',
+  };
+}
+
+const whole = (value: string): number | null =>
+  /^\d+$/.test(value.trim()) ? Number(value.trim()) : null;
+
+/** Whether a process metric is a percentage (compliance or plan progress). */
+const isPercent = (metric: MetricDraft) =>
+  metric.kind === 'outcome' ? metric.unit === 'percent' : metric.source !== 'habit_total';
+
+/** What is wrong with a metric, in the order the fields show. */
+export function metricProblems(metric: MetricDraft): MetricProblem[] {
+  const problems: MetricProblem[] = [];
+  if (!metric.title.trim()) problems.push('title');
+  const outcome = metric.kind === 'outcome';
+  if (outcome && !metric.unit) problems.push('unit');
+  if (!outcome && !metric.source) problems.push('source');
+  if (!outcome && metric.source && metric.source !== 'plan_progress' && !metric.habit)
+    problems.push('habit');
+  const start = outcome ? whole(metric.start) : 0;
+  const minimum = whole(metric.minimum);
+  const target = whole(metric.target);
+  if (start === null) problems.push('start');
+  if (minimum === null) problems.push('minimum');
+  if (target === null) problems.push('target');
+  if (start === null || minimum === null || target === null) return problems;
+  // Up: 0 <= start < minimum <= target. Down: start > minimum >= target >= 0 (flow 13, step 5).
+  const ordered =
+    !outcome || metric.direction === 'up'
+      ? (outcome ? start < minimum : true) && minimum <= target
+      : start > minimum && minimum >= target;
+  if (!ordered) problems.push('order');
+  if (isPercent(metric) && Math.max(start, minimum, target) > 100) problems.push('percent');
+  return problems;
+}
+
+/** What is wrong with the goal's own fields; `period` bounds the deadline. */
+export function goalProblems(
+  draft: GoalDraft,
+  { needsArea, needsCategory, firstDay, lastDay }: GoalRules,
+): GoalProblem[] {
+  const problems: GoalProblem[] = [];
+  if (needsArea && !draft.area) problems.push('area');
+  if (needsCategory && !draft.category) problems.push('category');
+  const title = draft.title.trim();
+  if (title.length < 3) problems.push('titleShort');
+  if (/\d/.test(title)) problems.push('titleDigits');
+  if (!draft.why.trim()) problems.push('why');
+  if (!draft.verification.trim()) problems.push('verification');
+  if (!draft.deadline || draft.deadline < firstDay || draft.deadline > lastDay)
+    problems.push('deadline');
+  return problems;
+}
+
+export interface GoalRules {
+  needsArea: boolean;
+  needsCategory: boolean;
+  /** The first day the deadline can take: the later of the period start and today. */
+  firstDay: string;
+  lastDay: string;
+}
+
+export function toMetricInput(metric: MetricDraft, currency: string): MetricInput {
+  const outcome = metric.kind === 'outcome';
+  return {
+    title: metric.title.trim(),
+    kind: metric.kind,
+    process_source: outcome ? null : metric.source || null,
+    habit: outcome || !metric.habit ? null : metric.habit,
+    unit: outcome ? metric.unit || null : null,
+    currency: outcome && metric.unit === 'money' ? (currency as MetricInput['currency']) : null,
+    direction: outcome ? metric.direction : 'up',
+    start_value: outcome ? Number(metric.start) : null,
+    minimum: Number(metric.minimum),
+    target: Number(metric.target),
+  };
+}
+
+/** Where the new goal sits: its period and area, or the parent it hangs from as a sub-goal. */
+export type GoalPlace =
+  | { kind: 'goal'; horizon: GoalCreate['horizon']; periodStart: string; parent: string | null }
+  | { kind: 'subgoal'; of: string };
+
+export function toGoalCreate(draft: GoalDraft, place: GoalPlace, currency: string): GoalCreate {
+  const common = {
+    title: draft.title.trim(),
+    why: draft.why.trim(),
+    verification: draft.verification.trim(),
+    notes: draft.notes.trim() || null,
+    deadline: draft.deadline,
+    metrics: draft.metrics.map((metric) => toMetricInput(metric, currency)),
+    habits: draft.habits,
+  };
+  return place.kind === 'subgoal'
+    ? { ...common, subgoal_of: place.of, category: draft.category }
+    : {
+        ...common,
+        horizon: place.horizon,
+        period_start: place.periodStart,
+        area: draft.area as GoalCreate['area'],
+        parent: place.parent,
+      };
+}

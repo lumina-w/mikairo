@@ -2,7 +2,8 @@
   "nav": {
     "reports": "Reportes",
     "habits": "Hábitos",
-    "stopwatch": "Cronómetro"
+    "stopwatch": "Cronómetro",
+    "goals": "Metas"
   },
   "a11y": {
     "mainNav": "Principal",

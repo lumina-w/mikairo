@@ -6,6 +6,7 @@ import {
   ListChecks,
   LayoutGrid,
   Settings,
+  Target,
   Timer,
   Watch,
   type LucideIcon,
@@ -25,6 +26,7 @@ export const navItems = {
   stopwatch: { to: '/stopwatch', labelKey: 'nav.stopwatch', icon: Watch },
   reports: { to: '/reports', labelKey: 'nav.reports', icon: BarChart3 },
   habits: { to: '/habits', labelKey: 'nav.habits', icon: ListChecks },
+  goals: { to: '/goals', labelKey: 'nav.goals', icon: Target },
   settings: { to: '/settings', labelKey: 'nav.settings', icon: Settings },
   shop: { to: '/shop', labelKey: 'nav.shop', icon: Coins },
 } satisfies Record<string, NavItem>;
@@ -39,6 +41,7 @@ export const bottomNav: NavItem[] = [
 export const moreNav: NavItem[] = [
   navItems.week,
   navItems.stopwatch,
+  navItems.goals,
   navItems.habits,
   navItems.settings,
   navItems.shop,
@@ -53,4 +56,4 @@ export const sideNavPrimary: NavItem[] = [
   navItems.stopwatch,
   navItems.reports,
 ];
-export const sideNavSecondary: NavItem[] = [navItems.habits, navItems.settings];
+export const sideNavSecondary: NavItem[] = [navItems.goals, navItems.habits, navItems.settings];

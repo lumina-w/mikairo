@@ -1,0 +1,332 @@
+import {
+  Banner,
+  Button,
+  EmptyState,
+  GoalPaceRow,
+  HabitCardSkeleton,
+  PageTemplate,
+  PeriodNavigator,
+  type PeriodNavigatorCurrentProps,
+  SkeletonRegion,
+  Stack,
+  Tabs,
+  Text,
+} from '@mikairo/ui';
+import { Pencil, Plus, RefreshCw, ShoppingBag } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { blockedBy } from '@/features/habits/habit-form/form-helpers';
+import { useNavigate, useSearchParams } from 'react-router';
+import { useMe } from '@/features/account/use-me';
+import {
+  childHorizonOf,
+  creatablePeriods,
+  type GoalHorizon,
+  HORIZONS,
+  periodEndOf,
+  periodStartOf,
+  shiftPeriod,
+} from '@/features/goals/goal-periods';
+import { MAX_SUBGOALS } from '@/features/goals/goal-draft';
+import { type Goal, useGoalLocks, usePeriodGoals } from '@/features/goals/use-goals';
+import { describeError } from '@/shared/api/describe-error';
+import { useOnline } from '@/shared/hooks/use-online';
+import { formatLocalDate, isLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
+
+const shortDate = { day: 'numeric', month: 'short' } as const;
+
+function isHorizon(value: string | null): value is GoalHorizon {
+  return HORIZONS.some((horizon) => horizon === value);
+}
+
+/** One goal of the period with its pace, its sub-goals and what can be added under it. */
+function GoalBlock({
+  goal,
+  today,
+  weekStartDay,
+}: {
+  goal: Goal;
+  today: string;
+  weekStartDay: WeekStartDay;
+}) {
+  const { t, i18n } = useTranslation('goals');
+  const navigate = useNavigate();
+  const child = childHorizonOf(goal.horizon);
+  const open = goal.status === 'active' && goal.period_end >= today;
+  const pace = (
+    title: string,
+    item: Pick<Goal, 'progress_pct' | 'expected_pct' | 'status'>,
+    divider = false,
+  ) => (
+    <GoalPaceRow
+      divider={divider}
+      title={title}
+      horizonLabel={t(`horizonGoal.${goal.horizon}`)}
+      progress={item.progress_pct}
+      expected={item.expected_pct}
+      status={item.status}
+      statusLabel={t(`status.${item.status}`)}
+      labels={{ progress: t('pace.progress'), expected: t('pace.expected') }}
+      progressText={(progress, expected) => t('pace.text', { progress, expected })}
+      locale={i18n.language}
+    />
+  );
+  const childStart = child
+    ? [creatablePeriods(child, today, weekStartDay)[0], goal.period_start].sort().at(-1)
+    : undefined;
+  return (
+    <Stack gap={3}>
+      {pace(goal.title, goal)}
+      {goal.subgoals.length > 0 ? (
+        <Stack gap={2}>
+          <Text as="h3" variant="label" tone="muted">
+            {t('subgoals')}
+          </Text>
+          {goal.subgoals.map((sub, index) => pace(sub.title, sub, index > 0))}
+        </Stack>
+      ) : null}
+      <Stack direction="horizontal" gap={2} wrap>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          icon={Pencil}
+          onClick={() => void navigate(`/goals/${goal.id}/edit`)}
+        >
+          {t('actions.edit')}
+        </Button>
+        {open ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            icon={Plus}
+            {...blockedBy(
+              goal.subgoals.length >= MAX_SUBGOALS ? t('actions.subgoalLimit') : undefined,
+            )}
+            onClick={() => void navigate(`/goals/new?subgoal_of_id=${goal.id}`)}
+          >
+            {t('actions.addSubgoal')}
+          </Button>
+        ) : null}
+        {open && child && childStart && childStart <= goal.period_end ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            icon={Plus}
+            onClick={() =>
+              void navigate(
+                `/goals/new?horizon=${child}&period_start=${childStart}&parent_id=${goal.id}`,
+              )
+            }
+          >
+            {t(`actions.addChild.${goal.horizon}`)}
+          </Button>
+        ) : null}
+      </Stack>
+    </Stack>
+  );
+}
+
+/** One horizon's tab: its period navigator, the lock, and the period's goal or the way to create one. */
+function HorizonPanel({
+  horizon,
+  periodStart,
+  today,
+  weekStartDay,
+  onPeriod,
+}: {
+  horizon: GoalHorizon;
+  periodStart: string;
+  today: string;
+  weekStartDay: WeekStartDay;
+  onPeriod: (start: string) => void;
+}) {
+  const { t, i18n } = useTranslation('goals');
+  const navigate = useNavigate();
+  const online = useOnline();
+  const goals = usePeriodGoals(horizon, periodStart, online);
+  const locks = useGoalLocks(online);
+  const [current, next] = creatablePeriods(horizon, today, weekStartDay);
+  const lock = locks.data?.find((item) => item.horizon === horizon);
+  const end = periodEndOf(horizon, periodStart);
+  const range = t('period.range', {
+    start: formatLocalDate(periodStart, i18n.language, shortDate),
+    end: formatLocalDate(end, i18n.language, shortDate),
+  });
+  const creatable = periodStart === current || periodStart === next;
+  const blocked = lock
+    ? t('locked.reason')
+    : !creatable
+      ? periodStart < current
+        ? t('empty.past')
+        : t('period.tooFar')
+      : !online
+        ? t('offline')
+        : undefined;
+  const create = () => void navigate(`/goals/new?horizon=${horizon}&period_start=${periodStart}`);
+  const currentProps: PeriodNavigatorCurrentProps =
+    periodStart === current
+      ? {}
+      : { currentLabel: t('period.current'), onCurrent: () => onPeriod(current) };
+
+  let body;
+  if (!online) body = null;
+  else if (goals.isError)
+    body = (
+      <Banner
+        tone="error"
+        title={t('failed')}
+        dismissLabel={t('dismiss')}
+        action={
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            icon={RefreshCw}
+            onClick={() => void goals.refetch()}
+          >
+            {t('retry')}
+          </Button>
+        }
+      >
+        {describeError(goals.error)}
+      </Banner>
+    );
+  else if (goals.isPending)
+    body = (
+      <SkeletonRegion label={t('loading')}>
+        <HabitCardSkeleton />
+      </SkeletonRegion>
+    );
+  else if (goals.data.length === 0)
+    body = (
+      <EmptyState
+        illustration="empty-dashboard"
+        title={t('empty.title')}
+        action={
+          <Button type="button" icon={Plus} onClick={create} {...blockedBy(blocked)}>
+            {t('new')}
+          </Button>
+        }
+      >
+        {t('empty.body')}
+      </EmptyState>
+    );
+  else
+    body = (
+      <Stack gap={6}>
+        {goals.data.map((goal) => (
+          <GoalBlock key={goal.id} goal={goal} today={today} weekStartDay={weekStartDay} />
+        ))}
+      </Stack>
+    );
+
+  return (
+    <Stack gap={5}>
+      <PeriodNavigator
+        aria-label={t('period.label')}
+        label={range}
+        previousLabel={t('period.previous')}
+        nextLabel={t('period.next')}
+        onPrevious={() => onPeriod(shiftPeriod(horizon, periodStart, -1))}
+        onNext={() => onPeriod(shiftPeriod(horizon, periodStart, 1))}
+        {...currentProps}
+      />
+      {!online ? (
+        <Banner tone="info" title={t('title')} dismissLabel={t('dismiss')} action={null}>
+          {t('offline')}
+        </Banner>
+      ) : null}
+      {lock ? (
+        <Banner
+          tone="warning"
+          title={t('locked.title')}
+          dismissLabel={t('dismiss')}
+          action={
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              icon={ShoppingBag}
+              onClick={() => void navigate('/shop')}
+            >
+              {t('locked.shop')}
+            </Button>
+          }
+        >
+          {t('locked.body', { price: lock.price })}
+        </Banner>
+      ) : null}
+      {body}
+    </Stack>
+  );
+}
+
+/**
+ * `/goals` (flow 13): a tab per horizon with a period navigator; each period shows its goal with
+ * its pace and sub-goals, or the way to create one. Goals need the network (R30).
+ */
+export function GoalsPage() {
+  const { t } = useTranslation(['goals', 'common']);
+  const navigate = useNavigate();
+  const me = useMe();
+  const [params, setParams] = useSearchParams();
+  const user = me.data;
+  if (!user)
+    return (
+      <PageTemplate title={t('title')}>
+        <SkeletonRegion label={t('loading')}>
+          <HabitCardSkeleton />
+        </SkeletonRegion>
+      </PageTemplate>
+    );
+  const today = todayIn(user.timezone);
+  const weekStartDay = user.week_start_day as WeekStartDay;
+  const requested = params.get('horizon');
+  const horizon: GoalHorizon = isHorizon(requested) ? requested : 'monthly';
+  const asked = params.get('period');
+  const periodStart =
+    asked && isLocalDate(asked)
+      ? periodStartOf(horizon, asked, weekStartDay)
+      : periodStartOf(horizon, today, weekStartDay);
+  const go = (next: GoalHorizon, start?: string) =>
+    setParams(start ? { horizon: next, period: start } : { horizon: next }, { replace: true });
+
+  return (
+    <PageTemplate
+      title={t('title')}
+      documentTitle={t('common:pageTitle', { page: t('title') })}
+      actions={
+        <Button
+          type="button"
+          icon={Plus}
+          onClick={() => void navigate(`/goals/new?horizon=${horizon}&period_start=${periodStart}`)}
+        >
+          {t('new')}
+        </Button>
+      }
+    >
+      <Tabs
+        aria-label={t('tabs')}
+        invalidLabel={t('tabsInvalid')}
+        value={horizon}
+        onValueChange={(value) => go(isHorizon(value) ? value : 'monthly')}
+        items={HORIZONS.map((item) => ({
+          value: item,
+          label: t(`horizon.${item}`),
+          panel:
+            item === horizon ? (
+              <HorizonPanel
+                horizon={item}
+                periodStart={periodStart}
+                today={today}
+                weekStartDay={weekStartDay}
+                onPeriod={(start) => go(item, start)}
+              />
+            ) : null,
+        }))}
+      />
+    </PageTemplate>
+  );
+}

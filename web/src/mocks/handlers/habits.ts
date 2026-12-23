@@ -7,6 +7,10 @@ type Habit = components['schemas']['Habit'];
 type LifeAreaTree = components['schemas']['LifeAreaTree'];
 type Label = components['schemas']['Label'];
 type Goal = components['schemas']['Goal'];
+type GoalCreate = components['schemas']['GoalCreate'];
+type GoalLock = components['schemas']['GoalLock'];
+type Subgoal = components['schemas']['Subgoal'];
+type GoalMetric = components['schemas']['GoalMetric'];
 type Subcategory = components['schemas']['Subcategory'];
 type Page<T> = { count: number; next: null; previous: null; results: T[] };
 
@@ -24,6 +28,7 @@ export const mockDb = {
   labels: example<Page<Label>>('listLabels').results,
   habits: withTimedHabit(example<Page<Habit>>('listHabits').results),
   goals: example<Goal[]>('listGoals'),
+  goalLocks: example<GoalLock[]>('listGoalLocks'),
 };
 
 /** The contract examples have no free habit counted in minutes; the stopwatch (flow 09) needs one. */
@@ -119,7 +124,120 @@ export const categoryHabitHandlers = [
     category.subcategories.push(subcategory);
     return HttpResponse.json(subcategory, { status: 201 });
   }),
-  http.get('/goals', () => HttpResponse.json(mockDb.goals)),
+  http.get('/goals', ({ request }) => {
+    const query = new URL(request.url).searchParams;
+    const horizon = query.get('horizon');
+    const start = query.get('period_start');
+    return HttpResponse.json(
+      mockDb.goals.filter(
+        (goal) => (!horizon || goal.horizon === horizon) && (!start || goal.period_start === start),
+      ),
+    );
+  }),
+  http.get('/goals/locks', () => HttpResponse.json(mockDb.goalLocks)),
+  http.get('/goals/{id}', ({ params }) => {
+    const goal = mockDb.goals.find(
+      (item) => item.id === params.id || item.subgoals.some((sub) => sub.id === params.id),
+    );
+    return goal
+      ? HttpResponse.json(goal)
+      : HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+  }),
+  http.post('/goals', async ({ request }) => {
+    const body: GoalCreate = await request.json();
+    const metrics = (goal: string): GoalMetric[] =>
+      body.metrics.map((metric, index) => ({
+        id: crypto.randomUUID(),
+        goal,
+        title: metric.title,
+        kind: metric.kind,
+        process_source: metric.process_source ?? null,
+        habit: metric.habit ?? null,
+        unit: metric.unit ?? (metric.process_source === 'habit_total' ? 'times' : 'percent'),
+        currency: metric.currency ?? null,
+        direction: metric.direction ?? 'up',
+        start_value: metric.start_value ?? null,
+        minimum: metric.minimum,
+        target: metric.target,
+        current_value: metric.start_value ?? null,
+        progress_pct: 0,
+        reached_minimum: false,
+        reached_target: false,
+        sort_order: index,
+        created_at: now(),
+        updated_at: now(),
+      }));
+    if (body.subgoal_of) {
+      const parent = mockDb.goals.find((goal) => goal.id === body.subgoal_of);
+      if (!parent)
+        return HttpResponse.json(problem(422, 'goal_parent_invalid', 'Parent invalid'), {
+          status: 422,
+        });
+      const id = crypto.randomUUID();
+      const sub: Subgoal = {
+        ...parent,
+        id,
+        category: body.category ?? null,
+        title: body.title,
+        why: body.why,
+        verification: body.verification,
+        notes: body.notes ?? null,
+        deadline: body.deadline ?? parent.deadline,
+        metrics: metrics(id),
+        habits: body.habits ?? [],
+        created_at: now(),
+        updated_at: now(),
+      };
+      parent.subgoals.push(sub);
+      return HttpResponse.json(parent, { status: 201 });
+    }
+    if (mockDb.goalLocks.some((lock) => lock.horizon === body.horizon))
+      return HttpResponse.json(problem(409, 'goal_creation_locked', 'Horizon locked'), {
+        status: 409,
+      });
+    const taken = mockDb.goals.find(
+      (goal) => goal.horizon === body.horizon && goal.period_start === body.period_start,
+    );
+    if (taken)
+      return HttpResponse.json(
+        { ...problem(409, 'goal_period_taken', 'Period taken'), existing_id: taken.id },
+        { status: 409 },
+      );
+    const id = crypto.randomUUID();
+    const start = body.period_start ?? '';
+    const goal: Goal = {
+      ...example<Goal[]>('listGoals')[0]!,
+      id,
+      horizon: body.horizon ?? 'monthly',
+      period_start: start,
+      period_end: body.deadline ?? start,
+      area: body.area ?? 'health',
+      parent: body.parent ?? null,
+      title: body.title,
+      why: body.why,
+      verification: body.verification,
+      notes: body.notes ?? null,
+      first_day: start,
+      deadline: body.deadline ?? start,
+      status: 'active',
+      progress_pct: 0,
+      expected_pct: 0,
+      metrics: metrics(id),
+      habits: body.habits ?? [],
+      subgoals: [],
+      created_at: now(),
+      updated_at: now(),
+    };
+    mockDb.goals.push(goal);
+    return HttpResponse.json(goal, { status: 201 });
+  }),
+  http.patch('/goals/{id}', async ({ params, request }) => {
+    const goal = mockDb.goals.find((item) => item.id === params.id);
+    if (!goal) return HttpResponse.json(problem(404, 'not_found', 'Not found'), { status: 404 });
+    const body: Partial<Goal> = await request.json();
+    Object.assign(goal, body, { updated_at: now() });
+    return HttpResponse.json(goal);
+  }),
   http.get('/habits', ({ request }) => {
     const query = new URL(request.url).searchParams;
     const status = query.get('status');
