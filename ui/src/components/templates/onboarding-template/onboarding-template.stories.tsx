@@ -1,11 +1,36 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { CalendarDays, ChevronRight, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { Text } from '@/components/atoms/text';
 import { Banner } from '@/components/molecules/banner';
 import { RadioCardGroup } from '@/components/molecules/radio-card-group';
 import { OnboardingTemplate } from '@/components/templates/onboarding-template';
-import { deviceFrame } from '@/foundations/desktop-frame';
+import { DesktopFrame } from '@/foundations/desktop-frame';
+import { cn } from '@/lib/cn';
+
+/**
+ * The window the page fills, drawn as a visible frame: a phone up to 360 by 640 by default, up to 800 px
+ * wide with `parameters.wide` (the tablet column once the card is that wide), and the shared
+ * 1280 px screen with `parameters.desktop`. The template lays out by its own width.
+ */
+const screenFrame: Decorator = (Story, { parameters }) => {
+  if (parameters.desktop)
+    return (
+      <DesktopFrame>
+        <Story />
+      </DesktopFrame>
+    );
+  return (
+    <div
+      className={cn(
+        'h-160 overflow-hidden rounded-card border border-border',
+        parameters.wide ? 'w-full max-w-200' : 'w-full max-w-90',
+      )}
+    >
+      <Story />
+    </div>
+  );
+};
 
 const intent = (
   <RadioCardGroup
@@ -49,7 +74,7 @@ const meta = {
     banner: { control: false },
     children: { control: false },
   },
-  decorators: [deviceFrame('h-160 w-90 overflow-hidden border border-border')],
+  decorators: [screenFrame],
 } satisfies Meta<typeof OnboardingTemplate>;
 
 export default meta;
@@ -138,6 +163,8 @@ export const WithBanner: Story = {
 };
 
 // A 1280 px wide screen, scaled to the width of the docs column.
+export const Tablet: Story = { tags: ['!dev'], parameters: { wide: true } };
+
 export const Desktop: Story = {
   tags: ['!dev'],
   parameters: { desktop: true },

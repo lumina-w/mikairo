@@ -42,9 +42,11 @@ OnboardingTemplate has the frame of the [AuthTemplate](?path=/docs/templates-aut
 
 The parts of the column are 16 px apart, 24 px from 768 px. The back button, the step and the bar share one row at least 44 px high, 8 px apart. With `onSubmit`, the controls and the footer action are one form, 20 px apart (24 px from 768 px).
 
-<ThemePreview of={OnboardingTemplateStories.Playground} />
+<ThemePreview of={OnboardingTemplateStories.Playground} layout="light" />
 
 ## Variants
+
+Where the person is in the journey and what the step asks.
 
 ### Step
 
@@ -54,7 +56,15 @@ The back button, the progress, the question with its subtitle, the controls and 
 
 **When not to use:** the first step; it has nothing to go back to.
 
-<ThemePreview of={OnboardingTemplateStories.Playground} />
+<ThemePreview of={OnboardingTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Back', component: 'Atoms/IconButton', value: 'ghost, ChevronLeft' },
+    { part: 'Continue', component: 'Atoms/Button', value: 'primary, fullWidth' },
+  ]}
+/>
 
 ### First step
 
@@ -64,7 +74,15 @@ The same page without the back button; the progress takes the whole row.
 
 **When not to use:** any later step; the person must be able to change an earlier answer.
 
-<ThemePreview of={OnboardingTemplateStories.FirstStep} />
+<ThemePreview of={OnboardingTemplateStories.FirstStep} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Back', value: 'left out' },
+    { part: 'Progress', component: 'Atoms/ProgressBar', value: 'size sm' },
+  ]}
+/>
 
 ### With skip
 
@@ -74,7 +92,15 @@ A primary action and a ghost Skip for now under it, on a step the person may lea
 
 **When not to use:** a step the journey needs; Continue stays the only action.
 
-<ThemePreview of={OnboardingTemplateStories.WithSkip} />
+<ThemePreview of={OnboardingTemplateStories.WithSkip} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Skip', component: 'Atoms/Button', value: 'ghost, fullWidth' },
+    { part: 'Gap between actions', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
 
 ### Step in parts
 
@@ -84,96 +110,146 @@ One step split in several screens, such as the first habit: area, name and unit,
 
 **When not to use:** a step that fits one screen; and never to count the steps of the journey, which is `progress.step`.
 
-<ThemePreview of={OnboardingTemplateStories.SubStep} />
+<ThemePreview of={OnboardingTemplateStories.SubStep} layout="rows" />
 
-### Wide
-
-From 1024 px of its width, the brand panel takes the start half and the column sits in the end half.
-
-**When to use:** laptops and desktops.
-
-**When not to use:** it is picked by the width, never by a prop.
-
-<DesktopPreview of={OnboardingTemplateStories.Desktop} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Step words',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      value: 'caption',
+    },
+    { part: 'Bar value', component: 'Atoms/ProgressBar', value: 'step - 1 + part / parts' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Width</th>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Below 768 px</td>
-      <td>One column with 24 px of padding on the sides and the logo on top.</td>
-      <td>Phones.</td>
-      <ThemePreview of={OnboardingTemplateStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>From 1024 px</td>
-      <td>The brand panel and the 400 px column, each half of the width.</td>
-      <td colSpan={3}>Laptops and desktops.</td>
-    </tr>
-    <tr>
-      <ThemePreview of={OnboardingTemplateStories.Desktop} layout="desktop" />
-    </tr>
-  </tbody>
-</table>
+The template is as high as the window and lays out by its own width; only the column has a size of its own.
 
-From 768 px to 1023 px the column is centred and 400 px wide, without the brand panel.
+### Column
+
+At most 400 px wide and centred, with the progress row at least 44 px high.
+
+**When to use:** every step; one question reads as one block.
+
+**When not to use:** a step that needs a wide grid; split it into parts.
+
+<ThemePreview of={OnboardingTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column', utility: 'mx-auto max-w-100', value: '400px at most' },
+    { part: 'Progress row', token: '--mk-size-tap', utility: 'min-h-tap' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Save failed</td>
-      <td>The answer of the step could not be saved: a Banner with its retry opens the column.</td>
-      <ThemePreview of={OnboardingTemplateStories.WithBanner} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The template has no interactive state of its own; the controls and the actions carry theirs, such as a [Button](?path=/docs/atoms-button--docs) with `loading` while the answer is saved.
 
-The template has no state of its own; the controls and the actions carry theirs, such as a Button with `loading` while the answer is saved.
+### Asking
+
+The question with its controls and the footer action.
+
+**When to use:** until the person answers the step.
+
+**When not to use:** while the journey loads; use [PageLoading](?path=/docs/templates-pageloading--docs) with `mainId`.
+
+<ThemePreview of={OnboardingTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-heading-1', value: 'h1' },
+    { part: 'Subtitle', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'muted' },
+  ]}
+/>
+
+### With banner
+
+An answer that could not be saved opens the column with a Banner, above the logo and the progress.
+
+**When to use:** the last answer failed, such as without a connection.
+
+**When not to use:** an error of one control; the control shows it.
+
+<ThemePreview of={OnboardingTemplateStories.WithBanner} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Banner', component: 'Molecules/Banner', value: 'tone error' }]}
+/>
+
+## Responsive
+
+The template lays out by its own width (a container query), not the window's, with the frame of the [AuthTemplate](?path=/docs/templates-authtemplate--docs).
+
+### Phone
+
+Below 768 px one column with the logo above the progress; the controls sit 16 px apart and only the column scrolls when it cannot fit.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={OnboardingTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column padding', token: '--mk-space-6', utility: 'px-6 py-4' },
+    { part: 'Gap between controls', token: '--mk-space-4', utility: 'gap-4' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the column stays 400 px wide and centred, with 40 px all round; the controls sit 20 px apart.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={OnboardingTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column padding', token: '--mk-space-10', utility: '@tablet:p-10' },
+    { part: 'Gap between controls', token: '--mk-space-5', utility: '@tablet:gap-5' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the brand panel takes the start half and the column sits in the end half; the logo leaves the column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<DesktopPreview of={OnboardingTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Brand panel', token: '--mk-color-action', utility: '@desktop:flex bg-action' },
+    { part: 'Panel padding', token: '--mk-space-12', utility: 'p-12' },
+  ]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Page', token: '--mk-color-bg' },
-    { part: 'Brand panel', token: '--mk-color-action' },
-    { part: 'Brand text', token: '--mk-color-on-action' },
-    { part: 'Step', token: '--mk-text-style-caption' },
-    { part: 'Progress track', token: '--mk-color-track' },
-    { part: 'Progress fill', token: '--mk-color-action' },
-    { part: 'Progress track height', token: '--mk-size-progress-track-sm' },
-    { part: 'Progress row height', token: '--mk-size-tap' },
-    { part: 'Title', token: '--mk-text-style-heading-1' },
-    { part: 'Step and subtitle', token: '--mk-color-fg-muted' },
-    { part: 'Column gap below 768 px', token: '--mk-space-4' },
-    { part: 'Column gap from 768 px', token: '--mk-space-6' },
-    { part: 'Gap between controls below 768 px', token: '--mk-space-4' },
-    { part: 'Gap between controls from 768 px', token: '--mk-space-5' },
-    { part: 'Gap between the controls and the action below 768 px', token: '--mk-space-5' },
-    { part: 'Gap between the controls and the action from 768 px', token: '--mk-space-6' },
-    { part: 'Gap between actions', token: '--mk-space-3' },
-    { part: 'Gap in the progress row', token: '--mk-space-2' },
-    { part: 'Panel padding', token: '--mk-space-12' },
-    { part: 'Scrollbar width, when the content cannot fit', token: '--mk-size-scrollbar' },
+    { part: 'Page', token: '--mk-color-bg', utility: 'bg-bg' },
+    { part: 'Step words', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Column gap', token: '--mk-space-4', utility: 'gap-4 @tablet:gap-6' },
     { part: 'Scrollbar thumb', token: '--mk-color-action' },
   ]}
 />
@@ -186,10 +262,11 @@ The template has no state of its own; the controls and the actions carry theirs,
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The page is the `main` landmark with one `h1`, the question. Verified by `src/components/templates/onboarding-template/onboarding-template.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Components expose their name, role and value. The bar is a `progressbar` named by `progress.name`, with the step as its value, the step in words as its value text and the total as its maximum; the visible step is `aria-hidden`, so it is not read twice. The back button is named by `back.label`. Verified by `src/components/templates/onboarding-template/onboarding-template.test.tsx`.
-- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A mechanism skips repeated content. `mainId` gives the `main` landmark the id the product's skip link targets. Verified by `src/components/templates/onboarding-template/onboarding-template.test.tsx`.
-- [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Web pages have titles that describe topic or purpose. `documentTitle` names the browser tab after the question. Verified by `src/components/templates/onboarding-template/onboarding-template.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The page is the `main` landmark with one `h1`, the question.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. Below 1024 px the page is one column, and only the column scrolls when it cannot fit.
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A mechanism skips repeated content. `mainId` gives the `main` landmark the id the product's skip link targets.
+- [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Web pages have titles that describe topic or purpose. `documentTitle` names the browser tab after the question.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Components expose their name, role and value. The bar is a `progressbar` named by `progress.name`, with the step as its value, the step in words as its value text and the total as its maximum; the visible step is `aria-hidden`, so it is not read twice. The back button is named by `back.label`.
 
 OnboardingTemplate takes no keyboard input of its own. Tab moves through the back button, the controls and the actions, in order; their keys are in their own pages.
 

@@ -16,13 +16,13 @@ const base = {
 };
 
 describe('OnboardingTemplate', () => {
-  it('renders on the server with one h1 inside the main landmark', () => {
+  it('renders on the server with one h1 inside the main landmark (WCAG 1.3.1)', () => {
     const html = renderToStaticMarkup(<OnboardingTemplate {...base} />);
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain('<main');
   });
 
-  it('reads the step in words as the value of the bar and hides the visible copy', () => {
+  it('reads the step in words as the value of the bar and hides the visible copy (WCAG 4.1.2)', () => {
     render(<OnboardingTemplate {...base} />);
     const bar = screen.getByRole('progressbar', { name: 'Onboarding progress' });
     expect(bar).toHaveAttribute('aria-valuenow', '4');
@@ -45,7 +45,7 @@ describe('OnboardingTemplate', () => {
     expect(screen.getByText('We use it to suggest your start.')).toBeInTheDocument();
   });
 
-  it('leaves the back button out on the first step and calls onBack when present', () => {
+  it('leaves the back button out on the first step and calls the named one when present (WCAG 4.1.2)', () => {
     const { rerender } = render(<OnboardingTemplate {...base} />);
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     const onBack = vi.fn();
@@ -64,7 +64,7 @@ describe('OnboardingTemplate', () => {
     expect(onSubmit).toHaveBeenCalledOnce();
   });
 
-  it('renders no form without onSubmit, and the banner and tab title when given', () => {
+  it('renders no form without onSubmit, and the banner and tab title when given (WCAG 2.4.2)', () => {
     const { container } = render(
       <OnboardingTemplate {...base} banner={<p>Banner</p>} documentTitle="Goal · Product" />,
     );
@@ -99,7 +99,7 @@ describe('OnboardingTemplate', () => {
     expect(part(1, 1)).toBe(3);
   });
 
-  it('fits the window and scrolls only its column', () => {
+  it('fits the window and scrolls only its column (WCAG 1.4.10)', () => {
     const { container } = render(<OnboardingTemplate {...base} />);
     expect(container.firstElementChild).toHaveClass('h-dvh', 'overflow-hidden');
     expect(container.querySelector('[data-slot="scroll"]')).toContainElement(
@@ -110,5 +110,11 @@ describe('OnboardingTemplate', () => {
   it('keeps the controls closer on a phone', () => {
     const { container } = render(<OnboardingTemplate {...base} />);
     expect(container.querySelector('[data-slot="content"]')).toHaveClass('gap-4', '@tablet:gap-5');
+  });
+
+  it('gives the main landmark the id of the skip link (WCAG 2.4.1)', () => {
+    render(<OnboardingTemplate {...base} mainId="main" />);
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'main');
+    expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { level: 1 }));
   });
 });
