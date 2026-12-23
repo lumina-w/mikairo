@@ -82,3 +82,12 @@ export function rowStreak(
   }
   return undefined;
 }
+
+/** A tree node's name in the person's language, falling back to the other one. */
+export function nameIn(
+  item: { name_es: string | null; name_en: string | null },
+  locale: string,
+): string {
+  const english = locale.startsWith('en');
+  return (english ? item.name_en : item.name_es) ?? item.name_es ?? item.name_en ?? '';
+}

@@ -1559,7 +1559,13 @@
               "frequency": "daily",
               "link_type": "free",
               "status": "active",
-              "calendar_link_broken": false
+              "calendar_link_broken": false,
+              "currency": null,
+              "extra_unit": null,
+              "repeatable": true,
+              "serving": 250,
+              "moments": null,
+              "start_date": "2026-10-26"
             },
             "is_due_today": true,
             "priority": 10,

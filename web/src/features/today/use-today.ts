@@ -166,5 +166,69 @@ export function useLogActions(date: string | undefined) {
     [date, logs, patchToday, setTotal],
   );
 
-  return { logQuantity };
+  /** One tap of a repeatable habit with a serving: a new log of exactly one serving. */
+  const logServing = useCallback(
+    async (item: TodayHabit) => {
+      const serving = item.habit.serving;
+      if (!date || !serving) return;
+      await writeLocal(
+        'habit_log',
+        'upsert',
+        newLog(item.habit.id, date, { value: serving, source: 'serving' }),
+      );
+      patchToday(item.habit.id, (current) =>
+        setTotal(current, sumDecimal([current.today.total_value, serving])),
+      );
+    },
+    [date, patchToday, setTotal],
+  );
+
+  /**
+   * Saves the log sheet. A repeatable habit takes a new log; any other habit has one log a day,
+   * so the day's log is edited when there is one (`day_already_logged` otherwise).
+   */
+  const saveLog = useCallback(
+    async (item: TodayHabit, entry: LogEntry) => {
+      const fields = {
+        value: entry.value,
+        extra_value: entry.extraValue,
+        moment: entry.moment,
+        note: entry.note || null,
+        source: 'manual' as const,
+      };
+      const existing = item.habit.repeatable
+        ? undefined
+        : await db.habit_logs
+            .where('local_date')
+            .equals(entry.localDate)
+            .filter((log) => log.habit === item.habit.id && !log.is_deleted)
+            .first();
+      await writeLocal(
+        'habit_log',
+        'upsert',
+        existing
+          ? { ...existing, ...fields, updated_at: new Date().toISOString() }
+          : newLog(item.habit.id, entry.localDate, fields),
+      );
+      if (entry.localDate !== date) return;
+      patchToday(item.habit.id, (current) =>
+        setTotal(
+          current,
+          existing ? entry.value : sumDecimal([current.today.total_value, entry.value]),
+        ),
+      );
+    },
+    [date, patchToday, setTotal],
+  );
+
+  return { logQuantity, logServing, saveLog };
+}
+
+/** A log as the sheet hands it, already in the habit's base unit. */
+export interface LogEntry {
+  extraValue: number | null;
+  localDate: string;
+  moment: HabitLog['moment'];
+  note: string;
+  value: number;
 }

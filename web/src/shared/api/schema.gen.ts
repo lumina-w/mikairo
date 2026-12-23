@@ -3811,6 +3811,35 @@ export interface components {
       status: components['schemas']['HabitStatus'];
       calendar_link_broken: boolean;
     };
+    /** @description The habit summary plus what the log sheet needs, so Today stands alone offline. */
+    TodayHabitSummary: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+      kind: components['schemas']['HabitKind'];
+      /** Format: uuid */
+      subcategory: string;
+      /** @description Key of the tree category. */
+      category: string;
+      area: components['schemas']['LifeAreaKey'];
+      /** Format: uuid */
+      label: string | null;
+      unit: components['schemas']['MeasureUnit'];
+      frequency: components['schemas']['Frequency'];
+      link_type: components['schemas']['LinkType'];
+      status: components['schemas']['HabitStatus'];
+      calendar_link_broken: boolean;
+      currency: components['schemas']['Currency'] | null;
+      extra_unit: components['schemas']['MeasureUnit'] | null;
+      repeatable: boolean;
+      serving: number | null;
+      moments: components['schemas']['Moment'][] | null;
+      /**
+       * Format: date
+       * @description First day the habit accepts logs (R1).
+       */
+      start_date: string;
+    };
     /** @description The open period of the habit's own horizon, so far (never stored). */
     PeriodProgress: {
       horizon: components['schemas']['EvaluationHorizon'];
@@ -3841,7 +3870,7 @@ export interface components {
       habits: string[];
     };
     TodayHabit: {
-      habit: components['schemas']['HabitSummary'];
+      habit: components['schemas']['TodayHabitSummary'];
       is_due_today: boolean;
       /** @description Ascending sort key: linked block in progress first, then the other habits. */
       priority: number;
@@ -8034,7 +8063,13 @@ export interface operations {
            *             "frequency": "daily",
            *             "link_type": "free",
            *             "status": "active",
-           *             "calendar_link_broken": false
+           *             "calendar_link_broken": false,
+           *             "currency": null,
+           *             "extra_unit": null,
+           *             "repeatable": true,
+           *             "serving": 250,
+           *             "moments": null,
+           *             "start_date": "2026-10-26"
            *           },
            *           "is_due_today": true,
            *           "priority": 10,

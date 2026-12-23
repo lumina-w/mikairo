@@ -117,7 +117,12 @@ export const routes: RouteObject[] = [
                       { path: '/', element: <Navigate to="/today" replace /> },
                       {
                         path: '/today',
-                        ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
+                        ...page(() => import('@/features/today/today-page'), 'TodayPage', [
+                          'today',
+                          'habitForm',
+                          'habitDetail',
+                          'onboarding',
+                        ]),
                       },
                       {
                         path: '/week/:isoWeek?',
