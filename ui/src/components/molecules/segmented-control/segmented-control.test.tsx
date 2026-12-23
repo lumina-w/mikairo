@@ -19,7 +19,7 @@ const periods: SegmentedControlOptions = [
 ];
 
 describe('SegmentedControl', () => {
-  it('renders on the server as a named radio group with the default selected', () => {
+  it('renders on the server as a named radio group with the default selected (WCAG 1.3.1, 4.1.2)', () => {
     const html = renderToStaticMarkup(
       <SegmentedControl aria-label="Language" defaultValue="es" options={languages} />,
     );
@@ -29,7 +29,7 @@ describe('SegmentedControl', () => {
     expect(html).toContain('aria-checked="true"');
   });
 
-  it('names each option, marks its language and raises the selected one', () => {
+  it('names each option, marks its language and raises the selected one (WCAG 1.4.1, 3.1.2)', () => {
     render(<SegmentedControl aria-label="Language" defaultValue="es" options={languages} />);
     expect(screen.getByRole('radiogroup', { name: 'Language' })).toBeInTheDocument();
     const spanish = screen.getByRole('radio', { name: 'Español' });
@@ -43,7 +43,7 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radio', { name: 'English' })).not.toBeChecked();
   });
 
-  it('keeps one tab stop and moves the selection with the arrow keys', async () => {
+  it('keeps one tab stop and moves the selection with the arrow keys (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(
@@ -100,7 +100,7 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radio', { name: 'Year' })).toBeChecked();
   });
 
-  it('keeps a 44 px hit area and sizes the track by token', () => {
+  it('keeps a 44 px hit area and sizes the track by token (WCAG 2.5.8)', () => {
     render(<SegmentedControl aria-labelledby="label" size="sm" options={periods} />);
     const group = screen.getByRole('radiogroup');
     expect(group).toHaveClass('h-control-sm', 'w-full');

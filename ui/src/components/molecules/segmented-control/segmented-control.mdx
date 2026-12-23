@@ -28,9 +28,11 @@ Every option is a [Segment](?path=/docs/atoms-segment--docs), the one library co
 2. **Option:** a [Segment](?path=/docs/atoms-segment--docs), a radio with its label in the `control` text style, `fg-muted` at rest.
 3. **Selected option:** the selected Segment: `surface`, a `border-control` border, the `sm` shadow and a semibold `fg` label.
 
-<ThemePreview of={SegmentedControlStories.Playground} />
+<ThemePreview of={SegmentedControlStories.Playground} layout="light" />
 
 ## Variants
+
+Options with a word each, or the language switch with short codes.
 
 ### Text options
 
@@ -40,15 +42,13 @@ Two to four options with a word each, passed in the product's language.
 
 **When not to use:** a choice that saves only after a submit; use radio buttons in the form.
 
-<ThemePreview of={SegmentedControlStories.Playground} />
-
 <ThemePreview of={SegmentedControlStories.FourOptions} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Track', token: '--mk-color-surface-sunken' },
-    { part: 'Option label', token: '--mk-color-fg-muted' },
-    { part: 'Option label on hover', token: '--mk-color-fg' },
+    { part: 'Track', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Option label', component: 'Atoms/Segment', token: '--mk-color-fg-muted' },
   ]}
 />
 
@@ -63,120 +63,190 @@ The es and en switch: short codes on screen, the full language name for assistiv
 <ThemePreview of={SegmentedControlStories.Language} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Track', token: '--mk-size-control-sm' },
-    { part: 'Option', token: '--mk-size-tap' },
+    { part: 'Option name', value: 'ariaLabel' },
+    { part: 'Option language', value: 'lang' },
   ]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Height token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>
-        <code>control-sm</code>
-      </td>
-      <td>
-        Headers and dense rows, such as the language switch; each option keeps a 44 px hit area.
-      </td>
-      <ThemePreview of={SegmentedControlStories.Small} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>control-md</code>
-      </td>
-      <td>The default, above charts and lists.</td>
-      <ThemePreview of={SegmentedControlStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Any width</td>
-      <td>Any size</td>
-      <td>
-        Always takes the width of its container, as in a 320 px column here, and the options share
-        it equally. Keep labels short so four options fit a 328 px phone column.
-      </td>
-      <ThemePreview of={SegmentedControlStories.FullWidth} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The two control heights; each option keeps a 44 px hit area at both.
+
+### Small
+
+`sm`: `control-sm` high.
+
+**When to use:** headers and dense rows, such as the language switch.
+
+**When not to use:** above a chart or a list; use `md`.
+
+<ThemePreview of={SegmentedControlStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track', token: '--mk-size-control-sm', utility: 'h-control-sm' },
+    {
+      part: 'Hit area',
+      component: 'Atoms/Segment',
+      token: '--mk-size-tap',
+      utility: 'before:h-tap',
+    },
+  ]}
+/>
+
+### Medium
+
+`md`, the default: `control-md` high.
+
+**When to use:** above charts and lists.
+
+**When not to use:** a header row; use `sm`.
+
+<ThemePreview of={SegmentedControlStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Track', token: '--mk-size-control-md', utility: 'h-control-md' }]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>One option is selected and raised; the others are flat and muted.</td>
-      <ThemePreview of={SegmentedControlStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over an option: its label turns <code>fg</code> and the cursor turns into a
-        pointer.
-      </td>
-      <ThemePreview of={SegmentedControlStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>The selected option has keyboard focus: the focus outline appears.</td>
-      <ThemePreview of={SegmentedControlStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Selected (<code>aria-checked</code>)
-      </td>
-      <td>
-        The option was chosen by click or arrow key: it rises with a border, a shadow and a semibold
-        label; the change is a smooth transition, and only the colour changes with reduced motion.
-      </td>
-      <ThemePreview of={SegmentedControlStories.Language} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 SegmentedControl has no disabled, error or loading state: every option can always be chosen, and a choice applies at once, so there is nothing to wait for or to reject. When an option cannot apply now, leave it out of `options`.
+
+### Rest
+
+One option is selected and raised; the others are flat and muted.
+
+**When to use:** every control at rest.
+
+**When not to use:** with no option selected; one always is.
+
+<ThemePreview of={SegmentedControlStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Option label', component: 'Atoms/Segment', token: '--mk-color-fg-muted' }]}
+/>
+
+### Hover
+
+A pointer is over an option: its label turns `fg` and the cursor turns into a pointer.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark the selected option; it rises.
+
+<ThemePreview of={SegmentedControlStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Option label', component: 'Atoms/Segment', token: '--mk-color-fg' }]}
+/>
+
+### Focus
+
+The selected option has keyboard focus: the focus outline appears.
+
+**When to use:** shown by itself when the keyboard reaches the control.
+
+**When not to use:** a pointer press; the outline shows for the keyboard only.
+
+<ThemePreview of={SegmentedControlStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Outline', token: '--mk-color-focus-ring' },
+    { part: 'Outline width', token: '--mk-border-width-focus' },
+  ]}
+/>
+
+### Selected
+
+`aria-checked`: the option was chosen by click or arrow key. It rises with a border, a shadow and a semibold label; the change is a smooth transition, and only the colour changes with reduced motion.
+
+**When to use:** the option that applies now.
+
+**When not to use:** more than one option; use a chip group.
+
+<ThemePreview of={SegmentedControlStories.Language} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Selected option', component: 'Atoms/Segment', token: '--mk-color-surface' },
+    { part: 'Border', component: 'Atoms/Segment', token: '--mk-color-border-control' },
+    { part: 'Shadow', component: 'Atoms/Segment', token: '--mk-shadow-sm' },
+    { part: 'Label', token: '--mk-font-weight-semibold' },
+  ]}
+/>
+
+## Responsive
+
+The control always takes the width of its container and the options share it equally.
+
+### Phone
+
+Below 768 px the control fills the column; keep labels short so four options fit a 328 px phone column.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SegmentedControlStories.FullWidth} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track', utility: 'flex w-full', value: 'width of the container' },
+    { part: 'Options', utility: 'flex-1', value: 'equal shares' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the control keeps the width of the panel it sits in.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SegmentedControlStories.FourOptions} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Track', utility: 'w-full', value: 'width of the panel' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; above a chart it takes the chart's width.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SegmentedControlStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Track', utility: 'w-full', value: 'width of the chart' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Track', token: '--mk-radius-control' },
-    { part: 'Track padding', token: '--mk-space-1' },
-    { part: 'Option', token: '--mk-radius-sm' },
-    { part: 'Option', token: '--mk-text-style-control' },
-    { part: 'Option padding', token: '--mk-space-3' },
-    { part: 'Hit area', token: '--mk-size-tap' },
-    { part: 'Selected option', token: '--mk-color-surface' },
-    { part: 'Selected option', token: '--mk-color-border-control' },
-    { part: 'Selected option', token: '--mk-shadow-sm' },
-    { part: 'Selected label', token: '--mk-font-weight-semibold' },
-    { part: 'Focus outline', token: '--mk-border-width-focus' },
-    { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Track', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Track padding', token: '--mk-space-1', utility: 'p-1' },
+    { part: 'Option', component: 'Atoms/Segment', token: '--mk-radius-sm' },
+    { part: 'Option label', component: 'Atoms/Segment', token: '--mk-text-style-control' },
+    { part: 'Option padding', component: 'Atoms/Segment', token: '--mk-space-3' },
+    { part: 'Transition', token: '--mk-motion-duration-micro', utility: 'transition-control' },
   ]}
 />
 
@@ -188,12 +258,12 @@ Each option is `{ value, label, ariaLabel?, lang? }`: `value` is what `onValueCh
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The options are radios inside a named radio group. Verified by `src/components/molecules/segmented-control/segmented-control.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Color is not the only visual means of conveying information. The selected option is raised with a border and a semibold label. Verified by `src/components/molecules/segmented-control/segmented-control.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Tab reaches the selected option and the arrow keys move the selection, wrapping at the ends. Verified by `src/components/molecules/segmented-control/segmented-control.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every option has a hit area of at least 44 by 44 px. Verified by `src/components/molecules/segmented-control/segmented-control.test.tsx`.
-- [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. A language option carries its own `lang`. Verified by `src/components/molecules/segmented-control/segmented-control.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The group is named by `aria-label` or `aria-labelledby`, and each option exposes `aria-checked`. Verified by `src/components/molecules/segmented-control/segmented-control.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The options are radios inside a named radio group.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Color is not the only visual means of conveying information. The selected option is raised with a border and a semibold label.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Tab reaches the selected option and the arrow keys move the selection, wrapping at the ends.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every option has a hit area of at least 44 by 44 px.
+- [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. A language option carries its own `lang`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The group is named by `aria-label` or `aria-labelledby`, and each option exposes `aria-checked`.
 
 <table>
   <thead>

@@ -1,5 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { SegmentedControl } from '@/components/molecules/segmented-control';
+
+// A typed decorator: an inline one would make Storybook infer the union props as never.
+const column: Decorator = (Story) => (
+  <div className="w-full max-w-80">
+    <Story />
+  </div>
+);
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
@@ -50,13 +57,7 @@ export const FourOptions: Story = {
 export const Small: Story = { tags: ['!dev'], args: { size: 'sm' } };
 export const FullWidth: Story = {
   tags: ['!dev'],
-  decorators: [
-    (Story) => (
-      <div className="w-full max-w-80">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [column],
 };
 export const Hover: Story = {
   tags: ['!dev'],
