@@ -15,12 +15,12 @@ function Profile(props: Partial<Parameters<typeof ListSection>[0]>) {
 }
 
 describe('ListSection', () => {
-  it('is a region named by its title', () => {
+  it('is a region named by its title (WCAG 1.3.1)', () => {
     render(<Profile />);
     expect(screen.getByRole('region', { name: 'Profile' })).toBeInTheDocument();
   });
 
-  it('titles the group with an h2 by default and an h3 when nested', () => {
+  it('titles the group with an h2 by default and an h3 when nested (WCAG 2.4.6)', () => {
     const { rerender } = render(<Profile />);
     expect(screen.getByRole('heading', { level: 2, name: 'Profile' })).toBeInTheDocument();
     rerender(<Profile headingLevel="h3" />);
