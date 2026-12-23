@@ -13,7 +13,7 @@ describe('ProviderButton', () => {
     expect(html.indexOf('data-provider-mark')).toBeLessThan(html.indexOf('Continue with Google'));
   });
 
-  it('is named by its text alone and hides the mark', async () => {
+  it('is named by its text alone and hides the mark (WCAG 1.1.1)', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     const { container } = render(
@@ -26,7 +26,7 @@ describe('ProviderButton', () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it('swaps the mark for a spinner while loading, blocks clicks and says why', async () => {
+  it('swaps the mark for a spinner while loading, blocks clicks and says why (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     const { container } = render(
@@ -43,7 +43,7 @@ describe('ProviderButton', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('stays focusable when disabled and shows the reason on focus', async () => {
+  it('stays focusable when disabled and shows the reason on focus (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     render(
       <ProviderButton disabled disabledReason="Accept the terms to continue">
@@ -57,5 +57,43 @@ describe('ProviderButton', () => {
     expect(
       await screen.findByText('Accept the terms to continue', { selector: '[data-side]' }),
     ).toBeInTheDocument();
+  });
+
+  it('starts sign-in from the keyboard with Enter and Space (WCAG 2.1.1)', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    render(<ProviderButton onClick={onClick}>Continue with Google</ProviderButton>);
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await user.keyboard(' ');
+    expect(onClick).toHaveBeenCalledTimes(2);
+  });
+
+  it('closes the reason tooltip with Escape while the focus stays (WCAG 1.4.13)', async () => {
+    const user = userEvent.setup();
+    render(
+      <ProviderButton disabled disabledReason="Accept the terms to continue">
+        Continue with Google
+      </ProviderButton>,
+    );
+    await user.tab();
+    expect(
+      await screen.findByText('Accept the terms to continue', { selector: '[data-side]' }),
+    ).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(
+      screen.queryByText('Accept the terms to continue', { selector: '[data-side]' }),
+    ).toBeNull();
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toHaveFocus();
+  });
+
+  it('keeps a 44 px high hit area at every size (WCAG 2.5.8)', () => {
+    const { rerender } = render(<ProviderButton size="sm">Continue with Google</ProviderButton>);
+    expect(screen.getByRole('button')).toHaveClass('h-control-sm', 'before:h-tap');
+    rerender(<ProviderButton size="md">Continue with Google</ProviderButton>);
+    expect(screen.getByRole('button')).toHaveClass('h-control-md');
+    rerender(<ProviderButton size="lg">Continue with Google</ProviderButton>);
+    expect(screen.getByRole('button')).toHaveClass('h-control-lg');
   });
 });

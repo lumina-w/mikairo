@@ -1,5 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { ProviderButton } from '@/components/molecules/provider-button';
+
+// A typed decorator: an inline one would make Storybook infer the union props as never.
+const formColumn: Decorator = (Story) => (
+  <div className="w-full max-w-80">
+    <Story />
+  </div>
+);
 
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
@@ -20,13 +27,7 @@ export const Spanish: Story = {
 };
 export const FullWidth: Story = {
   tags: ['!dev'],
-  decorators: [
-    (Story) => (
-      <div className="w-full max-w-80">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [formColumn],
 };
 export const Hover: Story = { tags: ['!dev'], parameters: { pseudo: { hover: ['button'] } } };
 export const Focus: Story = {

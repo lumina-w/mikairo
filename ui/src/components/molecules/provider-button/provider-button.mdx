@@ -3,7 +3,13 @@ import { Button } from '@/components/atoms/button';
 import { LabeledDivider } from '@/components/molecules/labeled-divider';
 import { ProviderButton } from '@/components/molecules/provider-button';
 import * as ProviderButtonStories from './provider-button.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
-import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import {
+  BreakableCode,
+  ComponentTokens,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
 import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta of={ProviderButtonStories} />
@@ -35,9 +41,11 @@ A provider button starts sign-in with an outside account. It is a secondary [But
 3. **Label:** the action, passed as `children`, in the `control` text style, semibold, which names the button.
 4. **Tooltip (disabled or loading):** a [Tooltip](?path=/docs/atoms-tooltip--docs) with the reason, shown on hover and focus.
 
-<ThemePreview of={ProviderButtonStories.Playground} />
+<ThemePreview of={ProviderButtonStories.Playground} layout="light" />
 
 ## Variants
+
+One variant per sign-in provider; Google is the only one of the MVP.
 
 ### Google
 
@@ -50,146 +58,260 @@ The Google mark, the only provider of the MVP and the default of `provider`.
 <ThemePreview of={ProviderButtonStories.Playground} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Container', token: '--mk-color-surface' },
-    { part: 'Container on hover and active', token: '--mk-color-surface-sunken' },
-    { part: 'Border', token: '--mk-color-border-control' },
-    { part: 'Label', token: '--mk-color-fg' },
-    { part: 'Mark', token: '--mk-size-icon-sm' },
+    {
+      part: 'Container',
+      component: 'Atoms/Button',
+      token: '--mk-color-surface',
+      value: 'secondary',
+    },
+    { part: 'Border', component: 'Atoms/Button', token: '--mk-color-border-control' },
+    { part: 'Mark', value: 'googleMark' },
   ]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Height token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>
-        <code>control-sm</code>
-      </td>
-      <td>A connect action inside a settings row; its hit area stays 44 px high.</td>
-      <ThemePreview of={ProviderButtonStories.Small} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>control-md</code>
-      </td>
-      <td>The default, in dialogs and settings.</td>
-      <ThemePreview of={ProviderButtonStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>lg</code>
-      </td>
-      <td>
-        <code>control-lg</code>
-      </td>
-      <td>The welcome and sign-in screens.</td>
-      <ThemePreview of={ProviderButtonStories.Large} layout="cells" />
-    </tr>
-    <tr>
-      <td>Any width</td>
-      <td>Any size</td>
-      <td>
-        Always takes the width of its container, as in a sign-in form; the mark and the label stay
-        centred.
-      </td>
-      <ThemePreview of={ProviderButtonStories.FullWidth} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The three heights of [Button](?path=/docs/atoms-button--docs); every size keeps a 44 px high hit area.
+
+### Small
+
+`sm`: 36 px high (`control-sm`), with a 44 px hit area.
+
+**When to use:** a connect action inside a settings row.
+
+**When not to use:** a sign-in screen; use `lg`.
+
+<ThemePreview of={ProviderButtonStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Height',
+      component: 'Atoms/Button',
+      token: '--mk-size-control-sm',
+      utility: 'h-control-sm',
+    },
+    { part: 'Hit area', token: '--mk-size-tap', utility: 'before:h-tap' },
+  ]}
+/>
+
+### Medium
+
+`md`: 44 px high (`control-md`), the default.
+
+**When to use:** dialogs and settings.
+
+**When not to use:** the welcome and sign-in screens; use `lg`.
+
+<ThemePreview of={ProviderButtonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Height',
+      component: 'Atoms/Button',
+      token: '--mk-size-control-md',
+      utility: 'h-control-md',
+    },
+  ]}
+/>
+
+### Large
+
+`lg`: 48 px high (`control-lg`).
+
+**When to use:** the welcome and sign-in screens.
+
+**When not to use:** a settings row; use `sm`.
+
+<ThemePreview of={ProviderButtonStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Height',
+      component: 'Atoms/Button',
+      token: '--mk-size-control-lg',
+      utility: 'h-control-lg',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Default</td>
-      <td>Sign-in is available.</td>
-      <ThemePreview of={ProviderButtonStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over the button: the container turns <code>surface-sunken</code>.
-      </td>
-      <ThemePreview of={ProviderButtonStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>The button has keyboard focus: the focus outline appears.</td>
-      <ThemePreview of={ProviderButtonStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>Active</td>
-      <td>
-        The pointer or a key is pressing the button: the container turns <code>surface-sunken</code>{' '}
-        and it shrinks to 97%, growing back on release; under reduced motion only the colour
-        changes.
-      </td>
-      <ThemePreview of={ProviderButtonStories.Active} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled (<code>disabled</code>, <code>aria-disabled</code>)
-      </td>
-      <td>
-        Sign-in is not available yet, such as before the terms are accepted; the button stays
-        focusable and a tooltip gives the reason.
-      </td>
-      <ThemePreview of={ProviderButtonStories.Disabled} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Loading (<code>loading</code>, <code>aria-busy</code>, <code>aria-disabled</code>)
-      </td>
-      <td>
-        The provider's window is opening: a spinner takes the mark's place, the label stays, clicks
-        are ignored and a tooltip says what is running.
-      </td>
-      <ThemePreview of={ProviderButtonStories.Loading} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The states of a secondary [Button](?path=/docs/atoms-button--docs): pointer, focus, press, disabled and loading.
+
+### Default
+
+Sign-in is available.
+
+**When to use:** every sign-in form at rest.
+
+**When not to use:** while the provider's window opens; use loading.
+
+<ThemePreview of={ProviderButtonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label', component: 'Atoms/Button', token: '--mk-color-fg' }]}
+/>
+
+### Hover
+
+A pointer is over the button: the container turns `surface-sunken`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark a chosen provider; there is one.
+
+<ThemePreview of={ProviderButtonStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Container', component: 'Atoms/Button', token: '--mk-color-surface-sunken' }]}
+/>
+
+### Focus
+
+The button has keyboard focus: the focus outline appears.
+
+**When to use:** shown by itself when the keyboard reaches the button.
+
+**When not to use:** a pointer press; the outline shows for the keyboard only.
+
+<ThemePreview of={ProviderButtonStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Outline', token: '--mk-color-focus-ring' },
+    { part: 'Outline width', token: '--mk-border-width-focus' },
+  ]}
+/>
+
+### Active
+
+The pointer or a key is pressing the button: the container turns `surface-sunken` and it shrinks to 97%, growing back on release; under reduced motion only the colour changes.
+
+**When to use:** shown by itself while pressed.
+
+**When not to use:** to show the sign-in is running; use loading.
+
+<ThemePreview of={ProviderButtonStories.Active} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Container', component: 'Atoms/Button', token: '--mk-color-surface-sunken' },
+    { part: 'Press', component: 'Atoms/Button', value: 'scale 97%' },
+  ]}
+/>
+
+### Disabled
+
+`disabled` with `disabledReason`: sign-in is not available yet, such as before the terms are accepted. The button sets `aria-disabled`, stays focusable and a [Tooltip](?path=/docs/atoms-tooltip--docs) gives the reason.
+
+**When to use:** a step the person must take before signing in.
+
+**When not to use:** while the window opens; use loading.
+
+<ThemePreview of={ProviderButtonStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Button',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'aria-disabled',
+    },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+### Loading
+
+`loading` with `loadingReason`: the provider's window is opening. A [Spinner](?path=/docs/atoms-spinner--docs) takes the mark's place, the label stays, clicks are ignored and a tooltip says what is running.
+
+**When to use:** from the click until the provider answers.
+
+**When not to use:** before the person clicks.
+
+<ThemePreview of={ProviderButtonStories.Loading} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Spinner', component: 'Atoms/Spinner', value: 'in place of the mark' },
+    {
+      part: 'Button',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'aria-busy',
+    },
+  ]}
+/>
+
+## Responsive
+
+The button always takes the width of its container, as in a sign-in form; the mark and the label stay centred.
+
+### Phone
+
+Below 768 px the button fills the sign-in form.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ProviderButtonStories.FullWidth} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', component: 'Atoms/Button', utility: 'w-full', value: 'fullWidth' }]}
+/>
+
+### Tablet
+
+From 768 px the button keeps the width of the form column; a longer label in another language still fits.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ProviderButtonStories.Spanish} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Mark and label', value: 'centred' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the sign-in screens use `lg`.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ProviderButtonStories.Large} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Button', value: 'width of the form' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Container', token: '--mk-radius-control' },
-    { part: 'Container', token: '--mk-gap-inline' },
-    { part: 'Hit area', token: '--mk-size-tap' },
-    { part: 'Focus outline', token: '--mk-border-width-focus' },
-    { part: 'Disabled and loading', token: '--mk-opacity-disabled' },
-    { part: 'Label', token: '--mk-text-style-control' },
-    { part: 'Container (sm)', token: '--mk-size-control-sm' },
-    { part: 'Container (md)', token: '--mk-size-control-md' },
-    { part: 'Container (lg)', token: '--mk-size-control-lg' },
-    { part: 'Transition', token: '--mk-motion-duration-micro' },
-    { part: 'Transition', token: '--mk-motion-easing-standard' },
+    { part: 'Container', component: 'Atoms/Button', token: '--mk-radius-control' },
+    { part: 'Gap', component: 'Atoms/Button', token: '--mk-gap-inline' },
+    { part: 'Mark', component: 'Atoms/Icon', token: '--mk-size-icon-sm', value: 'size sm' },
+    { part: 'Label', component: 'Atoms/Button', token: '--mk-text-style-control' },
+    { part: 'Transition', token: '--mk-motion-duration-micro', utility: 'transition-control' },
+    { part: 'Easing', token: '--mk-motion-easing-standard', utility: 'transition-control' },
   ]}
 />
 
@@ -207,11 +329,11 @@ The Google mark, the only provider of the MVP and the default of `provider`.
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is decorative. The mark is hidden, and the label names the button. Verified by `src/components/molecules/provider-button/provider-button.test.tsx`.
-- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The Tooltip of a disabled or loading button closes with Escape and stays open while the pointer is over it. Verified by `src/components/atoms/tooltip/tooltip.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. The button is a native button, focusable also while disabled or loading. Verified by `src/components/molecules/provider-button/provider-button.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every size keeps a 44 px high hit area. Verified by `e2e/components.a11y.spec.ts`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button exposes `aria-disabled` and `aria-busy`, and the reason as its description. Verified by `src/components/molecules/provider-button/provider-button.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is decorative. The mark is hidden, and the label names the button.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The Tooltip of a disabled or loading button closes with Escape and stays open while the pointer is over it.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. The button is a native button, focusable also while disabled or loading.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every size keeps a 44 px high hit area.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button exposes `aria-disabled` and `aria-busy`, and the reason as its description.
 
 <table>
   <thead>
@@ -269,7 +391,7 @@ The Google mark, the only provider of the MVP and the default of `provider`.
       <td>
         Leave the mark to say who signs in.
         <PracticeExample>
-          <code>{'<ProviderButton>Continue</ProviderButton>'}</code>
+          <BreakableCode text="<ProviderButton>Continue</ProviderButton>" />
         </PracticeExample>
       </td>
     </tr>
