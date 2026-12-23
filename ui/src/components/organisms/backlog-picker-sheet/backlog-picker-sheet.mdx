@@ -30,9 +30,11 @@ BacklogPickerSheet renders five other components of the library: a [BottomSheet]
 5. **New item:** with `newItemField`, an [InlineTextField](?path=/docs/molecules-inlinetextfield--docs) at the end that hands the trimmed title to `onCreateItem` on Enter, empties itself and keeps the focus.
 6. **Actions:** a ghost Cancel [Button](?path=/docs/atoms-button--docs) and a primary Add Button with a plus icon, named by `addLabel(count)`, in the sheet's footer.
 
-<ThemePreview of={BacklogPickerSheetStories.Playground} />
+<ThemePreview of={BacklogPickerSheetStories.Playground} layout="light" />
 
 ## Variants
+
+The sheet only picks from the backlog, or also writes a new item into it.
 
 ### Pick only
 
@@ -42,8 +44,15 @@ The pending items and their checkboxes, with no field to write a new one.
 
 **When not to use:** a running session where the person may think of a new item; pass `newItemField`.
 
-<ThemePreview of={BacklogPickerSheetStories.Playground} />
-<ThemePreview of={BacklogPickerSheetStories.Picked} />
+<ThemePreview of={BacklogPickerSheetStories.Picked} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Items', component: 'Molecules/CheckboxField', value: 'one per item' },
+    { part: 'Gap between items', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
 
 ### With a new item
 
@@ -53,122 +62,260 @@ The pending items and their checkboxes, with no field to write a new one.
 
 **When not to use:** a habit whose backlog cannot change, such as an archived one.
 
-<ThemePreview of={BacklogPickerSheetStories.WithNewItem} />
-<ThemePreview of={BacklogPickerSheetStories.WithNewItemPicked} />
+<ThemePreview of={BacklogPickerSheetStories.WithNewItemPicked} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'New item', component: 'Molecules/InlineTextField', value: 'mode add' }]}
+/>
 
 ## Sizes
 
-BacklogPickerSheet takes its layout from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs): a sheet on the bottom edge below 768 px and a modal up to 480 px wide from 768 px. Its content fills the width of the card with 16 px between the count, the stages and the field, and 4 px between items; it scrolls when the backlog is long, while the actions stay in view.
+BacklogPickerSheet takes its size from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs); its content fills the width of the card and scrolls when the backlog is long, while the actions stay in view.
 
-<table>
-  <thead>
-    <tr>
-      <th>Layout</th>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Sheet, below 768 px</td>
-      <td>The full width, on the bottom edge, with the handle.</td>
-      <td>Phones.</td>
-      <ThemePreview of={BacklogPickerSheetStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Modal, from 768 px</td>
-      <td>Up to 480 px wide, centred, without the handle.</td>
-      <td>Tablets and desktops.</td>
-      <ThemePreview of={BacklogPickerSheetStories.Modal} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Default
+
+The content is a column with 16 px between the count, the stages and the field, and 4 px between items; each stage name sits 4 px above its items.
+
+**When to use:** every backlog, short or long.
+
+**When not to use:** a list of hundreds of items; the backlog should be filtered to the pending items not planned yet.
+
+<ThemePreview of={BacklogPickerSheetStories.WithNewItem} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between sections', token: '--mk-space-4', utility: 'gap-4' },
+    { part: 'Stage name to items', token: '--mk-space-1', utility: 'mb-1' },
+    {
+      part: 'Item hit area',
+      component: 'Atoms/Checkbox',
+      token: '--mk-size-tap',
+      utility: 'size-tap',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Nothing picked</td>
-      <td>
-        The sheet opens with no item picked: Add dims, stays focusable and shows{' '}
-        <code>addDisabledReason</code> in a tooltip.
-      </td>
-      <ThemePreview of={BacklogPickerSheetStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Picked</td>
-      <td>
-        Items are ticked: the count adds them and Add names how many it adds. A sheet that owns its
-        picks starts again from <code>defaultValue</code> each time it opens.
-      </td>
-      <ThemePreview of={BacklogPickerSheetStories.Picked} layout="cells" />
-    </tr>
-    <tr>
-      <td>Plan full</td>
-      <td>
-        The items planned and picked reach <code>limit</code>: the items not picked and the new item
-        field dim, stay focusable and show <code>limitReason</code>; unticking one frees them.
-      </td>
-      <ThemePreview of={BacklogPickerSheetStories.Full} layout="cells" />
-    </tr>
-    <tr>
-      <td>Offline</td>
-      <td>
-        <code>newItemDisabled</code>: the new item field dims, stays focusable and shows{' '}
-        <code>newItemDisabledReason</code>; picking still works.
-      </td>
-      <ThemePreview of={BacklogPickerSheetStories.Offline} layout="cells" />
-    </tr>
-    <tr>
-      <td>New item refused</td>
-      <td>
-        <code>newItemField.error</code>, such as the API refusing the title: the field shows the
-        message in the danger colour and announces it.
-      </td>
-      <ThemePreview of={BacklogPickerSheetStories.NewItemError} layout="cells" />
-    </tr>
-    <tr>
-      <td>Empty</td>
-      <td>
-        No group has a pending item left: <code>emptyLabel</code> takes the place of the stages.
-      </td>
-      <ThemePreview of={BacklogPickerSheetStories.Empty} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The product owns `open`: Cancel, the X, Escape and the swipe call `onClose`, and nothing is added. The picks are the sheet's own unless the product passes `value` with `onValueChange`; motion and reduced motion are the BottomSheet's.
 
-The product owns `open`: Cancel, the X, Escape and the swipe call `onClose`, and nothing is added. The picks are the sheet's own unless the product passes `value` with `onValueChange`. Motion and reduced motion are the [BottomSheet](?path=/docs/organisms-bottomsheet--docs)'s.
+### Nothing picked
+
+The sheet opens with no item picked: Add dims, stays focusable and shows `addDisabledReason` in a tooltip.
+
+**When to use:** the sheet as it opens.
+
+**When not to use:** to hide Add; it stays with its reason.
+
+<ThemePreview of={BacklogPickerSheetStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Add, blocked',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+### Picked
+
+Items are ticked: the count adds them and Add names how many it adds. A sheet that owns its picks starts again from `defaultValue` each time it opens.
+
+**When to use:** once the person ticks at least one item.
+
+**When not to use:** items already in the plan; they are not listed.
+
+<ThemePreview of={BacklogPickerSheetStories.Picked} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Checkbox, checked',
+      component: 'Atoms/Checkbox',
+      token: '--mk-color-action',
+      utility: 'bg-action',
+    },
+    { part: 'Add', component: 'Atoms/Button', value: 'primary, Plus' },
+  ]}
+/>
+
+### Plan full
+
+The items planned and picked reach `limit`: the items not picked and the new item field dim, stay focusable and show `limitReason`; unticking one frees them.
+
+**When to use:** shown by itself once the plan reaches its limit.
+
+**When not to use:** to hide the items left; they stay with the reason.
+
+<ThemePreview of={BacklogPickerSheetStories.Full} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Blocked item',
+      component: 'Atoms/Checkbox',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+    {
+      part: 'Blocked field',
+      component: 'Atoms/Input',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+### Offline
+
+`newItemDisabled`: the new item field dims, stays focusable and shows `newItemDisabledReason`; picking still works.
+
+**When to use:** while the device is offline, since a new item needs the network.
+
+**When not to use:** to block the picking; it works offline.
+
+<ThemePreview of={BacklogPickerSheetStories.Offline} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Blocked field',
+      component: 'Molecules/InlineTextField',
+      token: '--mk-opacity-disabled',
+    },
+  ]}
+/>
+
+### New item refused
+
+`newItemField.error`, such as the API refusing the title: the field shows the message in the danger colour and announces it.
+
+**When to use:** the API refuses the new title, such as a full backlog.
+
+**When not to use:** a blank title; the field says `tooShortMessage` by itself.
+
+<ThemePreview of={BacklogPickerSheetStories.NewItemError} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Error', component: 'Molecules/InlineTextField', token: '--mk-color-danger-text' },
+  ]}
+/>
+
+### Empty
+
+No group has a pending item left: `emptyLabel` takes the place of the stages.
+
+**When to use:** a backlog with nothing pending to add.
+
+**When not to use:** a habit without a backlog; the sheet is not offered.
+
+<ThemePreview of={BacklogPickerSheetStories.Empty} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Empty line',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'bodySm, muted',
+    },
+  ]}
+/>
+
+## Responsive
+
+The [BottomSheet](?path=/docs/organisms-bottomsheet--docs) switches the shell by the screen width; the content stays one column.
+
+### Phone
+
+Below 768 px the sheet rises from the bottom edge, the full width, with the handle.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BacklogPickerSheetStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Shell',
+      component: 'Organisms/BottomSheet',
+      token: '--mk-radius-sheet',
+      value: 'sheet, top corners',
+    },
+    { part: 'Sides', token: '--mk-space-5', utility: 'px-5' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the sheet turns into a modal up to 480 px wide, centred, without the handle.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={BacklogPickerSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Modal width',
+      token: '--mk-container-modal',
+      utility: 'md:max-w-(--mk-container-modal)',
+    },
+    { part: 'Padding', token: '--mk-space-6', utility: 'md:p-6' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the modal keeps its 480 px; the page behind it does not change it.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={BacklogPickerSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Modal width', token: '--mk-container-modal', value: '480 px' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Scrim', token: '--mk-color-scrim' },
-    { part: 'Card', token: '--mk-color-surface-elevated' },
-    { part: 'Corner', token: '--mk-radius-sheet' },
-    { part: 'Shadow', token: '--mk-shadow-lg' },
-    { part: 'Title', token: '--mk-text-style-heading-3' },
-    { part: 'Count and empty line', token: '--mk-color-fg-muted' },
-    { part: 'Count', token: '--mk-text-style-caption' },
-    { part: 'Stage name', token: '--mk-text-style-label' },
-    { part: 'Gap between sections', token: '--mk-space-4' },
-    { part: 'Gap between items', token: '--mk-space-1' },
-    { part: 'Checkbox', token: '--mk-color-border-control' },
-    { part: 'Checkbox checked and Add', token: '--mk-color-action' },
-    { part: 'Item hit area', token: '--mk-size-tap' },
-    { part: 'Gap between actions', token: '--mk-space-3' },
-    { part: 'Blocked item, field and Add', token: '--mk-opacity-disabled' },
+    { part: 'Scrim', token: '--mk-color-scrim', utility: 'bg-scrim' },
+    { part: 'Card', token: '--mk-color-surface-elevated', utility: 'bg-surface-elevated' },
+    { part: 'Shadow', token: '--mk-shadow-lg', utility: 'shadow-lg' },
+    { part: 'Title', component: 'Atoms/Text', value: 'heading3' },
+    {
+      part: 'Count',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'caption, muted',
+    },
+    { part: 'Stage name', component: 'Atoms/Text', value: 'label' },
+    { part: 'Checkbox border', component: 'Atoms/Checkbox', token: '--mk-color-border-control' },
+    { part: 'Gap between actions', token: '--mk-space-3', utility: 'gap-3' },
     { part: 'Layer', token: '--mk-z-index-sheet' },
   ]}
 />
@@ -181,12 +328,12 @@ The product owns `open`: Cancel, the X, Escape and the swipe call `onClose`, and
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a `dialog` with `aria-modal="true"` named by its title; each stage is a `fieldset` named by its title, and each checkbox by its item. Verified by `src/components/organisms/backlog-picker-sheet/backlog-picker-sheet.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Space ticks an item, Enter in the field writes a new one, and Escape closes the sheet. Verified by `src/components/organisms/backlog-picker-sheet/backlog-picker-sheet.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. The focus starts on the panel and goes back to the control that opened the sheet when it closes. Verified by `src/components/organisms/bottom-sheet/bottom-sheet.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Each checkbox has a 44 px hit area and its title adds to it. Verified by `e2e/components.a11y.spec.ts`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked item, field or Add button stays focusable with `aria-disabled` and its reason as its description. Verified by `src/components/organisms/backlog-picker-sheet/backlog-picker-sheet.test.tsx`.
-- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without focus. The count is a polite live region, so ticking an item announces the new count. Verified by `src/components/organisms/backlog-picker-sheet/backlog-picker-sheet.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a `dialog` with `aria-modal="true"` named by its title; each stage is a `fieldset` named by its title, and each checkbox by its item.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Space ticks an item, Enter in the field writes a new one, and Escape closes the sheet.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. The focus starts on the panel and goes back to the control that opened the sheet when it closes.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Each checkbox has a 44 px hit area and its title adds to it.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked item, field or Add button stays focusable with `aria-disabled` and its reason as its description.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without focus. The count is a polite live region, so ticking an item announces the new count.
 
 <table>
   <thead>

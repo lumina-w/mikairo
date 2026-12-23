@@ -49,7 +49,7 @@ const base: BacklogPickerSheetProps = {
 };
 
 describe('BacklogPickerSheet', () => {
-  it('is a modal dialog named by its title, with one group per stage', () => {
+  it('is a modal dialog named by its title, with one group per stage (WCAG 1.3.1)', () => {
     render(<BacklogPickerSheet {...base} description="Running" />);
     const dialog = screen.getByRole('dialog', { name: 'Add from the backlog' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
@@ -60,7 +60,7 @@ describe('BacklogPickerSheet', () => {
     expect(BACKLOG_PICKER_PLAN_LIMIT).toBe(20);
   });
 
-  it('counts the plan live and adds the picked items in the backlog order', async () => {
+  it('counts the plan in a polite live region and adds the picks in order (WCAG 4.1.3)', async () => {
     const user = userEvent.setup();
     const onAdd = vi.fn();
     const onValueChange = vi.fn();
@@ -86,7 +86,7 @@ describe('BacklogPickerSheet', () => {
     expect(onAdd).not.toHaveBeenCalled();
   });
 
-  it('blocks the items not picked once the plan is full, with the limit reason', async () => {
+  it('blocks the items not picked once the plan is full, with the limit reason (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     render(<BacklogPickerSheet {...base} plannedCount={19} />);
     await user.click(screen.getByRole('checkbox', { name: 'Buy running shoes' }));
@@ -203,5 +203,66 @@ describe('BacklogPickerSheet', () => {
     for (const box of screen.getAllByRole('checkbox')) {
       expect(box).toHaveAttribute('aria-disabled', 'true');
     }
+  });
+
+  it('ticks an item with Space, writes with Enter and closes with Escape (WCAG 2.1.1)', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const onCreateItem = vi.fn();
+    render(
+      <BacklogPickerSheet
+        {...base}
+        onClose={onClose}
+        newItemField={newItemField}
+        onCreateItem={onCreateItem}
+      />,
+    );
+    const box = screen.getByRole('checkbox', { name: 'Buy running shoes' });
+    box.focus();
+    await user.keyboard(' ');
+    expect(box).toBeChecked();
+    screen.getByRole('textbox', { name: 'New item' }).focus();
+    await user.keyboard('Stretch{Enter}');
+    expect(onCreateItem).toHaveBeenCalledWith('Stretch');
+    box.focus();
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('takes the focus on open and gives it back to its opener on close (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    function Opener() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Add from the backlog
+          </button>
+          <BacklogPickerSheet {...base} open={open} onClose={() => setOpen(false)} />
+        </>
+      );
+    }
+    render(<Opener />);
+    const opener = screen.getByRole('button', { name: 'Add from the backlog' });
+    await user.click(opener);
+    const dialog = screen.getByRole('dialog', { name: 'Add from the backlog' });
+    expect(dialog).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+  });
+
+  it('gives each checkbox a 44 px hit area (WCAG 2.5.8)', () => {
+    render(<BacklogPickerSheet {...base} />);
+    for (const box of screen.getAllByRole('checkbox'))
+      expect(box.parentElement).toHaveClass('size-tap');
+  });
+
+  it('stretches each footer action to its share of the row, a blocked one with its reason too (WCAG 1.4.10)', () => {
+    render(<BacklogPickerSheet {...base} />);
+    const footer = document.querySelector('[data-part="footer"]');
+    expect(footer?.children).toHaveLength(2);
+    // A blocked action sits in its Tooltip wrapper, which must fill the share as well.
+    for (const action of Array.from(footer?.children ?? [])) expect(action).toHaveClass('w-full');
   });
 });

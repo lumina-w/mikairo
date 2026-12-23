@@ -195,11 +195,12 @@ export function BacklogPickerSheet(props: BacklogPickerSheetProps) {
       onClose={onClose}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" fullWidth onClick={onClose}>
             {cancelLabel}
           </Button>
           <Button
             icon={Plus}
+            fullWidth
             {...addBlocked}
             onClick={() => {
               if (picked.length > 0) onAdd(picked);
