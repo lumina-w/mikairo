@@ -55,3 +55,4 @@ export const Playground: Story = {};
 
 export const Rail: Story = { tags: ['!dev'], args: { layout: 'rail' } };
 export const WithoutSecondary: Story = { tags: ['!dev'], args: { secondary: undefined } };
+export const Responsive: Story = { tags: ['!dev'], args: { layout: 'responsive' } };

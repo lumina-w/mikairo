@@ -29,9 +29,11 @@ SideNav renders a [Logo](?path=/docs/atoms-logo--docs), the [NavItems](?path=/do
 4. **Divider:** a [Divider](?path=/docs/atoms-divider--docs) before the secondary items, only when there are some.
 5. **Secondary items:** a second list, such as Shop and Settings.
 
-<ThemePreview of={SideNavStories.Playground} />
+<ThemePreview of={SideNavStories.Playground} layout="light" />
 
 ## Variants
+
+The column with labels, the narrow rail of icons, or both switched by the screen width.
 
 ### Sidebar
 
@@ -41,7 +43,15 @@ SideNav renders a [Logo](?path=/docs/atoms-logo--docs), the [NavItems](?path=/do
 
 **When not to use:** between 768 and 1023 px; the rail leaves the content its room.
 
-<ThemePreview of={SideNavStories.Playground} />
+<ThemePreview of={SideNavStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Logo', component: 'Atoms/Logo', value: 'full, size sm' },
+    { part: 'Items', component: 'Molecules/NavItem', value: 'layout row' },
+  ]}
+/>
 
 ### Rail
 
@@ -51,7 +61,15 @@ SideNav renders a [Logo](?path=/docs/atoms-logo--docs), the [NavItems](?path=/do
 
 **When not to use:** where the labels fit; a visible label is always clearer.
 
-<ThemePreview of={SideNavStories.Rail} />
+<ThemePreview of={SideNavStories.Rail} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Logo', component: 'Atoms/Logo', value: 'mark' },
+    { part: 'Items', component: 'Molecules/NavItem', value: 'layout rail' },
+  ]}
+/>
 
 ### Responsive
 
@@ -61,86 +79,148 @@ The default: the rail below 1024 px and the sidebar from 1024 px, switched by th
 
 **When not to use:** a preview of one layout; set `rail` or `sidebar`.
 
-<ThemePreview of={SideNavStories.Playground} />
+<ThemePreview of={SideNavStories.Responsive} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Layout switch', token: '--mk-breakpoint-lg', utility: 'lg:w-sidebar' }]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Layout</th>
-      <th>Size token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Sidebar</td>
-      <td>
-        <code>size-sidebar</code> (240 px)
-      </td>
-      <td>From 1024 px.</td>
-      <ThemePreview of={SideNavStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Rail</td>
-      <td>
-        <code>size-rail</code> (72 px)
-      </td>
-      <td>From 768 to 1023 px.</td>
-      <ThemePreview of={SideNavStories.Rail} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+One width per layout; the height is the product's.
+
+### Sidebar
+
+`size-sidebar`, 240 px, with 12 px beside the logo.
+
+**When to use:** from 1024 px.
+
+**When not to use:** below 1024 px; use the rail.
+
+<ThemePreview of={SideNavStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Width', token: '--mk-size-sidebar', utility: 'w-sidebar' },
+    { part: 'Logo sides', token: '--mk-space-3', utility: 'px-3' },
+  ]}
+/>
+
+### Rail
+
+`size-rail`, 72 px, with the items centred.
+
+**When to use:** from 768 to 1023 px.
+
+**When not to use:** from 1024 px; the sidebar has room for the labels.
+
+<ThemePreview of={SideNavStories.Rail} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', token: '--mk-size-rail', utility: 'w-rail items-center' }]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>A page is open</td>
-      <td>
-        Its item is current: the <code>action-subtle</code> fill and the label in{' '}
-        <code>action-text</code>.
-      </td>
-      <ThemePreview of={SideNavStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Without secondary items</td>
-      <td>
-        No <code>secondary</code>: no divider and one list.
-      </td>
-      <ThemePreview of={SideNavStories.WithoutSecondary} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 SideNav has no disabled or loading state: every destination opens, offline too. Its items carry hover, focus and pressed (see [NavItem](?path=/docs/molecules-navitem--docs)).
+
+### A page is open
+
+Its item is current: the `action-subtle` fill and the label in `action-text`.
+
+**When to use:** always; the product marks the item of the page shown.
+
+**When not to use:** a page outside the navigation; no item is current.
+
+<ThemePreview of={SideNavStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Current fill', component: 'Molecules/NavItem', token: '--mk-color-action-subtle' },
+    { part: 'Current label', component: 'Molecules/NavItem', token: '--mk-color-action-text' },
+  ]}
+/>
+
+### Without secondary items
+
+No `secondary`: no divider and one list.
+
+**When to use:** a product with no secondary destinations.
+
+**When not to use:** to hide Settings; it belongs in the secondary list.
+
+<ThemePreview of={SideNavStories.WithoutSecondary} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Divider', component: 'Atoms/Divider', value: 'not rendered' }]}
+/>
+
+## Responsive
+
+The AppShell shows the SideNav from 768 px; `responsive` picks the rail or the sidebar by the screen width.
+
+### Phone
+
+Below 768 px the AppShell swaps the column for the [BottomNav](?path=/docs/organisms-bottomnav--docs); the SideNav is not rendered.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={SideNavStories.Rail} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Navigation', component: 'Organisms/BottomNav', value: 'in its place' }]}
+/>
+
+### Tablet
+
+From 768 to 1023 px the column is the 72 px rail of icons.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={SideNavStories.Responsive} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', token: '--mk-size-rail', utility: 'w-rail' }]}
+/>
+
+### Desktop
+
+From 1024 px the column grows into the 240 px sidebar with the labels.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={SideNavStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', token: '--mk-size-sidebar', utility: 'lg:w-sidebar' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Sidebar', token: '--mk-size-sidebar' },
-    { part: 'Rail', token: '--mk-size-rail' },
-    { part: 'Layout switch', token: '--mk-breakpoint-lg' },
-    { part: 'Column', token: '--mk-color-surface' },
-    { part: 'End border', token: '--mk-color-border' },
-    { part: 'End border', token: '--mk-border-width-default' },
-    { part: 'Padding', token: '--mk-space-2' },
-    { part: 'Padding', token: '--mk-space-4' },
-    { part: 'Gap between items', token: '--mk-space-1' },
-    { part: 'Logo row', token: '--mk-size-tap' },
+    { part: 'Column', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'End border', token: '--mk-color-border', utility: 'border-e border-border' },
+    { part: 'End border width', token: '--mk-border-width-default' },
+    { part: 'Padding', token: '--mk-space-2', utility: 'px-2' },
+    { part: 'Padding', token: '--mk-space-4', utility: 'py-4 gap-4' },
+    { part: 'Gap between items', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Logo row', token: '--mk-size-tap', utility: 'h-tap' },
   ]}
 />
 
@@ -152,12 +232,11 @@ SideNav has no disabled or loading state: every destination opens, offline too. 
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The logo is an image named by `productName`, and each icon of the rail keeps its label in the code. Verified by `src/components/organisms/side-nav/side-nav.test.tsx`.
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `nav` landmark named by `label`, with one list of main items and one of secondary items. Verified by `src/components/organisms/side-nav/side-nav.test.tsx`.
-- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two directions. Below 1024 px the column shrinks to the rail, and below 768 px the AppShell swaps it for the [BottomNav](?path=/docs/organisms-bottomnav--docs). Verified by `src/components/organisms/side-nav/side-nav.test.tsx`.
-- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A landmark lets assistive technology jump over the navigation. Verified by `src/components/organisms/side-nav/side-nav.test.tsx`.
-- [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the person's location is available. The current item carries `aria-current="page"`. Verified by `src/components/organisms/side-nav/side-nav.test.tsx`.
-- [3.2.3 Consistent Navigation](https://www.w3.org/TR/WCAG22/#consistent-navigation). Navigation repeated on several pages keeps its order. The product passes the same items in the same order on every page. Not yet verified by a test: the order is the product's.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The logo is an image named by `productName`, and each icon of the rail keeps its label in the code.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. It is a `nav` landmark named by `label`, with one list of main items and one of secondary items.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two directions. Below 1024 px the column shrinks to the rail, and below 768 px the AppShell swaps it for the [BottomNav](?path=/docs/organisms-bottomnav--docs).
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A landmark lets assistive technology jump over the navigation.
+- [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the person's location is available. The current item carries `aria-current="page"`.
 
 <table>
   <thead>

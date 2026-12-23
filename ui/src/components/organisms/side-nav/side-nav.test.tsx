@@ -21,7 +21,7 @@ function renderNav(layout?: SideNavLayout, withSecondary = true) {
 }
 
 describe('SideNav', () => {
-  it('is a named navigation landmark with the logo and two lists', () => {
+  it('is a named navigation landmark with the logo and two lists (WCAG 1.1.1, 1.3.1, 2.4.1)', () => {
     renderNav('sidebar');
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).getByRole('img', { name: 'Mi Kairo' })).toBeInTheDocument();
@@ -38,7 +38,7 @@ describe('SideNav', () => {
     expect(screen.getByText('Mi Kairo')).toBeInTheDocument();
   });
 
-  it('keeps the names of its icons as a rail, with the mark alone', () => {
+  it('keeps the names of its icons as a rail, with the mark alone (WCAG 1.1.1, 2.4.8)', () => {
     renderNav('rail');
     expect(screen.getByRole('navigation').className).toContain('w-rail');
     const today = screen.getByRole('link', { name: 'Today' });
@@ -47,7 +47,7 @@ describe('SideNav', () => {
     expect(screen.queryByText('Mi Kairo')).toBeNull();
   });
 
-  it('is a rail that grows into the sidebar from 1024 px by default', () => {
+  it('is a rail that grows into the sidebar from 1024 px by default (WCAG 1.4.10)', () => {
     renderNav();
     const nav = screen.getByRole('navigation');
     expect(nav).toHaveAttribute('data-layout', 'responsive');
