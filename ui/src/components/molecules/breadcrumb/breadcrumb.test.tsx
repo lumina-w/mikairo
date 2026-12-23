@@ -13,7 +13,7 @@ function RouterLink({ children, ...props }: ComponentProps<'a'>) {
 }
 
 describe('Breadcrumb', () => {
-  it('is a navigation landmark with an ordered list of steps', () => {
+  it('is a navigation landmark with an ordered list of steps (WCAG 1.3.1)', () => {
     render(
       <Breadcrumb
         label="Branch of the habit"
@@ -34,7 +34,7 @@ describe('Breadcrumb', () => {
     );
   });
 
-  it('draws a hidden chevron between steps, never before the first', () => {
+  it('draws a hidden chevron between steps, never before the first (WCAG 1.1.1)', () => {
     render(
       <Breadcrumb
         label="Trail"
@@ -49,7 +49,7 @@ describe('Breadcrumb', () => {
     expect(second?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('makes the last step an action link marked as the current page', () => {
+  it('makes the last step an action link marked as the current page (WCAG 2.4.8)', () => {
     render(
       <Breadcrumb
         label="Goal"
@@ -65,7 +65,7 @@ describe('Breadcrumb', () => {
     expect(screen.getByRole('link', { name: 'Quarter' })).toHaveClass('text-fg-muted');
   });
 
-  it('renders a router link with the step words inside it', () => {
+  it('renders a router link named by the step words inside it (WCAG 4.1.2)', () => {
     render(
       <Breadcrumb
         label="Trail"
@@ -75,6 +75,20 @@ describe('Breadcrumb', () => {
     const link = screen.getByRole('link', { name: 'Health' });
     expect(link).toHaveAttribute('href', '/router/health');
     expect(link).toHaveAttribute('data-router');
+  });
+
+  it('writes a step with no address as plain text, still marked as the current page', () => {
+    render(
+      <Breadcrumb
+        label="Goal"
+        items={[
+          { label: 'Year', href: '#year' },
+          { label: '2027', current: true },
+        ]}
+      />,
+    );
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByText('2027')).toHaveAttribute('aria-current', 'page');
   });
 
   it('renders nothing without steps', () => {

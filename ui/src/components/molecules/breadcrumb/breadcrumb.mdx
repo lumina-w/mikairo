@@ -26,9 +26,11 @@ A breadcrumb says where a page sits: the trail of steps that lead to it. The hab
 4. **Separator:** a 12 px chevron in `fg-subtle` between two steps, hidden from assistive technology and mirrored in right-to-left languages.
 5. **Current page (optional):** a step with `current`, usually the last one, is marked `aria-current="page"`.
 
-<ThemePreview of={BreadcrumbStories.Playground} />
+<ThemePreview of={BreadcrumbStories.Playground} layout="light" />
 
 ## Variants
+
+A trail links every step, names the page itself at the end, or writes a step with no address as text.
 
 ### Branch
 
@@ -40,9 +42,22 @@ Every step links to its place, such as the habits of an area, a category or a su
 
 <ThemePreview of={BreadcrumbStories.WithLabel} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Step', component: 'Atoms/Link', token: '--mk-color-fg-muted', value: 'muted' },
+    {
+      part: 'Last step',
+      component: 'Atoms/Link',
+      token: '--mk-color-action-text',
+      value: 'action',
+    },
+  ]}
+/>
+
 ### With the current page
 
-The last step names the page itself, as an action link marked as the current page.
+The last step names the page itself, as an action link marked `aria-current="page"`.
 
 **When to use:** when the page heading is not the narrowest step, such as a sub-goal under its goal.
 
@@ -50,67 +65,190 @@ The last step names the page itself, as an action link marked as the current pag
 
 <ThemePreview of={BreadcrumbStories.CurrentPage} />
 
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Current step', component: 'Atoms/Link', value: 'aria-current page' }]}
+/>
+
+### Plain step
+
+A step with neither `href` nor `link` is a [Text](?path=/docs/atoms-text--docs): `fg-muted`, or `fg` in medium weight when it is the current page.
+
+**When to use:** a step that has no page of its own, such as the year of a goal.
+
+**When not to use:** a step that has a page; pass its `href` or `link`.
+
+<ThemePreview of={BreadcrumbStories.PlainStep} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Plain step',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+    {
+      part: 'Plain current step',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg',
+      utility: 'text-fg',
+    },
+    { part: 'Plain current weight', token: '--mk-font-weight-medium' },
+  ]}
+/>
+
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        One size, in <code>body-sm</code>; the steps wrap when the column is narrow.
-      </td>
-      <td>Every screen, from a 320 px phone.</td>
-      <ThemePreview of={BreadcrumbStories.Narrow} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Breadcrumb has one size; the steps wrap when the column is narrow.
+
+### Default
+
+Every step in the `body-sm` text style, 4 px apart in a line and 2 px between lines, with a 12 px chevron between two steps.
+
+**When to use:** every screen, from a 320 px phone.
+
+**When not to use:** a heading or a title; the breadcrumb only says where the page sits.
+
+<ThemePreview of={BreadcrumbStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Step style', utility: 'text-style-body-sm', value: 'body-sm' },
+    { part: 'Gap between steps', token: '--mk-space-1', utility: 'gap-x-1' },
+    { part: 'Gap between lines', utility: 'gap-y-0.5', value: '2px' },
+    {
+      part: 'Separator',
+      component: 'Atoms/Icon',
+      token: '--mk-size-icon-xs',
+      value: 'ChevronRight',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>Every step a muted link but the last, an action link.</td>
-      <ThemePreview of={BreadcrumbStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Current (<code>current</code>)
-      </td>
-      <td>
-        The last step is the page itself: an action link marked <code>aria-current="page"</code>.
-      </td>
-      <ThemePreview of={BreadcrumbStories.CurrentPage} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The breadcrumb itself has no state; its links keep the hover and focus of the Link.
 
-The links keep the hover and focus states of the Link.
+### Rest
+
+Every step a muted link but the last, an action link.
+
+**When to use:** every trail at rest.
+
+**When not to use:** a trail with the page itself at the end; see the current page variant.
+
+<ThemePreview of={BreadcrumbStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Separator colour',
+      component: 'Atoms/Icon',
+      token: '--mk-color-fg-subtle',
+      value: 'subtle',
+    },
+  ]}
+/>
+
+### Link hover
+
+A pointer is over a muted step: it turns from `fg-muted` to `fg` and its underline grows from the left.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** a plain step, which has no hover.
+
+<ThemePreview of={BreadcrumbStories.LinkHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Step, hover',
+      component: 'Atoms/Link',
+      token: '--mk-color-fg',
+      utility: 'hover:text-fg',
+    },
+    { part: 'Underline duration', token: '--mk-motion-duration-base' },
+  ]}
+/>
+
+### Link focus
+
+A step has keyboard focus: the shared 2 px `action` outline appears around it.
+
+**When to use:** shown by the browser when a step is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={BreadcrumbStories.LinkFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+## Responsive
+
+The trail never hides a step: it wraps onto more lines where the column is narrow.
+
+### Phone
+
+Below 768 px a long trail wraps onto a second line, each step whole.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={BreadcrumbStories.Narrow} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Steps', utility: 'flex-wrap', value: 'more lines' }]}
+/>
+
+### Tablet
+
+From 768 px the whole trail fits one line.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={BreadcrumbStories.WithLabel} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Trail width', value: 'its steps' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the trail keeps the width of its steps over the page heading.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={BreadcrumbStories.CurrentPage} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Step', utility: 'inline-flex min-w-0', value: 'its words' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Step', token: '--mk-color-fg-muted' },
-    { part: 'Last step', token: '--mk-color-action-text' },
-    { part: 'Separator', token: '--mk-color-fg-subtle' },
-    { part: 'Gap between steps', token: '--mk-space-1' },
+    { part: 'Landmark', value: 'nav named by label' },
+    { part: 'List', utility: 'list-none', value: 'ol' },
   ]}
 />
 
@@ -122,10 +260,10 @@ Each item takes `label` and either `href`, a `link` (a router link with its `to`
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The trail is a `navigation` landmark named by `label` around an ordered list. Verified by `src/components/molecules/breadcrumb/breadcrumb.test.tsx`.
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is hidden. The chevrons are `aria-hidden`; the list already orders the steps. Verified by `src/components/molecules/breadcrumb/breadcrumb.test.tsx`.
-- [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the user's location is available. The current page is marked `aria-current="page"`. Verified by `src/components/molecules/breadcrumb/breadcrumb.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and role. Each step is a link named by its words. Verified by `src/components/molecules/breadcrumb/breadcrumb.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The trail is a `navigation` landmark named by `label` around an ordered list.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is hidden. The chevrons are `aria-hidden`; the list already orders the steps.
+- [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the user's location is available. The current page is marked `aria-current="page"`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and role. Each step is a link named by its words.
 
 <table>
   <thead>

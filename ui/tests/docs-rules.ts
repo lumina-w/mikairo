@@ -291,7 +291,6 @@ export const legacyPages = new Set([
   'atoms/time-option',
   'atoms/tooltip',
   'atoms/visually-hidden',
-  'molecules/breadcrumb',
   'molecules/calendar-block-card',
   'molecules/calendar',
   'molecules/checkbox-field',
