@@ -1,9 +1,16 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { PeriodNavigator } from '@/components/molecules/period-navigator';
 
-// A typed decorator: an inline one would make Storybook infer the union props as never.
+// A typed decorator: an inline one would make Storybook infer the union props as never. The frame
+// hugs the navigator, so it sits in the middle of its preview.
 const column: Decorator = (Story) => (
-  <div className="w-80 max-w-full">
+  <div className="w-fit max-w-120">
+    <Story />
+  </div>
+);
+// As narrow as the arrows and the period, so the current button wraps under them.
+const narrow: Decorator = (Story) => (
+  <div className="w-fit max-w-60">
     <Story />
   </div>
 );
@@ -65,6 +72,11 @@ export const WithCurrent: Story = {
     currentLabel: 'Go to this week',
     onCurrent: noop,
   },
+};
+export const WithCurrentNarrow: Story = {
+  tags: ['!dev'],
+  args: WithCurrent.args,
+  decorators: [narrow],
 };
 export const Unread: Story = {
   tags: ['!dev'],

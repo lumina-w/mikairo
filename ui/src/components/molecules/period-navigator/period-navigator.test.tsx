@@ -23,7 +23,7 @@ function currentProps(offset: number, onCurrent: () => void): PeriodNavigatorCur
 }
 
 describe('PeriodNavigator', () => {
-  it('renders on the server a named group with both buttons and the label', () => {
+  it('renders on the server a named group with both buttons and the label (WCAG 1.3.1)', () => {
     const html = renderToStaticMarkup(<PeriodNavigator {...base} description="Nov 9 to 15" />);
     expect(html).toContain('role="group"');
     render(<PeriodNavigator {...base} description="Nov 9 to 15" />);
@@ -36,7 +36,7 @@ describe('PeriodNavigator', () => {
     expect(group).toHaveTextContent('Week 46Nov 9 to 15');
   });
 
-  it('announces the label politely as one block', () => {
+  it('announces the label politely as one block (WCAG 4.1.3)', () => {
     render(<PeriodNavigator {...base} description="Nov 9 to 15" />);
     const live = screen.getByText('Week 46').parentElement;
     expect(live).toHaveAttribute('aria-live', 'polite');
@@ -49,7 +49,7 @@ describe('PeriodNavigator', () => {
     expect(screen.getByText('Week 46').parentElement?.children).toHaveLength(1);
   });
 
-  it('moves back and forward from the keyboard and the pointer', async () => {
+  it('moves back and forward from the keyboard and the pointer (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onPrevious = vi.fn();
     const onNext = vi.fn();
@@ -65,7 +65,7 @@ describe('PeriodNavigator', () => {
     expect(onNext).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps a disabled edge focusable, says why and ignores it', async () => {
+  it('keeps a disabled edge focusable, says why and ignores it (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onPrevious = vi.fn();
     const onNext = vi.fn();
@@ -91,7 +91,7 @@ describe('PeriodNavigator', () => {
     expect(onNext).not.toHaveBeenCalled();
   });
 
-  it('marks an edge with something unread by a dot that describes its button', () => {
+  it('marks an edge with something unread by a dot that describes its button (WCAG 4.1.2)', () => {
     const { container } = render(
       <PeriodNavigator {...base} previousUnreadLabel="Unread reports" />,
     );
@@ -131,7 +131,7 @@ describe('PeriodNavigator', () => {
     expect(onCurrent).toHaveBeenCalledTimes(1);
   });
 
-  it('gives the focus to the previous button when the current button goes away', async () => {
+  it('gives the focus to the previous button when the current button goes away (WCAG 2.4.3)', async () => {
     const user = userEvent.setup();
     function Controlled() {
       const [offset, setOffset] = useState(-2);
@@ -171,5 +171,14 @@ describe('PeriodNavigator', () => {
     await user.click(screen.getByRole('button', { name: 'Next week' }));
     expect(screen.getByText('Week 46')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next week' })).toHaveFocus();
+  });
+
+  it('gives the chevrons a 44 px target and the current button a 44 px hit area (WCAG 2.5.8)', () => {
+    render(
+      <PeriodNavigator {...base} currentLabel="Go to this week" onCurrent={() => undefined} />,
+    );
+    for (const name of ['Previous week', 'Next week'])
+      expect(screen.getByRole('button', { name })).toHaveClass('size-tap');
+    expect(screen.getByRole('button', { name: 'Go to this week' })).toHaveClass('before:h-tap');
   });
 });
