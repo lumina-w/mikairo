@@ -147,25 +147,28 @@ export function PlannedVsLogged({
           </span>
         </div>
       </div>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{nameHeader}</th>
-            <th scope="col">{scheduledLabel}</th>
-            <th scope="col">{focusedLabel}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
-              <th scope="row">{row.label}</th>
-              <td>{row.scheduledText}</td>
-              <td>{row.focusedText}</td>
+      {/* A table ignores its own 1 px width, so the hidden wrapper clips it. */}
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{nameHeader}</th>
+              <th scope="col">{scheduledLabel}</th>
+              <th scope="col">{focusedLabel}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <th scope="row">{row.label}</th>
+                <td>{row.scheduledText}</td>
+                <td>{row.focusedText}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

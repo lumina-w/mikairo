@@ -3,7 +3,7 @@ import { PlannedVsLogged } from '@/components/organisms/planned-vs-logged';
 
 /** A phone-wide column, like the Time section of a report. */
 const inColumn: Decorator = (Story) => (
-  <div className="w-80">
+  <div className="w-full max-w-80">
     <Story />
   </div>
 );

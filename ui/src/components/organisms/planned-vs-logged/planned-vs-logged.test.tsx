@@ -21,10 +21,10 @@ const base: PlannedVsLoggedProps = {
 const rowOf = (name: string) => screen.getByText(name, { selector: 'li span' }).closest('li')!;
 
 describe('PlannedVsLogged', () => {
-  it('names a data table with the same data and hides the drawing', () => {
+  it('names a data table with the same data and hides the drawing (WCAG 1.1.1, 1.3.1)', () => {
     const { container } = render(<PlannedVsLogged {...base} />);
     const table = screen.getByRole('table', { name: 'Focused against scheduled time' });
-    expect(table).toHaveClass('sr-only');
+    expect(table.parentElement).toHaveClass('sr-only');
     expect(
       within(table)
         .getAllByRole('columnheader')
@@ -94,5 +94,13 @@ describe('PlannedVsLogged', () => {
   it('renders nothing with no items', () => {
     const { container } = render(<PlannedVsLogged {...base} items={[]} />);
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('tells the bars apart by shape and says both times in words, not by colour alone (WCAG 1.4.1)', () => {
+    render(<PlannedVsLogged {...base} />);
+    const work = rowOf('Deep work');
+    expect(work.querySelector('[data-part="scheduled"]')).toHaveClass('border-dashed');
+    expect(work.querySelector('[data-part="focused"]')).not.toHaveClass('border-dashed');
+    expect(within(work).getByText('17 hr of 20 hr')).toBeVisible();
   });
 });
