@@ -27,13 +27,15 @@ StreakFlame uses no other component of the library: it draws the Lucide `Flame` 
 2. **Flame:** the Lucide `Flame` glyph, decorative, in `streak` (or `fg-subtle` when unlit), sized by the step.
 3. **Number:** the streak in its `unit`, formatted with `Intl.NumberFormat` in `locale`, semibold and tabular, in `streak-text` (or `fg-subtle` when unlit).
 
-<ThemePreview of={StreakFlameStories.Playground} />
+<ThemePreview of={StreakFlameStories.Playground} layout="light" />
 
 ## Variants
 
+The look follows the count and the unit; the product does not pick it.
+
 ### Bare
 
-From 1 to 6 days the flame and the number stand on the surface, with no fill: a young streak is shown, not celebrated. At 0 the unlit flame is bare too.
+From 1 to 6 days the flame and the number stand on the surface, with no fill: a young streak is shown, not celebrated.
 
 **When to use:** given by the count; the product does not pick it.
 
@@ -41,7 +43,10 @@ From 1 to 6 days the flame and the number stand on the surface, with no fill: a 
 
 <ThemePreview of={StreakFlameStories.Starting} />
 
-<ThemePreview of={StreakFlameStories.Unlit} />
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bare padding', utility: 'pr-2 pl-1.5', value: '8px, 6px' }]}
+/>
 
 ### On a pill
 
@@ -53,157 +58,235 @@ From 7 days the flame and the number sit on the `streak-subtle` pill, which grow
 
 <ThemePreview of={StreakFlameStories.Week} />
 
-<ThemePreview of={StreakFlameStories.Month} />
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Pill', token: '--mk-color-streak-subtle', utility: 'bg-streak-subtle' }]}
+/>
 
-### Weeks and months
+### Weeks
 
-A weekly or biweekly habit counts its streak in weeks, and a monthly or quarterly one in months, with `unit`. The steps are the same; they come at the first milestones of that unit: the pill at 4 weeks or 3 months, the next step at 12 weeks or 6 months, the largest at 26 weeks or 12 months.
+`unit="weeks"`: a weekly or biweekly habit. The pill comes at 4 weeks, the next step at 12, the largest at 26.
 
-**When to use:** whenever the habit is not daily; the product sets `unit` from the habit's frequency and says the unit in `label`.
+**When to use:** a habit that is not daily; the product sets `unit` from its frequency and says the unit in `label`.
 
-**When not to use:** to convert a streak to days; a weekly habit's streak is in weeks.
+**When not to use:** to convert a streak to days; a weekly habit counts weeks.
 
 <ThemePreview of={StreakFlameStories.Weeks} />
 
+<ComponentTokens componentColumn rows={[{ part: 'Weeks steps', value: '4, 12, 26' }]} />
+
+### Months
+
+`unit="months"`: a monthly or quarterly habit. The pill comes at 3 months, the next step at 6, the largest at 12.
+
+**When to use:** a monthly or quarterly habit.
+
+**When not to use:** a weekly habit; use `weeks`.
+
 <ThemePreview of={StreakFlameStories.Months} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Months steps', value: '3, 6, 12' }]} />
 
 ## Sizes
 
-The step follows `count` and `unit`; StreakFlame takes no `size` prop. The table gives the days; weeks reach the same rows at 1 to 3, 4 to 11, 12 to 25 and 26 and more, months at 1 and 2, 3 to 5, 6 to 11 and 12 and more.
+The step follows `count` and `unit`; StreakFlame takes no `size` prop. The days are given; weeks and months reach the same steps at their own milestones.
 
-<table>
-  <thead>
-    <tr>
-      <th>Streak</th>
-      <th>Flame</th>
-      <th>Number</th>
-      <th>Pill padding</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>0 and 1 to 6</td>
-      <td>
-        14 px (<code>icon-streak-sm</code>)
-      </td>
-      <td>
-        13 px (<code>caption</code>)
-      </td>
-      <td>None, 6 px before and 8 px after</td>
-      <ThemePreview of={StreakFlameStories.Starting} layout="cells" />
-    </tr>
-    <tr>
-      <td>7 to 29</td>
-      <td>
-        16 px (<code>icon-sm</code>)
-      </td>
-      <td>
-        13 px (<code>caption</code>)
-      </td>
-      <td>4 px, 8 px before, 10 px after</td>
-      <ThemePreview of={StreakFlameStories.Week} layout="cells" />
-    </tr>
-    <tr>
-      <td>30 to 89</td>
-      <td>
-        20 px (<code>icon-md</code>)
-      </td>
-      <td>
-        16 px (<code>base</code>)
-      </td>
-      <td>6 px, 10 px before, 12 px after</td>
-      <ThemePreview of={StreakFlameStories.Month} layout="cells" />
-    </tr>
-    <tr>
-      <td>90 and more</td>
-      <td>
-        26 px (<code>icon-streak-lg</code>)
-      </td>
-      <td>
-        20 px (<code>xl</code>)
-      </td>
-      <td>8 px, 12 px before, 14 px after</td>
-      <ThemePreview of={StreakFlameStories.Season} layout="cells" />
-    </tr>
-    <tr>
-      <td>A large count, such as 1,200</td>
-      <td>
-        26 px (<code>icon-streak-lg</code>)
-      </td>
-      <td>
-        20 px (<code>xl</code>), grouped as the locale writes it
-      </td>
-      <td>8 px, 12 px before, 14 px after</td>
-      <ThemePreview of={StreakFlameStories.Localized} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Young streak
+
+0 and 1 to 6 days: a 14 px flame and a 13 px number, with no pill.
+
+**When to use:** given by the count.
+
+**When not to use:** to pick by hand; the count sets it.
+
+<ThemePreview of={StreakFlameStories.Starting} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Flame, young',
+      token: '--mk-size-icon-streak-sm',
+      utility: 'size-(--mk-size-icon-streak-sm)',
+    },
+    { part: 'Number, young', token: '--mk-font-size-caption', utility: 'text-caption' },
+  ]}
+/>
+
+### Week
+
+7 to 29 days: a 16 px flame and a 13 px number, on the pill.
+
+**When to use:** given by the count.
+
+**When not to use:** to pick by hand; the count sets it.
+
+<ThemePreview of={StreakFlameStories.Week} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Flame, week', token: '--mk-size-icon-sm', utility: 'size-(--mk-size-icon-sm)' },
+    { part: 'Pill, week', utility: 'py-1 pr-2.5 pl-2', value: '4px, 10px, 8px' },
+  ]}
+/>
+
+### Month
+
+30 to 89 days: a 20 px flame and a 16 px number.
+
+**When to use:** given by the count.
+
+**When not to use:** to pick by hand; the count sets it.
+
+<ThemePreview of={StreakFlameStories.Month} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Flame, month', token: '--mk-size-icon-md', utility: 'size-(--mk-size-icon-md)' },
+    { part: 'Number, month', token: '--mk-font-size-base', utility: 'text-base' },
+  ]}
+/>
+
+### Season
+
+90 days and more: a 26 px flame and a 20 px number.
+
+**When to use:** given by the count.
+
+**When not to use:** to pick by hand; the count sets it.
+
+<ThemePreview of={StreakFlameStories.Season} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Flame, season',
+      token: '--mk-size-icon-streak-lg',
+      utility: 'size-(--mk-size-icon-streak-lg)',
+    },
+    { part: 'Number, season', token: '--mk-font-size-xl', utility: 'text-xl' },
+  ]}
+/>
+
+### Large count
+
+A large count, such as 1,200, at the season step, grouped as the locale writes it.
+
+**When to use:** every count; pass the `locale` of the product.
+
+**When not to use:** to write the number by hand.
+
+<ThemePreview of={StreakFlameStories.Localized} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Grouping', value: 'Intl.NumberFormat' }]} />
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Unlit</td>
-      <td>
-        <code>count</code> is 0 or less: the flame outline and a 0 in <code>fg-subtle</code>, with
-        no fill.
-      </td>
-      <ThemePreview of={StreakFlameStories.Unlit} layout="cells" />
-    </tr>
-    <tr>
-      <td>Lit</td>
-      <td>
-        <code>count</code> is 1 or more: the flame in <code>streak</code> and the number in{' '}
-        <code>streak-text</code>, at the step of the count.
-      </td>
-      <ThemePreview of={StreakFlameStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Growing (<code>grow</code>)
-      </td>
-      <td>
-        The streak has just grown: the flame plays <code>flame-grow</code> once, a scale from 0.8 to
-        1 over the <code>base</code> duration with the <code>standard</code> easing.
-      </td>
-      <ThemePreview of={StreakFlameStories.Grow} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+StreakFlame is not interactive: it has no hover, focus, pressed or disabled look.
 
-StreakFlame is not interactive: it has no hover, focus, pressed or disabled look. Under reduced motion `flame-grow` becomes a short fade, with no scale.
+### Unlit
+
+`count` is 0 or less: the flame outline and a 0 in `fg-subtle`, with no fill.
+
+**When to use:** a habit with no streak.
+
+**When not to use:** to hide a lost streak; the 0 says it.
+
+<ThemePreview of={StreakFlameStories.Unlit} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Unlit', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' }]}
+/>
+
+### Lit
+
+`count` is 1 or more: the flame in `streak` and the number in `streak-text`, at the step of the count.
+
+**When to use:** every streak of 1 or more.
+
+**When not to use:** a count that is not a streak.
+
+<ThemePreview of={StreakFlameStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Flame, lit', token: '--mk-color-streak', utility: 'text-streak' },
+    { part: 'Number, lit', token: '--mk-color-streak-text', utility: 'text-streak-text' },
+  ]}
+/>
+
+### Growing
+
+`grow`: the streak has just grown, and the flame plays `flame-grow` once, a scale from 0.8 to 1. Under reduced motion it becomes a short fade, with no scale.
+
+**When to use:** the log that grows the streak.
+
+**When not to use:** on load or on every render.
+
+<ThemePreview of={StreakFlameStories.Grow} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Grow', token: '--mk-motion-duration-base', utility: 'animate-flame-grow' }]}
+/>
+
+## Responsive
+
+A flame keeps its step at every width and never wraps.
+
+### Phone
+
+Below 768 px the flame keeps its step and its number stays on one line.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={StreakFlameStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Number at phone', utility: 'whitespace-nowrap', value: 'one line' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={StreakFlameStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Flame at tablet', value: 'its step' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={StreakFlameStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Flame at desktop', value: 'its step' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Box', token: '--mk-radius-full' },
-    { part: 'Gap between flame and number', token: '--mk-space-1' },
-    { part: 'Pill', token: '--mk-color-streak-subtle' },
-    { part: 'Flame (lit)', token: '--mk-color-streak' },
-    { part: 'Number (lit)', token: '--mk-color-streak-text' },
-    { part: 'Flame and number (unlit)', token: '--mk-color-fg-subtle' },
-    { part: 'Flame (0 to 6)', token: '--mk-size-icon-streak-sm' },
-    { part: 'Flame (7 to 29)', token: '--mk-size-icon-sm' },
-    { part: 'Flame (30 to 89)', token: '--mk-size-icon-md' },
-    { part: 'Flame (90 and more)', token: '--mk-size-icon-streak-lg' },
-    { part: 'Number (0 to 29)', token: '--mk-font-size-caption' },
-    { part: 'Number (30 to 89)', token: '--mk-font-size-base' },
-    { part: 'Number (90 and more)', token: '--mk-font-size-xl' },
-    { part: 'Number', token: '--mk-font-weight-semibold' },
-    { part: 'Growing', token: '--mk-motion-duration-base' },
-    { part: 'Growing', token: '--mk-motion-easing-standard' },
+    { part: 'Corners', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Gap', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Number weight', token: '--mk-font-weight-semibold' },
+    { part: 'Grow easing', token: '--mk-motion-easing-standard' },
   ]}
 />
 
@@ -215,11 +298,11 @@ StreakFlame is not interactive: it has no hover, focus, pressed or disabled look
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The flame is an image named by `label`, and the glyph inside it is `aria-hidden`. Verified by `src/components/atoms/streak-flame/streak-flame.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The number says the streak; the colour and the step only repeat it, and the unlit flame shows a 0. Verified by `src/components/atoms/streak-flame/streak-flame.test.tsx`, which reads the number.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. `streak-text` on the surface and on `streak-subtle`, and `fg-subtle` on the surface, in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
-- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. `flame-grow` runs only with `grow`, and reduced motion turns it into a fade with no scale. Verified by `src/components/atoms/streak-flame/streak-flame.test.tsx`, which checks the class, and `src/styles/theme.css`, which swaps the animation under reduced motion.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Elements expose their name and role. An `img` named by `label`. Verified by `src/components/atoms/streak-flame/streak-flame.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The flame is an image named by `label`, and the glyph inside it is `aria-hidden`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The number says the streak; the colour and the step only repeat it, and the unlit flame shows a 0.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. `streak-text` on the page, the surface and `streak-subtle`, and `fg-subtle` on the page and the surface, in both themes.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. `flame-grow` runs only with `grow`, and reduced motion turns it into a fade with no scale.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Elements expose their name and role. An `img` named by `label`.
 
 StreakFlame takes no keyboard input: it is not focusable, and a screen reader reads its `label` where it sits.
 

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import {
@@ -5,9 +6,11 @@ import {
   type StreakFlameTier,
   type StreakFlameUnit,
 } from '@/components/atoms/streak-flame';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 describe('StreakFlame', () => {
-  it('is an image named by its label, with a decorative flame and the visible number', () => {
+  it('is an image named by its label, with a decorative flame and the visible number (WCAG 1.1.1, 1.4.1, 4.1.2)', () => {
     render(<StreakFlame count={14} label="14 day streak" />);
     const flame = screen.getByRole('img', { name: '14 day streak' });
     expect(flame.tagName).toBe('SPAN');
@@ -100,10 +103,23 @@ describe('StreakFlame', () => {
     expect(screen.getByRole('img')).toHaveTextContent('1.200');
   });
 
-  it('plays the flame-grow entrance only when asked, which reduced motion turns into a fade', () => {
+  it('plays the flame-grow entrance only when asked, which reduced motion turns into a fade (WCAG 2.3.3)', () => {
     const { rerender } = render(<StreakFlame count={7} label="7 day streak" />);
     expect(screen.getByRole('img').className).not.toContain('animate-flame-grow');
     rerender(<StreakFlame count={8} grow label="8 day streak" />);
     expect(screen.getByRole('img').className).toContain('animate-flame-grow');
+    expect(readFileSync('src/styles/theme.css', 'utf8')).toMatch(
+      /\.animate-flame-grow,[^{]*\{\s*animation: fade-in/,
+    );
+  });
+
+  it('keeps the number at 4.5:1 on the page and on its pill, in both themes (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const c = tokens.color[mode];
+      for (const fill of [c.bg, c.surface, c['streak-subtle']])
+        expect(contrastRatio(c['streak-text'], fill), `lit in ${mode}`).toBeGreaterThanOrEqual(4.5);
+      for (const fill of [c.bg, c.surface])
+        expect(contrastRatio(c['fg-subtle'], fill), `unlit in ${mode}`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
