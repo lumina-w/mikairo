@@ -30,9 +30,11 @@ WeekStartPreview renders two other components of the library: a [Card](?path=/do
 6. **Length:** the `caption` text style in `fg-muted`, such as 5 days.
 7. **Note:** an optional sentence in `body-sm` and `fg-muted` under the list.
 
-<ThemePreview of={WeekStartPreviewStories.Playground} />
+<ThemePreview of={WeekStartPreviewStories.Playground} layout="light" />
 
 ## Variants
+
+How the transition week falls, from the day the person picks.
 
 ### Transition of several days
 
@@ -44,6 +46,15 @@ The usual case: the new start day comes later in the current week.
 
 <ThemePreview of={WeekStartPreviewStories.Playground} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Transition cells', token: '--mk-color-surface-sunken' },
+    { part: 'Transition letters', token: '--mk-color-fg-muted' },
+    { part: 'Transition swatch border', token: '--mk-color-border' },
+  ]}
+/>
+
 ### Starts today
 
 Today is the new start day: the transition week ended yesterday and the first new week starts today, with today marked in it.
@@ -53,6 +64,15 @@ Today is the new start day: the transition week ended yesterday and the first ne
 **When not to use:** a start day later in the week.
 
 <ThemePreview of={WeekStartPreviewStories.StartsToday} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'New week cells', token: '--mk-color-action-subtle' },
+    { part: 'New week letters', token: '--mk-color-action-text' },
+    { part: 'New week swatch', token: '--mk-color-action' },
+  ]}
+/>
 
 ### One-day transition
 
@@ -64,75 +84,127 @@ The transition week is a single day, the day before the new start day.
 
 <ThemePreview of={WeekStartPreviewStories.OneDayTransition} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Today outline', token: '--mk-border-width-emphasis' },
+    { part: 'Today colour', token: '--mk-color-fg' },
+  ]}
+/>
+
 ## Sizes
 
-WeekStartPreview takes the width of its container. The cells share the width, so 13 days fit 288 px with letters still read; the height follows the list.
+WeekStartPreview takes the width of its container; the height follows the list.
 
-<table>
-  <thead>
-    <tr>
-      <th>Width</th>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Container</td>
-      <td>The width of the sheet, up to 360 px in the previews; 32 px cells.</td>
-      <td>Every screen.</td>
-      <ThemePreview of={WeekStartPreviewStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Default
+
+The width of the sheet, up to 360 px in the previews, with 32 px high cells. The cells share the width, so 13 days fit 288 px with letters still read.
+
+**When to use:** every screen that changes the start of the week.
+
+**When not to use:** a calendar of the whole month; this shows two weeks only.
+
+<ThemePreview of={WeekStartPreviewStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Cell', utility: 'h-8 flex-1', value: '32 px high, shared width' },
+    { part: 'Swatch', utility: 'size-3', value: '12 px' },
+    { part: 'Card padding', component: 'Atoms/Card', token: '--mk-inset-card' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>With note</td>
-      <td>The product adds a sentence about what keeps its results.</td>
-      <ThemePreview of={WeekStartPreviewStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Without note</td>
-      <td>
-        No <code>note</code>: the card ends with the list.
-      </td>
-      <ThemePreview of={WeekStartPreviewStories.WithoutNote} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 WeekStartPreview is a display: it has no hover, focus, disabled or loading state. It changes when the product passes new weeks, as the person picks another day.
+
+### With note
+
+The product adds a sentence about what keeps its results.
+
+**When to use:** the change could make the person fear for past results.
+
+**When not to use:** a note that repeats the list.
+
+<ThemePreview of={WeekStartPreviewStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Note', token: '--mk-color-fg-muted', value: 'body-sm' }]}
+/>
+
+### Without note
+
+No `note`: the card ends with the list.
+
+**When to use:** nothing needs saying beyond the weeks.
+
+**When not to use:** a change that touches past weeks; say what stays.
+
+<ThemePreview of={WeekStartPreviewStories.WithoutNote} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Gap between lines', token: '--mk-space-3', utility: 'gap-3' }]}
+/>
+
+## Responsive
+
+The strip shares the width of its container at every size.
+
+### Phone
+
+Below 768 px the card takes the width of the sheet, from 288 px; the cells narrow and keep their letters.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={WeekStartPreviewStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Cell', utility: 'min-w-0 flex-1', value: 'shares the width' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes; the sheet sets the width.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={WeekStartPreviewStories.StartsToday} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Gap between weeks', token: '--mk-space-2', utility: 'gap-2' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={WeekStartPreviewStories.OneDayTransition} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Week', value: 'room in proportion to its days' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Transition cells', token: '--mk-color-surface-sunken' },
-    { part: 'Transition letters', token: '--mk-color-fg-muted' },
-    { part: 'New week cells', token: '--mk-color-action-subtle' },
-    { part: 'New week letters', token: '--mk-color-action-text' },
-    { part: 'New week swatch', token: '--mk-color-action' },
-    { part: 'Transition swatch border', token: '--mk-color-border' },
-    { part: 'Cell corner', token: '--mk-radius-control' },
-    { part: 'Today outline', token: '--mk-border-width-emphasis' },
-    { part: 'Today colour', token: '--mk-color-fg' },
-    { part: 'Gap between weeks', token: '--mk-space-2' },
-    { part: 'Gap between lines', token: '--mk-space-3' },
-    { part: 'Gap between parts', token: '--mk-space-4' },
+    { part: 'Cell corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Gap between parts', token: '--mk-space-4', utility: 'gap-4' },
     { part: 'Week name', token: '--mk-text-style-label' },
     { part: 'Length', token: '--mk-text-style-caption' },
   ]}
@@ -146,9 +218,9 @@ WeekStartPreview is a display: it has no hover, focus, disabled or loading state
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is hidden. The strip and the swatches are hidden from assistive technology, since the list says the same in words. Verified by `src/components/molecules/week-start-preview/week-start-preview.test.tsx`.
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The list is a description list: each week name is a term, its dates and length are its details. Verified by `src/components/molecules/week-start-preview/week-start-preview.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Color is not the only visual means of conveying information. The two weeks are told apart by their names and dates, not only by the colour of their cells. Verified by `src/components/molecules/week-start-preview/week-start-preview.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is hidden. The strip and the swatches are hidden from assistive technology, since the list says the same in words.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The list is a description list: each week name is a term, its dates and length are its details.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Color is not the only visual means of conveying information. The two weeks are told apart by their names and dates, not only by the colour of their cells.
 
 WeekStartPreview takes no keyboard input: it holds no control.
 

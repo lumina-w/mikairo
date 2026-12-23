@@ -22,7 +22,7 @@ const props: WeekStartPreviewProps = {
 };
 
 describe('WeekStartPreview', () => {
-  it('says each week in words, as a term and its details', () => {
+  it('says each week in words, as a term and its details (WCAG 1.3.1)', () => {
     render(<WeekStartPreview {...props} />);
     const terms = screen.getAllByRole('term');
     expect(terms.map((term) => term.textContent)).toEqual(['Transition week', 'First new week']);
@@ -35,7 +35,7 @@ describe('WeekStartPreview', () => {
     ]);
   });
 
-  it('draws one cell per day, hidden from assistive technology, with today marked', () => {
+  it('draws one cell per day, hidden from assistive technology, with today marked (WCAG 1.1.1)', () => {
     const { container } = render(<WeekStartPreview {...props} />);
     const strip = container.querySelector('[aria-hidden="true"]');
     expect(strip).not.toBeNull();
@@ -45,6 +45,16 @@ describe('WeekStartPreview', () => {
     expect(first.children).toHaveLength(7);
     expect(transition.children[2]).toHaveAttribute('data-today', 'true');
     expect(within(container).queryByText('M', { ignore: '[aria-hidden] *' })).toBeNull();
+  });
+
+  it('tells the weeks apart by name and dates, the swatches only echoing them (WCAG 1.4.1)', () => {
+    render(<WeekStartPreview {...props} />);
+    for (const term of screen.getAllByRole('term')) {
+      expect(term.textContent).not.toBe('');
+      expect(term.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    }
+    expect(screen.getByText('Monday 14 to Friday 18 December')).toBeVisible();
+    expect(screen.getByText('Saturday 19 to Friday 25 December')).toBeVisible();
   });
 
   it('sizes each week by its number of days', () => {
