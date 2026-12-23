@@ -29,9 +29,11 @@ PlanItemRow renders four other components of the library: a [Checkbox](?path=/do
 4. **Moved badge:** with `moved`, an `info` [StatusPill](?path=/docs/atoms-statuspill--docs) with a history icon and `movedLabel` after the title; it describes the checkbox.
 5. **Remove:** an optional ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with an X at the end, named by `remove.label`, that runs `remove.onRemove`.
 
-<ThemePreview of={PlanItemRowStories.Playground} />
+<ThemePreview of={PlanItemRowStories.Playground} layout="light" />
 
 ## Variants
+
+A row to tick in a running session, a row to order in the setup, or a read-only row of a closed session.
 
 ### Run
 
@@ -41,9 +43,20 @@ The default: the row of a running session, with its checkbox. A moved item carri
 
 **When not to use:** the session setup, before anything can be done; use `setup`.
 
-<ThemePreview of={PlanItemRowStories.Playground} />
-<ThemePreview of={PlanItemRowStories.Moved} />
-<ThemePreview of={PlanItemRowStories.LongTitle} />
+<ThemePreview of={PlanItemRowStories.Moved} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Checkbox', component: 'Atoms/Checkbox', token: '--mk-color-border-control' },
+    {
+      part: 'Moved badge',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'info, History',
+    },
+  ]}
+/>
 
 ### Setup
 
@@ -53,8 +66,25 @@ The default: the row of a running session, with its checkbox. A moved item carri
 
 **When not to use:** a running session, where items get ticked.
 
-<ThemePreview of={PlanItemRowStories.Setup} />
-<ThemePreview of={PlanItemRowStories.SetupMoved} />
+<ThemePreview of={PlanItemRowStories.SetupMoved} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Handle',
+      component: 'Atoms/DragHandle',
+      token: '--mk-color-fg-muted',
+      value: 'GripVertical',
+    },
+    {
+      part: 'Remove',
+      component: 'Atoms/IconButton',
+      token: '--mk-color-surface-sunken',
+      value: 'ghost, X',
+    },
+  ]}
+/>
 
 ### Read only
 
@@ -64,124 +94,239 @@ The default: the row of a running session, with its checkbox. A moved item carri
 
 **When not to use:** offline; every control of a plan works offline.
 
-<ThemePreview of={PlanItemRowStories.ReadOnly} />
-<ThemePreview of={PlanItemRowStories.ReadOnlyDone} />
+<ThemePreview of={PlanItemRowStories.ReadOnly} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Checkbox',
+      component: 'Atoms/Checkbox',
+      token: '--mk-opacity-disabled',
+      value: 'aria-disabled',
+    },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'readOnlyReason' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        PlanItemRow has one size: the full width of its container and at least 44 px high, with 4 px
-        between the handle, the checkbox, the title and the remove button. The title and the badge
-        sit on one line with 8 px between them, 10 px above and below, and wrap to more lines, so
-        the row grows while the controls stay at the top. The handle, the checkbox and the remove
-        button are 44 by 44 px.
-      </td>
-      <ThemePreview of={PlanItemRowStories.LongTitle} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+PlanItemRow has one size; its height follows the title.
+
+### Default
+
+The full width of its container and at least 44 px high, with 4 px between the handle, the checkbox, the title and the remove button. The title and the badge sit on one line with 8 px between them, 10 px above and below, and wrap to more lines, so the row grows while the controls stay at the top. The handle, the checkbox and the remove button are 44 by 44 px.
+
+**When to use:** every item of a session plan.
+
+**When not to use:** a habit or a task outside a plan; use its own row.
+
+<ThemePreview of={PlanItemRowStories.LongTitle} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Height, controls', token: '--mk-size-tap', utility: 'min-h-tap size-tap' },
+    { part: 'Gap', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Gap, title and badge', token: '--mk-space-2', utility: 'gap-x-2' },
+    { part: 'Title padding', token: '--mk-space-2-5', utility: 'py-2.5' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>An item to do, and nothing has focus or a pointer.</td>
-      <ThemePreview of={PlanItemRowStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Checkbox hover</td>
-      <td>
-        A pointer is over the checkbox: its border turns from <code>border-control</code> to{' '}
-        <code>fg-subtle</code>.
-      </td>
-      <ThemePreview of={PlanItemRowStories.CheckboxHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Checkbox focus</td>
-      <td>The checkbox has keyboard focus: the shared focus outline appears around its box.</td>
-      <ThemePreview of={PlanItemRowStories.CheckboxFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>Done</td>
-      <td>
-        <code>done</code>: the box fills with <code>action</code> and shows a check, and the title
-        is struck through in <code>fg-muted</code>.
-      </td>
-      <ThemePreview of={PlanItemRowStories.Done} layout="cells" />
-    </tr>
-    <tr>
-      <td>Moved</td>
-      <td>
-        <code>moved</code>: the <code>info</code> badge with <code>movedLabel</code> follows the
-        title and describes the checkbox.
-      </td>
-      <ThemePreview of={PlanItemRowStories.Moved} layout="cells" />
-    </tr>
-    <tr>
-      <td>Read only</td>
-      <td>
-        <code>readOnly</code>: no handle and no remove button, and the checkbox is inert with{' '}
-        <code>readOnlyReason</code> in a tooltip.
-      </td>
-      <ThemePreview of={PlanItemRowStories.ReadOnlyDone} layout="cells" />
-    </tr>
-    <tr>
-      <td>In a list</td>
-      <td>
-        <code>as="li"</code> with <code>divider</code> inside a <code>ul</code>: a{' '}
-        <code>border</code> line separates each row from the one above.
-      </td>
-      <ThemePreview of={PlanItemRowStories.InList} layout="cells" />
-    </tr>
-    <tr>
-      <td>Setup list</td>
-      <td>
-        <code>variant="setup"</code> in a list: the plan editor, with handles and remove buttons and
-        no checkboxes.
-      </td>
-      <ThemePreview of={PlanItemRowStories.SetupList} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+One state per pointer, focus, done mark and place in a list.
+
+### Rest
+
+An item to do, and nothing has focus or a pointer.
+
+**When to use:** every item still to do.
+
+**When not to use:** an item the session has closed; use read only.
+
+<ThemePreview of={PlanItemRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Checkbox hover
+
+A pointer is over the checkbox: its border turns from `border-control` to `fg-subtle`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** a read-only row; its checkbox is inert.
+
+<ThemePreview of={PlanItemRowStories.CheckboxHover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Checkbox border', component: 'Atoms/Checkbox', token: '--mk-color-fg-subtle' }]}
+/>
+
+### Checkbox focus
+
+The checkbox has keyboard focus: the shared focus outline appears around its box.
+
+**When to use:** shown by itself when the keyboard reaches the checkbox.
+
+**When not to use:** a pointer press; the outline shows for the keyboard only.
+
+<ThemePreview of={PlanItemRowStories.CheckboxFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Outline', component: 'Atoms/Checkbox', token: '--mk-color-focus-ring' }]}
+/>
+
+### Done
+
+`done`: the box fills with `action` and shows a check, and the title is struck through in `fg-muted`.
+
+**When to use:** an item the person finished in the session.
+
+**When not to use:** an item moved to the next session; it stays undone.
+
+<ThemePreview of={PlanItemRowStories.Done} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Checkbox', component: 'Atoms/Checkbox', token: '--mk-color-action', value: 'checked' },
+    { part: 'Title', token: '--mk-color-fg-muted', utility: 'line-through' },
+  ]}
+/>
+
+### Moved
+
+`moved`: the `info` badge with `movedLabel` follows the title and describes the checkbox.
+
+**When to use:** an item carried over from the previous session.
+
+**When not to use:** an item new in this session.
+
+<ThemePreview of={PlanItemRowStories.Moved} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Badge text',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-text',
+      value: 'movedLabel',
+    },
+  ]}
+/>
+
+### Read only done
+
+`readOnly` on a done item: the check stays, the checkbox is inert, and the reason is in a tooltip.
+
+**When to use:** a closed session that finished the item.
+
+**When not to use:** a running session.
+
+<ThemePreview of={PlanItemRowStories.ReadOnlyDone} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Checkbox',
+      component: 'Atoms/Checkbox',
+      token: '--mk-opacity-disabled',
+      value: 'checked, inert',
+    },
+  ]}
+/>
+
+### In a list
+
+`as="li"` with `divider` inside a `ul`: a `border` line separates each row from the one above.
+
+**When to use:** every plan of more than one item.
+
+**When not to use:** a single item outside a list; keep the default `div`.
+
+<ThemePreview of={PlanItemRowStories.InList} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Divider', token: '--mk-color-border', utility: 'not-first:border-t' }]}
+/>
+
+### Setup list
+
+`variant="setup"` in a list: the plan editor, with handles and remove buttons and no checkboxes.
+
+**When to use:** the plan editor of the session setup.
+
+**When not to use:** a running session.
+
+<ThemePreview of={PlanItemRowStories.SetupList} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row', value: 'handle, title, remove' }]} />
+
+## Responsive
+
+The row fills its column at every size; the title and the badge wrap.
+
+### Phone
+
+Below 768 px a long title wraps and the badge drops under it; the controls stay at the top of the row.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={PlanItemRowStories.LongTitle} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title line', utility: 'flex flex-wrap', value: 'badge wraps under' },
+    { part: 'Row', utility: 'items-start', value: 'controls at the top' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px most titles and their badge fit one line.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PlanItemRowStories.InList} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title', utility: 'min-w-0 flex-1', value: 'takes the free width' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the plan keeps the width of its column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PlanItemRowStories.SetupList} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row', value: 'width of the plan column' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Title', token: '--mk-text-style-body' },
-    { part: 'Title', token: '--mk-color-fg' },
-    { part: 'Done title, handle and remove icons', token: '--mk-color-fg-muted' },
-    { part: 'Height, handle, checkbox and remove button', token: '--mk-size-tap' },
-    { part: 'Gap', token: '--mk-space-1' },
-    { part: 'Gap between title and badge', token: '--mk-space-2' },
-    { part: 'Title padding', token: '--mk-space-2-5' },
-    { part: 'Checkbox border', token: '--mk-color-border-control' },
-    { part: 'Checkbox checked', token: '--mk-color-action' },
-    { part: 'Moved badge', token: '--mk-color-info-subtle' },
-    { part: 'Moved badge', token: '--mk-color-info-text' },
-    { part: 'Divider', token: '--mk-color-border' },
-    { part: 'Remove hover', token: '--mk-color-surface-sunken' },
-    { part: 'Read only checkbox', token: '--mk-opacity-disabled' },
+    { part: 'Title', token: '--mk-text-style-body', utility: 'text-style-body' },
+    { part: 'Icons', component: 'Atoms/IconButton', token: '--mk-color-fg-muted' },
   ]}
 />
 
@@ -193,12 +338,12 @@ The default: the row of a running session, with its checkbox. A moved item carri
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title is the `label` of the checkbox, the moved badge describes it, and in a plan the rows are items of a list. Verified by `src/components/molecules/plan-item-row/plan-item-row.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. A done item is checked and struck through, and a moved item says "Moved" in words. Verified by `src/components/molecules/plan-item-row/plan-item-row.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Space ticks the checkbox, the arrow keys on the handle move the item, and Enter or Space on the X removes it. Verified by `src/components/molecules/plan-item-row/plan-item-row.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. The handle, the checkbox and the remove button follow the visual order. Verified by `src/components/molecules/plan-item-row/plan-item-row.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The handle, the checkbox and the remove button are 44 by 44 px, and the title adds to the checkbox's target. Verified by `e2e/components.a11y.spec.ts`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The checkbox is named by the title and is `aria-disabled` and described by the reason when read only. Verified by `src/components/molecules/plan-item-row/plan-item-row.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title is the `label` of the checkbox, the moved badge describes it, and in a plan the rows are items of a list.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. A done item is checked and struck through, and a moved item says "Moved" in words.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Space ticks the checkbox, the arrow keys on the handle move the item, and Enter or Space on the X removes it.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. The handle, the checkbox and the remove button follow the visual order.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The handle, the checkbox and the remove button are 44 by 44 px, and the title adds to the checkbox's target.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The checkbox is named by the title and is `aria-disabled` and described by the reason when read only.
 
 <table>
   <thead>

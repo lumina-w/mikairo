@@ -3,7 +3,14 @@ import { PlanItemRow, type PlanItemRowMovedProps } from '@/components/molecules/
 
 /** A phone-wide column, like the plan under the focus timer. */
 const inColumn: Decorator = (Story) => (
-  <div className="w-80">
+  <div className="w-full max-w-80">
+    <Story />
+  </div>
+);
+
+// A row with no bar or controls is only as wide as its words, so its frame hugs it in the middle.
+const hug: Decorator = (Story) => (
+  <div className="mx-auto w-fit">
     <Story />
   </div>
 );
@@ -66,11 +73,13 @@ export const SetupMoved: Story = {
 
 export const ReadOnly: Story = {
   tags: ['!dev'],
+  decorators: [hug],
   args: { readOnly: true, readOnlyReason: 'The session has ended', done: false },
 };
 
 export const ReadOnlyDone: Story = {
   tags: ['!dev'],
+  decorators: [hug],
   args: {
     readOnly: true,
     readOnlyReason: 'The session has ended',

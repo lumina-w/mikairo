@@ -23,7 +23,7 @@ describe('PlanItemRow', () => {
     expect(html).toContain('Buy running shoes');
   });
 
-  it('ticks and unticks the item when the product owns the state', async () => {
+  it('ticks and unticks the item when the product owns the state, checked and struck through (WCAG 1.4.1)', async () => {
     const user = userEvent.setup();
     const onDoneChange = vi.fn();
     const { rerender } = render(
@@ -40,7 +40,7 @@ describe('PlanItemRow', () => {
     expect(onDoneChange).toHaveBeenLastCalledWith(false);
   });
 
-  it('keeps its own state when uncontrolled, toggled with Space', async () => {
+  it('keeps its own state when uncontrolled, toggled with Space (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const { container } = render(<PlanItemRow title="Buy running shoes" defaultDone />);
     const box = screen.getByRole('checkbox', { name: 'Buy running shoes' });
@@ -52,7 +52,7 @@ describe('PlanItemRow', () => {
     expect(container.firstElementChild).not.toHaveAttribute('data-done');
   });
 
-  it('marks an item moved from the previous session, read as the checkbox description', () => {
+  it('marks an item moved from the previous session in words, read as the checkbox description (WCAG 1.3.1, 1.4.1)', () => {
     const { container } = render(
       <PlanItemRow title="Buy running shoes" moved movedLabel="Moved" />,
     );
@@ -71,7 +71,7 @@ describe('PlanItemRow', () => {
     expect(container.firstElementChild).not.toHaveAttribute('data-done');
   });
 
-  it('moves the item with the arrow keys on its handle', async () => {
+  it('moves the item with the arrow keys on its handle (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onMove = vi.fn();
     render(<PlanItemRow title="Buy running shoes" move={move(onMove)} />);
@@ -83,7 +83,7 @@ describe('PlanItemRow', () => {
     expect(onMove).toHaveBeenLastCalledWith('up');
   });
 
-  it('takes the item out of the plan with its remove button, by click or keyboard', async () => {
+  it('takes the item out of the plan with its remove button, by click or keyboard (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onRemove = vi.fn();
     render(<PlanItemRow title="Buy running shoes" remove={remove(onRemove)} />);
@@ -94,7 +94,7 @@ describe('PlanItemRow', () => {
     expect(onRemove).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps the tab order: handle, checkbox, remove', async () => {
+  it('keeps the tab order: handle, checkbox, remove (WCAG 2.4.3)', async () => {
     const user = userEvent.setup();
     render(<PlanItemRow title="Buy running shoes" move={move()} remove={remove()} />);
     await user.tab();
@@ -107,7 +107,7 @@ describe('PlanItemRow', () => {
     ).toHaveFocus();
   });
 
-  it('is read only with its reason: no handle, no remove, an inert checkbox', async () => {
+  it('is read only with its reason: no handle, no remove, an inert checkbox (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onDoneChange = vi.fn();
     render(
@@ -130,7 +130,7 @@ describe('PlanItemRow', () => {
     expect(box).toBeChecked();
   });
 
-  it('renders as a list item with a divider inside a list', () => {
+  it('renders as a list item with a divider inside a list (WCAG 1.3.1)', () => {
     render(
       <ul>
         <PlanItemRow as="li" divider title="Buy running shoes" />
@@ -145,5 +145,14 @@ describe('PlanItemRow', () => {
   it('merges a layout class', () => {
     const { container } = render(<PlanItemRow title="Buy running shoes" className="mt-4" />);
     expect(container.firstElementChild).toHaveClass('mt-4', 'min-h-tap');
+  });
+
+  it('gives the handle, the checkbox and the remove button 44 px targets (WCAG 2.5.8)', () => {
+    render(<PlanItemRow title="Buy running shoes" move={move()} remove={remove()} />);
+    expect(screen.getByRole('button', { name: 'Move Buy running shoes' })).toHaveClass('size-tap');
+    expect(screen.getByRole('checkbox').closest('.size-tap')).not.toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'Remove Buy running shoes from the plan' }),
+    ).toHaveClass('size-tap');
   });
 });
