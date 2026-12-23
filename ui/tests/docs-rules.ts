@@ -326,7 +326,6 @@ export const legacyPages = new Set([
   'templates/interstitial-template',
   'templates/onboarding-template',
   'templates/page-loading',
-  'templates/settings-template',
   'templates/stepped-form-template',
 ]);
 

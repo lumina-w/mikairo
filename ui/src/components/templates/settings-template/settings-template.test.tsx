@@ -20,13 +20,13 @@ function Example() {
 }
 
 describe('SettingsTemplate', () => {
-  it('names the sub-navigation and lists its pages', () => {
+  it('names the sub-navigation and lists its pages (WCAG 1.3.1)', () => {
     render(<Example />);
     const nav = screen.getByRole('navigation', { name: 'Settings', hidden: true });
     expect(within(nav).getAllByRole('listitem', { hidden: true })).toHaveLength(3);
   });
 
-  it('marks the current page', () => {
+  it('marks the current page (WCAG 2.4.8)', () => {
     render(<Example />);
     expect(screen.getByRole('link', { name: 'General', hidden: true })).toHaveAttribute(
       'aria-current',
@@ -72,6 +72,14 @@ describe('SettingsTemplate', () => {
     expect(screen.getByRole('link', { name: 'Calendar', hidden: true })).toHaveAttribute(
       'data-layout',
       'row',
+    );
+  });
+
+  it('puts the sub-navigation before the content (WCAG 1.3.2)', () => {
+    const { container } = render(<Example />);
+    const nav = screen.getByRole('navigation', { name: 'Settings', hidden: true });
+    expect(nav.compareDocumentPosition(container.querySelector('[data-part="content"]')!)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
     );
   });
 });

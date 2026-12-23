@@ -14,21 +14,35 @@ import { ListSection } from '@/components/molecules/list-section';
 import { NavItem } from '@/components/molecules/nav-item';
 import { SettingsTemplate } from '@/components/templates/settings-template';
 import { DesktopFrame } from '@/foundations/desktop-frame';
+import { cn } from '@/lib/cn';
 
 /**
- * A phone content column for the `mobile` layout; otherwise a desktop one, wide enough for the
- * sub-navigation: a 1280 px screen scaled to the width of the docs column.
+ * The column the template fills, drawn as a visible frame so the content reads centred in its card:
+ * phone wide by default, tablet wide with `parameters.wide`, and on the shared 1280 px screen with
+ * `parameters.desktop`, where the frame is the AppShell's content column.
  */
-const frame: Decorator = (Story, { args }) =>
-  args.layout === 'mobile' ? (
-    <div className="w-90">
+const frame: Decorator = (Story, { parameters }) => {
+  if (parameters.desktop)
+    return (
+      <DesktopFrame height="auto">
+        <div className="p-8">
+          <div className="mx-auto max-w-desktop rounded-card border border-border p-6">
+            <Story />
+          </div>
+        </div>
+      </DesktopFrame>
+    );
+  return (
+    <div
+      className={cn(
+        'w-full rounded-card border border-border p-3',
+        parameters.wide ? 'max-w-180' : 'max-w-90',
+      )}
+    >
       <Story />
     </div>
-  ) : (
-    <DesktopFrame>
-      <Story />
-    </DesktopFrame>
   );
+};
 
 const nav = [
   <NavItem key="general" icon={Settings} label="General" href="#general" current />,
@@ -47,6 +61,7 @@ const meta = {
   tags: ['beta'],
   args: {
     navLabel: 'Settings',
+    layout: 'mobile',
     nav,
     children: (
       <ListSection title="Profile">
@@ -66,4 +81,37 @@ export const Playground: Story = {};
 
 export const Mobile: Story = { tags: ['!dev'], args: { layout: 'mobile' } };
 
-export const Desktop: Story = { tags: ['!dev'], args: { layout: 'desktop' } };
+export const Tablet: Story = {
+  tags: ['!dev'],
+  args: { layout: 'mobile' },
+  parameters: { wide: true },
+};
+
+export const Desktop: Story = {
+  tags: ['!dev'],
+  args: { layout: 'desktop' },
+  parameters: { desktop: true },
+};
+
+export const DesktopOtherPage: Story = {
+  tags: ['!dev'],
+  args: {
+    layout: 'desktop',
+    nav: nav.map((item, index) =>
+      index === 3 ? (
+        <NavItem key="focus" icon={Timer} label="Focus" href="#focus" current />
+      ) : index === 0 ? (
+        <NavItem key="general" icon={Settings} label="General" href="#general" />
+      ) : (
+        item
+      ),
+    ),
+    children: (
+      <ListSection title="Focus">
+        <ListRow as="li" divider icon={Timer} title="Session length" value="25 minutes" />
+        <ListRow as="li" divider icon={Bell} title="Sound at the end" value="On" />
+      </ListSection>
+    ),
+  },
+  parameters: { desktop: true },
+};

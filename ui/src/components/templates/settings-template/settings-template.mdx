@@ -28,80 +28,178 @@ The sub-navigation holds [NavItem](?path=/docs/molecules-navitem--docs) componen
 
 ## Anatomy
 
-1. **Sub-navigation:** from 1024 px, a 220 px column of NavItems as rows, 4 px apart, sticky under the header; the current page is marked.
+1. **Sub-navigation:** from 1024 px, a 220 px column of [NavItem](?path=/docs/molecules-navitem--docs) rows, 4 px apart, sticky under the header; the current page is marked. It sits 32 px from the content.
 2. **Content:** the settings of the current page, up to 720 px wide, its parts 24 px apart.
 
-<DesktopPreview of={SettingsTemplateStories.Playground} />
+<ThemePreview of={SettingsTemplateStories.Playground} layout="light" />
 
 ## Variants
 
-SettingsTemplate has one variant. The screen width decides whether the sub-navigation shows.
+The phone layout and the desktop layout; `responsive`, the default, switches between them at 1024 px.
+
+### Mobile
+
+The content alone: the settings index is a grouped list and each sub-page opens on its own.
+
+**When to use:** below 1024 px; `responsive` picks it.
+
+**When not to use:** a preview of the desktop layout; set `desktop`.
+
+<ThemePreview of={SettingsTemplateStories.Mobile} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Sub-navigation', utility: 'hidden', value: 'not rendered' }]}
+/>
+
+### Desktop
+
+The sub-navigation at the start and the content beside it.
+
+**When to use:** from 1024 px; `responsive` picks it.
+
+**When not to use:** a phone; the two columns do not fit.
+
+<DesktopPreview of={SettingsTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Sub-navigation', utility: 'block', value: 'shown' },
+    { part: 'Items', component: 'Molecules/NavItem', value: 'layout row' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Width</th>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Below 1024 px</td>
-      <td>The content alone, the full width of the column.</td>
-      <td>Phones and tablets: the index lists the sub-pages.</td>
-      <ThemePreview of={SettingsTemplateStories.Mobile} layout="cells" />
-    </tr>
-    <tr>
-      <td>From 1024 px</td>
-      <td>A 220 px sub-navigation, 32 px of gap, then the content up to 720 px.</td>
-      <td colSpan={3}>Desktop.</td>
-    </tr>
-    <tr>
-      <ThemePreview of={SettingsTemplateStories.Desktop} layout="desktop" />
-    </tr>
-  </tbody>
-</table>
+Two fixed widths, one per column.
+
+### Sub-navigation width
+
+220 px that never shrink.
+
+**When to use:** always, from 1024 px.
+
+**When not to use:** to fit longer labels; keep each label to the page's short name.
+
+<DesktopPreview of={SettingsTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Width', utility: 'w-55 flex-none', value: '220px' },
+    { part: 'Gap to the content', token: '--mk-space-8', utility: 'gap-8' },
+  ]}
+/>
+
+### Content width
+
+The content fills what is left, up to 720 px.
+
+**When to use:** every settings page; long rows stay readable.
+
+**When not to use:** a page that needs a wider grid; settings never do.
+
+<ThemePreview of={SettingsTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Content', utility: 'max-w-180 min-w-0 flex-1', value: '720px at most' }]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Default</td>
-      <td colSpan={3}>
-        The only state: the current page is marked in the sub-navigation and its settings fill the
-        content.
-      </td>
-    </tr>
-    <tr>
-      <ThemePreview of={SettingsTemplateStories.Playground} layout="desktop" />
-    </tr>
-  </tbody>
-</table>
+SettingsTemplate has no interactive state of its own; the states of the items belong to the [NavItem](?path=/docs/molecules-navitem--docs).
 
-SettingsTemplate is a layout: it has no state of its own. The NavItem of the current page shows it as current, and the content shows its own states.
+### Current page
+
+The item of the page shown carries `current` and is marked.
+
+**When to use:** always: exactly one item is current.
+
+**When not to use:** a page that is not in the sub-navigation; then no item is current.
+
+<DesktopPreview of={SettingsTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Current item', component: 'Molecules/NavItem', value: 'current' }]}
+/>
+
+### Another page
+
+Moving to another page moves the mark; the sub-navigation stays in place, sticky under the header.
+
+**When to use:** each sub-page of Settings.
+
+**When not to use:** to keep the first item marked on every page.
+
+<DesktopPreview of={SettingsTemplateStories.DesktopOtherPage} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Sticky offset', token: '--mk-size-header-desktop', utility: 'sticky top-header-lg' },
+  ]}
+/>
+
+## Responsive
+
+`responsive` switches the layout at 1024 px.
+
+### Phone
+
+Below 768 px the content alone fills the column; the index lists the sub-pages.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SettingsTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Sub-navigation', utility: 'hidden', value: 'not rendered' }]}
+/>
+
+### Tablet
+
+From 768 px the content still stands alone, up to 720 px wide.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SettingsTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Content', utility: 'max-w-180', value: '720px at most' }]}
+/>
+
+### Desktop
+
+From 1024 px the sub-navigation shows at the start and the content sits beside it.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<DesktopPreview of={SettingsTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Layout switch', token: '--mk-breakpoint-lg', utility: 'lg:block' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Sticky offset', token: '--mk-size-header-desktop' },
-    { part: 'Gap between items', token: '--mk-space-1' },
-    { part: 'Gap between parts of the content', token: '--mk-space-6' },
-    { part: 'Gap beside the sub-navigation', token: '--mk-space-8' },
+    { part: 'Gap between items', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Gap between columns', token: '--mk-space-8', utility: 'gap-8' },
+    { part: 'Gap inside the content', token: '--mk-space-6', utility: 'gap-6' },
   ]}
 />
 
@@ -109,14 +207,38 @@ SettingsTemplate is a layout: it has no state of its own. The NavItem of the cur
 
 <PropsTable of={SettingsTemplateStories} />
 
-`nav`, `navLabel` and `children` are required. `nav` takes the NavItems in order, the current one with `current`, each `asChild` with the router's link. `layout` is `responsive` by default; `mobile` and `desktop` fix the look of one screen size. `className` places the template.
+`nav` takes the NavItems of the settings pages, in order, the current one with `current`; give each `asChild` with the router's link. `navLabel` names the sub-navigation. `children` is the content of the current page. `layout` is `responsive` by default. `className` places the template.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sub-navigation is a named `nav` with a list of its pages. Verified by `src/components/templates/settings-template/settings-template.test.tsx`.
-- [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the user's location within a set of pages is available. The current page carries `aria-current="page"`. Verified by `src/components/templates/settings-template/settings-template.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sub-navigation is a named `nav` with a list of its pages.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the sub-navigation, then the content.
+- [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the user's location within a set of pages is available. The current page carries `aria-current="page"`.
 
-The sub-navigation comes before the content in the reading and Tab order. Below 1024 px it is not rendered visibly and is hidden from assistive technology too, since the index lists the same pages.
+Below 1024 px the sub-navigation is not rendered and is hidden from assistive technology too, since the index lists the same pages.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves through the items of the sub-navigation, then the controls of the content.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the settings page of the focused item.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Content
 
