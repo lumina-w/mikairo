@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { HabitResultRow, type HabitResultRowProps } from '@/components/molecules/habit-result-row';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const labels = {
   due: 'Due',
@@ -33,7 +35,7 @@ describe('HabitResultRow', () => {
     expect(html).not.toContain('<button');
   });
 
-  it('lists the figures as terms and values formatted in the locale', () => {
+  it('lists the figures as terms and values formatted in the locale (WCAG 1.3.1)', () => {
     const { container } = render(<HabitResultRow {...reading} />);
     const terms = Array.from(container.querySelectorAll('dt'), (term) => term.textContent);
     const values = Array.from(container.querySelectorAll('dd'), (value) => value.textContent);
@@ -55,7 +57,7 @@ describe('HabitResultRow', () => {
     expect(screen.queryByText('Average')).not.toBeInTheDocument();
   });
 
-  it('exposes the compliance as a progressbar named by the habit with the value in words', () => {
+  it('exposes the compliance as a progressbar named by the habit with the value in words (WCAG 4.1.2)', () => {
     render(<HabitResultRow {...reading} />);
     const bar = screen.getByRole('progressbar', { name: 'Read 20 pages' });
     expect(bar).toHaveAttribute('aria-valuenow', '85.7');
@@ -76,6 +78,34 @@ describe('HabitResultRow', () => {
     expect(screen.getByText(label)).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', tone);
     expect(container.firstElementChild).toHaveAttribute('data-result', result);
+  });
+
+  it('says the result and the compliance in words, so colour is not the only cue (WCAG 1.4.1)', () => {
+    render(<HabitResultRow {...reading} result="failed" resultLabel="Failed" compliance={42.9} />);
+    expect(screen.getByText('Failed')).toBeInTheDocument();
+    expect(screen.getByText('43% compliance')).toBeInTheDocument();
+  });
+
+  it('keeps the pills, the compliance and the figures at 4.5:1, in light and dark (WCAG 1.4.3)', () => {
+    const pairs = [
+      ['reward-text', 'reward-subtle'],
+      ['success-text', 'success-subtle'],
+      ['danger-text', 'danger-subtle'],
+      ['info-text', 'info-subtle'],
+      ['fg-muted', 'surface-sunken'],
+      ['fg', 'surface'],
+      ['fg-muted', 'surface'],
+      ['fg', 'bg'],
+      ['fg-muted', 'bg'],
+    ] as const;
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const [text, background] of pairs)
+        expect(
+          contrastRatio(color[text], color[background]),
+          `${text} on ${background} in ${mode}`,
+        ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('shows only the name and the result of a habit that is not evaluated', () => {

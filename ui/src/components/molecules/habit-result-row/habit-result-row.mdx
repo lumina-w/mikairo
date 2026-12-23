@@ -31,9 +31,11 @@ HabitResultRow renders four other components of the library: a [Text](?path=/doc
 6. **Compliance:** a [ProgressBar](?path=/docs/atoms-progressbar--docs) 4 px high filled to `compliance` out of 100, followed by the line `complianceText` builds from the percentage, in the `body-sm` style with tabular figures.
 7. **Figures:** a description list in the `caption` style: each name in `fg-muted`, each value in `fg` with tabular figures, in the order due, met, at target, total, average and best streak. The average is left out when it is `null`.
 
-<ThemePreview of={HabitResultRowStories.Playground} />
+<ThemePreview of={HabitResultRowStories.Playground} layout="light" />
 
 ## Variants
+
+A habit with a result for the period, or one whose frequency is longer than the report.
 
 ### Evaluated
 
@@ -43,8 +45,21 @@ The habit has a result for the period, from its horizon or from its day results 
 
 **When not to use:** a habit with `result` `not_evaluated`; it has no figures to show.
 
-<ThemePreview of={HabitResultRowStories.Playground} />
-<ThemePreview of={HabitResultRowStories.Time} />
+<ThemePreview of={HabitResultRowStories.Time} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Compliance bar',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-size-progress-track-sm',
+      value: 'size sm',
+    },
+    { part: 'Compliance line', token: '--mk-text-style-body-sm', utility: 'text-style-body-sm' },
+    { part: 'Gap between figures', token: '--mk-space-4', utility: 'gap-x-4' },
+  ]}
+/>
 
 ### Not evaluated
 
@@ -54,117 +69,252 @@ The habit's frequency is longer than the report, so it has no result, no complia
 
 **When not to use:** a habit that simply had nothing due; it is evaluated, with 0 due.
 
-<ThemePreview of={HabitResultRowStories.NotEvaluated} />
-<ThemePreview of={HabitResultRowStories.NotEvaluatedDescribed} />
+<ThemePreview of={HabitResultRowStories.NotEvaluatedDescribed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-surface-sunken',
+      value: 'neutral, CircleDashed',
+    },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        HabitResultRow has one size: the full width of its container, with 12 px above and below and
-        12 px between its lines. The name wraps, the pills follow it on the first line and move
-        under it when there is no room, and the figures wrap onto more lines. The row has no
-        controls, so it has no tap targets.
-      </td>
-      <ThemePreview of={HabitResultRowStories.Time} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+HabitResultRow has one size; its height follows the name and the figures.
+
+### Default
+
+The full width of its container, with 12 px above and below and 12 px between its lines. The name wraps, the pills follow it on the first line and move under it when there is no room, and the figures wrap onto more lines. The row has no controls, so it has no tap targets.
+
+**When to use:** every habit of a report.
+
+**When not to use:** a habit row with actions; the report row is read only.
+
+<ThemePreview of={HabitResultRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding, gap between lines', token: '--mk-space-3', utility: 'gap-3 py-3' },
+    { part: 'Gap in a line', token: '--mk-gap-stack', utility: 'gap-x-stack' },
+    { part: 'Gap between pills', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Approved at target</td>
-      <td>
-        <code>result</code> is <code>approved_target</code>: the pill is <code>gold</code> with a
-        trophy and the bar fills in <code>achievement</code>.
-      </td>
-      <ThemePreview of={HabitResultRowStories.ApprovedTarget} layout="cells" />
-    </tr>
-    <tr>
-      <td>Approved</td>
-      <td>
-        <code>result</code> is <code>approved</code>: the pill is <code>success</code> with a check
-        and the bar fills in <code>success</code>.
-      </td>
-      <ThemePreview of={HabitResultRowStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Failed</td>
-      <td>
-        <code>result</code> is <code>failed</code>: the pill is <code>danger</code> with a cross and
-        the bar fills in <code>warning</code>.
-      </td>
-      <ThemePreview of={HabitResultRowStories.Failed} layout="cells" />
-    </tr>
-    <tr>
-      <td>Not evaluated</td>
-      <td>
-        <code>result</code> is <code>not_evaluated</code>: the pill is <code>neutral</code> with a
-        dashed circle, and the bar and the figures are left out.
-      </td>
-      <ThemePreview of={HabitResultRowStories.NotEvaluated} layout="cells" />
-    </tr>
-    <tr>
-      <td>Freeze used</td>
-      <td>
-        <code>protectedByFreeze</code>: an <code>info</code> pill with a shield says{' '}
-        <code>freezeLabel</code> after the result.
-      </td>
-      <ThemePreview of={HabitResultRowStories.FreezeUsed} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+One state per result, and one for a freeze. The row has no hover, focus or disabled state, since nothing in it is a control. The bar's fill moves to a new value with the `base` duration; under reduced motion the duration is 0, so the fill jumps to its new width.
 
-The bar's fill moves to a new value with the `base` duration; under reduced motion the duration is 0, so the fill jumps to its new width. The colours of the pill and the bar only repeat the result, which the pill says in words. The row has no hover, focus or disabled state, since nothing in it is a control.
+### Approved at target
+
+`result` is `approved_target`: the pill is `gold` with a trophy and the bar fills in `achievement`.
+
+**When to use:** a habit met at its target, as the report computed it.
+
+**When not to use:** a habit met without reaching the target; it is `approved`.
+
+<ThemePreview of={HabitResultRowStories.ApprovedTarget} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-reward-subtle',
+      value: 'gold, Trophy',
+    },
+    {
+      part: 'Fill',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-color-achievement',
+      utility: 'bg-achievement',
+    },
+  ]}
+/>
+
+### Approved
+
+`result` is `approved`: the pill is `success` with a check and the bar fills in `success`.
+
+**When to use:** a habit that reached the compliance the report asks for.
+
+**When not to use:** a habit below it; it is `failed`.
+
+<ThemePreview of={HabitResultRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, CircleCheck',
+    },
+    { part: 'Fill', component: 'Atoms/ProgressBar', token: '--mk-color-success' },
+  ]}
+/>
+
+### Failed
+
+`result` is `failed`: the pill is `danger` with a cross and the bar fills in `warning`.
+
+**When to use:** a habit that ended the period below the compliance the report asks for.
+
+**When not to use:** a habit not evaluated; it has no result.
+
+<ThemePreview of={HabitResultRowStories.Failed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-danger-subtle',
+      value: 'danger, CircleX',
+    },
+    { part: 'Fill', component: 'Atoms/ProgressBar', token: '--mk-color-warning' },
+  ]}
+/>
+
+### Not evaluated
+
+`result` is `not_evaluated`: the pill is `neutral` with a dashed circle, and the bar and the figures are left out.
+
+**When to use:** a habit whose frequency is longer than the report.
+
+**When not to use:** a habit with 0 due; it is evaluated.
+
+<ThemePreview of={HabitResultRowStories.NotEvaluated} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Result',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-fg-muted',
+      value: 'neutral',
+    },
+  ]}
+/>
+
+### Freeze used
+
+`protectedByFreeze`: an `info` pill with a shield says `freezeLabel` after the result.
+
+**When to use:** a habit with a day protected by a streak freeze in the period.
+
+**When not to use:** a habit without a protected day; leave the pill out.
+
+<ThemePreview of={HabitResultRowStories.FreezeUsed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Freeze',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'info, ShieldCheck',
+    },
+  ]}
+/>
+
+## Responsive
+
+The row fills its container at every size; the name, the pills and the figures wrap.
+
+### Phone
+
+Below 768 px a long name wraps, the pills move under it when there is no room, and the figures wrap onto more lines.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={HabitResultRowStories.FreezeUsed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'First line', utility: 'flex flex-wrap', value: 'pills under the name' },
+    { part: 'Figures', utility: 'flex flex-wrap gap-y-1', value: 'wrap onto more lines' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the name and the pills share the first line and the figures fit one line in a report column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitResultRowStories.Time} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex flex-col', value: 'width of the report column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the bar stretches with the row and the compliance line keeps its width.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitResultRowStories.Failed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar', component: 'Atoms/ProgressBar', value: 'fills the line' },
+    { part: 'Compliance line', utility: 'flex-none whitespace-nowrap' },
+  ]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Name', token: '--mk-text-style-label' },
-    { part: 'Description, figures', token: '--mk-text-style-caption' },
-    { part: 'Description, figure names', token: '--mk-color-fg-muted' },
-    { part: 'Figure values', token: '--mk-color-fg' },
-    { part: 'Compliance line', token: '--mk-text-style-body-sm' },
-    { part: 'Dot alignment', token: '--mk-text-style-label-line-height' },
-    { part: 'Padding, gap between lines', token: '--mk-space-3' },
-    { part: 'Gap in a line', token: '--mk-gap-stack' },
-    { part: 'Gap between pills', token: '--mk-space-1' },
-    { part: 'Gap between figures', token: '--mk-space-4' },
-    { part: 'Gap after the dot', token: '--mk-space-2' },
-    { part: 'Divider', token: '--mk-color-border' },
-    { part: 'Track', token: '--mk-color-track' },
-    { part: 'Track height', token: '--mk-size-progress-track-sm' },
-    { part: 'Fill motion', token: '--mk-motion-duration-base' },
-    { part: 'Fill, approved at target', token: '--mk-color-achievement' },
-    { part: 'Fill, approved', token: '--mk-color-success' },
-    { part: 'Fill, failed', token: '--mk-color-warning' },
-    { part: 'Result, approved at target', token: '--mk-color-reward-subtle' },
-    { part: 'Result, approved', token: '--mk-color-success-subtle' },
-    { part: 'Result, failed', token: '--mk-color-danger-subtle' },
-    { part: 'Result, not evaluated', token: '--mk-color-surface-sunken' },
-    { part: 'Freeze', token: '--mk-color-info-subtle' },
-    { part: 'Pill height', token: '--mk-size-status-pill' },
+    {
+      part: 'Name',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    {
+      part: 'Description, figures',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    {
+      part: 'Description, figure names',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+    { part: 'Figure values', token: '--mk-color-fg', utility: 'text-fg tabular-nums' },
+    {
+      part: 'Dot alignment',
+      component: 'Atoms/CategoryDot',
+      token: '--mk-text-style-label-line-height',
+    },
+    { part: 'Gap after the dot', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Divider', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Track', component: 'Atoms/ProgressBar', token: '--mk-color-track' },
+    { part: 'Fill motion', component: 'Atoms/ProgressBar', token: '--mk-motion-duration-base' },
+    { part: 'Pill height', component: 'Atoms/StatusPill', token: '--mk-size-status-pill' },
   ]}
 />
 
@@ -176,10 +326,10 @@ The bar's fill moves to a new value with the `base` duration; under reduced moti
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The figures are a description list of names and values, and the compliance is a `progressbar` named by the habit. Verified by `src/components/molecules/habit-result-row/habit-result-row.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The result is said in words in the pill, and the compliance in words next to the bar; their colours only repeat them. Verified by `src/components/molecules/habit-result-row/habit-result-row.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The pills use the `-text` colour of each tone on its `-subtle` background. Verified by `e2e/components.a11y.spec.ts`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar is named by the habit and gives its value in words with `complianceText`, such as "86% compliance". Verified by `src/components/molecules/habit-result-row/habit-result-row.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The figures are a description list of names and values, and the compliance is a `progressbar` named by the habit.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The result is said in words in the pill, and the compliance in words next to the bar; their colours only repeat them.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The pills use the `-text` colour of each tone on its `-subtle` background.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and value. The bar is named by the habit and gives its value in words with `complianceText`, such as "86% compliance".
 
 <table>
   <thead>
