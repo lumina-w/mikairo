@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'msw';
 import { env, type MockModule } from '@/app/env/env';
 import { authHandlers } from '@/mocks/handlers/auth';
+import { backlogHandlers } from '@/mocks/handlers/backlog';
 import { catalogHandlers } from '@/mocks/handlers/catalog';
 import { gamificationHandlers } from '@/mocks/handlers/gamification';
 import { exampleHandlers } from '@/mocks/handlers/generic';
@@ -15,6 +16,7 @@ const stateful: { module: MockModule; handlers: RequestHandler[] }[] = [
   { module: 'me', handlers: meHandlers },
   { module: 'wallet', handlers: gamificationHandlers },
   { module: 'habits', handlers: categoryHabitHandlers },
+  { module: 'habits', handlers: backlogHandlers },
   { module: 'sync', handlers: syncHandlers },
   { module: 'reports', handlers: reportHandlers },
   { module: 'catalog', handlers: catalogHandlers },

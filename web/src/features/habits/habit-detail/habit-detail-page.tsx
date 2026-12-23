@@ -12,7 +12,7 @@ import {
 import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useMe } from '@/features/account/use-me';
 import { useLifeTree } from '@/features/categories/use-life-tree';
 import { HabitActions } from '@/features/habits/habit-detail/habit-actions';
@@ -20,11 +20,13 @@ import { HabitHistory } from '@/features/habits/habit-detail/habit-history';
 import { HabitSummary } from '@/features/habits/habit-detail/habit-summary';
 import { useGoals, useLabels } from '@/features/habits/habit-form/use-habit-form-data';
 import { branchesOf } from '@/features/habits/habit-list/habit-groups';
+import { HabitPlan } from '@/features/habits/habit-plan/habit-plan';
 import { useHabit } from '@/features/habits/use-habits';
 import { isApiError } from '@/shared/api/problem';
+import { useOnline } from '@/shared/hooks/use-online';
 import { todayIn } from '@/shared/lib/dates';
 
-const TABS = ['summary', 'history'] as const;
+const TABS = ['summary', 'history', 'plan'] as const;
 type Tab = (typeof TABS)[number];
 
 function nameIn(item: { name_es: string | null; name_en: string | null }, locale: string): string {
@@ -43,7 +45,9 @@ export function HabitDetailPage() {
   const labels = useLabels();
   const goals = useGoals();
   const me = useMe();
-  const [tab, setTab] = useState<Tab>('summary');
+  const online = useOnline();
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(searchParams.get('tab') === 'plan' ? 'plan' : 'summary');
   const [failure, setFailure] = useState<string | null>(null);
   const today = me.data ? todayIn(me.data.timezone) : '';
 
@@ -179,6 +183,28 @@ export function HabitDetailPage() {
               label: t('history.title'),
               panel: tab === 'history' ? <HabitHistory habit={data} today={today} /> : null,
             },
+            ...(data.link_type === 'calendar'
+              ? [
+                  {
+                    value: 'plan',
+                    label: t('plan.tab'),
+                    panel:
+                      tab === 'plan' ? (
+                        <HabitPlan
+                          habitId={data.id}
+                          online={online}
+                          block={
+                            data.status === 'archived'
+                              ? { kind: 'archived', reason: t('plan.archived') }
+                              : online
+                                ? null
+                                : { kind: 'offline', reason: t('plan.offline') }
+                          }
+                        />
+                      ) : null,
+                  },
+                ]
+              : []),
           ]}
         />
       </Stack>

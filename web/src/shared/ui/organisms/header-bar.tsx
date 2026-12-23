@@ -64,7 +64,7 @@ export function HeaderBar({
           <span className="truncate text-xs font-medium text-ink-2">{weekRange}</span>
         ) : null}
       </div>
-      {miniTimer ? <div className="hidden md:block">{miniTimer}</div> : null}
+      {miniTimer ? <div className="hidden lg:block">{miniTimer}</div> : null}
       <SyncIndicator
         state={sync.state}
         online={sync.online}

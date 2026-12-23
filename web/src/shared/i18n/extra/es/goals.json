@@ -262,6 +262,20 @@
     "results": "Resultado por métrica",
     "subgoals": "Submetas",
     "offlineReason": "Necesitas conexión para esto.",
-    "lockedReason": "El horizonte está bloqueado: desbloquéalo primero en la tienda."
+    "lockedReason": "El horizonte está bloqueado: desbloquéalo primero en la tienda.",
+    "backlog": {
+      "title": "Planes de los hábitos",
+      "edit": "Editar",
+      "done_one": "{{n}} hecho",
+      "done_other": "{{n}} hechos",
+      "pending_one": "{{n}} pendiente",
+      "pending_other": "{{n}} pendientes",
+      "progress": "Plan de {{habit}}",
+      "progressText": "{{done}} de {{total}} elementos hechos",
+      "items": "Pendientes de {{name}}",
+      "readOnly": "Se edita en el hábito",
+      "none": "Esta meta no tiene hábitos de calendario."
+    },
+    "plan": "Plan"
   }
 }

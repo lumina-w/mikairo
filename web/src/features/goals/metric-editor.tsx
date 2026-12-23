@@ -28,6 +28,7 @@ export function MetricEditor({
   index,
   metric,
   habits,
+  planAvailable,
   problems,
   removable,
   onChange,
@@ -37,6 +38,8 @@ export function MetricEditor({
   metric: MetricDraft;
   /** The habits linked in the form, the only ones a process metric can follow (decision 4). */
   habits: readonly { id: string; title: string }[];
+  /** Whether a calendar habit is linked, so the plan progress source is offered (flow 15, decision 5). */
+  planAvailable: boolean;
   /** What to flag, once the person tried to save. */
   problems: readonly MetricProblem[];
   removable: boolean;
@@ -146,7 +149,9 @@ export function MetricEditor({
             onValueChange={(value) =>
               onChange({ source: PROCESS_SOURCES.find((source) => source === value) ?? '' })
             }
-            options={PROCESS_SOURCES.map((source) => ({
+            options={PROCESS_SOURCES.filter(
+              (source) => planAvailable || source !== 'plan_progress',
+            ).map((source) => ({
               value: source,
               label: t(`form.sources.${source}`),
             }))}

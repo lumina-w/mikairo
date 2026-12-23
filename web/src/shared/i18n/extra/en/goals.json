@@ -262,6 +262,20 @@
     "results": "Result per metric",
     "subgoals": "Sub-goals",
     "offlineReason": "You need a connection for this.",
-    "lockedReason": "The horizon is locked: unlock it in the shop first."
+    "lockedReason": "The horizon is locked: unlock it in the shop first.",
+    "backlog": {
+      "title": "Habit plans",
+      "edit": "Edit",
+      "done_one": "{{n}} done",
+      "done_other": "{{n}} done",
+      "pending_one": "{{n}} pending",
+      "pending_other": "{{n}} pending",
+      "progress": "Plan of {{habit}}",
+      "progressText": "{{done}} of {{total}} items done",
+      "items": "Pending in {{name}}",
+      "readOnly": "Edited in the habit",
+      "none": "This goal has no calendar habits."
+    },
+    "plan": "Plan"
   }
 }

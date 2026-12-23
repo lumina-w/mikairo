@@ -596,6 +596,9 @@ function GoalForm({
                 index={index}
                 metric={metric}
                 habits={habits.filter((habit) => draft.habits.includes(habit.id))}
+                planAvailable={habits.some(
+                  (habit) => habit.link_type === 'calendar' && draft.habits.includes(habit.id),
+                )}
                 problems={tried ? (metricIssues[index] ?? []) : []}
                 removable={draft.metrics.length > 1}
                 onChange={(patch) =>

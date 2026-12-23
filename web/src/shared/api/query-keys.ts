@@ -54,6 +54,7 @@ export const queryKeys = {
     history: (id: string, params: Record<string, unknown> = {}) =>
       ['habits', 'history', id, params] as const,
     reminders: (id: string) => ['habits', 'reminders', id] as const,
+    backlog: (id: string) => ['habits', 'backlog', id] as const,
   },
   logs: {
     all: ['logs'] as const,

@@ -25,15 +25,48 @@ const page = <T>(results: T[]): Page<T> => ({
 });
 const now = () => new Date().toISOString();
 
+/** Deep work, the calendar habit of the contract examples. */
+const DEEP_WORK = '5b4c3d2e-1f0a-4987-a654-32fedcba9876';
+
 /** In-memory stores seeded from the contract examples. */
 export const mockDb = {
   tree: example<LifeAreaTree[]>('getLifeAreaTree'),
   labels: example<Page<Label>>('listLabels').results,
   habits: withTimedHabit(example<Page<Habit>>('listHabits').results),
-  goals: [...example<Goal[]>('listGoals'), lastWeekGoal()],
+  goals: [...example<Goal[]>('listGoals').map(withPlan), lastWeekGoal()],
   goalLocks: example<GoalLock[]>('listGoalLocks'),
   readings: [] as MetricReading[],
 };
+
+/**
+ * The monthly goal also follows Deep work, the calendar habit, with a plan progress metric, so
+ * the Plan tabs of flow 15 have a backlog to show.
+ */
+function withPlan(goal: Goal): Goal {
+  const [metric] = goal.metrics;
+  if (!metric) return goal;
+  return {
+    ...goal,
+    habits: [...goal.habits, DEEP_WORK],
+    metrics: [
+      ...goal.metrics,
+      {
+        ...metric,
+        id: '2c3d4e5f-6a7b-4c8d-9e0f-1a2b3c4d5e6f',
+        title: 'Plan de entrenamiento',
+        kind: 'process',
+        process_source: 'plan_progress',
+        unit: 'percent',
+        start_value: null,
+        minimum: 50,
+        target: 100,
+        current_value: 25,
+        progress_pct: 50,
+        sort_order: 1,
+      },
+    ],
+  };
+}
 
 /**
  * A weekly goal of last week, inside its closing window and with its minimum reached, so the

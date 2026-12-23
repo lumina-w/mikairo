@@ -20,6 +20,7 @@ import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'rea
 import { useMe } from '@/features/account/use-me';
 import { GoalClosing } from '@/features/goals/goal-closing';
 import { inClosingWindow } from '@/features/goals/goal-periods';
+import { GoalPlan } from '@/features/goals/goal-plan';
 import { GoalMetrics } from '@/features/goals/goal-metrics';
 import { type Goal, useGoal } from '@/features/goals/use-goals';
 import { describeError } from '@/shared/api/describe-error';
@@ -27,7 +28,7 @@ import { useOnline } from '@/shared/hooks/use-online';
 import { formatLocalDate, todayIn, type WeekStartDay } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
 
-const TABS = ['summary', 'metrics', 'habits', 'closing'] as const;
+const TABS = ['summary', 'metrics', 'habits', 'plan', 'closing'] as const;
 type Tab = (typeof TABS)[number];
 const shortDate = { day: 'numeric', month: 'short' } as const;
 
@@ -125,11 +126,8 @@ export function GoalDetailPage() {
   const me = useMe();
   const online = useOnline();
   const goal = useGoal(id);
-  const titles =
-    useLiveQuery(
-      async () => new Map((await db.habits.toArray()).map((habit) => [habit.id, habit.title])),
-      [],
-    ) ?? new Map<string, string>();
+  const habits = useLiveQuery(() => db.habits.toArray(), []);
+  const titles = new Map((habits ?? []).map((habit) => [habit.id, habit.title]));
   const user = me.data;
 
   if (goal.isError)
@@ -178,6 +176,12 @@ export function GoalDetailPage() {
     start: formatLocalDate(data.period_start, i18n.language, shortDate),
     end: formatLocalDate(data.period_end, i18n.language, shortDate),
   });
+  // The plan reads the calendar habits of the goal and of its sub-goals (flow 15).
+  const family = new Set([...data.habits, ...data.subgoals.flatMap((subgoal) => subgoal.habits)]);
+  const calendarHabits = (habits ?? [])
+    .filter((habit) => habit.link_type === 'calendar' && family.has(habit.id))
+    .map((habit) => ({ id: habit.id, title: habit.title }));
+  const shown = TABS.filter((item) => item !== 'plan' || calendarHabits.length > 0);
   const panels: Record<Tab, () => ReactNode> = {
     summary: () => <Summary goal={data} />,
     metrics: () => (
@@ -190,6 +194,7 @@ export function GoalDetailPage() {
       />
     ),
     habits: () => <Habits goal={data} titles={titles} />,
+    plan: () => <GoalPlan goal={data} habits={calendarHabits} online={online} />,
     closing: () => <GoalClosing goal={data} today={today} online={online} habitTitles={titles} />,
   };
 
@@ -242,7 +247,7 @@ export function GoalDetailPage() {
           onValueChange={(value) =>
             setParams(isTab(value) ? { tab: value } : {}, { replace: true })
           }
-          items={TABS.map((item) => ({
+          items={shown.map((item) => ({
             value: item,
             label: t(`detail.${item}`),
             panel: item === tab ? panels[item]() : null,
