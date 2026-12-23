@@ -20,7 +20,7 @@ describe('RadioCardGroup', () => {
     expect(html).toContain('role="radiogroup"');
   });
 
-  it('names each radio by its title and describes it by its description', () => {
+  it('names each radio by its title and describes it by its description (WCAG 1.3.1)', () => {
     render(<RadioCardGroup legend="What do you want to do?" options={options} />);
     expect(screen.getByRole('radiogroup', { name: 'What do you want to do?' })).toBeInTheDocument();
     const build = screen.getByRole('radio', { name: 'Build habits' });
@@ -28,7 +28,7 @@ describe('RadioCardGroup', () => {
     expect(screen.getByRole('radio', { name: 'Both' })).not.toHaveAttribute('aria-describedby');
   });
 
-  it('checks a card from its title, stretched over the card, and marks it selected', async () => {
+  it('checks a card from its title, stretched over the card, and marks it selected (WCAG 2.5.8)', async () => {
     const onValueChange = vi.fn();
     render(
       <RadioCardGroup
@@ -49,7 +49,7 @@ describe('RadioCardGroup', () => {
     ).toHaveAttribute('data-tone', 'default');
   });
 
-  it('moves the choice with the arrow keys behind one tab stop', async () => {
+  it('moves the choice with the arrow keys behind one tab stop (WCAG 2.1.1)', async () => {
     render(
       <>
         <RadioCardGroup legend="What do you want to do?" options={options} defaultValue="build" />
@@ -66,7 +66,7 @@ describe('RadioCardGroup', () => {
     expect(screen.getByRole('button', { name: 'Continue' })).toHaveFocus();
   });
 
-  it('reads the hint then the error with the group and marks it invalid', () => {
+  it('reads the hint then the error with the group and marks it invalid (WCAG 3.3.1)', () => {
     render(
       <RadioCardGroup
         legend="What do you want to do?"
@@ -87,7 +87,7 @@ describe('RadioCardGroup', () => {
       expect(radio).toHaveAttribute('aria-invalid', 'true');
   });
 
-  it('keeps a disabled card focusable, unchosen and says why only in its tooltip', async () => {
+  it('keeps a disabled card focusable, unchosen and says why only in its tooltip (WCAG 4.1.2)', async () => {
     render(
       <RadioCardGroup
         legend="What do you want to do?"
@@ -126,10 +126,21 @@ describe('RadioCardGroup', () => {
     expect(screen.getByText('What do you want to do?')).toHaveClass('sr-only');
   });
 
-  it('lays the cards in two columns from md and rings the card on keyboard focus', () => {
+  it('lays the cards in two columns from md and rings the card on keyboard focus (WCAG 2.4.7)', () => {
     render(<RadioCardGroup legend="What do you want to do?" options={options} columns={2} />);
     expect(screen.getByRole('radiogroup').className).toContain('@regular:grid-cols-2');
     const card = screen.getByRole('radio', { name: 'Both' }).closest('[data-tone]');
     expect(card?.className).toContain('has-[:focus-visible]:outline-action');
+  });
+
+  it('shows the radio dot on the chosen card, so the choice is not told by colour alone (WCAG 1.4.1)', () => {
+    render(
+      <RadioCardGroup legend="What do you want to do?" options={options} defaultValue="quit" />,
+    );
+    const quit = screen.getByRole('radio', { name: 'Quit habits' });
+    expect(quit).toBeChecked();
+    expect(quit.querySelector('[data-part="dot"]')).not.toBeNull();
+    const build = screen.getByRole('radio', { name: 'Build habits' });
+    expect(build.querySelector('[data-part="dot"]')).toBeNull();
   });
 });

@@ -41,9 +41,11 @@ It is built from these library components:
 6. **Description (optional):** a line under the title, which describes the radio.
 7. **Message (optional):** the hint and then the error, under the cards.
 
-<ThemePreview of={RadioCardGroupStories.Playground} />
+<ThemePreview of={RadioCardGroupStories.Playground} layout="light" />
 
 ## Variants
+
+Cards with a line that explains each answer, plain cards, or two columns of them.
 
 ### With descriptions
 
@@ -53,13 +55,18 @@ Each card has an icon, a title and a line that explains the answer.
 
 **When not to use:** answers the title already explains; use plain cards.
 
-<ThemePreview of={RadioCardGroupStories.Selected} />
+<ThemePreview of={RadioCardGroupStories.Selected} layout="rows" />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Title', token: '--mk-text-style-title' },
-    { part: 'Description', token: '--mk-text-style-body-sm' },
-    { part: 'Icon', token: '--mk-size-icon-md' },
+    {
+      part: 'Description',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-sm',
+      value: 'bodySm, muted',
+    },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-md', value: 'size md' },
   ]}
 />
 
@@ -69,11 +76,16 @@ Each card holds only its radio and its title.
 
 **When to use:** short answers that need no explanation.
 
-**When not to use:** two to four short answers that fit a bar; use a SegmentedControl.
+**When not to use:** two to four short answers that fit a bar; use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
 
-<ThemePreview of={RadioCardGroupStories.Plain} />
+<ThemePreview of={RadioCardGroupStories.Plain} layout="rows" />
 
-<ComponentTokens rows={[{ part: 'Title', token: '--mk-text-style-title' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-title', value: 'title' },
+  ]}
+/>
 
 ### Two columns
 
@@ -83,152 +95,286 @@ Each card holds only its radio and its title.
 
 **When not to use:** three answers or fewer, or long descriptions; one column reads better.
 
-<ThemePreview of={RadioCardGroupStories.TwoColumns} />
+<ThemePreview of={RadioCardGroupStories.TwoColumns} layout="rows" />
 
 <ComponentTokens
-  rows={[
-    { part: 'Gap', token: '--mk-space-3' },
-    { part: 'Group width for two columns', token: '--mk-container-modal' },
-  ]}
+  componentColumn
+  rows={[{ part: 'Columns', token: '--mk-container-modal', utility: '@regular:grid-cols-2' }]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>md</code> (default)
-      </td>
-      <td>
-        A step with a few answers: 16 px padding and the <code>title</code> text style.
-      </td>
-      <ThemePreview of={RadioCardGroupStories.Selected} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>
-        A denser list in a form: 12 px padding and the <code>label</code> text style.
-      </td>
-      <ThemePreview of={RadioCardGroupStories.Small} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Two paddings and title styles. Every card keeps the 44 px hit area of its Radio, and the whole card takes the click at every size.
 
-Every card keeps the 44 px hit area of its Radio, and the whole card takes the click at every size.
+### Medium
+
+`md`, the default: 16 px padding and the `title` text style.
+
+**When to use:** a step with a few answers.
+
+**When not to use:** a dense list in a form; use `sm`.
+
+<ThemePreview of={RadioCardGroupStories.Selected} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', component: 'Atoms/Card', token: '--mk-inset-card', value: 'padding md' },
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-title', value: 'title' },
+  ]}
+/>
+
+### Small
+
+`sm`: 12 px padding and the `label` text style.
+
+**When to use:** a denser list in a form.
+
+**When not to use:** an onboarding step; use `md`.
+
+<ThemePreview of={RadioCardGroupStories.Small} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', component: 'Atoms/Card', token: '--mk-space-3', value: 'padding sm' },
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-label', value: 'label' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>None chosen</td>
-      <td>
-        The person has not answered; every card is <code>default</code>.
-      </td>
-      <ThemePreview of={RadioCardGroupStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over a card that is not chosen: its border turns <code>fg-subtle</code>. A
-        disabled card does not change.
-      </td>
-      <ThemePreview of={RadioCardGroupStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        A radio has keyboard focus: the focus outline goes around its whole card, in place of the
-        circle.
-      </td>
-      <ThemePreview of={RadioCardGroupStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Chosen (<code>value</code>, <code>defaultValue</code>)
-      </td>
-      <td>
-        The card turns <code>selected</code>, on <code>action-subtle</code> with an{' '}
-        <code>action</code> border, and its radio shows the dot.
-      </td>
-      <ThemePreview of={RadioCardGroupStories.Selected} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        With hint (<code>hint</code>)
-      </td>
-      <td>A note under the cards, read with the group.</td>
-      <ThemePreview of={RadioCardGroupStories.WithHint} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Error (<code>error</code>)
-      </td>
-      <td>
-        The product sets an error, such as a required question left empty: the radios turn danger,
-        the group is marked invalid and the error is announced.
-      </td>
-      <ThemePreview of={RadioCardGroupStories.Invalid} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled answer (<code>options[].disabled</code>)
-      </td>
-      <td>
-        One answer cannot be chosen now: its card stays focusable, its title softens and its{' '}
-        <code>disabledReason</code> shows only in the radio's tooltip, on hover and on focus.
-      </td>
-      <ThemePreview of={RadioCardGroupStories.OptionDisabled} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled group (<code>disabled</code>)
-      </td>
-      <td>
-        The answer cannot change now, such as once a plan is ready: every card is disabled with the
-        group's <code>disabledReason</code>, and the chosen card keeps its tone.
-      </td>
-      <ThemePreview of={RadioCardGroupStories.Disabled} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Hidden legend (<code>legendHidden</code>)
-      </td>
-      <td>The step's heading already asks the question: the legend is read but not shown.</td>
-      <ThemePreview of={RadioCardGroupStories.LegendHidden} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+One state per choice, pointer, focus, message and permission.
+
+### None chosen
+
+The person has not answered; every card is `default`.
+
+**When to use:** a question with no answer yet.
+
+**When not to use:** to preselect an answer the person did not give.
+
+<ThemePreview of={RadioCardGroupStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', component: 'Atoms/Card', token: '--mk-color-border', value: 'tone default' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over a card that is not chosen: its border turns `fg-subtle`. A disabled card does not change.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark the chosen card; it turns selected.
+
+<ThemePreview of={RadioCardGroupStories.Hover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Border', token: '--mk-color-fg-subtle', utility: 'hover:border-fg-subtle' }]}
+/>
+
+### Focus
+
+A radio has keyboard focus: the focus outline goes around its whole card, in place of the circle.
+
+**When to use:** shown by itself when the keyboard reaches the group.
+
+**When not to use:** a pointer press; the outline shows for the keyboard only.
+
+<ThemePreview of={RadioCardGroupStories.Focus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Outline', token: '--mk-color-action', utility: 'outline-action' },
+    { part: 'Outline width', token: '--mk-border-width-focus' },
+    { part: 'Outline offset', token: '--mk-offset-focus' },
+  ]}
+/>
+
+### Chosen
+
+`value` or `defaultValue`: the card turns `selected`, on `action-subtle` with an `action` border, and its radio shows the dot.
+
+**When to use:** the answer the person picked.
+
+**When not to use:** more than one answer; use checkboxes.
+
+<ThemePreview of={RadioCardGroupStories.Selected} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Card',
+      component: 'Atoms/Card',
+      token: '--mk-color-action-subtle',
+      value: 'tone selected',
+    },
+    { part: 'Dot', component: 'Atoms/Radio', token: '--mk-color-action' },
+  ]}
+/>
+
+### With hint
+
+`hint`: a note under the cards, read with the group.
+
+**When to use:** a note that helps the person choose.
+
+**When not to use:** a note that repeats the legend.
+
+<ThemePreview of={RadioCardGroupStories.WithHint} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Hint',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-fg-muted',
+      value: 'helper',
+    },
+  ]}
+/>
+
+### Error
+
+`error`: the product sets an error, such as a required question left empty. The radios turn danger, the group is marked invalid and the error is announced.
+
+**When to use:** a required question the person skipped.
+
+**When not to use:** before the person tries to continue.
+
+<ThemePreview of={RadioCardGroupStories.Invalid} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Radios', component: 'Atoms/Radio', token: '--mk-color-danger', value: 'invalid' },
+    {
+      part: 'Error',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-danger-text',
+      value: 'error',
+    },
+  ]}
+/>
+
+### Disabled answer
+
+`options[].disabled`: one answer cannot be chosen now. Its card stays focusable, its title softens and its `disabledReason` shows only in the radio's tooltip, on hover and on focus.
+
+**When to use:** an answer locked for a reason the person can wait out.
+
+**When not to use:** an answer that never applies; leave it out.
+
+<ThemePreview of={RadioCardGroupStories.OptionDisabled} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-color-fg-subtle', value: 'tone subtle' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+### Disabled group
+
+`disabled`: the answer cannot change now, such as once a plan is ready. Every card is disabled with the group's `disabledReason`, and the chosen card keeps its tone.
+
+**When to use:** a choice fixed by a later step.
+
+**When not to use:** a single locked answer; disable that option.
+
+<ThemePreview of={RadioCardGroupStories.Disabled} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Radios',
+      component: 'Atoms/Radio',
+      token: '--mk-opacity-disabled',
+      value: 'aria-disabled',
+    },
+  ]}
+/>
+
+### Hidden legend
+
+`legendHidden`: the step's heading already asks the question, so the legend is read but not shown.
+
+**When to use:** a step whose heading is the question.
+
+**When not to use:** a form with several groups; show each legend.
+
+<ThemePreview of={RadioCardGroupStories.LegendHidden} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Legend', component: 'Atoms/VisuallyHidden', value: 'read, not shown' }]}
+/>
+
+## Responsive
+
+The group fills its column; two columns depend on the group's own width.
+
+### Phone
+
+Below 768 px the cards stack in one column and their descriptions wrap.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={RadioCardGroupStories.Selected} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Cards', utility: 'grid gap-3', value: 'one column' }]}
+/>
+
+### Tablet
+
+From 768 px a group of `columns={2}` that is 480 px wide or more lays its cards in two columns.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={RadioCardGroupStories.TwoColumns} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Group', utility: '@container', value: 'reads its own width' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing more changes; a single-column group keeps the width of its form.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={RadioCardGroupStories.WithHint} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Group', value: 'width of the form' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Card radius', token: '--mk-radius-card' },
-    { part: 'Card padding (md)', token: '--mk-inset-card' },
-    { part: 'Hover border', token: '--mk-color-fg-subtle' },
-    { part: 'Chosen card', token: '--mk-color-action-subtle' },
-    { part: 'Focus outline', token: '--mk-color-action' },
-    { part: 'Hit area', token: '--mk-size-tap' },
+    { part: 'Card radius', component: 'Atoms/Card', token: '--mk-radius-card' },
+    { part: 'Gap between cards', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Hit area', component: 'Atoms/Label', utility: 'after:inset-0', value: 'whole card' },
+    { part: 'Legend', component: 'Atoms/Text', token: '--mk-text-style-label', value: 'label' },
   ]}
 />
 
@@ -240,13 +386,13 @@ Pass `value` with `onValueChange` to own the answer, or `defaultValue` to leave 
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The group is a fieldset named by its legend, each radio is named by its title and described by its description, and the hint and the error describe the group. Verified by `src/components/molecules/radio-card-group/radio-card-group.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The chosen card also shows the radio's dot. Verified by `src/components/atoms/radio/radio.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. The group is one tab stop and the arrow keys move the answer. Verified by `src/components/molecules/radio-card-group/radio-card-group.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Keyboard focus is visible. The focus outline goes around the whole card. Verified by `e2e/components.a11y.spec.ts`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The whole card takes the click. Verified by `e2e/components.a11y.spec.ts`.
-- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. The error marks the group and its radios invalid, describes the group and is announced. Verified by `src/components/molecules/radio-card-group/radio-card-group.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each radio exposes its name, its checked state and `aria-invalid`; a disabled one is `aria-disabled` and described by its reason. Verified by `src/components/molecules/radio-card-group/radio-card-group.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The group is a fieldset named by its legend, each radio is named by its title and described by its description, and the hint and the error describe the group.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The chosen card also shows the radio's dot.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. The group is one tab stop and the arrow keys move the answer.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Keyboard focus is visible. The focus outline goes around the whole card.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The whole card takes the click.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. The error marks the group and its radios invalid, describes the group and is announced.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each radio exposes its name, its checked state and `aria-invalid`; a disabled one is `aria-disabled` and described by its reason.
 
 <table>
   <thead>
