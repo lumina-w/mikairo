@@ -7733,6 +7733,7 @@ components:
               additionalProperties: false
         current:
           type: object
+          additionalProperties: true
           description: 'On `409 stale_update`: the current server version of the resource.'
         purge_after:
           type: string
