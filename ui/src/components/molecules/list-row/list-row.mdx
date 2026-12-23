@@ -38,222 +38,331 @@ A list row is one line of a settings group or a list: the language, a connected 
 4. **Value:** an optional short value at the end, in the `body-sm` text style and `fg-muted`, with tabular figures.
 5. **Control:** the chevron, the external mark, the [Switch](?path=/docs/atoms-switch--docs), the [Checkbox](?path=/docs/atoms-checkbox--docs) (at the start) or the `action`.
 
-<ThemePreview of={ListRowStories.Playground} />
+<ThemePreview of={ListRowStories.Playground} layout="light" />
 
 ## Variants
 
-### Static (`none`)
+One variant per `control`: a static row, a row that navigates inside the app or to another site, or a row that holds a switch, a checkbox or a button.
 
-The default: a row with no control, which may show a `value`, such as the time zone or the last sync.
+### Static
+
+`control="none"`, the default: a row with no control, which may show a `value`, such as the time zone or the last sync.
 
 **When to use:** a fact the person reads but does not change from here.
 
 **When not to use:** a value the person can change; make the row navigate to where it changes.
 
-<ThemePreview of={ListRowStories.Playground} />
-
-<ThemePreview of={ListRowStories.ValueOnly} />
+<ThemePreview of={ListRowStories.Playground} layout="rows" />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Value', token: '--mk-text-style-body-sm' },
-    { part: 'Value', token: '--mk-color-fg-muted' },
+    { part: 'Value', token: '--mk-text-style-body-sm', utility: 'text-style-body-sm' },
+    { part: 'Value colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted tabular-nums' },
   ]}
 />
 
-### Chevron (`chevron`)
+### Chevron
 
-The whole row is a link, with `href` or a router link through `asChild`, or a button with `onClick`. A chevron ends it, after the optional `value`; it points the other way in a right-to-left page.
+`control="chevron"`: the whole row is a link, with `href` or a router link through `asChild`, or a button with `onClick`. A chevron ends it, after the optional `value`; it points the other way in a right-to-left page.
 
 **When to use:** a row that opens a sub-page, such as Language, or a sheet, such as the profile.
 
 **When not to use:** a change that applies on the row itself; use a switch or a checkbox.
 
-<ThemePreview of={ListRowStories.ChevronLink} />
-
-<ThemePreview of={ListRowStories.ChevronButton} />
+<ThemePreview of={ListRowStories.ChevronLink} layout="rows" />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Chevron', token: '--mk-color-fg-subtle' },
-    { part: 'Row on hover', token: '--mk-color-surface-sunken' },
+    {
+      part: 'Chevron',
+      component: 'Atoms/Icon',
+      token: '--mk-color-fg-subtle',
+      value: 'ChevronRight',
+    },
   ]}
 />
 
-### External (`external`)
+### External
 
-The whole row is a link to another site that opens in a new tab: an external mark ends it, and `externalLabel` follows the title for assistive technology.
+`control="external"`: the whole row is a link to another site that opens in a new tab. An external mark ends it, and `externalLabel` follows the title for assistive technology.
 
 **When to use:** the policies, the help centre or the calendar of the provider.
 
 **When not to use:** a page of the app; use `chevron`.
 
-<ThemePreview of={ListRowStories.External} />
-
-<ThemePreview of={ListRowStories.ExternalPlain} />
+<ThemePreview of={ListRowStories.External} layout="rows" />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'External mark', token: '--mk-size-icon-sm' },
-    { part: 'External mark', token: '--mk-color-fg-subtle' },
+    {
+      part: 'External mark',
+      component: 'Atoms/Icon',
+      token: '--mk-size-icon-sm',
+      value: 'ExternalLink',
+    },
+    { part: 'Label', component: 'Atoms/VisuallyHidden', value: 'externalLabel' },
   ]}
 />
 
-### Switch (`switch`)
+### Switch
 
-A static row with a Switch at its end. The title names the switch and a click on it turns the switch; the description describes it.
+`control="switch"`: a static row with a Switch at its end. The title names the switch and a click on it turns the switch; the description describes it.
 
 **When to use:** a setting that applies at once, such as the reminders of each habit.
 
 **When not to use:** several items to pick from a list; use `checkbox`.
 
-<ThemePreview of={ListRowStories.SwitchOn} />
-
-<ThemePreview of={ListRowStories.SwitchOff} />
+<ThemePreview of={ListRowStories.SwitchOn} layout="rows" />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Switch track on', token: '--mk-color-action' },
-    { part: 'Switch track off', token: '--mk-color-border-control' },
+    { part: 'Track on', component: 'Atoms/Switch', token: '--mk-color-action' },
+    { part: 'Track off', component: 'Atoms/Switch', token: '--mk-color-border-control' },
   ]}
 />
 
-### Checkbox (`checkbox`)
+### Checkbox
 
-A static row with a Checkbox at its start, before the leading element. The title names the box and a click on it toggles the box.
+`control="checkbox"`: a static row with a Checkbox at its start, before the leading element. The title names the box and a click on it toggles the box.
 
 **When to use:** picking several items of a list, such as the calendars whose events can link to habits.
 
 **When not to use:** a single setting that applies at once; use `switch`.
 
-<ThemePreview of={ListRowStories.CheckboxOn} />
-
-<ThemePreview of={ListRowStories.CheckboxOff} />
+<ThemePreview of={ListRowStories.CheckboxOn} layout="rows" />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Box checked', token: '--mk-color-action' },
-    { part: 'Box', token: '--mk-color-border-control' },
+    { part: 'Box checked', component: 'Atoms/Checkbox', token: '--mk-color-action' },
+    { part: 'Box', component: 'Atoms/Checkbox', token: '--mk-color-border-control' },
   ]}
 />
 
-### Button (`button`)
+### Button
 
-A static row with the button the product passes in `action` at its end.
+`control="button"`: a static row with the button the product passes in `action` at its end.
 
 **When to use:** an action about the row that stays on the page, such as Sync now.
 
 **When not to use:** a row that opens somewhere; use `chevron`.
 
-<ThemePreview of={ListRowStories.WithButton} />
+<ThemePreview of={ListRowStories.WithButton} layout="rows" />
 
-<ThemePreview of={ListRowStories.WithButtonIcon} />
-
-<ComponentTokens rows={[{ part: 'Action', token: '--mk-size-control-sm' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Action', component: 'Atoms/Button', token: '--mk-size-control-sm', value: 'sm' }]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        ListRow has one size: the full width of its container, at least 44 px (<code>tap</code>)
-        high, with 10 px of padding above and below and 14 px (<code>inset-control</code>) at the
-        sides. A row with an icon tile or a description grows to fit them, and a long title or
-        description wraps while the value, the chevron and the control keep their place.
-      </td>
-      <ThemePreview of={ListRowStories.Wrapping} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Rows of a group sit in a list: <code>as="li"</code> inside a <code>ul</code>, with{' '}
-        <code>divider</code> on each row, draws a <code>border</code> line between each two rows and
-        none above the first.
-      </td>
-      <ThemePreview of={ListRowStories.Group} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+ListRow has one size; a row stands alone or sits in a group.
+
+### Default
+
+The full width of its container, at least 44 px (`tap`) high, with 10 px of padding above and below and 14 px (`inset-control`) at the sides. A row with an icon tile or a description grows to fit them, and a long title or description wraps while the value, the chevron and the control keep their place.
+
+**When to use:** every row of a settings page or a list of options.
+
+**When not to use:** a row of a domain list with its own facts, such as a habit; use its own row.
+
+<ThemePreview of={ListRowStories.Wrapping} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Height', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Padding at the sides', token: '--mk-inset-control', utility: 'px-inset-control' },
+    { part: 'Padding above and below', utility: 'py-2.5', value: '10 px' },
+  ]}
+/>
+
+### In a group
+
+Rows of a group sit in a list: `as="li"` inside a `ul`, with `divider` on each row, draws a `border` line between each two rows and none above the first.
+
+**When to use:** several settings in one card.
+
+**When not to use:** a single row; leave `divider` off.
+
+<ThemePreview of={ListRowStories.Group} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Divider',
+      token: '--mk-color-border',
+      utility: 'not-first:border-t border-border',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>The row is on the page and nothing has focus or a pointer.</td>
-      <ThemePreview of={ListRowStories.ChevronLink} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over a row that navigates: the whole row fills with <code>surface-sunken</code>
-        . A static row does not change; its control keeps its own hover.
-      </td>
-      <ThemePreview of={ListRowStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        A row that navigates has keyboard focus: the focus outline is drawn inside its edges, so a
-        card around the rows does not clip it. In a static row the control takes the focus.
-      </td>
-      <ThemePreview of={ListRowStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        On (<code>checked</code>)
-      </td>
-      <td>
-        The switch or the checkbox of the row is on, from <code>checked</code>,{' '}
-        <code>defaultChecked</code> or a click on the control or on the title.
-      </td>
-      <ThemePreview of={ListRowStories.SwitchOn} layout="cells" />
-    </tr>
-    <tr>
-      <td>Off</td>
-      <td>The switch or the checkbox of the row is off.</td>
-      <ThemePreview of={ListRowStories.CheckboxOff} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 ListRow has no disabled, error or loading state of its own: a Button passed in `action` keeps its disabled and loading states.
+
+### Rest
+
+The row is on the page and nothing has focus or a pointer.
+
+**When to use:** every row as the page shows it.
+
+**When not to use:** to mark a current choice; show it in the `value`.
+
+<ThemePreview of={ListRowStories.ChevronLink} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title', component: 'Atoms/Text', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Hover
+
+A pointer is over a row that navigates: the whole row fills with `surface-sunken`. A static row does not change; its control keeps its own hover.
+
+**When to use:** shown by itself under a pointer on a row that navigates.
+
+**When not to use:** a static row; it does nothing on a click.
+
+<ThemePreview of={ListRowStories.Hover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Row',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+    { part: 'Transition', token: '--mk-motion-duration-micro', utility: 'transition-control' },
+  ]}
+/>
+
+### Focus
+
+A row that navigates has keyboard focus: the focus outline is drawn inside its edges, so a card around the rows does not clip it. In a static row the control takes the focus.
+
+**When to use:** shown by itself when the keyboard reaches the row.
+
+**When not to use:** to draw another ring; the outline is global.
+
+<ThemePreview of={ListRowStories.Focus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline', token: '--mk-color-action', value: '2 px' },
+    { part: 'Offset', token: '--mk-border-width-focus', value: 'inside the edge' },
+  ]}
+/>
+
+### On
+
+The switch or the checkbox of the row is on, from `checked`, `defaultChecked` or a click on the control or on the title.
+
+**When to use:** a setting that is on, or an item that is picked.
+
+**When not to use:** a row with no switch or checkbox.
+
+<ThemePreview of={ListRowStories.SwitchOn} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Switch', component: 'Atoms/Switch', value: 'aria-checked true' }]}
+/>
+
+### Off
+
+The switch or the checkbox of the row is off.
+
+**When to use:** a setting that is off, or an item that is not picked.
+
+**When not to use:** a row with no switch or checkbox.
+
+<ThemePreview of={ListRowStories.CheckboxOff} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Checkbox', component: 'Atoms/Checkbox', value: 'unchecked' }]}
+/>
+
+## Responsive
+
+The row fills its container at every size; the title and the description wrap.
+
+### Phone
+
+Below 768 px a long title or description wraps under itself, while the value, the chevron and the control keep their place at the end.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={ListRowStories.Wrapping} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Text column', utility: 'min-w-0 flex-1', value: 'wraps' },
+    { part: 'Value', utility: 'shrink-0 whitespace-nowrap' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the title and the value fit one line in a settings column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ListRowStories.Group} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex w-full', value: 'width of the column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the row keeps the width of its card.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ListRowStories.External} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row', value: 'width of the card' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Height', token: '--mk-size-tap' },
-    { part: 'Padding at the sides', token: '--mk-inset-control' },
-    { part: 'Padding above and below', token: '--mk-space-2-5' },
-    { part: 'Gap', token: '--mk-gap-stack' },
-    { part: 'Title', token: '--mk-text-style-label' },
-    { part: 'Title', token: '--mk-color-fg' },
-    { part: 'Description', token: '--mk-text-style-caption' },
-    { part: 'Description', token: '--mk-color-fg-muted' },
-    { part: 'Icon tile', token: '--mk-size-control-sm' },
-    { part: 'Icon tile', token: '--mk-radius-control' },
-    { part: 'Icon tile', token: '--mk-color-surface-sunken' },
-    { part: 'Icon', token: '--mk-size-icon-md' },
-    { part: 'Divider', token: '--mk-color-border' },
-    { part: 'Focus outline', token: '--mk-border-width-focus' },
-    { part: 'Transition', token: '--mk-motion-duration-micro' },
+    { part: 'Gap', token: '--mk-gap-stack', utility: 'gap-stack' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    {
+      part: 'Description',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    { part: 'Description colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Icon tile', token: '--mk-size-control-sm', utility: 'size-control-sm' },
+    { part: 'Icon tile corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Icon tile fill', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-md' },
   ]}
 />
 
@@ -265,13 +374,13 @@ ListRow has no disabled, error or loading state of its own: a Button passed in `
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title names the switch or the checkbox through its label, and the description describes it through `aria-describedby`. Verified by `src/components/molecules/list-row/list-row.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The title is `fg`, the description and the value `fg-muted`, on `surface` and on `surface-sunken` on hover. Verified by `e2e/components.a11y.spec.ts`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. A row that navigates is one link or button, reached with Tab; a static row passes the focus to its control. Verified by `src/components/molecules/list-row/list-row.test.tsx`.
-- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. A link to another site says it opens in a new tab through `externalLabel`. Verified by `src/components/molecules/list-row/list-row.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). The keyboard focus indicator is visible. A row that navigates draws the focus outline inside its edges. Verified by `e2e/components.a11y.spec.ts`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every row is at least 44 px high, and the switch and the checkbox keep their 44 px hit areas. Verified by `src/components/molecules/list-row/list-row.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A row that navigates is named by its text; the switch exposes `aria-checked` and the checkbox `checked`. Verified by `src/components/molecules/list-row/list-row.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title names the switch or the checkbox through its label, and the description describes it through `aria-describedby`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The title is `fg`, the description and the value `fg-muted`, on `surface` and on `surface-sunken` on hover.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. A row that navigates is one link or button, reached with Tab; a static row passes the focus to its control.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. A link to another site says it opens in a new tab through `externalLabel`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). The keyboard focus indicator is visible. A row that navigates draws the focus outline inside its edges.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every row is at least 44 px high, and the switch and the checkbox keep their 44 px hit areas.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A row that navigates is named by its text; the switch exposes `aria-checked` and the checkbox `checked`.
 
 <table>
   <thead>

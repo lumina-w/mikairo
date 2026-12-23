@@ -7,6 +7,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { Button } from '@/components/atoms/button';
 import { CategoryDot } from '@/components/atoms/category-dot';
 import { ListRow } from '@/components/molecules/list-row';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 /** A stand-in for a router's Link: it renders an `a` from its `to`. */
 function RouterLink({ children, to, ...props }: ComponentProps<'a'> & { to: string }) {
@@ -30,7 +32,7 @@ describe('ListRow', () => {
     expect(html).not.toContain('<button');
   });
 
-  it('is at least 44 px high', () => {
+  it('is at least 44 px high (WCAG 2.5.8)', () => {
     const { container } = render(<ListRow title="Last sync" value="Today, 9:38" />);
     expect(container.querySelector('[data-control] > div')).toHaveClass('min-h-tap');
   });
@@ -59,6 +61,29 @@ describe('ListRow', () => {
     expect(link.querySelector('svg.lucide-chevron-right')).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('draws the focus outline of a row that navigates inside its edges (WCAG 2.4.7)', async () => {
+    const user = userEvent.setup();
+    render(<ListRow control="chevron" href="#language" title="Language" />);
+    await user.tab();
+    const link = screen.getByRole('link', { name: /Language/ });
+    expect(link).toHaveFocus();
+    expect(link).toHaveClass(
+      'focus-visible:outline-offset-[calc(var(--mk-border-width-focus)*-1)]',
+    );
+  });
+
+  it('keeps the title, the description and the value at 4.5:1, at rest and on hover, in light and dark (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const text of ['fg', 'fg-muted'] as const)
+        for (const background of ['surface', 'surface-sunken'] as const)
+          expect(
+            contrastRatio(color[text], color[background]),
+            `${text} on ${background} in ${mode}`,
+          ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('renders a router link as the row with asChild', () => {
     render(
       <ListRow control="chevron" asChild title="Language">
@@ -71,7 +96,7 @@ describe('ListRow', () => {
     expect(link).toHaveClass('min-h-tap');
   });
 
-  it('makes the whole row a button with onClick, reached with Tab and run with Enter', async () => {
+  it('makes the whole row a button with onClick, reached with Tab and run with Enter (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(<ListRow control="chevron" onClick={onClick} title="Profile" />);
@@ -84,7 +109,7 @@ describe('ListRow', () => {
     expect(onClick).toHaveBeenCalledTimes(2);
   });
 
-  it('opens an external link in a new tab and says so to assistive technology', () => {
+  it('opens an external link in a new tab and says so to assistive technology (WCAG 2.4.4)', () => {
     render(
       <ListRow
         control="external"
@@ -99,7 +124,7 @@ describe('ListRow', () => {
     expect(link.querySelector('svg.lucide-external-link')).not.toBeNull();
   });
 
-  it('adds a switch named by the title and described by the description', async () => {
+  it('adds a switch named by the title and described by the description (WCAG 1.3.1, 4.1.2)', async () => {
     const user = userEvent.setup();
     const onCheckedChange = vi.fn();
     render(
