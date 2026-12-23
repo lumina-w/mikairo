@@ -31,9 +31,11 @@ KpiCard renders no other component of the library: the `icon` the product passes
 4. **Value:** `value` formatted with `Intl.NumberFormat(locale, numberFormat)`, in the `kpi` font size (28 px on a 34 px line, `-0.02em` tracking) at the `semibold` weight, with tabular figures.
 5. **Delta:** the optional `delta`, 12 px at the `medium` weight, in the colour of `deltaTone`. Without `delta` the card has two lines.
 
-<ThemePreview of={KpiCardStories.Playground} />
+<ThemePreview of={KpiCardStories.Playground} layout="light" />
 
 ## Variants
+
+The card on `surface` or on gold for coins, with a delta tone that repeats what its words say and an icon tone that marks the indicator.
 
 ### Default
 
@@ -43,7 +45,16 @@ The card on `surface` with a `border`, the label in `fg-muted`.
 
 **When not to use:** the coins of the period; use `coins`.
 
-<ThemePreview of={KpiCardStories.Improvement} />
+<ThemePreview of={KpiCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Border', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Label', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
 
 ### Coins
 
@@ -56,59 +67,57 @@ The card on `surface` with a `border`, the label in `fg-muted`.
 <ThemePreview of={KpiCardStories.CoinsEarned} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Card', token: '--mk-color-reward-subtle' },
-    { part: 'Label and icon', token: '--mk-color-reward-text' },
+    { part: 'Card', token: '--mk-color-reward-subtle', utility: 'bg-reward-subtle' },
+    { part: 'Label and icon', token: '--mk-color-reward-text', utility: 'text-reward-text' },
   ]}
 />
 
-### Delta tones
+### Neutral delta
 
-`deltaTone` colours the delta line; `neutral` by default. The words of `delta` always say what moved, so the colour only repeats them.
+`deltaTone="neutral"`, the default: a detail of the figure, such as "14 h · 17 sessions", in `fg-muted`.
 
-<table>
-  <thead>
-    <tr>
-      <th>Tone</th>
-      <th>Use</th>
-      <th>Role</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>neutral</code>
-      </td>
-      <td>A detail of the figure, such as "14 h · 17 sessions".</td>
-      <td>
-        <code>fg-muted</code>
-      </td>
-      <ThemePreview of={KpiCardStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>improvement</code>
-      </td>
-      <td>The figure got better, such as "+6 pts vs. week 44".</td>
-      <td>
-        <code>success-text</code>
-      </td>
-      <ThemePreview of={KpiCardStories.Improvement} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>risk</code>
-      </td>
-      <td>Something needs attention, such as the names of the habits at risk.</td>
-      <td>
-        <code>warning-text</code>
-      </td>
-      <ThemePreview of={KpiCardStories.Risk} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+**When to use:** a delta that adds a detail and says nothing better or worse.
+
+**When not to use:** a change the person should notice; use `improvement` or `risk`.
+
+<ThemePreview of={KpiCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Delta', token: '--mk-color-fg-muted', utility: 'text-fg-muted' }]}
+/>
+
+### Improvement delta
+
+`deltaTone="improvement"`: the figure got better, such as "+6 pts vs. week 44", in `success-text`.
+
+**When to use:** a figure that improved against the period before.
+
+**When not to use:** a figure that stayed the same; use `neutral`.
+
+<ThemePreview of={KpiCardStories.Improvement} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Delta', token: '--mk-color-success-text', utility: 'text-success-text' }]}
+/>
+
+### Risk delta
+
+`deltaTone="risk"`: something needs attention, such as the names of the habits at risk, in `warning-text`.
+
+**When to use:** a figure the person should act on.
+
+**When not to use:** to scold; the words say what needs attention.
+
+<ThemePreview of={KpiCardStories.Risk} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Delta', token: '--mk-color-warning-text', utility: 'text-warning-text' }]}
+/>
 
 ### Icon tones
 
@@ -121,6 +130,7 @@ The card on `surface` with a `border`, the label in `fg-muted`.
 <ThemePreview of={KpiCardStories.DashboardRow} />
 
 <ComponentTokens
+  componentColumn
   rows={[
     { part: 'Icon, action', token: '--mk-color-action-text' },
     { part: 'Icon, streak', token: '--mk-color-streak-text' },
@@ -131,101 +141,150 @@ The card on `surface` with a `border`, the label in `fg-muted`.
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        KpiCard has one size: it fills the width its layout gives it and never sets a width of its
-        own, so the product lays the cards in a grid (two columns on a phone, five on a desktop
-        dashboard) and passes a grid span in <code>className</code>, such as the coins card across
-        both columns. Its height follows its lines, so a card without a delta is one line shorter. A
-        long label never wraps: it is cut with an ellipsis, and the full label is still read by
-        assistive technology.
-      </td>
-      <ThemePreview of={KpiCardStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+KpiCard has one size; it fills the width its layout gives it.
+
+### Default
+
+It never sets a width of its own, so the product lays the cards in a grid (two columns on a phone, five on a desktop dashboard) and passes a grid span in `className`, such as the coins card across both columns. Its height follows its lines, so a card without a delta is one line shorter.
+
+**When to use:** every indicator, in a grid cell.
+
+**When not to use:** a figure inside a sentence or a row; write it in the text.
+
+<ThemePreview of={KpiCardStories.Streak} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', token: '--mk-space-4', utility: 'px-4 py-3.5' },
+    { part: 'Gap between lines', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Gap after the icon', utility: 'gap-1.5', value: '6 px' },
+    { part: 'Icon', token: '--mk-size-icon-kpi', value: '14 px' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>
-        The card with a neutral delta. KpiCard is never interactive: it has no hover, focus, pressed
-        or disabled look.
-      </td>
-      <ThemePreview of={KpiCardStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Without a delta (<code>delta</code>)
-      </td>
-      <td>
-        No <code>delta</code> is passed: the card shows the label and the value only.
-      </td>
-      <ThemePreview of={KpiCardStories.WithoutDelta} layout="cells" />
-    </tr>
-    <tr>
-      <td>Long label</td>
-      <td>The label does not fit on one line: it is cut with an ellipsis after the icon.</td>
-      <ThemePreview of={KpiCardStories.LongLabel} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Another locale (<code>locale</code>)
-      </td>
-      <td>
-        The value is formatted for the locale the product passes, here <code>es-CO</code>, with its
-        own decimal and percent signs.
-      </td>
-      <ThemePreview of={KpiCardStories.Spanish} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+KpiCard is never interactive: it has no hover, focus, pressed or disabled look. Its states follow what it is given.
+
+### Rest
+
+The card with a neutral delta.
+
+**When to use:** every indicator with a line that explains it.
+
+**When not to use:** a figure with nothing to add; leave the delta out.
+
+<ThemePreview of={KpiCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Value', token: '--mk-color-fg', utility: 'text-fg tabular-nums' }]}
+/>
+
+### Without a delta
+
+No `delta` is passed: the card shows the label and the value only.
+
+**When to use:** a figure that explains itself, such as the coins balance.
+
+**When not to use:** a figure whose change matters; pass the delta.
+
+<ThemePreview of={KpiCardStories.WithoutDelta} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Delta', value: 'left out' }]} />
+
+### Long label
+
+The label does not fit on one line: it is cut with an ellipsis after the icon, and the full label is still read by assistive technology.
+
+**When to use:** shown by itself when a translated label is long.
+
+**When not to use:** to write a sentence as the label; keep it to two or three words.
+
+<ThemePreview of={KpiCardStories.LongLabel} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label', utility: 'truncate whitespace-nowrap', value: 'one line' }]}
+/>
+
+### Another locale
+
+The value is formatted for the locale the product passes, here `es-CO`, with its own decimal and percent signs.
+
+**When to use:** every card; pass the person's locale.
+
+**When not to use:** to format the value by hand; pass `numberFormat`.
+
+<ThemePreview of={KpiCardStories.Spanish} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Value', value: 'Intl.NumberFormat(locale)' }]} />
+
+## Responsive
+
+The card fills its grid cell at every size; the product decides how many cells a row has.
+
+### Phone
+
+Below 768 px the KPI row has two columns, and the coins card spans both.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={KpiCardStories.DashboardRow} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Grid', utility: 'grid-cols-2 col-span-2', value: 'set by the product' }]}
+/>
+
+### Tablet
+
+From 768 px the cells are wider; a long label shows more before its ellipsis.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={KpiCardStories.LongLabel} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', utility: 'min-w-0', value: 'width of the cell' }]}
+/>
+
+### Desktop
+
+From 1024 px the dashboard lays five cards in a row; each card keeps its look.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={KpiCardStories.Improvement} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Card', value: 'width of the cell' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Card', token: '--mk-color-surface' },
-    { part: 'Card', token: '--mk-color-border' },
-    { part: 'Card', token: '--mk-radius-card' },
-    { part: 'Padding and gaps', token: '--mk-space-1' },
-    { part: 'Icon', token: '--mk-size-icon-kpi' },
-    { part: 'Label', token: '--mk-color-fg-muted' },
-    { part: 'Label and delta', token: '--mk-font-size-xs' },
-    { part: 'Label and delta', token: '--mk-line-height-xs' },
-    { part: 'Label and delta', token: '--mk-font-weight-medium' },
-    { part: 'Value', token: '--mk-color-fg' },
-    { part: 'Value', token: '--mk-font-size-kpi' },
-    { part: 'Value', token: '--mk-line-height-kpi' },
-    { part: 'Value', token: '--mk-letter-spacing-kpi' },
-    { part: 'Value', token: '--mk-font-weight-semibold' },
-    { part: 'Delta, neutral', token: '--mk-color-fg-muted' },
-    { part: 'Delta, improvement', token: '--mk-color-success-text' },
-    { part: 'Delta, risk', token: '--mk-color-warning-text' },
+    { part: 'Card radius', token: '--mk-radius-card', utility: 'rounded-card' },
+    {
+      part: 'Label and delta',
+      token: '--mk-font-size-xs',
+      utility: 'text-xs',
+    },
+    { part: 'Label and delta weight', token: '--mk-font-weight-medium' },
+    { part: 'Value', token: '--mk-font-size-kpi', utility: 'text-kpi' },
+    { part: 'Value tracking', token: '--mk-letter-spacing-kpi' },
+    { part: 'Value weight', token: '--mk-font-weight-semibold' },
+    { part: 'Icon stroke', component: 'Atoms/Icon', value: '1.75' },
   ]}
 />
-
-The padding (16 and 14 px), the 4 px gap between the lines and the 6 px gap after the icon come from the spacing scale (steps of `space-1`). The icon is 14 px (`icon-kpi`), within the 16 px line of the label.
 
 ## Props
 
@@ -235,11 +294,10 @@ The padding (16 and 14 px), the 4 px gap between the lines and the 6 px gap afte
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The icon is `aria-hidden`, since the label names the indicator. Verified by `src/components/molecules/kpi-card/kpi-card.test.tsx`.
-- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order keeps the meaning. The label, the value and the delta are read in that order, as they are shown. Verified by `src/components/molecules/kpi-card/kpi-card.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The delta says in words what moved, such as "+6 pts vs. week 44" or the names of the habits at risk; `deltaTone` only repeats it. Verified by `src/components/molecules/kpi-card/kpi-card.test.tsx`, which reads the words of each tone.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The label, the value and every delta tone use the `fg`, `fg-muted` or a `-text` role on `surface` or `reward-subtle`, in both themes. Verified by the axe run of every story in light and dark in `e2e/components.a11y.spec.ts`.
-- [1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text). Text can be resized up to 200 percent. The card has no fixed height, so larger text makes it taller; the label is cut with an ellipsis instead of overflowing the card. Not yet verified by a test: the e2e suite does not zoom the text.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The icon is `aria-hidden`, since the label names the indicator.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order keeps the meaning. The label, the value and the delta are read in that order, as they are shown.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The delta says in words what moved, such as "+6 pts vs. week 44" or the names of the habits at risk; `deltaTone` only repeats it.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The label, the value and every delta tone use the `fg`, `fg-muted` or a `-text` role on `surface` or `reward-subtle`, in both themes.
 
 KpiCard takes no keyboard input: it is not focusable, and a screen reader reads its label, value and delta in the flow of the page, as the dashboard focus order in the design asks (KPI cards are not focusable).
 

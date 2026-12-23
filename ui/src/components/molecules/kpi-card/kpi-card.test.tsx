@@ -9,6 +9,8 @@ import {
   type KpiCardIconTone,
   type KpiCardProps,
 } from '@/components/molecules/kpi-card';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const required: KpiCardProps = {
   icon: Target,
@@ -25,7 +27,7 @@ describe('KpiCard', () => {
     expect(html).toContain('78%');
   });
 
-  it('reads the label, the value and the delta in that order', () => {
+  it('reads the label, the value and the delta in that order (WCAG 1.3.2)', () => {
     const { container } = render(
       <KpiCard {...required} delta="+6 pts vs. week 44" deltaTone="improvement" />,
     );
@@ -61,7 +63,7 @@ describe('KpiCard', () => {
     expect(screen.getByText('Habits at risk this week and the last')).toHaveClass('truncate');
   });
 
-  it('hides the icon from assistive technology', () => {
+  it('hides the icon from assistive technology (WCAG 1.1.1)', () => {
     const { container } = render(<KpiCard {...required} />);
     expect(container.querySelectorAll('svg')).toHaveLength(1);
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
@@ -88,6 +90,31 @@ describe('KpiCard', () => {
     const delta = screen.getByText('Self-study and Stretching');
     expect(delta).toHaveClass(colour);
     expect(delta).toHaveAttribute('data-tone', tone);
+  });
+
+  it('says what moved in the words of the delta, so colour is not the only cue (WCAG 1.4.1)', () => {
+    render(<KpiCard {...required} delta="+6 pts vs. week 44" deltaTone="improvement" />);
+    expect(screen.getByText('+6 pts vs. week 44')).toHaveAttribute('data-tone', 'improvement');
+  });
+
+  it('keeps the label, the value and every delta tone at 4.5:1, in light and dark (WCAG 1.4.3)', () => {
+    const pairs = [
+      ['fg', 'surface'],
+      ['fg-muted', 'surface'],
+      ['success-text', 'surface'],
+      ['warning-text', 'surface'],
+      ['fg', 'reward-subtle'],
+      ['reward-text', 'reward-subtle'],
+      ['fg-muted', 'reward-subtle'],
+    ] as const;
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const [text, background] of pairs)
+        expect(
+          contrastRatio(color[text], color[background]),
+          `${text} on ${background} in ${mode}`,
+        ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('gives the delta the neutral tone by default', () => {

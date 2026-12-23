@@ -17,7 +17,7 @@ const meta = {
   argTypes: { icon: { control: false }, numberFormat: { control: false } },
   decorators: [
     (Story, { parameters }) => (
-      <div className={`${parameters.row ? 'w-96' : 'w-60'} max-w-full p-4`}>
+      <div className={`w-full ${parameters.row ? 'max-w-96' : 'max-w-60'} p-4`}>
         <Story />
       </div>
     ),
