@@ -15,7 +15,7 @@ import esErrors from '@/shared/i18n/locales/es/errors.json';
 export const languages = ['es', 'en'] as const;
 export type Language = (typeof languages)[number];
 
-/** The 17 namespaces of the design handoff, one per screen area. */
+/** The 17 namespaces of the design handoff, one per screen area, plus the app's own (`extra/`). */
 export const namespaces = [
   'common',
   'auth',
@@ -34,6 +34,7 @@ export const namespaces = [
   'shop',
   'settings',
   'errors',
+  'stopwatch',
 ] as const;
 export type Namespace = (typeof namespaces)[number];
 

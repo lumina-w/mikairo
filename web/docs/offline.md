@@ -12,7 +12,7 @@ Code: `src/shared/offline/`.
 |---|---|---|
 | `subcategories` (the user's own), `labels`, `habits`, `habit_horizons`, `goals`, `goal_metrics`, `metric_readings`, `reminders`, `focus_presets`, `backlog_stages`, `backlog_items` | `id` | Pulled; edited online through REST |
 | `habit_logs`, `focus_sessions` | `id` (client UUID) | Written on the device and pushed; also pulled |
-| `stopwatch_runs` | `id` (client UUID) | Pulled; written on the device once the stopwatch screen exists (flow 09) |
+| `stopwatch_runs` | `id` (client UUID) | Written on the device and pushed as `StopwatchRunSync` (the stop carries its log: `log_id`, `value`, `moment`, `note`); also pulled. A refused run is dropped with the log its stop wrote (flow 09) |
 | `session_plan_items` | `id` (client UUID) | Pulled; written on the device and pushed once the session plan screen exists (flow 16) |
 | `period_results`, `milestones`, `notifications` | `id` | Pulled, server generated |
 | `outbox` | `seq` (insertion order), unique `[entity+id]` | Pending `upsert` or `delete` operations |

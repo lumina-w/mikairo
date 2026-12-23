@@ -8,6 +8,7 @@ import { AppShellTemplate } from '@/shared/ui/templates/app-shell-template';
 import { Header } from '@/app/layout/header';
 import { MilestoneQueue } from '@/app/layout/milestone-queue';
 import { SessionRunner, ShellMiniTimer } from '@/app/layout/session-runner';
+import { ShellStopwatch } from '@/app/layout/shell-stopwatch';
 import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
 import { ShellAlertBanner } from '@/app/layout/shell-alert-banner';
 import { useToasterPlacement } from '@/app/layout/toaster-placement';
@@ -63,7 +64,12 @@ export function AppShell() {
       header={
         <Header
           onSyncClick={() => setSyncOpen(true)}
-          miniTimer={<ShellMiniTimer placement="header" />}
+          miniTimer={
+            <>
+              <ShellMiniTimer placement="header" />
+              <ShellStopwatch placement="header" />
+            </>
+          }
         />
       }
       bottomNav={<BottomNav />}

@@ -209,6 +209,65 @@ describe('sync engine', () => {
     ]);
   });
 
+  it('drops a refused stopwatch stop and the log it wrote (flow 09)', async () => {
+    const run = {
+      id: 'run-1',
+      habit: 'habit-1',
+      local_date: '2026-11-09',
+      started_at: '2026-11-09T12:00:00Z',
+      paused_at: null,
+      paused_seconds: 0,
+      status: 'stopped' as const,
+      stopped_at: '2026-11-09T12:23:00Z',
+      measured_minutes: 23,
+      confirmed_minutes: 23,
+      log: 'log-1',
+      created_at: '2026-11-09T12:00:00Z',
+      updated_at: '2026-11-09T12:23:00Z',
+    };
+    await db.habit_logs.put(log('log-1', { value: 23, source: 'stopwatch' }));
+    await writeLocal('stopwatch_run', 'upsert', run, {
+      id: run.id,
+      habit: run.habit,
+      local_date: run.local_date,
+      started_at: run.started_at,
+      paused_at: null,
+      paused_seconds: 0,
+      status: 'stopped',
+      stopped_at: run.stopped_at,
+      confirmed_minutes: 23,
+      log_id: 'log-1',
+      updated_at: run.updated_at,
+    });
+    expect(await pendingHabitIds()).toEqual(new Set(['habit-1']));
+    server.use(
+      http.post(`${base}/sync/push`, () =>
+        HttpResponse.json({
+          results: [
+            {
+              index: 0,
+              entity: 'stopwatch_run',
+              id: 'run-1',
+              status: 'rejected',
+              code: 'stopwatch_closed',
+              errors: null,
+              clock_skew: false,
+              server_version: null,
+            },
+          ],
+          cursor: 'c1',
+        }),
+      ),
+      http.get(`${base}/sync/pull`, () =>
+        HttpResponse.json({ changes: [], next_cursor: 'p1', has_more: false }),
+      ),
+    );
+    await runSync();
+    expect(await pendingCount()).toBe(0);
+    expect(await db.stopwatch_runs.get('run-1')).toBeUndefined();
+    expect(await db.habit_logs.get('log-1')).toBeUndefined();
+  });
+
   it('keeps a change refused while the sensitive data consent is withdrawn (flow 05)', async () => {
     await writeLocal('habit_log', 'upsert', log('waiting'));
     let pushes = 0;

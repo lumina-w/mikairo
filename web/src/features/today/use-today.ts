@@ -6,7 +6,7 @@ import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
 import { sumDecimal } from '@/shared/lib/format';
 import { db } from '@/shared/offline/db';
-import { writeLocal } from '@/shared/offline/outbox';
+import { pendingHabitIds, writeLocal } from '@/shared/offline/outbox';
 
 export type Today = components['schemas']['Today'];
 export type TodayHabit = components['schemas']['TodayHabit'];
@@ -35,19 +35,11 @@ export function useLocalLogs(date: string | undefined) {
 
 /** Habit ids with logs waiting to sync. */
 export function usePendingHabits() {
-  return useLiveQuery(
-    async () =>
-      new Set(
-        (await db.outbox.where('entity').equals('habit_log').toArray())
-          .map((entry) => entry.data.habit)
-          .filter((h): h is string => typeof h === 'string'),
-      ),
-    [],
-    new Set<string>(),
-  );
+  return useLiveQuery(pendingHabitIds, [], new Set<string>());
 }
 
-function newLog(habit: string, date: string, patch: Partial<HabitLog>): HabitLog {
+/** A new log written on this device, with a client id and the device instants. */
+export function newLog(habit: string, date: string, patch: Partial<HabitLog>): HabitLog {
   const now = new Date().toISOString();
   return {
     id: crypto.randomUUID(),
@@ -137,6 +129,33 @@ export async function writeQuantityLog(
  * the outbox and patches the cached Today view at once; the next sync replaces
  * the estimate with the server evaluation.
  */
+/** A Today item with a new total for the day, its period and its estimated day state. */
+export function withTotal(
+  item: TodayHabit,
+  total: number,
+  extra: Partial<TodayHabit['today']> = {},
+): TodayHabit {
+  const minimum = item.period.minimum;
+  const target = item.period.target;
+  const periodTotal = sumDecimal([item.period.total_value - item.today.total_value, total]);
+  return {
+    ...item,
+    today: {
+      ...item.today,
+      ...extra,
+      day_state: estimateDayState(item, total),
+      total_value: total,
+      logs_count: Math.max(0, item.today.logs_count + (total > item.today.total_value ? 1 : 0)),
+    },
+    period: {
+      ...item.period,
+      total_value: periodTotal,
+      met_minimum: minimum > 0 ? periodTotal >= minimum : item.period.met_minimum,
+      met_target: target > 0 ? periodTotal >= target : item.period.met_target,
+    },
+  };
+}
+
 export function useLogActions(date: string | undefined) {
   const client = useQueryClient();
   const logs = useLocalLogs(date);
@@ -155,30 +174,7 @@ export function useLogActions(date: string | undefined) {
     [client],
   );
 
-  const setTotal = useCallback(
-    (item: TodayHabit, total: number, extra: Partial<TodayHabit['today']> = {}): TodayHabit => {
-      const minimum = item.period.minimum;
-      const target = item.period.target;
-      const periodTotal = sumDecimal([item.period.total_value - item.today.total_value, total]);
-      return {
-        ...item,
-        today: {
-          ...item.today,
-          ...extra,
-          day_state: estimateDayState(item, total),
-          total_value: total,
-          logs_count: Math.max(0, item.today.logs_count + (total > item.today.total_value ? 1 : 0)),
-        },
-        period: {
-          ...item.period,
-          total_value: periodTotal,
-          met_minimum: minimum > 0 ? periodTotal >= minimum : item.period.met_minimum,
-          met_target: target > 0 ? periodTotal >= target : item.period.met_target,
-        },
-      };
-    },
-    [],
-  );
+  const setTotal = withTotal;
 
   /** Adds (positive delta) or removes (negative delta) quantity; removal edits or deletes the latest local logs. */
   const logQuantity = useCallback(

@@ -13,6 +13,7 @@ import { amountText } from '@/features/habits/habit-detail/habit-amount';
 import type { TodayHabit } from '@/features/today/use-today';
 import type { components } from '@/shared/api/schema.gen';
 import { formatLocalDate } from '@/shared/lib/dates';
+import { isTimed } from '@/features/stopwatch/stopwatch-time';
 import { areaColor } from '@/shared/ui/atoms/category-colors';
 
 type DayCell = components['schemas']['DayCell'];
@@ -140,6 +141,17 @@ export function TodayHabitCard({
     </Button>
   ) : yesNo ? null : (
     <>
+      {isTimed(habit) ? (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          icon={Play}
+          onClick={() => void navigate(`/stopwatch?habit=${habit.id}`)}
+        >
+          {t('card.stopwatch')}
+        </Button>
+      ) : null}
       {serving ? (
         <Button
           type="button"

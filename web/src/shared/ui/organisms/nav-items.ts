@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   Settings,
   Timer,
+  Watch,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -21,6 +22,7 @@ export const navItems = {
   week: { to: '/week', labelKey: 'nav.week', icon: LayoutGrid },
   calendar: { to: '/calendar', labelKey: 'nav.calendar', icon: CalendarDays },
   sessions: { to: '/sessions', labelKey: 'nav.sessions', icon: Timer },
+  stopwatch: { to: '/stopwatch', labelKey: 'nav.stopwatch', icon: Watch },
   reports: { to: '/reports', labelKey: 'nav.reports', icon: BarChart3 },
   habits: { to: '/habits', labelKey: 'nav.habits', icon: ListChecks },
   settings: { to: '/settings', labelKey: 'nav.settings', icon: Settings },
@@ -36,6 +38,7 @@ export const bottomNav: NavItem[] = [
 ];
 export const moreNav: NavItem[] = [
   navItems.week,
+  navItems.stopwatch,
   navItems.habits,
   navItems.settings,
   navItems.shop,
@@ -47,6 +50,7 @@ export const sideNavPrimary: NavItem[] = [
   navItems.week,
   navItems.calendar,
   navItems.sessions,
+  navItems.stopwatch,
   navItems.reports,
 ];
 export const sideNavSecondary: NavItem[] = [navItems.habits, navItems.settings];

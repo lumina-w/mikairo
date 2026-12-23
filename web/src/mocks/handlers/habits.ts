@@ -22,9 +22,32 @@ const now = () => new Date().toISOString();
 export const mockDb = {
   tree: example<LifeAreaTree[]>('getLifeAreaTree'),
   labels: example<Page<Label>>('listLabels').results,
-  habits: example<Page<Habit>>('listHabits').results,
+  habits: withTimedHabit(example<Page<Habit>>('listHabits').results),
   goals: example<Goal[]>('listGoals'),
 };
+
+/** The contract examples have no free habit counted in minutes; the stopwatch (flow 09) needs one. */
+function withTimedHabit(habits: Habit[]): Habit[] {
+  const [first] = habits;
+  if (!first) return habits;
+  return [
+    ...habits,
+    {
+      ...first,
+      id: '6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c2d',
+      title: 'Read',
+      link_type: 'free',
+      unit: 'minutes',
+      extra_unit: null,
+      minimum: 10,
+      target: 30,
+      repeatable: false,
+      serving: null,
+      moments: null,
+      sort_order: habits.length,
+    },
+  ];
+}
 
 /** A habit's kind follows the polarity of its subcategory. */
 function kindOf(subcategory: string): Habit['kind'] {

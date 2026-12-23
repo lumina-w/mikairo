@@ -1,0 +1,93 @@
+{
+  "summary": {
+    "label": "Your day"
+  },
+  "blocks": {
+    "now": "Now"
+  },
+  "card": {
+    "block": "Today {{range}}",
+    "statusOf": "{{habit}}: {{status}}",
+    "serving": "+{{amount}}",
+    "logAction": "Log",
+    "streak": {
+      "days_one": "{{count}} day streak",
+      "days_other": "{{count}} day streak",
+      "weeks_one": "{{count}} week streak",
+      "weeks_other": "{{count}} week streak",
+      "months_one": "{{count}} month streak",
+      "months_other": "{{count}} month streak"
+    },
+    "atRisk": "At risk",
+    "notSynced": "Not synced",
+    "progress": "{{total}} · min {{minimum}} · target {{target}}",
+    "progressText": "{{total}} of {{target}}, minimum {{minimum}}",
+    "progressQuit": "{{total}} · limit {{limit}}",
+    "progressQuitText": "{{total}} of a {{limit}} limit",
+    "day": {
+      "done": "{{day}}: done",
+      "scheduled": "{{day}}: to do",
+      "not-scheduled": "{{day}}: not scheduled"
+    },
+    "weekCount": "{{met}} of {{due}} this week",
+    "stopwatch": "Stopwatch"
+  },
+  "page": {
+    "title": "Today",
+    "loading": "Loading your habits for today",
+    "failedTitle": "We could not load Today",
+    "failed": "Check your connection and try again.",
+    "retry": "Try again",
+    "dismiss": "Dismiss"
+  },
+  "week": {
+    "label": "This week",
+    "day": "{{day}}: {{met}} of {{due}} met",
+    "dayFree": "{{day}}: nothing scheduled"
+  },
+  "status": {
+    "pending": "To do",
+    "in-progress": "In progress",
+    "min-met": "Minimum met",
+    "goal-met": "Target met",
+    "missed": "Missed",
+    "protected": "Protected"
+  },
+  "sheet": {
+    "title": "Log {{habit}}",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "value": {
+      "label": "Amount",
+      "helper": "What you did, in the habit's unit",
+      "placeholder": "250"
+    },
+    "extra": {
+      "label": "Extra value",
+      "helper": "Optional, for reference only",
+      "placeholder": "0"
+    },
+    "errors": {
+      "valueMissing": "Write an amount",
+      "badInput": "Write a valid number",
+      "rangeUnderflow": "The amount cannot be negative"
+    },
+    "moment": {
+      "label": "Moment of the day",
+      "none": "Any time"
+    },
+    "date": {
+      "label": "Day",
+      "helper": "The day this log counts for",
+      "placeholder": "mm/dd/yyyy",
+      "invalid": "Pick a day from the habit's start to tomorrow"
+    },
+    "note": {
+      "label": "Note",
+      "helper": "Optional, for your own record",
+      "placeholder": "With lunch",
+      "counter": "{{length}} of {{max}}"
+    }
+  }
+}

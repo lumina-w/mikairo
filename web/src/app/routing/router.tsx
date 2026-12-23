@@ -182,6 +182,14 @@ export const routes: RouteObject[] = [
                         ),
                       },
                       {
+                        path: '/stopwatch',
+                        ...page(
+                          () => import('@/features/stopwatch/stopwatch-page'),
+                          'StopwatchPage',
+                          ['stopwatch', 'today', 'onboarding'],
+                        ),
+                      },
+                      {
                         path: '/sessions/:id/summary',
                         ...page(
                           () => import('@/features/sessions/session-summary-page'),

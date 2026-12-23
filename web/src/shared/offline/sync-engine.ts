@@ -5,7 +5,7 @@ import { isApiError } from '@/shared/api/problem';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
 import { db, type OutboxEntry } from '@/shared/offline/db';
-import { onOutboxChange } from '@/shared/offline/outbox';
+import { onOutboxChange, tableOf } from '@/shared/offline/outbox';
 import { useSyncStore } from '@/shared/offline/sync-store';
 
 type SyncResult = components['schemas']['SyncResult'];
@@ -92,8 +92,8 @@ async function refreshCounts(): Promise<void> {
  */
 async function applyResult(entry: OutboxEntry, result: SyncResult): Promise<boolean> {
   if (result.status === 'rejected' && result.code === KEPT_ON_REJECT) return false;
-  const table = db[entry.entity === 'habit_log' ? 'habit_logs' : 'focus_sessions'];
-  await db.transaction('rw', [table, db.outbox, db.sync_rejections], async () => {
+  const table = db[tableOf[entry.entity as keyof typeof tableOf]];
+  await db.transaction('rw', [table, db.habit_logs, db.outbox, db.sync_rejections], async () => {
     if (result.status === 'applied' || result.status === 'duplicate') {
       if (result.server_version) await table.put(result.server_version as never);
     } else if (result.status === 'conflict') {
@@ -112,6 +112,14 @@ async function applyResult(entry: OutboxEntry, result: SyncResult): Promise<bool
       // Rows the server will never take leave the device: a missing parent, or an archived
       // habit with `keep_logging` off (`habit_logging_off`, R8). The report keeps the local copy.
       if (DROPPED_ON_REJECT.has(result.code ?? '')) await table.delete(entry.id);
+      // A refused run (another one open, a closed run, a habit that cannot take it) never
+      // existed for the server: the device drops it and the log its stop wrote; the open run of
+      // another device arrives with the next pull.
+      if (entry.entity === 'stopwatch_run') {
+        await table.delete(entry.id);
+        const logId = (entry.data as { log_id?: string | null }).log_id;
+        if (logId) await db.habit_logs.delete(logId);
+      }
       await db.sync_rejections.add({
         entity: entry.entity,
         id: entry.id,
@@ -158,7 +166,11 @@ async function push(): Promise<boolean> {
 async function applyChange(change: SyncChange): Promise<void> {
   const table = db[pullTables[change.entity]];
   // A row with a pending local change waits for its own push.
-  if (change.entity === 'habit_log' || change.entity === 'focus_session') {
+  if (
+    change.entity === 'habit_log' ||
+    change.entity === 'focus_session' ||
+    change.entity === 'stopwatch_run'
+  ) {
     const pending = await db.outbox.where('[entity+id]').equals([change.entity, change.id]).count();
     if (pending > 0) return;
   }

@@ -1,7 +1,8 @@
 {
   "nav": {
     "reports": "Reports",
-    "habits": "Habits"
+    "habits": "Habits",
+    "stopwatch": "Stopwatch"
   },
   "a11y": {
     "mainNav": "Main",
@@ -113,5 +114,17 @@
     "minutes_other": "in {{count}} minutes",
     "hours_one": "in {{count}} hour",
     "hours_other": "in {{count}} hours"
+  },
+  "app": {
+    "name": "{{appName}}"
+  },
+  "header": {
+    "changeLanguageTo": "Change language to {{language}}",
+    "changeThemeTo": "Change theme to {{theme}}"
+  },
+  "sidebar": {
+    "profile": "Profile",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar"
   }
 }

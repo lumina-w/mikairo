@@ -3,6 +3,8 @@ import { db, type OutboxEntry } from '@/shared/offline/db';
 
 type HabitLog = components['schemas']['HabitLog'];
 type FocusSession = components['schemas']['FocusSession'];
+type StopwatchRun = components['schemas']['StopwatchRun'];
+type StopwatchRunSync = components['schemas']['StopwatchRunSync'];
 
 /** Change counter listeners (the sync engine schedules a push 2 s after a write). */
 const listeners = new Set<() => void>();
@@ -14,21 +16,32 @@ function notify() {
   for (const listener of listeners) listener();
 }
 
-// Stopwatch runs are written here once the stopwatch screen exists (flow 09).
-const tableOf = { habit_log: 'habit_logs', focus_session: 'focus_sessions' } as const;
+export const tableOf = {
+  habit_log: 'habit_logs',
+  focus_session: 'focus_sessions',
+  stopwatch_run: 'stopwatch_runs',
+} as const;
 type WritableEntity = keyof typeof tableOf;
 
 /**
  * Writes a row and its outbox entry in one Dexie transaction (offline
  * protocol: the UI renders it at once and it syncs later). Repeated edits of
  * a pending row collapse into one entry with the latest payload; a delete of
- * a row that never reached the server just drops both.
+ * a row that never reached the server just drops both. A stopwatch run is
+ * stored as the API serves it and pushed as its sync state (`StopwatchRunSync`),
+ * which carries the log the stop creates.
  */
 export async function writeLocal(entity: 'habit_log', op: 'upsert', row: HabitLog): Promise<void>;
 export async function writeLocal(
   entity: 'focus_session',
   op: 'upsert',
   row: FocusSession,
+): Promise<void>;
+export async function writeLocal(
+  entity: 'stopwatch_run',
+  op: 'upsert',
+  row: StopwatchRun,
+  data: StopwatchRunSync,
 ): Promise<void>;
 export async function writeLocal(
   entity: WritableEntity,
@@ -39,6 +52,7 @@ export async function writeLocal(
   entity: WritableEntity,
   op: 'upsert' | 'delete',
   row: { id: string; updated_at: string },
+  data: Record<string, unknown> = row,
 ): Promise<void> {
   const table = db[tableOf[entity]];
   await db.transaction('rw', [table, db.outbox], async () => {
@@ -60,7 +74,7 @@ export async function writeLocal(
       entity,
       op,
       id: row.id,
-      data: op === 'delete' ? { id: row.id, updated_at: row.updated_at } : row,
+      data: op === 'delete' ? { id: row.id, updated_at: row.updated_at } : data,
       updated_at: row.updated_at,
       attempts: 0,
       status: 'pending',
@@ -78,7 +92,9 @@ export function pendingCount(): Promise<number> {
 
 /** Habit ids with at least one log waiting to sync (the "Sin sincronizar" pill). */
 export async function pendingHabitIds(): Promise<Set<string>> {
-  const entries = await db.outbox.where('entity').equals('habit_log').toArray();
+  const entries = (await db.outbox.where('entity').anyOf('habit_log', 'stopwatch_run').toArray())
+    // A stopwatch run carries a log once it is stopped (`log_id`).
+    .filter((entry) => entry.entity === 'habit_log' || Boolean(entry.data.log_id));
   return new Set(
     entries
       .map((entry) => entry.data.habit)

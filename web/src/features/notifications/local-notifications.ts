@@ -102,6 +102,14 @@ export async function showLocalNotification(
   else new Notification(title, options);
 }
 
+/** Removes the local notifications of a tag, such as a stopwatch that stopped running. */
+export async function closeLocalNotification(tag: string): Promise<void> {
+  if (!('serviceWorker' in navigator)) return;
+  const registration = await navigator.serviceWorker.getRegistration();
+  const shown = (await registration?.getNotifications({ tag })) ?? [];
+  for (const notification of shown) notification.close();
+}
+
 type Reminder = components['schemas']['Reminder'];
 type Habit = components['schemas']['Habit'];
 

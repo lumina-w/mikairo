@@ -1,7 +1,8 @@
 {
   "nav": {
     "reports": "Reportes",
-    "habits": "Hábitos"
+    "habits": "Hábitos",
+    "stopwatch": "Cronómetro"
   },
   "a11y": {
     "mainNav": "Principal",
@@ -113,5 +114,17 @@
     "minutes_other": "en {{count}} minutos",
     "hours_one": "en {{count}} hora",
     "hours_other": "en {{count}} horas"
+  },
+  "app": {
+    "name": "{{appName}}"
+  },
+  "header": {
+    "changeLanguageTo": "Cambiar idioma a {{language}}",
+    "changeThemeTo": "Cambiar tema a {{theme}}"
+  },
+  "sidebar": {
+    "profile": "Perfil",
+    "collapse": "Contraer barra lateral",
+    "expand": "Expandir barra lateral"
   }
 }
