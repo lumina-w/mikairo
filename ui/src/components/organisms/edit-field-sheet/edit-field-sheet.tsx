@@ -94,10 +94,10 @@ export function EditFieldSheet({
       onClose={onClose}
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" fullWidth onClick={onClose}>
             {cancelLabel}
           </Button>
-          <Button type="submit" form={formId} icon={Check} {...blocked}>
+          <Button type="submit" form={formId} icon={Check} fullWidth {...blocked}>
             {saveLabel}
           </Button>
         </>

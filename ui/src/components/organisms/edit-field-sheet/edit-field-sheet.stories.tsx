@@ -26,7 +26,7 @@ const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 
 // A typed decorator: an inline one would make Storybook infer the union props as never.
 const padding: Decorator = (Story) => (
-  <div className="p-2">
+  <div className="w-full p-2">
     <Story />
   </div>
 );

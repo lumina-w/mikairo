@@ -29,9 +29,11 @@ EditFieldSheet is a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with 
 4. **Field:** the one field the product passes, with its label, help and messages, and what explains it, such as a preview; 16 px apart.
 5. **Actions:** a ghost Cancel and a primary Save with a check, at equal widths in the footer.
 
-<ThemePreview of={EditFieldSheetStories.Playground} />
+<ThemePreview of={EditFieldSheetStories.Playground} layout="light" />
 
 ## Variants
+
+The sheet holds one field the person types, or one choice with a preview of what it does.
 
 ### Text field
 
@@ -41,7 +43,12 @@ A [FormField](?path=/docs/molecules-formfield--docs), such as the name, with its
 
 **When not to use:** a choice among a few options; use a list or chips.
 
-<ThemePreview of={EditFieldSheetStories.Playground} />
+<ThemePreview of={EditFieldSheetStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Field', component: 'Molecules/FormField', value: 'with its counter' }]}
+/>
 
 ### Choice with a preview
 
@@ -51,87 +58,192 @@ A [SelectField](?path=/docs/molecules-selectfield--docs) followed by what the ch
 
 **When not to use:** a choice that is plain on its own; leave the preview out.
 
-<ThemePreview of={EditFieldSheetStories.WeekStart} />
+<ThemePreview of={EditFieldSheetStories.WeekStart} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Choice', component: 'Molecules/SelectField' },
+    { part: 'Preview', component: 'Molecules/WeekStartPreview' },
+  ]}
+/>
 
 ## Sizes
 
-EditFieldSheet takes its layout from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs); its height follows the field.
+EditFieldSheet takes its size from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs); its height follows the field.
 
-<table>
-  <thead>
-    <tr>
-      <th>Layout</th>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Sheet, below 768 px</td>
-      <td>The full width, on the bottom edge, with the handle.</td>
-      <td>Phones.</td>
-      <ThemePreview of={EditFieldSheetStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Modal, from 768 px</td>
-      <td>Up to 480 px wide, centred, without the handle.</td>
-      <td>Tablets and desktops.</td>
-      <ThemePreview of={EditFieldSheetStories.Modal} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Default
+
+The banner, the field and its preview sit in one column 16 px apart, and the two actions share the footer at equal widths.
+
+**When to use:** one detail at a time, such as the name or the week start day.
+
+**When not to use:** several details saved together; use a page with a form.
+
+<ThemePreview of={EditFieldSheetStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between parts', token: '--mk-space-4', utility: 'gap-4' },
+    { part: 'Gap between actions', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Open</td>
-      <td>The person opened the detail; the field holds its current value.</td>
-      <ThemePreview of={EditFieldSheetStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Saving</td>
-      <td>
-        <code>saving</code> is true: Save shows a spinner, is busy and ignores presses until the
-        change is written.
-      </td>
-      <ThemePreview of={EditFieldSheetStories.Saving} layout="cells" />
-    </tr>
-    <tr>
-      <td>Offline</td>
-      <td>
-        <code>saveDisabled</code> is true: Save stays focusable, ignores presses and gives its
-        reason in a Tooltip, such as being offline.
-      </td>
-      <ThemePreview of={EditFieldSheetStories.Offline} layout="cells" />
-    </tr>
-    <tr>
-      <td>Conflict</td>
-      <td>The detail changed on another device: the product shows a Banner over the field.</td>
-      <ThemePreview of={EditFieldSheetStories.Conflict} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 An invalid value is shown by the field itself, with its message. Enter in the field saves, like Save. The product owns `open`: Cancel, the X, Escape and the swipe call `onClose`, and nothing is saved.
+
+### Open
+
+The person opened the detail; the field holds its current value.
+
+**When to use:** right after the person picks the detail to change.
+
+**When not to use:** to show the detail without changing it; show it in the page.
+
+<ThemePreview of={EditFieldSheetStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Save',
+      component: 'Atoms/Button',
+      token: '--mk-color-action',
+      value: 'primary, Check',
+    },
+  ]}
+/>
+
+### Saving
+
+`saving` is true: Save shows a spinner, is busy and ignores presses until the change is written.
+
+**When to use:** while the API writes the change.
+
+**When not to use:** before the person presses Save.
+
+<ThemePreview of={EditFieldSheetStories.Saving} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Save, busy', component: 'Atoms/Button', value: 'loading, aria-busy' }]}
+/>
+
+### Offline
+
+`saveDisabled` is true: Save stays focusable, ignores presses and gives its reason in a Tooltip, such as being offline.
+
+**When to use:** a change that needs the network while the device is offline.
+
+**When not to use:** an invalid value; the field says so itself.
+
+<ThemePreview of={EditFieldSheetStories.Offline} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Save, blocked',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+### Conflict
+
+The detail changed on another device: the product shows a Banner over the field.
+
+**When to use:** the API answers that the value is stale.
+
+**When not to use:** a change that saved; close the sheet.
+
+<ThemePreview of={EditFieldSheetStories.Conflict} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Banner',
+      component: 'Molecules/Banner',
+      token: '--mk-color-warning-subtle',
+      value: 'tone warning',
+    },
+  ]}
+/>
+
+## Responsive
+
+The [BottomSheet](?path=/docs/organisms-bottomsheet--docs) switches the shell by the screen width; the content stays one column.
+
+### Phone
+
+Below 768 px the sheet rises from the bottom edge, the full width, with the handle.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={EditFieldSheetStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Shell',
+      component: 'Organisms/BottomSheet',
+      token: '--mk-radius-sheet',
+      value: 'sheet',
+    },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the sheet turns into a modal up to 480 px wide, centred, without the handle.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={EditFieldSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Modal width',
+      token: '--mk-container-modal',
+      utility: 'md:max-w-(--mk-container-modal)',
+    },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the modal keeps its 480 px.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={EditFieldSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Modal width', token: '--mk-container-modal', value: '480 px' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Gap between parts', token: '--mk-space-4' },
-    { part: 'Gap between actions', token: '--mk-space-3' },
+    { part: 'Cancel', component: 'Atoms/Button', value: 'ghost' },
+    { part: 'Form', utility: 'flex flex-col', value: 'submit is Save' },
   ]}
 />
 
@@ -151,10 +263,10 @@ The sheet, the field and the buttons keep their own tokens; see their pages.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a modal `dialog` named by its title and described by its sentence; the field is in a form whose submit button is Save. Verified by `src/components/organisms/edit-field-sheet/edit-field-sheet.test.tsx`.
-- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the banner, the field, then Cancel and Save. Verified by `src/components/organisms/edit-field-sheet/edit-field-sheet.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Enter in the field saves and Escape closes without saving. Verified by `src/components/organisms/edit-field-sheet/edit-field-sheet.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked Save is `aria-disabled` and described by its reason, and a saving one is `aria-busy`. Verified by `src/components/organisms/edit-field-sheet/edit-field-sheet.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a modal `dialog` named by its title and described by its sentence; the field is in a form whose submit button is Save.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the banner, the field, then Cancel and Save.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Enter in the field saves and Escape closes without saving.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked Save is `aria-disabled` and described by its reason, and a saving one is `aria-busy`.
 
 <table>
   <thead>

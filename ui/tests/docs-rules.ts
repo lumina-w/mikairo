@@ -295,7 +295,6 @@ export const legacyPages = new Set([
   'molecules/select-field',
   'organisms/calendar-grid',
   'organisms/deletion-sheet',
-  'organisms/edit-field-sheet',
   'organisms/filter-sheet',
   'organisms/focus-timer',
   'organisms/series-picker',
