@@ -30,9 +30,11 @@ SessionRow renders five other components of the library: a decorative [CategoryD
 5. **Focused time:** the time without the pauses in the `body-sm` style with tabular figures, in the locale's short units, such as "50 min" or "1 hr 20 min", inside a `time` element with its ISO 8601 duration.
 6. **Chevron:** a subtle [Icon](?path=/docs/atoms-icon--docs), only when the row is a link; it flips in right-to-left languages.
 
-<ThemePreview of={SessionRowStories.Playground} />
+<ThemePreview of={SessionRowStories.Playground} layout="light" />
 
 ## Variants
+
+A static row to read, or a row that is the link to the session.
 
 ### Static
 
@@ -42,121 +44,274 @@ A row with no link, read in the history.
 
 **When not to use:** when the session has a summary to open; pass `href` or `asChild`.
 
-<ThemePreview of={SessionRowStories.Playground} />
-<ThemePreview of={SessionRowStories.WithoutPlan} />
+<ThemePreview of={SessionRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'py-2.5', token: '--mk-space-2-5', value: 'no side padding' }]}
+/>
 
 ### Link
 
-`href`, or a router link with `asChild`: the whole row is the link, with 14 px of inner padding at the sides, a chevron and the `surface-sunken` hover.
+`href`, or a router link with `asChild`: the whole row is the link, with 14 px of inner padding at the sides and a chevron.
 
 **When to use:** a session whose summary opens, such as `/sessions/:id/summary`.
 
 **When not to use:** an action on the session, such as deleting it; that belongs in the summary.
 
-<ThemePreview of={SessionRowStories.Linked} />
-<ThemePreview of={SessionRowStories.LinkHover} />
+<ThemePreview of={SessionRowStories.Linked} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Link padding', token: '--mk-inset-control', utility: 'px-inset-control' },
+    {
+      part: 'Chevron',
+      component: 'Atoms/Icon',
+      token: '--mk-color-fg-subtle',
+      value: 'ChevronRight',
+    },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        SessionRow has one size: the full width of its container and at least 44 px high, with 10 px
-        above and below and 12 px between the dot, the text and the focused time. A long name or a
-        narrow column wraps the status under the name, and the row grows with it. The focused time
-        never wraps.
-      </td>
-      <ThemePreview of={SessionRowStories.LongSession} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+SessionRow has one size; it grows with a long name.
+
+### Default
+
+The full width of its container and at least 44 px high, with 10 px above and below and 12 px between the dot, the text and the focused time. A long name or a narrow column wraps the status under the name, and the row grows with it. The focused time never wraps.
+
+**When to use:** every session of a history.
+
+**When not to use:** a summary of one session; use the session summary.
+
+<ThemePreview of={SessionRowStories.LongSession} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Height', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Padding', token: '--mk-space-2-5', utility: 'py-2.5' },
+    { part: 'Gap', token: '--mk-gap-stack', utility: 'gap-stack' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Completed</td>
-      <td>The session closed when its cycles or its block ended.</td>
-      <ThemePreview of={SessionRowStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Interrupted</td>
-      <td>The person finished early; the focused time still counts.</td>
-      <ThemePreview of={SessionRowStories.Interrupted} layout="cells" />
-    </tr>
-    <tr>
-      <td>In progress</td>
-      <td>The session still runs: the start alone, and the time focused so far.</td>
-      <ThemePreview of={SessionRowStories.InProgress} layout="cells" />
-    </tr>
-    <tr>
-      <td>No plan</td>
-      <td>
-        <code>planProgress</code> is null: <code>noPlanLabel</code> takes the place of the
-        percentage.
-      </td>
-      <ThemePreview of={SessionRowStories.WithoutPlan} layout="cells" />
-    </tr>
-    <tr>
-      <td>Link hover</td>
-      <td>
-        A pointer is over a linked row: it fills with <code>surface-sunken</code>.
-      </td>
-      <ThemePreview of={SessionRowStories.LinkHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Link focus</td>
-      <td>A linked row has keyboard focus: the shared focus outline is drawn inside its edges.</td>
-      <ThemePreview of={SessionRowStories.LinkFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>In a list</td>
-      <td>
-        <code>as="li"</code> with <code>divider</code> inside a <code>ul</code>: a{' '}
-        <code>border</code> line separates each row from the one above.
-      </td>
-      <ThemePreview of={SessionRowStories.History} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+How the session stands, and the hover and focus of a linked row.
 
-The hover fill eases in with the control transition; with reduced motion it changes at once.
+### Completed
+
+The session closed when its cycles or its block ended: a `success` pill with a check.
+
+**When to use:** `status` `completed`.
+
+**When not to use:** a session the person ended early; it is interrupted.
+
+<ThemePreview of={SessionRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Status',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-success-subtle',
+      value: 'success, CircleCheck',
+    },
+  ]}
+/>
+
+### Interrupted
+
+The person finished early; the focused time still counts. A `neutral` pill with a square.
+
+**When to use:** `status` `interrupted`.
+
+**When not to use:** a session that ran its plan; it is completed.
+
+<ThemePreview of={SessionRowStories.Interrupted} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Status',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-surface-sunken',
+      value: 'neutral, Square',
+    },
+  ]}
+/>
+
+### In progress
+
+The session still runs: the start alone, and the time focused so far, with an `info` pill and a timer.
+
+**When to use:** `status` `in_progress`, with no `endedAt`.
+
+**When not to use:** a closed session; pass its `endedAt`.
+
+<ThemePreview of={SessionRowStories.InProgress} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Status',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'info, Timer',
+    },
+  ]}
+/>
+
+### No plan
+
+`planProgress` is null: `noPlanLabel` takes the place of the percentage.
+
+**When to use:** a session started without a plan.
+
+**When not to use:** a plan at 0%; pass `0`, which shows the percentage.
+
+<ThemePreview of={SessionRowStories.WithoutPlan} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Plan', component: 'Atoms/Text', value: 'noPlanLabel' }]}
+/>
+
+### Link hover
+
+A pointer is over a linked row: it fills with `surface-sunken`; with reduced motion the fill changes at once.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product; a static row has no hover.
+
+<ThemePreview of={SessionRowStories.LinkHover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Link, hover',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+  ]}
+/>
+
+### Link focus
+
+A linked row has keyboard focus: the shared focus outline is drawn inside its edges.
+
+**When to use:** shown by the browser when the link is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={SessionRowStories.LinkFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### In a list
+
+`as="li"` with `divider` inside a `ul`: a `border` line separates each row from the one above.
+
+**When to use:** a history of several sessions.
+
+**When not to use:** a single row on its own; leave `divider` out.
+
+<ThemePreview of={SessionRowStories.History} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Divider', token: '--mk-color-border', utility: 'not-first:border-t' }]}
+/>
+
+## Responsive
+
+The row fills its container at every size; the name and the status wrap.
+
+### Phone
+
+Below 768 px a long name wraps and the status moves under it; the focused time stays on the right on one line.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={SessionRowStories.LongSession} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Name and status', utility: 'flex flex-wrap', value: 'status wraps' }]}
+/>
+
+### Tablet
+
+From 768 px the name and the status fit one line in a history column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SessionRowStories.Interrupted} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex w-full', value: 'width of the column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the row keeps the width of its column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SessionRowStories.Linked} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focused time', utility: 'shrink-0 whitespace-nowrap', value: 'one line' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Habit', token: '--mk-text-style-label' },
-    { part: 'Time line', token: '--mk-text-style-caption' },
-    { part: 'Time line', token: '--mk-color-fg-muted' },
-    { part: 'Focused time', token: '--mk-text-style-body-sm' },
-    { part: 'Habit, focused time', token: '--mk-color-fg' },
-    { part: 'Status', token: '--mk-size-status-pill' },
-    { part: 'Category', token: '--mk-size-indicator-dot' },
-    { part: 'Height', token: '--mk-size-tap' },
-    { part: 'Padding', token: '--mk-space-2-5' },
-    { part: 'Link padding', token: '--mk-inset-control' },
-    { part: 'Gap', token: '--mk-gap-stack' },
-    { part: 'Chevron', token: '--mk-color-fg-subtle' },
-    { part: 'Link hover', token: '--mk-color-surface-sunken' },
-    { part: 'Divider', token: '--mk-color-border' },
+    {
+      part: 'Habit',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    {
+      part: 'Time line',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    { part: 'Time line', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    {
+      part: 'Focused time',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-sm',
+      utility: 'text-style-body-sm',
+    },
+    { part: 'Habit, focused time', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Status', component: 'Atoms/StatusPill', token: '--mk-size-status-pill' },
+    { part: 'Category', component: 'Atoms/CategoryDot', token: '--mk-size-indicator-dot' },
   ]}
 />
 
@@ -168,10 +323,10 @@ The hover fill eases in with the control transition; with reduced motion it chan
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The times and the focused time are `time` elements with machine-readable values, and the middle dot is hidden. Verified by `src/components/molecules/session-row/session-row.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The status has words and an icon, and the category dot is decorative. Verified by `src/components/molecules/session-row/session-row.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. A linked row is a native link. Verified by `src/components/molecules/session-row/session-row.test.tsx`.
-- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. A linked row is named by the habit, the status, the time, the plan and the focused time. Verified by `src/components/molecules/session-row/session-row.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The times and the focused time are `time` elements with machine-readable values, and the middle dot is hidden.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The status has words and an icon, and the category dot is decorative.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. A linked row is a native link.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. A linked row is named by the habit, the status, the time, the plan and the focused time.
 
 <table>
   <thead>

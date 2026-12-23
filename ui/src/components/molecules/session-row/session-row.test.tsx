@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { SessionRow, type SessionRowProps } from '@/components/molecules/session-row';
 
@@ -36,7 +37,7 @@ const time = new Intl.DateTimeFormat('en-US', {
 });
 
 describe('SessionRow', () => {
-  it('shows the habit, the status, when it ran, the plan and the focused time', () => {
+  it('marks when it ran and the focused time as time elements, the middle dot hidden (WCAG 1.3.1)', () => {
     render(<SessionRow {...base} />);
     expect(screen.getByText('Write the thesis')).toBeInTheDocument();
     expect(screen.getByText('Completed')).toBeInTheDocument();
@@ -50,6 +51,29 @@ describe('SessionRow', () => {
     expect(screen.getByText('Plan 75%')).toBeInTheDocument();
     const focused = screen.getByText('50 min');
     expect(focused).toHaveAttribute('dateTime', 'PT0H50M0S');
+    expect(screen.getByText('·')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('says the status in words with an icon, the category dot only decorative (WCAG 1.4.1)', () => {
+    const { container } = render(<SessionRow {...base} color="teal" />);
+    const pill = container.querySelector('[data-tone]');
+    expect(pill).toHaveTextContent('Completed');
+    expect(pill?.querySelector('svg')).not.toBeNull();
+    expect(container.querySelector('[data-color="teal"]')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('is a native link reached with Tab, and a static row is skipped (WCAG 2.1.1)', async () => {
+    render(
+      <>
+        <SessionRow {...base} />
+        <SessionRow {...base} href="/sessions/1/summary" />
+      </>,
+    );
+    await userEvent.tab();
+    const link = screen.getByRole('link');
+    expect(link).toHaveFocus();
+    expect(link.tagName).toBe('A');
+    expect(link).toHaveAttribute('href', '/sessions/1/summary');
   });
 
   it('says there is no plan when the progress is null', () => {
@@ -97,7 +121,7 @@ describe('SessionRow', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('is itself the link to the session with href, named by its content', () => {
+  it('is itself the link to the session with href, named by its content (WCAG 2.4.4)', () => {
     render(<SessionRow {...base} href="/sessions/1/summary" />);
     const link = screen.getByRole('link');
     expect(link).toHaveAttribute('href', '/sessions/1/summary');
