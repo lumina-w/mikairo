@@ -7,6 +7,13 @@ const inColumn: Decorator = (Story) => (
   </div>
 );
 
+// A row with no bar or controls is only as wide as its words, so its frame hugs it in the middle.
+const hug: Decorator = (Story) => (
+  <div className="mx-auto w-fit">
+    <Story />
+  </div>
+);
+
 // Only Docs and Playground are listed; the other stories are tested and shown by the Docs page.
 const meta = {
   title: 'Molecules/PlanCountsRow',
@@ -54,11 +61,13 @@ export const AllDone: Story = {
 
 export const NoPlan: Story = {
   tags: ['!dev'],
+  decorators: [hug],
   args: { counts: { sessions: 2, planned: 0, done: 0, moved: 0, backlogDone: 1 } },
 };
 
 export const BacklogOnly: Story = {
   tags: ['!dev'],
+  decorators: [hug],
   args: {
     title: 'Write the thesis',
     color: 'amber',

@@ -25,7 +25,7 @@ describe('PlanCountsRow', () => {
     expect(html).not.toContain('<button');
   });
 
-  it('lists the counts as terms and values', () => {
+  it('lists the counts as terms and values (WCAG 1.3.1)', () => {
     const { container } = render(<PlanCountsRow {...deepWork} />);
     const terms = Array.from(container.querySelectorAll('dt'), (term) => term.textContent);
     const values = Array.from(container.querySelectorAll('dd'), (value) => value.textContent);
@@ -44,7 +44,7 @@ describe('PlanCountsRow', () => {
     expect(screen.getByText('1.100 of 1.200 done')).toBeInTheDocument();
   });
 
-  it('exposes the items done as a progressbar named by the habit with the value in words', () => {
+  it('exposes the items done as a progressbar named by the habit with the value in words (WCAG 4.1.2)', () => {
     render(<PlanCountsRow {...deepWork} />);
     const bar = screen.getByRole('progressbar', { name: 'Deep work' });
     expect(bar).toHaveAttribute('aria-valuenow', '6');
@@ -53,9 +53,10 @@ describe('PlanCountsRow', () => {
     expect(bar).toHaveAttribute('data-tone', 'action');
   });
 
-  it('fills the bar in success once every planned item is done', () => {
+  it('fills the bar in success once every planned item is done and says it in words (WCAG 1.4.1)', () => {
     render(<PlanCountsRow {...deepWork} counts={{ ...deepWork.counts, done: 8, moved: 0 }} />);
     expect(screen.getByRole('progressbar')).toHaveAttribute('data-tone', 'success');
+    expect(screen.getByText('8 of 8 done')).toBeVisible();
   });
 
   it('leaves the bar and its line out when nothing was planned', () => {
