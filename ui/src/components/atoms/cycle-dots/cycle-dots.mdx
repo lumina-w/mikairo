@@ -28,85 +28,168 @@ CycleDots uses no other component of the library. It is built for the focus time
 4. **To come:** a 1 px `border-control` ring, empty.
 5. **Name:** the row is an `img` named by `label`.
 
-<ThemePreview of={CycleDotsStories.Playground} />
+<ThemePreview of={CycleDotsStories.Playground} layout="light" />
 
 ## Variants
 
-CycleDots has one variant; `total` sets the number of dots, such as 4 for a Pomodoro preset or 8 for a long session.
+CycleDots has one look; `total` sets the number of dots.
+
+### Four cycles
+
+The four work cycles of a Pomodoro preset.
+
+**When to use:** the focus timer of a session with the default preset.
+
+**When not to use:** minutes or a habit's progress; use a [ProgressBar](?path=/docs/atoms-progressbar--docs).
+
+<ThemePreview of={CycleDotsStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Dots', value: 'one per cycle' }]} />
+
+### Long session
+
+Eight cycles, such as a long session; eight dots still fit under the timer on a 320 px screen.
+
+**When to use:** a session with more cycles than the preset.
+
+**When not to use:** a count that can grow without end; the dots are for the cycles of one session.
 
 <ThemePreview of={CycleDotsStories.LongSession} />
 
+<ComponentTokens componentColumn rows={[{ part: 'Eight dots', value: '120px wide' }]} />
+
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        CycleDots has one size: 8 px dots, 8 px apart, so eight cycles fit under the timer on a 320
-        px screen.
-      </td>
-      <ThemePreview of={CycleDotsStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+CycleDots has one size.
+
+### Default
+
+8 px dots, 8 px apart.
+
+**When to use:** every row of dots.
+
+**When not to use:** a larger marker of a day; use a [DayDot](?path=/docs/atoms-daydot--docs).
+
+<ThemePreview of={CycleDotsStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Dot', token: '--mk-size-indicator-dot', utility: 'size-(--mk-size-indicator-dot)' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>First cycle</td>
-      <td>
-        <code>completed</code> is 0: the first dot is ringed in <code>action</code>, the rest are to
-        come.
-      </td>
-      <ThemePreview of={CycleDotsStories.FirstCycle} layout="cells" />
-    </tr>
-    <tr>
-      <td>Under way</td>
-      <td>
-        Some cycles are finished: they are filled, and the next one is ringed in <code>action</code>
-        .
-      </td>
-      <ThemePreview of={CycleDotsStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Finished</td>
-      <td>
-        <code>completed</code> reaches <code>total</code>: every dot is filled.
-      </td>
-      <ThemePreview of={CycleDotsStories.Finished} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 `completed` is kept between 0 and `total`, and `total` is at least 1; fractions are dropped. CycleDots is static and never interactive, so it has no hover, focus, pressed or disabled look. A new count draws new dots without animation, so reduced motion changes nothing.
+
+### First cycle
+
+`completed` is 0: the first dot is ringed in `action`, the rest are to come.
+
+**When to use:** the first cycle of a session.
+
+**When not to use:** before the session starts; the timer shows the preset instead.
+
+<ThemePreview of={CycleDotsStories.FirstCycle} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Under way ring width', token: '--mk-border-width-emphasis' },
+    { part: 'Under way ring colour', token: '--mk-color-action', utility: 'border-action' },
+    { part: 'To come ring width', token: '--mk-border-width-default', utility: 'border' },
+    {
+      part: 'To come ring colour',
+      token: '--mk-color-border-control',
+      utility: 'border-border-control',
+    },
+  ]}
+/>
+
+### Under way
+
+Some cycles are finished: they are filled, and the next one is ringed in `action`.
+
+**When to use:** every cycle after the first.
+
+**When not to use:** to mark a skipped cycle; it counts as finished.
+
+<ThemePreview of={CycleDotsStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Finished fill', token: '--mk-color-action', utility: 'bg-action' }]}
+/>
+
+### Finished
+
+`completed` reaches `total`: every dot is filled.
+
+**When to use:** the summary once the session ends.
+
+**When not to use:** a session stopped early; pass the cycles it finished.
+
+<ThemePreview of={CycleDotsStories.Finished} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Every dot', value: 'filled' }]} />
+
+## Responsive
+
+The row keeps its size and stays on one line at every width.
+
+### Phone
+
+Below 768 px the row never shrinks under the timer.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CycleDotsStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex-none', value: 'never shrinks' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CycleDotsStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row layout', utility: 'inline-flex', value: 'width of its dots' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CycleDotsStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Dots in the row', utility: 'items-center', value: 'centred' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Dot', token: '--mk-size-indicator-dot' },
-    { part: 'Dot', token: '--mk-radius-full' },
-    { part: 'Gap', token: '--mk-space-2' },
-    { part: 'Finished and under way', token: '--mk-color-action' },
-    { part: 'Finished and under way', token: '--mk-border-width-emphasis' },
-    { part: 'To come', token: '--mk-color-border-control' },
+    { part: 'Dot', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Gap between dots', token: '--mk-space-2', utility: 'gap-2' },
   ]}
 />
 
@@ -118,9 +201,9 @@ CycleDots has one variant; `total` sets the number of dots, such as 4 for a Pomo
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The row is an `img` named by `label`, and the dots have no text. Verified by `src/components/atoms/cycle-dots/cycle-dots.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A finished cycle is filled, the one under way is a thick ring and those to come a thin ring, so the shape tells them apart. Verified by `src/components/atoms/cycle-dots/cycle-dots.test.tsx`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphical objects have a contrast ratio of at least 3:1. `action` and `border-control` against `bg` and `surface` in both themes. Verified by `tests/foundations.test.ts`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The row is an `img` named by `label`, and the dots have no text.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A finished cycle is filled, the one under way is a thick ring and those to come a thin ring, so the shape tells them apart.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphical objects have a contrast ratio of at least 3:1. `action` and `border-control` against `bg` and `surface` in both themes.
 
 CycleDots takes no keyboard input and is never focusable. The timer announces a new cycle in its own live region; the dots do not.
 
