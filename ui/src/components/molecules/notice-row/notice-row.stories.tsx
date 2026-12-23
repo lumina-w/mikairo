@@ -28,7 +28,12 @@ const meta = {
     unreadLabel: 'Unread',
     onOpen: () => undefined,
   },
-  argTypes: { children: { control: false }, onOpen: { control: false } },
+  argTypes: {
+    children: { control: false },
+    onOpen: { control: false },
+    // The nine values are listed on the Docs page; their names do not wrap in the Props table.
+    type: { table: { type: { summary: 'NoticeRowType' } } },
+  },
   decorators: [inColumn],
 } satisfies Meta<typeof NoticeRow>;
 

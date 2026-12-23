@@ -29,9 +29,11 @@ NoticeRow renders three other components of the library: a decorative [Icon](?pa
 4. **Unread dot:** an 8 px dot (`indicator-dot`) in `action` with a `surface` ring (`shadow-marker`) while `unread`. It is hidden from assistive technology, which reads `unreadLabel` from a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span instead.
 5. **Chevron:** a subtle [Icon](?path=/docs/atoms-icon--docs), only when the row is a link; it flips in right-to-left languages.
 
-<ThemePreview of={NoticeRowStories.Playground} />
+<ThemePreview of={NoticeRowStories.Playground} layout="light" />
 
 ## Variants
+
+A notice that opens what it is about, or a static one whose habit or goal is gone; the type picks the icon.
 
 ### Link
 
@@ -41,8 +43,20 @@ NoticeRow renders three other components of the library: a decorative [Icon](?pa
 
 **When not to use:** a notice whose habit or goal was deleted; leave the link out.
 
-<ThemePreview of={NoticeRowStories.Playground} />
-<ThemePreview of={NoticeRowStories.Read} />
+<ThemePreview of={NoticeRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Chevron',
+      component: 'Atoms/Icon',
+      token: '--mk-color-fg-subtle',
+      value: 'ChevronRight',
+    },
+    { part: 'Hover', token: '--mk-color-surface-sunken', utility: 'hover:bg-surface-sunken' },
+  ]}
+/>
 
 ### Static
 
@@ -52,136 +66,261 @@ No `href` and no `asChild`: the row is read only, and `targetDeletedLabel` says 
 
 **When not to use:** a notice that can open; a static row hides where it leads.
 
-<ThemePreview of={NoticeRowStories.TargetDeleted} />
-<ThemePreview of={NoticeRowStories.TargetDeletedUnread} />
+<ThemePreview of={NoticeRowStories.TargetDeleted} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Deleted reason', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' }]}
+/>
 
 ### Types
 
-The nine `type` values of the API, each with its icon and colour. The words come from the product.
+The nine `type` values of the API, each with its icon on a `-subtle` tile in the `-text` colour of the same tone. The words come from the product.
 
 **When to use:** pass the `type` the API sends.
 
 **When not to use:** to stress a notice; the type sets the icon, not the urgency.
 
-<ThemePreview of={NoticeRowStories.AllTypes} />
-<ThemePreview of={NoticeRowStories.Inbox} />
+<ThemePreview of={NoticeRowStories.AllTypes} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Milestone',
+      component: 'Atoms/Icon',
+      token: '--mk-color-streak-subtle',
+      value: 'Flame',
+    },
+    {
+      part: 'Report, export',
+      component: 'Atoms/Icon',
+      token: '--mk-color-info-subtle',
+      value: 'ChartColumn, Download',
+    },
+    {
+      part: 'Goal or horizon closed',
+      component: 'Atoms/Icon',
+      token: '--mk-color-success-subtle',
+      value: 'Flag, CalendarCheck',
+    },
+    {
+      part: 'Goal progress, link broken',
+      component: 'Atoms/Icon',
+      token: '--mk-color-warning-subtle',
+      value: 'TrendingDown, Unlink',
+    },
+    {
+      part: 'Limit proposal',
+      component: 'Atoms/Icon',
+      token: '--mk-color-action-subtle',
+      value: 'Gauge',
+    },
+    {
+      part: 'Sync error',
+      component: 'Atoms/Icon',
+      token: '--mk-color-danger-subtle',
+      value: 'CalendarX',
+    },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        NoticeRow has one size: the full width of its container and at least 44 px high, with 10 px
-        above and below, 14 px of inner padding at the sides and 12 px between the icon, the text
-        and the end. A long title wraps and the row grows with it.
-      </td>
-      <ThemePreview of={NoticeRowStories.LongTitle} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+NoticeRow has one size; its height follows the title.
+
+### Default
+
+The full width of its container and at least 44 px high, with 10 px above and below, 14 px of inner padding at the sides and 12 px between the icon, the text and the end. A long title wraps and the row grows with it.
+
+**When to use:** every notice on the Notifications page.
+
+**When not to use:** a notice in a narrow popover; the page lists notices at full width.
+
+<ThemePreview of={NoticeRowStories.LongTitle} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Height', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Padding', token: '--mk-space-2-5', utility: 'py-2.5' },
+    { part: 'Side padding', token: '--mk-inset-control', utility: 'px-inset-control' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Unread</td>
-      <td>
-        <code>unread</code> is true: the title in the <code>label</code> style and a dot at the end.
-      </td>
-      <ThemePreview of={NoticeRowStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Read</td>
-      <td>
-        The notice was opened or marked read: the title in the <code>body-sm</code> style and no
-        dot.
-      </td>
-      <ThemePreview of={NoticeRowStories.Read} layout="cells" />
-    </tr>
-    <tr>
-      <td>Target deleted</td>
-      <td>
-        Its habit or goal was deleted: no link, no chevron and <code>targetDeletedLabel</code> after
-        the time.
-      </td>
-      <ThemePreview of={NoticeRowStories.TargetDeleted} layout="cells" />
-    </tr>
-    <tr>
-      <td>Link hover</td>
-      <td>
-        A pointer is over a linked row: it fills with <code>surface-sunken</code>.
-      </td>
-      <ThemePreview of={NoticeRowStories.LinkHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Link focus</td>
-      <td>A linked row has keyboard focus: the shared focus outline is drawn inside its edges.</td>
-      <ThemePreview of={NoticeRowStories.LinkFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>In a list</td>
-      <td>
-        <code>as="li"</code> with <code>divider</code> inside a <code>ul</code>: a{' '}
-        <code>border</code> line separates each row from the one above.
-      </td>
-      <ThemePreview of={NoticeRowStories.Inbox} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+One state per read mark, link and position in a list. The hover fill eases in with the control transition; with reduced motion it changes at once.
 
-The hover fill eases in with the control transition; with reduced motion it changes at once. A read mark made offline is the product's: it stores it on the device and the row shows it read at once.
+### Unread
+
+`unread` is true: the title in the `label` style and a dot at the end, named by `unreadLabel`.
+
+**When to use:** a notice whose `read_at` is null.
+
+**When not to use:** a notice the person already opened.
+
+<ThemePreview of={NoticeRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-label', value: 'label' },
+    { part: 'Dot', token: '--mk-color-action', utility: 'bg-action' },
+    { part: 'Dot size', token: '--mk-size-indicator-dot' },
+    { part: 'Dot ring', token: '--mk-shadow-marker' },
+    { part: 'Dot words', component: 'Atoms/VisuallyHidden', value: 'unreadLabel' },
+  ]}
+/>
+
+### Read
+
+The notice was opened or marked read: the title in the `body-sm` style and no dot.
+
+**When to use:** a notice with its `read_at` set.
+
+**When not to use:** to dim an old notice; age is said by the time.
+
+<ThemePreview of={NoticeRowStories.Read} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-body-sm', value: 'bodySm' },
+  ]}
+/>
+
+### Target deleted
+
+Its habit or goal was deleted: no link, no chevron and `targetDeletedLabel` after the time; it can still be unread.
+
+**When to use:** a notice that has nothing left to open.
+
+**When not to use:** a notice whose target still exists.
+
+<ThemePreview of={NoticeRowStories.TargetDeletedUnread} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'px-inset-control', value: 'a div, no link' }]}
+/>
+
+### Link hover
+
+A pointer is over a linked row: it fills with `surface-sunken`.
+
+**When to use:** shown by itself on a linked row.
+
+**When not to use:** a static row; it has no hover.
+
+<ThemePreview of={NoticeRowStories.LinkHover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill', token: '--mk-color-surface-sunken', utility: 'hover:bg-surface-sunken' },
+    { part: 'Transition', token: '--mk-motion-duration-micro', utility: 'transition-control' },
+  ]}
+/>
+
+### Link focus
+
+A linked row has keyboard focus: the shared focus outline is drawn inside its edges.
+
+**When to use:** shown by itself when the keyboard reaches a linked row.
+
+**When not to use:** a static row; it is not focusable.
+
+<ThemePreview of={NoticeRowStories.LinkFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Outline', token: '--mk-color-focus-ring' },
+    { part: 'Outline inset', token: '--mk-border-width-focus', value: 'negative offset' },
+  ]}
+/>
+
+### In a list
+
+`as="li"` with `divider` inside a `ul`: a `border` line separates each row from the one above.
+
+**When to use:** every row of the Notifications page.
+
+**When not to use:** a single notice outside a list; keep the default `div`.
+
+<ThemePreview of={NoticeRowStories.Inbox} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Divider', token: '--mk-color-border', utility: 'not-first:border-t' }]}
+/>
+
+## Responsive
+
+The row fills its container at every size; the title wraps.
+
+### Phone
+
+Below 768 px a long title wraps under itself; the icon, the dot and the chevron keep their size.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={NoticeRowStories.LongTitle} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text column', utility: 'min-w-0 flex-1', value: 'wraps the title' }]}
+/>
+
+### Tablet
+
+From 768 px most titles fit one line in the list.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={NoticeRowStories.Inbox} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex w-full', value: 'width of the list' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the row keeps the width of the page column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={NoticeRowStories.AllTypes} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chevron', component: 'Atoms/Icon', value: 'at the end of the row' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Icon tile', token: '--mk-size-control-sm' },
-    { part: 'Icon tile corner', token: '--mk-radius-control' },
-    { part: 'Icon', token: '--mk-size-icon-sm' },
-    { part: 'Milestone', token: '--mk-color-streak-subtle' },
-    { part: 'Milestone', token: '--mk-color-streak-text' },
-    { part: 'Report, export', token: '--mk-color-info-subtle' },
-    { part: 'Report, export', token: '--mk-color-info-text' },
-    { part: 'Goal closed, horizon closed', token: '--mk-color-success-subtle' },
-    { part: 'Goal closed, horizon closed', token: '--mk-color-success-text' },
-    { part: 'Goal progress, link broken', token: '--mk-color-warning-subtle' },
-    { part: 'Goal progress, link broken', token: '--mk-color-warning-text' },
-    { part: 'Limit proposal', token: '--mk-color-action-subtle' },
-    { part: 'Limit proposal', token: '--mk-color-action-text' },
-    { part: 'Sync error', token: '--mk-color-danger-subtle' },
-    { part: 'Sync error', token: '--mk-color-danger-text' },
-    { part: 'Title, unread', token: '--mk-text-style-label' },
-    { part: 'Title, read', token: '--mk-text-style-body-sm' },
-    { part: 'Time line', token: '--mk-text-style-caption' },
-    { part: 'Time line', token: '--mk-color-fg-muted' },
-    { part: 'Deleted reason', token: '--mk-color-fg-subtle' },
-    { part: 'Unread dot', token: '--mk-size-indicator-dot' },
-    { part: 'Unread dot', token: '--mk-color-action' },
-    { part: 'Unread dot ring', token: '--mk-shadow-marker' },
-    { part: 'Height', token: '--mk-size-tap' },
-    { part: 'Padding', token: '--mk-space-2-5' },
-    { part: 'Side padding', token: '--mk-inset-control' },
-    { part: 'Gap', token: '--mk-gap-stack' },
-    { part: 'Chevron', token: '--mk-color-fg-subtle' },
-    { part: 'Link hover', token: '--mk-color-surface-sunken' },
-    { part: 'Divider', token: '--mk-color-border' },
+    { part: 'Icon tile', token: '--mk-size-control-sm', utility: 'size-(--mk-size-control-sm)' },
+    { part: 'Icon tile corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-sm', value: 'size sm' },
+    {
+      part: 'Time line',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      value: 'caption',
+    },
+    { part: 'Time line', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Gap', token: '--mk-gap-stack', utility: 'gap-stack' },
   ]}
 />
 
@@ -192,15 +331,15 @@ The hover fill eases in with the control transition; with reduced motion it chan
   requiredWhen={{ children: 'When asChild is true', unreadLabel: 'When unread is true' }}
 />
 
-`type`, `title`, `createdAt` and `locale` are required. `unread` comes from `read_at`, with `unreadLabel` for its dot. `href` or `asChild` makes the row a link and `onOpen` marks it read; without them `targetDeletedLabel` says why it has no link. `locale` and `timeZone` format the date and time.
+`type`, `title`, `createdAt` and `locale` are required. `type` is a `NoticeRowType`, one of the nine values in Anatomy. `unread` comes from `read_at`, with `unreadLabel` for its dot. `href` or `asChild` makes the row a link and `onOpen` marks it read; without them `targetDeletedLabel` says why it has no link. `locale` and `timeZone` format the date and time.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The time is a `time` element with its ISO 8601 value, the icon and the middle dot are hidden, and rows in a list are list items. Verified by `src/components/molecules/notice-row/notice-row.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The unread state also changes the title weight and adds a dot named in words, and the type is said by the title. Verified by `src/components/molecules/notice-row/notice-row.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. A linked row is a native link, and Enter runs `onOpen` as a click does. Verified by `src/components/molecules/notice-row/notice-row.test.tsx`.
-- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. A linked row is named by its title, its detail, its time and, while unread, `unreadLabel`. Verified by `src/components/molecules/notice-row/notice-row.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A linked row is at least 44 px high and spans the full width. Verified by `src/components/molecules/notice-row/notice-row.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The time is a `time` element with its ISO 8601 value, the icon and the middle dot are hidden, and rows in a list are list items.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The unread state also changes the title weight and adds a dot named in words, and the type is said by the title.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. A linked row is a native link, and Enter runs `onOpen` as a click does.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. A linked row is named by its title, its detail, its time and, while unread, `unreadLabel`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A linked row is at least 44 px high and spans the full width.
 
 <table>
   <thead>
@@ -220,7 +359,9 @@ The hover fill eases in with the control transition; with reduced motion it chan
       <td>
         <kbd>Enter</kbd>
       </td>
-      <td>Opens the notice of a linked row and runs `onOpen`.</td>
+      <td>
+        Opens the notice of a linked row and runs <code>onOpen</code>.
+      </td>
     </tr>
   </tbody>
 </table>
@@ -272,7 +413,7 @@ The hover fill eases in with the control transition; with reduced motion it chan
     </tr>
     <tr>
       <td>
-        Pass `read_at` as the unread state.
+        Pass <code>read_at</code> as the unread state.
         <PracticeExample>
           <code>{'unread={notice.read_at === null}'}</code>
         </PracticeExample>
@@ -286,7 +427,7 @@ The hover fill eases in with the control transition; with reduced motion it chan
     </tr>
     <tr>
       <td>
-        Render a router link with `asChild`.
+        Render a router link with <code>asChild</code>.
         <PracticeExample>
           <code>{'<NoticeRow asChild ...><Link to={target} /></NoticeRow>'}</code>
         </PracticeExample>

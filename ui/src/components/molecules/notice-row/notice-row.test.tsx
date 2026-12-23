@@ -50,7 +50,7 @@ const types: NoticeRowType[] = [
 ];
 
 describe('NoticeRow', () => {
-  it('shows the title, the detail and when, in a time element', () => {
+  it('shows the title, the detail and when, in a time element (WCAG 1.3.1)', () => {
     render(<NoticeRow {...base} />);
     expect(screen.getByText('7 days in a row of Water')).toBeInTheDocument();
     expect(screen.getByText('Water')).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('NoticeRow', () => {
     expect(icon.querySelector('svg')).not.toBeNull();
   });
 
-  it('marks an unread notice with a bolder title and a named dot', () => {
+  it('marks an unread notice with a bolder title and a named dot, not by colour alone (WCAG 1.4.1)', () => {
     const { container } = render(<NoticeRow {...base} unread unreadLabel="Unread" />);
     expect(container.firstElementChild).toHaveAttribute('data-unread', '');
     expect(screen.getByText('Unread')).toBeInTheDocument();
@@ -100,7 +100,7 @@ describe('NoticeRow', () => {
     expect(container.querySelector('[data-part="title"]')).toHaveClass('text-style-body-sm');
   });
 
-  it('is a link named by its parts and runs onOpen when opened', async () => {
+  it('is a link named by its parts and runs onOpen from Enter and a click (WCAG 2.1.1, 2.4.4)', async () => {
     const onOpen = vi.fn();
     const user = userEvent.setup();
     render(<NoticeRow {...base} href="#water" unread unreadLabel="Unread" onOpen={onOpen} />);
@@ -142,7 +142,7 @@ describe('NoticeRow', () => {
     expect(screen.queryByText('The habit was deleted')).toBeNull();
   });
 
-  it('renders as a list item with a divider', () => {
+  it('renders as a list item with a divider (WCAG 1.3.1)', () => {
     render(
       <ul>
         <NoticeRow {...base} as="li" divider />
@@ -152,7 +152,7 @@ describe('NoticeRow', () => {
     expect(item).toHaveClass('not-first:border-t');
   });
 
-  it('is at least 44 px high', () => {
+  it('is at least 44 px high (WCAG 2.5.8)', () => {
     const { container } = render(<NoticeRow {...base} href="#water" />);
     expect(container.querySelector('a')).toHaveClass('min-h-tap');
   });
