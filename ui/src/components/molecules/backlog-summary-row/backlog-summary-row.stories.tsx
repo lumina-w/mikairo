@@ -1,9 +1,9 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { BacklogSummaryRow } from '@/components/molecules/backlog-summary-row';
 
-/** A phone-wide column, like the Plan tab of a goal. */
+/** A column up to 480 px, like the Plan tab of a goal, that the row fills. */
 const inColumn: Decorator = (Story) => (
-  <div className="w-80">
+  <div className="w-full max-w-120">
     <Story />
   </div>
 );

@@ -26,7 +26,7 @@ describe('BacklogSummaryRow', () => {
     expect(html).not.toContain('progressbar');
   });
 
-  it('takes another heading level and formats the counts with the locale', () => {
+  it('takes another heading level and formats the counts with the locale (WCAG 1.3.1)', () => {
     render(
       <BacklogSummaryRow
         title="Read"
@@ -57,7 +57,7 @@ describe('BacklogSummaryRow', () => {
     expect(screen.getByText('0 pending')).toBeInTheDocument();
   });
 
-  it('links to the habit by address', () => {
+  it('links to the habit by address, described by its title (WCAG 2.4.4)', () => {
     render(
       <BacklogSummaryRow
         title="Read"
@@ -72,6 +72,21 @@ describe('BacklogSummaryRow', () => {
     const link = screen.getByRole('link', { name: 'Edit' });
     expect(link).toHaveAttribute('href', '/habits/1?tab=plan');
     expect(link).toHaveAccessibleDescription('Read');
+  });
+
+  it('keeps its link 44 px high (WCAG 2.5.8)', () => {
+    render(
+      <BacklogSummaryRow
+        title="Read"
+        done={4}
+        pending={6}
+        doneLabel={doneLabel}
+        pendingLabel={pendingLabel}
+        href="/habits/1?tab=plan"
+        linkLabel="Edit"
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Edit' })).toHaveClass('min-h-tap');
   });
 
   it("renders the product's router link with the link label in it", () => {
@@ -99,7 +114,7 @@ describe('BacklogSummaryRow', () => {
     expect(link).toHaveAttribute('data-router');
   });
 
-  it('shows a bar of the done items over all the items when given its words', () => {
+  it('shows a bar of the done items over all the items, named and read in words (WCAG 4.1.2)', () => {
     render(
       <BacklogSummaryRow
         title="Read"
@@ -130,7 +145,7 @@ describe('BacklogSummaryRow', () => {
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
 
-  it('paints a decorative category dot and sits in a list with a divider', () => {
+  it('paints a decorative category dot, says the counts in words and sits in a list (WCAG 1.3.1, 1.4.1)', () => {
     const { container } = render(
       <ul>
         <BacklogSummaryRow
@@ -148,5 +163,7 @@ describe('BacklogSummaryRow', () => {
     const row = container.querySelector('li');
     expect(row).toHaveClass('not-first:border-t');
     expect(row?.querySelector('.bg-category-teal')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('4 done')).toBeInTheDocument();
+    expect(screen.getByText('6 pending')).toBeInTheDocument();
   });
 });

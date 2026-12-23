@@ -28,9 +28,11 @@ BacklogSummaryRow renders four other components of the library: a decorative [Ca
 4. **Counts:** two [Text](?path=/docs/atoms-text--docs) spans in the `caption` style in `fg-muted` with tabular figures: `doneLabel` and `pendingLabel` put the numbers, formatted with `Intl.NumberFormat` in `locale`, in words.
 5. **Bar:** with `progress`, a small [ProgressBar](?path=/docs/atoms-progressbar--docs) of the done items over all the items, named by `progress.label` and read with `progress.valueText`; an empty backlog shows none.
 
-<ThemePreview of={BacklogSummaryRowStories.Playground} />
+<ThemePreview of={BacklogSummaryRowStories.Playground} layout="light" />
 
 ## Variants
+
+A row links to the habit or only reports, and shows the bar of done items or leaves it out.
 
 ### With a link
 
@@ -40,114 +42,234 @@ BacklogSummaryRow renders four other components of the library: a decorative [Ca
 
 **When not to use:** an archived habit, whose backlog cannot change.
 
-<ThemePreview of={BacklogSummaryRowStories.Playground} />
-<ThemePreview of={BacklogSummaryRowStories.LinkWithoutBar} />
+<ThemePreview of={BacklogSummaryRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Link', component: 'Atoms/Link', value: 'standalone' },
+    { part: 'Link colour', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Link description', value: 'the habit title' },
+  ]}
+/>
 
 ### Without a link
 
-Without a link, the row only reports the counts.
+Without `href` or `linkAs`, the row only reports the counts.
 
 **When to use:** an archived habit, or a screen that already sits inside the habit.
 
 **When not to use:** a live habit on the goal's Plan tab; the link is the only way to edit its backlog from there.
 
-<ThemePreview of={BacklogSummaryRowStories.WithoutLink} />
-<ThemePreview of={BacklogSummaryRowStories.WithoutLinkOrBar} />
+<ThemePreview of={BacklogSummaryRowStories.WithoutLink} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Link, without', value: 'not rendered' }]} />
+
+### Without the bar
+
+Without `progress`, only the counts say how far the backlog went.
+
+**When to use:** a list of many habits, where one bar per row would be too much.
+
+**When not to use:** a goal whose plan progress the person follows here; pass `progress`.
+
+<ThemePreview of={BacklogSummaryRowStories.LinkWithoutBar} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar, without progress', value: 'not rendered' }]}
+/>
+
+### In a list
+
+`as="li"` with `divider` inside a `ul`: a `border` line separates each habit from the one above, but not the first.
+
+**When to use:** the habits of a goal's Plan tab.
+
+**When not to use:** a single habit on its own; leave the default `div` without a divider.
+
+<ThemePreview of={BacklogSummaryRowStories.InList} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row element', value: 'li in a ul' },
+    { part: 'Divider colour', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Divider width', token: '--mk-border-width-default', utility: 'not-first:border-t' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        BacklogSummaryRow has one size: the full width of its container, with 12 px above and below
-        and 8 px between the title line, the counts and the bar. The title line is 44 px high, the
-        dot and the title sit 8 px apart, and the link keeps its 44 px hit area at the end. A long
-        title is cut with an ellipsis; the counts wrap. The bar is the <code>sm</code> track, 4 px
-        high.
-      </td>
-      <ThemePreview of={BacklogSummaryRowStories.LongTitle} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+BacklogSummaryRow has one size; the counts wrap and the title is cut.
+
+### Default
+
+The full width of its container, with 12 px above and below and 8 px between the title line, the counts and the bar. The title line is 44 px high, the dot and the title sit 8 px apart, and the link keeps its 44 px hit area at the end. A long title is cut with an ellipsis; the counts wrap. The bar is the `sm` track, 4 px high.
+
+**When to use:** every backlog summary.
+
+**When not to use:** a denser list; no compact size exists.
+
+<ThemePreview of={BacklogSummaryRowStories.LongTitle} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', token: '--mk-space-3', utility: 'py-3' },
+    { part: 'Gap', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Title line height', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Gap, title line and counts', token: '--mk-gap-stack', utility: 'gap-stack' },
+    { part: 'Title', utility: 'truncate', value: 'cut with an ellipsis' },
+    { part: 'Bar height', component: 'Atoms/ProgressBar', token: '--mk-size-progress-track-sm' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>The row is on the tab and nothing has focus or a pointer.</td>
-      <ThemePreview of={BacklogSummaryRowStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Link hover</td>
-      <td>A pointer is over the link: its underline grows from the left.</td>
-      <ThemePreview of={BacklogSummaryRowStories.LinkHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Link focus</td>
-      <td>The link has keyboard focus: the shared focus outline appears around it.</td>
-      <ThemePreview of={BacklogSummaryRowStories.LinkFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>Empty</td>
-      <td>
-        No items: both counts are 0 and no bar shows, even with <code>progress</code>.
-      </td>
-      <ThemePreview of={BacklogSummaryRowStories.Empty} layout="cells" />
-    </tr>
-    <tr>
-      <td>All done</td>
-      <td>No item is pending: the bar is full.</td>
-      <ThemePreview of={BacklogSummaryRowStories.AllDone} layout="cells" />
-    </tr>
-    <tr>
-      <td>In a list</td>
-      <td>
-        <code>as="li"</code> with <code>divider</code> inside a <code>ul</code>: a{' '}
-        <code>border</code> line separates each habit from the one above.
-      </td>
-      <ThemePreview of={BacklogSummaryRowStories.InList} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The row itself is not interactive: only its link has hover and focus looks, and the counts set the bar.
 
-The row itself is not interactive: only its link has hover and focus looks.
+### Rest
+
+The row is on the tab and nothing has focus or a pointer.
+
+**When to use:** every row at rest.
+
+**When not to use:** a backlog with no items; see Empty.
+
+<ThemePreview of={BacklogSummaryRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar track', component: 'Atoms/ProgressBar', token: '--mk-color-track' },
+    { part: 'Bar fill', component: 'Atoms/ProgressBar', token: '--mk-color-action' },
+  ]}
+/>
+
+### Link hover
+
+A pointer is over the link: its underline grows from the left.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** a row without a link.
+
+<ThemePreview of={BacklogSummaryRowStories.LinkHover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Underline width', token: '--mk-border-width-default', value: '1px' },
+    { part: 'Underline duration', token: '--mk-motion-duration-base' },
+    { part: 'Underline easing', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+### Link focus
+
+The link has keyboard focus: the shared 2 px `action` outline appears around it.
+
+**When to use:** shown by the browser when the link is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={BacklogSummaryRowStories.LinkFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Empty
+
+No items: both counts are 0 and no bar shows, even with `progress`.
+
+**When to use:** a calendar habit whose backlog has no items yet.
+
+**When not to use:** a free habit, which has no backlog; leave it out of the list.
+
+<ThemePreview of={BacklogSummaryRowStories.Empty} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Bar, empty backlog', value: 'not rendered' }]} />
+
+### All done
+
+No item is pending: the bar is full.
+
+**When to use:** a backlog whose items are all done.
+
+**When not to use:** a habit the person archived; leave its link out.
+
+<ThemePreview of={BacklogSummaryRowStories.AllDone} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar, all done', component: 'Atoms/ProgressBar', value: 'full' }]}
+/>
+
+## Responsive
+
+The row fills its container at every width; only the title takes the room the link leaves.
+
+### Phone
+
+Below 768 px the row fills the column of the Plan tab, and a long title is cut with an ellipsis.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BacklogSummaryRowStories.LongTitle} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title', utility: 'min-w-0 flex-1', value: 'the room left' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes but the width: the title shows more before the ellipsis.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BacklogSummaryRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Link', utility: 'shrink-0', value: 'its own width' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the list around the rows sets how wide they get.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BacklogSummaryRowStories.InList} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row layout', utility: 'flex flex-col', value: 'width of its container' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Title', token: '--mk-text-style-label' },
-    { part: 'Title', token: '--mk-color-fg' },
-    { part: 'Counts', token: '--mk-text-style-caption' },
-    { part: 'Counts', token: '--mk-color-fg-muted' },
-    { part: 'Link', token: '--mk-color-action-text' },
-    { part: 'Title line height, link', token: '--mk-size-tap' },
-    { part: 'Category dot', token: '--mk-size-indicator-dot' },
-    { part: 'Padding', token: '--mk-space-3' },
-    { part: 'Gap', token: '--mk-space-2' },
-    { part: 'Gap, title line and counts', token: '--mk-gap-stack' },
-    { part: 'Bar track', token: '--mk-color-track' },
-    { part: 'Bar height', token: '--mk-size-progress-track-sm' },
-    { part: 'Bar fill', token: '--mk-color-action' },
-    { part: 'Divider', token: '--mk-color-border' },
+    { part: 'Title style', token: '--mk-text-style-label', utility: 'text-style-label' },
+    { part: 'Title colour', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Counts', component: 'Atoms/Text', value: 'caption, muted, tabular figures' },
+    { part: 'Category dot', component: 'Atoms/CategoryDot', token: '--mk-size-indicator-dot' },
   ]}
 />
 
@@ -159,11 +281,11 @@ The row itself is not interactive: only its link has hover and focus looks.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The habit's title is a heading of `level`, and on the tab the habits are items of a list. Verified by `src/components/molecules/backlog-summary-row/backlog-summary-row.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The category dot is decorative and the counts are in words. Verified by `src/components/molecules/backlog-summary-row/backlog-summary-row.test.tsx`.
-- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from the link text or its context. The link is described by the habit's title, so "Edit" says which backlog it opens. Verified by `src/components/molecules/backlog-summary-row/backlog-summary-row.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The link is 44 px high. Verified by `e2e/components.a11y.spec.ts`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The bar is a `progressbar` named by `progress.label` with its value in words. Verified by `src/components/molecules/backlog-summary-row/backlog-summary-row.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The habit's title is a heading of `level`, and on the tab the habits are items of a list.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. The category dot is decorative and the counts are in words.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from the link text or its context. The link is described by the habit's title, so "Edit" says which backlog it opens.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The link is 44 px high.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The bar is a `progressbar` named by `progress.label` with its value in words.
 
 <table>
   <thead>
