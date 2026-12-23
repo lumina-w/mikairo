@@ -49,6 +49,27 @@ def test_today_lists_progress_summary_and_counts(auth_client, user, water, today
     assert body["unread_notifications"] == 0 and body["calendar_blocks"] == []
 
 
+def test_today_carries_what_the_log_sheet_needs(auth_client, user, today):
+    habit = make_habit(
+        user,
+        today - timedelta(days=2),
+        repeatable=True,
+        serving=250,
+        moments=["morning", "evening"],
+        extra_unit="times",
+    )
+    line = auth_client.get("/api/v1/today").json()["habits"][0]["habit"]
+    assert line["id"] == str(habit.id)
+    assert {k: line[k] for k in ("repeatable", "serving", "moments", "extra_unit")} == {
+        "repeatable": True,
+        "serving": 250,
+        "moments": ["morning", "evening"],
+        "extra_unit": "times",
+    }
+    assert line["currency"] is None
+    assert line["start_date"] == str(today - timedelta(days=2))
+
+
 def test_r8_today_never_lists_archived_habits(auth_client, user, water, today):
     archived = make_habit(user, today - timedelta(days=2))
     Habit.objects.filter(id=archived.id).update(status="archived")

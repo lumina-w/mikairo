@@ -43,6 +43,19 @@ def summary_of(habit: Habit) -> dict[str, Any]:
     }
 
 
+def today_summary_of(habit: Habit) -> dict[str, Any]:
+    """`summary_of` plus the fields the log sheet needs (flow 08)."""
+    return {
+        **summary_of(habit),
+        "currency": habit.currency,
+        "extra_unit": habit.extra_unit,
+        "repeatable": habit.repeatable,
+        "serving": habit.serving,
+        "moments": habit.moments,
+        "start_date": habit.start_date,
+    }
+
+
 def live_habits(user: Any, started_by: date, active_only: bool = False) -> list[Habit]:
     qs = Habit.objects.live().filter(user=user, start_date__lte=started_by)
     if active_only:
@@ -270,7 +283,7 @@ def today_view(user: Any, day: date | None = None, now: datetime | None = None) 
         priority = 0 if block is not None and block["in_progress"] else 1
         lines.append(
             {
-                "habit": summary_of(habit),
+                "habit": today_summary_of(habit),
                 "is_due_today": due,
                 "priority": priority,
                 "period": progress,

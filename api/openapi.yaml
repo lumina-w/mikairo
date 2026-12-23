@@ -3089,6 +3089,12 @@ paths:
                     link_type: free
                     status: active
                     calendar_link_broken: false
+                    currency: null
+                    extra_unit: null
+                    repeatable: true
+                    serving: 250
+                    moments: null
+                    start_date: '2026-10-26'
                   is_due_today: true
                   priority: 10
                   period:
@@ -10168,6 +10174,89 @@ components:
         calendar_link_broken:
           type: boolean
       additionalProperties: false
+    TodayHabitSummary:
+      type: object
+      description: The habit summary plus what the log sheet needs, so Today stands alone offline.
+      required:
+      - id
+      - title
+      - kind
+      - subcategory
+      - category
+      - area
+      - label
+      - unit
+      - frequency
+      - link_type
+      - status
+      - calendar_link_broken
+      - currency
+      - extra_unit
+      - repeatable
+      - serving
+      - moments
+      - start_date
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        kind:
+          $ref: '#/components/schemas/HabitKind'
+        subcategory:
+          type: string
+          format: uuid
+        category:
+          type: string
+          description: Key of the tree category.
+        area:
+          $ref: '#/components/schemas/LifeAreaKey'
+        label:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        unit:
+          $ref: '#/components/schemas/MeasureUnit'
+        frequency:
+          $ref: '#/components/schemas/Frequency'
+        link_type:
+          $ref: '#/components/schemas/LinkType'
+        status:
+          $ref: '#/components/schemas/HabitStatus'
+        calendar_link_broken:
+          type: boolean
+        currency:
+          oneOf:
+          - $ref: '#/components/schemas/Currency'
+          - type: 'null'
+        extra_unit:
+          oneOf:
+          - $ref: '#/components/schemas/MeasureUnit'
+          - type: 'null'
+        repeatable:
+          type: boolean
+        serving:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 9007199254740991
+        moments:
+          type:
+          - array
+          - 'null'
+          items:
+            $ref: '#/components/schemas/Moment'
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+        start_date:
+          type: string
+          format: date
+          description: First day the habit accepts logs (R1).
+      additionalProperties: false
     PeriodProgress:
       type: object
       description: The open period of the habit's own horizon, so far (never stored).
@@ -10245,7 +10334,7 @@ components:
       - calendar_block
       properties:
         habit:
-          $ref: '#/components/schemas/HabitSummary'
+          $ref: '#/components/schemas/TodayHabitSummary'
         is_due_today:
           type: boolean
         priority:

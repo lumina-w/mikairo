@@ -6,6 +6,7 @@ from drf_spectacular.utils import PolymorphicProxySerializer, extend_schema_fiel
 from rest_framework import serializers
 
 from core.enums import (
+    Currency,
     EvaluationHorizon,
     Frequency,
     HabitKind,
@@ -23,7 +24,7 @@ from focus.serializers import (
 )
 from goals.serializers import MetricReadingSerializer, MetricReadingSyncSerializer
 from habits.models import HabitStatus
-from habits.serializers import quantity_field
+from habits.serializers import MomentsField, quantity_field
 from integrations.serializers import CalendarEventInstanceSerializer
 from tracking.serializers import (
     HabitLogCreateSerializer,
@@ -97,6 +98,17 @@ class HabitSummarySerializer(serializers.Serializer):
     calendar_link_broken = serializers.BooleanField()
 
 
+class TodayHabitSummarySerializer(HabitSummarySerializer):
+    """The summary plus what the log sheet needs, so Today stands alone offline."""
+
+    currency = serializers.ChoiceField(choices=Currency.choices, allow_null=True)
+    extra_unit = serializers.ChoiceField(choices=MeasureUnit.choices, allow_null=True)
+    repeatable = serializers.BooleanField()
+    serving = quantity_field(allow_null=True, min_value=1)
+    moments = MomentsField(allow_null=True)
+    start_date = serializers.DateField(help_text="First day the habit accepts logs (R1).")
+
+
 class PeriodProgressSerializer(serializers.Serializer):
     horizon = serializers.ChoiceField(choices=EvaluationHorizon.choices)
     period_start = serializers.DateField()
@@ -134,7 +146,7 @@ class StreakSerializer(serializers.Serializer):
 
 
 class TodayHabitSerializer(serializers.Serializer):
-    habit = HabitSummarySerializer()
+    habit = TodayHabitSummarySerializer()
     is_due_today = serializers.BooleanField()
     priority = serializers.IntegerField(
         help_text=("Ascending sort key: linked block in progress first, then the other habits.")
