@@ -24,8 +24,10 @@ const note = (
 );
 
 // A typed decorator: an inline one would make Storybook infer the union props as never.
-const padding: Decorator = (Story) => (
-  <div className="p-2">
+// The frame takes the width it is given, up to the card plus its padding, so a narrow screen
+// shrinks the card instead of clipping it.
+const padding: Decorator = (Story, { args }) => (
+  <div className={args.inline === 'modal' ? 'w-full max-w-124 p-2' : 'w-full max-w-84 p-2'}>
     <Story />
   </div>
 );

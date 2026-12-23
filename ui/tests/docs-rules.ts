@@ -288,7 +288,6 @@ export const legacyPages = new Set([
   'organisms/filter-sheet',
   'organisms/series-picker',
   'organisms/side-nav',
-  'organisms/stopwatch-stop-sheet',
   'organisms/tree-picker',
   'organisms/trend-line',
   'organisms/wallet-balance-card',

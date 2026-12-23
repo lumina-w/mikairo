@@ -29,14 +29,14 @@ const base: StopwatchStopSheetProps = {
 };
 
 describe('StopwatchStopSheet', () => {
-  it('is a modal dialog named by its title that says what the run measured', () => {
+  it('is a modal dialog named by its title that says what the run measured (WCAG 1.3.1)', () => {
     render(<StopwatchStopSheet {...base} />);
     const dialog = screen.getByRole('dialog', { name: 'Log the run' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(screen.getByText('You timed 23 minutes of Read.')).toBeInTheDocument();
   });
 
-  it('names the minutes by their visible label and keeps them from 1 to 1440', () => {
+  it('names the minutes by their visible label and keeps them from 1 to 1440 (WCAG 1.3.1, 4.1.2)', () => {
     render(<StopwatchStopSheet {...base} />);
     const minutes = screen.getByRole('spinbutton', { name: 'Minutes to log' });
     expect(minutes).toHaveAttribute('aria-valuemin', '1');
@@ -44,14 +44,14 @@ describe('StopwatchStopSheet', () => {
     expect(minutes).toHaveAttribute('aria-valuetext', '23 minutes');
   });
 
-  it('reports the new minutes', async () => {
+  it('reports the new minutes (WCAG 3.3.4)', async () => {
     const onMinutesChange = vi.fn();
     render(<StopwatchStopSheet {...base} onMinutesChange={onMinutesChange} />);
     await userEvent.click(screen.getByRole('button', { name: 'Add a minute' }));
     expect(onMinutesChange).toHaveBeenCalledWith(24);
   });
 
-  it('saves with Save, the submit button of the form that holds the fields', async () => {
+  it('saves with Save, the submit button of the form that holds the fields (WCAG 1.3.1)', async () => {
     const onSave = vi.fn();
     render(
       <StopwatchStopSheet {...base} onSave={onSave}>
@@ -67,7 +67,7 @@ describe('StopwatchStopSheet', () => {
     expect(onSave).toHaveBeenCalledOnce();
   });
 
-  it('goes back to the run with Back and with Escape', async () => {
+  it('goes back to the run with Back and with Escape (WCAG 2.1.1, 3.3.4)', async () => {
     const onClose = vi.fn();
     render(<StopwatchStopSheet {...base} onClose={onClose} />);
     await userEvent.click(screen.getByRole('button', { name: 'Back' }));
@@ -75,7 +75,7 @@ describe('StopwatchStopSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps a blocked Save focusable, says why and does not save', async () => {
+  it('keeps a blocked Save focusable, says why and does not save (WCAG 4.1.2)', async () => {
     const onSave = vi.fn();
     render(
       <StopwatchStopSheet
@@ -95,7 +95,7 @@ describe('StopwatchStopSheet', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
-  it('marks Save busy while the log is written', async () => {
+  it('marks Save busy while the log is written (WCAG 4.1.2)', async () => {
     const onSave = vi.fn();
     render(<StopwatchStopSheet {...base} onSave={onSave} saving savingReason="Saving the log" />);
     const save = screen.getByRole('button', { name: 'Save' });
@@ -104,7 +104,7 @@ describe('StopwatchStopSheet', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
-  it('shows the banner before the fields', () => {
+  it('shows the banner before the fields (WCAG 1.3.2)', () => {
     render(
       <StopwatchStopSheet {...base} banner={<p>This run is already closed</p>}>
         <input aria-label="Pages" />
@@ -113,5 +113,16 @@ describe('StopwatchStopSheet', () => {
     const banner = screen.getByText('This run is already closed');
     const pages = screen.getByRole('textbox', { name: 'Pages' });
     expect(banner.compareDocumentPosition(pages) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('changes the minutes with the arrows and saves with Enter (WCAG 2.1.1)', async () => {
+    const onMinutesChange = vi.fn();
+    const onSave = vi.fn();
+    render(<StopwatchStopSheet {...base} onMinutesChange={onMinutesChange} onSave={onSave} />);
+    screen.getByRole('spinbutton', { name: 'Minutes to log' }).focus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(onMinutesChange).toHaveBeenLastCalledWith(24);
+    await userEvent.keyboard('{Enter}');
+    expect(onSave).toHaveBeenCalledOnce();
   });
 });
