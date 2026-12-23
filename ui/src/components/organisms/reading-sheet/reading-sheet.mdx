@@ -30,9 +30,11 @@ ReadingSheet renders four other components of the library: a [BottomSheet](?path
 5. **Note:** an optional multiline [FormField](?path=/docs/molecules-formfield--docs) of two rows, up to 280 characters, with its counter.
 6. **Actions:** a ghost Cancel [Button](?path=/docs/atoms-button--docs) and a primary Save Button with a check icon, in the sheet's footer, so they stay in view.
 
-<ThemePreview of={ReadingSheetStories.Playground} />
+<ThemePreview of={ReadingSheetStories.Playground} layout="light" />
 
 ## Variants
+
+A new value, or the value of a day corrected.
 
 ### Empty
 
@@ -42,8 +44,14 @@ The value starts empty and the day on the latest day allowed: the usual way in, 
 
 **When not to use:** changing the value of a day that has one; start from that value.
 
-<ThemePreview of={ReadingSheetStories.Playground} />
-<ThemePreview of={ReadingSheetStories.Percentage} />
+<ThemePreview of={ReadingSheetStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Value', component: 'Molecules/NumberWithUnit', value: 'required, unit at the end' },
+  ]}
+/>
 
 ### Prefilled
 
@@ -53,113 +61,238 @@ The value starts empty and the day on the latest day allowed: the usual way in, 
 
 **When not to use:** a new value; an old number in the field gets saved by mistake.
 
-<ThemePreview of={ReadingSheetStories.Filled} />
-<ThemePreview of={ReadingSheetStories.FilledPercentage} />
+<ThemePreview of={ReadingSheetStories.Filled} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Note', component: 'Molecules/FormField', value: 'multiline, 280 characters' }]}
+/>
 
 ## Sizes
 
-ReadingSheet takes its layout from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs): a sheet on the bottom edge below 768 px and a modal up to 480 px wide from 768 px. Its fields fill the width of the card with 16 px between them.
+ReadingSheet takes its size from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs); its fields fill the width of the card with 16 px between them.
 
-<table>
-  <thead>
-    <tr>
-      <th>Layout</th>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Sheet, below 768 px</td>
-      <td>The full width, on the bottom edge, with the handle.</td>
-      <td>Phones.</td>
-      <ThemePreview of={ReadingSheetStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Modal, from 768 px</td>
-      <td>Up to 480 px wide, centred, without the handle.</td>
-      <td>Tablets and desktops.</td>
-      <ThemePreview of={ReadingSheetStories.Modal} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Sheet
+
+The full width on the bottom edge, with the handle, below 768 px.
+
+**When to use:** phones.
+
+**When not to use:** a wide screen; the BottomSheet turns into a modal there.
+
+<ThemePreview of={ReadingSheetStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between fields', token: '--mk-space-4', utility: 'gap-4' },
+    {
+      part: 'Field height',
+      component: 'Atoms/Input',
+      token: '--mk-size-control-md',
+      utility: 'h-control-md',
+    },
+  ]}
+/>
+
+### Modal
+
+Up to 480 px wide, centred, without the handle, from 768 px.
+
+**When to use:** tablets and desktops.
+
+**When not to use:** a phone; the sheet keeps the fields in reach.
+
+<ThemePreview of={ReadingSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Modal width', component: 'Organisms/BottomSheet', token: '--mk-container-modal' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Open</td>
-      <td>
-        <code>open</code> is true: the sheet starts again from its defaults each time it opens.
-      </td>
-      <ThemePreview of={ReadingSheetStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Field error</td>
-      <td>
-        Save found a field that fails, which shows its message from <code>errorMessages</code> and
-        takes the focus, or the server answered <code>validation_error</code> and{' '}
-        <code>errors</code> puts its message under that field.
-      </td>
-      <ThemePreview of={ReadingSheetStories.ServerErrors} layout="cells" />
-    </tr>
-    <tr>
-      <td>Save disabled</td>
-      <td>
-        <code>saveDisabled</code>, such as offline, since readings are online only: Save dims, stays
-        focusable and shows <code>saveDisabledReason</code> in a tooltip on hover and on focus.
-      </td>
-      <ThemePreview of={ReadingSheetStories.SaveDisabled} layout="cells" />
-    </tr>
-    <tr>
-      <td>Saving</td>
-      <td>
-        <code>saving</code>: a spinner takes the place of the check, Save is busy and ignores
-        presses, and <code>savingReason</code> says what is running.
-      </td>
-      <ThemePreview of={ReadingSheetStories.Saving} layout="cells" />
-    </tr>
-    <tr>
-      <td>Goal closed</td>
-      <td>
-        The API answered <code>goal_not_open</code>: the product passes a <code>banner</code> that
-        says it and blocks Save with its reason.
-      </td>
-      <ThemePreview of={ReadingSheetStories.GoalClosed} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 The product owns `open`: Cancel, the X, Escape and the swipe call `onClose`, and nothing is saved. The fields keep their own state unless the product passes `value`, `date` and `note` with their `on...Change` callbacks. Motion and reduced motion are the [BottomSheet](?path=/docs/organisms-bottomsheet--docs)'s.
+
+### Open
+
+`open` is true: the sheet starts again from its defaults each time it opens.
+
+**When to use:** the person taps to add a value.
+
+**When not to use:** to keep what the person typed after closing; it starts again.
+
+<ThemePreview of={ReadingSheetStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Save',
+      component: 'Atoms/Button',
+      token: '--mk-color-action',
+      value: 'primary, Check',
+    },
+  ]}
+/>
+
+### Field error
+
+Save found a field that fails, which shows its message from `errorMessages` and takes the focus, or the server answered `validation_error` and `errors` puts its message under that field.
+
+**When to use:** an empty value, a day out of range, or a server `validation_error`.
+
+**When not to use:** a closed goal; pass a `banner`.
+
+<ThemePreview of={ReadingSheetStories.ServerErrors} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Message',
+      component: 'Molecules/FormField',
+      token: '--mk-color-danger-text',
+      utility: 'text-danger-text',
+    },
+  ]}
+/>
+
+### Save disabled
+
+`saveDisabled`, such as offline, since readings are online only: Save dims, stays focusable and shows `saveDisabledReason` in a tooltip on hover and on focus.
+
+**When to use:** while the device is offline.
+
+**When not to use:** while the value is written; use `saving`.
+
+<ThemePreview of={ReadingSheetStories.SaveDisabled} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Save, blocked',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+### Saving
+
+`saving`: a spinner takes the place of the check, Save is busy and ignores presses, and `savingReason` says what is running.
+
+**When to use:** while the value is written.
+
+**When not to use:** to block Save for another reason; use `saveDisabled`.
+
+<ThemePreview of={ReadingSheetStories.Saving} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Save, busy', component: 'Atoms/Button', value: 'loading' }]}
+/>
+
+### Goal closed
+
+The API answered `goal_not_open`: the product passes a `banner` that says it and blocks Save with its reason.
+
+**When to use:** the goal closed while the sheet was open.
+
+**When not to use:** a field that fails; it says so under the field.
+
+<ThemePreview of={ReadingSheetStories.GoalClosed} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Banner', component: 'Molecules/Banner', value: 'tone error' }]}
+/>
+
+## Responsive
+
+The [BottomSheet](?path=/docs/organisms-bottomsheet--docs) switches the shell by the screen width; the fields stay one column.
+
+### Phone
+
+Below 768 px the sheet rises from the bottom edge, the full width, with the handle.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ReadingSheetStories.Percentage} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Shell',
+      component: 'Organisms/BottomSheet',
+      token: '--mk-radius-sheet',
+      value: 'sheet, top corners',
+    },
+    { part: 'Sides', token: '--mk-space-5', utility: 'px-5' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the sheet turns into a modal up to 480 px wide, centred, without the handle.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={ReadingSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Modal width',
+      token: '--mk-container-modal',
+      utility: 'md:max-w-(--mk-container-modal)',
+    },
+    { part: 'Padding', token: '--mk-space-6', utility: 'md:p-6' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the modal keeps its 480 px; the page behind it does not change it.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ReadingSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Modal width', token: '--mk-container-modal', value: '480 px' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Scrim', token: '--mk-color-scrim' },
-    { part: 'Card', token: '--mk-color-surface-elevated' },
-    { part: 'Corner', token: '--mk-radius-sheet' },
+    { part: 'Scrim', component: 'Organisms/BottomSheet', token: '--mk-color-scrim' },
+    { part: 'Card', component: 'Organisms/BottomSheet', token: '--mk-color-surface-elevated' },
     { part: 'Shadow', token: '--mk-shadow-lg' },
-    { part: 'Title', token: '--mk-text-style-heading-3' },
-    { part: 'Description', token: '--mk-color-fg-muted' },
-    { part: 'Gap between fields', token: '--mk-space-4' },
-    { part: 'Padding under the fields', token: '--mk-space-1' },
-    { part: 'Field', token: '--mk-color-border-control' },
-    { part: 'Field height', token: '--mk-size-control-md' },
-    { part: 'Save', token: '--mk-color-action' },
-    { part: 'Gap between actions', token: '--mk-space-3' },
-    { part: 'Save disabled', token: '--mk-opacity-disabled' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-heading-3-font-size',
+      value: 'heading3',
+    },
+    { part: 'Description', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Field border', token: '--mk-color-border-control' },
+    { part: 'Gap between actions', token: '--mk-space-3', utility: 'gap-3' },
     { part: 'Layer', token: '--mk-z-index-sheet' },
   ]}
 />
@@ -172,12 +305,12 @@ The product owns `open`: Cancel, the X, Escape and the swipe call `onClose`, and
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a `dialog` with `aria-modal="true"`, named by its title and described by its description; each field is named by its label, and the value also by its unit. Verified by `src/components/organisms/reading-sheet/reading-sheet.test.tsx`.
-- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the banner, the value, the day, the note, then the actions. Verified by `src/components/organisms/reading-sheet/reading-sheet.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Enter in the value or the day saves, Enter in the note starts a new line, and Escape closes. Verified by `src/components/organisms/reading-sheet/reading-sheet.test.tsx`.
-- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A field that fails shows its message under it, read as its description, and takes the focus. Verified by `src/components/organisms/reading-sheet/reading-sheet.test.tsx`.
-- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided. Each field has a visible label and a helper that says what it expects. Verified by `src/components/organisms/reading-sheet/reading-sheet.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked Save stays focusable with `aria-disabled` and its reason as its description, and is `aria-busy` while saving. Verified by `src/components/organisms/reading-sheet/reading-sheet.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a `dialog` with `aria-modal="true"`, named by its title and described by its description; each field is named by its label, and the value also by its unit.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the banner, the value, the day, the note, then the actions.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Enter in the value or the day saves, Enter in the note starts a new line, and Escape closes.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A field that fails shows its message under it, read as its description, and takes the focus.
+- [3.3.2 Labels or Instructions](https://www.w3.org/TR/WCAG22/#labels-or-instructions). Labels or instructions are provided. Each field has a visible label and a helper that says what it expects.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked Save stays focusable with `aria-disabled` and its reason as its description, and is `aria-busy` while saving.
 
 <table>
   <thead>

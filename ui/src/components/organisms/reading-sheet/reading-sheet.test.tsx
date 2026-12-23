@@ -64,14 +64,14 @@ const dateInput = () => screen.getByLabelText<HTMLInputElement>(/^Day/);
 const noteInput = () => screen.getByRole('textbox', { name: /Note/ });
 
 describe('ReadingSheet', () => {
-  it('is a modal dialog named by its title and described by its sentence', () => {
+  it('is a modal dialog named by its title and described by its sentence (WCAG 1.3.1)', () => {
     render(<ReadingSheet {...base} description="Minimum 75 kg, target 70 kg" />);
     const dialog = screen.getByRole('dialog', { name: 'Add a value to Weight' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveAccessibleDescription('Minimum 75 kg, target 70 kg');
   });
 
-  it('holds the value with its unit, the day and the note, in that order', () => {
+  it('holds the value with its unit, the day and the note, in that order (WCAG 1.3.1, 1.3.2)', () => {
     render(<ReadingSheet {...base} />);
     expect(valueInput()).toHaveAccessibleName('Value kg');
     const fields = [valueInput(), dateInput(), noteInput()];
@@ -111,7 +111,7 @@ describe('ReadingSheet', () => {
     });
   });
 
-  it('saves with Enter in the value field', async () => {
+  it('saves with Enter in the value field (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     render(<ReadingSheet {...base} onSave={onSave} defaultValue={75} />);
@@ -120,7 +120,7 @@ describe('ReadingSheet', () => {
     expect(onSave).toHaveBeenCalledWith({ localDate: '2026-12-21', note: '', value: 75 });
   });
 
-  it('keeps Enter in the note as a new line', async () => {
+  it('keeps Enter in the note as a new line (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     render(<ReadingSheet {...base} onSave={onSave} defaultValue={75} />);
@@ -129,7 +129,7 @@ describe('ReadingSheet', () => {
     expect(noteInput()).toHaveValue('Morning\nrun');
   });
 
-  it('does not save an empty value and shows its message on the field', async () => {
+  it('does not save an empty value and shows its message on the field (WCAG 3.3.1)', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     render(<ReadingSheet {...base} onSave={onSave} />);
@@ -208,7 +208,7 @@ describe('ReadingSheet', () => {
     expect(valueInput()).toHaveValue('75');
   });
 
-  it('keeps a blocked Save focusable, says why and does not save', async () => {
+  it('keeps a blocked Save focusable, says why and does not save (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     render(
@@ -228,7 +228,7 @@ describe('ReadingSheet', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
-  it('marks Save busy while the reading is written', async () => {
+  it('marks Save busy while the reading is written (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     render(
@@ -246,7 +246,7 @@ describe('ReadingSheet', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
-  it('closes without saving with Cancel and with Escape', async () => {
+  it('closes without saving with Cancel and with Escape (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     const onSave = vi.fn();
@@ -257,11 +257,23 @@ describe('ReadingSheet', () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
-  it('shows the banner before the fields', () => {
+  it('shows the banner before the fields (WCAG 1.3.2)', () => {
     render(<ReadingSheet {...base} banner={<p>This goal is closed</p>} />);
     const banner = screen.getByText('This goal is closed');
     expect(
       banner.compareDocumentPosition(valueInput()) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it('gives each field a visible label and a helper that says what it expects (WCAG 3.3.2)', () => {
+    render(<ReadingSheet {...base} />);
+    for (const label of ['Value', 'Day', 'Note'])
+      expect(screen.getAllByText(label)[0]).toBeVisible();
+    for (const helper of [
+      'Your weight that morning',
+      'One value per day',
+      'Optional, for your own record',
+    ])
+      expect(screen.getByText(helper)).toBeVisible();
   });
 });
