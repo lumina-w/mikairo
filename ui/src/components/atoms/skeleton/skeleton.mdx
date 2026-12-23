@@ -28,9 +28,11 @@ Skeleton uses no other component of the library.
 
 1. **Shape:** an empty `span` with `aria-hidden="true"`, shown as a block: a line, a circle or a block in `skeleton`, sized by `width` and `height`. It has no animation.
 
-<ThemePreview of={SkeletonStories.Playground} />
+<ThemePreview of={SkeletonStories.Playground} layout="light" />
 
 ## Variants
+
+`shape` sets what the skeleton stands for: a line of text, a round item or a block.
 
 ### Line
 
@@ -43,9 +45,10 @@ The default (`shape="line"`): one line of text, 1em high, so it takes the size o
 <ThemePreview of={SkeletonStories.Playground} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Shape', token: '--mk-color-skeleton' },
-    { part: 'Shape', token: '--mk-radius-sm' },
+    { part: 'Line corners', token: '--mk-radius-sm', utility: 'rounded-sm' },
+    { part: 'Line height', utility: 'h-[1em]', value: '1em' },
   ]}
 />
 
@@ -60,10 +63,10 @@ The default (`shape="line"`): one line of text, 1em high, so it takes the size o
 <ThemePreview of={SkeletonStories.Circle} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Shape', token: '--mk-color-skeleton' },
-    { part: 'Shape', token: '--mk-size-tap' },
-    { part: 'Shape', token: '--mk-radius-full' },
+    { part: 'Circle size', token: '--mk-size-tap', utility: 'size-tap' },
+    { part: 'Circle corners', token: '--mk-radius-full', utility: 'rounded-full' },
   ]}
 />
 
@@ -78,70 +81,104 @@ The default (`shape="line"`): one line of text, 1em high, so it takes the size o
 <ThemePreview of={SkeletonStories.Block} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Shape', token: '--mk-color-skeleton' },
-    { part: 'Shape', token: '--mk-size-control-lg' },
-    { part: 'Shape', token: '--mk-radius-card' },
+    { part: 'Block height', token: '--mk-size-control-lg', utility: 'h-control-lg' },
+    { part: 'Block corners', token: '--mk-radius-card', utility: 'rounded-card' },
   ]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Skeleton has no size scale: <code>width</code> and <code>height</code> take any CSS length,
-        or a number of pixels, so it matches the content it stands for. Without them a line is 1em
-        high and a block <code>control-lg</code> high, both as wide as their container, and a circle
-        is <code>tap</code> wide and high.
-      </td>
-      <ThemePreview of={SkeletonStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Skeleton has no size scale: `width` and `height` take any CSS length, or a number of pixels, so it matches the content it stands for.
+
+### Default
+
+Without `width` and `height` a line is 1em high and a block `control-lg` high, both as wide as their container, and a circle is `tap` wide and high.
+
+**When to use:** every skeleton; set the size of the content it stands for.
+
+**When not to use:** to draw a placeholder shape that matches no content.
+
+<ThemePreview of={SkeletonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Width', value: 'width prop' },
+    { part: 'Height', value: 'height prop' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Loading</td>
-      <td>
-        The only state: it stays still while its content loads, inside a SkeletonRegion that sets{' '}
-        <code>aria-busy</code> and moves only its loading bar. The product removes it with the
-        region when the content arrives.
-      </td>
-      <ThemePreview of={SkeletonStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Skeleton has one state.
+
+### Loading
+
+It stays still while its content loads, inside a SkeletonRegion that sets `aria-busy` and moves only its loading bar. The product removes it with the region when the content arrives.
+
+**When to use:** every load longer than 400 ms, inside a SkeletonRegion.
+
+**When not to use:** on its own, outside a SkeletonRegion, or for an action in a button; use a Spinner.
+
+<ThemePreview of={SkeletonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Region', component: 'Molecules/SkeletonRegion', value: 'aria-busy, bar' }]}
+/>
+
+## Responsive
+
+A line and a block fill their container at every width; a circle keeps its size.
+
+### Phone
+
+Below 768 px a line and a block take the width of their container unless `width` sets one.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SkeletonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width at phone', utility: 'w-full', value: 'container' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SkeletonStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Width at tablet', value: 'container' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SkeletonStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Width at desktop', value: 'container' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Shape', token: '--mk-color-skeleton' },
-    { part: 'Line', token: '--mk-radius-sm' },
-    { part: 'Circle', token: '--mk-size-tap' },
-    { part: 'Circle', token: '--mk-radius-full' },
-    { part: 'Block', token: '--mk-size-control-lg' },
-    { part: 'Block', token: '--mk-radius-card' },
+    { part: 'Fill', token: '--mk-color-skeleton', utility: 'bg-skeleton' },
+    { part: 'Motion', value: 'none' },
   ]}
 />
 
@@ -153,8 +190,8 @@ The default (`shape="line"`): one line of text, 1em high, so it takes the size o
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The skeleton is `aria-hidden`; the SkeletonRegion around it sets `aria-busy` and says what loads in a `status`. Verified by `src/components/atoms/skeleton/skeleton.test.tsx` and `src/components/molecules/skeleton-region/skeleton-region.test.tsx`.
-- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving content that starts on its own and lasts more than five seconds can be stopped. The skeleton never moves; the only loop of a loading state is the bar of its SkeletonRegion, which stops under `prefers-reduced-motion`. Verified by `src/components/molecules/skeleton-region/skeleton-region.test.tsx` and `tests/foundations.test.ts`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The skeleton is `aria-hidden`, so it adds no structure of its own; the [SkeletonRegion](?path=/docs/molecules-skeletonregion--docs) around it says what loads.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving content that starts on its own and lasts more than five seconds can be stopped. The skeleton never moves: it has no animation.
 
 Skeleton has no keyboard interaction.
 

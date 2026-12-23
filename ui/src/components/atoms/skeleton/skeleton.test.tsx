@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Skeleton } from '@/components/atoms/skeleton';
 
 describe('Skeleton', () => {
-  it('renders a hidden, still line by default', () => {
+  it('renders a hidden, still line by default (WCAG 1.3.1, 2.2.2)', () => {
     const html = renderToStaticMarkup(<Skeleton />);
     expect(html).toContain('aria-hidden="true"');
     expect(html).not.toMatch(/animate-/);
