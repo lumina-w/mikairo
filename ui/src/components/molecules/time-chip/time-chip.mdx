@@ -26,9 +26,11 @@ A time chip shows one time of day in a list the person builds, such as the remin
 3. **Time:** 15 px (`font-size-md`) at the medium weight in `fg`, tabular digits, 8 px after the icon.
 4. **Remove button:** a ghost circle [IconButton](?path=/docs/atoms-iconbutton--docs) shrunk to 32 px (`--mk-size-icon-button-sm`) with the X glyph, named by `removeLabel`; its hit area stays 44 by 44 px and reaches the edges of the chip.
 
-<ThemePreview of={TimeChipStories.Playground} />
+<ThemePreview of={TimeChipStories.Playground} layout="light" />
 
 ## Variants
+
+A time the person can remove, in the clock of their locale, or the chip that adds one.
 
 ### Time
 
@@ -38,9 +40,21 @@ The default: a time with its icon and its remove button. `icon` picks the bell (
 
 **When not to use:** a time that cannot be removed; show it as [Text](?path=/docs/atoms-text--docs) with tabular digits.
 
-<ThemePreview of={TimeChipStories.Playground} />
-
 <ThemePreview of={TimeChipStories.Clock} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Icon',
+      component: 'Atoms/Icon',
+      token: '--mk-color-fg-muted',
+      value: 'Bell or Clock',
+    },
+    { part: 'Time chip', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Time chip line', token: '--mk-color-border', utility: 'border-border' },
+  ]}
+/>
 
 ### Locale
 
@@ -52,7 +66,13 @@ The default: a time with its icon and its remove button. `icon` picks the bell (
 
 <ThemePreview of={TimeChipStories.English} />
 
-<ThemePreview of={TimeChipStories.LocaleClock} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Time', token: '--mk-font-size-md', utility: 'tabular-nums' },
+    { part: 'Time weight', token: '--mk-font-weight-medium', utility: 'font-medium' },
+  ]}
+/>
 
 ### Add
 
@@ -64,111 +84,209 @@ The dashed `add` chip: a button with the plus glyph and `label` in `action-text`
 
 <ThemePreview of={TimeChipStories.Add} />
 
-<ThemePreview of={TimeChipStories.AddDisabled} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Add chip line', token: '--mk-color-border-control', utility: 'border-dashed' },
+    { part: 'Add chip label', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Add chip label size', token: '--mk-font-size-sm' },
+    { part: 'Add chip label weight', token: '--mk-font-weight-semibold' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        TimeChip has one size: 44 px high in both variants, with a 16 px icon and a 32 px remove
-        button (<code>icon-button-sm</code>), so it lines up with the 44 px controls of a form and
-        every target is at least 44 by 44 px.
-      </td>
-      <ThemePreview of={TimeChipStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+TimeChip has one size: 44 px high in both variants.
+
+### Default
+
+44 px high, with a 16 px icon and a 32 px remove button (`icon-button-sm`), so it lines up with the 44 px controls of a form and every target is at least 44 by 44 px.
+
+**When to use:** every list of times in a form.
+
+**When not to use:** a dense read-only list; show the times as text.
+
+<ThemePreview of={TimeChipStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Chip height', token: '--mk-size-control-md', utility: 'h-control-md' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-sm' },
+    {
+      part: 'Remove button',
+      component: 'Atoms/IconButton',
+      token: '--mk-size-icon-button-sm',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>The time with its icon and its remove button.</td>
-      <ThemePreview of={TimeChipStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Remove hover</td>
-      <td>
-        A pointer is over the remove button: a <code>surface-sunken</code> circle and the X in{' '}
-        <code>fg</code>.
-      </td>
-      <ThemePreview of={TimeChipStories.RemoveHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Remove focus</td>
-      <td>The remove button has keyboard focus: the shared focus outline around it.</td>
-      <ThemePreview of={TimeChipStories.RemoveFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>Add rest</td>
-      <td>The dashed add chip.</td>
-      <ThemePreview of={TimeChipStories.Add} layout="cells" />
-    </tr>
-    <tr>
-      <td>Add hover</td>
-      <td>
-        A pointer is over the add chip: the <code>action-subtle</code> fill.
-      </td>
-      <ThemePreview of={TimeChipStories.AddHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Add focus</td>
-      <td>The add chip has keyboard focus: the shared focus outline around it.</td>
-      <ThemePreview of={TimeChipStories.AddFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Add disabled (<code>disabled</code>)
-      </td>
-      <td>
-        No time can be added, such as a full list: dimmed, still focusable, and{' '}
-        <code>disabledReason</code> in a tooltip and as its description.
-      </td>
-      <ThemePreview of={TimeChipStories.AddDisabled} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The time chip and its remove button, then the add chip, at rest, hovered, focused or disabled.
+
+### Rest
+
+The time with its icon and its remove button.
+
+**When to use:** every time of the list.
+
+**When not to use:** never set by the product; it is the default.
+
+<ThemePreview of={TimeChipStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Time', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Remove hover
+
+A pointer is over the remove button: a `surface-sunken` circle and the X in `fg`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={TimeChipStories.RemoveHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Remove, hover',
+      component: 'Atoms/IconButton',
+      token: '--mk-color-surface-sunken',
+    },
+  ]}
+/>
+
+### Remove focus
+
+The remove button has keyboard focus: the shared focus outline around it.
+
+**When to use:** shown by the browser when the button is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={TimeChipStories.RemoveFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Add hover
+
+A pointer is over the add chip: the `action-subtle` fill.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={TimeChipStories.AddHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Add chip, hover',
+      token: '--mk-color-action-subtle',
+      utility: 'hover:bg-action-subtle',
+    },
+  ]}
+/>
+
+### Add focus
+
+The add chip has keyboard focus: the shared focus outline around it.
+
+**When to use:** shown by the browser when the chip is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={TimeChipStories.AddFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Focus outline offset', token: '--mk-offset-focus' }]}
+/>
+
+### Add disabled
+
+`disabled`: no time can be added, such as a full list. Dimmed, still focusable, and `disabledReason` in a tooltip and as its description.
+
+**When to use:** the list holds the most times it can.
+
+**When not to use:** to hide the add chip; it stays in place and says why.
+
+<ThemePreview of={TimeChipStories.AddDisabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Add chip', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+## Responsive
+
+A chip keeps its size at every width; the product wraps the list of chips.
+
+### Phone
+
+Below 768 px each chip keeps its size; the list of chips wraps onto more lines.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={TimeChipStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chip', utility: 'inline-flex', value: 'width of its time' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={TimeChipStories.English} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Chip height', token: '--mk-size-control-md', value: 'same at every width' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={TimeChipStories.Add} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Add chip', utility: 'inline-flex', value: 'width of its label' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
-  rows={[
-    { part: 'Chip height', token: '--mk-size-control-md' },
-    { part: 'Chip', token: '--mk-radius-control' },
-    { part: 'Time chip', token: '--mk-color-surface' },
-    { part: 'Time chip line', token: '--mk-color-border' },
-    { part: 'Icon', token: '--mk-size-icon-sm' },
-    { part: 'Remove button', token: '--mk-size-icon-button-sm' },
-    { part: 'Icon', token: '--mk-color-fg-muted' },
-    { part: 'Time', token: '--mk-font-size-md' },
-    { part: 'Time', token: '--mk-font-weight-medium' },
-    { part: 'Time', token: '--mk-color-fg' },
-    { part: 'Add chip line', token: '--mk-color-border-control' },
-    { part: 'Add chip label', token: '--mk-color-action-text' },
-    { part: 'Add chip label', token: '--mk-font-size-sm' },
-    { part: 'Add chip label', token: '--mk-font-weight-semibold' },
-    { part: 'Add chip hover', token: '--mk-color-action-subtle' },
-    { part: 'Disabled', token: '--mk-opacity-disabled' },
-  ]}
+  componentColumn
+  rows={[{ part: 'Chip', token: '--mk-radius-control', utility: 'rounded-control' }]}
 />
 
 ## Props
@@ -189,11 +307,11 @@ The two variants take different props: a time chip needs `time`, `removeLabel` a
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The bell, clock, X and plus glyphs are `aria-hidden`; the time is text and the remove button is named by `removeLabel`. Verified by `src/components/molecules/time-chip/time-chip.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The remove button and the add chip are native buttons, reached with Tab and pressed with Enter or Space. Verified by `src/components/molecules/time-chip/time-chip.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Any keyboard operable interface has a visible focus indicator. Both buttons show the shared focus outline, as the Remove focus and Add focus states show. Not yet verified by a test: the suite does not measure the outline.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The 32 px remove button keeps a 44 by 44 px hit area and the add chip is 44 px high. Verified by `src/components/molecules/time-chip/time-chip.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The remove button is named by `removeLabel` with the time in it, and a disabled add chip sets `aria-disabled` and is described by `disabledReason`. Verified by `src/components/molecules/time-chip/time-chip.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The bell, clock, X and plus glyphs are `aria-hidden`; the time is text and the remove button is named by `removeLabel`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The remove button and the add chip are native buttons, reached with Tab and pressed with Enter or Space.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Any keyboard operable interface has a visible focus indicator. Both buttons show the shared focus outline, as the Remove focus and Add focus states show.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The 32 px remove button keeps a 44 by 44 px hit area and the add chip is 44 px high.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The remove button is named by `removeLabel` with the time in it, and a disabled add chip sets `aria-disabled` and is described by `disabledReason`.
 
 <table>
   <thead>

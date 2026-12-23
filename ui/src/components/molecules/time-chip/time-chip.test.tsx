@@ -51,7 +51,7 @@ describe('TimeChip', () => {
     expect(screen.getByText('25:00')).toBeInTheDocument();
   });
 
-  it('calls onRemove from the pointer and the keyboard', async () => {
+  it('calls onRemove from the pointer and the keyboard (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onRemove = vi.fn();
     render(<TimeChip {...time} onRemove={onRemove} />);
@@ -63,7 +63,7 @@ describe('TimeChip', () => {
     expect(onRemove).toHaveBeenCalledTimes(3);
   });
 
-  it('hides the icons from assistive technology and swaps the bell for a clock', () => {
+  it('hides the icons from assistive technology and swaps the bell for a clock (WCAG 1.1.1)', () => {
     const { container, rerender } = render(<TimeChip {...time} onRemove={() => undefined} />);
     expect(container.querySelector('.lucide-bell')).toHaveAttribute('aria-hidden', 'true');
     expect(container.querySelector('.lucide-x')).toHaveAttribute('aria-hidden', 'true');
@@ -72,13 +72,29 @@ describe('TimeChip', () => {
     expect(container.querySelector('.lucide-bell')).toBeNull();
   });
 
-  it('keeps a 44 px chip and a 44 px hit area around the 32 px remove button', () => {
+  it('keeps a 44 px chip and a 44 px hit area around the 32 px remove button (WCAG 2.5.8)', () => {
     const { container } = render(<TimeChip {...time} onRemove={() => undefined} />);
     expect(container.firstElementChild).toHaveClass('h-control-md', 'tabular-nums');
     expect(screen.getByRole('button')).toHaveClass(
       'size-(--mk-size-icon-button-sm)',
       'before:-inset-1.5',
     );
+  });
+
+  it('reaches both buttons with Tab and keeps the base focus outline (WCAG 2.4.7)', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <TimeChip {...time} onRemove={() => undefined} />
+        <TimeChip variant="add" label="Add time" onClick={() => undefined} />
+      </>,
+    );
+    for (const name of ['Remove reminder 07:50', 'Add time']) {
+      await user.tab();
+      const button = screen.getByRole('button', { name });
+      expect(button).toHaveFocus();
+      expect(button.className).not.toMatch(/outline-none|outline-0|outline-hidden/);
+    }
   });
 
   it('renders the add chip as a named button that calls onClick', async () => {
@@ -93,7 +109,7 @@ describe('TimeChip', () => {
     expect(onClick).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps a disabled add chip focusable, inert and described by its reason', async () => {
+  it('keeps a disabled add chip focusable, inert and described by its reason (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(
