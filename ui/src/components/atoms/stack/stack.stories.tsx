@@ -30,8 +30,9 @@ const meta = {
   },
   argTypes: { children: { control: false } },
   decorators: [
-    (Story) => (
-      <div className="w-64 p-2">
+    // Two columns need the room of a page; every other story sits in a narrow column.
+    (Story, { args }) => (
+      <div className={args.columns === 2 ? 'w-full p-2' : 'w-64 p-2'}>
         <Story />
       </div>
     ),
@@ -131,4 +132,18 @@ export const AsListItem: Story = {
     </Stack>
   ),
   args: { as: 'li', direction: 'horizontal', gap: 2, align: 'center' },
+};
+
+export const TwoColumns: Story = {
+  tags: ['!dev'],
+  args: {
+    as: 'ul',
+    columns: 2,
+    gap: 3,
+    children: ['Water', 'Reading', 'Walking', 'Sleep'].map((label) => (
+      <li key={label}>
+        <Block label={label} wide />
+      </li>
+    )),
+  },
 };

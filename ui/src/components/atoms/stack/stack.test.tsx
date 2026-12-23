@@ -74,4 +74,21 @@ describe('Stack', () => {
     expect(stack).toHaveAttribute('id', 'fields');
     expect(stack).toHaveClass('w-60', 'flex');
   });
+
+  it('lays a vertical stack in one column, and two from 768 px of its container', () => {
+    const { container, rerender } = render(
+      <Stack as="ul" columns={2} gap={3} aria-label="Habits">
+        <li>Water</li>
+        <li>Reading</li>
+      </Stack>,
+    );
+    const list = screen.getByRole('list', { name: 'Habits' });
+    expect(list).toHaveClass('grid', 'grid-cols-1', '@tablet:grid-cols-2', 'gap-3');
+    expect(list).toHaveAttribute('data-columns', '2');
+    expect(list.parentElement).toBe(container.firstElementChild);
+    expect(list.parentElement).toHaveClass('@container');
+    rerender(<Stack direction="horizontal" columns={2} />);
+    expect(container.firstElementChild).toHaveClass('flex-row');
+    expect(container.firstElementChild).not.toHaveClass('grid');
+  });
 });

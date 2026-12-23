@@ -2,6 +2,7 @@ import type { FormHTMLAttributes, HTMLAttributes } from 'react';
 import { cn } from '@/lib/cn';
 
 export type StackAlign = 'start' | 'center' | 'end' | 'stretch';
+export type StackColumns = 1 | 2;
 export type StackDirection = 'vertical' | 'horizontal';
 export type StackElement = 'div' | 'form' | 'section' | 'fieldset' | 'ul' | 'ol' | 'li';
 export type StackGap = 1 | 2 | 3 | 4 | 5 | 6 | 8;
@@ -15,6 +16,11 @@ export interface StackProps
   align?: StackAlign;
   /** The element: a `form` for a form, a list for list items; a `div` by default. */
   as?: StackElement;
+  /**
+   * The columns of a vertical stack: `2` keeps one column below 768 px of the space it has and
+   * lays two equal columns from there (`@tablet`), such as a list of habit cards. One by default.
+   */
+  columns?: StackColumns;
   /** Lays the items out in a column (`vertical`) or a row (`horizontal`). */
   direction?: StackDirection;
   /** The space between items, a step of the spacing scale: 4 is `space-4`, 16 px. */
@@ -58,6 +64,7 @@ export function Stack({
   align = 'stretch',
   as = 'div',
   className,
+  columns = 1,
   direction = 'vertical',
   gap = 4,
   justify = 'start',
@@ -66,6 +73,23 @@ export function Stack({
 }: StackProps) {
   // Every element of `as` takes the same attributes here; typing it as one keeps JSX simple.
   const Element = as as 'div';
+  if (columns === 2 && direction === 'vertical')
+    // A container query reads the width of an ancestor, so the grid sits in its own container.
+    return (
+      <div className="@container min-w-0">
+        <Element
+          data-direction={direction}
+          data-columns={columns}
+          className={cn(
+            'm-0 grid min-w-0 list-none grid-cols-1 border-0 p-0 @tablet:grid-cols-2',
+            gapClasses[gap],
+            alignClasses[align],
+            className,
+          )}
+          {...props}
+        />
+      </div>
+    );
   return (
     <Element
       data-direction={direction}

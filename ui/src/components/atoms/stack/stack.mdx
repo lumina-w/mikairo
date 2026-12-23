@@ -17,7 +17,8 @@ A stack lays its children out in a column or a row with a gap from the spacing s
 - **The fields and actions of a form:** a vertical stack rendered `as="form"`.
 - **A row of actions or chips:** a horizontal stack, wrapping when the items do not fit.
 - **Spacing that belongs to a component, such as the inside of a Banner:** The component owns it; do not wrap its parts in a stack.
-- **A grid of cards in columns:** Use a template that owns the grid instead.
+- **A list of cards, one column on phones and two on wider screens:** a vertical stack with `columns={2}`, such as the habit cards of Today.
+- **A grid of more than two columns, or of cells that span:** Use a template that owns the grid instead.
 
 ## Anatomy
 
@@ -63,6 +64,23 @@ A horizontal stack with `wrap`, which moves items to the next row when they do n
 <ThemePreview of={StackStories.Wrapping} />
 
 <ComponentTokens rows={[{ part: 'Gap (default)', token: '--mk-space-4' }]} />
+
+### Two columns
+
+A vertical stack with `columns={2}`: one column below 768 px of the space it has, two equal columns from there (`@tablet`). The stack sits in its own container, so it reads its own width, not the window's. `justify` does not apply to it.
+
+**When to use:** a list of cards that reads better side by side on a tablet or a desktop, such as the habit cards of Today.
+
+**When not to use:** a form or a row of actions; fields keep one column.
+
+<ThemePreview of={StackStories.TwoColumns} layout="rows" />
+
+<ComponentTokens
+  rows={[
+    { part: 'Columns', utility: 'grid-cols-1 @tablet:grid-cols-2', value: '1, then 2 from 768px' },
+    { part: 'Gap (here)', token: '--mk-space-3' },
+  ]}
+/>
 
 ### Alignment
 

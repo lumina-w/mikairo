@@ -118,6 +118,7 @@ export type { SpinnerProps, SpinnerSize } from '@/components/atoms/spinner';
 export { Stack } from '@/components/atoms/stack';
 export type {
   StackAlign,
+  StackColumns,
   StackDirection,
   StackElement,
   StackGap,
