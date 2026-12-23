@@ -32,7 +32,7 @@ Popover draws only the panel; it imports no other component of the library. What
 2. **Panel:** a `dialog` named by `label`, 4 px from its trigger on the side set by `side`, lined up by `align`. It has a `surface-elevated` fill, a `border` line, the `card` radius, the `float` shadow and 12 px of padding, and fades in on open.
 3. **Content:** the `children`. When it is taller than the room on screen, the panel scrolls inside, with the brand scrollbar.
 
-<ThemePreview of={PopoverStories.Playground} />
+<ThemePreview of={PopoverStories.Playground} layout="light" />
 
 ## Variants
 
@@ -48,6 +48,8 @@ The default (`align="start"`): the panel lines up with the start edge of its tri
 
 <ThemePreview of={PopoverStories.Playground} />
 
+<ComponentTokens componentColumn rows={[{ part: 'Align, start', value: 'start edge' }]} />
+
 ### Align center
 
 `align="center"`: the panel is centred on its trigger.
@@ -57,6 +59,8 @@ The default (`align="start"`): the panel lines up with the start edge of its tri
 **When not to use:** a trigger near either edge of the screen; use `start` or `end`.
 
 <ThemePreview of={PopoverStories.AlignCenter} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Align, center', value: 'centred' }]} />
 
 ### Align end
 
@@ -68,6 +72,8 @@ The default (`align="start"`): the panel lines up with the start edge of its tri
 
 <ThemePreview of={PopoverStories.AlignEnd} />
 
+<ComponentTokens componentColumn rows={[{ part: 'Align, end', value: 'end edge' }]} />
+
 ### Side top
 
 `side="top"`: the panel sits above its trigger instead of below it (`side="bottom"`, the default of every other preview).
@@ -78,86 +84,139 @@ The default (`align="start"`): the panel lines up with the start edge of its tri
 
 <ThemePreview of={PopoverStories.SideTop} />
 
+<ComponentTokens componentColumn rows={[{ part: 'Side, top', value: 'above' }]} />
+
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Popover has one size: the panel takes the size of its content plus 12 px of padding.{' '}
-        <code>matchAnchorWidth</code> stretches it to the width of its anchor (or trigger), never
-        narrower than its content, and its height never passes the room left on screen; beyond that
-        it scrolls.
-      </td>
-      <ThemePreview of={PopoverStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Popover has one size.
+
+### Default
+
+The panel takes the size of its content plus 12 px of padding. `matchAnchorWidth` stretches it to the width of its anchor (or trigger), never narrower than its content, and its height never passes the room left on screen; beyond that it scrolls.
+
+**When to use:** every popover.
+
+**When not to use:** a panel that needs the whole screen; use a Sheet or a Modal.
+
+<ThemePreview of={PopoverStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', token: '--mk-space-3', utility: 'p-3' },
+    { part: 'Height', value: 'room on screen' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Closed (<code>aria-expanded="false"</code>)
-      </td>
-      <td>
-        Before the trigger is used, after Escape or a click outside, and after the product sets{' '}
-        <code>open</code> to false, such as once a value is chosen inside. Only the trigger shows.
-      </td>
-      <ThemePreview of={PopoverStories.Closed} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Open (<code>aria-expanded="true"</code>)
-      </td>
-      <td>
-        The trigger was clicked or pressed, or <code>open</code> or <code>defaultOpen</code> is
-        true: the panel fades in and the focus moves to its first control, unless{' '}
-        <code>onOpenAutoFocus</code> prevents it.
-      </td>
-      <ThemePreview of={PopoverStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Flipped</td>
-      <td>
-        Open with no room on the chosen side: the panel moves to the other side, keeping 8 px from
-        the edge of the screen. The <code>side="top"</code> preview shows where it lands. Off when{' '}
-        <code>avoidCollisions</code> is false.
-      </td>
-      <ThemePreview of={PopoverStories.SideTop} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The open and closed states belong to the trigger and the panel together.
+
+### Closed
+
+`aria-expanded="false"`: before the trigger is used, after Escape or a click outside, and after the product sets `open` to false, such as once a value is chosen inside. Only the trigger shows.
+
+**When to use:** every popover nobody opened.
+
+**When not to use:** to hide a panel the person still works in.
+
+<ThemePreview of={PopoverStories.Closed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Trigger, closed', value: 'aria-expanded false' }]}
+/>
+
+### Open
+
+`aria-expanded="true"`: the trigger was clicked or pressed, or `open` or `defaultOpen` is true. The panel fades in and the focus moves to its first control, unless `onOpenAutoFocus` prevents it.
+
+**When to use:** while the person works in the panel.
+
+**When not to use:** as a menu of actions; a menu has its own pattern.
+
+<ThemePreview of={PopoverStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fade in', token: '--mk-motion-duration-micro', utility: 'animate-fade-in' }]}
+/>
+
+### Flipped
+
+Open with no room on the chosen side: the panel moves to the other side, keeping 8 px from the edge of the screen. The `side="top"` preview shows where it lands. Off when `avoidCollisions` is false.
+
+**When to use:** shown by itself near an edge of the screen.
+
+**When not to use:** to place a panel on purpose; set `side`.
+
+<ThemePreview of={PopoverStories.SideTop} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Edge distance', value: '8px' }]} />
+
+## Responsive
+
+A popover keeps its look at every width; a narrow screen limits its width.
+
+### Phone
+
+Below 768 px the panel never passes the width left on screen, and its content wraps.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={PopoverStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Max width',
+      utility: 'max-w-(--radix-popover-content-available-width)',
+      value: 'room on screen',
+    },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the panel takes the width of its content.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={PopoverStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Panel at tablet', value: 'content width' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={PopoverStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Panel at desktop', value: 'content width' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Panel', token: '--mk-color-surface-elevated' },
-    { part: 'Panel', token: '--mk-color-border' },
-    { part: 'Panel', token: '--mk-radius-card' },
-    { part: 'Panel', token: '--mk-shadow-float' },
-    { part: 'Panel', token: '--mk-z-index-popover' },
-    { part: 'Content', token: '--mk-color-fg' },
-    { part: 'Scrollbar', token: '--mk-color-action' },
-    { part: 'Panel on open', token: '--mk-motion-duration-micro' },
+    { part: 'Panel fill', token: '--mk-color-surface-elevated', utility: 'bg-surface-elevated' },
+    { part: 'Panel line', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Panel line width', token: '--mk-border-width-default', utility: 'border' },
+    { part: 'Panel corners', token: '--mk-radius-card', utility: 'rounded-card' },
+    { part: 'Panel shadow', token: '--mk-shadow-float', utility: 'shadow-float' },
+    { part: 'Layer', token: '--mk-z-index-popover' },
+    { part: 'Content colour', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Scrollbar', token: '--mk-color-action', utility: 'scrollbar-brand' },
+    { part: 'Distance to trigger', value: '4px' },
   ]}
 />
 
@@ -174,11 +233,11 @@ The panel is rendered next to its trigger, not in a portal, and positioned `fixe
 
 ## Accessibility
 
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The panel stays apart from the page under forced colors, where the shadow disappears: its `border` line becomes a system color. Verified by `e2e/components.a11y.spec.ts`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Enter or Space on the trigger opens the panel and moves the focus into it; Escape closes it. Verified by `src/components/atoms/popover/popover.test.tsx`.
-- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). The focus can always leave a component with the keyboard. Tab cycles inside the open panel, and Escape always closes it and returns the focus to the trigger. Verified by `src/components/atoms/popover/popover.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus moves in an order that keeps meaning. It moves into the panel on open and back to the trigger on close. Verified by `src/components/atoms/popover/popover.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The panel is a dialog named by `label`; the trigger exposes `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`. Verified by `src/components/atoms/popover/popover.test.tsx`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The panel stays apart from the page under forced colors, where the shadow disappears: its `border` line becomes a system color.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Enter or Space on the trigger opens the panel and moves the focus into it; Escape closes it.
+- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). The focus can always leave a component with the keyboard. Tab cycles inside the open panel, and Escape always closes it and returns the focus to the trigger.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus moves in an order that keeps meaning. It moves into the panel on open and back to the trigger on close.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The panel is a dialog named by `label`; the trigger exposes `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls`.
 
 <table>
   <thead>

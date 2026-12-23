@@ -12,7 +12,7 @@ function renderPopover() {
 }
 
 describe('Popover', () => {
-  it('opens on its trigger as a named dialog and moves the focus inside', async () => {
+  it('opens on its trigger as a named dialog and moves the focus inside (WCAG 2.1.1, 2.4.3, 4.1.2)', async () => {
     renderPopover();
     const trigger = screen.getByRole('button', { name: 'This week' });
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
@@ -30,7 +30,7 @@ describe('Popover', () => {
     expect(screen.getByRole('button', { name: 'Edit plan' })).toHaveFocus();
   });
 
-  it('closes with Escape and returns the focus to the trigger', async () => {
+  it('closes with Escape and returns the focus to the trigger (WCAG 2.1.2, 2.4.3)', async () => {
     renderPopover();
     const trigger = screen.getByRole('button', { name: 'This week' });
     await userEvent.click(trigger);
@@ -65,7 +65,7 @@ describe('Popover', () => {
     expect(screen.getByRole('dialog')).toHaveAttribute('data-side', 'bottom');
   });
 
-  it('keeps Tab inside the panel, wrapping from its last control to its first', async () => {
+  it('keeps Tab inside the panel, wrapping from its last control to its first (WCAG 2.1.2)', async () => {
     render(
       <Popover label="Week plan" trigger={<button type="button">This week</button>}>
         <button type="button">Edit plan</button>
@@ -80,11 +80,23 @@ describe('Popover', () => {
     expect(screen.getByRole('button', { name: 'Edit plan' })).toHaveFocus();
   });
 
-  it('tells the trigger it opens a dialog and which one', async () => {
+  it('tells the trigger it opens a dialog and which one (WCAG 4.1.2)', async () => {
     renderPopover();
     const trigger = screen.getByRole('button', { name: 'This week' });
     expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     await userEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-controls', screen.getByRole('dialog').id);
+  });
+
+  it('draws a border line around the panel, which stays under forced colors (WCAG 1.4.11)', () => {
+    render(
+      <Popover label="Week plan" defaultOpen trigger={<button type="button">This week</button>}>
+        Plan
+      </Popover>,
+    );
+    expect(screen.getByRole('dialog', { name: 'Week plan' })).toHaveClass(
+      'border',
+      'border-border',
+    );
   });
 });
