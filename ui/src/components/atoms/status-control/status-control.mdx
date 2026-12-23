@@ -27,225 +27,328 @@ StatusControl renders no other component of the library: it draws its decorative
 1. **Circle:** a `button` (or a `span` with the `img` role in the display mode), 44 px (`tap`) on each side with the `full` radius: the fill of the status, or a 2 px ring (`border-width-strong`) for the two open statuses.
 2. **Icon (optional):** a Lucide glyph at the `icon-status-control` size (22 px), decorative, in the text colour of the status. The pending status has no icon: its empty ring is the mark.
 
-<ThemePreview of={StatusControlStories.Playground} />
+<ThemePreview of={StatusControlStories.Playground} layout="light" />
 
 ## Variants
 
-### Statuses
+`status` picks the fill, the ring and the icon. Each status keeps one look across the product, the same as its [StatusPill](?path=/docs/atoms-statuspill--docs) in the card.
 
-`status` picks the fill, the ring and the icon. Each status keeps one look across the product, the same as its StatusPill in the card.
+### Pending
 
-<table>
-  <thead>
-    <tr>
-      <th>Status</th>
-      <th>Look</th>
-      <th>Roles</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>pending</code>
-      </td>
-      <td>An empty ring: nothing logged today.</td>
-      <td>
-        <code>border-control</code>
-      </td>
-      <ThemePreview of={StatusControlStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>in-progress</code>
-      </td>
-      <td>
-        An <code>action</code> ring and a <code>Plus</code>: logged, below the minimum.
-      </td>
-      <td>
-        <code>action</code>, <code>action-text</code>
-      </td>
-      <ThemePreview of={StatusControlStories.InProgress} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>min-met</code>
-      </td>
-      <td>
-        A <code>success</code> fill and a <code>Check</code>: the minimum is met.
-      </td>
-      <td>
-        <code>success</code>, <code>on-success</code>
-      </td>
-      <ThemePreview of={StatusControlStories.MinMet} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>goal-met</code>
-      </td>
-      <td>
-        An <code>achievement</code> fill and a <code>CheckCheck</code>: the goal is met.
-      </td>
-      <td>
-        <code>achievement</code>, <code>on-achievement</code>
-      </td>
-      <ThemePreview of={StatusControlStories.GoalMet} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>missed</code>
-      </td>
-      <td>
-        A sunken fill and a <code>Minus</code>: the day ended below the minimum.
-      </td>
-      <td>
-        <code>surface-sunken</code>, <code>fg-muted</code>
-      </td>
-      <ThemePreview of={StatusControlStories.Missed} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>protected</code>
-      </td>
-      <td>
-        A reward fill and a <code>Shield</code>: a streak shield covered the day.
-      </td>
-      <td>
-        <code>reward-subtle</code>, <code>reward-text</code>
-      </td>
-      <ThemePreview of={StatusControlStories.Protected} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`status="pending"`: an empty ring, nothing logged today.
 
-### Button and display
+**When to use:** a habit not logged yet today.
 
-With `onClick` the control is a `button`; with `pressed` as well it is a toggle, for a check habit whose press toggles done. Without `onClick` it is a `span` with the `img` role, named by `label`, with no focus stop and no hover look.
-
-**When to use:** the button in the card of Today, where a press logs; the display where the status is only read, such as a past day.
-
-**When not to use:** a display that looks pressable next to buttons in the same list; keep one mode per list.
+**When not to use:** a day that ended; use `missed` or a met status.
 
 <ThemePreview of={StatusControlStories.Playground} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring, pending', token: '--mk-color-border-control', utility: 'border-border-control' },
+    {
+      part: 'Ring width',
+      token: '--mk-border-width-strong',
+      utility: 'border-(length:--mk-border-width-strong)',
+    },
+  ]}
+/>
+
+### In progress
+
+`status="in-progress"`: an `action` ring and a Plus, logged below the minimum.
+
+**When to use:** a measured habit with some amount logged.
+
+**When not to use:** a check habit; it is either pending or done.
+
+<ThemePreview of={StatusControlStories.InProgress} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring, in progress', token: '--mk-color-action', utility: 'border-action' },
+    { part: 'Icon, in progress', token: '--mk-color-action-text', utility: 'text-action-text' },
+  ]}
+/>
+
+### Minimum met
+
+`status="min-met"`: a `success` fill and a Check, the minimum is met.
+
+**When to use:** the minimum reached, the goal not yet.
+
+**When not to use:** the goal reached; use `goal-met`.
+
+<ThemePreview of={StatusControlStories.MinMet} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill, min met', token: '--mk-color-success', utility: 'bg-success' },
+    { part: 'Icon, min met', token: '--mk-color-on-success', utility: 'text-on-success' },
+  ]}
+/>
+
+### Goal met
+
+`status="goal-met"`: an `achievement` fill and a CheckCheck, the goal is met.
+
+**When to use:** the goal of the day reached.
+
+**When not to use:** the minimum only.
+
+<ThemePreview of={StatusControlStories.GoalMet} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill, goal met', token: '--mk-color-achievement', utility: 'bg-achievement' },
+    { part: 'Icon, goal met', token: '--mk-color-on-achievement', utility: 'text-on-achievement' },
+  ]}
+/>
+
+### Missed
+
+`status="missed"`: a sunken fill and a Minus, the day ended below the minimum.
+
+**When to use:** a past day below the minimum.
+
+**When not to use:** today, which can still be logged.
+
+<ThemePreview of={StatusControlStories.Missed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill, missed', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Icon, missed', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+### Protected
+
+`status="protected"`: a reward fill and a Shield, a streak shield covered the day.
+
+**When to use:** a day a shield saved.
+
+**When not to use:** a day the person logged.
+
+<ThemePreview of={StatusControlStories.Protected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill, protected', token: '--mk-color-reward-subtle', utility: 'bg-reward-subtle' },
+    { part: 'Icon, protected', token: '--mk-color-reward-text', utility: 'text-reward-text' },
+  ]}
+/>
+
+### Display
+
+Without `onClick` the control is a `span` with the `img` role, named by `label`, with no focus stop and no hover look.
+
+**When to use:** where the status is only read, such as a past day.
+
+**When not to use:** next to buttons in the same list; keep one mode per list.
+
 <ThemePreview of={StatusControlStories.Display} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Display role', value: 'img' }]} />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        StatusControl has one size: a 44 px circle (<code>tap</code>), the minimum touch target,
-        with a 22 px icon. It sits at the start of the card header and keeps its size in the compact
-        density.
-      </td>
-      <ThemePreview of={StatusControlStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+StatusControl has one size.
+
+### Default
+
+A 44 px circle, the minimum touch target, with a 22 px icon. It sits at the start of the card header and keeps its size in the compact density.
+
+**When to use:** every status control.
+
+**When not to use:** a smaller mark in text; use a StatusPill.
+
+<ThemePreview of={StatusControlStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Circle', token: '--mk-size-tap', utility: 'size-tap' },
+    {
+      part: 'Icon',
+      token: '--mk-size-icon-status-control',
+      utility: 'size-(--mk-size-icon-status-control)',
+    },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>The look of the status.</td>
-      <ThemePreview of={StatusControlStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover (pending)</td>
-      <td>
-        A pointer is over a pending button: the ring darkens to <code>fg-subtle</code>.
-      </td>
-      <ThemePreview of={StatusControlStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover (in progress)</td>
-      <td>
-        A pointer is over an in-progress button: the <code>action-subtle</code> fill shows inside
-        the ring. A filled status keeps its fill.
-      </td>
-      <ThemePreview of={StatusControlStories.HoverInProgress} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        The button has keyboard focus: the 2 px <code>action</code> outline, 2 px away.
-      </td>
-      <ThemePreview of={StatusControlStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>Active</td>
-      <td>The button is held down: it scales to 94 %. Under reduced motion it does not scale.</td>
-      <ThemePreview of={StatusControlStories.Active} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Pressed (<code>pressed</code>)
-      </td>
-      <td>
-        A check habit is done: <code>aria-pressed</code> is <code>true</code> and the status shows
-        the met look.
-      </td>
-      <ThemePreview of={StatusControlStories.MinMet} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Celebrate (<code>celebrate</code>)
-      </td>
-      <td>
-        A log has just reached the minimum or the goal: the <code>check-pop</code> scale plays once
-        each time <code>celebrate</code> turns on. Under reduced motion it is a fade.
-      </td>
-      <ThemePreview of={StatusControlStories.Celebrate} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The change between states is a `micro` transition with the `standard` easing.
 
-StatusControl has no disabled state: a status that cannot change uses the display mode.
+### Rest
+
+The look of the status.
+
+**When to use:** every control not touched.
+
+**When not to use:** as a pressed look; pressed has its own.
+
+<ThemePreview of={StatusControlStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Rest', value: 'status look' }]} />
+
+### Hover, pending
+
+A pointer is over a pending button: the ring darkens to `fg-subtle`.
+
+**When to use:** shown by itself under the pointer.
+
+**When not to use:** as a resting look.
+
+<ThemePreview of={StatusControlStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring on hover', token: '--mk-color-fg-subtle', utility: 'hover:border-fg-subtle' },
+  ]}
+/>
+
+### Hover, in progress
+
+A pointer is over an in-progress button: the `action-subtle` fill shows inside the ring. A filled status keeps its fill.
+
+**When to use:** shown by itself under the pointer.
+
+**When not to use:** as a resting look.
+
+<ThemePreview of={StatusControlStories.HoverInProgress} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill on hover', token: '--mk-color-action-subtle', utility: 'hover:bg-action-subtle' },
+  ]}
+/>
+
+### Focus
+
+The button has keyboard focus: the 2 px `action` outline, 2 px away.
+
+**When to use:** shown by itself on keyboard focus.
+
+**When not to use:** in the display mode, which takes no focus.
+
+<ThemePreview of={StatusControlStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+  ]}
+/>
+
+### Active
+
+The button is held down: it scales to 94 %. Under reduced motion it does not scale.
+
+**When to use:** shown by itself while pressed.
+
+**When not to use:** as a resting look.
+
+<ThemePreview of={StatusControlStories.Active} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Press scale', utility: 'active:scale-[0.94]', value: '94%' }]}
+/>
+
+### Pressed
+
+`pressed`: a check habit is done, `aria-pressed` is true and the status shows the met look.
+
+**When to use:** a check habit whose press toggles done.
+
+**When not to use:** a measured habit; a press logs an amount, it does not toggle.
+
+<ThemePreview of={StatusControlStories.MinMet} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Pressed', value: 'aria-pressed true' }]} />
+
+### Celebrate
+
+`celebrate`: a log has just reached the minimum or the goal. The `check-pop` scale plays once each time it turns on; under reduced motion it is a fade.
+
+**When to use:** the log that reaches the minimum or the goal.
+
+**When not to use:** on load or on every log.
+
+<ThemePreview of={StatusControlStories.Celebrate} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Check pop', token: '--mk-motion-duration-micro', utility: 'animate-check-pop' }]}
+/>
+
+## Responsive
+
+A status control keeps its size at every width.
+
+### Phone
+
+Below 768 px the circle keeps its 44 px.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={StatusControlStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Circle at phone', value: '44px' }]} />
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={StatusControlStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Circle at tablet', value: '44px' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={StatusControlStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Circle at desktop', value: '44px' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Circle', token: '--mk-size-tap' },
-    { part: 'Circle', token: '--mk-radius-full' },
-    { part: 'Ring', token: '--mk-border-width-strong' },
-    { part: 'Icon', token: '--mk-size-icon-status-control' },
-    { part: 'Pending', token: '--mk-color-border-control' },
-    { part: 'Pending', token: '--mk-color-fg-subtle' },
-    { part: 'In progress', token: '--mk-color-action' },
-    { part: 'In progress', token: '--mk-color-action-text' },
-    { part: 'In progress hover', token: '--mk-color-action-subtle' },
-    { part: 'Minimum met', token: '--mk-color-success' },
-    { part: 'Minimum met', token: '--mk-color-on-success' },
-    { part: 'Goal met', token: '--mk-color-achievement' },
-    { part: 'Goal met', token: '--mk-color-on-achievement' },
-    { part: 'Missed', token: '--mk-color-surface-sunken' },
-    { part: 'Missed', token: '--mk-color-fg-muted' },
-    { part: 'Protected', token: '--mk-color-reward-subtle' },
-    { part: 'Protected', token: '--mk-color-reward-text' },
-    { part: 'Focus outline', token: '--mk-border-width-focus' },
-    { part: 'Focus outline', token: '--mk-offset-focus' },
-    { part: 'Celebrate', token: '--mk-motion-duration-micro' },
+    { part: 'Circle corners', token: '--mk-radius-full', utility: 'rounded-full' },
+    {
+      part: 'Transition duration',
+      token: '--mk-motion-duration-micro',
+      utility: 'transition-control',
+    },
+    {
+      part: 'Transition easing',
+      token: '--mk-motion-easing-standard',
+      utility: 'transition-control',
+    },
   ]}
 />
 
@@ -257,13 +360,13 @@ StatusControl has no disabled state: a status that cannot change uses the displa
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The icon is `aria-hidden`, and the button or the display is named by `label`. Verified by `src/components/atoms/status-control/status-control.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Every status but pending has its own icon, pending is the only empty ring, and the StatusPill of the card says the status in words. Verified by `src/components/atoms/status-control/status-control.test.tsx`.
-- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The boundary of a control has at least 3:1 against its background. The pending ring uses `border-control`, not the lighter `border` of the handoff, so the empty control is still seen. The `action` ring and the `success` and `achievement` fills are 3:1 pairs on `surface` too; the softer missed and protected fills carry an icon in a 4.5:1 text role (`fg-muted`, `reward-text`). Verified by `tests/foundations.test.ts`, which checks every non-text pair in both themes.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The button is a native `button`, reached with Tab and pressed with Enter or Space. Verified by `src/components/atoms/status-control/status-control.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). The keyboard focus is visible. The button draws the shared 2 px `action` outline, 2 px away. Verified by `e2e/components.a11y.spec.ts`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS px. The circle is 44 px, the product's touch target. Verified by `src/components/atoms/status-control/status-control.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button has its `label` and, as a toggle, `aria-pressed`; the display has the `img` role and its `label`. Verified by `src/components/atoms/status-control/status-control.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The icon is `aria-hidden`, and the button or the display is named by `label`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Every status but pending has its own icon, pending is the only empty ring, and the StatusPill of the card says the status in words.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The boundary of a control has at least 3:1 against its background. The pending ring uses `border-control`, not the lighter `border` of the handoff, so the empty control is still seen. The `action` ring and the `success` and `achievement` fills are 3:1 pairs on `surface` too; the softer missed and protected fills carry an icon in a 4.5:1 text role (`fg-muted`, `reward-text`).
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The button is a native `button`, reached with Tab and pressed with Enter or Space.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). The keyboard focus is visible. The button draws the shared 2 px `action` outline, 2 px away.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS px. The circle is 44 px, the product's touch target.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button has its `label` and, as a toggle, `aria-pressed`; the display has the `img` role and its `label`.
 
 <table>
   <thead>
