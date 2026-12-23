@@ -8,6 +8,8 @@ import {
   type FeatureListItem,
   type FeatureListTone,
 } from '@/components/molecules/feature-list';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const items: FeatureListItem[] = [
   {
@@ -32,7 +34,7 @@ describe('FeatureList', () => {
     expect(html).toContain('Link habits to blocks');
   });
 
-  it('is a named list with one item per point, in order', () => {
+  it('is a named list with one item per point, in order (WCAG 1.3.1)', () => {
     render(<FeatureList aria-label="What the calendar gives you" items={items} />);
     const list = screen.getByRole('list', { name: 'What the calendar gives you' });
     const points = within(list).getAllByRole('listitem');
@@ -41,7 +43,7 @@ describe('FeatureList', () => {
     expect(points[2]).toHaveTextContent('Planned against logged');
   });
 
-  it('hides every icon from assistive technology, since the words carry each point', () => {
+  it('hides every icon from assistive technology, since the words carry each point (WCAG 1.1.1)', () => {
     const { container } = render(<FeatureList items={items} />);
     const icons = container.querySelectorAll('svg');
     expect(icons).toHaveLength(3);
@@ -69,6 +71,24 @@ describe('FeatureList', () => {
     );
     const tile = container.querySelector(`[data-tone="${tone}"]`);
     expect(tile).toHaveClass(background, `text-${tone}-text`, 'rounded-control');
+  });
+
+  it('says every point in words, so a tile tone never carries meaning alone (WCAG 1.4.1)', () => {
+    render(<FeatureList items={items} />);
+    for (const point of screen.getAllByRole('listitem'))
+      expect(point.textContent?.trim().length).toBeGreaterThan(0);
+  });
+
+  it('keeps the title and the description at 4.5:1 on surface and bg, in light and dark (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const text of ['fg', 'fg-muted'] as const)
+        for (const background of ['surface', 'bg'] as const)
+          expect(
+            contrastRatio(color[text], color[background]),
+            `${text} on ${background} in ${mode}`,
+          ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('uses the action tile when an item has no tone', () => {

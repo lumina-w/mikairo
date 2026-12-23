@@ -32,9 +32,11 @@ A feature list shows the value points of a feature before the person turns it on
 4. **Title:** the point in a few words, in a [Text](?path=/docs/atoms-text--docs) in semibold, 12 px after the tile.
 5. **Description:** what the point gives, in a [Text](?path=/docs/atoms-text--docs) `caption` in `fg-muted`, 2 px under the title.
 
-<ThemePreview of={FeatureListStories.Playground} />
+<ThemePreview of={FeatureListStories.Playground} layout="light" />
 
 ## Variants
+
+Tiles tinted by topic, one tone for every point, and the five tile tones.
 
 ### Tinted by topic
 
@@ -44,7 +46,17 @@ Each point gets the tone of its topic: `info` for the calendar, `streak` for foc
 
 **When not to use:** points about one topic; a rainbow of tiles suggests a difference that is not there.
 
-<ThemePreview of={FeatureListStories.Playground} />
+<ThemePreview of={FeatureListStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Info tile', token: '--mk-color-info-subtle', utility: 'bg-info-subtle' },
+    { part: 'Info icon', token: '--mk-color-info-text', utility: 'text-info-text' },
+    { part: 'Streak tile', token: '--mk-color-streak-subtle', utility: 'bg-streak-subtle' },
+    { part: 'Streak icon', token: '--mk-color-streak-text', utility: 'text-streak-text' },
+  ]}
+/>
 
 ### One tone
 
@@ -54,7 +66,15 @@ Every point keeps the default `action` tile.
 
 **When not to use:** points about separate parts of the product; tint each by its topic.
 
-<ThemePreview of={FeatureListStories.SingleTone} />
+<ThemePreview of={FeatureListStories.SingleTone} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Action tile', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Action icon', token: '--mk-color-action-text', utility: 'text-action-text' },
+  ]}
+/>
 
 ### Tile tones
 
@@ -64,115 +84,174 @@ The five tones of the tile, one per kind of topic: `action` by default, `info`, 
 
 **When not to use:** to say a status; the tone of a tile never means good or bad.
 
-<ThemePreview of={FeatureListStories.Tones} />
+<ThemePreview of={FeatureListStories.Tones} layout="rows" />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Action tile', token: '--mk-color-action-subtle' },
-    { part: 'Action icon', token: '--mk-color-action-text' },
-    { part: 'Info tile', token: '--mk-color-info-subtle' },
-    { part: 'Info icon', token: '--mk-color-info-text' },
-    { part: 'Streak tile', token: '--mk-color-streak-subtle' },
-    { part: 'Streak icon', token: '--mk-color-streak-text' },
-    { part: 'Success tile', token: '--mk-color-success-subtle' },
-    { part: 'Success icon', token: '--mk-color-success-text' },
-    { part: 'Reward tile', token: '--mk-color-reward-subtle' },
-    { part: 'Reward icon', token: '--mk-color-reward-text' },
+    { part: 'Success tile', token: '--mk-color-success-subtle', utility: 'bg-success-subtle' },
+    { part: 'Success icon', token: '--mk-color-success-text', utility: 'text-success-text' },
+    { part: 'Reward tile', token: '--mk-color-reward-subtle', utility: 'bg-reward-subtle' },
+    { part: 'Reward icon', token: '--mk-color-reward-text', utility: 'text-reward-text' },
   ]}
 />
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Density</th>
-      <th>Parts</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>comfortable</code>
-      </td>
-      <td>
-        Tile <code>control-sm</code> (36 px), icon <code>icon-md</code> (20 px), title{' '}
-        <code>body</code>, description <code>caption</code> 2 px under it, 12 px between the tile
-        and the text, points 14 px apart (<code>gap-feature-list</code>).
-      </td>
-      <td>The default: a screen or a step of its own, such as the calendar step of onboarding.</td>
-      <ThemePreview of={FeatureListStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>compact</code>
-      </td>
-      <td>
-        Tile <code>feature-tile-sm</code> (28 px), icon <code>icon-sm</code> (16 px), title{' '}
-        <code>label</code>, description <code>caption</code> right under it, 8 px between the tile
-        and the text, points 12 px apart.
-      </td>
-      <td>Inside a card, a dialog or the Calendar section of Settings.</td>
-      <ThemePreview of={FeatureListStories.Compact} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`comfortable` for a screen of its own, `compact` for a card or a dialog. The list fills the width of its container.
 
-The list fills the width of its container. A long title or description wraps under itself, and the tile stays at the top of the point.
+### Comfortable
+
+The default: tile `control-sm` (36 px), icon `icon-md` (20 px), title `body`, description `caption` 2 px under it, 12 px between the tile and the text, points 14 px apart.
+
+**When to use:** a screen or a step of its own, such as the calendar step of onboarding.
+
+**When not to use:** inside a card or a dialog; use `compact`.
+
+<ThemePreview of={FeatureListStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Tile', token: '--mk-size-control-sm', utility: 'size-control-sm' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-md' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body',
+      utility: 'text-style-body',
+    },
+    { part: 'Gap after the tile', token: '--mk-gap-stack', utility: 'gap-stack' },
+    { part: 'Gap between points', token: '--mk-gap-feature-list', utility: 'gap-feature-list' },
+  ]}
+/>
+
+### Compact
+
+Tile `feature-tile-sm` (28 px), icon `icon-sm` (16 px), title `label`, description `caption` right under it, 8 px between the tile and the text, points 12 px apart.
+
+**When to use:** inside a card, a dialog or the Calendar section of Settings.
+
+**When not to use:** a screen of its own; use `comfortable`.
+
+<ThemePreview of={FeatureListStories.Compact} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Tile',
+      token: '--mk-size-feature-tile-sm',
+      utility: 'size-(--mk-size-feature-tile-sm)',
+    },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-sm' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    { part: 'Gap after the tile', token: '--mk-gap-inline', utility: 'gap-inline' },
+    { part: 'Gap between points', token: '--mk-gap-stack', utility: 'gap-stack' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>
-        The only state: the list is text, so it has no hover, focus or disabled state of its own.
-      </td>
-      <ThemePreview of={FeatureListStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Wrapping</td>
-      <td>
-        A title or a description longer than the column wraps; the tile keeps its size at the top of
-        the point.
-      </td>
-      <ThemePreview of={FeatureListStories.Wrapping} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The list is text, so it has no hover, focus or disabled state of its own.
+
+### Rest
+
+The only state of the list: every point at rest.
+
+**When to use:** every list of points.
+
+**When not to use:** a list the person picks from; use a CheckboxGroup.
+
+<ThemePreview of={FeatureListStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Title weight', token: '--mk-font-weight-semibold' },
+  ]}
+/>
+
+### Wrapping
+
+A title or a description longer than the column wraps; the tile keeps its size at the top of the point.
+
+**When to use:** shown by itself in a narrow column.
+
+**When not to use:** to cut the words; they always wrap.
+
+<ThemePreview of={FeatureListStories.Wrapping} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Description',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    { part: 'Description colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+## Responsive
+
+The list fills its column at every size; the words wrap beside the tile.
+
+### Phone
+
+Below 768 px titles and descriptions wrap onto more lines; the tile stays at the top of its point.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={FeatureListStories.Wrapping} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Point', utility: 'flex items-start', value: 'tile at the top' }]}
+/>
+
+### Tablet
+
+From 768 px most points fit on one or two lines.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={FeatureListStories.Playground} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'List', value: 'width of its container' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the list keeps one point per row.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={FeatureListStories.Compact} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List', utility: 'flex flex-col', value: 'one point per row' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
-  rows={[
-    { part: 'Tile', token: '--mk-radius-control' },
-    { part: 'Tile', token: '--mk-size-control-sm' },
-    { part: 'Compact tile', token: '--mk-size-feature-tile-sm' },
-    { part: 'Icon', token: '--mk-size-icon-md' },
-    { part: 'Compact icon', token: '--mk-size-icon-sm' },
-    { part: 'Gap after the tile', token: '--mk-gap-stack' },
-    { part: 'Compact gap after the tile', token: '--mk-gap-inline' },
-    { part: 'Gap between points', token: '--mk-gap-feature-list' },
-    { part: 'Compact gap between points', token: '--mk-gap-stack' },
-    { part: 'Title', token: '--mk-color-fg' },
-    { part: 'Title', token: '--mk-font-weight-semibold' },
-    { part: 'Title', token: '--mk-text-style-body' },
-    { part: 'Compact title', token: '--mk-text-style-label' },
-    { part: 'Description', token: '--mk-color-fg-muted' },
-    { part: 'Description', token: '--mk-text-style-caption' },
-  ]}
+  componentColumn
+  rows={[{ part: 'Tile corner', token: '--mk-radius-control', utility: 'rounded-control' }]}
 />
 
 ## Props
@@ -183,10 +262,10 @@ Each item of `items` has an `icon` (a Lucide icon imported from `lucide-react`),
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Pure decoration is ignored by assistive technology. Each icon is `aria-hidden`, since the title says the point in words. Verified by `src/components/molecules/feature-list/feature-list.test.tsx`.
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure conveyed visually is in the code. The points are the items of a `ul`, so a screen reader says how many there are and moves between them. Verified by `src/components/molecules/feature-list/feature-list.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The tone of a tile only groups points by topic; the title says what each point is. Verified by `src/components/molecules/feature-list/feature-list.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The title is `fg` and the description `fg-muted` on `surface` or `bg`. Verified by `e2e/components.a11y.spec.ts`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Pure decoration is ignored by assistive technology. Each icon is `aria-hidden`, since the title says the point in words.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure conveyed visually is in the code. The points are the items of a `ul`, so a screen reader says how many there are and moves between them.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The tone of a tile only groups points by topic; the title says what each point is.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The title is `fg` and the description `fg-muted` on `surface` or `bg`.
 
 The list has no control, so the keyboard passes over it.
 
