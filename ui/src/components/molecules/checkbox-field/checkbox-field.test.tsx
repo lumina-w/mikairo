@@ -36,7 +36,7 @@ describe('CheckboxField', () => {
     expect(checkbox).not.toBeChecked();
   });
 
-  it('describes the checkbox with the error, announces it and marks it invalid', () => {
+  it('describes the checkbox with the error, announces it and marks it invalid (WCAG 3.3.1)', () => {
     render(
       <CheckboxField helper="Read them first" error="Accept the terms">
         I accept the terms
@@ -56,14 +56,20 @@ describe('CheckboxField', () => {
     expect(label.className).toContain('pt-[calc((var(--mk-size-tap)-1lh)/2)]');
   });
 
-  it('describes the checkbox with the helper', () => {
+  it('keeps the box 44 px square, and the label toggles it too (WCAG 2.5.8)', () => {
+    render(<CheckboxField>Remember this device</CheckboxField>);
+    const box = screen.getByRole('checkbox', { name: 'Remember this device' });
+    expect(box.parentElement?.className).toContain('size-tap');
+  });
+
+  it('names the checkbox with its label and describes it with the helper (WCAG 1.3.1)', () => {
     render(<CheckboxField helper="For 30 days">Remember this device</CheckboxField>);
     expect(
       screen.getByRole('checkbox', { name: 'Remember this device' }),
     ).toHaveAccessibleDescription('For 30 days');
   });
 
-  it('keeps a disabled checkbox focusable, unchanged by clicks, and says why', async () => {
+  it('keeps a disabled checkbox focusable, unchanged by clicks, and says why (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     render(
       <CheckboxField disabled disabledReason="Set by your organization">

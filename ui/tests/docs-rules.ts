@@ -290,7 +290,6 @@ export const legacyPages = new Set([
   'atoms/time-option',
   'atoms/tooltip',
   'atoms/visually-hidden',
-  'molecules/checkbox-field',
   'molecules/checkbox-group',
   'molecules/chip-group',
   'molecules/coin-counter',
