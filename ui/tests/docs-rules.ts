@@ -262,7 +262,6 @@ export const standardSections = [
  */
 export const legacyPages = new Set([
   'atoms/icon-button',
-  'atoms/icon',
   'atoms/illustration',
   'atoms/input',
   'atoms/label',
