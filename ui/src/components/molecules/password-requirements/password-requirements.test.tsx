@@ -13,7 +13,7 @@ const rules = (number: PasswordRequirement['status']): PasswordRequirement[] => 
 ];
 
 describe('PasswordRequirements', () => {
-  it('renders on the server as a polite live list', () => {
+  it('renders on the server as a polite live list, read without moving focus (WCAG 4.1.3)', () => {
     const html = renderToStaticMarkup(
       <PasswordRequirements requirements={rules('pending')} statusLabels={statusLabels} />,
     );
@@ -21,7 +21,7 @@ describe('PasswordRequirements', () => {
     expect(html).toContain('<ul');
   });
 
-  it('reads each rule with its status word, not only its icon and colour', () => {
+  it('reads each rule in a list with its status word, not only its icon and colour (WCAG 1.3.1, 1.4.1)', () => {
     render(<PasswordRequirements requirements={rules('pending')} statusLabels={statusLabels} />);
     const items = within(screen.getByRole('list')).getAllByRole('listitem');
     expect(items).toHaveLength(2);
@@ -30,7 +30,7 @@ describe('PasswordRequirements', () => {
     expect(items[0]?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('gives each status its own icon shape', () => {
+  it('gives each status its own icon shape (WCAG 1.4.1)', () => {
     const shapes = (['pending', 'met', 'failed'] as const).map((status) => {
       const { container, unmount } = render(
         <PasswordRequirements requirements={rules(status)} statusLabels={statusLabels} />,
@@ -53,5 +53,19 @@ describe('PasswordRequirements', () => {
     expect(failed).toHaveAttribute('data-status', 'failed');
     expect(failed).toHaveTextContent('Not met: One number');
     expect(failed?.firstElementChild).toHaveClass('text-danger-text');
+  });
+
+  it('shows every rule before the person types (WCAG 3.3.2)', () => {
+    const pending: PasswordRequirement[] = [
+      { id: 'length', label: 'At least 8 characters', status: 'pending' },
+      { id: 'number', label: 'One number', status: 'pending' },
+    ];
+    render(<PasswordRequirements requirements={pending} statusLabels={statusLabels} />);
+    const items = screen.getAllByRole('listitem');
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Not met yet: At least 8 characters',
+      'Not met yet: One number',
+    ]);
+    for (const item of items) expect(item).toBeVisible();
   });
 });
