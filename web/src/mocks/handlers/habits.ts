@@ -101,10 +101,18 @@ export const categoryHabitHandlers = [
     const query = new URL(request.url).searchParams;
     const status = query.get('status');
     const link = query.get('link_type');
+    const kind = query.get('kind');
+    const label = query.get('label');
+    const search = query.get('search')?.toLowerCase();
     return HttpResponse.json(
       page(
         mockDb.habits.filter(
-          (h) => (!status || h.status === status) && (!link || h.link_type === link),
+          (h) =>
+            (!status || h.status === status) &&
+            (!link || h.link_type === link) &&
+            (!kind || h.kind === kind) &&
+            (!label || h.label === label) &&
+            (!search || h.title.toLowerCase().includes(search)),
         ),
       ),
     );

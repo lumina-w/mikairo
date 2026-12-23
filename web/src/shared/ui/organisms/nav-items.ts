@@ -1,12 +1,11 @@
 import {
-  Archive,
   BarChart3,
   CalendarDays,
   Coins,
   Home,
+  ListChecks,
   LayoutGrid,
   Settings,
-  Tag,
   Timer,
   type LucideIcon,
 } from 'lucide-react';
@@ -23,8 +22,7 @@ export const navItems = {
   calendar: { to: '/calendar', labelKey: 'nav.calendar', icon: CalendarDays },
   sessions: { to: '/sessions', labelKey: 'nav.sessions', icon: Timer },
   reports: { to: '/reports', labelKey: 'nav.reports', icon: BarChart3 },
-  archive: { to: '/archive', labelKey: 'nav.archive', icon: Archive },
-  categories: { to: '/categories', labelKey: 'nav.categories', icon: Tag },
+  habits: { to: '/habits', labelKey: 'nav.habits', icon: ListChecks },
   settings: { to: '/settings', labelKey: 'nav.settings', icon: Settings },
   shop: { to: '/shop', labelKey: 'nav.shop', icon: Coins },
 } satisfies Record<string, NavItem>;
@@ -38,8 +36,7 @@ export const bottomNav: NavItem[] = [
 ];
 export const moreNav: NavItem[] = [
   navItems.week,
-  navItems.archive,
-  navItems.categories,
+  navItems.habits,
   navItems.settings,
   navItems.shop,
 ];
@@ -52,8 +49,4 @@ export const sideNavPrimary: NavItem[] = [
   navItems.sessions,
   navItems.reports,
 ];
-export const sideNavSecondary: NavItem[] = [
-  navItems.archive,
-  navItems.categories,
-  navItems.settings,
-];
+export const sideNavSecondary: NavItem[] = [navItems.habits, navItems.settings];

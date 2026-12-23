@@ -3726,6 +3726,8 @@ export interface components {
         met_target: boolean;
         protected_by_freeze: boolean;
         is_open: boolean;
+        /** @description Sum of the logs' extra unit in the period; null when the habit has no extra unit. */
+        extra_value: number | null;
       }[];
     };
     HabitLog: {

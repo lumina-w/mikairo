@@ -142,8 +142,17 @@ export const routes: RouteObject[] = [
                         ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
                       },
                       {
+                        path: '/habits',
+                        ...page(
+                          () => import('@/features/habits/habit-list/habits-page'),
+                          'HabitsPage',
+                          ['categories', 'habitForm'],
+                        ),
+                      },
+                      // Habits absorbs Categories and Archive (navigation.md).
+                      {
                         path: '/categories/:id?',
-                        ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
+                        element: <Navigate to="/habits?view=area" replace />,
                       },
                       {
                         path: '/sessions',
@@ -172,10 +181,7 @@ export const routes: RouteObject[] = [
                         path: '/reports/:horizon?/:periodStart?',
                         ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
                       },
-                      {
-                        path: '/archive',
-                        ...page(() => import('@/features/redesign/redesign-page'), 'RedesignPage'),
-                      },
+                      { path: '/archive', element: <Navigate to="/habits?tab=archived" replace /> },
                       {
                         path: '/shop',
                         ...page(() => import('@/features/gamification/shop-page'), 'ShopPage', [

@@ -1,6 +1,7 @@
 {
   "nav": {
-    "reports": "Reportes"
+    "reports": "Reportes",
+    "habits": "Hábitos"
   },
   "a11y": {
     "mainNav": "Principal",

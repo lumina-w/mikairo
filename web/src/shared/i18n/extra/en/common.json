@@ -1,6 +1,7 @@
 {
   "nav": {
-    "reports": "Reports"
+    "reports": "Reports",
+    "habits": "Habits"
   },
   "a11y": {
     "mainNav": "Main",
