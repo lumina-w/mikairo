@@ -311,7 +311,6 @@ export const legacyPages = new Set([
   'molecules/select-field',
   'molecules/stage-heading',
   'molecules/startable-habit-row',
-  'molecules/stepper',
   'molecules/streak-shield-slots',
   'molecules/summary-card',
   'molecules/sync-indicator',

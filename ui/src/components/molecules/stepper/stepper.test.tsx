@@ -14,7 +14,7 @@ const labels = {
 const base = { 'aria-label': 'Drink water', labels, step: 250, max: 3000, locale: 'en' };
 
 describe('Stepper', () => {
-  it('renders on the server as a named group with a spin button', () => {
+  it('renders on the server as a named group with a spin button and its values (WCAG 1.3.1, 4.1.2)', () => {
     const html = renderToStaticMarkup(<Stepper {...base} defaultValue={750} unit="ml" />);
     expect(html).toContain('role="group"');
     expect(html).toContain('role="spinbutton"');
@@ -30,7 +30,7 @@ describe('Stepper', () => {
     expect(screen.getByRole('button', { name: 'Add 250 ml' })).toBeInTheDocument();
   });
 
-  it('steps with the buttons and announces the new value politely', async () => {
+  it('steps with the buttons and announces the new value politely (WCAG 4.1.3)', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
     render(<Stepper {...base} defaultValue={500} unit="ml" onValueChange={onValueChange} />);
@@ -75,7 +75,7 @@ describe('Stepper', () => {
     expect(onValueChange).toHaveBeenLastCalledWith(0);
   });
 
-  it('reaches every control with Tab, buttons included', async () => {
+  it('reaches every control with Tab, buttons included (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     render(<Stepper {...base} defaultValue={500} />);
     await user.tab();
@@ -199,7 +199,7 @@ describe('Stepper', () => {
     expect(screen.getByRole('spinbutton')).toHaveValue('500');
   });
 
-  it('is named by a visible label through its id and sends its value with a form', () => {
+  it('is named by a visible label through its id and sends its value with a form (WCAG 3.3.2)', () => {
     const { container } = render(
       <form>
         <label htmlFor="goal">Goal</label>
@@ -234,6 +234,15 @@ describe('Stepper', () => {
     expect(screen.getByRole('button', { name: 'Add 250 ml' })).toHaveAccessibleDescription(
       'Logs of past weeks cannot change',
     );
+  });
+
+  it('keeps both buttons 44 px square at both sizes (WCAG 2.5.8)', () => {
+    const { rerender } = render(<Stepper {...base} />);
+    for (const size of ['md', 'lg'] as const) {
+      rerender(<Stepper {...base} size={size} />);
+      expect(screen.getByRole('button', { name: 'Subtract 250 ml' })).toHaveClass('size-tap');
+      expect(screen.getByRole('button', { name: 'Add 250 ml' })).toHaveClass('size-tap');
+    }
   });
 
   it('sets the group height for each size', () => {

@@ -77,7 +77,7 @@ export const FullWidth: Story = {
   name: 'Full width',
   tags: ['!dev'],
   args: { ...Decimals.args, className: 'w-full' },
-  decorators: [(Story) => <div className="w-72">{Story()}</div>],
+  decorators: [(Story) => <div className="w-full max-w-72">{Story()}</div>],
 };
 
 export const AtMinimum: Story = { tags: ['!dev'], args: { defaultValue: 0 } };
