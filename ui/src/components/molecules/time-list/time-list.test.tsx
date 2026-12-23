@@ -12,7 +12,7 @@ function renderList(props: Partial<TimeListProps> = {}) {
 }
 
 describe('TimeList', () => {
-  it('shows twelve hours and a period column on a 12-hour clock', () => {
+  it('shows twelve hours and a period column on a 12-hour clock, each a named group (WCAG 1.3.1, 4.1.2)', () => {
     renderList({ value: '20:30' });
     const hours = screen.getByRole('group', { name: 'Hours' });
     expect(within(hours).getAllByRole('button')).toHaveLength(12);
@@ -84,5 +84,27 @@ describe('TimeList', () => {
     expect(within(hours).getByRole('button', { name: '09' })).toHaveFocus();
     await userEvent.keyboard('{End}');
     expect(within(hours).getByRole('button', { name: '23' })).toHaveFocus();
+  });
+
+  it('moves between columns with Tab and chooses with Enter (WCAG 2.1.1)', async () => {
+    const onSelect = renderList({ hourCycle: 24, value: '08:30' });
+    await userEvent.tab();
+    expect(
+      within(screen.getByRole('group', { name: 'Hours' })).getByRole('button', { name: '08' }),
+    ).toHaveFocus();
+    await userEvent.tab();
+    const minutes = screen.getByRole('group', { name: 'Minutes' });
+    expect(within(minutes).getByRole('button', { name: '30' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(onSelect).toHaveBeenCalledWith('08:35', 'minute');
+  });
+
+  it('keeps every option 36 px high and every column at least 64 px wide (WCAG 2.5.8)', () => {
+    renderList({ value: '08:30' });
+    for (const column of screen.getAllByRole('group')) {
+      expect(column).toHaveClass('min-w-16');
+      for (const option of within(column).getAllByRole('button'))
+        expect(option).toHaveClass('h-(--mk-size-control-sm)', 'w-full');
+    }
   });
 });
