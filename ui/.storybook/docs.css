@@ -365,12 +365,13 @@ body:has(.sbdocs-wrapper) {
 }
 
 /* Code blocks never scroll sideways: a long line wraps between words, and only a single token
-   longer than the block breaks inside itself. */
+   longer than the block (a quoted variable on a phone) breaks inside itself. Every element of
+   the block takes it, Storybook's own line wrapper included. */
 [data-docs-section='foundations'] .sbdocs-content [data-radix-scroll-area-content] {
   min-width: 0 !important;
 }
 [data-docs-section='foundations'] .sbdocs-content pre,
-[data-docs-section='foundations'] .sbdocs-content pre :is(code, span) {
+[data-docs-section='foundations'] .sbdocs-content pre * {
   white-space: pre-wrap !important;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
