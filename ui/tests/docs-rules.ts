@@ -507,3 +507,53 @@ export function docsOverflowProblems(): string[] {
   }
   return problems;
 }
+
+/** The WCAG success criteria the Accessibility section of a page claims, such as 2.1.1. */
+export function claimedCriteria(docs: string): string[] {
+  return [
+    ...new Set(
+      [...section(docs, 'Accessibility').matchAll(/\[(\d\.\d+\.\d+) /g)].map(([, id]) => id ?? ''),
+    ),
+  ];
+}
+
+/** The WCAG criteria the titles of a test file cite, as in it('… (WCAG 2.1.1, 2.4.7)'). */
+export function citedCriteria(tests: string): string[] {
+  const titles = [
+    ...tests.matchAll(/\b(?:it|test)(?:\.each\([^)]*\))?\(\s*(['"`])((?:(?!\1)[^\\]|\\.)*)\1/g),
+  ].map(([, , title]) => title ?? '');
+  return [
+    ...new Set(
+      titles.flatMap((title) =>
+        [...title.matchAll(/\(WCAG ([\d.,\s]+)\)/g)].flatMap(([, list]) =>
+          (list ?? '')
+            .split(',')
+            .map((id) => id.trim())
+            .filter(Boolean),
+        ),
+      ),
+    ),
+  ];
+}
+
+/**
+ * The guarantee of the Accessibility section lives in the tests: every criterion a page claims is
+ * cited by a test of the component, and the page never says "Verified by".
+ */
+export function wcagCitationProblems(docs: string, tests: string): string[] {
+  const cited = new Set(citedCriteria(tests));
+  return [
+    ...(section(docs, 'Accessibility').includes('Verified by')
+      ? ['Accessibility says "Verified by"; a test title cites the criterion instead']
+      : []),
+    ...claimedCriteria(docs)
+      .filter((id) => !cited.has(id))
+      .map((id) => `WCAG ${id} is claimed in Accessibility but no test title cites (WCAG ${id})`),
+  ];
+}
+
+/**
+ * Pages on the standard whose tests do not cite their criteria yet. Button is the frozen
+ * reference and its tests are not edited until the owner says so.
+ */
+export const wcagCitationPending = new Set(['atoms/button']);

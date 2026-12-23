@@ -148,7 +148,7 @@ ${responsive('Desktop', 'container from 1024 px')}
 
 ## Accessibility
 
-- TODO: each WCAG criterion, and how it is verified.
+- TODO: each WCAG criterion, linked, and how ${Name} meets it; a test of \`${name}.test.tsx\` cites it in its title, as in (WCAG 2.1.1).
 
 <table>
   <thead>

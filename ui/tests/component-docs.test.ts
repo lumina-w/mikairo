@@ -17,6 +17,8 @@ import {
   standardPageProblems,
   legacyPages,
   section,
+  wcagCitationPending,
+  wcagCitationProblems,
   wordBreakProblems,
 } from './docs-rules';
 
@@ -85,6 +87,13 @@ describe('component docs', () => {
   it.each(components)('%s follows the page structure and the table rule', (base) => {
     const docs = readFileSync(`${base}.mdx`, 'utf8');
     expect(onStandard(base) ? standardPageProblems(docs) : docsPageProblems(docs)).toEqual([]);
+  });
+
+  // The owner's rule: every WCAG criterion a page claims is cited by a test of the component.
+  it.each(components.filter(onStandard))('%s has a test for every criterion it claims', (base) => {
+    if (wcagCitationPending.has(base.split('/').slice(-3, -1).join('/'))) return;
+    const docs = readFileSync(`${base}.mdx`, 'utf8');
+    expect(wcagCitationProblems(docs, readFileSync(`${base}.test.tsx`, 'utf8'))).toEqual([]);
   });
 
   // The owner's rule for desktop layouts: drawn on a real 1280 px screen (the shared DesktopFrame),

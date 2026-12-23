@@ -85,7 +85,10 @@ read.
   or break a word: code wraps only at its separators (`BreakableCode`).
   Column widths are fixed per table kind in `blocks.tsx` and `docs.css`.
 - Tooltip bubbles render in a portal, so no card, cell or overflow clips them.
-- Accessibility lists the WCAG criteria and a Key and Action table.
+- Accessibility lists the WCAG criteria and a Key and Action table, never
+  "Verified by": every criterion it claims is cited in the title of a test
+  of the component, as in `it('… (WCAG 2.1.1)')` (owner rule, 22-12-2026;
+  Button's tests wait in `wcagCitationPending`).
 - Do and don't is a two-column table with four rows, each with a centered
   PracticeExample. Inside a `<td>`, use `<code>`, not backticks.
 - The page links every library component the source imports.

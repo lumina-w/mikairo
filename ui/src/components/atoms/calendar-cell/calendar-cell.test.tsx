@@ -3,14 +3,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { CalendarCell } from '@/components/atoms/calendar-cell';
 
 describe('CalendarCell', () => {
-  it('is a button named by its full date', () => {
+  it('is a button named by its full date, which holds its visible number (WCAG 2.5.3, 4.1.2)', () => {
     render(<CalendarCell aria-label="Saturday, December 19, 2026">19</CalendarCell>);
     const cell = screen.getByRole('button', { name: 'Saturday, December 19, 2026' });
+    expect(cell.getAttribute('aria-label')).toContain(cell.textContent);
     expect(cell).toHaveAttribute('type', 'button');
     expect(cell).not.toHaveAttribute('aria-current');
   });
 
-  it('marks today with aria-current and the chosen value with the action fill', () => {
+  it('marks today and the chosen value by more than colour: aria-current and a fill (WCAG 1.4.1)', () => {
     render(
       <CalendarCell aria-label="Today" today selected>
         19
@@ -22,7 +23,7 @@ describe('CalendarCell', () => {
     expect(cell.className).toContain('bg-action');
   });
 
-  it('stays focusable but marked unavailable when disabled', () => {
+  it('stays focusable but exposes aria-disabled when disabled (WCAG 4.1.2)', () => {
     render(
       <CalendarCell aria-label="Out of range" disabled>
         2
@@ -33,7 +34,7 @@ describe('CalendarCell', () => {
     expect(cell).not.toBeDisabled();
   });
 
-  it('keeps every kind 36 px high, above the 24 px target, with a visible focus outline', () => {
+  it('keeps every kind 36 px high, above the 24 px target, with a visible focus outline (WCAG 2.4.7, 2.5.8)', () => {
     render(
       <>
         <CalendarCell aria-label="Day">19</CalendarCell>

@@ -334,11 +334,11 @@ CalendarCell takes every attribute of a native `button` except `type` (always `b
 
 ## Accessibility
 
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Today has a ring and `aria-current="date"`, the chosen value a fill and, from the Calendar, `aria-selected` on its grid cell or `aria-pressed`, and an unavailable value is faded and `aria-disabled`. Verified by `src/components/atoms/calendar-cell/calendar-cell.test.tsx` and `src/components/molecules/calendar/calendar.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. A focused cell shows a 2 px `action` outline. Verified by `src/components/atoms/calendar-cell/calendar-cell.test.tsx`.
-- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. A day is named by its full date, which holds its number; a month's name starts with its visible short name (Dec 2026); a year is named by its text. Verified by `src/components/molecules/calendar/calendar.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every cell is 36 px high, and a day 36 px wide. Verified by `src/components/atoms/calendar-cell/calendar-cell.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A cell is a button named by `aria-label` or its text, and exposes `aria-current` and `aria-disabled`. Verified by `src/components/atoms/calendar-cell/calendar-cell.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Today has a ring and `aria-current="date"`, the chosen value a fill and, from the Calendar, `aria-selected` on its grid cell or `aria-pressed`, and an unavailable value is faded and `aria-disabled`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. A focused cell shows a 2 px `action` outline.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. A day is named by its full date, which holds its number; a month's name starts with its visible short name (Dec 2026); a year is named by its text.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every cell is 36 px high, and a day 36 px wide.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A cell is a button named by `aria-label` or its text, and exposes `aria-current` and `aria-disabled`.
 
 The keys belong to the [Calendar](?path=/docs/molecules-calendar--docs), which moves the focus between cells; the cell itself answers only the native button keys.
 

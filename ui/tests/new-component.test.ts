@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { componentFiles, levels } from '../scripts/new-component';
-import { desktopProblems, section, standardPageProblems } from './docs-rules';
+import { desktopProblems, section, standardPageProblems, wcagCitationProblems } from './docs-rules';
 
 // The scaffold writes a page that already follows the docs standard, at every level.
 describe('new:component', () => {
@@ -15,6 +15,7 @@ describe('new:component', () => {
     ]);
     const docs = files['sample-thing.mdx'] ?? '';
     expect(standardPageProblems(docs)).toEqual([]);
+    expect(wcagCitationProblems(docs, files['sample-thing.test.tsx'] ?? '')).toEqual([]);
     const desktop = new Set(level === 'templates' ? ['Desktop'] : []);
     expect(desktopProblems(docs, desktop)).toEqual([]);
     if (level === 'templates') {

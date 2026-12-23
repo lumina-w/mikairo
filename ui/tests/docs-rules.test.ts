@@ -12,6 +12,7 @@ import {
   tooltipContainmentProblems,
   tooltipSourceProblems,
   standardPageProblems,
+  wcagCitationProblems,
   wordBreakProblems,
 } from './docs-rules';
 import { separatorBreaks } from '@/foundations/blocks';
@@ -144,6 +145,15 @@ describe('docs rules', () => {
       'Sizes is a table; it takes H3 blocks',
       'Sizes has no H3 block',
       'Responsive has no H3 block',
+    ]);
+  });
+
+  it('reject an Accessibility section whose criteria no test cites', () => {
+    const tests = readFileSync('tests/fixtures/uncited-accessibility.tests.txt', 'utf8');
+    expect(wcagCitationProblems(fixture('uncited-accessibility'), tests)).toEqual([
+      'Accessibility says "Verified by"; a test title cites the criterion instead',
+      'WCAG 2.1.1 is claimed in Accessibility but no test title cites (WCAG 2.1.1)',
+      'WCAG 4.1.2 is claimed in Accessibility but no test title cites (WCAG 4.1.2)',
     ]);
   });
 });
