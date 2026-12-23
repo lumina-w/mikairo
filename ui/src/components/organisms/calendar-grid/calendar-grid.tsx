@@ -275,15 +275,20 @@ export function CalendarGrid({
   }
 
   return (
-    <div className={cn('flex flex-col gap-3', className)}>
-      <Card padding="sm" className="overflow-x-auto scrollbar-brand">
+    // Seven 44 px days fit any phone column, so the grid never scrolls sideways on a phone. Below
+    // 360 px the days touch, 4 px inside the card, room for the selection ring and the focus outline:
+    // 2 + 2 x 4 + 7 x 44 = 318 px of 320. From 360 px they sit 4 px apart (350 px); from 480 px the
+    // card takes its full 12 px padding (366 px). The table keeps 7 x 44 px (min-w-77), so a column
+    // narrower than any phone scrolls instead of squeezing the days.
+    <div className={cn('@container flex flex-col gap-3', className)}>
+      <Card padding="sm" className="overflow-x-auto scrollbar-brand px-1 @regular:px-3">
         <table
           ref={gridRef}
           // The WAI-ARIA grid pattern: a table with the grid role, its cells moved by the arrows.
           // eslint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role
           role="grid"
           aria-label={ariaLabel}
-          className="w-full min-w-85 table-fixed border-separate border-spacing-1 md:border-spacing-2"
+          className="w-full min-w-77 table-fixed border-separate border-spacing-x-0 border-spacing-y-1 @compact:border-spacing-1 md:border-spacing-2"
         >
           <thead>
             <tr>

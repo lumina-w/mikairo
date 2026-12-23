@@ -65,6 +65,14 @@ const meta = {
     labels: { control: false },
     legendAction: { control: false },
   },
+  // The grid fills its column, so the preview gives it the whole width.
+  decorators: [
+    (Story) => (
+      <div className="w-full">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof CalendarGrid>;
 
 export default meta;
@@ -90,12 +98,12 @@ export const List: Story = {
   },
 };
 
-/** The narrowest phone: the grid keeps 44 px columns and scrolls sideways. */
+/** The narrowest phone: a 320 px column still fits seven 44 px days. */
 export const Narrow: Story = {
   tags: ['!dev'],
   decorators: [
     (Story) => (
-      <div className="w-80">
+      <div className="mx-auto w-full max-w-80">
         <Story />
       </div>
     ),

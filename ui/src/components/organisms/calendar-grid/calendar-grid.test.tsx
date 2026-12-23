@@ -8,6 +8,8 @@ import {
   type CalendarGridDayInfo,
   type CalendarGridProps,
 } from '@/components/organisms/calendar-grid';
+import { contrastRatio } from '@/foundations/contrast';
+import tokens from '@/tokens/tokens.json';
 
 const labels = { date: 'Date', completion: 'Completion', unscheduled: 'Nothing scheduled' };
 
@@ -51,7 +53,7 @@ function renderGrid(props: Partial<CalendarGridProps> = {}) {
 }
 
 describe('CalendarGrid', () => {
-  it('is a named grid of the month from the week start day', () => {
+  it('is a named grid of the month from the week start day (WCAG 1.3.1)', () => {
     renderGrid();
     const grid = screen.getByRole('grid', { name: 'October 2026' });
     const headers = within(grid).getAllByRole('columnheader');
@@ -71,7 +73,7 @@ describe('CalendarGrid', () => {
     expect(screen.getAllByRole('columnheader')[0]).toHaveAttribute('abbr', 'Sunday');
   });
 
-  it('names each day with dayLabel, marks today and the selected day', () => {
+  it('names each day with dayLabel, marks today and the selected day (WCAG 4.1.2)', () => {
     renderGrid({ selectedDate: '2026-10-02' });
     const today = screen.getByRole('button', { name: '2026-10-05 0% today' });
     expect(today).toHaveAttribute('aria-current', 'date');
@@ -80,7 +82,7 @@ describe('CalendarGrid', () => {
     expect(screen.getByRole('button', { name: '2026-10-09 no data' })).toBeInTheDocument();
   });
 
-  it('paints each day by its level and shows its share', () => {
+  it('paints each day by its level and shows its share as text (WCAG 1.4.1)', () => {
     renderGrid();
     const full = screen.getByRole('button', { name: '2026-10-01 100%' });
     expect(full).toHaveAttribute('data-level', '4');
@@ -93,7 +95,7 @@ describe('CalendarGrid', () => {
     expect(within(unscheduled).queryByText(/%/)).not.toBeInTheDocument();
   });
 
-  it('keeps one tab stop on the selected day, else today', () => {
+  it('keeps one tab stop on the selected day, else today (WCAG 2.4.3)', () => {
     renderGrid({ selectedDate: '2026-10-02' });
     const stops = screen.getAllByRole('button').filter((button) => button.tabIndex === 0);
     expect(stops).toHaveLength(1);
@@ -106,7 +108,7 @@ describe('CalendarGrid', () => {
     expect(stop).toHaveAttribute('data-date', '2026-10-01');
   });
 
-  it('moves the focus with the arrows, Home, End and Control', async () => {
+  it('moves the focus with the arrows, Home, End and Control (WCAG 2.1.1)', async () => {
     renderGrid();
     screen.getByRole('button', { name: '2026-10-05 0% today' }).focus();
     const focused = () => (document.activeElement as HTMLElement).dataset.date;
@@ -153,7 +155,7 @@ describe('CalendarGrid', () => {
     expect(onMonthChange).toHaveBeenCalledTimes(4);
   });
 
-  it('keeps each day at least 44 px wide and 48 px high', () => {
+  it('keeps each day at least 44 px wide and 48 px high (WCAG 2.5.8)', () => {
     renderGrid();
     const day = screen.getByRole('button', { name: '2026-10-01 100%' });
     expect(day).toHaveClass('min-w-tap', 'min-h-control-lg');
@@ -233,5 +235,35 @@ describe('CalendarGrid', () => {
   it('formats dates and shares in the locale', () => {
     renderGrid({ locale: 'es', view: 'list' });
     expect(screen.getAllByRole('row')[1]).toHaveTextContent(/^Jueves, 1 de octubre de 2026100\s%$/);
+  });
+
+  it('keeps the ink of each level at 4.5:1 on its fill, in light and dark (WCAG 1.4.3)', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const color = tokens.color[mode];
+      for (const level of [0, 1, 2, 3, 4] as const)
+        expect(
+          contrastRatio(color[`on-heatmap-${level}`], color[`heatmap-${level}`]),
+          `on-heatmap-${level} on heatmap-${level} in ${mode}`,
+        ).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('fits seven 44 px days in a 320 px column without scrolling sideways (WCAG 1.4.10)', () => {
+    renderGrid();
+    const grid = screen.getByRole('grid');
+    const card = grid.parentElement!;
+    // jsdom draws nothing, so the arithmetic is on the classes: below 360 px, 2 px of border, 4 px of
+    // side padding and touching days leave 310 px for seven days of at least 44 px (308 px).
+    expect(card.parentElement).toHaveClass('@container');
+    expect(card).toHaveClass('px-1', '@regular:px-3');
+    expect(grid).toHaveClass(
+      'w-full',
+      'table-fixed',
+      'border-spacing-x-0',
+      '@compact:border-spacing-1',
+    );
+    // Never narrower than seven days (308 px), so a column under any phone scrolls instead.
+    expect(grid).toHaveClass('min-w-77');
+    for (const day of grid.querySelectorAll('button')) expect(day).toHaveClass('min-w-tap');
   });
 });

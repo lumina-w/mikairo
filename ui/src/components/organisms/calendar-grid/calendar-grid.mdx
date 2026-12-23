@@ -21,7 +21,7 @@ The CalendarGrid is the month of the calendar screen (`/calendar`): every day of
 
 ## Anatomy
 
-1. **Card:** a [Card](?path=/docs/atoms-card--docs) with the `sm` padding (12 px) around the table; the table scrolls sideways inside it when it does not fit.
+1. **Card:** a [Card](?path=/docs/atoms-card--docs) around the table, with 12 px of padding from a 480 px column and 4 px on the sides below, so the grid fits any phone column; a column narrower than 320 px scrolls sideways inside it.
 2. **Weekday headers:** the narrow day name in `fg-muted`, from `weekStartDay` and `locale`; the full name is the header's `abbr`.
 3. **Day button:** the day number over its share, in a `control` corner, both hidden from assistive technology: a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) sentence inside names the day, its share and its state; filled with the `heatmap` token of its level. A day with nothing scheduled is a dashed `border` box with its number alone, and a day with no summary yet shows its number on no fill.
 4. **Today:** its number underlined, with `aria-current="date"`.
@@ -29,9 +29,11 @@ The CalendarGrid is the month of the calendar screen (`/calendar`): every day of
 6. **Neighbouring days:** the cells of the previous and next month, left empty so the first day sits under its weekday.
 7. **Legend:** 0 %, the five level swatches and 100 %, in `fg-muted` and hidden from assistive technology, as each day names its share; then `legendAction`, such as the page's "View as list" button.
 
-<ThemePreview of={CalendarGridStories.Playground} />
+<ThemePreview of={CalendarGridStories.Playground} layout="light" />
 
 ## Variants
+
+The month as a grid of days, the current one or a past one with a day open, or as a list of days.
 
 ### Current month
 
@@ -41,7 +43,15 @@ Today is underlined, the days so far have their heat and share, and the days to 
 
 **When not to use:** a month with no habit yet; show the empty state of the page instead.
 
-<ThemePreview of={CalendarGridStories.Playground} />
+<ThemePreview of={CalendarGridStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Today', utility: 'underline', value: 'aria-current date' },
+    { part: 'Day to come', value: 'number alone, no fill' },
+  ]}
+/>
 
 ### Past month with a day open
 
@@ -51,7 +61,14 @@ Every day has its summary, and the day whose detail is open is ringed.
 
 **When not to use:** to show a choice in a form; the ring marks the open detail, not a value.
 
-<ThemePreview of={CalendarGridStories.PastMonth} />
+<ThemePreview of={CalendarGridStories.PastMonth} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Selected ring', token: '--mk-color-fg', utility: 'ring-2 ring-fg ring-offset-2' },
+  ]}
+/>
 
 ### List
 
@@ -61,118 +78,206 @@ Every day has its summary, and the day whose detail is open is ringed.
 
 **When not to use:** as the only view of the month; the grid is the default.
 
-<ThemePreview of={CalendarGridStories.List} />
+<ThemePreview of={CalendarGridStories.List} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row line', token: '--mk-color-border', utility: 'border-b border-border' },
+    { part: 'Headers', token: '--mk-color-fg-muted', utility: 'text-xs font-semibold' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Width</th>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Container</td>
-      <td>
-        Days at least <code>control-lg</code> (48 px) high with the number and the share centred;
-        from the <code>md</code> breakpoint 96 px high, at the top left. 4 px between days, 8 px
-        from <code>md</code>
-      </td>
-      <td>Phones, tablets and desktop: the grid takes the width it is given.</td>
-      <ThemePreview of={CalendarGridStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>320 px</td>
-      <td>
-        Each day keeps <code>size-tap</code> (44 px) wide; the grid scrolls sideways when it does
-        not fit
-      </td>
-      <td>The narrowest phone.</td>
-      <ThemePreview of={CalendarGridStories.Narrow} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The grid takes the width it is given; its days keep a minimum size.
+
+### Default
+
+Days at least `control-lg` (48 px) high with the number and the share centred; from the `md` breakpoint 96 px high, at the top left. 4 px between days, 8 px from `md`.
+
+**When to use:** phones, tablets and desktops.
+
+**When not to use:** a week; use the [WeekStrip](?path=/docs/molecules-weekstrip--docs).
+
+<ThemePreview of={CalendarGridStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day height', token: '--mk-size-control-lg', utility: 'min-h-control-lg md:min-h-24' },
+    {
+      part: 'Gap between days',
+      token: '--mk-space-1',
+      utility: '@compact:border-spacing-1 md:border-spacing-2',
+    },
+    { part: 'Card padding', token: '--mk-space-3', utility: '@regular:px-3', value: 'from 480 px' },
+  ]}
+/>
+
+### Narrowest
+
+At 320 px the days touch, 4 px inside the card, so each keeps `size-tap` (44 px) and the grid fits without scrolling sideways.
+
+**When to use:** the narrowest phone.
+
+**When not to use:** to shrink the days below 44 px; they stay a target.
+
+<ThemePreview of={CalendarGridStories.Narrow} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day width', token: '--mk-size-tap', utility: 'min-w-tap' },
+    { part: 'Gap between days', utility: 'border-spacing-x-0', value: 'none below 360 px' },
+    { part: 'Card', token: '--mk-space-1', utility: 'px-1', value: '4 px on the sides' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Today and days to come</td>
-      <td>
-        <code>today</code> is in the month: its number is underlined. A day with no summary shows
-        its number on no fill.
-      </td>
-      <ThemePreview of={CalendarGridStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Selected and nothing scheduled</td>
-      <td>
-        <code>selectedDate</code> is ringed in <code>fg</code> and its cell is{' '}
-        <code>aria-selected</code>. A day whose <code>pct</code> is <code>null</code> is a dashed
-        box.
-      </td>
-      <ThemePreview of={CalendarGridStories.PastMonth} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over a day with no summary: it fills with <code>action-subtle</code>. A painted
-        day keeps its heat.
-      </td>
-      <ThemePreview of={CalendarGridStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        A day has keyboard focus: the shared <code>action</code> outline.
-      </td>
-      <ThemePreview of={CalendarGridStories.Focus} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 The CalendarGrid has no loading or disabled state of its own: the page shows a skeleton until the month arrives.
+
+### Today and days to come
+
+`today` is in the month: its number is underlined. A day with no summary shows its number on no fill.
+
+**When to use:** shown by itself from `today` and `days`.
+
+**When not to use:** to mark a day the person picked; use `selectedDate`.
+
+<ThemePreview of={CalendarGridStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Level 0, no log', token: '--mk-color-heatmap-0', utility: 'bg-heatmap-0' }]}
+/>
+
+### Selected and nothing scheduled
+
+`selectedDate` is ringed in `fg` and its cell is `aria-selected`. A day whose `pct` is `null` is a dashed box.
+
+**When to use:** while the detail of a day is open.
+
+**When not to use:** a day with nothing scheduled; it stays dashed.
+
+<ThemePreview of={CalendarGridStories.PastMonth} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Nothing scheduled',
+      token: '--mk-color-border',
+      utility: 'border-dashed border-border',
+    },
+  ]}
+/>
+
+### Hover
+
+A pointer is over a day with no summary: it fills with `action-subtle`. A painted day keeps its heat.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark the selected day; use the ring.
+
+<ThemePreview of={CalendarGridStories.Hover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Hover', token: '--mk-color-action-subtle', utility: 'hover:bg-action-subtle' }]}
+/>
+
+### Focus
+
+A day has keyboard focus: the shared `action` outline.
+
+**When to use:** shown by itself while a keyboard moves through the days.
+
+**When not to use:** to mark today; it is underlined.
+
+<ThemePreview of={CalendarGridStories.Focus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline', token: '--mk-color-action', utility: 'focus-visible:outline-action' },
+    { part: 'Outline width', token: '--mk-border-width-focus' },
+  ]}
+/>
+
+## Responsive
+
+The days grow and their content moves to the top start corner from 768 px.
+
+### Phone
+
+Below 768 px the days are 48 px high with the number over the share, centred, 4 px apart, touching in a column under 360 px; the grid fits a 320 px column.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CalendarGridStories.Narrow} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Table',
+      utility: 'w-full min-w-77 table-fixed',
+      value: 'seven columns of at least 44 px',
+    },
+  ]}
+/>
+
+### Tablet
+
+From 768 px each day is 96 px high, its number and share at the top start corner, 8 px apart.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={CalendarGridStories.PastMonth} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Layout switch', token: '--mk-breakpoint-md', utility: 'md:min-h-24 md:items-start' },
+    { part: 'Day number', token: '--mk-font-size-md', utility: 'md:text-md' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the grid keeps the tablet layout and fills the width beside the day detail.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CalendarGridStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Share', token: '--mk-font-size-xs', utility: 'md:text-xs' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Level 0, no log', token: '--mk-color-heatmap-0' },
     { part: 'Level 1, 1 to 39 %', token: '--mk-color-heatmap-1' },
     { part: 'Level 2, 40 to 69 %', token: '--mk-color-heatmap-2' },
     { part: 'Level 3, 70 to 99 %', token: '--mk-color-heatmap-3' },
     { part: 'Level 4, 100 %', token: '--mk-color-heatmap-4' },
+    { part: 'Text on each level', token: '--mk-color-on-heatmap-0', value: 'on-heatmap-0 to 4' },
     { part: 'Weekday names', token: '--mk-color-fg-muted' },
-    { part: 'Selected ring', token: '--mk-color-fg' },
-    { part: 'Text on level 0', token: '--mk-color-on-heatmap-0' },
-    { part: 'Text on level 1', token: '--mk-color-on-heatmap-1' },
-    { part: 'Text on level 2', token: '--mk-color-on-heatmap-2' },
-    { part: 'Text on level 3', token: '--mk-color-on-heatmap-3' },
-    { part: 'Text on level 4', token: '--mk-color-on-heatmap-4' },
-    { part: 'Nothing scheduled', token: '--mk-color-border' },
-    { part: 'Card', token: '--mk-color-surface' },
-    { part: 'Card border', token: '--mk-color-border' },
-    { part: 'Card corner', token: '--mk-radius-card' },
-    { part: 'Card padding', token: '--mk-space-3' },
-    { part: 'Hover', token: '--mk-color-action-subtle' },
-    { part: 'Day corner', token: '--mk-radius-control' },
-    { part: 'Day height', token: '--mk-size-control-lg' },
-    { part: 'Day width', token: '--mk-size-tap' },
-    { part: 'Focus outline', token: '--mk-color-action' },
+    { part: 'Card', component: 'Atoms/Card', token: '--mk-color-surface', value: 'padding sm' },
+    { part: 'Day corner', token: '--mk-radius-control', utility: 'rounded-control' },
   ]}
 />
 
@@ -186,13 +291,14 @@ Each level has its own text color, `on-heatmap-0` to `on-heatmap-4`, which keeps
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The grid is a table with the `grid` role, named by `aria-label`, with a column header for each weekday, and the list view is a table with a caption and headers. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each painted day shows its share as text, a day with nothing scheduled is dashed, and `view="list"` gives the month with no colour at all. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The grid is a table with the `grid` role, named by `aria-label`, with a column header for each weekday, and the list view is a table with a caption and headers.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each painted day shows its share as text, a day with nothing scheduled is dashed, and `view="list"` gives the month with no colour at all.
 - [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The day number and share take an ink chosen for each level, in both themes.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrows, Home, End, Page Up and Page Down move between days and months, and Enter or Space open a day. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focusable components receive focus in an order that preserves meaning. The grid is one tab stop, on the selected day, else today, else the first day, and after a month change the focus lands on the same day. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Each day is at least 44 px wide and 48 px high. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each day is named by `dayLabel` through visually hidden text, which keeps the visible day number inside the name, today has `aria-current="date"` and the open day's cell `aria-selected="true"`. Verified by `src/components/organisms/calendar-grid/calendar-grid.test.tsx`.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows without scrolling in two dimensions. Seven 44 px days fit a 320 px column, so the grid never scrolls sideways.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrows, Home, End, Page Up and Page Down move between days and months, and Enter or Space open a day.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focusable components receive focus in an order that preserves meaning. The grid is one tab stop, on the selected day, else today, else the first day, and after a month change the focus lands on the same day.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Each day is at least 44 px wide and 48 px high.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each day is named by `dayLabel` through visually hidden text, which keeps the visible day number inside the name, today has `aria-current="date"` and the open day's cell `aria-selected="true"`.
 
 <table>
   <thead>
