@@ -190,7 +190,9 @@ export function Menu({
   const focusAt = (index: number) => {
     const list = rows();
     if (list.length === 0) return;
-    list[(index + list.length) % list.length]?.focus();
+    // Radix places the panel after its first frame; a plain focus() then scrolls the page to the
+    // panel's provisional spot, the top of the page.
+    list[(index + list.length) % list.length]?.focus({ preventScroll: true });
   };
 
   const choose = (item: MenuItem) => {
@@ -238,7 +240,7 @@ export function Menu({
       const letter = fold(key);
       const rotated = [...list.slice(position + 1), ...list.slice(0, position + 1)];
       const match = rotated.find((row) => fold(row.textContent ?? '').startsWith(letter));
-      match?.focus();
+      match?.focus({ preventScroll: true });
     }
   };
 

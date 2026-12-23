@@ -50,6 +50,22 @@ describe('Menu', () => {
     expect(screen.getAllByRole('menuitem')).toHaveLength(3);
   });
 
+  it('moves the focus into the menu without scrolling the page', async () => {
+    const user = userEvent.setup();
+    const { items } = build();
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    render(<Menu label="Actions for Buy shoes" items={items} trigger={trigger} />);
+    await user.click(screen.getByRole('button', { name: 'Actions for Buy shoes' }));
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Rename' })).toHaveFocus());
+    await user.keyboard('d');
+    const menuFocus = focus.mock.contexts
+      .map((element, call) => ({ element, options: focus.mock.calls[call]?.[0] }))
+      .filter(({ element }) => (element as HTMLElement).getAttribute('role') === 'menuitem');
+    expect(menuFocus.length).toBeGreaterThan(0);
+    for (const { options } of menuFocus) expect(options).toEqual({ preventScroll: true });
+    focus.mockRestore();
+  });
+
   it('moves with the arrow keys, Home, End and the first letter, wrapping around', async () => {
     const user = userEvent.setup();
     const { items } = build();
