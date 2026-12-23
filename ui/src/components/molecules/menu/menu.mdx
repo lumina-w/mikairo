@@ -31,9 +31,11 @@ The menu draws the list only. The button that opens it comes from the product th
 6. **Divider:** a decorative line before the first `danger` item that follows other items.
 7. **Destructive item (optional):** an item with `tone="danger"`, in `danger-text`, `danger-subtle` under the pointer and with the focus.
 
-<ThemePreview of={MenuStories.Playground} />
+<ThemePreview of={MenuStories.Playground} layout="light" />
 
 ## Variants
+
+The items, with or without a destructive action, and where the panel opens from its trigger.
 
 ### With a destructive action
 
@@ -45,6 +47,14 @@ The actions end with one that deletes or cannot be undone, such as Delete, with 
 
 <ThemePreview of={MenuStories.Playground} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Destructive label', token: '--mk-color-danger-text', utility: 'text-danger-text' },
+    { part: 'Divider', component: 'Atoms/Divider', utility: 'my-1' },
+  ]}
+/>
+
 ### Plain actions
 
 Every item in the default tone, with no divider.
@@ -54,6 +64,14 @@ Every item in the default tone, with no divider.
 **When not to use:** a list that ends with Delete; mark that item `danger`.
 
 <ThemePreview of={MenuStories.Plain} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Item label', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Item icon', component: 'Atoms/Icon', token: '--mk-color-fg-muted', value: 'muted' },
+  ]}
+/>
 
 ### Align start
 
@@ -65,6 +83,11 @@ Every item in the default tone, with no divider.
 
 <ThemePreview of={MenuStories.AlignStart} />
 
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel', component: 'Atoms/Popover', value: 'align start' }]}
+/>
+
 ### Side top
 
 `side="top"`: the panel opens above the trigger instead of below it (`side="bottom"`, the default).
@@ -75,118 +98,208 @@ Every item in the default tone, with no divider.
 
 <ThemePreview of={MenuStories.SideTop} />
 
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel', component: 'Atoms/Popover', value: 'side top' }]}
+/>
+
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Menu has one size: each item is at least <code>control-md</code> high, and the panel is at
-        least 12 rem wide and grows with the longest label. When the list is taller than the room on
-        screen, the panel scrolls inside.
-      </td>
-      <ThemePreview of={MenuStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Menu has one size.
+
+### Default
+
+Each item is at least `control-md` high, and the panel is at least 12 rem wide and grows with the longest label. When the list is taller than the room on screen, the panel scrolls inside.
+
+**When to use:** every menu of two to six actions.
+
+**When not to use:** a long list to choose a value from; use a SelectField.
+
+<ThemePreview of={MenuStories.Plain} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Item height', token: '--mk-size-control-md', utility: 'min-h-control-md' },
+    { part: 'Item padding', token: '--mk-space-3', utility: 'px-3 py-2' },
+    { part: 'Panel width', utility: 'min-w-48', value: '12 rem at least' },
+    { part: 'Panel padding', token: '--mk-space-1', utility: 'p-1' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Closed (<code>aria-expanded="false"</code>)
-      </td>
-      <td>Before the trigger is used, and after an item runs, Escape, Tab or a click outside.</td>
-      <ThemePreview of={MenuStories.Closed} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Open (<code>aria-expanded="true"</code>)
-      </td>
-      <td>
-        The trigger was clicked or pressed, or <code>open</code> or <code>defaultOpen</code> is
-        true. Opened by the person, the focus moves to the first item, or to the last with the up
-        arrow; opened from the first render, the focus stays where it is.
-      </td>
-      <ThemePreview of={MenuStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over an item: its fill turns <code>surface-sunken</code>.
-      </td>
-      <ThemePreview of={MenuStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>
-        The arrow keys reached an item: the <code>surface-sunken</code> fill and the focus outline.
-      </td>
-      <ThemePreview of={MenuStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Destructive focus (<code>tone="danger"</code>)
-      </td>
-      <td>
-        The focus is on a destructive item: the <code>danger-subtle</code> fill under the{' '}
-        <code>danger-text</code> label.
-      </td>
-      <ThemePreview of={MenuStories.DangerFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Disabled item (<code>disabled</code>)
-      </td>
-      <td>
-        The action cannot run now, such as while offline: the label in <code>fg-subtle</code>, the
-        icon dimmed. It keeps the focus, ignores Enter, Space and clicks, and shows{' '}
-        <code>disabledReason</code> in a tooltip while it has the focus or the pointer.
-      </td>
-      <ThemePreview of={MenuStories.DisabledItem} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The menu opens and closes, and each item reacts to the pointer and the keyboard or waits disabled.
+
+### Closed
+
+`aria-expanded="false"`: before the trigger is used, and after an item runs, Escape, Tab or a click outside.
+
+**When to use:** the menu as the page shows it.
+
+**When not to use:** to hide actions the person needs often; put them on the row.
+
+<ThemePreview of={MenuStories.Closed} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Trigger', component: 'Atoms/IconButton', value: 'aria-expanded false' }]}
+/>
+
+### Open
+
+`aria-expanded="true"`: the trigger was clicked or pressed, or `open` or `defaultOpen` is true. Opened by the person, the focus moves to the first item, or to the last with the up arrow; opened from the first render, the focus stays where it is.
+
+**When to use:** shown by itself when the person opens the menu.
+
+**When not to use:** to open the menu on its own when the page loads.
+
+<ThemePreview of={MenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Panel', component: 'Atoms/Popover', token: '--mk-color-surface-elevated' },
+    { part: 'Panel shadow', component: 'Atoms/Popover', token: '--mk-shadow-float' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over an item: its fill turns `surface-sunken`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark the current choice; a menu holds no value.
+
+<ThemePreview of={MenuStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Item fill',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+    { part: 'Fill change', token: '--mk-motion-duration-micro', utility: 'transition-control' },
+  ]}
+/>
+
+### Focus
+
+The arrow keys reached an item: the `surface-sunken` fill and the focus outline.
+
+**When to use:** shown by itself when the keyboard moves in the menu.
+
+**When not to use:** to draw another ring; the outline is global.
+
+<ThemePreview of={MenuStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Item fill', token: '--mk-color-surface-sunken', utility: 'focus:bg-surface-sunken' },
+    { part: 'Focus outline', token: '--mk-color-action', value: '2 px' },
+  ]}
+/>
+
+### Destructive focus
+
+The focus is on an item with `tone="danger"`: the `danger-subtle` fill under the `danger-text` label.
+
+**When to use:** shown by itself when the pointer or the keyboard reaches a destructive item.
+
+**When not to use:** an item that does not delete or cannot be undone.
+
+<ThemePreview of={MenuStories.DangerFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Item fill', token: '--mk-color-danger-subtle', utility: 'focus:bg-danger-subtle' },
+  ]}
+/>
+
+### Disabled item
+
+`disabled`: the action cannot run now, such as while offline, so the label is in `fg-subtle` and the icon dimmed. It keeps the focus, ignores Enter, Space and clicks, and shows `disabledReason` in a tooltip while it has the focus or the pointer.
+
+**When to use:** an action that is out of reach for a reason the person can fix.
+
+**When not to use:** an action that never applies to the object; leave it out.
+
+<ThemePreview of={MenuStories.DisabledItem} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Label', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+## Responsive
+
+The panel floats over the page at every size and keeps its own width.
+
+### Phone
+
+Below 768 px the panel keeps its width and flips to the side with room when `avoidCollisions` is on, so it never runs off the screen.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={MenuStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel', component: 'Atoms/Popover', value: 'avoidCollisions' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes; the panel opens below the trigger, lined up with its end edge.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={MenuStories.AlignStart} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel offset', token: '--mk-space-1', value: '4 px from the trigger' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the panel grows with the longest label.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={MenuStories.SideTop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel', utility: 'min-w-48', value: 'width of the longest label' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Panel', token: '--mk-color-surface-elevated' },
-    { part: 'Panel', token: '--mk-color-border' },
-    { part: 'Panel', token: '--mk-radius-card' },
-    { part: 'Panel', token: '--mk-shadow-float' },
-    { part: 'Panel padding', token: '--mk-space-1' },
-    { part: 'Item height', token: '--mk-size-control-md' },
-    { part: 'Item', token: '--mk-radius-control' },
-    { part: 'Item padding', token: '--mk-space-3' },
-    { part: 'Item text', token: '--mk-text-style-body' },
-    { part: 'Item label', token: '--mk-color-fg' },
-    { part: 'Item icon', token: '--mk-color-fg-muted' },
-    { part: 'Item hover and focus', token: '--mk-color-surface-sunken' },
-    { part: 'Destructive label', token: '--mk-color-danger-text' },
-    { part: 'Destructive hover and focus', token: '--mk-color-danger-subtle' },
-    { part: 'Disabled label', token: '--mk-color-fg-subtle' },
-    { part: 'Disabled icon', token: '--mk-opacity-disabled' },
-    { part: 'Focus outline', token: '--mk-color-action' },
-    { part: 'Fill change', token: '--mk-motion-duration-micro' },
+    { part: 'Panel border', component: 'Atoms/Popover', token: '--mk-color-border' },
+    { part: 'Panel corner', component: 'Atoms/Popover', token: '--mk-radius-card' },
+    { part: 'Item corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Item text', token: '--mk-text-style-body', utility: 'text-style-body' },
+    { part: 'Gap after the icon', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-md', value: 'md' },
   ]}
 />
 
@@ -202,12 +315,12 @@ Each item has a `value`, unique among the items, a `label` and an `onSelect`, an
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The trigger exposes `aria-haspopup="menu"` and controls the open menu, the menu is named by `label`, and the divider and the icons are hidden from assistive technology. Verified by `src/components/molecules/menu/menu.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A destructive item says what it does in its label, such as Delete, and sits after a divider; a disabled item says why in its tooltip. Verified by `src/components/molecules/menu/menu.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Enter, Space and the arrow keys open the menu, the arrow keys, Home, End and the first letter of a label move between the items, and Enter or Space runs one. Verified by `src/components/molecules/menu/menu.test.tsx`.
-- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus moves in an order that keeps meaning. It moves into the menu on open and back to the trigger when an item runs, on Escape and on Tab. Verified by `src/components/molecules/menu/menu.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The trigger exposes `aria-haspopup="menu"` and controls the open menu, the menu is named by `label`, and the divider and the icons are hidden from assistive technology.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A destructive item says what it does in its label, such as Delete, and sits after a divider; a disabled item says why in its tooltip.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Enter, Space and the arrow keys open the menu, the arrow keys, Home, End and the first letter of a label move between the items, and Enter or Space runs one.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). The focus moves in an order that keeps meaning. It moves into the menu on open and back to the trigger when an item runs, on Escape and on Tab.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every item is at least `control-md` (44 px) high and as wide as the panel.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The trigger exposes `aria-expanded`, each item has the `menuitem` role and its label as name, and a disabled item exposes `aria-disabled` and is described by its reason. Verified by `src/components/molecules/menu/menu.test.tsx`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The trigger exposes `aria-expanded`, each item has the `menuitem` role and its label as name, and a disabled item exposes `aria-disabled` and is described by its reason.
 
 <table>
   <thead>

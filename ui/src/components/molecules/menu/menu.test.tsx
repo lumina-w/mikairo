@@ -66,7 +66,7 @@ describe('Menu', () => {
     focus.mockRestore();
   });
 
-  it('moves with the arrow keys, Home, End and the first letter, wrapping around', async () => {
+  it('moves with the arrow keys, Home, End and the first letter, wrapping around (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const { items } = build();
     render(<Menu label="Actions" items={items} trigger={trigger} />);
@@ -101,7 +101,7 @@ describe('Menu', () => {
     await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Rename' })).toHaveFocus());
   });
 
-  it('runs an item with Enter, closes and returns the focus to the trigger', async () => {
+  it('runs an item with Enter, closes and returns the focus to the trigger (WCAG 2.4.3)', async () => {
     const user = userEvent.setup();
     const { items, rename } = build();
     render(<Menu label="Actions" items={items} trigger={trigger} />);
@@ -126,7 +126,7 @@ describe('Menu', () => {
     await waitFor(() => expect(button).toHaveFocus());
   });
 
-  it('keeps a disabled item focusable, says why and ignores it', async () => {
+  it('keeps a disabled item focusable, says why and ignores it (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const { items, move } = build();
     render(<Menu label="Actions" items={items} trigger={trigger} />);
@@ -142,7 +142,7 @@ describe('Menu', () => {
     expect(screen.getByRole('menu')).toBeInTheDocument();
   });
 
-  it('marks a destructive item and sets it apart with a decorative divider', async () => {
+  it('marks a destructive item in its words and sets it apart with a decorative divider (WCAG 1.3.1, 1.4.1)', async () => {
     const user = userEvent.setup();
     const { items, remove } = build();
     render(<Menu label="Actions" items={items} trigger={trigger} />);
@@ -154,6 +154,15 @@ describe('Menu', () => {
     expect(divider).toHaveAttribute('aria-hidden', 'true');
     await user.click(destructive);
     expect(remove).toHaveBeenCalledTimes(1);
+  });
+
+  it('makes every item at least 44 px high and as wide as the panel (WCAG 2.5.8)', async () => {
+    const user = userEvent.setup();
+    const { items } = build();
+    render(<Menu label="Actions" items={items} trigger={trigger} />);
+    await user.click(screen.getByRole('button', { name: 'Actions for Buy shoes' }));
+    for (const item of screen.getAllByRole('menuitem'))
+      expect(item).toHaveClass('min-h-control-md', 'w-full');
   });
 
   it('follows a controlled open state and reports changes', async () => {

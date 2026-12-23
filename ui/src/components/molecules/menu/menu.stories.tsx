@@ -37,14 +37,14 @@ const meta = {
   },
   argTypes: { items: { control: false }, trigger: { control: false } },
   // The menu floats, so an open preview reserves its room below the trigger (above it for the
-  // top side), with the trigger on the side the menu lines up with.
+  // top side), with the trigger on the side the menu lines up with; a closed one is centred.
   decorators: [
     (Story, { args }) => (
       <div
         className={cn(
-          'flex w-52',
+          'flex w-full max-w-52',
           args.open && (args.side === 'top' ? 'pt-44' : 'pb-44'),
-          args.align === 'start' ? 'justify-start' : 'justify-end',
+          !args.open ? 'justify-center' : args.align === 'start' ? 'justify-start' : 'justify-end',
         )}
       >
         <Story />
