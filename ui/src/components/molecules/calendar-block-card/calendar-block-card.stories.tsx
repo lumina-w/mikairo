@@ -10,7 +10,7 @@ const column: Decorator = (Story) => (
 );
 
 const narrow: Decorator = (Story) => (
-  <div className="w-full max-w-70">
+  <div className="mx-auto w-full max-w-70">
     <Story />
   </div>
 );

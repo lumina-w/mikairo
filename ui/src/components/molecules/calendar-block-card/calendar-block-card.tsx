@@ -74,13 +74,13 @@ export function CalendarBlockCard(props: CalendarBlockCardProps) {
   );
 
   return (
-    <Card as={as} padding="sm" className={cn('list-none', className)}>
+    <Card as={as} padding="sm" className={cn('@container list-none', className)}>
       <div
         data-slot="calendar-block-card"
         data-live={props.live ? '' : undefined}
-        className="flex flex-wrap items-center gap-x-stack gap-y-3"
+        className="flex flex-col items-start gap-3 @compact:flex-row @compact:items-center @compact:gap-stack"
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex w-full min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <Text as="span" variant="label" className="tabular-nums">
               {range}

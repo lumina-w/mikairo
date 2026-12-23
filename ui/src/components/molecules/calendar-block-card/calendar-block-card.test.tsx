@@ -41,11 +41,15 @@ describe('CalendarBlockCard', () => {
     );
   });
 
-  it('wraps the action under the text when narrow, and the title over more lines (WCAG 1.4.10)', () => {
+  it('puts the action under the text below a 360 px card, and the title over more lines (WCAG 1.4.10)', () => {
     const { container } = render(
       <CalendarBlockCard {...base} action={<button type="button">Start session</button>} />,
     );
-    expect(container.querySelector('[data-slot="calendar-block-card"]')).toHaveClass('flex-wrap');
+    expect(container.firstElementChild).toHaveClass('@container');
+    expect(container.querySelector('[data-slot="calendar-block-card"]')).toHaveClass(
+      'flex-col',
+      '@compact:flex-row',
+    );
     expect(screen.getByText('Writing')).toHaveClass('break-words');
   });
 });
