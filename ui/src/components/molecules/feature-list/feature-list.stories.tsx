@@ -34,7 +34,7 @@ const allTones: FeatureListItem[] = [
 /** A phone-wide column, like the onboarding step. */
 const decorators: Meta['decorators'] = [
   (Story) => (
-    <div className="w-full max-w-120">
+    <div className="w-fit max-w-120">
       <Story />
     </div>
   ),

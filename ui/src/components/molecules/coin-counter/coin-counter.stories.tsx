@@ -9,9 +9,9 @@ const meta = {
   args: { balance: 120, label: '120 coins', locale: 'en-US' },
   argTypes: { onGainEnd: { control: false } },
   decorators: [
-    // Room above the pill for the "+N" that rises over it.
+    // Room above the pill for the "+N" that rises over it, and the same below, so it stays centred.
     (Story) => (
-      <div className="pt-6">
+      <div className="py-6">
         <Story />
       </div>
     ),

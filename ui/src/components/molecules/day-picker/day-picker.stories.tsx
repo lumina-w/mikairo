@@ -11,10 +11,11 @@ const englishLabels: DayPickerDayLabels = [
   { letter: 'Su', name: 'Sunday' },
 ];
 
-// A typed decorator: an inline one would make Storybook infer the union props as never. The full
-// width lets the circles shrink in a narrow preview, as they do in a narrow column.
+// A typed decorator: an inline one would make Storybook infer the union props as never. The row
+// takes the width of its circles, so the preview centres it, and never more than the preview, so
+// the circles still shrink in a narrow one, as they do in a narrow column.
 const width: Decorator = (Story) => (
-  <div className="w-full">
+  <div className="w-fit max-w-full">
     <Story />
   </div>
 );
