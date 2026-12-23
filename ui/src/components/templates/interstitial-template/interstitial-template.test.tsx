@@ -18,13 +18,13 @@ const base = {
 };
 
 describe('InterstitialTemplate', () => {
-  it('renders on the server with one h1 inside the main landmark', () => {
+  it('renders on the server with one h1 inside the main landmark (WCAG 1.3.1)', () => {
     const html = renderToStaticMarkup(<InterstitialTemplate {...base} />);
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain('<main');
   });
 
-  it('puts the banner, title, subtitle, summary, answers and footer in order', () => {
+  it('puts the banner, title, subtitle, summary, answers and footer in order (WCAG 1.3.2, 2.4.1)', () => {
     render(
       <InterstitialTemplate
         {...base}
@@ -59,18 +59,25 @@ describe('InterstitialTemplate', () => {
     expect(actions?.children).toHaveLength(2);
   });
 
-  it('names the logo and hides the decorative brand panel', () => {
+  it('names the logo and hides the decorative brand panel (WCAG 1.1.1)', () => {
     const { container } = render(<InterstitialTemplate {...base} />);
     expect(screen.getByRole('img', { name: 'Product' })).toBeInTheDocument();
     expect(container.querySelector('aside')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('leaves out what it is not given and sets the document title', () => {
+  it('leaves out what it is not given and sets the document title (WCAG 2.4.2)', () => {
     const { container } = render(
       <InterstitialTemplate {...base} documentTitle="New privacy policy · Product" />,
     );
     expect(screen.getByRole('main')).not.toHaveAttribute('id');
     expect(container.querySelector('[data-slot="banner"]')).toBeNull();
     expect(document.title).toBe('New privacy policy · Product');
+  });
+
+  it('lays out by its own width, one column below 1024 px (WCAG 1.4.10)', () => {
+    const { container } = render(<InterstitialTemplate {...base} />);
+    expect(container.firstElementChild).toHaveClass('@container', 'h-dvh', 'overflow-hidden');
+    expect(container.querySelector('aside')).toHaveClass('hidden', '@desktop:flex');
+    expect(container.querySelector('[data-slot="scroll"]')).toHaveClass('overflow-y-auto');
   });
 });

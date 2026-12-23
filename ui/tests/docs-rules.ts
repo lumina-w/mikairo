@@ -310,7 +310,6 @@ export const legacyPages = new Set([
   'organisms/week-table',
   'templates/app-shell',
   'templates/error-template',
-  'templates/interstitial-template',
   'templates/onboarding-template',
   'templates/stepped-form-template',
 ]);

@@ -39,9 +39,11 @@ InterstitialTemplate has the frame of the [AuthTemplate](?path=/docs/templates-a
 
 The parts of the column are 16 px apart, 24 px from 768 px.
 
-<ThemePreview of={InterstitialTemplateStories.Playground} />
+<ThemePreview of={InterstitialTemplateStories.Playground} layout="light" />
 
 ## Variants
+
+The two questions the template asks; the frame is the same.
 
 ### Policy renewal
 
@@ -51,7 +53,16 @@ The changes of the policy as a compact FeatureList, Accept and a danger ghost De
 
 **When not to use:** a change that needs no new consent; tell it in a notice.
 
-<ThemePreview of={InterstitialTemplateStories.Playground} />
+<ThemePreview of={InterstitialTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Summary', component: 'Molecules/FeatureList', value: 'density compact' },
+    { part: 'Accept', component: 'Atoms/Button', value: 'primary, fullWidth' },
+    { part: 'Delete account', component: 'Atoms/Button', value: 'dangerGhost, fullWidth' },
+  ]}
+/>
 
 ### Restore
 
@@ -61,86 +72,142 @@ The date the account is deleted for good, what cancelling restores, Cancel the d
 
 **When not to use:** after the grace days; the account no longer exists.
 
-<ThemePreview of={InterstitialTemplateStories.Restore} />
+<ThemePreview of={InterstitialTemplateStories.Restore} layout="rows" />
 
-### Wide
-
-From 1024 px of its width, the brand panel takes the start half and the column sits in the end half.
-
-**When to use:** laptops and desktops.
-
-**When not to use:** it is picked by the width, never by a prop.
-
-<DesktopPreview of={InterstitialTemplateStories.Desktop} />
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Summary', component: 'Atoms/Text', value: 'body' },
+    { part: 'Cancel the deletion', component: 'Atoms/Button', value: 'primary, fullWidth' },
+    { part: 'Exit', component: 'Atoms/Button', value: 'ghost, fullWidth' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Width</th>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Below 768 px</td>
-      <td>One column with 24 px of padding on the sides and the logo on top.</td>
-      <td>Phones.</td>
-      <ThemePreview of={InterstitialTemplateStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>From 1024 px</td>
-      <td>The brand panel and the 400 px column, each half of the width.</td>
-      <td colSpan={3}>Laptops and desktops.</td>
-    </tr>
-    <tr>
-      <ThemePreview of={InterstitialTemplateStories.Desktop} layout="desktop" />
-    </tr>
-  </tbody>
-</table>
+The template is as high as the window and lays out by its own width; only the column has a size of its own.
 
-From 768 px to 1023 px the column is centred and 400 px wide, without the brand panel.
+### Column
+
+At most 400 px wide and centred; the answers take its full width, 12 px apart.
+
+**When to use:** always; the question and its answers read as one block.
+
+**When not to use:** a long text such as the whole policy; link to it in the footer.
+
+<ThemePreview of={InterstitialTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column', utility: 'mx-auto max-w-100', value: '400px at most' },
+    { part: 'Gap between answers', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Answer failed</td>
-      <td>The last answer could not be saved: a Banner opens the column.</td>
-      <ThemePreview of={InterstitialTemplateStories.WithBanner} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The template has no interactive state of its own; the answers carry theirs, such as a [Button](?path=/docs/atoms-button--docs) with `loading` while the answer is saved.
 
-The template has no state of its own; the answers carry theirs, such as a Button with `loading` while the answer is saved.
+### Asking
+
+The question, the summary and the two answers, nothing else of the app.
+
+**When to use:** until the person answers.
+
+**When not to use:** once the answer is saved; the product opens the app.
+
+<ThemePreview of={InterstitialTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-heading-1', value: 'h1' },
+    { part: 'Subtitle', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'muted' },
+  ]}
+/>
+
+### With banner
+
+An answer that could not be saved opens the column with a Banner, above the logo and the question.
+
+**When to use:** the last answer failed, such as without a connection.
+
+**When not to use:** to explain the question; the subtitle and the summary do.
+
+<ThemePreview of={InterstitialTemplateStories.WithBanner} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Banner', component: 'Molecules/Banner', value: 'tone error' }]}
+/>
+
+## Responsive
+
+The template lays out by its own width (a container query), not the window's, with the frame of the [AuthTemplate](?path=/docs/templates-authtemplate--docs).
+
+### Phone
+
+Below 768 px one column with the logo above the question, its parts 16 px apart; only the column scrolls when it cannot fit.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={InterstitialTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column padding', token: '--mk-space-6', utility: 'px-6 py-4' },
+    { part: 'Gap', token: '--mk-space-4', utility: 'gap-4' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the column stays 400 px wide and centred, with 40 px all round and its parts 24 px apart.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={InterstitialTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column padding', token: '--mk-space-10', utility: '@tablet:p-10' },
+    { part: 'Gap', token: '--mk-space-6', utility: '@tablet:gap-6' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the brand panel takes the start half and the column sits in the end half; the logo leaves the column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<DesktopPreview of={InterstitialTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Brand panel', token: '--mk-color-action', utility: '@desktop:flex bg-action' },
+    { part: 'Panel padding', token: '--mk-space-12', utility: 'p-12' },
+  ]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Page', token: '--mk-color-bg' },
-    { part: 'Brand panel', token: '--mk-color-action' },
-    { part: 'Brand text', token: '--mk-color-on-action' },
-    { part: 'Title', token: '--mk-text-style-heading-1' },
-    { part: 'Subtitle', token: '--mk-color-fg-muted' },
-    { part: 'Column gap below 768 px', token: '--mk-space-4' },
-    { part: 'Column gap from 768 px', token: '--mk-space-6' },
-    { part: 'Gap between answers', token: '--mk-space-3' },
-    { part: 'Panel padding', token: '--mk-space-12' },
-    { part: 'Scrollbar width, when the content cannot fit', token: '--mk-size-scrollbar' },
+    { part: 'Page', token: '--mk-color-bg', utility: 'bg-bg' },
+    { part: 'Brand text', token: '--mk-color-on-action', utility: 'text-on-action' },
+    { part: 'Scrollbar width', token: '--mk-size-scrollbar', utility: 'scrollbar-brand' },
     { part: 'Scrollbar thumb', token: '--mk-color-action' },
   ]}
 />
@@ -153,10 +220,12 @@ The template has no state of its own; the answers carry theirs, such as a Button
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The page is the `main` landmark with one `h1`, the question. Verified by `src/components/templates/interstitial-template/interstitial-template.test.tsx`.
-- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the banner, the question, the summary, the answers, then the links. Verified by `src/components/templates/interstitial-template/interstitial-template.test.tsx`.
-- [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Web pages have titles that describe topic or purpose. `documentTitle` names the browser tab after the question. Verified by `src/components/templates/interstitial-template/interstitial-template.test.tsx`.
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is hidden. The logo is named by the product, and the brand panel is hidden. Verified by `src/components/templates/interstitial-template/interstitial-template.test.tsx`.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is hidden. The logo is named by the product, and the brand panel is hidden.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The page is the `main` landmark with one `h1`, the question.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the banner, the question, the summary, the answers, then the links.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. Below 1024 px the page is one column, and only the column scrolls when it cannot fit.
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A mechanism skips repeated content. `mainId` gives the `main` landmark the id the product's skip link targets.
+- [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Web pages have titles that describe topic or purpose. `documentTitle` names the browser tab after the question.
 
 InterstitialTemplate takes no keyboard input of its own. Tab moves through the summary's links, the answers and the footer's links, in order; their keys are in their own pages.
 
