@@ -29,7 +29,7 @@ const time = (options: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '
   new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' });
 
 describe('StartableHabitRow', () => {
-  it('shows the habit, its block in the locale and an enabled Start named with the habit', async () => {
+  it('shows the habit, its block in the locale and an enabled Start named with the habit (WCAG 1.3.1, 2.4.6)', async () => {
     const onStart = vi.fn();
     render(<StartableHabitRow {...startable} onStart={onStart} />);
     const range = time().formatRange(
@@ -43,7 +43,16 @@ describe('StartableHabitRow', () => {
     expect(onStart).toHaveBeenCalledOnce();
   });
 
-  it('blocks Start with its reason while another session runs', async () => {
+  it('starts from the keyboard: Tab reaches Start and Enter runs it (WCAG 2.1.1)', async () => {
+    const onStart = vi.fn();
+    render(<StartableHabitRow {...startable} onStart={onStart} />);
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Start Write the thesis' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(onStart).toHaveBeenCalledOnce();
+  });
+
+  it('blocks Start with its reason while another session runs (WCAG 4.1.2)', async () => {
     const onStart = vi.fn();
     render(
       <StartableHabitRow
@@ -131,10 +140,11 @@ describe('StartableHabitRow', () => {
     expect(start).toHaveAccessibleDescription('Your calendar is not connected');
   });
 
-  it('draws the category dot hidden from assistive technology', () => {
+  it('draws the category dot hidden from assistive technology, the name saying the habit (WCAG 1.4.1)', () => {
     const { container } = render(<StartableHabitRow {...startable} color="teal" />);
     const dot = container.querySelector('[data-color="teal"]');
     expect(dot).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Write the thesis')).toBeVisible();
   });
 
   it('renders as a list item with a divider', () => {

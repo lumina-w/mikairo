@@ -29,9 +29,11 @@ StartableHabitRow renders three other components of the library: a decorative [C
 4. **Fix:** in the `blocked` state, an optional element under the habit, such as a ghost Button that connects the calendar.
 5. **Start:** a small primary [Button](?path=/docs/atoms-button--docs) with a play icon, named by `startLabel` and the habit.
 
-<ThemePreview of={StartableHabitRowStories.Playground} />
+<ThemePreview of={StartableHabitRowStories.Playground} layout="light" />
 
 ## Variants
+
+One variant per `state`: startable now, waiting for its next block, or blocked by a precondition.
 
 ### Startable
 
@@ -41,8 +43,19 @@ StartableHabitRow renders three other components of the library: a decorative [C
 
 **When not to use:** a habit without a startable block; use `upcoming`.
 
-<ThemePreview of={StartableHabitRowStories.Playground} />
-<ThemePreview of={StartableHabitRowStories.SessionRunning} />
+<ThemePreview of={StartableHabitRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Start',
+      component: 'Atoms/Button',
+      token: '--mk-color-action',
+      value: 'primary, Play',
+    },
+  ]}
+/>
 
 ### Upcoming
 
@@ -52,9 +65,15 @@ StartableHabitRow renders three other components of the library: a decorative [C
 
 **When not to use:** a habit that cannot start for another reason; use `blocked`.
 
-<ThemePreview of={StartableHabitRowStories.Upcoming} />
-<ThemePreview of={StartableHabitRowStories.UpcomingTomorrow} />
-<ThemePreview of={StartableHabitRowStories.NoNextBlock} />
+<ThemePreview of={StartableHabitRowStories.Upcoming} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Block line', component: 'Atoms/Text', value: 'nextBlockLabel' },
+    { part: 'Start', component: 'Atoms/Button', token: '--mk-opacity-disabled' },
+  ]}
+/>
 
 ### Blocked
 
@@ -64,101 +83,197 @@ StartableHabitRow renders three other components of the library: a decorative [C
 
 **When not to use:** a habit that only waits for its next block; use `upcoming`.
 
-<ThemePreview of={StartableHabitRowStories.Blocked} />
-<ThemePreview of={StartableHabitRowStories.BlockedWithoutFix} />
+<ThemePreview of={StartableHabitRowStories.Blocked} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fix', component: 'Atoms/Button', value: 'ghost, from the product' }]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        StartableHabitRow has one size: the full width of its container and at least 44 px high,
-        with 10 px above and below and 12 px between the dot, the text and Start. Start is 36 px
-        high with a 44 px hit area. A long name or a fix adds lines, and the row grows with them.
-      </td>
-      <ThemePreview of={StartableHabitRowStories.Blocked} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+StartableHabitRow has one size; it grows with a long name or a fix.
+
+### Default
+
+The full width of its container and at least 44 px high, with 10 px above and below and 12 px between the dot, the text and Start. Start is 36 px high with a 44 px hit area. A long name or a fix adds lines, and the row grows with them.
+
+**When to use:** every habit of the Sessions page.
+
+**When not to use:** a habit card of Today; use the HabitCard.
+
+<ThemePreview of={StartableHabitRowStories.Blocked} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Height', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Padding', token: '--mk-space-2-5', utility: 'py-2.5' },
+    { part: 'Gap', token: '--mk-gap-stack', utility: 'gap-stack' },
+    { part: 'Start', component: 'Atoms/Button', token: '--mk-size-control-sm', value: 'size sm' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>A startable block, and nothing has focus or a pointer.</td>
-      <ThemePreview of={StartableHabitRowStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Start hover</td>
-      <td>
-        A pointer is over Start: it turns <code>action-hover</code>.
-      </td>
-      <ThemePreview of={StartableHabitRowStories.StartHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Start focus</td>
-      <td>Start has keyboard focus: the shared focus outline appears around it.</td>
-      <ThemePreview of={StartableHabitRowStories.StartFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Start disabled (<code>aria-disabled</code>)
-      </td>
-      <td>
-        Another session runs, the block is not startable or a precondition fails: Start dims,
-        ignores clicks, Enter and Space, stays focusable and shows <code>startDisabledReason</code>{' '}
-        in a tooltip on hover and on focus.
-      </td>
-      <ThemePreview of={StartableHabitRowStories.SessionRunning} layout="cells" />
-    </tr>
-    <tr>
-      <td>In a list</td>
-      <td>
-        <code>as="li"</code> with <code>divider</code> inside a <code>ul</code>: a{' '}
-        <code>border</code> line separates each row from the one above.
-      </td>
-      <ThemePreview of={StartableHabitRowStories.SessionsList} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The row itself is not interactive: only Start, and the fix the product passes, take hover, focus and presses.
 
-The row itself is not interactive: only Start, and the fix the product passes, take hover, focus and presses. The press scale of Start goes away with reduced motion.
+### Rest
+
+A startable block, and nothing has focus or a pointer.
+
+**When to use:** every row at rest.
+
+**When not to use:** never set by the product; it is the default.
+
+<ThemePreview of={StartableHabitRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Start', component: 'Atoms/Button', token: '--mk-color-on-action' }]}
+/>
+
+### Start hover
+
+A pointer is over Start: it turns `action-hover`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={StartableHabitRowStories.StartHover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Start, hover',
+      component: 'Atoms/Button',
+      token: '--mk-color-action-hover',
+    },
+  ]}
+/>
+
+### Start focus
+
+Start has keyboard focus: the shared focus outline appears around it.
+
+**When to use:** shown by the browser when Start is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={StartableHabitRowStories.StartFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Start disabled
+
+`aria-disabled`: another session runs, the block is not startable or a precondition fails. Start dims, ignores clicks, Enter and Space, stays focusable and shows `startDisabledReason` in a tooltip on hover and on focus.
+
+**When to use:** `startDisabled` while a session runs, and every `upcoming` or `blocked` row.
+
+**When not to use:** to hide Start; it stays in place and says why.
+
+<ThemePreview of={StartableHabitRowStories.SessionRunning} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Start', component: 'Atoms/Button', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'startDisabledReason' },
+  ]}
+/>
+
+### In a list
+
+`as="li"` with `divider` inside a `ul`: a `border` line separates each row from the one above.
+
+**When to use:** the list of habits of the Sessions page.
+
+**When not to use:** a single row on its own; leave `divider` out.
+
+<ThemePreview of={StartableHabitRowStories.SessionsList} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Divider', token: '--mk-color-border', utility: 'not-first:border-t' }]}
+/>
+
+## Responsive
+
+The row fills its container at every size; the name wraps and Start keeps its width.
+
+### Phone
+
+Below 768 px a long name wraps and the row grows; Start stays at the end, centred on the row.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={StartableHabitRowStories.UpcomingTomorrow} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Habit', utility: 'break-words', value: 'wraps' }]}
+/>
+
+### Tablet
+
+From 768 px the name and the block line fit one line each.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={StartableHabitRowStories.NoNextBlock} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text', utility: 'flex-1', value: 'width left by Start' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the row keeps the width of its column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={StartableHabitRowStories.BlockedWithoutFix} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex items-center', value: 'width of the column' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Habit', token: '--mk-text-style-label' },
-    { part: 'Habit', token: '--mk-color-fg' },
-    { part: 'Block line', token: '--mk-text-style-caption' },
-    { part: 'Block line', token: '--mk-color-fg-muted' },
-    { part: 'Category', token: '--mk-size-indicator-dot' },
-    { part: 'Height', token: '--mk-size-tap' },
-    { part: 'Padding', token: '--mk-space-2-5' },
-    { part: 'Gap', token: '--mk-gap-stack' },
-    { part: 'Start', token: '--mk-size-control-sm' },
-    { part: 'Start', token: '--mk-color-action' },
-    { part: 'Start hover', token: '--mk-color-action-hover' },
-    { part: 'Start disabled', token: '--mk-opacity-disabled' },
-    { part: 'Divider', token: '--mk-color-border' },
+    {
+      part: 'Habit',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    { part: 'Habit', token: '--mk-color-fg', utility: 'text-fg' },
+    {
+      part: 'Block line',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    { part: 'Block line', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Category', component: 'Atoms/CategoryDot', token: '--mk-size-indicator-dot' },
   ]}
 />
 
@@ -179,11 +294,11 @@ The row itself is not interactive: only Start, and the fix the product passes, t
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. Start is named by its label and the habit, so each Start in a list is told apart. Verified by `src/components/molecules/startable-habit-row/startable-habit-row.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The category dot is decorative; the name says the habit. Verified by `src/components/molecules/startable-habit-row/startable-habit-row.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Start is a native button and stays in the tab order when blocked. Verified by `src/components/molecules/startable-habit-row/startable-habit-row.test.tsx`.
-- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings and labels describe topic or purpose. Start's name carries the habit, such as "Start Write the thesis". Verified by `src/components/molecules/startable-habit-row/startable-habit-row.test.tsx`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked Start is `aria-disabled` and described by its reason. Verified by `src/components/molecules/startable-habit-row/startable-habit-row.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. Start is named by its label and the habit, so each Start in a list is told apart.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The category dot is decorative; the name says the habit.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Start is a native button and stays in the tab order when blocked.
+- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings and labels describe topic or purpose. Start's name carries the habit, such as "Start Write the thesis".
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked Start is `aria-disabled` and described by its reason.
 
 <table>
   <thead>
@@ -271,7 +386,7 @@ The row itself is not interactive: only Start, and the fix the product passes, t
       <td>
         Show the raw error code.
         <PracticeExample>
-          <code>{'startDisabledReason="focus_calendar_not_connected"'}</code>
+          <code>{'focus_calendar_not_connected'}</code>
         </PracticeExample>
       </td>
     </tr>
