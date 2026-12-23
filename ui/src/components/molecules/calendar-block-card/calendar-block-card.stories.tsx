@@ -58,6 +58,25 @@ export const Upcoming: Story = {
   },
 };
 
+export const InList: Story = {
+  tags: ['!dev'],
+  render: (args) => (
+    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+      <CalendarBlockCard {...args} as="li" />
+      <CalendarBlockCard
+        as="li"
+        calendarColor="#33b679"
+        end="2026-12-16T23:30:00Z"
+        habits="Read 20 pages"
+        locale="en"
+        start="2026-12-16T22:30:00Z"
+        timeZone="America/Bogota"
+        title="Evening reading"
+      />
+    </ul>
+  ),
+};
+
 export const Narrow: Story = {
   tags: ['!dev'],
   decorators: [narrow],

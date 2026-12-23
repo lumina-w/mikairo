@@ -26,19 +26,31 @@ A calendar block card shows one block of today's calendar linked to habits, from
 4. **Habits (optional):** the habits it feeds, in the `caption` style and `fg-muted`.
 5. **Action (optional):** at the end; under the text when narrow.
 
-<ThemePreview of={CalendarBlockCardStories.Playground} />
+<ThemePreview of={CalendarBlockCardStories.Playground} layout="light" />
 
 ## Variants
 
+A block is in progress, with its pill and its action, or comes later today; the cards of a day sit in a list.
+
 ### In progress
 
-The pill and the action to start a session (`live`).
+The pill and the action to start a session (`live` with `liveLabel`).
 
 **When to use:** while `in_progress` is true, or the block starts within 5 minutes.
 
 **When not to use:** after the block ends; a session can no longer start.
 
-<ThemePreview of={CalendarBlockCardStories.Playground} />
+<ThemePreview of={CalendarBlockCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Live pill', component: 'Atoms/StatusPill', value: 'info, CircleDot' },
+    { part: 'Pill surface', token: '--mk-color-info-subtle', utility: 'bg-info-subtle' },
+    { part: 'Pill text', token: '--mk-color-info-text', utility: 'text-info-text' },
+    { part: 'Action', component: 'Atoms/Button', value: 'primary, sm' },
+  ]}
+/>
 
 ### Upcoming
 
@@ -48,70 +60,161 @@ The time and the title, with no pill and no action.
 
 **When not to use:** to offer a session that would be refused (`focus_no_block`).
 
-<ThemePreview of={CalendarBlockCardStories.Upcoming} />
+<ThemePreview of={CalendarBlockCardStories.Upcoming} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Pill and action, upcoming', value: 'not rendered' }]}
+/>
+
+### In a list
+
+`as="li"` inside a `ul`: today's blocks in time order, 8 px apart.
+
+**When to use:** the blocks of the Today list and its aside.
+
+**When not to use:** a single block on its own; leave the default `div`.
+
+<ThemePreview of={CalendarBlockCardStories.InList} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card element', component: 'Atoms/Card', value: 'li in a ul' },
+    {
+      part: 'Gap between cards',
+      token: '--mk-space-2',
+      utility: 'gap-2',
+      value: 'set by the list',
+    },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Wide: the action at the end of the row.</td>
-      <td>The Today list on wider screens.</td>
-      <ThemePreview of={CalendarBlockCardStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Narrow: the action wraps under the text.</td>
-      <td>Phones and the Today aside.</td>
-      <ThemePreview of={CalendarBlockCardStories.Narrow} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+CalendarBlockCard has one size; its action moves under the text when the card is narrow.
+
+### Default
+
+The full width of its container, with the `sm` padding of the Card (12 px). The time range and the pill sit 8 px apart, the title and the habits 4 px under them, and the action keeps its own width at the end.
+
+**When to use:** every block card.
+
+**When not to use:** a denser list; no compact size exists.
+
+<ThemePreview of={CalendarBlockCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', component: 'Atoms/Card', token: '--mk-space-3', utility: 'p-3' },
+    { part: 'Gap between text and action', token: '--mk-gap-stack', utility: 'gap-x-stack' },
+    { part: 'Gap between lines', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Gap, time and pill', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Time range', component: 'Atoms/Text', utility: 'tabular-nums', value: 'label' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Live (<code>live</code>)
-      </td>
-      <td>The block is in progress: the pill and, when startable, the action.</td>
-      <ThemePreview of={CalendarBlockCardStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Upcoming</td>
-      <td>The block comes later today.</td>
-      <ThemePreview of={CalendarBlockCardStories.Upcoming} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The card itself takes no focus; its states come from the block and from the action.
+
+### Live
+
+The block is in progress: the pill and, when startable, the action.
+
+**When to use:** while the block runs.
+
+**When not to use:** a block that ended; drop it from the list or leave it without an action.
+
+<ThemePreview of={CalendarBlockCardStories.Playground} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Card, live', value: 'data-live' }]} />
+
+### Rest
+
+A block that comes later today, with nothing in progress.
+
+**When to use:** every block that has not started.
+
+**When not to use:** a block in progress; see Live.
+
+<ThemePreview of={CalendarBlockCardStories.Upcoming} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title', component: 'Atoms/Text', value: 'bodySm' },
+    {
+      part: 'Habits',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
+
+## Responsive
+
+The card fills its container; when the text and the action do not fit on one line, the action wraps under the text.
+
+### Phone
+
+Below 768 px a narrow card, such as on a phone or in the Today aside, puts the action on its own line under the text.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={CalendarBlockCardStories.Narrow} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Text and action', utility: 'flex-wrap', value: 'action on its own line' },
+    { part: 'Gap between lines', token: '--mk-space-3', utility: 'gap-y-3' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the action sits at the end of the row, beside the text.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CalendarBlockCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text', utility: 'min-w-0 flex-1', value: 'the room left' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the list around the cards sets how wide they get.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CalendarBlockCardStories.InList} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Action', utility: 'shrink-0', value: 'its own width' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Habits', token: '--mk-color-fg-muted' },
-    { part: 'Gap', token: '--mk-space-3' },
+    { part: 'Card', component: 'Atoms/Card', value: 'padding sm' },
+    { part: 'Calendar dot', component: 'Atoms/CategoryDot', value: 'the calendar colour' },
   ]}
 />
-
-The card, the dot, the pill and the action keep their own tokens; see their pages.
 
 ## Props
 
@@ -121,8 +224,8 @@ The card, the dot, the pill and the action keep their own tokens; see their page
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. A list of blocks is a `ul` of `li` cards, read in time order. Verified by `src/components/molecules/calendar-block-card/calendar-block-card.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The block in progress says so in words in its pill; the calendar's colour only repeats the title. Verified by `src/components/molecules/calendar-block-card/calendar-block-card.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. A list of blocks is a `ul` of `li` cards, read in time order.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The block in progress says so in words in its pill; the calendar's colour only repeats the title.
 - [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px. The action wraps under the text when narrow.
 
 <table>

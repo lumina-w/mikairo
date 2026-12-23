@@ -18,7 +18,7 @@ describe('CalendarBlockCard', () => {
     expect(screen.getByText('Deep work · Write 500 words')).toBeInTheDocument();
   });
 
-  it('says a block in progress in a pill', () => {
+  it('says a block in progress in words, in a pill (WCAG 1.4.1)', () => {
     const { container } = render(<CalendarBlockCard {...base} live liveLabel="Now" />);
     expect(screen.getByText('Now').closest('[data-tone]')).toHaveAttribute('data-tone', 'info');
     expect(container.querySelector('[data-slot="calendar-block-card"]')).toHaveAttribute(
@@ -26,7 +26,7 @@ describe('CalendarBlockCard', () => {
     );
   });
 
-  it('places the action at the end and renders as a list item in a list', () => {
+  it('places the action at the end and renders as a list item in a list (WCAG 1.3.1)', () => {
     render(
       <ul>
         <CalendarBlockCard
@@ -39,5 +39,13 @@ describe('CalendarBlockCard', () => {
     expect(screen.getByRole('listitem')).toContainElement(
       screen.getByRole('button', { name: 'Start session' }),
     );
+  });
+
+  it('wraps the action under the text when narrow, and the title over more lines (WCAG 1.4.10)', () => {
+    const { container } = render(
+      <CalendarBlockCard {...base} action={<button type="button">Start session</button>} />,
+    );
+    expect(container.querySelector('[data-slot="calendar-block-card"]')).toHaveClass('flex-wrap');
+    expect(screen.getByText('Writing')).toHaveClass('break-words');
   });
 });
