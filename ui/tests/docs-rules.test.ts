@@ -122,6 +122,7 @@ describe('docs rules', () => {
       'hover',
     ]);
     expect(separatorBreaks('--mk-space-*')).toEqual(['--mk-', 'space-', '*']);
+    expect(separatorBreaks('"approved_target"')).toEqual(['"approved_', 'target"']);
     expect(separatorBreaks('disabled')).toEqual(['disabled']);
     expect(separatorBreaks('disabledReason')).toEqual(['disabled', 'Reason']);
     expect(separatorBreaks('BacklogItemRowRenameField')).toEqual([
