@@ -29,9 +29,11 @@ An external link (`externalLabel`) adds an [Icon](?path=/docs/atoms-icon--docs) 
 3. **External icon (external links only):** an [Icon](?path=/docs/atoms-icon--docs) of the Lucide ExternalLink at `icon-xs`, the only icon a link carries, centred on the text and hidden from assistive technology.
 4. **External text (external links only):** `externalLabel` inside [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): read as part of the link name, never shown.
 
-<ThemePreview of={LinkStories.Playground} />
+<ThemePreview of={LinkStories.Playground} layout="light" />
 
 ## Variants
+
+`variant` sets where the link sits, and `tone` its colour; `action` is the default tone.
 
 ### Inline
 
@@ -43,7 +45,7 @@ Semibold text that keeps the size of the sentence around it; the underline appea
 
 <ThemePreview of={LinkStories.Playground} />
 
-<ComponentTokens rows={[{ part: 'Text', token: '--mk-color-action-text' }]} />
+<ComponentTokens componentColumn rows={[{ part: 'Text size, inline', value: 'of the sentence' }]} />
 
 ### Standalone
 
@@ -56,140 +58,195 @@ Label text with a 44 px hit area; the underline appears on hover and focus.
 <ThemePreview of={LinkStories.Standalone} />
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Text', token: '--mk-color-action-text' },
-    { part: 'Text', token: '--mk-text-style-label' },
-    { part: 'Text', token: '--mk-font-weight-semibold' },
-    { part: 'Hit area', token: '--mk-size-tap' },
+    { part: 'Text style, standalone', token: '--mk-text-style-label', utility: 'text-style-label' },
+    { part: 'Hit area', token: '--mk-size-tap', utility: 'min-h-tap' },
   ]}
 />
 
-### Tones
+### Action tone
 
-`action` is the default. `muted` is for secondary links, such as legal links in a footer.
+`tone="action"`, the default: `action-text`.
 
-<table>
-  <thead>
-    <tr>
-      <th>Tone</th>
-      <th>Use</th>
-      <th>Role</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>action</code>
-      </td>
-      <td>Most links.</td>
-      <td>
-        <code>action-text</code>
-      </td>
-      <ThemePreview of={LinkStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>muted</code>
-      </td>
-      <td>A secondary link that should not compete with the content.</td>
-      <td>
-        <code>fg-muted</code>
-      </td>
-      <ThemePreview of={LinkStories.Muted} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+**When to use:** most links.
+
+**When not to use:** a footer of legal links, where it competes with the content; use `muted`.
+
+<ThemePreview of={LinkStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text, action', token: '--mk-color-action-text', utility: 'text-action-text' }]}
+/>
+
+### Muted tone
+
+`tone="muted"`: `fg-muted`, for secondary links such as legal links in a footer.
+
+**When to use:** a secondary link that should not compete with the content.
+
+**When not to use:** the main action of a screen; use a Button.
+
+<ThemePreview of={LinkStories.Muted} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text, muted', token: '--mk-color-fg-muted', utility: 'text-fg-muted' }]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Link has no size prop: an inline link takes the size of its sentence, and a standalone link
-        uses the <code>label</code> text style with a <code>tap</code> (44 px) minimum height.
-      </td>
-      <ThemePreview of={LinkStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Link has no size prop.
+
+### Default
+
+An inline link takes the size of its sentence; a standalone link uses the `label` text style with a `tap` (44 px) minimum height.
+
+**When to use:** every link.
+
+**When not to use:** to make a link look like a button; use a Button.
+
+<ThemePreview of={LinkStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Size', value: 'from the variant' }]} />
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>No interaction.</td>
-      <ThemePreview of={LinkStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Hover</td>
-      <td>
-        A pointer is over it: the underline draws from left to right, and leaves towards the right
-        when the pointer goes.
-      </td>
-      <ThemePreview of={LinkStories.Hover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Focus</td>
-      <td>It has keyboard focus: the focus outline and the underline appear.</td>
-      <ThemePreview of={LinkStories.Focus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Hover (<code>muted</code>)
-      </td>
-      <td>
-        A pointer is over a muted link: the text turns from <code>fg-muted</code> to <code>fg</code>{' '}
-        and the underline draws.
-      </td>
-      <ThemePreview of={LinkStories.MutedHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        External (<code>externalLabel</code>)
-      </td>
-      <td>
-        It opens another site in a new tab: the external icon follows the text, and{' '}
-        <code>target="_blank"</code> and <code>rel="noopener noreferrer"</code> are set.
-      </td>
-      <ThemePreview of={LinkStories.External} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 A link has no disabled state: a destination that is not available is not linked.
+
+### Rest
+
+No interaction: no underline.
+
+**When to use:** every link the pointer is not over.
+
+**When not to use:** to underline every link at rest; the semibold weight marks it.
+
+<ThemePreview of={LinkStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Underline at rest', utility: 'no-underline', value: 'none' }]}
+/>
+
+### Hover
+
+A pointer is over it: the underline draws from left to right, and leaves towards the right when the pointer goes.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** as the only sign of a link; the weight is.
+
+<ThemePreview of={LinkStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Underline on hover', value: 'draws left to right' }]}
+/>
+
+### Focus
+
+It has keyboard focus: the focus outline and the underline appear.
+
+**When to use:** shown by the browser when the link is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={LinkStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+    { part: 'Focus outline corners', token: '--mk-radius-sm', utility: 'rounded-sm' },
+  ]}
+/>
+
+### Muted hover
+
+A pointer is over a muted link: the text turns from `fg-muted` to `fg` and the underline draws.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** on an action link; it keeps its colour.
+
+<ThemePreview of={LinkStories.MutedHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Text on hover, muted', token: '--mk-color-fg', utility: 'hover:text-fg' }]}
+/>
+
+### External
+
+`externalLabel`: it opens another site in a new tab, the external icon follows the text, and `target="_blank"` and `rel="noopener noreferrer"` are set.
+
+**When to use:** a link to another site.
+
+**When not to use:** a page of the product; it opens in the same tab.
+
+<ThemePreview of={LinkStories.External} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'External icon', component: 'Atoms/Icon', token: '--mk-size-icon-xs' },
+    { part: 'External text', component: 'Atoms/VisuallyHidden' },
+  ]}
+/>
+
+## Responsive
+
+A link keeps its style at every width; inline text wraps with its sentence.
+
+### Phone
+
+Below 768 px an inline link wraps with its sentence; a standalone link keeps its 44 px height.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={LinkStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Wrapping', value: 'with the text' }]} />
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={LinkStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Link at tablet', value: 'unchanged' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={LinkStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Link at desktop', value: 'unchanged' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Text', token: '--mk-color-action-text' },
-    { part: 'Text (muted)', token: '--mk-color-fg-muted' },
-    { part: 'Text (muted, hover)', token: '--mk-color-fg' },
-    { part: 'External icon', token: '--mk-size-icon-xs' },
-    { part: 'Focus outline corners', token: '--mk-radius-sm' },
-    { part: 'Underline', token: '--mk-border-width-default' },
-    { part: 'Underline transition', token: '--mk-motion-duration-base' },
-    { part: 'Underline transition', token: '--mk-motion-easing-standard' },
+    { part: 'Weight', token: '--mk-font-weight-semibold' },
+    { part: 'Underline width', token: '--mk-border-width-default' },
+    { part: 'Transition duration', token: '--mk-motion-duration-base' },
+    { part: 'Transition easing', token: '--mk-motion-easing-standard' },
   ]}
 />
 
@@ -201,12 +258,12 @@ A link has no disabled state: a destination that is not available is not linked.
 
 ## Accessibility
 
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The link colour reaches only 2.77:1 against body text in light mode and 1.68:1 in dark, so an inline link is also semibold, and underlined on hover and focus. The semibold weight and the underline classes are verified by `src/components/atoms/link/link.test.tsx`.
-- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `action-text` and `fg-muted` are contrast pairs of the [Colors](?path=/docs/foundations-colors--docs) foundation. Verified by `tests/foundations.test.ts`.
-- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of a link is clear from its text. The external text is part of the name. Verified by `src/components/atoms/link/link.test.tsx`.
-- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px. Verified by the focus outline test of `e2e/components.a11y.spec.ts`, which tabs to the control and reads the computed outline.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels, except a target in a sentence. A standalone link is at least `tap` (44 px) high; an inline link sits in its sentence, which the criterion exempts. Verified by `src/components/atoms/link/link.test.tsx`.
-- [3.2.5 Change on Request](https://www.w3.org/TR/WCAG22/#change-on-request). Opening a new window happens only on request. An external link says it opens a new tab in its name. Verified by `src/components/atoms/link/link.test.tsx`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The link colour reaches only 2.77:1 against body text in light mode and 1.68:1 in dark, so an inline link is also semibold, and underlined on hover and focus.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `action-text` and `fg-muted` are contrast pairs of the [Colors](?path=/docs/foundations-colors--docs) foundation.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of a link is clear from its text. The external text is part of the name.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels, except a target in a sentence. A standalone link is at least `tap` (44 px) high; an inline link sits in its sentence, which the criterion exempts.
+- [3.2.5 Change on Request](https://www.w3.org/TR/WCAG22/#change-on-request). Opening a new window happens only on request. An external link says it opens a new tab in its name.
 
 <table>
   <thead>
