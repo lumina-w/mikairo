@@ -24,14 +24,14 @@ const actions = (onSelect = vi.fn()): MenuItem[] => [
 ];
 
 describe('BacklogItemRow', () => {
-  it('renders on the server with a checkbox named by its title', () => {
+  it('renders on the server with its title as the label of the checkbox (WCAG 1.3.1)', () => {
     const html = renderToStaticMarkup(<BacklogItemRow title="Buy running shoes" />);
     expect(html).toContain('type="checkbox"');
     expect(html).toContain('Buy running shoes');
     expect(html).toContain('<label');
   });
 
-  it('marks the item done and undone when the product owns the state', async () => {
+  it('marks the item done and undone, a checkbox named by the title (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onDoneChange = vi.fn();
     const { rerender } = render(
@@ -47,7 +47,7 @@ describe('BacklogItemRow', () => {
     expect(onDoneChange).toHaveBeenLastCalledWith(false);
   });
 
-  it('keeps its own state when uncontrolled, toggled with Space', async () => {
+  it('keeps its own state when uncontrolled, toggled with Space (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const { container } = render(<BacklogItemRow title="Buy running shoes" defaultDone />);
     const box = screen.getByRole('checkbox', { name: 'Buy running shoes' });
@@ -59,7 +59,7 @@ describe('BacklogItemRow', () => {
     expect(container.firstElementChild).not.toHaveAttribute('data-done');
   });
 
-  it('strikes a done title through and shows the day it was done', () => {
+  it('strikes a done title through and describes the checkbox with the day (WCAG 1.3.1, 1.4.1)', () => {
     render(
       <BacklogItemRow
         title="Buy running shoes"
@@ -92,7 +92,7 @@ describe('BacklogItemRow', () => {
     expect(screen.getByText(/lunes,? 14/)).toBeInTheDocument();
   });
 
-  it('moves with the arrow keys on its drag handle', async () => {
+  it('moves with the arrow keys on its drag handle (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     const onMove = vi.fn();
     render(<BacklogItemRow title="Buy running shoes" move={move(onMove)} />);
@@ -115,6 +115,41 @@ describe('BacklogItemRow', () => {
     await user.click(screen.getByRole('button', { name: 'Actions for Buy running shoes' }));
     await user.click(screen.getByRole('menuitem', { name: 'Rename' }));
     expect(onRename).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers Move up and Move down in its menu, without dragging (WCAG 2.5.7)', async () => {
+    const user = userEvent.setup();
+    const onMoveUp = vi.fn();
+    render(
+      <BacklogItemRow
+        title="Buy running shoes"
+        move={move()}
+        actions={[
+          { value: 'up', label: 'Move up', onSelect: onMoveUp },
+          { value: 'down', label: 'Move down', onSelect: vi.fn() },
+        ]}
+        actionsLabel="Actions for Buy running shoes"
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Actions for Buy running shoes' }));
+    expect(screen.getByRole('menuitem', { name: 'Move down' })).toBeInTheDocument();
+    await user.click(screen.getByRole('menuitem', { name: 'Move up' }));
+    expect(onMoveUp).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the handle, the checkbox and the menu button 44 px square (WCAG 2.5.8)', () => {
+    render(
+      <BacklogItemRow
+        title="Buy running shoes"
+        move={move()}
+        actions={actions()}
+        actionsLabel="Actions for Buy running shoes"
+      />,
+    );
+    const handle = screen.getByRole('button', { name: 'Move Buy running shoes' });
+    const menu = screen.getByRole('button', { name: 'Actions for Buy running shoes' });
+    const box = screen.getByRole('checkbox', { name: 'Buy running shoes' }).parentElement;
+    for (const target of [handle, menu, box]) expect(target?.className).toContain('size-tap');
   });
 
   it('renames in place, with 120 characters at most, Enter saving and Escape cancelling', async () => {
@@ -141,7 +176,23 @@ describe('BacklogItemRow', () => {
     expect(screen.getByRole('checkbox', { name: 'Buy running shoes' })).toBeInTheDocument();
   });
 
-  it('offline, keeps every control focusable but inert, with the reason', async () => {
+  it('hides its menu while renaming', () => {
+    render(
+      <BacklogItemRow
+        title="Buy running shoes"
+        actions={actions()}
+        actionsLabel="Actions for Buy running shoes"
+        renaming
+        renameField={renameField}
+        onRename={vi.fn()}
+        onRenameCancel={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('textbox', { name: 'Rename Buy running shoes' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Actions for Buy running shoes' })).toBeNull();
+  });
+
+  it('offline, keeps every control focusable but inert, with the reason (WCAG 4.1.2)', async () => {
     const user = userEvent.setup();
     const onDoneChange = vi.fn();
     const onMove = vi.fn();

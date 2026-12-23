@@ -145,7 +145,8 @@ const defaultDateFormat: Intl.DateTimeFormatOptions = { day: 'numeric', month: '
 
 /**
  * One item of a calendar habit's backlog: a checkbox named by the title marks it done, a drag
- * handle moves it, and a menu holds its actions. Rename swaps the title for an inline field. A done
+ * handle moves it, and a menu holds its actions. Rename swaps the title for an inline field and
+ * hides the menu until it ends. A done
  * item shows its title struck through and the day it was done. Offline, every control stays
  * focusable and says why it does nothing; on an archived habit the row is read only.
  */
@@ -247,6 +248,7 @@ export function BacklogItemRow(props: BacklogItemRowProps) {
         </span>
       )}
       {editable &&
+        !editing &&
         props.actions &&
         (reason ? (
           <IconButton icon={Ellipsis} aria-label={props.actionsLabel} {...blocked} />

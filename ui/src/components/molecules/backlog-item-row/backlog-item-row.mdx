@@ -23,26 +23,39 @@ BacklogItemRow renders six other components of the library: a [Checkbox](?path=/
 
 ## Anatomy
 
-1. **Drag handle:** an optional [DragHandle](?path=/docs/atoms-draghandle--docs) at the start, named by `move.label`; a pointer drags the item and the up and down arrow keys move it one place. A done item usually has none.
+1. **Drag handle (optional):** a [DragHandle](?path=/docs/atoms-draghandle--docs) at the start, named by `move.label`; a pointer drags the item and the up and down arrow keys move it one place. A done item usually has none.
 2. **Checkbox:** a [Checkbox](?path=/docs/atoms-checkbox--docs) with a 44 px hit area; `done` and `onDoneChange` own its state, or `defaultDone` starts it.
-3. **Title:** `title` in the `body` style in a `label` of the checkbox, so a click on it toggles the item; it wraps. Done, it turns `fg-muted` and is struck through.
-4. **Done day:** on a done item with `doneAt`, a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-muted` under the title, inside a `time` element; `doneAtLabel` puts the day, formatted with `Intl.DateTimeFormat` in `locale` and `timeZone`, in words. The checkbox is described by it.
-5. **Menu:** an optional ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with the ellipsis icon at the end, named by `actionsLabel`, that opens a [Menu](?path=/docs/molecules-menu--docs) of `actions`.
+3. **Title:** `title` in the `body` style, in a `label` of the checkbox, so a click on it toggles the item; it wraps. Done, it turns `fg-muted` and is struck through.
+4. **Done day (optional):** on a done item with `doneAt`, a [Text](?path=/docs/atoms-text--docs) in the `caption` style and the muted tone under the title, inside a `time` element; `doneAtLabel` puts the day, formatted with `Intl.DateTimeFormat` in `locale` and `timeZone`, in words. It describes the checkbox.
+5. **Menu (optional):** a ghost [IconButton](?path=/docs/atoms-iconbutton--docs) with the ellipsis icon at the end, named by `actionsLabel`, that opens a [Menu](?path=/docs/molecules-menu--docs) of `actions`; hidden while renaming.
+6. **Rename field (renaming only):** an [InlineTextField](?path=/docs/molecules-inlinetextfield--docs) in place of the title, with the focus in it and the title selected.
 
-<ThemePreview of={BacklogItemRowStories.Playground} />
+<ThemePreview of={BacklogItemRowStories.Playground} layout="light" />
 
 ## Variants
 
+A row is pending, done or read only, and sits alone or as an item of a list.
+
 ### Pending
 
-An item still to do, with its handle and its menu. A long title wraps.
+An item still to do, with its handle and its menu.
 
 **When to use:** every item of the pending list, grouped by stage.
 
 **When not to use:** a done item; mark it `done`.
 
-<ThemePreview of={BacklogItemRowStories.Playground} />
-<ThemePreview of={BacklogItemRowStories.LongTitle} />
+<ThemePreview of={BacklogItemRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Drag handle', component: 'Atoms/DragHandle' },
+    { part: 'Menu button', component: 'Atoms/IconButton', value: 'ghost, Ellipsis' },
+    { part: 'Menu', component: 'Molecules/Menu' },
+    { part: 'Title colour', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Title cursor', utility: 'cursor-pointer', value: 'pointer' },
+  ]}
+/>
 
 ### Done
 
@@ -52,8 +65,16 @@ An item still to do, with its handle and its menu. A long title wraps.
 
 **When not to use:** a pending item.
 
-<ThemePreview of={BacklogItemRowStories.Done} />
-<ThemePreview of={BacklogItemRowStories.DoneWithoutDay} />
+<ThemePreview of={BacklogItemRowStories.Done} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title colour, done', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Title, done', utility: 'line-through', value: 'struck through' },
+    { part: 'Done day', component: 'Atoms/Text', value: 'caption, muted, in a time element' },
+  ]}
+/>
 
 ### Read only
 
@@ -63,149 +84,272 @@ An item still to do, with its handle and its menu. A long title wraps.
 
 **When not to use:** offline; use `disabled`, which keeps every control in place.
 
-<ThemePreview of={BacklogItemRowStories.ReadOnly} />
-<ThemePreview of={BacklogItemRowStories.ReadOnlyDone} />
+<ThemePreview of={BacklogItemRowStories.ReadOnlyDone} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Checkbox, read only', component: 'Atoms/Checkbox', value: 'aria-disabled' },
+    { part: 'Reason, read only', component: 'Atoms/Tooltip', value: 'the read only reason' },
+    { part: 'Handle and menu, read only', value: 'not rendered' },
+  ]}
+/>
+
+### In a list
+
+`as="li"` with `divider` inside a `ul`: a `border` line separates each row from the one above, but not the first.
+
+**When to use:** the items of a stage, and the Done group.
+
+**When not to use:** a single item on its own; leave the default `div` without a divider.
+
+<ThemePreview of={BacklogItemRowStories.InList} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row element', value: 'li in a ul' },
+    { part: 'Divider colour', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Divider width', token: '--mk-border-width-default', utility: 'not-first:border-t' },
+  ]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        BacklogItemRow has one size: the full width of its container and at least 44 px high, with 4
-        px between the handle, the checkbox, the title and the menu. The title has 10 px above and
-        below and wraps, so the row grows with it while the controls stay at the top. The handle,
-        the checkbox and the menu button are 44 by 44 px. A done day adds a second line under the
-        title.
-      </td>
-      <ThemePreview of={BacklogItemRowStories.LongTitle} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+BacklogItemRow has one size; the row grows with its title.
+
+### Default
+
+The full width of its container and at least 44 px high, with 4 px between the handle, the checkbox, the title and the menu. The title has 10 px above and below and wraps, so the row grows with it while the controls stay at the top. The handle, the checkbox and the menu button are 44 by 44 px. A done day adds a second line under the title.
+
+**When to use:** every backlog item.
+
+**When not to use:** a denser list; no compact size exists.
+
+<ThemePreview of={BacklogItemRowStories.LongTitle} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row height', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Gap', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Title padding', token: '--mk-space-2-5', utility: 'py-2.5' },
+    { part: 'Gap between title and done day', utility: 'gap-0.5', value: '2px' },
+    { part: 'Controls', utility: 'items-start', value: 'top of the row' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>A pending item, and nothing has focus or a pointer.</td>
-      <ThemePreview of={BacklogItemRowStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Checkbox hover</td>
-      <td>
-        A pointer is over the checkbox: its border turns from <code>border-control</code> to{' '}
-        <code>fg-subtle</code>.
-      </td>
-      <ThemePreview of={BacklogItemRowStories.CheckboxHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Checkbox focus</td>
-      <td>The checkbox has keyboard focus: the shared focus outline appears around its box.</td>
-      <ThemePreview of={BacklogItemRowStories.CheckboxFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>Done</td>
-      <td>
-        <code>done</code>: the box fills with <code>action</code> and shows a check, and the title
-        is struck through in <code>fg-muted</code>.
-      </td>
-      <ThemePreview of={BacklogItemRowStories.Done} layout="cells" />
-    </tr>
-    <tr>
-      <td>Renaming</td>
-      <td>
-        <code>renaming</code>: an InlineTextField replaces the title, takes the focus with the title
-        selected, saves with Enter through <code>onRename</code> and cancels with Escape through{' '}
-        <code>onRenameCancel</code>. The title still names the checkbox.
-      </td>
-      <ThemePreview of={BacklogItemRowStories.Renaming} layout="cells" />
-    </tr>
-    <tr>
-      <td>Renaming refused</td>
-      <td>
-        <code>renameField.error</code>, such as the API refusing the title: the field shows the
-        message in the danger colour and announces it.
-      </td>
-      <ThemePreview of={BacklogItemRowStories.RenamingError} layout="cells" />
-    </tr>
-    <tr>
-      <td>Disabled</td>
-      <td>
-        <code>disabled</code>, such as offline: the checkbox, the handle and the menu button dim,
-        stay focusable, ignore presses and show <code>disabledReason</code> in a tooltip. No rename
-        field shows.
-      </td>
-      <ThemePreview of={BacklogItemRowStories.Disabled} layout="cells" />
-    </tr>
-    <tr>
-      <td>Read only</td>
-      <td>
-        <code>readOnly</code>: no handle and no menu, and the checkbox is inert with{' '}
-        <code>readOnlyReason</code> in a tooltip.
-      </td>
-      <ThemePreview of={BacklogItemRowStories.ReadOnlyDone} layout="cells" />
-    </tr>
-    <tr>
-      <td>In a list</td>
-      <td>
-        <code>as="li"</code> with <code>divider</code> inside a <code>ul</code>: a{' '}
-        <code>border</code> line separates each row from the one above.
-      </td>
-      <ThemePreview of={BacklogItemRowStories.InList} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The states of a pending row; done and read only are variants.
+
+### Rest
+
+A pending item, and nothing has focus or a pointer.
+
+**When to use:** every pending item at rest.
+
+**When not to use:** an item being renamed; see Renaming.
+
+<ThemePreview of={BacklogItemRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Checkbox border',
+      component: 'Atoms/Checkbox',
+      token: '--mk-color-border-control',
+      utility: 'border-border-control',
+    },
+  ]}
+/>
+
+### Checkbox hover
+
+A pointer is over the checkbox: its border turns from `border-control` to `fg-subtle`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** a disabled or read only row, which keeps its look.
+
+<ThemePreview of={BacklogItemRowStories.CheckboxHover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Checkbox border, hover',
+      component: 'Atoms/Checkbox',
+      token: '--mk-color-fg-subtle',
+      utility: 'peer-hover:border-fg-subtle',
+    },
+  ]}
+/>
+
+### Checkbox focus
+
+The checkbox has keyboard focus: the shared 2 px `action` outline appears around its box. The handle and the menu button take the same outline.
+
+**When to use:** shown by the browser when a control is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={BacklogItemRowStories.CheckboxFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Renaming
+
+`renaming`: an InlineTextField replaces the title, takes the focus with the title selected, saves with Enter through `onRename` and cancels with Escape through `onRenameCancel`. The menu leaves the row until the rename ends, and the title still names the checkbox.
+
+**When to use:** after the person picks Rename in the menu.
+
+**When not to use:** offline or read only; the field never shows then.
+
+<ThemePreview of={BacklogItemRowStories.Renaming} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Rename field',
+      component: 'Molecules/InlineTextField',
+      utility: 'py-1',
+      value: '120 characters at most',
+    },
+    { part: 'Menu, renaming', value: 'hidden until the rename ends' },
+  ]}
+/>
+
+### Renaming refused
+
+`renameField.error`, such as the API refusing the title: the field shows the message in the danger colour and announces it.
+
+**When to use:** the product refuses the new title.
+
+**When not to use:** a blank title; the field shows `tooShortMessage` by itself.
+
+<ThemePreview of={BacklogItemRowStories.RenamingError} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Rename error',
+      component: 'Molecules/InlineTextField',
+      value: 'the message of the product',
+    },
+  ]}
+/>
+
+### Disabled
+
+`disabled`, such as offline: the checkbox, the handle and the menu button dim, stay focusable, ignore presses and show `disabledReason` in a tooltip. No rename field shows.
+
+**When to use:** the backlog cannot be edited for a while, such as offline; pass `disabledReason`.
+
+**When not to use:** an archived habit; use `readOnly`. Never put the reason in visible text.
+
+<ThemePreview of={BacklogItemRowStories.Disabled} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Controls opacity', token: '--mk-opacity-disabled' },
+    { part: 'Title cursor, disabled', utility: 'cursor-not-allowed', value: 'not-allowed' },
+    { part: 'Reason, disabled', component: 'Atoms/Tooltip', value: 'the disabled reason' },
+  ]}
+/>
+
+## Responsive
+
+The row fills its container at every width; only the title takes the room the controls leave.
+
+### Phone
+
+Below 768 px the row fills the column of the Plan tab, and a long title wraps over more lines.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BacklogItemRowStories.LongTitle} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title', utility: 'min-w-0 flex-1', value: 'the room left, wraps' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes but the width: the title takes the extra room and wraps less.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BacklogItemRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Handle, checkbox and menu', utility: 'shrink-0', value: '44 by 44 px' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the list around the rows sets how wide they get.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={BacklogItemRowStories.InList} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row layout', utility: 'flex', value: 'width of its container' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Title', token: '--mk-text-style-body' },
-    { part: 'Title', token: '--mk-color-fg' },
-    { part: 'Done title, done day, handle and menu icons', token: '--mk-color-fg-muted' },
-    { part: 'Done day', token: '--mk-text-style-caption' },
-    { part: 'Height, handle, checkbox and menu button', token: '--mk-size-tap' },
-    { part: 'Gap', token: '--mk-space-1' },
-    { part: 'Title padding', token: '--mk-space-2-5' },
-    { part: 'Checkbox border', token: '--mk-color-border-control' },
-    { part: 'Checkbox checked', token: '--mk-color-action' },
-    { part: 'Divider', token: '--mk-color-border' },
-    { part: 'Menu hover', token: '--mk-color-surface-sunken' },
-    { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Title style', utility: 'text-style-body', value: 'body' },
+    { part: 'Checkbox', component: 'Atoms/Checkbox' },
+    { part: 'Transition duration', token: '--mk-motion-duration-micro' },
+    { part: 'Transition easing', token: '--mk-motion-easing-standard' },
   ]}
 />
 
 ## Props
 
-<PropsTable of={BacklogItemRowStories} />
+<PropsTable
+  of={BacklogItemRowStories}
+  requiredWhen={{
+    disabledReason: 'When disabled is true',
+    readOnlyReason: 'When readOnly is true',
+  }}
+/>
 
 `title` is the only required prop. `done` with `onDoneChange` owns the state; `defaultDone` starts it when the row owns it. `doneAt` and `doneAtLabel` go together, and so do `actions` and `actionsLabel`. `disabled` needs `disabledReason` and `readOnly` needs `readOnlyReason`; the two never go together. `renaming` needs `renameField`, `onRename` and `onRenameCancel`; `renameField.maxLength` is 120 by default, as the API takes.
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title is the `label` of the checkbox, the done day describes it, and in a backlog the rows are items of a list. Verified by `src/components/molecules/backlog-item-row/backlog-item-row.test.tsx`.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. A done item is checked and struck through, not only dimmed. Verified by `src/components/molecules/backlog-item-row/backlog-item-row.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Space toggles the checkbox, the arrow keys on the handle move the item, and Enter or Space opens the menu. Verified by `src/components/molecules/backlog-item-row/backlog-item-row.test.tsx`.
-- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). Dragging has a single-pointer alternative. The menu offers Move up and Move down when the product puts them in `actions`. Verified by `src/components/molecules/backlog-item-row/backlog-item-row.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The handle, the checkbox and the menu button are 44 by 44 px, and the title adds to the checkbox's target. Verified by `e2e/components.a11y.spec.ts`.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The checkbox is named by the title, also while renaming, and is `aria-disabled` and described by the reason when blocked. Verified by `src/components/molecules/backlog-item-row/backlog-item-row.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title is the `label` of the checkbox, the done day describes it, and in a backlog the rows are items of a list.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only means of conveying information. A done item is checked and struck through, not only dimmed.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Space toggles the checkbox, the arrow keys on the handle move the item, and Enter or Space opens the menu.
+- [2.5.7 Dragging Movements](https://www.w3.org/TR/WCAG22/#dragging-movements). Dragging has a single-pointer alternative. The menu offers Move up and Move down when the product puts them in `actions`.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The handle, the checkbox and the menu button are 44 by 44 px, and the title adds to the checkbox's target.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The checkbox is named by the title, also while renaming, and is `aria-disabled` and described by the reason when blocked.
 
 <table>
   <thead>

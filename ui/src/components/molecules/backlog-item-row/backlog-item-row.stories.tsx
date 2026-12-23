@@ -5,11 +5,16 @@ import type { MenuItem } from '@/components/molecules/menu';
 import { cn } from '@/lib/cn';
 
 /**
- * A phone-wide column, like the Plan tab of a habit. A docs preview clips what floats out of it, so
- * a row with actions reserves the room of its open menu below it.
+ * A column up to 480 px, like the Plan tab of a habit, that the row fills. A docs preview clips
+ * what floats out of it, so a row whose menu can open reserves the room of the menu below it.
  */
 const inColumn: Decorator = (Story, { args }) => (
-  <div className={cn('w-80', args.actions !== undefined && 'pb-60')}>
+  <div
+    className={cn(
+      'w-full max-w-120',
+      args.actions !== undefined && !args.readOnly && !args.disabled && !args.renaming && 'pb-60',
+    )}
+  >
     <Story />
   </div>
 );
