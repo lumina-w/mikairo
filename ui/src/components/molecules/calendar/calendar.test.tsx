@@ -32,7 +32,7 @@ function renderCalendar(props: Partial<CalendarProps> = {}) {
 }
 
 describe('Calendar', () => {
-  it('shows six weeks from the week start day and focuses today', () => {
+  it('shows six weeks under weekday headers in a named grid and focuses today (WCAG 1.3.1)', () => {
     renderCalendar();
     const grid = screen.getByRole('grid', { name: 'December 2026' });
     const headers = grid.querySelectorAll('th');
@@ -56,7 +56,7 @@ describe('Calendar', () => {
     expect(onSelect).toHaveBeenCalledWith('2026-12-24');
   });
 
-  it('moves by day, week and month with the keyboard and picks with Enter', async () => {
+  it('moves by day, week and month with the keyboard and picks with Enter (WCAG 2.1.1)', async () => {
     const onSelect = renderCalendar();
     await userEvent.keyboard('{ArrowRight}');
     expect(screen.getByRole('button', { name: 'Sunday, December 20, 2026' })).toHaveFocus();
@@ -71,7 +71,7 @@ describe('Calendar', () => {
     expect(onSelect).toHaveBeenCalledWith('2027-01-21');
   });
 
-  it('moves back, to the week end and by year with the keyboard and picks with Space', async () => {
+  it('moves back, to the week end and by year with the keyboard and picks with Space (WCAG 2.1.1)', async () => {
     const onSelect = renderCalendar();
     await userEvent.keyboard('{ArrowLeft}');
     expect(screen.getByRole('button', { name: 'Friday, December 18, 2026' })).toHaveFocus();
@@ -88,8 +88,9 @@ describe('Calendar', () => {
     expect(onSelect).toHaveBeenCalledWith('2027-11-13');
   });
 
-  it('names the months and years views and marks the chosen month and year as pressed', async () => {
+  it('names the months and years views, marks the chosen month and year as pressed and announces the title (WCAG 4.1.2)', async () => {
     renderCalendar({ value: '2026-12-05' });
+    expect(screen.getByText('December 2026')).toHaveAttribute('aria-live', 'polite');
     await userEvent.click(screen.getByRole('button', { name: /December 2026, Choose a month/ }));
     const months = screen.getByRole('group', { name: /2026/ });
     expect(within(months).getByRole('button', { name: 'Dec 2026' })).toHaveAttribute(
@@ -111,6 +112,24 @@ describe('Calendar', () => {
       'aria-pressed',
       'true',
     );
+  });
+
+  it('puts the visible text first in every name (WCAG 2.5.3)', async () => {
+    renderCalendar({ value: '2026-12-22' });
+    const day = screen.getByRole('button', { name: 'Tuesday, December 22, 2026' });
+    expect(day).toHaveTextContent(/^22$/);
+    const title = screen.getByRole('button', { name: /December 2026, Choose a month/ });
+    expect(title).toHaveAccessibleName(expect.stringMatching(/^December 2026/));
+    await userEvent.click(title);
+    expect(screen.getByRole('button', { name: 'Dec 2026' })).toHaveTextContent(/^Dec$/);
+  });
+
+  it('keeps every day 36 px and the arrows 44 px (WCAG 2.5.8)', () => {
+    renderCalendar();
+    expect(screen.getByRole('button', { name: 'Saturday, December 19, 2026' })).toHaveClass(
+      'size-(--mk-size-control-sm)',
+    );
+    expect(screen.getByRole('button', { name: 'Next month' })).toHaveClass('size-tap');
   });
 
   it('never picks a day out of min and max', async () => {

@@ -34,9 +34,11 @@ It is built from these library components:
 4. **Grid:** six weeks of CalendarCell, so the panel keeps its height from month to month. Days of the previous and next month fill the first and last weeks, faded; they can be chosen like any other day.
 5. **Actions (optional):** Clear on the left and Today on the right, `ghost` `sm` Buttons above a `border` line, each shown only when its label is passed.
 
-<ThemePreview of={CalendarStories.Playground} />
+<ThemePreview of={CalendarStories.Playground} layout="light" />
 
 ## Variants
+
+The days view chooses one day; a range, the week start, the language and the actions change it.
 
 ### Default
 
@@ -48,6 +50,15 @@ The days view with both actions: the month of the chosen day, or of today when t
 
 <ThemePreview of={CalendarStories.Playground} />
 
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Days', component: 'Atoms/CalendarCell', value: 'kind day' },
+    { part: 'Arrows', component: 'Atoms/IconButton', value: 'ghost' },
+    { part: 'Actions', component: 'Atoms/Button', value: 'ghost, sm' },
+  ]}
+/>
+
 ### Range
 
 Days out of `min` and `max` are faded, exposed as `aria-disabled`, and cannot be chosen; the same goes for a month or a year that lies wholly outside. The grid opens on the nearest day in range, and Today is left out when today is out of range.
@@ -57,6 +68,13 @@ Days out of `min` and `max` are faded, exposed as `aria-disabled`, and cannot be
 **When not to use:** a rule the person needs to read; say it in the field's helper too.
 
 <ThemePreview of={CalendarStories.Range} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day out of range', component: 'Atoms/CalendarCell', value: 'faded, aria-disabled' },
+  ]}
+/>
 
 ### Week start
 
@@ -68,6 +86,8 @@ Days out of `min` and `max` are faded, exposed as `aria-disabled`, and cannot be
 
 <ThemePreview of={CalendarStories.SundayStart} />
 
+<ComponentTokens componentColumn rows={[{ part: 'First weekday', value: 'weekStartDay' }]} />
+
 ### Language
 
 `locale` writes the title, the month and weekday names and each day's accessible name in the product's language; the `labels` come translated by the product. The preview is `es`, with the Spanish labels.
@@ -77,6 +97,8 @@ Days out of `min` and `max` are faded, exposed as `aria-disabled`, and cannot be
 **When not to use:** never mix the locale and the labels of two languages.
 
 <ThemePreview of={CalendarStories.Spanish} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Names', value: 'Intl in locale' }]} />
 
 ### Without actions
 
@@ -88,123 +110,249 @@ Leave out `labels.today` and `labels.clear` to hide the actions row and its line
 
 <ThemePreview of={CalendarStories.WithoutActions} />
 
+<ComponentTokens componentColumn rows={[{ part: 'Actions row', value: 'not rendered' }]} />
+
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Calendar has one size: seven 36 px days (<code>control-sm</code>) a row, about 280 px wide,
-        which fits a phone. It takes the width of its container and never shrinks below its content
-        (<code>min-w-max</code>).
-      </td>
-      <ThemePreview of={CalendarStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+Calendar has one size, which fits a phone.
+
+### Default
+
+Seven 36 px days (`control-sm`) a row, about 280 px wide, 8 px between the header, the grid and the actions. It takes the width of its container and never shrinks below its content.
+
+**When to use:** every calendar, in a Popover or on the page.
+
+**When not to use:** a week plan wider than the panel; the Calendar keeps its width.
+
+<ThemePreview of={CalendarStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Day',
+      component: 'Atoms/CalendarCell',
+      token: '--mk-size-control-sm',
+      utility: 'size-(--mk-size-control-sm)',
+    },
+    { part: 'Gap', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Width', utility: 'w-full min-w-max', value: 'never below its content' },
+  ]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Chosen</td>
-      <td>
-        <code>value</code> holds a day: its month is shown, the day is filled with{' '}
-        <code>action</code> and its cell is <code>aria-selected</code>. Today stays ringed.
-      </td>
-      <ThemePreview of={CalendarStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>Empty</td>
-      <td>
-        No <code>value</code>: today's month is shown, today is ringed and nothing is filled.
-      </td>
-      <ThemePreview of={CalendarStories.Empty} layout="cells" />
-    </tr>
-    <tr>
-      <td>Day hover</td>
-      <td>
-        A pointer is over a day that can be chosen: it fills with <code>action-subtle</code>. A
-        chosen day turns <code>action-hover</code>; a day out of range does not change.
-      </td>
-      <ThemePreview of={CalendarStories.DayHover} layout="cells" />
-    </tr>
-    <tr>
-      <td>Day focus</td>
-      <td>
-        A day has keyboard focus: the focus outline appears. Only one day of the grid takes Tab; the
-        arrows move it.
-      </td>
-      <ThemePreview of={CalendarStories.DayFocus} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Out of range (<code>min</code>, <code>max</code>)
-      </td>
-      <td>
-        Days before <code>min</code> or after <code>max</code> are faded and{' '}
-        <code>aria-disabled</code>; a click or Enter on them does nothing.
-      </td>
-      <ThemePreview of={CalendarStories.Range} layout="cells" />
-    </tr>
-    <tr>
-      <td>Today out of range</td>
-      <td>
-        Today is out of <code>min</code> and <code>max</code>: it stays ringed but faded, and the
-        Today action is left out. The grid opens on the nearest day in range.
-      </td>
-      <ThemePreview of={CalendarStories.TodayOutOfRange} layout="cells" />
-    </tr>
-    <tr>
-      <td>Months view</td>
-      <td>
-        The person chose the title: the twelve months of the year show in three columns, the chosen
-        month filled and the current one ringed. Choosing a month opens its days.
-      </td>
-      <ThemePreview of={CalendarStories.MonthsView} layout="cells" />
-    </tr>
-    <tr>
-      <td>Years view</td>
-      <td>
-        The person chose the year title: twelve years show, from a multiple of twelve. Choosing a
-        year opens its months.
-      </td>
-      <ThemePreview of={CalendarStories.YearsView} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+The chosen and empty values, the day hover and focus, the range limits, and the months and years views.
+
+### Chosen
+
+`value` holds a day: its month is shown, the day is filled with `action` and its cell is `aria-selected`. Today stays ringed.
+
+**When to use:** a field that already has a date.
+
+**When not to use:** an empty field; see Empty.
+
+<ThemePreview of={CalendarStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Chosen day',
+      component: 'Atoms/CalendarCell',
+      token: '--mk-color-action',
+      utility: 'bg-action',
+    },
+    { part: 'Chosen cell', value: 'aria-selected' },
+  ]}
+/>
+
+### Empty
+
+No `value`: today's month is shown, today is ringed and nothing is filled.
+
+**When to use:** a field with no date yet.
+
+**When not to use:** a field with a date; pass it as `value`.
+
+<ThemePreview of={CalendarStories.Empty} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Today', component: 'Atoms/CalendarCell', value: 'ringed, aria-current date' }]}
+/>
+
+### Day hover
+
+A pointer is over a day that can be chosen: it fills with `action-subtle`. A chosen day turns `action-hover`; a day out of range does not change.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** a day out of range, which keeps its look.
+
+<ThemePreview of={CalendarStories.DayHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Day, hover',
+      component: 'Atoms/CalendarCell',
+      token: '--mk-color-action-subtle',
+      utility: 'hover:bg-action-subtle',
+    },
+    {
+      part: 'Chosen day, hover',
+      component: 'Atoms/CalendarCell',
+      token: '--mk-color-action-hover',
+    },
+  ]}
+/>
+
+### Day focus
+
+A day has keyboard focus: the shared 2 px `action` outline appears. Only one day of the grid takes Tab; the arrows move it.
+
+**When to use:** shown by the browser when the grid is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={CalendarStories.DayFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Out of range
+
+Days before `min` or after `max` are faded and `aria-disabled`; a click or Enter on them does nothing.
+
+**When to use:** a date with limits, such as a start date that cannot be in the past.
+
+**When not to use:** a date with no limit; leave `min` and `max` out.
+
+<ThemePreview of={CalendarStories.Range} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day out of range', component: 'Atoms/CalendarCell', token: '--mk-opacity-disabled' },
+  ]}
+/>
+
+### Today out of range
+
+Today is out of `min` and `max`: it stays ringed but faded, and the Today action is left out. The grid opens on the nearest day in range.
+
+**When to use:** a range that leaves today out, such as a date in the past.
+
+**When not to use:** a range that holds today; Today stays.
+
+<ThemePreview of={CalendarStories.TodayOutOfRange} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Today action, out of range', value: 'not rendered' }]}
+/>
+
+### Months view
+
+The person chose the title: the twelve months of the year show in three columns, the chosen month filled and the current one ringed. Choosing a month opens its days.
+
+**When to use:** a date far from today, such as a birth date.
+
+**When not to use:** never opened by the product; the person opens it from the title.
+
+<ThemePreview of={CalendarStories.MonthsView} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Months', component: 'Atoms/CalendarCell', value: 'kind month, 3 columns' },
+    { part: 'Title, hover', token: '--mk-color-action-subtle', utility: 'hover:bg-action-subtle' },
+  ]}
+/>
+
+### Years view
+
+The person chose the year title: twelve years show, from a multiple of twelve. Choosing a year opens its months.
+
+**When to use:** a date many years away.
+
+**When not to use:** never opened by the product; the person opens it from the title.
+
+<ThemePreview of={CalendarStories.YearsView} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Years', component: 'Atoms/CalendarCell', value: 'kind year, 3 columns' }]}
+/>
+
+## Responsive
+
+The calendar keeps its width at every size; the field or the page around it moves.
+
+### Phone
+
+Below 768 px the calendar keeps its 280 px, which fits a 320 px phone with its margins.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CalendarStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', utility: 'min-w-max', value: 'about 280px' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes; the Popover of the field keeps the calendar under it.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CalendarStories.Range} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panel', component: 'Atoms/Popover', value: 'under the field' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes: the days stay 36 px, so the grid stays compact.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CalendarStories.SundayStart} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Day', token: '--mk-size-control-sm', value: '36px' }]}
+/>
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Gap', token: '--mk-space-2' },
-    { part: 'Title', token: '--mk-text-style-label' },
-    { part: 'Title', token: '--mk-color-fg' },
-    { part: 'Title', token: '--mk-size-control-sm' },
-    { part: 'Title', token: '--mk-radius-control' },
-    { part: 'Title on hover', token: '--mk-color-action-subtle' },
-    { part: 'Focus outline', token: '--mk-border-width-focus' },
-    { part: 'Focus outline', token: '--mk-offset-focus' },
-    { part: 'Weekdays', token: '--mk-text-style-caption' },
-    { part: 'Weekdays', token: '--mk-color-fg-muted' },
-    { part: 'Actions line', token: '--mk-color-border' },
+    { part: 'Title style', token: '--mk-text-style-label', utility: 'text-style-label' },
+    { part: 'Title colour', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Title corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Weekdays style', token: '--mk-text-style-caption', utility: 'text-style-caption' },
+    { part: 'Weekdays colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Actions line', token: '--mk-color-border', utility: 'border-border' },
   ]}
 />
 
@@ -220,11 +368,11 @@ The Calendar does not keep the chosen day itself: `onSelect` reports it and the 
 
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The days are a table with the `grid` role named by the month, with weekday column headers that carry the full name in `abbr`; the months and years views are groups named by the title. Verified by `src/components/molecules/calendar/calendar.test.tsx`.
-- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard: the keys below move the focus and Enter or Space chooses. Verified by `src/components/molecules/calendar/calendar.test.tsx`.
-- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. A day reads its full date (Tuesday, December 22, 2026), a month starts with its visible short name and adds the year (Dec 2026), a year reads itself, and the title reads its text before the hint (December 2026, Choose a month). Verified by `src/components/molecules/calendar/calendar.test.tsx`.
-- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every day, month and year is 36 px high (`control-sm`), and the arrows are 44 px IconButtons. Verified by `e2e/components.a11y.spec.ts` (axe's `target-size` rule on the docs page and on every story).
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each day is named by its full date, the chosen one is `aria-selected`, today is `aria-current`, and a day out of range is `aria-disabled`. Verified by `src/components/molecules/calendar/calendar.test.tsx`. A month or year is `aria-pressed` when it holds the chosen day, and the title is a polite live region, so the new month is announced when it changes: not yet verified; a test asserting `aria-pressed` on the chosen month and `aria-live="polite"` on the title, or a screen reader check, would verify it.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The days are a table with the `grid` role named by the month, with weekday column headers that carry the full name in `abbr`; the months and years views are groups named by the title.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard: the keys below move the focus and Enter or Space chooses.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. A day reads its full date (Tuesday, December 22, 2026), a month starts with its visible short name and adds the year (Dec 2026), a year reads itself, and the title reads its text before the hint (December 2026, Choose a month).
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every day, month and year is 36 px high (`control-sm`), and the arrows are 44 px IconButtons.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each day is named by its full date, the chosen one is `aria-selected`, today is `aria-current`, and a day out of range is `aria-disabled`. A month or year is `aria-pressed` when it holds the chosen day, and the title is a polite live region, so the new month is announced when it changes.
 
 <table>
   <thead>
