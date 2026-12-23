@@ -123,6 +123,14 @@ describe('docs rules', () => {
     ]);
     expect(separatorBreaks('--mk-space-*')).toEqual(['--mk-', 'space-', '*']);
     expect(separatorBreaks('"approved_target"')).toEqual(['"approved_', 'target"']);
+    expect(separatorBreaks('w-[calc(100%-2*var(--mk-space-4))]')).toEqual([
+      'w-',
+      '[calc(',
+      '100%-2*var(',
+      '--mk-',
+      'space-',
+      '4))]',
+    ]);
     expect(separatorBreaks('disabled')).toEqual(['disabled']);
     expect(separatorBreaks('disabledReason')).toEqual(['disabled', 'Reason']);
     expect(separatorBreaks('BacklogItemRowRenameField')).toEqual([
