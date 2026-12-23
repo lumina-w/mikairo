@@ -49,8 +49,9 @@ const meta = {
   },
   argTypes: { days: { control: false }, describe: { control: false } },
   decorators: [
-    (Story) => (
-      <div className="w-full max-w-120">
+    // As wide as 26 weeks of the cells (310 px small, 439 px large), so the legend ends with the grid.
+    (Story, { args }) => (
+      <div className={args.size === 'md' ? 'w-full max-w-110' : 'w-full max-w-78'}>
         <Story />
       </div>
     ),
@@ -65,24 +66,16 @@ export const Playground: Story = {};
 export const Large: Story = {
   tags: ['!dev'],
   args: { size: 'md' },
-  decorators: [
-    (Story) => (
-      <div className="w-full max-w-200">
-        <Story />
-      </div>
-    ),
-  ],
 };
 
 export const SundayFirst: Story = {
   tags: ['!dev'],
-  args: { days: makeDays(8), label: 'Last 8 weeks', weekStart: 0 },
+  args: { weekStart: 0 },
 };
 
 export const Empty: Story = {
   tags: ['!dev'],
   args: {
-    days: makeDays(8).map((day) => ({ ...day, level: 0, met: 0 })),
-    label: 'Last 8 weeks',
+    days: makeDays(26).map((day) => ({ ...day, level: 0, met: 0 })),
   },
 };

@@ -197,23 +197,26 @@ export function Heatmap({
           {legend.more}
         </Text>
       </div>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{tableHeaders.date}</th>
-            <th scope="col">{tableHeaders.value}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {days.map((day, index) => (
-            <tr key={day.date}>
-              <th scope="row">{texts[index]!.date}</th>
-              <td>{texts[index]!.value}</td>
+      {/* A table ignores its own 1 px width, so the hidden wrapper clips it. */}
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{tableHeaders.date}</th>
+              <th scope="col">{tableHeaders.value}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {days.map((day, index) => (
+              <tr key={day.date}>
+                <th scope="row">{texts[index]!.date}</th>
+                <td>{texts[index]!.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

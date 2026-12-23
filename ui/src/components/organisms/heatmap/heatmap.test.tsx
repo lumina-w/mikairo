@@ -27,7 +27,7 @@ const props = {
 };
 
 describe('Heatmap', () => {
-  it('names each day and dashes the days with nothing scheduled', () => {
+  it('names each day and dashes the days with nothing scheduled (WCAG 1.1.1)', () => {
     render(<Heatmap {...props} />);
     expect(screen.getByRole('group', { name: 'Last 2 weeks' })).toBeInTheDocument();
     expect(screen.getAllByRole('img')).toHaveLength(14);
@@ -49,7 +49,7 @@ describe('Heatmap', () => {
     expect(grid.children[2]).toHaveAccessibleName('2026-12-01: 0 of 2');
   });
 
-  it('is one tab stop on the last day, and the arrows move a day or a week', async () => {
+  it('is one tab stop on the last day, and the arrows move a day or a week (WCAG 2.1.1)', async () => {
     const user = userEvent.setup();
     render(<Heatmap {...props} />);
     await user.tab();
@@ -62,7 +62,7 @@ describe('Heatmap', () => {
     expect(screen.getByRole('img', { name: /^2026-12-01/ })).toHaveFocus();
   });
 
-  it('shows the tooltip of the focused or hovered day, and Escape hides it', async () => {
+  it('shows the tooltip of the focused or hovered day, and Escape hides it (WCAG 1.4.13)', async () => {
     const user = userEvent.setup();
     const { container } = render(<Heatmap {...props} />);
     fireEvent.pointerEnter(screen.getByRole('img', { name: /^2026-12-02/ }));
@@ -73,10 +73,21 @@ describe('Heatmap', () => {
     expect(container.querySelector('[data-part="tooltip"]')).toBeNull();
   });
 
-  it('repeats every day in a table', () => {
+  it('repeats every day in a table (WCAG 1.1.1)', () => {
     render(<Heatmap {...props} />);
     const table = screen.getByRole('table', { name: 'Last 2 weeks' });
     expect(table.querySelectorAll('tbody tr')).toHaveLength(14);
+    expect(table.parentElement).toHaveClass('sr-only');
     expect(screen.getByRole('rowheader', { name: '2026-12-03' })).toBeInTheDocument();
+  });
+
+  it('says each level in words and dashes the unscheduled days, not by colour alone (WCAG 1.4.1)', () => {
+    render(<Heatmap {...props} />);
+    const unscheduled = screen.getByRole('img', { name: '2026-12-06: Nothing scheduled' });
+    expect(unscheduled).toHaveClass('border-dashed');
+    expect(unscheduled).not.toHaveAttribute('data-level');
+    const met = screen.getByRole('img', { name: '2026-12-02: 1 of 2' });
+    expect(met).not.toHaveClass('border-dashed');
+    expect(screen.getAllByRole('cell', { name: '1 of 2' }).length).toBeGreaterThan(0);
   });
 });
