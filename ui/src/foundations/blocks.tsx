@@ -151,12 +151,61 @@ type Value = string | number;
 /**
  * The table cell of a preview column: it wraps its example and centers it both ways. Every
  * preview column of the docs uses it, except Typography, whose samples read from the start.
+ * `inline` (the Light and Dark columns of Foundations) keeps the example and its value side by
+ * side on one row, never wrapped.
  */
-export function PreviewCell({ children, label }: { children: ReactNode; label?: string }) {
+export function PreviewCell({
+  children,
+  label,
+  inline = false,
+}: {
+  children: ReactNode;
+  label?: string;
+  inline?: boolean;
+}) {
   return (
-    <td data-preview-cell="" data-label={label}>
-      <div className="flex flex-col items-center justify-center gap-2 text-center">{children}</div>
+    <td data-preview-cell="" data-label={label} data-inline-cell={inline ? '' : undefined}>
+      <div
+        className={
+          inline
+            ? 'flex flex-row flex-nowrap items-center justify-center gap-2 whitespace-nowrap text-center'
+            : 'flex flex-col items-center justify-center gap-2 text-center'
+        }
+      >
+        {children}
+      </div>
     </td>
+  );
+}
+
+/**
+ * A mode value of a Foundations Light or Dark cell, beside its sample. It reads on one line when
+ * the column has room; otherwise it wraps only between its parts (the layers of a shadow, the
+ * color of a layer, a `var(…)` reference), and a `var(…)` reference, the longest part, also at
+ * its separators, like every code of a docs table.
+ */
+function InlineValue({ text }: { text: string }) {
+  const parts = text.split(/(?<=,)\s+(?![^(]*\))|\s+(?=#|var\()/);
+  return (
+    <code data-inline-value="" style={{ whiteSpace: 'normal' }}>
+      {parts.map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 && ' '}
+          {part.startsWith('var(') ? (
+            <span style={{ font: 'inherit' }}>
+              {separatorBreaks(part).map((piece, pieceIndex) => (
+                <Fragment key={pieceIndex}>
+                  {pieceIndex > 0 && <wbr />}
+                  {piece}
+                </Fragment>
+              ))}
+            </span>
+          ) : (
+            <span style={{ whiteSpace: 'nowrap', font: 'inherit' }}>{part}</span>
+          )}
+        </Fragment>
+      ))}
+    </code>
   );
 }
 
@@ -394,7 +443,7 @@ export function AnimationTable({ uses }: { uses: Record<string, string> }) {
       <table>
         <thead>
           <tr>
-            <th>CSS custom property</th>
+            <th data-property-column="">CSS custom property</th>
             <th>Tailwind</th>
             <th>Value</th>
             <th>Reduced motion</th>
@@ -713,7 +762,7 @@ export function TokenTable({
       <table>
         <thead>
           <tr>
-            <th>CSS custom property</th>
+            <th data-property-column="">CSS custom property</th>
             <th>Tailwind</th>
             {darkValues ? (
               <>
@@ -753,13 +802,9 @@ export function TokenTable({
                     </td>
                     {darkValues ? (
                       (['light', 'dark'] as const).map((mode) => (
-                        <PreviewCell key={mode}>
-                          <div className="grid justify-items-center gap-2">
-                            {sample(name, variable, mode)}
-                            <BreakableCode
-                              text={String(mode === 'light' ? value : darkValues[name])}
-                            />
-                          </div>
+                        <PreviewCell key={mode} inline>
+                          {sample(name, variable, mode)}
+                          <InlineValue text={String(mode === 'light' ? value : darkValues[name])} />
                         </PreviewCell>
                       ))
                     ) : (
@@ -1019,12 +1064,13 @@ export function ColorRoles({ product = false }: { product?: boolean }) {
   return <ColorTable group="color" values={values} darkValues={tokens.color.dark} />;
 }
 
-function ColorValue({ value }: { value: string }) {
+/** A color swatch with its value; `inline` (Foundations Light and Dark cells) keeps both on one line. */
+function ColorValue({ value, inline = false }: { value: string; inline?: boolean }) {
   return (
     <div
       style={{
         display: 'inline-flex',
-        flexWrap: 'wrap',
+        flexWrap: inline ? 'nowrap' : 'wrap',
         justifyContent: 'center',
         alignItems: 'center',
         gap: 'var(--mk-gap-inline)',
@@ -1041,7 +1087,11 @@ function ColorValue({ value }: { value: string }) {
           border: 'var(--mk-border-width-default) solid var(--mk-color-border-control)',
         }}
       />
-      <BreakableCode text={value} />
+      {inline ? (
+        <code style={{ whiteSpace: 'nowrap' }}>{value}</code>
+      ) : (
+        <BreakableCode text={value} />
+      )}
     </div>
   );
 }
@@ -1060,7 +1110,7 @@ export function ColorTable({
       <table>
         <thead>
           <tr>
-            <th>CSS custom property</th>
+            <th data-property-column="">CSS custom property</th>
             <th>Tailwind</th>
             <th>{darkValues ? 'Light' : 'Value'}</th>
             {darkValues && <th>Dark</th>}
@@ -1081,11 +1131,11 @@ export function ColorTable({
                   </td>
                   {darkValues ? (
                     <>
-                      <PreviewCell>
-                        <ColorValue value={value} />
+                      <PreviewCell inline>
+                        <ColorValue value={value} inline />
                       </PreviewCell>
-                      <PreviewCell>
-                        <ColorValue value={darkValues[name]!} />
+                      <PreviewCell inline>
+                        <ColorValue value={darkValues[name]!} inline />
                       </PreviewCell>
                     </>
                   ) : (
@@ -1116,7 +1166,7 @@ export function TextStyles({ uses }: { uses: Record<string, string> }) {
       <table>
         <thead>
           <tr>
-            <th>CSS custom property</th>
+            <th data-property-column="">CSS custom property</th>
             <th>Tailwind</th>
             <th>Value</th>
             <th>Use</th>
@@ -1186,7 +1236,7 @@ function TextSizeTable({ numeric = false }: { numeric?: boolean }) {
       <table>
         <thead>
           <tr>
-            <th>CSS custom property</th>
+            <th data-property-column="">CSS custom property</th>
             <th>Tailwind</th>
             <th>Size</th>
             <th>Line height</th>
@@ -1491,7 +1541,7 @@ export function IconColors() {
                 <code className="block">{background}</code>
               </td>
               {(['light', 'dark'] as const).map((mode) => (
-                <PreviewCell key={mode}>
+                <PreviewCell key={mode} inline>
                   <PairPreview
                     foreground={foreground}
                     background={background}
@@ -1756,7 +1806,7 @@ export function ContrastPairs() {
                         ? 'Pass'
                         : 'Below minimum';
                   return (
-                    <PreviewCell key={mode}>
+                    <PreviewCell key={mode} inline>
                       <PairPreview
                         foreground={foreground}
                         background={background}

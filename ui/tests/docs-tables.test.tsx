@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ComponentTokens, PracticeExample } from '@/foundations/blocks';
+import { ColorTable, ComponentTokens, PracticeExample, TokenTable } from '@/foundations/blocks';
 import { practiceCenteringProblems } from './docs-rules';
 
 // Vitest leaves CSS out, so the stylesheets the blocks read their token values from come from disk.
@@ -68,5 +68,44 @@ describe('docs tables', () => {
       'PracticeExample lacks text-center',
       "Do and don't aligns off the center with justify-start",
     ]);
+  });
+
+  // Owner rule (23-12-2026): on Foundations the Light and Dark cells keep their content on one line.
+  it('keep each Light and Dark color on one line', () => {
+    const { container } = render(
+      <ColorTable
+        group="color"
+        values={{ action: '#0E7C7B' }}
+        darkValues={{ action: '#2DB7B1' }}
+      />,
+    );
+    const cells = [...container.querySelectorAll('td[data-inline-cell]')];
+    expect(cells).toHaveLength(2);
+    for (const cell of cells) {
+      expect(cell.firstElementChild).toHaveClass('flex-row', 'flex-nowrap', 'whitespace-nowrap');
+      expect(cell.querySelector('code')).toHaveStyle({ whiteSpace: 'nowrap' });
+    }
+    expect(container.querySelector('th')).toHaveAttribute('data-property-column');
+  });
+
+  it('wrap a mode value only between its parts and inside var() at its separators', () => {
+    const { container } = render(
+      <TokenTable
+        group="shadow"
+        preview="shadow"
+        values={{ md: '0 4px 12px -2px #1018281A, 0 2px 4px -2px #1018280F' }}
+        darkValues={{ md: '0 0 0 3px var(--mk-color-focus-ring)' }}
+      />,
+    );
+    const parts = (cell: Element | undefined) =>
+      [...cell!.querySelectorAll('[data-inline-value] > span')].map((part) => part.innerHTML);
+    const [light, dark] = [...container.querySelectorAll('td[data-inline-cell]')];
+    expect(parts(light)).toEqual(['0 4px 12px -2px', '#1018281A,', '0 2px 4px -2px', '#1018280F']);
+    for (const part of light!.querySelectorAll('[data-inline-value] > span'))
+      expect(part).toHaveStyle({ whiteSpace: 'nowrap' });
+    expect(parts(dark)).toEqual(['0 0 0 3px', 'var(<wbr>--mk-<wbr>color-<wbr>focus-<wbr>ring)']);
+    expect(light!.querySelector('[data-inline-value]')?.textContent).toBe(
+      '0 4px 12px -2px #1018281A, 0 2px 4px -2px #1018280F',
+    );
   });
 });

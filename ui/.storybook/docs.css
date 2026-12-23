@@ -329,3 +329,48 @@ body:has(.sbdocs-wrapper) {
     font-weight: 600;
   }
 }
+
+/* Foundations only (owner, 23-12-2026; Guides are frozen and never take these rules). */
+
+/* The Light and Dark columns keep each example beside its value on one line (PreviewCell inline);
+   the other columns share the rest of the width and wrap only between words or at separators. */
+[data-docs-section='foundations'] .sbdocs-content td[data-inline-cell] {
+  white-space: nowrap;
+}
+
+/* The CSS custom property column is as wide as its longest variable, so a name reads on one line
+   (its <wbr> break points are dropped, since nowrap does not hold them). Below 1280 px of window,
+   where it would push the table past the column, and in Shadows, whose Light and Dark values
+   already take most of the width, it wraps at its separators again. */
+@media (min-width: 1280px) {
+  [data-docs-section='foundations']
+    .sbdocs-content
+    table:has(> thead > tr > th[data-property-column]):not(:has([data-inline-value]))
+    > tbody
+    > tr
+    > td:first-child
+    code {
+    white-space: nowrap;
+  }
+  [data-docs-section='foundations']
+    .sbdocs-content
+    table:has(> thead > tr > th[data-property-column]):not(:has([data-inline-value]))
+    > tbody
+    > tr
+    > td:first-child
+    code
+    wbr {
+    display: none;
+  }
+}
+
+/* Code blocks never scroll sideways: a long line wraps between words, and only a single token
+   longer than the block breaks inside itself. */
+[data-docs-section='foundations'] .sbdocs-content [data-radix-scroll-area-content] {
+  min-width: 0 !important;
+}
+[data-docs-section='foundations'] .sbdocs-content pre,
+[data-docs-section='foundations'] .sbdocs-content pre :is(code, span) {
+  white-space: pre-wrap !important;
+  overflow-wrap: break-word;
+}

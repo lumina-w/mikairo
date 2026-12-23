@@ -38,6 +38,17 @@ function DocsCode({ children, className, ...props }: ComponentProps<typeof CodeO
   );
 }
 
+/**
+ * Names the sidebar section of the docs page on `<html>` (`foundations` for Foundations/Colors),
+ * from the story id Storybook keeps in the iframe URL, so docs.css can style one section only
+ * without changing the markup of any page.
+ */
+function markDocsSection() {
+  const section = new URLSearchParams(window.location.search).get('id')?.split('-')[0];
+  if (section) document.documentElement.setAttribute('data-docs-section', section);
+  else document.documentElement.removeAttribute('data-docs-section');
+}
+
 const preview: Preview = {
   parameters: {
     layout: 'padded',
@@ -46,12 +57,15 @@ const preview: Preview = {
       theme: themes.light,
       components: { code: DocsCode },
       // Every docs page lists its H2 and H3 headings in the Contents list at its right.
-      container: ({ children, context }: DocsContainerProps & { children: ReactNode }) => (
-        <DocsContainer context={context} theme={themes.light}>
-          {children}
-          <DocsContents />
-        </DocsContainer>
-      ),
+      container: ({ children, context }: DocsContainerProps & { children: ReactNode }) => {
+        markDocsSection();
+        return (
+          <DocsContainer context={context} theme={themes.light}>
+            {children}
+            <DocsContents />
+          </DocsContainer>
+        );
+      },
     },
     options: {
       storySort: {
