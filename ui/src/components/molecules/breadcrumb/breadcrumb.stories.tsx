@@ -75,9 +75,10 @@ export const Narrow: Story = {
       { label: 'Reading in English', href: '#subcategory' },
     ],
   },
+  // A narrow column drawn as a frame, so the preview centres it while the trail wraps inside.
   decorators: [
     (Story) => (
-      <div className="w-60">
+      <div className="w-60 rounded-card border border-border p-3">
         <Story />
       </div>
     ),
