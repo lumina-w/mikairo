@@ -2847,7 +2847,9 @@ export interface components {
         }[];
       };
       /** @description On `409 stale_update`: the current server version of the resource. */
-      current?: Record<string, never>;
+      current?: {
+        [key: string]: unknown;
+      };
       /**
        * Format: date-time
        * @description On `409 account_pending_deletion` (login): when the account will be purged unless the deletion is cancelled.

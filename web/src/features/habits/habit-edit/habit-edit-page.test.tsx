@@ -1,8 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
-import { http as rawHttp, HttpResponse } from 'msw';
+import { HttpResponse } from 'msw';
 import { Route, Routes, useLocation } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { env } from '@/app/env/env';
 import { HabitEditPage } from '@/features/habits/habit-edit/habit-edit-page';
 import type { Habit, HabitUpdate } from '@/features/habits/use-habits';
 import { example } from '@/mocks/examples';
@@ -69,9 +68,8 @@ describe('the habit edit (flow 07)', { timeout: 20000 }, () => {
   });
 
   it('keeps the changes on screen when the habit changed elsewhere', async () => {
-    // The contract types `current` as an empty object, so this answer goes through plain MSW.
     server.use(
-      rawHttp.patch(`${env.apiBaseUrl}/habits/:id`, () =>
+      http.patch('/habits/{id}', () =>
         HttpResponse.json(
           {
             ...problem(409, 'stale_update', 'Stale'),

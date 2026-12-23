@@ -24,7 +24,8 @@ export class ApiError extends Error {
   readonly title: string;
   readonly detail: string | undefined;
   readonly fieldErrors: FieldErrors;
-  readonly current: unknown;
+  /** On `409 stale_update`: the current server version of the resource. */
+  readonly current: Problem['current'];
   /** On `409 account_pending_deletion` (login): when the account will be purged. */
   readonly purgeAfter: string | undefined;
   readonly retryAfterSeconds: number | undefined;
@@ -41,7 +42,7 @@ export class ApiError extends Error {
     title: string;
     detail?: string | undefined;
     fieldErrors?: FieldErrors | undefined;
-    current?: unknown;
+    current?: Problem['current'];
     purgeAfter?: string | undefined;
     retryAfterSeconds?: number | undefined;
     requestId?: string | undefined;
