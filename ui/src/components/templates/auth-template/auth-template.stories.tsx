@@ -148,6 +148,7 @@ export const WithBanner: Story = {
 
 export const DesktopWithBanner: Story = {
   ...WithBanner,
+  tags: ['!dev'],
   parameters: { desktop: true },
 };
 

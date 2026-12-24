@@ -124,11 +124,11 @@ export type FormFieldTypeProps =
        */
       maxLength: number;
       min?: never;
+      outOfRangeReason?: never;
       /**
        * `password` only, required there: names the toggle that shows the password, such as
        * "Show password".
        */
-      outOfRangeReason?: never;
       revealLabel?: never;
       /** `multiline` only: the visible lines before the text scrolls; 3 by default. */
       rows?: number;
@@ -183,11 +183,11 @@ export type FormFieldTypeProps =
        */
       maxLength?: number;
       min?: never;
+      outOfRangeReason?: never;
       /**
        * `password` only, required there: names the toggle that shows the password, such as
        * "Show password".
        */
-      outOfRangeReason?: never;
       revealLabel: string;
       rows?: never;
       step?: never;

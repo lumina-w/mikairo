@@ -18,6 +18,10 @@ export type InlineTextFieldModeProps =
   | {
       /** Names the cancel button of `rename`, such as "Cancel"; only `rename` takes it. */
       cancelLabel?: never;
+      /**
+       * `add` (default) types a new title and empties after Enter; `rename` focuses and selects the
+       * current title and shows the save and cancel buttons.
+       */
       mode?: 'add';
       /** Names the save button of `rename`, such as "Save"; only `rename` takes it. */
       saveLabel?: never;

@@ -154,4 +154,4 @@ export const WithBanner: Story = {
   },
 };
 
-export const DesktopRestore: Story = { ...Restore, parameters: { desktop: true } };
+export const DesktopRestore: Story = { ...Restore, tags: ['!dev'], parameters: { desktop: true } };
