@@ -104,6 +104,7 @@ export function TodayLogSheet({
         label: t('sheet.date.label'),
         helper: t('sheet.date.helper'),
         placeholder: t('sheet.date.placeholder'),
+        outOfRangeReason: t('sheet.date.invalid'),
         calendar: {
           labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
           weekStartDay,

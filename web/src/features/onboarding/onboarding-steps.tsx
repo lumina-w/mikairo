@@ -191,6 +191,7 @@ export function ProfileStep({ user, onUnderage }: StepProps & { onUnderage: () =
           required
           min="1900-01-01"
           max={latestBirthDate}
+          outOfRangeReason={t('profile.underage')}
           errorMessages={{
             valueMissing: t('profile.birthDateRequired'),
             rangeUnderflow: t('profile.birthDateRange'),

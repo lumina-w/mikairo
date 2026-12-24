@@ -626,6 +626,7 @@ export function FrequencyStep({
           helper={t('create.frequency.endDateHelper')}
           placeholder={t('create.frequency.endDatePlaceholder')}
           min={today}
+          outOfRangeReason={t('create.frequency.endDateOutOfRange')}
           required
           errorMessages={{
             valueMissing: t('create.frequency.endDateInvalid'),

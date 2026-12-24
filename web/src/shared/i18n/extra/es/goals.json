@@ -103,6 +103,7 @@
     "deadlinePlaceholder": "DD/MM/AAAA",
     "deadlineHelper": "Un día dentro del periodo; por defecto, el último.",
     "deadlineInvalid": "Elige un día dentro del periodo.",
+    "deadlineOutOfRange": "Fuera del plazo de la meta",
     "notes": "Notas",
     "notesPlaceholder": "Opcional",
     "counter": "{{count}} de {{max}}",

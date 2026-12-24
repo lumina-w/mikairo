@@ -237,6 +237,7 @@ function BirthDateSheet({ user, open, onClose }: SheetProps) {
         required
         min="1900-01-01"
         max={today}
+        outOfRangeReason={t('onboarding:profile.birthDateRange')}
         errorMessages={{
           valueMissing: t('onboarding:profile.birthDateRequired'),
           rangeUnderflow: t('onboarding:profile.birthDateRange'),

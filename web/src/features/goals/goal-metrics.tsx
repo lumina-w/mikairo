@@ -264,7 +264,7 @@ export function GoalMetrics({
               labels: t('habitForm:create.calendar', { returnObjects: true }) as never,
               weekStartDay,
             },
-            errorMessages: (() => {
+            ...(() => {
               const range = t('detail.sheet.dateRange', {
                 from: formatLocalDate(adding.owner.first_day, locale, {
                   day: 'numeric',
@@ -275,7 +275,10 @@ export function GoalMetrics({
                   month: 'short',
                 }),
               });
-              return { valueMissing: range, rangeUnderflow: range, rangeOverflow: range };
+              return {
+                outOfRangeReason: range,
+                errorMessages: { valueMissing: range, rangeUnderflow: range, rangeOverflow: range },
+              };
             })(),
           }}
           noteField={{

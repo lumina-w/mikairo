@@ -218,6 +218,7 @@
       "endDateHelper": "Posterior a hoy.",
       "endDatePlaceholder": "DD-MM-AAAA",
       "endDateInvalid": "Elige una fecha posterior a hoy.",
+      "endDateOutOfRange": "Elige una fecha desde hoy",
       "endCount": "Número de veces",
       "endCountValue_one": "{{count}} vez",
       "endCountValue_other": "{{count}} veces",

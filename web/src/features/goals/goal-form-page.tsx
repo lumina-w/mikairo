@@ -565,6 +565,7 @@ function GoalForm({
             placeholder={t('form.deadlinePlaceholder')}
             min={rules.firstDay}
             max={lastDay}
+            outOfRangeReason={t('form.deadlineOutOfRange')}
             required
             errorMessages={{
               valueMissing: t('form.deadlineInvalid'),

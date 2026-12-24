@@ -103,6 +103,7 @@
     "deadlinePlaceholder": "MM/DD/YYYY",
     "deadlineHelper": "A day inside the period; the last one by default.",
     "deadlineInvalid": "Choose a day inside the period.",
+    "deadlineOutOfRange": "Outside the goal's period",
     "notes": "Notes",
     "notesPlaceholder": "Optional",
     "counter": "{{count}} of {{max}}",

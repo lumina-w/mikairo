@@ -218,6 +218,7 @@
       "endDateHelper": "After today.",
       "endDatePlaceholder": "DD-MM-YYYY",
       "endDateInvalid": "Choose a date after today.",
+      "endDateOutOfRange": "Choose a date from today on",
       "endCount": "Number of times",
       "endCountValue_one": "{{count}} time",
       "endCountValue_other": "{{count}} times",
