@@ -77,6 +77,13 @@ export type {
   FocusTimerProps,
   FocusTimerSize,
 } from '@/components/organisms/focus-timer';
+export { FreezeCard } from '@/components/organisms/freeze-card';
+export type {
+  FreezeCardDay,
+  FreezeCardHeadingLevel,
+  FreezeCardLabels,
+  FreezeCardProps,
+} from '@/components/organisms/freeze-card';
 export { GroupResultCard } from '@/components/organisms/group-result-card';
 export type {
   GroupResultCardHeadingLevel,
