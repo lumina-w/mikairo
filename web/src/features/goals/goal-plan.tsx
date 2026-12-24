@@ -6,12 +6,14 @@ import {
   StageHeading,
   Text,
 } from '@mikairo/ui';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router';
 import { useMetricRowProps } from '@/features/goals/goal-metric-format';
 import type { Goal } from '@/features/goals/use-goals';
 import { itemsOf, stagesOf } from '@/features/habits/habit-plan/backlog-order';
 import { useBacklog } from '@/features/habits/habit-plan/use-backlog';
+import { db } from '@/shared/offline/db';
 
 function HabitBacklog({
   habit,
@@ -23,6 +25,13 @@ function HabitBacklog({
   const { t, i18n } = useTranslation('goals');
   const backlog = useBacklog(habit.id, online);
   const data = backlog.data;
+  // Items carried from one session's plan to the next (flow 16, step 8).
+  const moved =
+    useLiveQuery(async () => {
+      const sessions = await db.focus_sessions.where('habit').equals(habit.id).primaryKeys();
+      const rows = await db.session_plan_items.where('session').anyOf(sessions).toArray();
+      return rows.filter((row) => row.moved && !row.is_deleted).length;
+    }, [habit.id]) ?? 0;
   if (!data) return null;
   const done = data.items.filter((item) => item.done_at).length;
   const pending = data.items.length - done;
@@ -51,6 +60,11 @@ function HabitBacklog({
         linkLabel={t('detail.backlog.edit')}
         linkAs={<RouterLink to={`/habits/${habit.id}?tab=plan`} />}
       />
+      {moved ? (
+        <Text variant="bodySm" tone="muted">
+          {t('detail.backlog.moved', { count: moved })}
+        </Text>
+      ) : null}
       {groups.map((group) => (
         <Stack gap={1} key={group.id ?? 'loose'}>
           {group.title ? <StageHeading title={group.title} level={4} /> : null}

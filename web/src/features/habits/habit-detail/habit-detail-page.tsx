@@ -21,6 +21,7 @@ import { HabitSummary } from '@/features/habits/habit-detail/habit-summary';
 import { useGoals, useLabels } from '@/features/habits/habit-form/use-habit-form-data';
 import { branchesOf } from '@/features/habits/habit-list/habit-groups';
 import { HabitPlan } from '@/features/habits/habit-plan/habit-plan';
+import { HabitSessionPlans } from '@/features/habits/habit-plan/habit-session-plans';
 import { useHabit } from '@/features/habits/use-habits';
 import { isApiError } from '@/shared/api/problem';
 import { useOnline } from '@/shared/hooks/use-online';
@@ -200,6 +201,7 @@ export function HabitDetailPage() {
                                 ? null
                                 : { kind: 'offline', reason: t('plan.offline') }
                           }
+                          history={<HabitSessionPlans habitId={data.id} title={data.title} />}
                         />
                       ) : null,
                   },

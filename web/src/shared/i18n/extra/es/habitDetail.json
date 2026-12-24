@@ -156,6 +156,16 @@
     "stageDeleted": "Etapa borrada. Sus elementos quedaron sin etapa.",
     "deleteTitle": "¿Borrar {{item}}?",
     "deleteBody": "Lo planeaste en una sesión pasada; esa sesión seguirá mostrándolo.",
-    "deleting": "Borrando el elemento"
+    "deleting": "Borrando el elemento",
+    "sessions": {
+      "title": "Sesiones anteriores",
+      "status": {
+        "completed": "Completada",
+        "in_progress": "En curso",
+        "interrupted": "Interrumpida"
+      },
+      "planPercent": "Plan al {{percent}} %",
+      "noPlan": "Sin plan"
+    }
   }
 }

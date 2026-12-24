@@ -174,11 +174,19 @@ export const routes: RouteObject[] = [
                         ]),
                       },
                       {
+                        path: '/sessions/setup',
+                        ...page(
+                          () => import('@/features/sessions/session-setup-page'),
+                          'SessionSetupPage',
+                          ['sessions', 'habitDetail'],
+                        ),
+                      },
+                      {
                         path: '/sessions/active',
                         ...page(
                           () => import('@/features/sessions/active-session-page'),
                           'ActiveSessionPage',
-                          ['sessions'],
+                          ['sessions', 'habitDetail', 'stopwatch'],
                         ),
                       },
                       {

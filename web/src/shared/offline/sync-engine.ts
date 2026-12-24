@@ -90,10 +90,22 @@ async function refreshCounts(): Promise<void> {
  * stays queued: while the sensitive data consent is withdrawn the server refuses new data with
  * `sensitive_consent_required`, and the change waits until the consent is given again (flow 05).
  */
-async function applyResult(entry: OutboxEntry, result: SyncResult): Promise<boolean> {
-  if (result.status === 'rejected' && result.code === KEPT_ON_REJECT) return false;
+async function applyResult(
+  entry: OutboxEntry,
+  result: SyncResult,
+): Promise<'done' | 'kept' | 'edited'> {
+  if (result.status === 'rejected' && result.code === KEPT_ON_REJECT) return 'kept';
   const table = db[tableOf[entry.entity as keyof typeof tableOf]];
+  const state = { edited: false };
   await db.transaction('rw', [table, db.habit_logs, db.outbox, db.sync_rejections], async () => {
+    // A local edit made while this push was in flight collapsed into the same entry: the server
+    // has the row now, so the entry stays as an update and keeps the newer local row.
+    const current = await db.outbox.get(entry.seq ?? -1);
+    if (current && current.updated_at !== entry.updated_at && result.status !== 'rejected') {
+      await db.outbox.update(entry.seq ?? -1, { created: false });
+      state.edited = true;
+      return;
+    }
     if (result.status === 'applied' || result.status === 'duplicate') {
       if (result.server_version) await table.put(result.server_version as never);
     } else if (result.status === 'conflict') {
@@ -132,7 +144,7 @@ async function applyResult(entry: OutboxEntry, result: SyncResult): Promise<bool
     }
     await db.outbox.delete(entry.seq ?? -1);
   });
-  return true;
+  return state.edited ? 'edited' : 'done';
 }
 
 async function push(): Promise<boolean> {
@@ -154,12 +166,17 @@ async function push(): Promise<boolean> {
       }),
     );
     let kept = false;
+    let edited = false;
     for (const result of response.results) {
       const entry = batch[result.index];
-      if (entry && !(await applyResult(entry, result))) kept = true;
+      if (!entry) continue;
+      const outcome = await applyResult(entry, result);
+      if (outcome === 'kept') kept = true;
+      if (outcome === 'edited') edited = true;
     }
     // Kept entries would come back in the next batch: stop until the next sync.
-    if (kept || batch.length < SYNC_MAX_OPERATIONS) return true;
+    // An entry edited during the push goes out in the next round of this same run.
+    if (kept || (batch.length < SYNC_MAX_OPERATIONS && !edited)) return true;
   }
 }
 
@@ -169,7 +186,8 @@ async function applyChange(change: SyncChange): Promise<void> {
   if (
     change.entity === 'habit_log' ||
     change.entity === 'focus_session' ||
-    change.entity === 'stopwatch_run'
+    change.entity === 'stopwatch_run' ||
+    change.entity === 'session_plan_item'
   ) {
     const pending = await db.outbox.where('[entity+id]').equals([change.entity, change.id]).count();
     if (pending > 0) return;

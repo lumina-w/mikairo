@@ -1,100 +1,258 @@
-import { ProgressCaption } from '@/shared/ui/molecules/progress-caption';
-import { Note } from '@/shared/ui/atoms/note';
-import { Center } from '@/shared/ui/atoms/center';
-import { CycleIndicator } from '@/shared/ui/molecules/cycle-indicator';
-import { SplitLayout } from '@/shared/ui/templates/split-layout';
-import { SideColumn } from '@/shared/ui/templates/side-column';
-import { ContentSection } from '@/shared/ui/molecules/content-section';
+import {
+  BacklogPickerSheet,
+  type BacklogPickerSheetNewItemProps,
+  Banner,
+  Button,
+  FocusTimer,
+  PageTemplate,
+  PlanItemRow,
+  ProgressBar,
+  Stack,
+  Text,
+} from '@mikairo/ui';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { ListPlus } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router';
-import { useToday } from '@/features/today/use-today';
-import { formatNumber, unitSymbolKey } from '@/shared/lib/format';
-import { ProgressBar } from '@/shared/ui/atoms/progress-bar';
-import { FocusTimer } from '@/shared/ui/organisms/focus-timer';
-import { Page } from '@/shared/ui/templates/page';
 import { PageLoader } from '@/app/layout/page-loader';
-import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
+import { blockedBy } from '@/features/habits/habit-form/form-helpers';
+import { itemsOf, stagesOf } from '@/features/habits/habit-plan/backlog-order';
+import { useBacklog, useBacklogActions } from '@/features/habits/habit-plan/use-backlog';
+import {
+  addToPlan,
+  movedMark,
+  movePlanRow,
+  PLAN_LIMIT,
+  planOf,
+  removePlanRow,
+  tickPlanRow,
+} from '@/features/sessions/session-plan';
 import { useSessionStore } from '@/features/sessions/session-store';
 import { useRunningSession } from '@/features/sessions/use-running-session';
+import { durationWords } from '@/features/stopwatch/duration-words';
+import { describeError } from '@/shared/api/describe-error';
+import { isApiError } from '@/shared/api/problem';
+import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
+import { useOnline } from '@/shared/hooks/use-online';
+import { db } from '@/shared/offline/db';
 
-function useTimerSize(): 280 | 400 {
-  return useMediaQuery(DESKTOP_QUERY) ? 400 : 280;
-}
+/** The warning before the block ends, so the person can extend it in the calendar (step 5). */
+const BLOCK_WARNING_MS = 5 * 60_000;
 
-/** Running session (1g, 1h, 8b): timer from timestamps, habit progress live with the running focus, cycle strip. */
+/**
+ * `/sessions/active` (flow 16): the timer from timestamps (R16) and the session's plan, ticked as
+ * the work gets done, with items added from the backlog or, online, written new (R27, R30).
+ */
 export function ActiveSessionPage() {
   const { t, i18n } = useTranslation(['sessions', 'common']);
+  const { t: words } = useTranslation('stopwatch');
   const navigate = useNavigate();
+  const online = useOnline();
   const restored = useSessionStore((store) => store.restored);
   const active = useSessionStore((store) => store.active);
   const { pause, resume, skipBreak, end } = useSessionStore();
-  const { state } = useRunningSession();
-  const today = useToday();
-  const size = useTimerSize();
+  const { state, blockLeftMs } = useRunningSession();
+  const desktop = useMediaQuery(DESKTOP_QUERY);
+  const habitId = active?.habitId ?? '';
+  const sessionId = active?.id ?? '';
+  const rows = planOf(
+    useLiveQuery(
+      () => db.session_plan_items.where('session').equals(sessionId).toArray(),
+      [sessionId],
+    ),
+  );
+  const backlog = useBacklog(habitId, online);
+  const actions = useBacklogActions(habitId);
+  const [picking, setPicking] = useState(false);
+  const [newItemError, setNewItemError] = useState<string>();
 
   if (!restored) return <PageLoader />;
   if (!active || !state) return <Navigate to="/sessions" replace />;
-  const item = today.data?.habits.find((h) => h.habit.id === active.habitId);
-  const unitKey = item ? unitSymbolKey[item.habit.unit] : null;
-  const unit = unitKey ? t(`common:units.${unitKey}`) : '';
-  const runningInUnit = state.focusedSec / 60;
-  const value = (item?.period.total_value ?? 0) + runningInUnit;
 
-  async function onEnd() {
+  const locale = i18n.language;
+  const done = rows.filter((row) => row.done).length;
+  const planned = new Set(rows.map((row) => row.item));
+  const data = backlog.data;
+  const groups = data
+    ? [
+        { id: 'loose', title: t('setup.noStage'), stage: null },
+        ...stagesOf(data).map((stage) => ({ id: stage.id, title: stage.title, stage: stage.id })),
+      ]
+        .map((group) => ({
+          id: group.id,
+          title: group.title,
+          items: itemsOf(data, group.stage)
+            .filter((item) => !item.done_at && !planned.has(item.id))
+            .map((item) => ({ id: item.id, title: item.title })),
+        }))
+        .filter((group) => group.items.length)
+    : [];
+  const titleOf = (id: string) => data?.items.find((item) => item.id === id)?.title ?? '';
+  const remaining = Math.ceil(state.remainingSec);
+  const phase = state.phase === 'break' ? 'break' : 'focus';
+
+  const onFinish = async () => {
     const result = await end();
     if (result) await navigate(`/sessions/${result.id}/summary`, { replace: true });
-  }
+  };
+
+  // A new item needs the network (R30): it is written into the backlog, then joins this plan.
+  const createItem = (title: string) =>
+    void actions.addItem.mutateAsync({ title, stage: null }).then(
+      async (next) => {
+        const created = next.items.find(
+          (item) => item.title === title && !planned.has(item.id) && !item.done_at,
+        );
+        if (created) await addToPlan(active.id, [{ item: created.id, title, moved: false }]);
+        setNewItemError(undefined);
+        setPicking(false);
+      },
+      (error: unknown) =>
+        setNewItemError(
+          isApiError(error) && error.code === 'backlog_limit_reached'
+            ? t('habitDetail:plan.limit', { limit: error.limit })
+            : describeError(error),
+        ),
+    );
+
+  const newItemField = {
+    label: t('plan.newItem'),
+    placeholder: t('plan.newItemPlaceholder'),
+    helper: t('plan.newItemHelper'),
+    tooShortMessage: t('plan.titleRequired'),
+    counterLabel: (length: number, max: number) => t('plan.counter', { length, max }),
+    error: newItemError,
+  };
+
+  const newItem: BacklogPickerSheetNewItemProps = online
+    ? { newItemField, onCreateItem: createItem }
+    : {
+        newItemField,
+        onCreateItem: createItem,
+        newItemDisabled: true,
+        newItemDisabledReason: t('plan.newItemOffline'),
+      };
 
   return (
-    <Page title={t('title')} heading={active.habitTitle} hideHeading={false}>
-      <SplitLayout variant="timer">
-        <Center>
+    <PageTemplate title={active.habitTitle} documentTitle={t('run.documentTitle')}>
+      <Stack gap={6}>
+        {blockLeftMs !== null && blockLeftMs <= BLOCK_WARNING_MS ? (
+          <Banner
+            tone="warning"
+            title={t('run.blockEndingTitle')}
+            dismissLabel={t('list.dismiss')}
+            action={null}
+          >
+            {t('run.blockEnding', {
+              count: Math.ceil(blockLeftMs / 60_000),
+              minutes: Math.ceil(blockLeftMs / 60_000),
+            })}
+          </Banner>
+        ) : null}
+        <Stack align="center">
           <FocusTimer
-            phase={state.phase === 'done' ? 'focus' : state.phase}
+            size={desktop ? 'xl' : 'lg'}
+            locale={locale}
+            phase={phase}
+            phaseLabel={phase === 'break' ? t('run.break') : t('run.focus')}
             paused={state.paused}
-            remainingSec={state.remainingSec}
-            phaseLengthSec={state.phaseLengthSec}
-            cycle={state.cycle}
+            pausedLabel={t('run.paused')}
+            remaining={remaining}
+            remainingLabel={t('run.remaining', { time: durationWords(remaining, words) })}
+            phaseLength={Math.max(1, Math.round(state.phaseLengthSec))}
             cycles={state.cycles}
-            size={size}
+            cyclesCompleted={state.cyclesCompleted}
+            cycleLabel={t('run.cycle', { cycle: state.cycle, total: state.cycles })}
+            pauseLabel={t('run.pause')}
+            resumeLabel={t('run.resume')}
+            skipBreakLabel={t('run.skipBreak')}
+            finishLabel={t('run.finish')}
             onPause={() => void pause()}
             onResume={() => void resume()}
             onSkipBreak={() => void skipBreak()}
-            onEnd={() => void onEnd()}
+            onFinish={() => void onFinish()}
           />
-        </Center>
-        <SideColumn>
-          {state.phase === 'break' ? <Note variant="break">{t('run.breakHint')}</Note> : null}
-          {item ? (
-            <ContentSection
-              id="today-progress"
-              variant="card"
-              title={t('run.todayIn', { habit: active.habitTitle })}
-            >
+        </Stack>
+        <Stack as="section" gap={3} aria-labelledby="run-plan">
+          <Text as="h2" variant="heading3" id="run-plan">
+            {t('setup.plan')}
+          </Text>
+          {rows.length ? (
+            <>
               <ProgressBar
-                value={value}
-                min={item.period.minimum}
-                goal={item.period.target || 1}
-                label={active.habitTitle}
-                valueText={`${formatNumber(value, i18n.language)} ${unit}`}
+                label={t('run.planProgress')}
+                value={done}
+                max={rows.length}
+                valueText={t('run.planDone', { done, planned: rows.length })}
+                tone="success"
               />
-              <ProgressCaption
-                value={`${formatNumber(value, i18n.language)} ${unit}`}
-                detail={t('common:target.minGoal', {
-                  min: formatNumber(item.period.minimum, i18n.language),
-                  goal: formatNumber(item.period.target, i18n.language),
-                })}
-              />
-            </ContentSection>
-          ) : null}
-          <CycleIndicator
-            label={t('run.cycle', { cycle: state.cycle, total: state.cycles })}
-            cycles={state.cycles}
-            completed={state.cyclesCompleted}
-            current={state.cycle}
-          />
-        </SideColumn>
-      </SplitLayout>
-    </Page>
+              <Stack as="ul" gap={1} aria-label={t('setup.plan')}>
+                {rows.map((row, index) => (
+                  <PlanItemRow
+                    key={row.id}
+                    as="li"
+                    divider={index > 0}
+                    title={row.title}
+                    done={row.done}
+                    onDoneChange={(next) => void tickPlanRow(row, next)}
+                    {...movedMark(row.moved, t('plan.moved'))}
+                    move={{
+                      label: t('plan.moveItem', { item: row.title }),
+                      instructions: t('plan.moveInstructions'),
+                      onMove: (direction) => void movePlanRow(rows, row.id, direction),
+                    }}
+                    remove={{
+                      label: t('plan.remove', { item: row.title }),
+                      onRemove: () => void removePlanRow(row),
+                    }}
+                  />
+                ))}
+              </Stack>
+            </>
+          ) : (
+            <Text tone="muted">{t('run.noPlan')}</Text>
+          )}
+          <Stack direction="horizontal">
+            <Button
+              type="button"
+              variant="secondary"
+              icon={ListPlus}
+              {...(rows.length >= PLAN_LIMIT
+                ? blockedBy(t('plan.limit', { limit: PLAN_LIMIT }))
+                : {})}
+              onClick={() => setPicking(true)}
+            >
+              {t('plan.addFromBacklog')}
+            </Button>
+          </Stack>
+        </Stack>
+      </Stack>
+      <BacklogPickerSheet
+        open={picking}
+        title={t('plan.addFromBacklog')}
+        description={active.habitTitle}
+        groups={groups}
+        plannedCount={rows.length}
+        limit={PLAN_LIMIT}
+        limitReason={t('plan.limit', { limit: PLAN_LIMIT })}
+        emptyLabel={t('plan.nothingPending')}
+        addLabel={(count) => t('plan.add', { count })}
+        addDisabledReason={t('plan.pickOne')}
+        cancelLabel={t('plan.cancel')}
+        closeLabel={t('plan.close')}
+        countLabel={(count, limit) => t('plan.inPlan', { count, limit })}
+        locale={locale}
+        {...newItem}
+        onClose={() => setPicking(false)}
+        onAdd={(ids) => {
+          void addToPlan(
+            active.id,
+            ids.map((id) => ({ item: id, title: titleOf(id), moved: false })),
+          );
+          setPicking(false);
+        }}
+      />
+    </PageTemplate>
   );
 }

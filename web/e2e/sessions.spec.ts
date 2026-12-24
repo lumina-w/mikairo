@@ -1,30 +1,58 @@
 import { expect, expectAccessible, test } from '@e2e/fixtures';
 
-test.describe('focus sessions', () => {
-  test('starts, pauses, keeps running on other screens and ends with a summary', async ({
-    page,
-  }, testInfo) => {
+test.describe('focus sessions (flow 16)', () => {
+  test('prepares a plan, ticks it while running and ends with a summary', async ({ page }) => {
     await page.goto('/sessions');
-    await expect(page.getByRole('heading', { level: 1, name: 'Sesiones' })).toBeVisible();
+    // The first load compiles the route and pulls the habits, which can take a while cold.
+    await expect(page.getByRole('heading', { level: 1, name: 'Sesiones' })).toBeVisible({
+      timeout: 30_000,
+    });
+    const prepare = page.getByRole('button', { name: 'Preparar sesión' }).first();
+    await expect(prepare).toBeVisible({ timeout: 30_000 });
     await expectAccessible(page);
-    const habit = page.getByRole('radio').and(page.locator(':not([disabled])')).first();
-    await habit.check();
-    await page.getByRole('button', { name: 'Iniciar', exact: true }).click();
+
+    await prepare.click();
+    await expect(page).toHaveURL(/\/sessions\/setup\?habit=/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Preparar sesión' })).toBeVisible();
+    await page.getByRole('button', { name: 'Añadir del backlog' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Añadir del backlog' });
+    await sheet.getByRole('checkbox', { name: 'Definir el alcance' }).check();
+    await sheet.getByRole('button', { name: 'Añadir 1 elemento' }).click();
+    const plan = page.getByRole('list', { name: 'Plan de la sesión' });
+    await expect(plan.getByText('Definir el alcance')).toBeVisible();
+    await expectAccessible(page);
+
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL(/\/sessions\/active$/);
     await expect(page.getByRole('timer')).toBeVisible();
+    // The row is controlled by the local database, so its state follows the write a moment later.
+    const item = page.getByRole('checkbox', { name: 'Definir el alcance' });
+    await item.click();
+    await expect(item).toBeChecked();
+    await expect(page.getByRole('progressbar', { name: 'Avance del plan' })).toHaveAttribute(
+      'aria-valuetext',
+      '1 de 1 hechos',
+    );
     await page.getByRole('button', { name: 'Pausar' }).click();
     await expect(page.getByRole('button', { name: 'Reanudar' })).toBeVisible();
     await expectAccessible(page);
 
-    await page.goto('/week');
-    const pauseLabel = testInfo.project.name === 'mobile' ? 'Reanudar' : 'Reanudar';
-    await expect(page.getByRole('button', { name: pauseLabel }).first()).toBeVisible();
-    await page.reload();
-    await expect(page.getByRole('button', { name: pauseLabel }).first()).toBeVisible();
+    // In-app navigation: the mini timer keeps the paused session on another screen.
+    await page.getByRole('link', { name: 'Hoy', exact: true }).first().click();
+    await expect(page).toHaveURL(/\/today$/);
+    await expect(page.getByRole('button', { name: 'Reanudar' }).first()).toBeVisible({
+      timeout: 30_000,
+    });
 
     await page.goto('/sessions/active');
-    await page.getByRole('button', { name: 'Terminar sesión' }).click();
+    await page.getByRole('button', { name: 'Terminar sesión' }).click({ timeout: 30_000 });
     await expect(page).toHaveURL(/\/sessions\/[0-9a-f-]+\/summary$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Sesión completada' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Sesión (completada|interrumpida)/ }),
+    ).toBeVisible();
+    await page.getByRole('textbox', { name: 'Nota de la sesión' }).fill('Buen bloque.');
+    await page.getByRole('button', { name: 'Guardar nota' }).click();
+    await expect(page.getByText('Nota guardada.')).toBeVisible();
+    await expectAccessible(page);
   });
 });

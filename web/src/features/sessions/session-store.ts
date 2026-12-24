@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { components } from '@/shared/api/schema.gen';
 import { db } from '@/shared/offline/db';
 import { writeLocal } from '@/shared/offline/outbox';
+import { addToPlan, type DraftEntry } from '@/features/sessions/session-plan';
 import { computeTimer, type TimerConfig, type TimerInput } from '@/features/sessions/timer';
 
 type FocusSession = components['schemas']['FocusSession'];
@@ -13,6 +14,13 @@ export interface ActiveSession extends TimerInput {
   eventInstance: string | null;
   presetId: string | null;
   createdAt: string;
+  /** The end of the calendar block it runs in (epoch ms): counting stops there (decision 3). */
+  blockEnd?: number | null;
+}
+
+/** The instant the session counts to: now, or the block's end once it passed. */
+export function countedNow(session: Pick<ActiveSession, 'blockEnd'>, now: number): number {
+  return session.blockEnd ? Math.min(now, session.blockEnd) : now;
 }
 
 const STORAGE_KEY = 'active_session';
@@ -57,11 +65,16 @@ interface SessionStore {
     config: TimerConfig;
     presetId: string | null;
     eventInstance: string | null;
+    blockEnd?: number | null;
+    plan?: DraftEntry[];
   }) => Promise<string>;
   pause: () => Promise<void>;
   resume: () => Promise<void>;
   skipBreak: () => Promise<void>;
-  /** Closes the session: `completed` when the planned cycles are done, `interrupted` otherwise (R16). */
+  /**
+   * Closes the session: `completed` when the planned cycles are done or its block ended,
+   * `interrupted` otherwise (R16), with the time counted until the block's end at most.
+   */
   end: () => Promise<{ id: string; status: FocusSession['status'] } | null>;
 }
 
@@ -77,7 +90,7 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
     const stored = (await db.ui_state.get(STORAGE_KEY))?.value as ActiveSession | undefined;
     set({ active: stored ?? null, restored: true });
   },
-  start: async ({ habitId, habitTitle, config, presetId, eventInstance }) => {
+  start: async ({ habitId, habitTitle, config, presetId, eventInstance, blockEnd, plan }) => {
     const now = Date.now();
     const session: ActiveSession = {
       id: crypto.randomUUID(),
@@ -90,8 +103,11 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
       pauses: [],
       skips: [],
       createdAt: new Date(now).toISOString(),
+      blockEnd: blockEnd ?? null,
     };
+    // The session goes into the outbox before its plan rows, so it reaches the server first.
     await writeLocal('focus_session', 'upsert', toRow(session, 'in_progress', now));
+    if (plan?.length) await addToPlan(session.id, plan);
     await persist(session);
     set({ active: session });
     return session.id;
@@ -126,14 +142,15 @@ export const useSessionStore = create<SessionStore>((set, get) => ({
   end: async () => {
     const active = get().active;
     if (!active) return null;
-    const now = Date.now();
+    const now = countedNow(active, Date.now());
     const closed = {
       ...active,
       pauses: active.pauses.map((p) => (p.end === null ? { ...p, end: now } : p)),
     };
     const state = computeTimer(closed, now);
+    const blockEnded = Boolean(active.blockEnd && now >= active.blockEnd);
     const status: FocusSession['status'] =
-      state.cyclesCompleted >= closed.config.cycles ? 'completed' : 'interrupted';
+      blockEnded || state.cyclesCompleted >= closed.config.cycles ? 'completed' : 'interrupted';
     await writeLocal('focus_session', 'upsert', toRow(closed, status, now));
     await persist(null);
     set({ active: null });

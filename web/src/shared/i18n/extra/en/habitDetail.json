@@ -156,6 +156,16 @@
     "stageDeleted": "Stage deleted. Its items have no stage now.",
     "deleteTitle": "Delete {{item}}?",
     "deleteBody": "You planned it in a past session; that session will keep showing it.",
-    "deleting": "Deleting the item"
+    "deleting": "Deleting the item",
+    "sessions": {
+      "title": "Past sessions",
+      "status": {
+        "completed": "Completed",
+        "in_progress": "In progress",
+        "interrupted": "Interrupted"
+      },
+      "planPercent": "Plan at {{percent}}%",
+      "noPlan": "No plan"
+    }
   }
 }

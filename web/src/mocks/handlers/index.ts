@@ -4,6 +4,7 @@ import { authHandlers } from '@/mocks/handlers/auth';
 import { backlogHandlers } from '@/mocks/handlers/backlog';
 import { catalogHandlers } from '@/mocks/handlers/catalog';
 import { gamificationHandlers } from '@/mocks/handlers/gamification';
+import { focusHandlers } from '@/mocks/handlers/focus';
 import { exampleHandlers } from '@/mocks/handlers/generic';
 import { categoryHabitHandlers } from '@/mocks/handlers/habits';
 import { meHandlers } from '@/mocks/handlers/me';
@@ -17,6 +18,7 @@ const stateful: { module: MockModule; handlers: RequestHandler[] }[] = [
   { module: 'wallet', handlers: gamificationHandlers },
   { module: 'habits', handlers: categoryHabitHandlers },
   { module: 'habits', handlers: backlogHandlers },
+  { module: 'focus', handlers: focusHandlers },
   { module: 'sync', handlers: syncHandlers },
   { module: 'reports', handlers: reportHandlers },
   { module: 'catalog', handlers: catalogHandlers },

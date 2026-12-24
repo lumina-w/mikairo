@@ -5,6 +5,7 @@ type HabitLog = components['schemas']['HabitLog'];
 type FocusSession = components['schemas']['FocusSession'];
 type StopwatchRun = components['schemas']['StopwatchRun'];
 type StopwatchRunSync = components['schemas']['StopwatchRunSync'];
+type SessionPlanItem = components['schemas']['SessionPlanItem'];
 
 /** Change counter listeners (the sync engine schedules a push 2 s after a write). */
 const listeners = new Set<() => void>();
@@ -20,6 +21,7 @@ export const tableOf = {
   habit_log: 'habit_logs',
   focus_session: 'focus_sessions',
   stopwatch_run: 'stopwatch_runs',
+  session_plan_item: 'session_plan_items',
 } as const;
 type WritableEntity = keyof typeof tableOf;
 
@@ -36,6 +38,11 @@ export async function writeLocal(
   entity: 'focus_session',
   op: 'upsert',
   row: FocusSession,
+): Promise<void>;
+export async function writeLocal(
+  entity: 'session_plan_item',
+  op: 'upsert',
+  row: SessionPlanItem,
 ): Promise<void>;
 export async function writeLocal(
   entity: 'stopwatch_run',

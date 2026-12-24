@@ -275,7 +275,9 @@
       "progressText": "{{done}} de {{total}} elementos hechos",
       "items": "Pendientes de {{name}}",
       "readOnly": "Se edita en el hábito",
-      "none": "Esta meta no tiene hábitos de calendario."
+      "none": "Esta meta no tiene hábitos de calendario.",
+      "moved_one": "{{count}} elemento pasó de una sesión a la siguiente",
+      "moved_other": "{{count}} elementos pasaron de una sesión a la siguiente"
     },
     "plan": "Plan"
   }

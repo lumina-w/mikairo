@@ -275,7 +275,9 @@
       "progressText": "{{done}} of {{total}} items done",
       "items": "Pending in {{name}}",
       "readOnly": "Edited in the habit",
-      "none": "This goal has no calendar habits."
+      "none": "This goal has no calendar habits.",
+      "moved_one": "{{count}} item moved from one session to the next",
+      "moved_other": "{{count}} items moved from one session to the next"
     },
     "plan": "Plan"
   }

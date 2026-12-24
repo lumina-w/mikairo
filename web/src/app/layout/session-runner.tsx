@@ -21,7 +21,7 @@ export function SessionRunner() {
   const restore = useSessionStore((store) => store.restore);
   const restored = useSessionStore((store) => store.restored);
   const end = useSessionStore((store) => store.end);
-  const { state, habitTitle } = useRunningSession();
+  const { state, habitTitle, blockEnded } = useRunningSession();
   const lastPhase = useRef<string | null>(null);
   const me = useMe();
   const phaseAlerts = alertEnabled(me.data, 'notify_focus_phase_end');
@@ -29,6 +29,18 @@ export function SessionRunner() {
   useEffect(() => {
     if (!restored) void restore();
   }, [restored, restore]);
+
+  // Counting stops at the block's end (flow 16, decision 3); a session whose block ended while
+  // the app was closed closes on the next open, with the time counted until then.
+  useEffect(() => {
+    if (!blockEnded) return;
+    void end().then((result) => {
+      if (!result) return;
+      toast(t('blockClosed', { habit: habitTitle }), { tone: 'info' });
+      if (location.pathname === '/sessions/active')
+        void navigate(`/sessions/${result.id}/summary`, { replace: true });
+    });
+  }, [blockEnded, end, habitTitle, location.pathname, navigate, t]);
 
   useEffect(() => {
     if (!state) {

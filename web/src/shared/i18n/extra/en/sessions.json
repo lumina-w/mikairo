@@ -14,5 +14,101 @@
   "phaseFocus": "Cycle {{cycle}} focus starts.",
   "phaseBreak": "Time for a break.",
   "iosNote": "On iPhone and iPad the phase alert only arrives with the app installed and open.",
-  "noSessions": "No sessions this week."
+  "noSessions": "No sessions this week.",
+  "blockClosed": "The {{habit}} block ended. The session closed with the time up to its end.",
+  "list": {
+    "connecting": "Connecting to Google Calendar…",
+    "prepare": "Prepare session",
+    "offlineStart": "Offline: the session joins its block when it syncs.",
+    "noBlock": "No block is in progress or starts in the next 5 minutes.",
+    "dismiss": "Dismiss",
+    "openRunning": "Go to the session",
+    "runningBody": "A {{habit}} session is running. Finish it before starting another.",
+    "now": "Now",
+    "nothingNow": "No habit has a block in progress or starting in the next 5 minutes.",
+    "live": "In progress",
+    "others": "Later",
+    "status": {
+      "completed": "Completed",
+      "in_progress": "In progress",
+      "interrupted": "Interrupted"
+    },
+    "planPercent": "Plan at {{percent}}%",
+    "noPlan": "No plan"
+  },
+  "setup": {
+    "title": "Prepare session",
+    "back": "Back",
+    "noStage": "No stage",
+    "offlineTitle": "Offline",
+    "offlineBody": "You can still start: the session and its plan sync when you are back online.",
+    "noBlockTitle": "No block available",
+    "preset": "Timer",
+    "presetDetail": "{{focus}} min focus, {{break}} break, {{cycles}} cycles",
+    "customPreset": "Custom",
+    "customHint": "Set your own times",
+    "custom": {
+      "work_minutes": "Focus (min)",
+      "break_minutes": "Break (min)",
+      "cycles": "Cycles",
+      "decrease": "Decrease {{field}}",
+      "increase": "Increase {{field}}",
+      "minimum": "Already at the minimum",
+      "maximum": "Already at the maximum"
+    },
+    "plan": "Session plan",
+    "planCount_one": "{{count}} item of {{limit}}",
+    "planCount_other": "{{count}} items of {{limit}}",
+    "planEmpty": "No plan: pick what you will do in this block, or start without one.",
+    "start": "Start session",
+    "starting": "Starting the session…"
+  },
+  "plan": {
+    "moved": "From the previous session",
+    "moveItem": "Move {{item}}",
+    "moveInstructions": "Use the up and down arrows to move the item.",
+    "remove": "Remove {{item}} from the plan",
+    "limit": "A plan holds up to {{limit}} items.",
+    "addFromBacklog": "Add from backlog",
+    "nothingPending": "No pending items are left in the backlog.",
+    "add_one": "Add {{count}} item",
+    "add_other": "Add {{count}} items",
+    "pickOne": "Pick at least one item.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "inPlan": "{{count}} of {{limit}} in the plan",
+    "newItem": "New item",
+    "newItemPlaceholder": "For example, review chapter two",
+    "newItemHelper": "It is saved in the backlog and joins this plan.",
+    "titleRequired": "Write a title.",
+    "counter": "{{length}} of {{max}} characters",
+    "newItemOffline": "Creating items needs a connection."
+  },
+  "run": {
+    "documentTitle": "Session in progress",
+    "blockEndingTitle": "The block is about to end",
+    "blockEnding_one": "{{minutes}} minute left. If you need more, extend the block in your calendar.",
+    "blockEnding_other": "{{minutes}} minutes left. If you need more, extend the block in your calendar.",
+    "remaining": "{{time}} left",
+    "finish": "Finish session",
+    "planProgress": "Plan progress",
+    "planDone": "{{done}} of {{planned}} done",
+    "planDoneText": "{{done}} of {{planned}} done",
+    "noPlan": "This session has no plan. Add items from the backlog if you like."
+  },
+  "summary": {
+    "status": {
+      "completed": "Session completed",
+      "interrupted": "Session interrupted"
+    },
+    "cyclesLabel": "Cycles",
+    "cyclesOf_one": "of {{count}} cycle of {{work}} + {{rest}} min",
+    "cyclesOf_other": "of {{count}} cycles of {{work}} + {{rest}} min",
+    "pending": "Pending",
+    "pendingBody": "They move to the plan of your next session of this habit.",
+    "note": "Session note",
+    "notePlaceholder": "What went well? What would you change?",
+    "saveNote": "Save note",
+    "noteSaved": "Note saved."
+  }
 }

@@ -1,335 +1,266 @@
-import { RequiredNote } from '@/shared/ui/atoms/required-note';
-import { Card } from '@/shared/ui/atoms/card';
-import { Note } from '@/shared/ui/atoms/note';
-import { FieldLabel } from '@/shared/ui/atoms/field-label';
-import { Inline } from '@/shared/ui/atoms/inline';
-import { Stack } from '@/shared/ui/atoms/stack';
-import { SplitLayout } from '@/shared/ui/templates/split-layout';
-import { SupportingText } from '@/shared/ui/atoms/supporting-text';
-import { SideColumn } from '@/shared/ui/templates/side-column';
-import { SessionCalendarBlock } from '@/shared/ui/organisms/session-calendar-block';
-import { FieldGroup } from '@/shared/ui/molecules/field-group';
-import { useQuery } from '@tanstack/react-query';
-import { Play, Timer } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import {
+  Banner,
+  Button,
+  CalendarBlockCard,
+  type CalendarBlockCardLiveProps,
+  EmptyState,
+  ListRow,
+  ListSection,
+  PageTemplate,
+  SessionRow,
+  Stack,
+  Text,
+} from '@mikairo/ui';
+import { CalendarPlus, Play } from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Link as RouterLink, useNavigate } from 'react-router';
+import { PageLoader } from '@/app/layout/page-loader';
 import { useMe } from '@/features/account/use-me';
-import { useHabits } from '@/features/habits/use-habits';
+import { blockedBy } from '@/features/habits/habit-form/form-helpers';
+import type { Habit } from '@/features/habits/use-habits';
 import {
   useCalendarIntegration,
   useConnectGoogleCalendar,
 } from '@/features/integrations/use-calendar';
-import { api, unwrap } from '@/shared/api/client';
-import { queryKeys } from '@/shared/api/query-keys';
-import { useOnline } from '@/shared/hooks/use-online';
-import { formatInstant, todayIn, weekStartFor, type WeekStartDay } from '@/shared/lib/dates';
-import { splitMinutes } from '@/shared/lib/format';
-import { Button } from '@/shared/ui/atoms/button';
-import { Chip } from '@/shared/ui/atoms/chip';
-import {
-  SessionsLockedCalendarIllustration,
-  EmptySessionsIllustration,
-} from '@/shared/ui/atoms/svg.gen';
-import { Banner } from '@/shared/ui/molecules/banner';
-import { EmptyState } from '@/shared/ui/molecules/empty-state';
-import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
-import { RadioCard } from '@/shared/ui/molecules/radio-card';
-import { Stepper } from '@/shared/ui/molecules/stepper';
-import { Page } from '@/shared/ui/templates/page';
-import { PageLoader } from '@/app/layout/page-loader';
 import { useSessionStore } from '@/features/sessions/session-store';
-import { plannedEnd, type TimerConfig } from '@/features/sessions/timer';
-import { useFocusPresets } from '@/features/sessions/use-presets';
-import type { Habit } from '@/features/habits/use-habits';
+import { useNow } from '@/features/sessions/use-now';
+import { useStartableBlocks } from '@/features/sessions/use-startable-block';
+import { useOnline } from '@/shared/hooks/use-online';
+import { formatInstant, todayIn } from '@/shared/lib/dates';
+import type { components } from '@/shared/api/schema.gen';
+import { db } from '@/shared/offline/db';
 
-/** R15 preconditions checked on the client too; the server answers the same codes. */
+type Block = components['schemas']['CalendarEventInstance'];
+
+/** R15 preconditions the client can check; the server answers the same codes. */
 function unavailableReason(habit: Habit): 'unitNotTime' | 'linkBroken' | null {
   if (habit.calendar_link_broken) return 'linkBroken';
   if (habit.unit !== 'minutes') return 'unitNotTime';
   return null;
 }
 
-function duration(minutes: number): string {
-  const { hours, minutes: m } = splitMinutes(minutes);
-  return hours ? `${hours} h ${m ? `${m} min` : ''}`.trim() : `${m} min`;
-}
-
-/** Sessions start (1f, 1k, 8a) and the history of today and this week (manual sessions left in flow 16). */
+/**
+ * `/sessions` (flow 16): the calendar habits whose block is in progress or starts within 5
+ * minutes, the others with why they cannot start, and today's sessions.
+ */
 export function SessionsPage() {
-  const { t, i18n } = useTranslation(['sessions', 'common', 'settings']);
+  const { t, i18n } = useTranslation(['sessions', 'common']);
   const navigate = useNavigate();
-  const [params] = useSearchParams();
   const online = useOnline();
   const me = useMe();
   const integration = useCalendarIntegration();
   const connect = useConnectGoogleCalendar();
-  const connected = integration.data?.connected === true;
-  const habits = useHabits({ status: 'active', link_type: 'calendar' });
-  const presets = useFocusPresets();
   const active = useSessionStore((store) => store.active);
-  const start = useSessionStore((store) => store.start);
-  const timezone = me.data?.timezone ?? 'UTC';
-  const locale = i18n.language;
-  const today = todayIn(timezone);
-  const weekStart = weekStartFor(today, (me.data?.week_start_day ?? 0) as WeekStartDay);
-  const history = useQuery({
-    queryKey: queryKeys.focus.sessions({ from: weekStart, to: today }),
-    queryFn: () =>
-      unwrap(
-        api.GET('/focus/sessions', {
-          params: { query: { from: weekStart, to: today, limit: 100 } },
-        }),
-      ),
-    select: (page) => page.results.filter((s) => !s.is_deleted),
-    enabled: connected,
-  });
-  const [habitId, setHabitId] = useState<string>(params.get('habit') ?? '');
-  const currentBlock = useQuery({
-    queryKey: [...queryKeys.focus.currentBlock(), habitId],
-    queryFn: () =>
-      unwrap(api.GET('/focus/current-block', { params: { query: { habit: habitId } } })),
-    enabled: connected && online && habitId !== '',
-  });
-  const [linkBlock, setLinkBlock] = useState(true);
-  const [presetId, setPresetId] = useState<string>('');
-  const [openedAt] = useState(() => Date.now());
-  const [custom, setCustom] = useState<TimerConfig>({
-    work_minutes: 25,
-    break_minutes: 5,
-    long_break_minutes: null,
-    cycles: 4,
-  });
-
-  const presetList = presets.data ?? [];
-  const selectedPreset =
-    presetId === 'custom'
-      ? null
-      : (presetList.find((p) => p.id === presetId) ?? presetList[0] ?? null);
-  const config: TimerConfig = presetId === 'custom' || !selectedPreset ? custom : selectedPreset;
-  const selectedHabit = (habits.data ?? []).find((h) => h.id === habitId);
-  const block = currentBlock.data?.instance ?? null;
-  const endsAt = useMemo(
-    () =>
-      formatInstant(
-        new Date(
-          plannedEnd({ startedAt: openedAt, config, pauses: [], skips: [] }, openedAt),
-        ).toISOString(),
-        timezone,
-        locale,
-        { hour: 'numeric', minute: '2-digit' },
-      ),
-    [config, timezone, locale, openedAt],
+  const connected = integration.data?.connected === true;
+  const habits =
+    useLiveQuery(
+      async () =>
+        (await db.habits.toArray())
+          .filter((habit) => habit.status === 'active' && habit.link_type === 'calendar')
+          .sort((a, b) => a.sort_order - b.sort_order),
+      [],
+    ) ?? [];
+  const sessions = useLiveQuery(() => db.focus_sessions.toArray(), []) ?? [];
+  const blocks = useStartableBlocks(
+    habits.map((habit) => habit.id),
+    connected && online,
   );
+  // A block that starts within 5 minutes turns live while the page is open.
+  const now = useNow(connected && online);
+  const locale = i18n.language;
+  const timeZone = me.data?.timezone ?? 'UTC';
+  const today = todayIn(timeZone);
 
-  if (integration.isPending) return <PageLoader />;
+  if (integration.isPending && online) return <PageLoader />;
 
-  if (!connected) {
+  if (!connected && online) {
     return (
-      <Page title={t('title')} description={t('subtitle')}>
+      <PageTemplate title={t('title')} description={t('subtitle')}>
         <EmptyState
-          illustration={<SessionsLockedCalendarIllustration />}
+          illustration="sessions-locked-calendar"
           title={t('locked.title')}
-          body={t('locked.body')}
           action={
             <Button
-              size={48}
-              disabled={!online}
-              loading={connect.isPending}
+              type="button"
+              icon={CalendarPlus}
+              {...(connect.isPending ? blockedBy(t('list.connecting')) : {})}
               onClick={() => connect.mutate()}
             >
               {t('locked.cta')}
             </Button>
           }
-        />
-        <Note variant="centered">{t('locked.note')}</Note>
-      </Page>
+        >
+          {t('locked.body')}
+        </EmptyState>
+      </PageTemplate>
     );
   }
 
-  async function onStart() {
-    if (!selectedHabit) return;
-    await start({
-      habitId: selectedHabit.id,
-      habitTitle: selectedHabit.title,
-      config,
-      presetId: selectedPreset && presetId !== 'custom' ? selectedPreset.id : null,
-      eventInstance: linkBlock ? (block?.id ?? null) : null,
-    });
-    await navigate('/sessions/active');
-  }
+  const prepare = (habit: Habit) => void navigate(`/sessions/setup?habit=${habit.id}`);
+  const startButton = (habit: Habit) => (
+    <Button
+      type="button"
+      icon={Play}
+      {...(active ? blockedBy(t('reasons.running')) : {})}
+      onClick={() => prepare(habit)}
+    >
+      {t('list.prepare')}
+    </Button>
+  );
 
-  const todaySessions = (history.data ?? []).filter(
-    (s) =>
-      formatInstant(s.started_at, timezone, 'en-CA', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }) === today,
-  );
-  const weekMinutes = Math.round(
-    (history.data ?? []).reduce((total, s) => total + s.focused_seconds, 0) / 60,
-  );
-  const habitTitle = (id: string) => (habits.data ?? []).find((h) => h.id === id)?.title ?? '';
+  const startable: { habit: Habit; block: Block }[] = [];
+  const others: { habit: Habit; reason: string }[] = [];
+  habits.forEach((habit, index) => {
+    const unavailable = unavailableReason(habit);
+    const block = blocks[index]?.data?.instance ?? null;
+    if (unavailable) others.push({ habit, reason: t(`reasons.${unavailable}`) });
+    else if (!online) others.push({ habit, reason: t('list.offlineStart') });
+    else if (block) startable.push({ habit, block });
+    else others.push({ habit, reason: t('list.noBlock') });
+  });
+
+  const todaySessions = sessions
+    .filter(
+      (session) =>
+        !session.is_deleted &&
+        formatInstant(session.started_at, timeZone, 'en-CA', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        }) === today,
+    )
+    .sort((a, b) => b.started_at.localeCompare(a.started_at));
+  const titleOf = (id: string) => habits.find((habit) => habit.id === id)?.title ?? '';
 
   return (
-    <Page title={t('title')} description={t('subtitle')}>
-      <SupportingText size="xs">{t('iosNote')}</SupportingText>
-      <SplitLayout variant="session">
-        <Stack minWidth gap="5">
-          {active ? (
-            <Banner
-              variant="info"
-              action={{
-                label: t('today:card.viewSession'),
-                onClick: () => void navigate('/sessions/active'),
-              }}
-            >
-              {t('reasons.running')}
-            </Banner>
-          ) : null}
-          {block ? (
-            <SessionCalendarBlock
-              timeLabel={t('start.liveBlock', {
-                start: formatInstant(block.start_at, timezone, locale, {
-                  hour: 'numeric',
-                  minute: '2-digit',
-                }),
-                end: formatInstant(block.end_at, timezone, locale, {
-                  hour: 'numeric',
-                  minute: '2-digit',
-                }),
-              })}
-              title={block.title}
-              linkLabel={t('start.linkToBlock')}
-              linked={linkBlock}
-              onLinkedChange={setLinkBlock}
-            />
-          ) : null}
-          <FieldGroup
-            legend={
-              <>
-                {t('start.habit')} <RequiredNote>· {t('start.required')}</RequiredNote>
-              </>
+    <PageTemplate title={t('title')} description={t('subtitle')}>
+      <Stack gap={6}>
+        {active ? (
+          <Banner
+            tone="info"
+            title={t('reasons.running')}
+            dismissLabel={t('list.dismiss')}
+            action={
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                icon={Play}
+                onClick={() => void navigate('/sessions/active')}
+              >
+                {t('list.openRunning')}
+              </Button>
             }
           >
-            <SupportingText size="xs">{t('start.onlyCalendar')}</SupportingText>
-            {(habits.data ?? []).length === 0 ? (
-              <SupportingText size="sm">{t('noHabits')}</SupportingText>
-            ) : null}
-            {(habits.data ?? []).map((habit) => {
-              const reason = unavailableReason(habit);
-              return (
-                <RadioCard
-                  key={habit.id}
-                  name="session-habit"
-                  value={habit.id}
-                  checked={habitId === habit.id}
-                  disabled={reason !== null}
-                  onChange={setHabitId}
-                  title={habit.title}
-                  description={
-                    reason
-                      ? t(`reasons.${reason}`)
-                      : (habit.calendar_series_detail?.title ?? undefined)
-                  }
-                />
-              );
-            })}
-          </FieldGroup>
-          <FieldGroup variant="title-spacious" legend={t('start.config')}>
-            <Inline variant="wrap">
-              {presetList.map((preset) => (
-                <Chip
-                  key={preset.id}
-                  size={44}
-                  selected={(selectedPreset?.id ?? '') === preset.id && presetId !== 'custom'}
-                  onClick={() => setPresetId(preset.id)}
-                >
-                  {preset.name}
-                </Chip>
-              ))}
-              <Chip
-                size={44}
-                selected={presetId === 'custom'}
-                onClick={() => setPresetId('custom')}
-              >
-                {t('start.custom')}
-              </Chip>
-            </Inline>
-            {presetId === 'custom' ? (
-              <Card compact stacked>
-                {(['work_minutes', 'break_minutes', 'cycles'] as const).map((field) => (
-                  <Inline key={field} variant="between">
-                    <FieldLabel>
-                      {t(
-                        `custom.${field === 'work_minutes' ? 'work' : field === 'break_minutes' ? 'break' : 'cycles'}`,
-                      )}
-                    </FieldLabel>
-                    <Stepper
-                      size={44}
-                      value={custom[field]}
-                      step={field === 'cycles' ? 1 : 5}
-                      min={field === 'break_minutes' ? 0 : 1}
-                      max={field === 'cycles' ? 12 : 180}
-                      decreaseLabel={`${field} −`}
-                      increaseLabel={`${field} +`}
-                      onChange={(value) => setCustom((c) => ({ ...c, [field]: value }))}
-                    />
-                  </Inline>
-                ))}
-              </Card>
-            ) : null}
-            <SupportingText size="sm">
-              {t('start.configDetail', {
-                focus: config.work_minutes,
-                break: config.break_minutes,
-                cycles: config.cycles,
-              })}{' '}
-              {t('start.endsAt', { time: endsAt })}
-            </SupportingText>
-          </FieldGroup>
-          <Button
-            size={52}
-            icon={<Play size={20} strokeWidth={1.75} aria-hidden="true" />}
-            disabled={!selectedHabit || Boolean(active)}
-            onClick={() => void onStart()}
-          >
-            {t('start.submit')}
-          </Button>
+            {t('list.runningBody', { habit: active.habitTitle })}
+          </Banner>
+        ) : null}
+        <Stack as="section" gap={3} aria-labelledby="sessions-now">
+          <Text as="h2" variant="heading3" id="sessions-now">
+            {t('list.now')}
+          </Text>
+          {habits.length === 0 ? (
+            <Text tone="muted">{t('noHabits')}</Text>
+          ) : startable.length === 0 ? (
+            <Text tone="muted">{t('list.nothingNow')}</Text>
+          ) : (
+            <Stack as="ul" gap={3}>
+              {startable.map(({ habit, block }) => {
+                const live: CalendarBlockCardLiveProps =
+                  Date.parse(block.start_at) <= now
+                    ? { live: true, liveLabel: t('list.live') }
+                    : {};
+                return (
+                  <CalendarBlockCard
+                    key={habit.id}
+                    as="li"
+                    title={block.title}
+                    start={block.start_at}
+                    end={block.end_at}
+                    habits={habit.title}
+                    locale={locale}
+                    timeZone={timeZone}
+                    {...live}
+                    action={startButton(habit)}
+                  />
+                );
+              })}
+            </Stack>
+          )}
         </Stack>
-        <SideColumn>
-          <ListSection title={t('history.today')}>
-            {todaySessions.length === 0 ? (
-              <EmptyState
-                headingLevel={3}
-                illustration={<EmptySessionsIllustration />}
-                title={t('history.empty.title')}
-                body={t('history.empty.body')}
-                compact
-              />
-            ) : (
-              todaySessions.map((session) => (
+        {others.length ? (
+          <ListSection title={t('list.others')}>
+            {others.map(({ habit, reason }, index) =>
+              online || unavailableReason(habit) ? (
                 <ListRow
-                  key={session.id}
-                  icon={<Timer size={18} strokeWidth={1.75} aria-hidden="true" />}
-                  title={habitTitle(session.habit)}
-                  subtitle={`${formatInstant(session.started_at, timezone, locale, { hour: 'numeric', minute: '2-digit' })} · ${session.source === 'manual' ? t('history.manual') : t('history.session')}`}
-                  value={duration(Math.round(session.focused_seconds / 60))}
+                  key={habit.id}
+                  as="li"
+                  divider={index > 0}
+                  title={habit.title}
+                  description={reason}
                 />
-              ))
+              ) : (
+                <ListRow
+                  key={habit.id}
+                  as="li"
+                  divider={index > 0}
+                  title={habit.title}
+                  description={reason}
+                  control="button"
+                  action={startButton(habit)}
+                />
+              ),
             )}
           </ListSection>
-          <ListSection title={t('history.week')}>
-            <ListRow
-              title={t('history.weekSummary', {
-                time: duration(weekMinutes),
-                count: history.data?.length ?? 0,
-              })}
-            />
-          </ListSection>
-        </SideColumn>
-      </SplitLayout>
-    </Page>
+        ) : null}
+        <Stack as="section" gap={3} aria-labelledby="sessions-today">
+          <Text as="h2" variant="heading3" id="sessions-today">
+            {t('history.today')}
+          </Text>
+          {todaySessions.length === 0 ? (
+            <EmptyState
+              size="card"
+              headingLevel={3}
+              illustration="empty-sessions"
+              title={t('history.empty.title')}
+              action={null}
+            >
+              {t('history.empty.body')}
+            </EmptyState>
+          ) : (
+            <Stack as="ul" gap={1} aria-label={t('history.today')}>
+              {todaySessions.map((session, index) => (
+                <SessionRow
+                  key={session.id}
+                  as="li"
+                  divider={index > 0}
+                  habit={titleOf(session.habit)}
+                  startedAt={session.started_at}
+                  endedAt={session.ended_at}
+                  focusedSeconds={session.focused_seconds}
+                  status={session.status}
+                  statusLabel={t(`list.status.${session.status}`)}
+                  planProgress={session.plan_progress_pct}
+                  planLabel={(percent) => t('list.planPercent', { percent })}
+                  noPlanLabel={t('list.noPlan')}
+                  locale={locale}
+                  timeZone={timeZone}
+                  asChild
+                >
+                  <RouterLink
+                    to={
+                      session.status === 'in_progress'
+                        ? '/sessions/active'
+                        : `/sessions/${session.id}/summary`
+                    }
+                  />
+                </SessionRow>
+              ))}
+            </Stack>
+          )}
+        </Stack>
+      </Stack>
+    </PageTemplate>
   );
 }

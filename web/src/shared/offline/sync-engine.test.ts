@@ -209,6 +209,47 @@ describe('sync engine', () => {
     ]);
   });
 
+  it('keeps an edit made while its row was being pushed and pushes it next (flow 16)', async () => {
+    await writeLocal('habit_log', 'upsert', log('raced'));
+    const bodies: { operations: { data: { value: number } }[] }[] = [];
+    server.use(
+      http.post(`${base}/sync/push`, async ({ request }) => {
+        const body = (await request.json()) as (typeof bodies)[number];
+        bodies.push(body);
+        const data = body.operations[0]?.data;
+        // The first push answers only after the person edited the same row again.
+        if (bodies.length === 1)
+          await writeLocal(
+            'habit_log',
+            'upsert',
+            log('raced', { value: 0.25, updated_at: '2026-11-09T13:09:00Z' }),
+          );
+        return HttpResponse.json({
+          results: [
+            {
+              index: 0,
+              entity: 'habit_log',
+              id: 'raced',
+              status: 'applied',
+              code: null,
+              errors: null,
+              clock_skew: false,
+              server_version: data,
+            },
+          ],
+          cursor: 'c1',
+        });
+      }),
+      http.get(`${base}/sync/pull`, () =>
+        HttpResponse.json({ changes: [], next_cursor: 'p1', has_more: false }),
+      ),
+    );
+    await runSync();
+    expect(bodies.map((body) => body.operations[0]?.data.value)).toEqual([500, 0.25]);
+    expect(await pendingCount()).toBe(0);
+    expect((await db.habit_logs.get('raced'))?.value).toBe(0.25);
+  });
+
   it('drops a refused stopwatch stop and the log it wrote (flow 09)', async () => {
     const run = {
       id: 'run-1',

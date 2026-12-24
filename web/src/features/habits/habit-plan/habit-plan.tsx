@@ -18,7 +18,7 @@ import {
   toast,
 } from '@mikairo/ui';
 import { Trash2 } from 'lucide-react';
-import { useId, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { busy } from '@/features/auth/field-copy';
 import {
@@ -48,10 +48,13 @@ export function HabitPlan({
   habitId,
   online,
   block,
+  history,
 }: {
   habitId: string;
   online: boolean;
   block: PlanBlock;
+  /** The habit's past session plans, shown below the backlog (flow 16). */
+  history?: ReactNode;
 }) {
   const { t, i18n } = useTranslation('habitDetail');
   const backlog = useBacklog(habitId, online);
@@ -66,7 +69,7 @@ export function HabitPlan({
   const locale = i18n.language;
 
   const data = backlog.data;
-  if (!data) return null;
+  if (!data) return history ?? null;
 
   const fail = (error: unknown) => {
     if (isApiError(error) && error.code === 'backlog_limit_reached')
@@ -428,6 +431,7 @@ export function HabitPlan({
       >
         {t('plan.deleteBody')}
       </ConfirmDialog>
+      {history}
     </Stack>
   );
 }
