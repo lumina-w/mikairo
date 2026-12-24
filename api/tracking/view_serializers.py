@@ -5,21 +5,39 @@ from typing import Any
 from drf_spectacular.utils import PolymorphicProxySerializer, extend_schema_field
 from rest_framework import serializers
 
-from core.enums import CategoryColor, HabitKind, LinkType, Unit
+from core.enums import (
+    Currency,
+    EvaluationHorizon,
+    Frequency,
+    HabitKind,
+    LifeAreaKey,
+    LinkType,
+    MeasureUnit,
+    ResultState,
+)
 from core.errors import ERROR_CODES
-from focus.serializers import FocusSessionSerializer, FocusSessionSyncSerializer
+from focus.serializers import (
+    FocusSessionSerializer,
+    FocusSessionSyncSerializer,
+    SessionPlanItemSerializer,
+    SessionPlanItemSyncSerializer,
+)
+from goals.serializers import MetricReadingSerializer, MetricReadingSyncSerializer
 from habits.models import HabitStatus
-from habits.serializers import decimal_field
+from habits.serializers import MomentsField, quantity_field
 from integrations.serializers import CalendarEventInstanceSerializer
-from tracking.models import NegativeStatus
-from tracking.serializers import HabitLogCreateSerializer, HabitLogSerializer
+from tracking.serializers import (
+    HabitLogCreateSerializer,
+    HabitLogSerializer,
+    StopwatchRunSerializer,
+    StopwatchRunSyncSerializer,
+)
 
 DAY_STATUSES = [
-    "met",
+    "failed",
+    "minimum",
     "partial",
-    "missed",
-    "clean",
-    "relapse",
+    "target",
     "protected",
     "not_due",
     "pending",
@@ -27,21 +45,36 @@ DAY_STATUSES = [
     "empty",
 ]
 PULL_ENTITIES = [
-    "category",
+    "subcategory",
+    "label",
+    "goal",
+    "goal_metric",
+    "metric_reading",
     "habit",
+    "habit_horizon",
     "reminder",
     "habit_log",
     "focus_session",
     "focus_preset",
+    "backlog_stage",
+    "backlog_item",
+    "session_plan_item",
+    "stopwatch_run",
     "period_result",
     "milestone",
     "notification",
 ]
-SYNC_ENTITIES = ["habit_log", "focus_session"]
+SYNC_ENTITIES = [
+    "habit_log",
+    "focus_session",
+    "stopwatch_run",
+    "session_plan_item",
+    "metric_reading",
+]
 
 
-def amount(**kwargs: Any) -> serializers.DecimalField:
-    return decimal_field(**kwargs)
+def amount(**kwargs: Any) -> serializers.IntegerField:
+    return quantity_field(**kwargs)
 
 
 class WeekInfoSerializer(serializers.Serializer):
@@ -54,22 +87,37 @@ class HabitSummarySerializer(serializers.Serializer):
     id = serializers.UUIDField()
     title = serializers.CharField()
     kind = serializers.ChoiceField(choices=HabitKind.choices)
-    category = serializers.UUIDField(allow_null=True)
-    category_color = serializers.ChoiceField(choices=CategoryColor.choices, allow_null=True)
-    unit = serializers.ChoiceField(choices=Unit.choices)
+    subcategory = serializers.UUIDField()
+    category = serializers.CharField(help_text="Key of the tree category.")
+    area = serializers.ChoiceField(choices=LifeAreaKey.choices)
+    label = serializers.UUIDField(allow_null=True)  # type: ignore[assignment]
+    unit = serializers.ChoiceField(choices=MeasureUnit.choices)
+    frequency = serializers.ChoiceField(choices=Frequency.choices)
     link_type = serializers.ChoiceField(choices=LinkType.choices)
     status = serializers.ChoiceField(choices=HabitStatus.choices)
     calendar_link_broken = serializers.BooleanField()
 
 
+class TodayHabitSummarySerializer(HabitSummarySerializer):
+    """The summary plus what the log sheet needs, so Today stands alone offline."""
+
+    currency = serializers.ChoiceField(choices=Currency.choices, allow_null=True)
+    extra_unit = serializers.ChoiceField(choices=MeasureUnit.choices, allow_null=True)
+    repeatable = serializers.BooleanField()
+    serving = quantity_field(allow_null=True, min_value=1)
+    moments = MomentsField(allow_null=True)
+    start_date = serializers.DateField(help_text="First day the habit accepts logs (R1).")
+
+
 class PeriodProgressSerializer(serializers.Serializer):
+    horizon = serializers.ChoiceField(choices=EvaluationHorizon.choices)
     period_start = serializers.DateField()
     period_end = serializers.DateField()
     total_value = amount()
-    minimum = amount(allow_null=True)
-    target = amount(allow_null=True)
-    qualifying_days = serializers.IntegerField(allow_null=True, min_value=0)
-    required_days = serializers.IntegerField(allow_null=True, min_value=0)
+    minimum = amount()
+    target = amount()
+    due_occurrences = serializers.IntegerField(min_value=0)
+    met_occurrences = serializers.IntegerField(min_value=0)
     met_minimum = serializers.BooleanField()
     met_target = serializers.BooleanField()
     at_risk = serializers.BooleanField()
@@ -88,9 +136,7 @@ class CalendarBlockSerializer(serializers.Serializer):
 class TodayProgressSerializer(serializers.Serializer):
     total_value = amount()
     logs_count = serializers.IntegerField(min_value=0)
-    checkins_done = serializers.ListField(child=serializers.IntegerField())
-    checkins_per_day = serializers.IntegerField()
-    negative_status = serializers.ChoiceField(choices=NegativeStatus.choices, allow_null=True)
+    day_state = serializers.ChoiceField(choices=ResultState.choices, allow_null=True)
     focused_minutes = serializers.IntegerField(allow_null=True, min_value=0)
 
 
@@ -100,13 +146,10 @@ class StreakSerializer(serializers.Serializer):
 
 
 class TodayHabitSerializer(serializers.Serializer):
-    habit = HabitSummarySerializer()
+    habit = TodayHabitSummarySerializer()
     is_due_today = serializers.BooleanField()
     priority = serializers.IntegerField(
-        help_text=(
-            "Ascending sort key: linked block in progress first, then the other habits. "
-            "Archived habits never appear in Today (R8)."
-        )
+        help_text=("Ascending sort key: linked block in progress first, then the other habits.")
     )
     period = PeriodProgressSerializer()
     today = TodayProgressSerializer()
@@ -164,13 +207,13 @@ class WeekCountersSerializer(serializers.Serializer):
 
 class WeekHabitSerializer(serializers.Serializer):
     habit = HabitSummarySerializer()
-    cells = DayCellSerializer(many=True, min_length=7, max_length=7)  # type: ignore[call-arg]
+    cells = DayCellSerializer(many=True, min_length=1, max_length=7)  # type: ignore[call-arg]
     counters = WeekCountersSerializer()
 
 
 class WeekSerializer(serializers.Serializer):
     week = WeekInfoSerializer()
-    days = serializers.ListField(child=serializers.DateField(), min_length=7, max_length=7)
+    days = serializers.ListField(child=serializers.DateField(), min_length=1, max_length=7)
     habits = WeekHabitSerializer(many=True)
     report_available = serializers.BooleanField()
 
@@ -229,7 +272,14 @@ class SyncDeleteSerializer(serializers.Serializer):
 
 SYNC_DATA = PolymorphicProxySerializer(
     component_name="SyncOperationData",
-    serializers=[HabitLogCreateSerializer, FocusSessionSyncSerializer, SyncDeleteSerializer],
+    serializers=[
+        HabitLogCreateSerializer,
+        FocusSessionSyncSerializer,
+        StopwatchRunSyncSerializer,
+        SessionPlanItemSyncSerializer,
+        MetricReadingSyncSerializer,
+        SyncDeleteSerializer,
+    ],
     resource_type_field_name=None,
 )
 # Components emitted by the logs and sessions endpoints, plus null.
@@ -237,6 +287,9 @@ SERVER_VERSION = {
     "oneOf": [
         {"$ref": "#/components/schemas/HabitLog"},
         {"$ref": "#/components/schemas/FocusSession"},
+        {"$ref": "#/components/schemas/StopwatchRun"},
+        {"$ref": "#/components/schemas/SessionPlanItem"},
+        {"$ref": "#/components/schemas/MetricReading"},
         {"type": "null"},
     ]
 }
@@ -279,6 +332,12 @@ class SyncResultSerializer(serializers.Serializer):
             return None
         if obj["entity"] == "habit_log":
             return HabitLogSerializer(row).data
+        if obj["entity"] == "stopwatch_run":
+            return StopwatchRunSerializer(row).data
+        if obj["entity"] == "session_plan_item":
+            return SessionPlanItemSerializer(row).data
+        if obj["entity"] == "metric_reading":
+            return MetricReadingSerializer(row).data
         return FocusSessionSerializer(row).data
 
 

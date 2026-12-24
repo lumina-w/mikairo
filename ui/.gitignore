@@ -2,7 +2,6 @@ node_modules/
 dist/
 coverage/
 storybook-static/
-storybook-astro-static/
 playwright-report/
 test-results/
 *.tgz

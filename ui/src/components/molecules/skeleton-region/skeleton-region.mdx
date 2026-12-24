@@ -1,0 +1,251 @@
+import { Skeleton } from '@/components/atoms/skeleton';
+import * as SkeletonRegionStories from './skeleton-region.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={SkeletonRegionStories} />
+
+# SkeletonRegion
+
+## Overview
+
+**Status:** `beta`
+
+SkeletonRegion is the one loading state of a layout: still skeleton blocks in the shape of the content, under a thin bar that crosses the top while the content loads. It waits `timing-loading-delay` (400 ms) before it appears, so a fast load shows nothing, then fades in. Its skeletons sit in an `aria-busy` part, and it says its `label` once in a status message beside that part, so screen readers that hold back busy content still read it. It is built from this library component:
+
+- [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): holds the `label` in a `status`, read by screen readers and not shown.
+
+The product passes the blocks as `children`: [Skeleton](?path=/docs/atoms-skeleton--docs) shapes, or a ready-made skeleton such as [HabitCardSkeleton](?path=/docs/molecules-habitcardskeleton--docs).
+
+## When to use
+
+- **Content whose shape is known loads:** a list, a group of cards or a profile header.
+- **A whole page that loads, before or after signing in:** Use [PageLoading](?path=/docs/templates-pageloading--docs) instead; it already holds a region with the title and habit cards.
+- **A short wait of unknown shape:** Use a [Spinner](?path=/docs/atoms-spinner--docs) instead.
+- **An action that runs after a click:** Use the `loading` state of [Button](?path=/docs/atoms-button--docs) instead.
+
+## Anatomy
+
+1. **Region:** a `div` with 12 px of top padding, so the bar never covers the content, holding the status and an `aria-busy="true"` part that stacks the children in a column with a 12 px gap. It stays transparent for `timing-loading-delay` (400 ms), then fades in over `motion-duration-micro` (150 ms).
+2. **Status:** a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) `span` with `role="status"` that holds `label`.
+3. **Bar:** a 3 px track across the top of the region, rounded and `aria-hidden`. Inside it a rounded bar in `action`, two fifths of the width, crosses from left to right every `motion-duration-loading-bar` (1400 ms), easing in and out.
+4. **Skeletons:** the `children`, still [Skeleton](?path=/docs/atoms-skeleton--docs) blocks in the shape of the content.
+
+<ThemePreview of={SkeletonRegionStories.Playground} layout="light" />
+
+## Variants
+
+SkeletonRegion has one variant: the bar on top, the skeletons under it.
+
+### Default
+
+The only variant: the bar on top, the skeletons in the shape of the content under it.
+
+**When to use:** every part of a page whose content loads and whose shape is known.
+
+**When not to use:** a short wait of unknown shape; use a [Spinner](?path=/docs/atoms-spinner--docs).
+
+<ThemePreview of={SkeletonRegionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar', token: '--mk-color-action', utility: 'bg-action' },
+    { part: 'Blocks', component: 'Atoms/Skeleton', token: '--mk-color-skeleton' },
+  ]}
+/>
+
+## Sizes
+
+SkeletonRegion has no size scale: it takes the width of its container and the height of its skeletons.
+
+### Default
+
+As wide as its container, or as `className` sets, and as tall as the skeletons it holds. The bar always spans the full width, whatever the region holds, such as three lines of a list.
+
+**When to use:** every loading part of a layout, sized by the content it stands for.
+
+**When not to use:** a whole layout loading at once; use PageLoading.
+
+<ThemePreview of={SkeletonRegionStories.List} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Bar track', utility: 'h-0.75 inset-x-0', value: '3 px, full width' },
+    { part: 'Bar', utility: 'w-2/5', value: 'two fifths' },
+  ]}
+/>
+
+## States
+
+SkeletonRegion has one state: loading. The product removes it when the content arrives.
+
+### Loading
+
+For the first 400 ms nothing shows; then the region fades in and the bar crosses the top again and again while the skeletons stay still. With reduced motion the region waits the same 400 ms and appears with the reduced fade, and the bar stops as a full-width line in `action-subtle`.
+
+**When to use:** from the moment the request starts until the content arrives.
+
+**When not to use:** after the content arrives or fails; show the content or its error.
+
+<ThemePreview of={SkeletonRegionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Delay', token: '--mk-timing-loading-delay', utility: 'animate-loading-in' },
+    { part: 'Entrance', token: '--mk-motion-duration-micro' },
+    { part: 'Entrance, reduced motion', token: '--mk-motion-reduced-fade' },
+    { part: 'Bar sweep', token: '--mk-motion-duration-loading-bar' },
+    { part: 'Bar, reduced motion', token: '--mk-color-action-subtle' },
+  ]}
+/>
+
+## Responsive
+
+The region takes the width of its container at every size.
+
+### Phone
+
+Below 768 px the region fills the column, and the skeletons take the shape of the phone layout.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SkeletonRegionStories.List} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Region', utility: 'flex flex-col', value: 'width of the column' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes in the region; the skeletons follow the layout they stand for.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SkeletonRegionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Skeletons', component: 'Atoms/Skeleton', value: 'shape of the content' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the bar keeps the full width of the region.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SkeletonRegionStories.List} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Bar', utility: 'absolute inset-x-0 top-0', value: 'full width' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Top padding', token: '--mk-space-3', utility: 'pt-3' },
+    { part: 'Bar', token: '--mk-radius-full', utility: 'rounded-full' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SkeletonRegionStories} />
+
+`label` is required: it says what loads, once, in the region's `status`. `children` are the skeletons, in the shape of the content. `className` adds layout to the region, such as a width, a gap or a border; it never restyles the bar. The region knows nothing of the request: the product shows it while the content loads and swaps it for the content when it arrives.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The skeletons sit in an `aria-busy` part beside the status, and the bar and every skeleton are `aria-hidden`, so the label is the only text of the region.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving content that starts on its own and lasts more than five seconds can be stopped. Only the bar moves, and it stops under `prefers-reduced-motion`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The label sits in a `status`.
+
+SkeletonRegion has no keyboard interaction.
+
+## Content
+
+- **Label:** says what loads, such as Loading today or Loading your goals; translated by the product.
+- **Skeletons:** follow the shape of the content that will replace them, line for line and card for card.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name what loads.
+        <PracticeExample>
+          <code>{'label="Loading today"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the status unnamed.
+        <PracticeExample>
+          <code>{'label=""'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use one region for the part that loads.
+        <PracticeExample>
+          <code>{'<SkeletonRegion label="Loading today">{cards}</SkeletonRegion>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wrap each skeleton in its own region.
+        <PracticeExample>
+          <code>{'<SkeletonRegion …><Skeleton /></SkeletonRegion><SkeletonRegion …>…'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the skeletons still.
+        <PracticeExample>
+          <Skeleton width="8rem" />
+        </PracticeExample>
+      </td>
+      <td>
+        Animate a skeleton.
+        <PracticeExample>
+          <code>{'<Skeleton className="animate-pulse" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Swap it for the content when it arrives.
+        <PracticeExample>
+          <code>{'{loading ? <SkeletonRegion …/> : content}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Add a spinner inside it.
+        <PracticeExample>
+          <code>{'<SkeletonRegion …><Spinner />…</SkeletonRegion>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

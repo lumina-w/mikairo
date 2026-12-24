@@ -39,6 +39,14 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 ## MVP (backend deliverables)
 
 - [ ] Repository setup: `dev` and `stg`, branch protection (required checks on `dev`), GitHub environments `staging` and `production` with the deploy secrets and variables (`deploy/DEPLOYMENT.md`), `@lumina-w/dev-standards`, CI (`ci.yml` with `gate`, gitleaks, commitlint, PR title, base validation)
+- [ ] Onboarding redesign (defined on 18-12-2026; API built, flow 03; the web steps are built on `@mikairo/ui` since 22-12-2026, with the gaps listed in `web/docs/roadmap.md`): personal details with birth date and a minimum age of 18, a password for Google accounts, mandatory profiling questions, a personalized starting point and answers editable in Settings › Profile. Detail: [`product/onboarding.md`](product/onboarding.md). Depends on: the approved copy (es and en) and the life-area tree being seeded for the first habit step.
+- [ ] Life-area tree, labels, units, session plans and stopwatch (defined on 18-12-2026, ADR 0020; the API of the tree, labels, units, the habit core of flows 06, 07, 08 and 10, the stopwatch of flow 09 and the calendar connection of flow 12 is built; the backlog and session plans of flows 15 and 16 and the R29 groups of the reports are built too; the CSV import left the MVP; the new navigation waits for its screens): 8 areas, 27 categories and 138 subcategories plus "Otro", labels, 11 units with an informational extra unit, a backlog and a plan per session for calendar habits, a stopwatch for free habits, group evaluation and the new navigation. Detail: [`product/life-area-tree.md`](product/life-area-tree.md), [`product/navigation.md`](product/navigation.md), rules R21 to R31 of [`product/business-rules.md`](product/business-rules.md). Depends on: the English names of the tree and the suggested values, the screen designs, then the data model and the contract.
+
+- [ ] Goals (ADR 0019 section 8, user flows in [`flows/`](flows/README.md)): creating a goal (flow 13) has its API built, with metrics, sub-goals, linked habits and the horizon lock; following and closing it (flow 14: readings, progress against the expected pace, closing window, goal coins, lock, archive and reschedule) has its API built on 19-12-2026, and so has the calendar habit backlog (flow 15: stages, items, order, done, and the plan progress metric) on the same day. The focus session (flow 16: block window, no manual sessions, session plans pushed offline) has its API built on 19-12-2026 too, and so have the reports (flow 17: weekly, monthly and quarterly reports with R29 groups and a live preview, replacing the Dashboard), and so have milestones and notifications (flow 18: milestones in days, weeks or months by frequency, messages by kind and unit, revoked milestones drop their notice, `habit_horizon_closed`, `limit_proposal` and `goal_progress` notices, read notices purged after 90 days). So has the shop (flow 19: coins by frequency and result with a failure deduction, the horizon bonus, freezes per ADR 0019 with four new error codes, and the goal lock repurchase), on 19-12-2026. So has the installable and offline app (flow 20: outcome metric readings pushed offline as `metric_reading`), on 19-12-2026; its web parts (install offer, manifest, persistent storage, pending read marks, sync indicator, installability test) are in `web/docs/roadmap.md`. So has profile and settings (flow 4: the week start history with a transition week, `week_starts` on `/me`), on 19-12-2026; its web screens are built since 21-12-2026. So has account privacy (flow 5: complete export, `export_ready` notice, sensitive consent pause, policy renewal, consent history), on 19-12-2026; its screens wait for their components. So has the revision of flow 6 (create a habit: retry-safe creation with `Idempotency-Key`, a prorated first week, limits of 100 habits, 30 own subcategories and 50 labels), on 20-12-2026; its web screen is built since 22-12-2026, and so are the habit list, detail and edit of flow 7 (`web/docs/roadmap.md`). The other web screens wait for their `@mikairo/ui` components; the web builds them flow by flow (next: flow 8, log the day).
+- [x] End to end backend audit (20-12-2026): the account purge no longer fails on cascaded rows that write sync tombstones and one failing account no longer blocks the rest; a removed future habit horizon reaches devices as a `habit_horizon` tombstone; pulled habits show the horizon in force today; `DELETE /me` is throttled by `account_delete`; a malformed cursor on the REST lists answers `400 invalid_cursor`; a report and its notice are written in one transaction; `api/uv.lock` relocked (allauth 65.23.2; the `mypy` and `djangorestframework-stubs` pins went back to the locked 1.19.1 and 3.16.9, the newer ones need `django-stubs` 6); dead code removed; contract error codes and the api docs aligned with the code. Its open items were closed by the first beta (next item).
+- [x] API first beta (21-12-2026), contract `1.0.0-beta.1`: `SET_NULL` cascades take a new `change_seq` (focus session block and preset, stopwatch log), a concurrent replay of one client id answers the replay, focus session and log `PATCH`/`DELETE` lock the row, all-day events start at the user's local midnight, view logic moved into services and the sync pull query count no longer grows with the habits; tests prove every route refuses anonymous callers and every `{id}` route answers 404 for another user's object; SR-4 absolute session lifetime (180 days) and SR-13 audit retention (one year) enforced; `GoalLock.horizon` choices; catalogs regenerated without obsolete messages (gettext added to the dev image); `PRODUCT_NAME` is Mi Kairo and the catalog seed copy matches the MVP (`seed_catalog --sync` updates existing rows); `api/README.md`. `check --deploy` with production settings is clean (every shared choice set has its own schema name); a security review of the beta changes found nothing.
+
+- [x] Contract: `Problem.current` (`409 stale_update`) is an open object (`additionalProperties: true`) since 23-12-2026, so the generated web type can read the server version without a cast. Left for `web`: regenerate its types and drop the cast.
 
 ## Production operations
 
@@ -153,11 +161,49 @@ screens and never keeps a look-alike, a copy, its own CSS or hard-coded
 values; a missing component is proposed, approved by the owner, built in the
 library and only then used.
 
-State on 13-12-2026: `ui/` is the private workspace package `@mikairo/ui`
-1.1.0 with 43 React components (`src/components/atoms` and `molecules`) and
-21 Astro components (`src/astro`), and no consumer. `web` keeps 182 files of
-its own components in `src/shared/ui`, `page` 60 Astro components and `docs`
-35, each with its own tokens, whose values differ from the library's.
+Current state (18-12-2026): `ui/` is the private workspace package
+`@mikairo/ui` 1.1.0, with the eight Foundations pages, the Brand files guide,
+16 atoms and 11 molecules. `web`, `page` and `docs` take their favicons and
+app icons from its generated brand files (`ui/scripts/sync-brand-files.mjs`);
+otherwise they keep their own components and tokens until their screens are
+rebuilt on the library. Since then `web` declares `@mikairo/ui` and builds
+auth, the onboarding, part of Settings and every loading state on it.
+
+In progress on `feature/app-improvements` (PR #226, a draft, 22-12-2026):
+
+- [ ] Docs page standard (Button pilot approved on 22-12-2026; the standard is
+  `docs/engineering-standard/design-system-documentation-standard.md` of
+  engineering-standards, amended locally on branch
+  `docs/component-docs-page-standard` and waiting for the owner's review
+  before its push and PR). Migrated: Button, CalendarCell, Card and
+  CategoryDot. Left, one at a time with whole-page screenshots at 390, 800
+  and 1440 px before the next: Checkbox, Chip, CoinAmount, ColorSwatch,
+  CountBadge, CycleDots, DayDot, Divider, DragHandle, Icon, IconButton,
+  Illustration, Input, Label, Link, Logo, Option, Popover, ProgressBar,
+  ProgressRing, Radio, Segment, Skeleton, Spinner, Stack, StatusControl,
+  StatusPill, StreakFlame, Switch, Tab, Text, Textarea, TimeDisplay,
+  TimeOption, Tooltip and VisuallyHidden; then molecules, organisms and
+  templates. Each page leaves `legacyPages` and cites its WCAG criteria in
+  its test titles (no `Verified by` on any page). Button's page is frozen
+  (owner): only changes the owner authorizes by name.
+- [ ] Foundations criteria still "Not yet verified by a test", each closed
+  with its test when its page migrates: Colors 1.4.1, Elevation 1.4.11
+  (forced-colors borders), Motion 2.3.1, Spacing 1.4.10 (320 px reflow),
+  Typography 1.4.4 and 1.4.12, and Brand's streak dot on an action fill
+  (no contrast pair).
+- [ ] Responsive (U7): stage 1 is committed (named container sizes, the new
+  size tokens, `fullWidth` deprecated on Tabs and SegmentedControl). Left:
+  whole-page screenshots of the stage 1 components; the layout pieces
+  (Avatar, Menu groups, AccountMenu, LegalLinks, the SideNav and AuthShell
+  footer, BottomNav More, the AppHeader account trigger); `web` still
+  passes `fullWidth` and must drop it (W7). GroupResultCard moves from
+  `@lg` (512 px) to a named size when its page migrates.
+- [ ] Waiting for the owner: the Foundations and Guides reorganization
+  proposal; wiring the docs checks into the Claude Code hooks and lefthook
+  (`.claude/settings.json`, `lefthook.yml`); the review of the
+  engineering-standards amendments before their push and PR. Decided on
+  24-12-2026 (owner): `web` uses library components only, always; a
+  component the library lacks is built in `ui` first, then `web` takes it.
 
 Foundation (phase 2):
 
@@ -179,13 +225,15 @@ Foundation (phase 2):
 
 Catalog (phase 3):
 
-- [ ] 4. Inventory every visual element of `web/src/shared/ui`,
-  `page/src/components` and `docs/src/components` against the library: same
-  component, variant of one, or missing.
+- [ ] 4. Inventory every visual element of `page/src/components` and
+  `docs/src/components` against the library: same component, variant of
+  one, or missing. `web` needs none: it has no components of its own since
+  24-12-2026.
 - [ ] 5. For each missing one, an issue with the proposal (name, atomic
   level, props, variants, states, accessibility, where it is used), the
-  owner's approval, then the component in the library, in React and, where
-  `page` or `docs` need it, in `./astro/*`. Organisms and templates included.
+  owner's approval, then the component in the library in React. Astro
+  consumers use the same components through `@astrojs/react`. Organisms
+  and templates included.
 
 Consumers (phase 4), one pull request per component and per atomic layer:
 
@@ -195,10 +243,11 @@ Consumers (phase 4), one pull request per component and per atomic layer:
 - [ ] 7. `page`: the same for its 60 Astro components, keeping the CSP
   (`style-src 'self'`) and the visual design of the owner
   (`page/docs/roadmap.md`).
-- [ ] 8. `web`: the same for `src/shared/ui`, layer by layer (atoms,
+- [x] 8. `web`: the same for `src/shared/ui`, layer by layer (atoms,
   molecules, organisms, templates), keeping the 200 KB budget, the offline
   behaviour and the end-to-end and accessibility suites green
-  (`web/docs/roadmap.md`).
+  (`web/docs/roadmap.md`). Done on 24-12-2026: every screen uses
+  `@mikairo/ui` only, `src/shared/ui` and the web Storybook are gone.
 - [ ] 9. Enforcement: a lint rule in the three consumers that refuses local
   visual components, hard-coded colours, spacing, radii and fonts, and CSS
   outside the library's tokens; the emails and templates of `api` use the
@@ -220,7 +269,7 @@ Read-only audit of this repository against engineering-standards v1.14.1, taken 
 
 ### 3. Path standard
 
-- [ ] `pyproject.toml` has no `ban-relative-imports = "all"` / `TID252`; 224 relative imports in `api/` (excluding migrations), e.g. `api/tracking/services/export.py:3 from ..models import` - enable TID252 and rewrite.
+Nothing open: `ban-relative-imports = "all"` and `TID` are on in `api/pyproject.toml`.
 
 ### 4. Pull request flow into dev (wiring)
 

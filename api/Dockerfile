@@ -34,6 +34,10 @@ RUN --mount=from=uv,source=/uv,target=/bin/uv \
 
 FROM deps AS dev
 COPY --from=uv /uv /usr/local/bin/uv
+# GNU gettext for `pnpm --filter api run i18n` (makemessages, compilemessages).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gettext \
+    && rm -rf /var/lib/apt/lists/*
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-install-project
 ENV PYTHONDONTWRITEBYTECODE=1 \

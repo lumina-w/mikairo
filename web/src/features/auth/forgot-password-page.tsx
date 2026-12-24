@@ -1,53 +1,105 @@
-import { AppLink } from '@/shared/ui/molecules/app-link';
-import { StackedForm } from '@/shared/ui/molecules/stacked-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Banner, Button, FormField, Link, Stack, Text } from '@mikairo/ui';
+import { RefreshCw, Send } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/shared/ui/atoms/button';
-import { Banner } from '@/shared/ui/molecules/banner';
-import { TextField } from '@/shared/ui/molecules/text-field';
-import { AuthTemplate } from '@/shared/ui/templates/auth-template';
+import { Link as RouterLink } from 'react-router';
+import { AuthPage } from '@/features/auth/auth-page';
+import { busy, EMAIL_MAX_LENGTH, fieldProps, useFieldCopy } from '@/features/auth/field-copy';
+import { LanguageSwitch } from '@/features/auth/language-switch';
 import { recoverSchema, type RecoverValues } from '@/features/auth/schemas';
 import { usePasswordRequest } from '@/features/auth/use-auth';
 
-/** Recover (3f): the success message never reveals whether the account exists. */
+/**
+ * Ask for the link (flow 02, steps 1 and 2). The answer never reveals whether the account
+ * exists, and the form stays so the person can fix a typo.
+ */
 export function ForgotPasswordPage() {
   const { t } = useTranslation('auth');
+  const copy = useFieldCopy();
   const request = usePasswordRequest();
   const form = useForm<RecoverValues>({
     resolver: zodResolver(recoverSchema),
     mode: 'onTouched',
     defaultValues: { email: '' },
   });
-  const error = form.formState.errors.email?.message;
+  const onSubmit = form.handleSubmit((values) => request.mutate(values.email));
+  const backToLogin = (
+    <Link asChild variant="standalone">
+      <RouterLink to="/login">{t('recover.backToLogin')}</RouterLink>
+    </Link>
+  );
+
   return (
-    <AuthTemplate
+    <AuthPage
       title={t('recover.title')}
       subtitle={t('recover.subtitle')}
+      banner={
+        request.isSuccess ? (
+          <Banner
+            key="sent"
+            tone="success"
+            title={t('ui.bannerTitles.sent')}
+            dismissLabel={t('ui.dismiss')}
+            action={backToLogin}
+            onDismiss={() => request.reset()}
+          >
+            {t('recover.sent')}
+          </Banner>
+        ) : request.isError ? (
+          <Banner
+            key="error"
+            tone="error"
+            title={t('ui.bannerTitles.generic')}
+            dismissLabel={t('ui.dismiss')}
+            action={
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={RefreshCw}
+                onClick={() => void onSubmit()}
+              >
+                {t('ui.tryAgain')}
+              </Button>
+            }
+            onDismiss={() => request.reset()}
+          >
+            {t('errors.generic')}
+          </Banner>
+        ) : undefined
+      }
       footer={
-        <AppLink to="/login" variant="inline">
-          {t('recover.backToLogin')}
-        </AppLink>
+        <>
+          <Text as="p" variant="bodySm" tone="muted">
+            {backToLogin}
+          </Text>
+          <LanguageSwitch />
+        </>
       }
     >
-      {request.isSuccess ? <Banner variant="info">{t('recover.sent')}</Banner> : null}
-      {request.isError ? <Banner variant="error">{t('errors.generic')}</Banner> : null}
-      <StackedForm
-        onSubmit={(event) =>
-          void form.handleSubmit((values) => request.mutate(values.email))(event)
-        }
+      <Stack
+        as="form"
+        gap={4}
+        noValidate
+        aria-label={t('recover.submit')}
+        onSubmit={(event) => void onSubmit(event)}
       >
-        <TextField
-          label={t('login.email')}
+        <FormField
           type="email"
+          label={t('login.email')}
+          helper={t('recover.emailHelper')}
+          placeholder={t('ui.emailPlaceholder')}
           autoComplete="email"
-          error={error ? t(`errors.${error}`) : undefined}
-          {...form.register('email')}
+          required
+          maxLength={EMAIL_MAX_LENGTH}
+          errorMessages={copy.emailMessages}
+          error={copy.message(form.formState.errors.email?.message)}
+          {...fieldProps(form.register('email'))}
         />
-        <Button type="submit" size={48} fullWidth loading={request.isPending}>
+        <Button type="submit" icon={Send} fullWidth {...busy(request.isPending, t('ui.sending'))}>
           {t('recover.submit')}
         </Button>
-      </StackedForm>
-    </AuthTemplate>
+      </Stack>
+    </AuthPage>
   );
 }

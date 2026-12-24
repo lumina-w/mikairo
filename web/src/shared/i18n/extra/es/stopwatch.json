@@ -1,0 +1,82 @@
+{
+  "page": {
+    "title": "Cronómetro",
+    "description": "Mide el tiempo de un hábito libre que se cuenta en minutos.",
+    "loading": "Cargando el cronómetro"
+  },
+  "empty": {
+    "title": "Aún no tienes hábitos para medir",
+    "body": "El cronómetro mide hábitos libres que se cuentan en minutos.",
+    "action": "Crear hábito"
+  },
+  "picker": {
+    "legend": "Hábito a medir",
+    "empty": "No tienes hábitos libres que se cuenten en minutos."
+  },
+  "panel": {
+    "start": "Iniciar",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "stop": "Detener",
+    "discard": "Descartar",
+    "paused": "En pausa",
+    "pickFirst": "Elige un hábito para empezar",
+    "loggedToday": "Este hábito ya tiene su registro de hoy. Edítalo en Hoy."
+  },
+  "elapsed": {
+    "hours_one": "{{count}} hora",
+    "hours_other": "{{count}} horas",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos",
+    "seconds_one": "{{count}} segundo",
+    "seconds_other": "{{count}} segundos"
+  },
+  "progress": {
+    "label": "{{habit}} hoy",
+    "text": "{{value}} de {{max}} {{unit}}"
+  },
+  "discardDialog": {
+    "title": "¿Descartar el cronómetro?",
+    "body": "El tiempo medido no se registra.",
+    "confirm": "Descartar",
+    "cancel": "Seguir midiendo",
+    "close": "Cerrar"
+  },
+  "stopSheet": {
+    "title": "Registrar el tiempo",
+    "measured_one": "Mediste {{count}} minuto de {{habit}}.",
+    "measured_other": "Mediste {{count}} minutos de {{habit}}.",
+    "minutes": "Minutos a registrar",
+    "decrease": "Restar un minuto",
+    "increase": "Sumar un minuto",
+    "minimumReached": "Un registro lleva al menos 1 minuto",
+    "maximumReached": "1440 minutos es lo máximo que registra una medición",
+    "minutesText_one": "{{value}} minuto",
+    "minutesText_other": "{{value}} minutos",
+    "save": "Guardar",
+    "back": "Volver",
+    "close": "Cerrar",
+    "value": "Cantidad",
+    "valueMissing": "Escribe la cantidad",
+    "moment": "Momento",
+    "note": "Nota",
+    "noteHelper": "Lo que hiciste, para tu propio registro",
+    "notePlaceholder": "Leí dos capítulos antes del trabajo",
+    "noteCounter": "{{length}} de {{max}} caracteres",
+    "required": "Completa este campo",
+    "saving": "Guardando el registro",
+    "valueHelper": "Lo que avanzaste mientras medías",
+    "valuePlaceholder": "10"
+  },
+  "saved_one": "Registraste {{count}} minuto de {{habit}}.",
+  "saved_other": "Registraste {{count}} minutos de {{habit}}.",
+  "discarded": "Descartaste el cronómetro.",
+  "notification": {
+    "body": "El cronómetro corre desde las {{time}}."
+  },
+  "mini": {
+    "phase": "Cronómetro",
+    "paused": "En pausa",
+    "time": "{{elapsed}} medidos"
+  }
+}

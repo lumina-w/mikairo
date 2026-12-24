@@ -1,0 +1,5 @@
+{
+  "counter": "{{met}} of {{scheduled}} met",
+  "habitColumn": "Habit",
+  "noneScheduled": "n/a"
+}

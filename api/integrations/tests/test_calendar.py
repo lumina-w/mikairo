@@ -2,11 +2,14 @@
 
 from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlsplit
+from uuid import uuid4
 
 import pytest
+from allauth.socialaccount.models import SocialAccount
 
 from core import crypto
 from core.models import AuditAction, AuditLog
+from goals.tests.helpers import make_goal
 from habits.models import Habit
 from integrations.models import (
     CalendarConnection,
@@ -17,7 +20,7 @@ from integrations.models import (
 from integrations.providers.google import SCOPE, ProviderError, SyncResult, TokenSet
 from integrations.services.sync import sync_connection
 from integrations.signals import calendar_link_broken, calendar_sync_error
-from tracking.tests.helpers import TODAY, make_habit
+from tracking.tests.helpers import TODAY, make_habit, subcategory
 
 pytestmark = pytest.mark.django_db
 
@@ -29,11 +32,12 @@ class FakeProvider:
     scopes = [SCOPE]
     revoked: list = []
     fail: str | None = None
+    calendars: list = []
 
-    def authorization_url(self, state, challenge):
+    def authorization_url(self, state, challenge, login_hint=""):
         from integrations.providers.google import GoogleCalendarProvider
 
-        return GoogleCalendarProvider().authorization_url(state, challenge)
+        return GoogleCalendarProvider().authorization_url(state, challenge, login_hint)
 
     def exchange_code(self, code, verifier):
         assert verifier
@@ -50,10 +54,7 @@ class FakeProvider:
         FakeProvider.revoked.append(token)
 
     def list_calendars(self, token):
-        return [
-            {"id": "ana@example.com", "name": "Ana", "color": "#111", "primary": True},
-            {"id": "work@group", "name": "Work", "color": "#222", "primary": False},
-        ]
+        return list(self.calendars)
 
     def sync_events(self, token, calendar_id, sync_token, start, end):
         if self.expired and sync_token:
@@ -63,6 +64,12 @@ class FakeProvider:
             self.full_events if (not sync_token and self.full_events is not None) else self.events
         )
         return SyncResult(events=list(events), next_sync_token=f"tok-{calendar_id}")
+
+
+CALENDARS = [
+    {"id": "ana@example.com", "name": "Ana", "color": "#111", "primary": True},
+    {"id": "work@group", "name": "Work", "color": "#222", "primary": False},
+]
 
 
 def event(eid, series=None, start=None, hours=2, status="confirmed", title="Focus block"):
@@ -83,14 +90,17 @@ def event(eid, series=None, start=None, hours=2, status="confirmed", title="Focu
 def fake(monkeypatch):
     FakeProvider.events, FakeProvider.full_events, FakeProvider.expired = [], None, False
     FakeProvider.scopes, FakeProvider.revoked, FakeProvider.fail = [SCOPE], [], None
+    FakeProvider.calendars = list(CALENDARS)
     monkeypatch.setattr("integrations.services.oauth.get_provider", lambda *a: FakeProvider())
     monkeypatch.setattr("integrations.services.sync.get_provider", lambda *a: FakeProvider())
     monkeypatch.setattr("django.db.transaction.on_commit", lambda func, **kw: func())
     return FakeProvider
 
 
-def connect(client):
-    url = client.post("/api/v1/integrations/google-calendar/connect").json()["authorization_url"]
+def connect(client, **body):
+    url = client.post("/api/v1/integrations/google-calendar/connect", body, format="json").json()[
+        "authorization_url"
+    ]
     state = parse_qs(urlsplit(url).query)["state"][0]
     return client.get(
         "/api/v1/integrations/google-calendar/callback", {"code": "c", "state": state}
@@ -106,6 +116,16 @@ class TestOAuth:
         assert query["scope"] == [SCOPE]
         assert query["code_challenge_method"] == ["S256"] and query["code_challenge"][0]
         assert query["access_type"] == ["offline"] and query["state"][0]
+        assert "login_hint" not in query
+
+    def test_google_sign_in_account_is_preselected(self, auth_client, user):
+        SocialAccount.objects.create(
+            user=user, provider="google", uid="123", extra_data={"email": "ana.g@example.com"}
+        )
+        url = auth_client.post("/api/v1/integrations/google-calendar/connect").json()[
+            "authorization_url"
+        ]
+        assert parse_qs(urlsplit(url).query)["login_hint"] == ["ana.g@example.com"]
 
     def test_callback_stores_encrypted_tokens_and_sources(self, auth_client, user, fake):
         fake.events = [event("e1")]
@@ -244,7 +264,7 @@ class TestSync:
 
 
 class TestSourcesSeriesEvents:
-    def test_excluding_a_source_deletes_its_cache_and_breaks_links(self, auth_client, user, fake):
+    def test_excluding_a_source_drops_its_events_and_breaks_links(self, auth_client, user, fake):
         fake.events = [event("i1", series="s1")]
         connect(auth_client)
         source = CalendarSource.objects.get(is_primary=True)
@@ -257,7 +277,11 @@ class TestSourcesSeriesEvents:
             f"/api/v1/integrations/calendar/sources/{source.id}", {"included": False}
         )
         assert response.status_code == 200 and response.json()["included"] is False
-        assert not CalendarEventSeries.objects.exists()
+        assert not CalendarEventInstance.objects.exists()
+        # The linked series stays, inactive, so including the calendar again revives it.
+        assert list(CalendarEventSeries.objects.values_list("id", "is_active")) == [
+            (series.id, False)
+        ]
         habit.refresh_from_db()
         assert habit.calendar_link_broken
 
@@ -289,20 +313,25 @@ class TestSourcesSeriesEvents:
         connect(auth_client)
         series = CalendarEventSeries.objects.get()
         payload = {
-            "kind": "positive",
+            "subcategory": str(subcategory().id),
+            "goal": str(make_goal(user, subcategory()).id),
             "title": "Deep work",
             "link_type": "calendar",
-            "unit": "hours",
-            "minimum": 2,
+            "unit": "minutes",
+            "minimum": 120,
+            "target": 120,
             "frequency": "daily",
             "calendar_series": str(series.id),
         }
-        created = auth_client.post("/api/v1/habits", payload)
+        created = auth_client.post("/api/v1/habits", payload, HTTP_IDEMPOTENCY_KEY=str(uuid4()))
         assert created.status_code == 201
         assert created.json()["calendar_series_detail"]["title"] == "Focus block"
         payload["calendar_series"] = None
         assert (
-            auth_client.post("/api/v1/habits", payload).json()["code"] == "calendar_series_invalid"
+            auth_client.post("/api/v1/habits", payload, HTTP_IDEMPOTENCY_KEY=str(uuid4())).json()[
+                "code"
+            ]
+            == "calendar_series_invalid"
         )
 
     def test_another_users_source_answers_404(self, auth_client, other_user):
@@ -363,3 +392,16 @@ def test_r12_sources_count_the_events_of_this_week(auth_client, user):
     listing = auth_client.get("/api/v1/integrations/calendar/sources").json()["results"]
     counts = {row["name"]: row["events_this_week"] for row in listing}
     assert counts == {"Work": 3, "Hidden": 0}
+
+
+def test_an_all_day_event_starts_at_the_users_local_midnight(user):
+    from datetime import date
+
+    from core.time import local_midnight
+    from integrations.services.sync import _instant
+
+    user.timezone = "America/Bogota"
+    starts, all_day = _instant(user, {"date": "2026-12-21"})
+    assert all_day is True
+    assert starts == local_midnight(user, date(2026, 12, 21))
+    assert starts == datetime(2026, 12, 21, 5, 0, tzinfo=UTC)

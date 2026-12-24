@@ -1,0 +1,449 @@
+import { Mail } from 'lucide-react';
+import { Button } from '@/components/atoms/button';
+import { LabeledDivider } from '@/components/molecules/labeled-divider';
+import { ProviderButton } from '@/components/molecules/provider-button';
+import * as ProviderButtonStories from './provider-button.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import {
+  BreakableCode,
+  ComponentTokens,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={ProviderButtonStories} />
+
+# ProviderButton
+
+## Overview
+
+**Status:** `beta`
+
+A provider button starts sign-in with an outside account. It is a secondary [Button](?path=/docs/atoms-button--docs) that leads with the provider's mark in place of a Lucide icon, so it keeps every Button rule: the hit area, the press feedback, the tooltip that says why it is disabled and the spinner while it loads. It renders one library component, and reaches three more through it:
+
+- [Button](?path=/docs/atoms-button--docs): the whole control, always in the `secondary` variant; ProviderButton sets `variant` and `icon` and passes every other prop through.
+- [Icon](?path=/docs/atoms-icon--docs): the Button draws the provider's mark through it at `sm`, hidden from assistive technology; the mark keeps its own colours, so no Icon tone applies.
+- [Spinner](?path=/docs/atoms-spinner--docs): takes the mark's place while `loading`.
+- [Tooltip](?path=/docs/atoms-tooltip--docs): shows `disabledReason` or `loadingReason` on hover and focus.
+
+## When to use
+
+- **Sign-in and sign-up with a provider:** the Google button of the welcome and sign-in screens.
+- **Connecting a calendar of the same provider:** the same button, with the action in its label.
+- **Next to the email path:** put the provider button first and split it from the email form with a [LabeledDivider](?path=/docs/molecules-labeleddivider--docs).
+- **The main action of a form:** Use a primary [Button](?path=/docs/atoms-button--docs).
+
+## Anatomy
+
+1. **Container:** the secondary [Button](?path=/docs/atoms-button--docs): `surface`, a `border-control` border and the control radius.
+2. **Mark:** the provider's file, `googleMark` of the [Iconography](?path=/docs/foundations-iconography--docs) foundation, drawn in the Button's [Icon](?path=/docs/atoms-icon--docs) slot at `icon-sm`, with its own geometry and colours, hidden from assistive technology; a [Spinner](?path=/docs/atoms-spinner--docs) replaces it while loading.
+3. **Label:** the action, passed as `children`, in the `control` text style, semibold, which names the button.
+4. **Tooltip (disabled or loading):** a [Tooltip](?path=/docs/atoms-tooltip--docs) with the reason, shown on hover and focus.
+
+<ThemePreview of={ProviderButtonStories.Playground} layout="light" />
+
+## Variants
+
+One variant per sign-in provider; Google is the only one of the MVP.
+
+### Google
+
+The Google mark, the only provider of the MVP and the default of `provider`.
+
+**When to use:** to sign in, sign up or connect Google Calendar.
+
+**When not to use:** for an action that does not go through a Google account.
+
+<ThemePreview of={ProviderButtonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Container',
+      component: 'Atoms/Button',
+      token: '--mk-color-surface',
+      value: 'secondary',
+    },
+    { part: 'Border', component: 'Atoms/Button', token: '--mk-color-border-control' },
+    { part: 'Mark', value: 'googleMark' },
+  ]}
+/>
+
+## Sizes
+
+The three heights of [Button](?path=/docs/atoms-button--docs); every size keeps a 44 px high hit area.
+
+### Small
+
+`sm`: 36 px high (`control-sm`), with a 44 px hit area.
+
+**When to use:** a connect action inside a settings row.
+
+**When not to use:** a sign-in screen; use `lg`.
+
+<ThemePreview of={ProviderButtonStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Height',
+      component: 'Atoms/Button',
+      token: '--mk-size-control-sm',
+      utility: 'h-control-sm',
+    },
+    { part: 'Hit area', token: '--mk-size-tap', utility: 'before:h-tap' },
+  ]}
+/>
+
+### Medium
+
+`md`: 44 px high (`control-md`), the default.
+
+**When to use:** dialogs and settings.
+
+**When not to use:** the welcome and sign-in screens; use `lg`.
+
+<ThemePreview of={ProviderButtonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Height',
+      component: 'Atoms/Button',
+      token: '--mk-size-control-md',
+      utility: 'h-control-md',
+    },
+  ]}
+/>
+
+### Large
+
+`lg`: 48 px high (`control-lg`).
+
+**When to use:** the welcome and sign-in screens.
+
+**When not to use:** a settings row; use `sm`.
+
+<ThemePreview of={ProviderButtonStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Height',
+      component: 'Atoms/Button',
+      token: '--mk-size-control-lg',
+      utility: 'h-control-lg',
+    },
+  ]}
+/>
+
+## States
+
+The states of a secondary [Button](?path=/docs/atoms-button--docs): pointer, focus, press, disabled and loading.
+
+### Default
+
+Sign-in is available.
+
+**When to use:** every sign-in form at rest.
+
+**When not to use:** while the provider's window opens; use loading.
+
+<ThemePreview of={ProviderButtonStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label', component: 'Atoms/Button', token: '--mk-color-fg' }]}
+/>
+
+### Hover
+
+A pointer is over the button: the container turns `surface-sunken`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark a chosen provider; there is one.
+
+<ThemePreview of={ProviderButtonStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Container', component: 'Atoms/Button', token: '--mk-color-surface-sunken' }]}
+/>
+
+### Focus
+
+The button has keyboard focus: the focus outline appears.
+
+**When to use:** shown by itself when the keyboard reaches the button.
+
+**When not to use:** a pointer press; the outline shows for the keyboard only.
+
+<ThemePreview of={ProviderButtonStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Outline', token: '--mk-color-focus-ring' },
+    { part: 'Outline width', token: '--mk-border-width-focus' },
+  ]}
+/>
+
+### Active
+
+The pointer or a key is pressing the button: the container turns `surface-sunken` and it shrinks to 97%, growing back on release; under reduced motion only the colour changes.
+
+**When to use:** shown by itself while pressed.
+
+**When not to use:** to show the sign-in is running; use loading.
+
+<ThemePreview of={ProviderButtonStories.Active} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Container', component: 'Atoms/Button', token: '--mk-color-surface-sunken' },
+    { part: 'Press', component: 'Atoms/Button', value: 'scale 97%' },
+  ]}
+/>
+
+### Disabled
+
+`disabled` with `disabledReason`: sign-in is not available yet, such as before the terms are accepted. The button sets `aria-disabled`, stays focusable and a [Tooltip](?path=/docs/atoms-tooltip--docs) gives the reason.
+
+**When to use:** a step the person must take before signing in.
+
+**When not to use:** while the window opens; use loading.
+
+<ThemePreview of={ProviderButtonStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Button',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'aria-disabled',
+    },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+### Loading
+
+`loading` with `loadingReason`: the provider's window is opening. A [Spinner](?path=/docs/atoms-spinner--docs) takes the mark's place, the label stays, clicks are ignored and a tooltip says what is running.
+
+**When to use:** from the click until the provider answers.
+
+**When not to use:** before the person clicks.
+
+<ThemePreview of={ProviderButtonStories.Loading} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Spinner', component: 'Atoms/Spinner', value: 'in place of the mark' },
+    {
+      part: 'Button',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'aria-busy',
+    },
+  ]}
+/>
+
+## Responsive
+
+The button always takes the width of its container, as in a sign-in form; the mark and the label stay centred.
+
+### Phone
+
+Below 768 px the button fills the sign-in form.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ProviderButtonStories.FullWidth} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', component: 'Atoms/Button', utility: 'w-full', value: 'fullWidth' }]}
+/>
+
+### Tablet
+
+From 768 px the button keeps the width of the form column; a longer label in another language still fits.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ProviderButtonStories.Spanish} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Mark and label', value: 'centred' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the sign-in screens use `lg`.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ProviderButtonStories.Large} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Button', value: 'width of the form' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Container', component: 'Atoms/Button', token: '--mk-radius-control' },
+    { part: 'Gap', component: 'Atoms/Button', token: '--mk-gap-inline' },
+    { part: 'Mark', component: 'Atoms/Icon', token: '--mk-size-icon-sm', value: 'size sm' },
+    { part: 'Label', component: 'Atoms/Button', token: '--mk-text-style-control' },
+    { part: 'Transition', token: '--mk-motion-duration-micro', utility: 'transition-control' },
+    { part: 'Easing', token: '--mk-motion-easing-standard', utility: 'transition-control' },
+  ]}
+/>
+
+## Props
+
+<PropsTable
+  of={ProviderButtonStories}
+  requiredWhen={{
+    disabledReason: 'When disabled is true',
+    loadingReason: 'When loading is true',
+  }}
+/>
+
+`disabled` does not set the native attribute: the button keeps its focus and its name, the click is ignored and `disabledReason` is required, the text of its Tooltip. `loading` swaps the mark for a Spinner, ignores clicks and requires `loadingReason`. `variant` and `icon` are not accepted: the variant is always `secondary` and the mark comes from `provider`. The other props of a `<button>`, such as `onClick` and `type` (`button` by default), pass through to the Button.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is decorative. The mark is hidden, and the label names the button.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The Tooltip of a disabled or loading button closes with Escape and stays open while the pointer is over it.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. The button is a native button, focusable also while disabled or loading.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every size keeps a 44 px high hit area.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button exposes `aria-disabled` and `aria-busy`, and the reason as its description.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the button and shows the tooltip when it is disabled or loading.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>, <kbd>Space</kbd>
+      </td>
+      <td>Starts sign-in; does nothing while disabled or loading.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip of a disabled or loading button.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Disabled reason:** what the person must do first, such as Accept the terms to continue.
+- **Label:** a verb and the provider, such as Continue with Google; the same text signs in and signs up.
+- **Language:** every text comes in through props, translated by the product; the provider's name is not translated.
+- **Loading reason:** what is happening, such as Opening Google sign-in.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the provider in the label.
+        <PracticeExample>
+          <ProviderButton>Continue with Google</ProviderButton>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the mark to say who signs in.
+        <PracticeExample>
+          <BreakableCode text="<ProviderButton>Continue</ProviderButton>" />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put the provider first and the email path after a labeled divider.
+        <PracticeExample>
+          <div className="flex w-64 flex-col gap-3">
+            <ProviderButton>Continue with Google</ProviderButton>
+            <LabeledDivider label="or" />
+            <Button variant="secondary" icon={Mail} fullWidth>
+              Use your email
+            </Button>
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Style a primary Button with the mark.
+        <PracticeExample>
+          <code>{'<Button icon={GoogleIcon}>Continue with Google</Button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the spinner while the provider opens.
+        <PracticeExample>
+          <ProviderButton loading loadingReason="Opening Google sign-in">
+            Continue with Google
+          </ProviderButton>
+        </PracticeExample>
+      </td>
+      <td>
+        Let a second click open another window.
+        <PracticeExample>
+          <code>{'<button onClick={signIn}>Continue with Google</button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the mark's own colours.
+        <PracticeExample>
+          <ProviderButton size="sm">Connect Google Calendar</ProviderButton>
+        </PracticeExample>
+      </td>
+      <td>
+        Recolour or redraw the mark.
+        <PracticeExample>
+          <code>{'<img src={googleMark} className="grayscale" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

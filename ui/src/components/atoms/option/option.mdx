@@ -1,0 +1,389 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as OptionStories from './option.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={OptionStories} />
+
+# Option
+
+## Overview
+
+**Status:** `beta`
+
+An option is one row of a listbox, such as a day of the week start or a timezone in the preferences of onboarding. It has a label, an optional description and leading icon, and a check mark once chosen. The focus stays on the listbox, which moves the active row with the arrow keys and points at it with `aria-activedescendant`, so an option is never tabbable.
+
+Option draws its leading glyph and its check mark with the [Icon](?path=/docs/atoms-icon--docs) atom. The [SelectField](?path=/docs/molecules-selectfield--docs) opens the listbox, holds its keys and renders each option; the product uses it and does not build a listbox by hand. The previews on this page draw a plain `listbox` around a single option. An hour or a minute of a time picker is a [TimeOption](?path=/docs/atoms-timeoption--docs), a pressed button with its own focus.
+
+## When to use
+
+- **A row of a list the person picks one value from:** the days, the timezones, the languages of a select.
+- **Two to four short options, all visible:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
+- **A few answers to a question, all visible:** Use a [Radio](?path=/docs/atoms-radio--docs) for each.
+- **An hour or a minute:** Use a [TimeOption](?path=/docs/atoms-timeoption--docs).
+
+## Anatomy
+
+1. **Row:** a `div` with the `option` role, as wide as the list, at least 48 px high, with the `control` radius, 12 px of padding on the sides and 8 px above and below.
+2. **Icon (optional):** a 20 px [Icon](?path=/docs/atoms-icon--docs) in `fg-muted`, decorative, before the label; `fg-subtle` with the `disabled` opacity on a disabled option.
+3. **Label:** the `children`, in the `body` style, on one line, cut with an ellipsis when too long; it starts the option's name.
+4. **Description (optional):** a second line in the `caption` style and `fg-muted`, read after the label as part of the option's name.
+5. **Check mark:** a 20 px check in `action-text` at the end, only on the chosen option; its place is kept on every row so the labels line up.
+6. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) over the label that says why the option cannot be chosen, open while the pointer is over the label or the keyboard is on the row.
+
+<ThemePreview of={OptionStories.Playground} layout="light" />
+
+## Variants
+
+Option has no `variant`: a description or an icon adds a part to the row.
+
+### Label only
+
+The label alone, with the place of the check mark kept at the end.
+
+**When to use:** a list whose labels are clear on their own, such as days.
+
+**When not to use:** a list whose options need a detail to tell them apart; add a description.
+
+<ThemePreview of={OptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label', token: '--mk-text-style-body', utility: 'text-style-body' }]}
+/>
+
+### With a description
+
+A second line in the `caption` style and `fg-muted`, read after the label as part of the name.
+
+**When to use:** a detail that tells options apart, such as the offset of a timezone.
+
+**When not to use:** a label that is clear on its own, such as a day.
+
+<ThemePreview of={OptionStories.WithDescription} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Description style', token: '--mk-text-style-caption', utility: 'text-style-caption' },
+    { part: 'Description colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+### With an icon
+
+A decorative 20 px icon in `fg-muted` before the label.
+
+**When to use:** a list whose options are told apart faster by a glyph, such as languages or providers.
+
+**When not to use:** a list where only some options would have one.
+
+<ThemePreview of={OptionStories.WithIcon} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Icon', component: 'Atoms/Icon', value: 'md, muted' }]}
+/>
+
+## Sizes
+
+`size` sets the minimum height; both sizes grow with a description, so it never clips.
+
+### Medium
+
+`size="md"`, the default: at least 48 px (`control-lg`).
+
+**When to use:** a list on a phone.
+
+**When not to use:** a compact select on a desktop form; use `sm`.
+
+<ThemePreview of={OptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Row height, md',
+      token: '--mk-size-control-lg',
+      utility: 'min-h-(--mk-size-control-lg)',
+    },
+  ]}
+/>
+
+### Small
+
+`size="sm"`: at least 44 px (`control-md`).
+
+**When to use:** a list in a compact select.
+
+**When not to use:** a list on a phone; keep `md`.
+
+<ThemePreview of={OptionStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Row height, sm',
+      token: '--mk-size-control-md',
+      utility: 'min-h-(--mk-size-control-md)',
+    },
+  ]}
+/>
+
+## States
+
+The change between states is a `micro` transition with the `standard` easing.
+
+### Rest
+
+An option that is neither chosen nor under the keyboard.
+
+**When to use:** every option the pointer and the keyboard are not on.
+
+**When not to use:** to hide options that cannot be chosen; disable them with a reason.
+
+<ThemePreview of={OptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label colour', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Hover
+
+A pointer is over the option: a `surface-sunken` fill and a pointer cursor.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** as the keyboard position; that is active.
+
+<ThemePreview of={OptionStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Fill on hover',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+  ]}
+/>
+
+### Active
+
+`active`: the keyboard is on the option, which the listbox names with `aria-activedescendant`: an `action-subtle` fill.
+
+**When to use:** the row the arrow keys are on.
+
+**When not to use:** the chosen value; that is selected.
+
+<ThemePreview of={OptionStories.Active} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Fill, active', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' }]}
+/>
+
+### Selected
+
+`selected` (`aria-selected="true"`): the chosen value, with a check mark in `action-text` and a semibold label.
+
+**When to use:** the current value of the list.
+
+**When not to use:** several values at once; a listbox chooses one.
+
+<ThemePreview of={OptionStories.Selected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Check mark', component: 'Atoms/Icon', token: '--mk-color-action-text' },
+    { part: 'Label, selected', token: '--mk-font-weight-semibold' },
+  ]}
+/>
+
+### Active and selected
+
+The keyboard is back on the chosen option: the active fill and the check mark together.
+
+**When to use:** shown when the keyboard returns to the chosen option.
+
+**When not to use:** as a separate look; it combines the two.
+
+<ThemePreview of={OptionStories.ActiveSelected} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Active and selected', value: 'both cues' }]} />
+
+### Disabled
+
+`disabled`: the option cannot be chosen now. The label turns `fg-subtle`, the icon dims, `aria-disabled` is set, there is no hover fill and clicks are ignored. The reason shows only in the tooltip; under the keyboard the row takes the `surface-sunken` fill and opens it.
+
+**When to use:** an option that exists but cannot be chosen now, with the reason.
+
+**When not to use:** an option that never applies; leave it out.
+
+<ThemePreview of={OptionStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Label, disabled', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' },
+    { part: 'Icon, disabled', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip' },
+  ]}
+/>
+
+## Responsive
+
+An option is as wide as its list at every width; a long label is cut with an ellipsis.
+
+### Phone
+
+Below 768 px the row fills the list, and a long label is cut on one line.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={OptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Width', utility: 'w-full', value: 'list' },
+    { part: 'Long label', utility: 'truncate', value: 'ellipsis' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px nothing changes; the list sets the width.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={OptionStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row at tablet', value: 'list width' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the list sets the width.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={OptionStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row at desktop', value: 'list width' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row corners', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Padding, sides', token: '--mk-space-3', utility: 'px-3' },
+    { part: 'Padding, top and bottom', token: '--mk-space-2', utility: 'py-2' },
+    { part: 'Gap', utility: 'gap-3', value: '12px' },
+    { part: 'Icon and check size', token: '--mk-size-icon-md' },
+    { part: 'Transition duration', token: '--mk-motion-duration-micro' },
+    { part: 'Transition easing', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={OptionStories} />
+
+`id` is required: the listbox names the active row with `aria-activedescendant`. `value` is what `onSelect` reports on a click; the keys belong to the listbox, which reads the active option's value itself. `disabled` keeps the option in the list and requires `disabledReason`, shown in a tooltip while the pointer is over the label or the option is `active`, and read as part of its name. `lang` sets the language of a label written in another language, such as Español in an English page. Other `div` attributes, such as `onPointerMove` to move the active row with the pointer, pass to the row.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The label, the description and the hidden copy of the disabled reason are text of the option, read together as its name.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The chosen option shows a check mark and a semibold label.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The label and the description keep it on every fill of the row, in both themes.
+- [2.5.3 Label in Name](https://www.w3.org/TR/WCAG22/#label-in-name). The accessible name contains the visible text. The option is named by all its visible text.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every option is at least 44 px high and as wide as the list.
+- [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. `lang` marks a language name written in its own language.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. An option exposes its text as its name, `aria-selected` and `aria-disabled`.
+
+Option takes no keyboard input and is not tabbable: the listbox holds the focus, moves the active row with the arrow keys and chooses it with Enter, as the ARIA listbox pattern asks.
+
+## Content
+
+- **Label:** the value, as the person knows it, in sentence case, no final period: Monday, Bogotá, Español.
+- **Description:** a short detail, no final period: UTC-5.
+- **Disabled reason:** one short sentence that says why.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Give every option an id the listbox can point at.
+        <PracticeExample>
+          <code>{'<Option id="week-start-monday" value="monday">Monday</Option>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Make an option tabbable.
+        <PracticeExample>
+          <code>{'<Option tabIndex={0} …>Monday</Option>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put a detail in the description.
+        <PracticeExample>
+          <code>{'<Option description="UTC-5" …>Bogotá</Option>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pack the detail into the label.
+        <PracticeExample>
+          <code>{'<Option …>Bogotá, Colombia (UTC-5, no daylight saving)</Option>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why an option is disabled.
+        <PracticeExample>
+          <code>{'<Option disabled disabledReason="Not available yet" …>Madrid</Option>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide an option that exists but cannot be chosen now.
+        <PracticeExample>
+          <code>{'{available && <Option …>Madrid</Option>}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Set lang on a language named in its own language.
+        <PracticeExample>
+          <code>{'<Option lang="es" …>Español</Option>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a language name in the page language.
+        <PracticeExample>
+          <code>{'<Option …>Español</Option>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

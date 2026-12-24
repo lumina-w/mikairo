@@ -1,0 +1,500 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as CheckboxGroupStories from './checkbox-group.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={CheckboxGroupStories} />
+
+# CheckboxGroup
+
+## Overview
+
+**Status:** `beta`
+
+A checkbox group asks one question with several answers, such as the life areas the person wants to work on. A fieldset holds the options, and its legend names the group. With `max`, a live counter says how many are chosen, and once the maximum is reached the unchecked options are blocked, with a tooltip that says why.
+
+It is built from these library components:
+
+- [CheckboxField](?path=/docs/molecules-checkboxfield--docs): one per option, with the `label` beside the box and the `description` under it as its helper.
+- [Checkbox](?path=/docs/atoms-checkbox--docs): drawn by each CheckboxField. A blocked option uses its `disabled` and `disabledReason`, so it stays focusable and its tooltip gives the reason.
+- [Icon](?path=/docs/atoms-icon--docs): the optional `icon` of an option, at the `sm` size before its label, decorative.
+- [Text](?path=/docs/atoms-text--docs): the visible legend in the `label` style, and the counter in the `caption` style, `muted`.
+- [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the legend when `legendHidden` is set, kept as the name of the group.
+- [FieldMessage](?path=/docs/molecules-fieldmessage--docs): the `hint` under the legend and the `error` under the counter.
+
+## When to use
+
+- **Several answers to one question:** such as the one to three life areas of onboarding.
+- **A choice with a maximum:** set `max`, and the group blocks the rest once it is reached.
+- **A single yes or no:** Use a [CheckboxField](?path=/docs/molecules-checkboxfield--docs).
+- **One answer among a few:** Use a group of [Radio](?path=/docs/atoms-radio--docs) buttons.
+
+## Anatomy
+
+1. **Fieldset:** the group, named by its legend and described by the hint, then the error.
+2. **Legend:** the question, in the `label` style; with `legendHidden` it is read but not shown.
+3. **Hint (optional):** a FieldMessage under the legend.
+4. **Options:** one CheckboxField per option, in one column or two.
+5. **Counter (with `max`):** a polite live region, such as 0 of 3 chosen, announced as it changes.
+6. **Error (optional):** a FieldMessage, announced when it appears.
+
+<ThemePreview of={CheckboxGroupStories.Playground} layout="light" />
+
+## Variants
+
+One column or two, options with icons and descriptions, and a hidden legend.
+
+### One column
+
+The default: the options stacked under the legend.
+
+**When to use:** short lists, and every list on a phone.
+
+**When not to use:** long lists on a wide screen; use two columns.
+
+<ThemePreview of={CheckboxGroupStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Options', component: 'Molecules/CheckboxField', utility: 'grid-cols-1' },
+    { part: 'Gap between options', token: '--mk-space-1', utility: 'gap-y-1' },
+  ]}
+/>
+
+### Two columns
+
+`columns={2}`: the options in two columns once the group itself is 480 px wide or more, one column below that. It reads its own width, not the window's, so in a sheet or a narrow column it stays one column.
+
+**When to use:** eight or more short options on a wide screen.
+
+**When not to use:** options with a description; they read better in one column.
+
+<ThemePreview of={CheckboxGroupStories.TwoColumns} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Group width for two columns',
+      token: '--mk-container-modal',
+      utility: '@regular:grid-cols-2',
+    },
+    { part: 'Gap between columns', token: '--mk-space-4', utility: 'gap-x-4' },
+  ]}
+/>
+
+### With icons and descriptions
+
+Each option leads with an `icon` and has a `description` right under its label, 4 px below the label text.
+
+**When to use:** options that a word alone does not explain, such as the life areas.
+
+**When not to use:** options the label explains; the icons only add noise.
+
+<ThemePreview of={CheckboxGroupStories.WithIcons} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-sm' },
+    {
+      part: 'Description',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
+
+### Hidden legend
+
+`legendHidden`: the legend is read by assistive technology and not shown.
+
+**When to use:** a screen whose heading already asks the question.
+
+**When not to use:** any other place; the group needs its visible question.
+
+<ThemePreview of={CheckboxGroupStories.LegendHidden} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Legend', component: 'Atoms/VisuallyHidden', value: 'read, not shown' }]}
+/>
+
+## Sizes
+
+CheckboxGroup has one size; the options set its height.
+
+### Default
+
+Each option keeps the 44 px hit area of its Checkbox; the group takes the width of its container.
+
+**When to use:** every group of options.
+
+**When not to use:** a single yes or no; use one CheckboxField.
+
+<ThemePreview of={CheckboxGroupStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Hit area', component: 'Atoms/Checkbox', token: '--mk-size-tap', utility: 'size-tap' },
+    { part: 'Gap between parts', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+## States
+
+Empty, partial, hovered, focused, at the maximum, with a hint, in error or disabled.
+
+### Empty
+
+Nothing is checked: the counter reads 0 of the maximum. Below a minimum the group shows nothing: the product sets `error` when the person tries to go on.
+
+**When to use:** a question with no answer yet.
+
+**When not to use:** a question with a saved answer; pass it as `value`.
+
+<ThemePreview of={CheckboxGroupStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Counter',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    { part: 'Counter colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+### Partial
+
+Some options are checked, fewer than the maximum; every option can still change.
+
+**When to use:** a saved answer the person can still change.
+
+**When not to use:** a group at its maximum; see At the maximum.
+
+<ThemePreview of={CheckboxGroupStories.Partial} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Box fill, checked',
+      component: 'Atoms/Checkbox',
+      token: '--mk-color-action',
+      utility: 'bg-action',
+    },
+  ]}
+/>
+
+### Hover
+
+A pointer is over a box: its border turns `fg-subtle`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** a blocked box, which keeps its look.
+
+<ThemePreview of={CheckboxGroupStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Box border, hover', component: 'Atoms/Checkbox', token: '--mk-color-fg-subtle' }]}
+/>
+
+### Focus
+
+A box has keyboard focus: the shared 2 px `action` outline goes around it.
+
+**When to use:** shown by the browser when a box is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={CheckboxGroupStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### At the maximum
+
+`max` options are checked: the unchecked ones are blocked, stay focusable, and their tooltip says why, from `labels.maxReached`. The checked ones stay enabled, so unchecking one frees the rest.
+
+**When to use:** a question with a limit, such as up to three areas.
+
+**When not to use:** a question with no limit; leave `max` out.
+
+<ThemePreview of={CheckboxGroupStories.AtMax} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Blocked box', component: 'Atoms/Checkbox', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'labels.maxReached' },
+  ]}
+/>
+
+### Hint
+
+`hint`: a line under the legend that describes the group.
+
+**When to use:** a rule or a reassurance the person needs before choosing.
+
+**When not to use:** a hint that repeats the legend.
+
+<ThemePreview of={CheckboxGroupStories.WithHint} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Hint',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-fg-muted',
+      utility: 'text-fg-muted',
+    },
+  ]}
+/>
+
+### Error
+
+`error`, such as none chosen: the group is marked invalid, and the error describes it and is announced.
+
+**When to use:** a refusal the product reports when the person tries to go on.
+
+**When not to use:** a counter at its limit; the blocked boxes already say why.
+
+<ThemePreview of={CheckboxGroupStories.Invalid} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Error',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-danger-text',
+      utility: 'text-danger-text',
+    },
+  ]}
+/>
+
+### Disabled
+
+`disabled` with `disabledReason`: no option can change now, such as while the answer is saved; every box stays focusable and its tooltip says why.
+
+**When to use:** a group that cannot change for a moment.
+
+**When not to use:** a group that never applies; leave it out. Never put the reason in visible text.
+
+<ThemePreview of={CheckboxGroupStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Label, disabled',
+      component: 'Atoms/Label',
+      token: '--mk-color-fg-subtle',
+      utility: 'text-fg-subtle',
+    },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'the disabled reason' },
+  ]}
+/>
+
+## Responsive
+
+The group reads its own width, so a sheet or a narrow column keeps one column.
+
+### Phone
+
+Below 768 px the options stack in one column, whatever `columns` says, since the group is narrower than 480 px.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={CheckboxGroupStories.TwoColumns} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Options', utility: 'grid-cols-1', value: 'one column' }]}
+/>
+
+### Tablet
+
+From 768 px a group of `columns={2}` that is 480 px wide or more splits its options in two columns.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={CheckboxGroupStories.TwoColumns} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Options', token: '--mk-container-modal', utility: '@regular:grid-cols-2' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes: the group keeps the columns of the tablet and fills its form column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={CheckboxGroupStories.WithIcons} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Group', utility: 'min-w-0', value: 'width of its container' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Legend',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    { part: 'Legend gap', token: '--mk-space-1', utility: 'mb-1' },
+    { part: 'Options', component: 'Molecules/CheckboxField', value: 'one per option' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CheckboxGroupStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+The group is controlled: pass `value` with the checked values and update it from `onValueChange`, which reports them in the order they were checked, the order the API keeps. Every checkbox gets `name`, and its option's `value`, so a form sends them all. `labels.counter` builds the counter from the count and `max`, and `labels.maxReached` is the reason a blocked option gives; both come translated from the product. `disabled` blocks every option and requires `disabledReason`. The group never checks a minimum: the product sets `error` when the person tries to go on with too few.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The legend names the fieldset, the hint and the error describe it, and each label names its checkbox.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Everything works from a keyboard. Every option, blocked ones included, is reached with Tab and toggled with Space.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every box takes clicks over 44 px and its label toggles it too.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. The error marks the group invalid, describes it and is announced.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The group is named by its legend, hidden or not, and a blocked option exposes `aria-disabled` and stays focusable.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The counter is a polite live region.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the next option, blocked ones included.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Checks or unchecks the focused option; on a blocked one, does nothing.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>On a blocked option, closes the tooltip with its reason.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Legend:** the question with its limit, such as Choose up to three areas.
+- **Counter:** the count and the limit, such as 2 of 3 chosen.
+- **Blocked reason:** what happened and what to do, such as You have already chosen three. Uncheck one to change it.
+- **Labels:** one or two words, sentence case, no final period.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say the limit in the legend and set `max`.
+        <PracticeExample>
+          <code>{'<CheckboxGroup legend="Choose up to three areas" max={3} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the limit to an error after the fact.
+        <PracticeExample>
+          <code>{'<CheckboxGroup legend="Areas" error="Too many" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Tell why a blocked option cannot be checked.
+        <PracticeExample>
+          <code>
+            {"labels.maxReached: 'You have already chosen three. Uncheck one to change it.'"}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide or remove the options past the limit.
+        <PracticeExample>
+          <code>{'options.filter((option) => value.includes(option.value))'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep labels to a word or two, with a description when needed.
+        <PracticeExample>
+          <code>{"{ label: 'Money', description: 'Saving and spending' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the description into the label.
+        <PracticeExample>
+          <code>{"{ label: 'Money, saving and spending' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Hide the legend only under a heading that asks the same question.
+        <PracticeExample>
+          <code>{'<h1>Which areas?</h1><CheckboxGroup legendHidden … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Drop the legend and leave the group unnamed.
+        <PracticeExample>
+          <code>{'<div>{options.map(…)}</div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

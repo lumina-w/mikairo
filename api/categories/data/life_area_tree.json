@@ -1,0 +1,4120 @@
+{
+  "areas": [
+    {
+      "key": "health",
+      "name_es": "Salud",
+      "name_en": "Health",
+      "description_es": "Salud física, mental y emocional.",
+      "description_en": "Physical, mental and emotional health.",
+      "categories": [
+        {
+          "key": "health.physical",
+          "name_es": "Física",
+          "name_en": "Physical",
+          "subcategories": [
+            {
+              "key": "health.physical.training",
+              "name_es": "Entrenamiento",
+              "name_en": "Training",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "meters"
+              ],
+              "keywords_es": [
+                "gimnasio",
+                "gym",
+                "ejercicio",
+                "pesas",
+                "correr",
+                "entrenar",
+                "cardio",
+                "crossfit"
+              ],
+              "keywords_en": [
+                "gym",
+                "workout",
+                "exercise",
+                "weights",
+                "running",
+                "lifting",
+                "cardio",
+                "fitness"
+              ]
+            },
+            {
+              "key": "health.physical.movement",
+              "name_es": "Movimiento",
+              "name_en": "Movement",
+              "polarity": "build",
+              "units": [
+                "steps",
+                "minutes",
+                "meters"
+              ],
+              "keywords_es": [
+                "caminar",
+                "pasos",
+                "caminata",
+                "moverse",
+                "escaleras",
+                "bici",
+                "salir a caminar"
+              ],
+              "keywords_en": [
+                "walk",
+                "steps",
+                "walking",
+                "stairs",
+                "move more",
+                "bike",
+                "step count"
+              ]
+            },
+            {
+              "key": "health.physical.flexibility",
+              "name_es": "Flexibilidad",
+              "name_en": "Flexibility",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "estiramientos",
+                "estirar",
+                "estirarse",
+                "yoga",
+                "elongación",
+                "movilidad",
+                "pilates"
+              ],
+              "keywords_en": [
+                "stretching",
+                "stretch",
+                "yoga",
+                "mobility",
+                "pilates",
+                "limber up"
+              ]
+            },
+            {
+              "key": "health.physical.nutrition",
+              "name_es": "Alimentación",
+              "name_en": "Nutrition",
+              "polarity": "build",
+              "units": [
+                "times",
+                "grams",
+                "kilocalories",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "comer sano",
+                "comida saludable",
+                "frutas",
+                "verduras",
+                "dieta",
+                "proteína",
+                "desayunar",
+                "ensalada"
+              ],
+              "keywords_en": [
+                "eat healthy",
+                "healthy food",
+                "fruit",
+                "vegetables",
+                "diet",
+                "protein",
+                "breakfast",
+                "salad"
+              ]
+            },
+            {
+              "key": "health.physical.hydration",
+              "name_es": "Hidratación",
+              "name_en": "Hydration",
+              "polarity": "build",
+              "units": [
+                "milliliters"
+              ],
+              "keywords_es": [
+                "agua",
+                "beber",
+                "vasos",
+                "litros",
+                "tomar agua",
+                "hidratarse",
+                "vasos de agua"
+              ],
+              "keywords_en": [
+                "water",
+                "drink",
+                "glasses",
+                "liters",
+                "drink water",
+                "hydrate",
+                "stay hydrated"
+              ]
+            },
+            {
+              "key": "health.physical.sleep",
+              "name_es": "Sueño",
+              "name_en": "Sleep",
+              "polarity": "build",
+              "units": [
+                "yes_no"
+              ],
+              "keywords_es": [
+                "dormir",
+                "dormir temprano",
+                "acostarse temprano",
+                "descansar",
+                "horas de sueño",
+                "siesta",
+                "madrugar"
+              ],
+              "keywords_en": [
+                "sleep early",
+                "bedtime",
+                "rest",
+                "go to bed",
+                "nap",
+                "wake up early",
+                "sleep hours"
+              ]
+            },
+            {
+              "key": "health.physical.hygiene",
+              "name_es": "Higiene",
+              "name_en": "Hygiene",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "bañarse",
+                "ducharse",
+                "cepillarse",
+                "lavarse los dientes",
+                "hilo dental",
+                "skincare",
+                "cuidado de la piel",
+                "afeitarse"
+              ],
+              "keywords_en": [
+                "shower",
+                "bath",
+                "brush teeth",
+                "floss",
+                "skincare",
+                "shave",
+                "wash face"
+              ]
+            },
+            {
+              "key": "health.physical.checkups",
+              "name_es": "Chequeos",
+              "name_en": "Checkups",
+              "polarity": "build",
+              "units": [
+                "yes_no"
+              ],
+              "keywords_es": [
+                "médico",
+                "cita médica",
+                "odontólogo",
+                "dentista",
+                "control médico",
+                "exámenes de sangre",
+                "revisión médica"
+              ],
+              "keywords_en": [
+                "doctor",
+                "dentist",
+                "medical appointment",
+                "blood test",
+                "physical exam",
+                "doctor visit"
+              ]
+            },
+            {
+              "key": "health.physical.medication",
+              "name_es": "Medicación",
+              "name_en": "Medication",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "pastillas",
+                "medicamentos",
+                "remedios",
+                "tomar pastillas",
+                "vitaminas",
+                "suplementos",
+                "tratamiento",
+                "dosis"
+              ],
+              "keywords_en": [
+                "pills",
+                "meds",
+                "medicine",
+                "take pills",
+                "vitamins",
+                "supplements",
+                "prescription",
+                "dose"
+              ]
+            },
+            {
+              "key": "health.physical.nicotine",
+              "name_es": "Nicotina",
+              "name_en": "Nicotine",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "dejar de fumar",
+                "fumar",
+                "cigarrillo",
+                "dejar el cigarrillo",
+                "cigarro",
+                "tabaco",
+                "vapear",
+                "vape"
+              ],
+              "keywords_en": [
+                "quit smoking",
+                "stop smoking",
+                "smoking",
+                "cigarettes",
+                "tobacco",
+                "vaping",
+                "vape",
+                "stop vaping"
+              ]
+            },
+            {
+              "key": "health.physical.alcohol",
+              "name_es": "Alcohol",
+              "name_en": "Alcohol",
+              "polarity": "quit",
+              "units": [
+                "times",
+                "milliliters"
+              ],
+              "keywords_es": [
+                "dejar de tomar",
+                "dejar el alcohol",
+                "trago",
+                "cerveza",
+                "guaro",
+                "aguardiente",
+                "licor",
+                "tomar menos"
+              ],
+              "keywords_en": [
+                "quit drinking",
+                "stop drinking",
+                "beer",
+                "wine",
+                "booze",
+                "liquor",
+                "sober"
+              ]
+            },
+            {
+              "key": "health.physical.drugs",
+              "name_es": "Drogas",
+              "name_en": "Drugs",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "dejar las drogas",
+                "dejar de consumir",
+                "marihuana",
+                "mota",
+                "cocaína",
+                "perico",
+                "sustancias",
+                "consumo"
+              ],
+              "keywords_en": [
+                "quit drugs",
+                "stop using",
+                "weed",
+                "marijuana",
+                "cocaine",
+                "substances",
+                "sobriety",
+                "get clean"
+              ]
+            },
+            {
+              "key": "health.physical.sugar",
+              "name_es": "Azúcar",
+              "name_en": "Sugar",
+              "polarity": "quit",
+              "units": [
+                "grams",
+                "times"
+              ],
+              "keywords_es": [
+                "dejar el azúcar",
+                "dejar los dulces",
+                "dulces",
+                "gaseosa",
+                "postres",
+                "golosinas",
+                "chocolate"
+              ],
+              "keywords_en": [
+                "quit sugar",
+                "sweets",
+                "candy",
+                "soda",
+                "desserts",
+                "chocolate",
+                "sugary drinks",
+                "no sugar"
+              ]
+            },
+            {
+              "key": "health.physical.ultra_processed",
+              "name_es": "Ultraprocesados",
+              "name_en": "Ultra-processed",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "dejar la comida chatarra",
+                "comida chatarra",
+                "mecato",
+                "paquetes",
+                "comida rápida",
+                "embutidos",
+                "fritos",
+                "comida procesada"
+              ],
+              "keywords_en": [
+                "quit junk food",
+                "junk food",
+                "fast food",
+                "snacks",
+                "processed food",
+                "chips",
+                "fried food",
+                "packaged food"
+              ]
+            },
+            {
+              "key": "health.physical.caffeine",
+              "name_es": "Cafeína",
+              "name_en": "Caffeine",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "dejar el café",
+                "café",
+                "tinto",
+                "cafecito",
+                "energizantes",
+                "bebidas energéticas",
+                "menos café",
+                "té"
+              ],
+              "keywords_en": [
+                "quit coffee",
+                "coffee",
+                "espresso",
+                "energy drinks",
+                "decaf",
+                "less coffee",
+                "cut coffee"
+              ]
+            },
+            {
+              "key": "health.physical.bingeing",
+              "name_es": "Atracones",
+              "name_en": "Bingeing",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "dejar de comer de más",
+                "comer de más",
+                "comer en exceso",
+                "comer por ansiedad",
+                "ansiedad por comer",
+                "picar entre comidas"
+              ],
+              "keywords_en": [
+                "stop overeating",
+                "binge eating",
+                "overeating",
+                "emotional eating",
+                "stress eating",
+                "late night snacking"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "health.mental",
+          "name_es": "Mental",
+          "name_en": "Mental",
+          "subcategories": [
+            {
+              "key": "health.mental.meditation",
+              "name_es": "Meditación",
+              "name_en": "Meditation",
+              "polarity": "build",
+              "units": [
+                "minutes"
+              ],
+              "keywords_es": [
+                "meditar",
+                "mindfulness",
+                "atención plena",
+                "calmar la mente",
+                "mantra",
+                "relajación",
+                "estar presente"
+              ],
+              "keywords_en": [
+                "meditate",
+                "mindfulness",
+                "calm mind",
+                "mantra",
+                "relax",
+                "be present"
+              ]
+            },
+            {
+              "key": "health.mental.visualization",
+              "name_es": "Visualización",
+              "name_en": "Visualization",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "visualizar",
+                "imaginar",
+                "tablero de visión",
+                "vision board",
+                "ensayo mental",
+                "imaginar el futuro"
+              ],
+              "keywords_en": [
+                "visualize",
+                "vision board",
+                "imagine",
+                "mental rehearsal",
+                "picture my goals",
+                "imagery"
+              ]
+            },
+            {
+              "key": "health.mental.therapy",
+              "name_es": "Terapia",
+              "name_en": "Therapy",
+              "polarity": "build",
+              "units": [
+                "yes_no"
+              ],
+              "keywords_es": [
+                "psicólogo",
+                "psicóloga",
+                "terapeuta",
+                "psiquiatra",
+                "salud mental",
+                "ir al psicólogo",
+                "consulta psicológica"
+              ],
+              "keywords_en": [
+                "therapist",
+                "psychologist",
+                "counseling",
+                "counselor",
+                "psychiatrist",
+                "mental health"
+              ]
+            },
+            {
+              "key": "health.mental.unplugging",
+              "name_es": "Desconexión",
+              "name_en": "Unplugging",
+              "polarity": "build",
+              "units": [
+                "minutes"
+              ],
+              "keywords_es": [
+                "desconectarse",
+                "sin celular",
+                "apagar el celular",
+                "desintoxicación digital",
+                "tiempo sin pantallas",
+                "modo avión",
+                "descanso digital"
+              ],
+              "keywords_en": [
+                "disconnect",
+                "digital detox",
+                "phone off",
+                "offline",
+                "airplane mode",
+                "no phone"
+              ]
+            },
+            {
+              "key": "health.mental.breaks",
+              "name_es": "Pausas",
+              "name_en": "Breaks",
+              "polarity": "build",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "pausa activa",
+                "pausas activas",
+                "tomar un descanso",
+                "descanso corto",
+                "levantarme de la silla",
+                "despejarme"
+              ],
+              "keywords_en": [
+                "take a break",
+                "short break",
+                "active break",
+                "step away",
+                "breather",
+                "microbreak"
+              ]
+            },
+            {
+              "key": "health.mental.screens",
+              "name_es": "Pantallas",
+              "name_en": "Screens",
+              "polarity": "quit",
+              "units": [
+                "minutes"
+              ],
+              "keywords_es": [
+                "dejar el celular",
+                "menos celular",
+                "tiempo en pantalla",
+                "televisión",
+                "ver tele",
+                "ver series"
+              ],
+              "keywords_en": [
+                "stop using my phone",
+                "screen time",
+                "phone time",
+                "less phone",
+                "tv",
+                "watching tv",
+                "binge watching",
+                "put the phone down"
+              ]
+            },
+            {
+              "key": "health.mental.social_media",
+              "name_es": "Redes",
+              "name_en": "Social media",
+              "polarity": "quit",
+              "units": [
+                "minutes"
+              ],
+              "keywords_es": [
+                "dejar las redes",
+                "redes sociales",
+                "menos redes",
+                "instagram",
+                "tiktok",
+                "facebook",
+                "scrollear"
+              ],
+              "keywords_en": [
+                "quit social media",
+                "stop scrolling",
+                "doomscrolling",
+                "scrolling",
+                "instagram",
+                "tiktok",
+                "facebook",
+                "twitter"
+              ]
+            },
+            {
+              "key": "health.mental.gambling",
+              "name_es": "Apuestas",
+              "name_en": "Gambling",
+              "polarity": "quit",
+              "units": [
+                "money",
+                "times"
+              ],
+              "keywords_es": [
+                "dejar de apostar",
+                "apostar",
+                "casino",
+                "tragamonedas",
+                "chance",
+                "lotería",
+                "juegos de azar"
+              ],
+              "keywords_en": [
+                "quit gambling",
+                "stop betting",
+                "betting",
+                "sports betting",
+                "casino",
+                "slots",
+                "lottery",
+                "poker"
+              ]
+            },
+            {
+              "key": "health.mental.gaming",
+              "name_es": "Videojuegos",
+              "name_en": "Gaming",
+              "polarity": "quit",
+              "units": [
+                "minutes"
+              ],
+              "keywords_es": [
+                "dejar los videojuegos",
+                "jugar play",
+                "play",
+                "consola",
+                "xbox",
+                "juegos en línea",
+                "jugar en el celular",
+                "gamer"
+              ],
+              "keywords_en": [
+                "quit gaming",
+                "stop gaming",
+                "video games",
+                "playstation",
+                "xbox",
+                "console",
+                "online games",
+                "gamer"
+              ]
+            },
+            {
+              "key": "health.mental.pornography",
+              "name_es": "Pornografía",
+              "name_en": "Pornography",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "dejar el porno",
+                "porno",
+                "nofap",
+                "contenido para adultos",
+                "páginas para adultos"
+              ],
+              "keywords_en": [
+                "quit porn",
+                "stop watching porn",
+                "porn",
+                "nofap",
+                "adult content",
+                "adult sites"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "health.emotional",
+          "name_es": "Emocional",
+          "name_en": "Emotional",
+          "subcategories": [
+            {
+              "key": "health.emotional.journaling",
+              "name_es": "Diario",
+              "name_en": "Journaling",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "words",
+                "minutes"
+              ],
+              "keywords_es": [
+                "escribir diario",
+                "bitácora",
+                "cuaderno",
+                "escribir lo que siento",
+                "desahogarme escribiendo",
+                "journal"
+              ],
+              "keywords_en": [
+                "journal",
+                "diary",
+                "dear diary",
+                "morning pages",
+                "write my feelings"
+              ]
+            },
+            {
+              "key": "health.emotional.gratitude",
+              "name_es": "Gratitud",
+              "name_en": "Gratitude",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "agradecer",
+                "dar gracias",
+                "agradecimiento",
+                "ser agradecido",
+                "cosas buenas del día"
+              ],
+              "keywords_en": [
+                "thankful",
+                "grateful",
+                "give thanks",
+                "count my blessings",
+                "three good things"
+              ]
+            },
+            {
+              "key": "health.emotional.affirmations",
+              "name_es": "Afirmaciones",
+              "name_en": "Affirmations",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "frases positivas",
+                "decretos",
+                "decretar",
+                "pensamiento positivo",
+                "hablarme bonito",
+                "repetir frases"
+              ],
+              "keywords_en": [
+                "positive self-talk",
+                "positive phrases",
+                "i am statements",
+                "positive thinking",
+                "manifest",
+                "manifesting"
+              ]
+            },
+            {
+              "key": "health.emotional.breathing",
+              "name_es": "Respiración",
+              "name_en": "Breathing",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ],
+              "keywords_es": [
+                "respirar",
+                "respirar profundo",
+                "inhalar",
+                "exhalar",
+                "pranayama"
+              ],
+              "keywords_en": [
+                "breathe",
+                "breathe deeply",
+                "breathwork",
+                "box breathing",
+                "inhale",
+                "exhale",
+                "pranayama"
+              ]
+            },
+            {
+              "key": "health.emotional.self_knowledge",
+              "name_es": "Autoconocimiento",
+              "name_en": "Self-knowledge",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "conocerme",
+                "conocerme a mí mismo",
+                "introspección",
+                "autoexploración",
+                "test de personalidad",
+                "eneagrama",
+                "crecimiento personal"
+              ],
+              "keywords_en": [
+                "know myself",
+                "introspection",
+                "self-awareness",
+                "personality test",
+                "enneagram",
+                "personal growth",
+                "self-discovery"
+              ]
+            },
+            {
+              "key": "health.emotional.boundaries",
+              "name_es": "Límites",
+              "name_en": "Boundaries",
+              "polarity": "build",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "decir no",
+                "decir que no",
+                "aprender a decir no",
+                "asertividad",
+                "ser asertivo",
+                "no complacer",
+                "respetarme"
+              ],
+              "keywords_en": [
+                "say no",
+                "set limits",
+                "assertiveness",
+                "assertive",
+                "people pleasing",
+                "stand up for myself"
+              ]
+            },
+            {
+              "key": "health.emotional.self_criticism",
+              "name_es": "Autocrítica",
+              "name_en": "Self-criticism",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "dejar de criticarme",
+                "autoexigencia",
+                "juzgarme",
+                "hablarme mal",
+                "perfeccionismo",
+                "ser duro conmigo",
+                "culpa"
+              ],
+              "keywords_en": [
+                "stop judging myself",
+                "negative self-talk",
+                "inner critic",
+                "self-blame",
+                "perfectionism",
+                "guilt"
+              ]
+            },
+            {
+              "key": "health.emotional.complaining",
+              "name_es": "Quejas",
+              "name_en": "Complaining",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "dejar de quejarme",
+                "quejarme",
+                "quejarse",
+                "lamentarme",
+                "renegar",
+                "negatividad",
+                "ser negativo"
+              ],
+              "keywords_en": [
+                "stop complaining",
+                "complain",
+                "whining",
+                "negativity",
+                "venting",
+                "griping"
+              ]
+            },
+            {
+              "key": "health.emotional.comparison",
+              "name_es": "Comparación",
+              "name_en": "Comparison",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "dejar de compararme",
+                "compararme",
+                "envidia",
+                "celos",
+                "comparar mi vida",
+                "sentirme menos"
+              ],
+              "keywords_en": [
+                "stop comparing",
+                "comparing myself",
+                "envy",
+                "jealousy",
+                "compare",
+                "fomo"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "relationships",
+      "name_es": "Relaciones",
+      "name_en": "Relationships",
+      "description_es": "Pareja, familia, amistades y relaciones de trabajo.",
+      "description_en": "Partner, family, friendships and work relationships.",
+      "categories": [
+        {
+          "key": "relationships.partner",
+          "name_es": "Pareja",
+          "name_en": "Partner",
+          "subcategories": [
+            {
+              "key": "relationships.partner.dates",
+              "name_es": "Citas",
+              "name_en": "Dates",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "salir con mi pareja",
+                "cita romántica",
+                "plan romántico",
+                "salida en pareja",
+                "noche de cita",
+                "cena romántica"
+              ],
+              "keywords_en": [
+                "date night",
+                "romantic date",
+                "go out with partner",
+                "dinner date",
+                "romantic dinner",
+                "couple time"
+              ]
+            },
+            {
+              "key": "relationships.partner.communication",
+              "name_es": "Comunicación",
+              "name_en": "Communication",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "hablar con mi pareja",
+                "conversar",
+                "escuchar",
+                "diálogo",
+                "charla en pareja",
+                "expresar lo que siento",
+                "resolver conflictos"
+              ],
+              "keywords_en": [
+                "talk with partner",
+                "listen",
+                "conversation",
+                "check in with partner",
+                "resolve conflicts",
+                "open up"
+              ]
+            },
+            {
+              "key": "relationships.partner.gestures",
+              "name_es": "Detalles",
+              "name_en": "Gestures",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "detalle",
+                "sorpresa",
+                "regalo para mi pareja",
+                "flores",
+                "carta de amor",
+                "mensaje bonito",
+                "demostrar amor"
+              ],
+              "keywords_en": [
+                "surprise",
+                "gift for partner",
+                "flowers",
+                "love note",
+                "love letter",
+                "sweet message"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "relationships.family",
+          "name_es": "Familia",
+          "name_en": "Family",
+          "subcategories": [
+            {
+              "key": "relationships.family.visits",
+              "name_es": "Visitas",
+              "name_en": "Visits",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "visitar a mis papás",
+                "visitar a la familia",
+                "ir donde mi mamá",
+                "visitar a los abuelos",
+                "almuerzo familiar",
+                "reunión familiar",
+                "ver a la familia"
+              ],
+              "keywords_en": [
+                "visit parents",
+                "visit family",
+                "see family",
+                "family dinner",
+                "visit grandparents",
+                "family gathering",
+                "see mom"
+              ]
+            },
+            {
+              "key": "relationships.family.calls",
+              "name_es": "Llamadas",
+              "name_en": "Calls",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ],
+              "keywords_es": [
+                "llamar a mi mamá",
+                "llamar a mis papás",
+                "llamar a la familia",
+                "llamar a los abuelos",
+                "videollamada",
+                "hablar con mi mamá"
+              ],
+              "keywords_en": [
+                "call mom",
+                "call parents",
+                "call family",
+                "call grandma",
+                "video call",
+                "phone call",
+                "facetime"
+              ]
+            },
+            {
+              "key": "relationships.family.parenting",
+              "name_es": "Crianza",
+              "name_en": "Parenting",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "hijos",
+                "tiempo con mis hijos",
+                "jugar con los niños",
+                "leerle a mi hijo",
+                "recoger a los niños",
+                "ser mejor papá",
+                "ser mejor mamá",
+                "bebé"
+              ],
+              "keywords_en": [
+                "kids",
+                "children",
+                "time with kids",
+                "play with kids",
+                "read to my kids",
+                "school pickup",
+                "be a better parent",
+                "baby"
+              ]
+            },
+            {
+              "key": "relationships.family.pets",
+              "name_es": "Mascotas",
+              "name_en": "Pets",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ],
+              "keywords_es": [
+                "perro",
+                "gato",
+                "perrito",
+                "sacar al perro",
+                "pasear al perro",
+                "dar de comer al gato",
+                "veterinario"
+              ],
+              "keywords_en": [
+                "dog",
+                "cat",
+                "puppy",
+                "walk the dog",
+                "feed the cat",
+                "vet",
+                "litter box"
+              ]
+            },
+            {
+              "key": "relationships.family.caregiving",
+              "name_es": "Cuidado",
+              "name_en": "Caregiving",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes",
+                "times"
+              ],
+              "keywords_es": [
+                "cuidar a mi mamá",
+                "cuidar a un familiar",
+                "cuidar a los abuelos",
+                "adulto mayor",
+                "acompañar al médico",
+                "cuidador",
+                "cuidar a un enfermo"
+              ],
+              "keywords_en": [
+                "care for parent",
+                "elderly care",
+                "caregiver",
+                "look after grandma",
+                "take care of mom",
+                "sick relative"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "relationships.friendships",
+          "name_es": "Amistades",
+          "name_en": "Friendships",
+          "subcategories": [
+            {
+              "key": "relationships.friendships.contact",
+              "name_es": "Contacto",
+              "name_en": "Contact",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "escribirle a un amigo",
+                "llamar a un amigo",
+                "amigos",
+                "amigas",
+                "mensaje a un amigo",
+                "saludar a alguien",
+                "retomar amistades"
+              ],
+              "keywords_en": [
+                "text a friend",
+                "call a friend",
+                "friends",
+                "keep in touch",
+                "reach out",
+                "message friends",
+                "catch up"
+              ]
+            },
+            {
+              "key": "relationships.friendships.meetups",
+              "name_es": "Encuentros",
+              "name_en": "Meetups",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "salir con amigos",
+                "ver a mis amigos",
+                "parche",
+                "parchar",
+                "plan con amigos",
+                "café con amigos"
+              ],
+              "keywords_en": [
+                "hang out",
+                "see friends",
+                "go out with friends",
+                "meet friends",
+                "friends night",
+                "coffee with friends"
+              ]
+            },
+            {
+              "key": "relationships.friendships.celebrations",
+              "name_es": "Celebraciones",
+              "name_en": "Celebrations",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "cumpleaños",
+                "cumple",
+                "fiesta",
+                "celebrar",
+                "festejar",
+                "organizar una fiesta",
+                "ir a una fiesta"
+              ],
+              "keywords_en": [
+                "birthday",
+                "bday",
+                "party",
+                "celebrate",
+                "throw a party",
+                "attend a party"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "relationships.colleagues",
+          "name_es": "Colegas",
+          "name_en": "Colleagues",
+          "subcategories": [
+            {
+              "key": "relationships.colleagues.collaboration",
+              "name_es": "Colaboración",
+              "name_en": "Collaboration",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "trabajo en equipo",
+                "trabajar en equipo",
+                "ayudar a un compañero",
+                "compañeros de trabajo",
+                "colaborar",
+                "apoyar al equipo"
+              ],
+              "keywords_en": [
+                "teamwork",
+                "help a coworker",
+                "coworkers",
+                "collaborate",
+                "work together",
+                "support colleagues"
+              ]
+            },
+            {
+              "key": "relationships.colleagues.bonding",
+              "name_es": "Integración",
+              "name_en": "Bonding",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "almuerzo con compañeros",
+                "café con compañeros",
+                "salir con compañeros",
+                "conocer a mis compañeros",
+                "after office",
+                "team building"
+              ],
+              "keywords_en": [
+                "team building",
+                "team lunch",
+                "lunch with coworkers",
+                "coffee with coworkers",
+                "get to know coworkers",
+                "office social"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "work",
+      "name_es": "Trabajo",
+      "name_en": "Work",
+      "description_es": "Empleo, emprendimiento, trabajo independiente, carrera y productividad.",
+      "description_en": "Employment, entrepreneurship, freelancing, career and productivity.",
+      "categories": [
+        {
+          "key": "work.employment",
+          "name_es": "Empleo",
+          "name_en": "Employment",
+          "subcategories": [
+            {
+              "key": "work.employment.deliverables",
+              "name_es": "Entregas",
+              "name_en": "Deliverables",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "entregar a tiempo",
+                "entregables",
+                "terminar pendientes",
+                "fecha límite",
+                "deadline",
+                "informe"
+              ],
+              "keywords_en": [
+                "deliver",
+                "deadline",
+                "due date",
+                "finish tasks",
+                "submit report",
+                "ship work"
+              ]
+            },
+            {
+              "key": "work.employment.meetings",
+              "name_es": "Reuniones",
+              "name_en": "Meetings",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "junta",
+                "comité",
+                "llamada de trabajo",
+                "zoom",
+                "teams",
+                "daily",
+                "stand up"
+              ],
+              "keywords_en": [
+                "standup",
+                "zoom",
+                "teams",
+                "daily",
+                "conference call",
+                "team call",
+                "one on one",
+                "sync"
+              ]
+            },
+            {
+              "key": "work.employment.follow_up",
+              "name_es": "Seguimiento",
+              "name_en": "Follow-up",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "pendientes",
+                "tareas pendientes",
+                "correos",
+                "responder correos",
+                "revisar correos",
+                "actualizar al jefe",
+                "recordatorios"
+              ],
+              "keywords_en": [
+                "emails",
+                "answer emails",
+                "inbox",
+                "pending tasks",
+                "status update",
+                "check in with boss",
+                "reminders"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "work.entrepreneurship",
+          "name_es": "Emprendimiento",
+          "name_en": "Entrepreneurship",
+          "subcategories": [
+            {
+              "key": "work.entrepreneurship.strategy",
+              "name_es": "Estrategia",
+              "name_en": "Strategy",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "plan de negocio",
+                "modelo de negocio",
+                "objetivos del negocio",
+                "visión del negocio",
+                "planeación estratégica",
+                "okr",
+                "análisis de mercado"
+              ],
+              "keywords_en": [
+                "business plan",
+                "business model",
+                "business goals",
+                "company vision",
+                "roadmap",
+                "okrs",
+                "market research"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.product",
+              "name_es": "Producto",
+              "name_en": "Product",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "desarrollar producto",
+                "prototipo",
+                "mvp",
+                "nuevas funciones",
+                "mejorar el producto",
+                "lanzamiento"
+              ],
+              "keywords_en": [
+                "build the product",
+                "prototype",
+                "mvp",
+                "new features",
+                "launch",
+                "user feedback"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.sales",
+              "name_es": "Ventas",
+              "name_en": "Sales",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes",
+                "money"
+              ],
+              "keywords_es": [
+                "vender",
+                "cerrar negocios",
+                "llamadas comerciales",
+                "meta comercial",
+                "crm",
+                "seguimiento comercial",
+                "clientes potenciales"
+              ],
+              "keywords_en": [
+                "sell",
+                "close deals",
+                "cold calls",
+                "pipeline",
+                "crm",
+                "revenue",
+                "upsell"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.marketing",
+              "name_es": "Marketing",
+              "name_en": "Marketing",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ],
+              "keywords_es": [
+                "publicidad",
+                "anuncios",
+                "campañas",
+                "contenido",
+                "redes del negocio",
+                "email marketing",
+                "seo"
+              ],
+              "keywords_en": [
+                "advertising",
+                "ads",
+                "campaigns",
+                "content",
+                "seo",
+                "newsletter",
+                "social posts"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.finance",
+              "name_es": "Finanzas",
+              "name_en": "Finance",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "contabilidad",
+                "flujo de caja",
+                "cuentas del negocio",
+                "impuestos",
+                "contador",
+                "estados financieros",
+                "revisar números"
+              ],
+              "keywords_en": [
+                "accounting",
+                "bookkeeping",
+                "cash flow",
+                "taxes",
+                "accountant",
+                "financial statements",
+                "profit"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.operations",
+              "name_es": "Operaciones",
+              "name_en": "Operations",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "procesos",
+                "logística",
+                "inventario",
+                "automatizar",
+                "proveedores",
+                "pedidos",
+                "operación diaria"
+              ],
+              "keywords_en": [
+                "processes",
+                "logistics",
+                "inventory",
+                "automation",
+                "suppliers",
+                "orders",
+                "workflows"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.team",
+              "name_es": "Equipo",
+              "name_en": "Team",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "contratar",
+                "empleados",
+                "liderar",
+                "delegar",
+                "retroalimentación",
+                "nómina",
+                "selección de personal"
+              ],
+              "keywords_en": [
+                "hire",
+                "hiring",
+                "employees",
+                "leadership",
+                "delegate",
+                "feedback",
+                "payroll",
+                "staff"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.legal",
+              "name_es": "Legal",
+              "name_en": "Legal",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ],
+              "keywords_es": [
+                "contratos",
+                "abogado",
+                "cámara de comercio",
+                "registro de marca",
+                "permisos",
+                "cumplimiento normativo",
+                "términos y condiciones"
+              ],
+              "keywords_en": [
+                "contracts",
+                "lawyer",
+                "compliance",
+                "trademark",
+                "permits",
+                "licenses",
+                "terms and conditions"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.support",
+              "name_es": "Servicio",
+              "name_en": "Support",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ],
+              "keywords_es": [
+                "atención al cliente",
+                "servicio al cliente",
+                "soporte",
+                "pqrs",
+                "responder clientes",
+                "tickets",
+                "posventa"
+              ],
+              "keywords_en": [
+                "customer service",
+                "customer support",
+                "helpdesk",
+                "tickets",
+                "answer customers",
+                "after sales"
+              ]
+            },
+            {
+              "key": "work.entrepreneurship.partnerships",
+              "name_es": "Alianzas",
+              "name_en": "Partnerships",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ],
+              "keywords_es": [
+                "socios",
+                "aliados",
+                "convenios",
+                "patrocinios",
+                "acuerdos comerciales",
+                "buscar socios"
+              ],
+              "keywords_en": [
+                "partners",
+                "alliances",
+                "sponsorships",
+                "joint venture",
+                "business deals",
+                "affiliates"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "work.freelance",
+          "name_es": "Independiente",
+          "name_en": "Freelance",
+          "subcategories": [
+            {
+              "key": "work.freelance.prospecting",
+              "name_es": "Prospección",
+              "name_en": "Prospecting",
+              "polarity": "build",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "buscar clientes",
+                "conseguir clientes",
+                "prospectos",
+                "clientes nuevos",
+                "contactar clientes",
+                "captar clientes",
+                "leads"
+              ],
+              "keywords_en": [
+                "find clients",
+                "get clients",
+                "leads",
+                "cold outreach",
+                "lead generation",
+                "new clients",
+                "outreach"
+              ]
+            },
+            {
+              "key": "work.freelance.proposals",
+              "name_es": "Propuestas",
+              "name_en": "Proposals",
+              "polarity": "build",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "cotizar",
+                "cotizaciones",
+                "enviar propuesta",
+                "licitación",
+                "oferta de servicios",
+                "presupuesto para cliente",
+                "pitch"
+              ],
+              "keywords_en": [
+                "quote",
+                "quotes",
+                "send proposal",
+                "bid",
+                "pitch",
+                "estimate",
+                "rfp"
+              ]
+            },
+            {
+              "key": "work.freelance.clients",
+              "name_es": "Clientes",
+              "name_en": "Clients",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ],
+              "keywords_es": [
+                "reunión con cliente",
+                "llamada con cliente",
+                "hablar con clientes",
+                "relación con clientes",
+                "fidelizar clientes",
+                "cuentas de clientes"
+              ],
+              "keywords_en": [
+                "client meeting",
+                "client call",
+                "client relations",
+                "account management",
+                "client feedback",
+                "retain clients"
+              ]
+            },
+            {
+              "key": "work.freelance.projects",
+              "name_es": "Proyectos",
+              "name_en": "Projects",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "trabajo freelance",
+                "freelance",
+                "encargos",
+                "trabajo para clientes",
+                "horas facturables",
+                "entregar al cliente"
+              ],
+              "keywords_en": [
+                "freelance",
+                "freelance work",
+                "client work",
+                "gigs",
+                "billable hours",
+                "client project",
+                "deliver to client"
+              ]
+            },
+            {
+              "key": "work.freelance.invoicing",
+              "name_es": "Facturación",
+              "name_en": "Invoicing",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "money"
+              ],
+              "keywords_es": [
+                "facturar",
+                "facturas",
+                "cobrar",
+                "cuenta de cobro",
+                "cobros",
+                "factura electrónica"
+              ],
+              "keywords_en": [
+                "invoice",
+                "invoices",
+                "bill clients",
+                "billing",
+                "get paid",
+                "collect payments",
+                "accounts receivable"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "work.career",
+          "name_es": "Carrera",
+          "name_en": "Career",
+          "subcategories": [
+            {
+              "key": "work.career.applications",
+              "name_es": "Postulaciones",
+              "name_en": "Applications",
+              "polarity": "build",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "buscar trabajo",
+                "buscar empleo",
+                "hoja de vida",
+                "enviar hoja de vida",
+                "aplicar a vacantes",
+                "vacantes",
+                "ofertas laborales"
+              ],
+              "keywords_en": [
+                "job search",
+                "job hunting",
+                "apply to jobs",
+                "resume",
+                "cv",
+                "send resume",
+                "job openings"
+              ]
+            },
+            {
+              "key": "work.career.interviews",
+              "name_es": "Entrevistas",
+              "name_en": "Interviews",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ],
+              "keywords_es": [
+                "entrevista de trabajo",
+                "preparar entrevista",
+                "simulacro de entrevista",
+                "prueba técnica",
+                "proceso de selección",
+                "preguntas de entrevista"
+              ],
+              "keywords_en": [
+                "job interview",
+                "mock interview",
+                "technical interview",
+                "interview prep",
+                "hiring process",
+                "behavioral questions"
+              ]
+            },
+            {
+              "key": "work.career.networking",
+              "name_es": "Contactos",
+              "name_en": "Networking",
+              "polarity": "build",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "conocer gente del sector",
+                "hacer contactos",
+                "linkedin",
+                "eventos profesionales",
+                "referidos",
+                "café profesional"
+              ],
+              "keywords_en": [
+                "linkedin",
+                "meet professionals",
+                "professional events",
+                "industry events",
+                "referrals",
+                "connect with people",
+                "coffee chat"
+              ]
+            },
+            {
+              "key": "work.career.branding",
+              "name_es": "Marca",
+              "name_en": "Branding",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ],
+              "keywords_es": [
+                "marca personal",
+                "perfil de linkedin",
+                "publicar en linkedin",
+                "reputación profesional",
+                "imagen profesional",
+                "contenido profesional"
+              ],
+              "keywords_en": [
+                "personal brand",
+                "linkedin profile",
+                "post on linkedin",
+                "professional reputation",
+                "thought leadership",
+                "online presence"
+              ]
+            },
+            {
+              "key": "work.career.portfolio",
+              "name_es": "Portafolio",
+              "name_en": "Portfolio",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ],
+              "keywords_es": [
+                "muestras de trabajo",
+                "casos de estudio",
+                "trabajos anteriores",
+                "sitio web personal",
+                "behance",
+                "github"
+              ],
+              "keywords_en": [
+                "work samples",
+                "case studies",
+                "past work",
+                "personal website",
+                "behance",
+                "github",
+                "dribbble"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "work.productivity",
+          "name_es": "Productividad",
+          "name_en": "Productivity",
+          "subcategories": [
+            {
+              "key": "work.productivity.planning",
+              "name_es": "Planificación",
+              "name_en": "Planning",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ],
+              "keywords_es": [
+                "planear el día",
+                "planear la semana",
+                "plan del día",
+                "agenda",
+                "calendario",
+                "agendar",
+                "horario"
+              ],
+              "keywords_en": [
+                "plan my day",
+                "plan the week",
+                "daily plan",
+                "weekly plan",
+                "schedule",
+                "calendar",
+                "agenda"
+              ]
+            },
+            {
+              "key": "work.productivity.prioritization",
+              "name_es": "Priorización",
+              "name_en": "Prioritization",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ],
+              "keywords_es": [
+                "prioridades",
+                "lo más importante",
+                "matriz eisenhower",
+                "tareas importantes",
+                "qué hacer primero",
+                "lista de tareas"
+              ],
+              "keywords_en": [
+                "priorities",
+                "most important task",
+                "eisenhower matrix",
+                "to-do list",
+                "important tasks",
+                "eat the frog"
+              ]
+            },
+            {
+              "key": "work.productivity.focus",
+              "name_es": "Enfoque",
+              "name_en": "Focus",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "concentrarme",
+                "concentración",
+                "enfocarme",
+                "foco",
+                "pomodoro",
+                "trabajo profundo",
+                "sin distracciones"
+              ],
+              "keywords_en": [
+                "concentrate",
+                "concentration",
+                "pomodoro",
+                "deep work",
+                "no distractions",
+                "flow state"
+              ]
+            },
+            {
+              "key": "work.productivity.review",
+              "name_es": "Revisión",
+              "name_en": "Review",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ],
+              "keywords_es": [
+                "revisar el día",
+                "revisar la semana",
+                "cierre del día",
+                "balance semanal",
+                "evaluar la semana",
+                "retrospectiva"
+              ],
+              "keywords_en": [
+                "retrospective",
+                "retro",
+                "weekly recap",
+                "wrap up the day",
+                "look back on the week",
+                "evaluate progress"
+              ]
+            },
+            {
+              "key": "work.productivity.procrastination",
+              "name_es": "Procrastinación",
+              "name_en": "Procrastination",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "dejar de procrastinar",
+                "procrastinar",
+                "postergar",
+                "aplazar",
+                "dejar para después",
+                "dejar para mañana",
+                "pereza"
+              ],
+              "keywords_en": [
+                "stop procrastinating",
+                "procrastinate",
+                "put off",
+                "delay",
+                "stalling",
+                "laziness",
+                "last minute"
+              ]
+            },
+            {
+              "key": "work.productivity.multitasking",
+              "name_es": "Multitarea",
+              "name_en": "Multitasking",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "dejar de hacer varias cosas",
+                "varias cosas a la vez",
+                "una cosa a la vez",
+                "saltar entre tareas",
+                "interrupciones",
+                "distraerme"
+              ],
+              "keywords_en": [
+                "stop multitasking",
+                "one thing at a time",
+                "task switching",
+                "context switching",
+                "juggling tasks",
+                "interruptions"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "education",
+      "name_es": "Educación",
+      "name_en": "Education",
+      "description_es": "Colegio, universidad, cursos y aprendizaje autodidacta.",
+      "description_en": "School, university, courses and self-taught learning.",
+      "categories": [
+        {
+          "key": "education.formal",
+          "name_es": "Formal",
+          "name_en": "Formal",
+          "subcategories": [
+            {
+              "key": "education.formal.classes",
+              "name_es": "Clases",
+              "name_en": "Classes",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ],
+              "keywords_es": [
+                "ir a clase",
+                "asistir a clase",
+                "universidad",
+                "colegio",
+                "la u",
+                "facultad",
+                "cátedra"
+              ],
+              "keywords_en": [
+                "go to class",
+                "attend class",
+                "university",
+                "college",
+                "school",
+                "lecture",
+                "lectures"
+              ]
+            },
+            {
+              "key": "education.formal.study",
+              "name_es": "Estudio",
+              "name_en": "Study",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ],
+              "keywords_es": [
+                "estudiar",
+                "estudiar para la u",
+                "materias",
+                "apuntes",
+                "resúmenes",
+                "biblioteca"
+              ],
+              "keywords_en": [
+                "studying",
+                "class notes",
+                "coursework",
+                "subjects",
+                "library",
+                "college studying"
+              ]
+            },
+            {
+              "key": "education.formal.homework",
+              "name_es": "Tareas",
+              "name_en": "Homework",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "hacer la tarea",
+                "deberes",
+                "trabajos de la u",
+                "talleres",
+                "informes de laboratorio",
+                "trabajos escritos"
+              ],
+              "keywords_en": [
+                "assignments",
+                "school assignments",
+                "problem sets",
+                "lab reports",
+                "worksheets",
+                "essays"
+              ]
+            },
+            {
+              "key": "education.formal.exams",
+              "name_es": "Exámenes",
+              "name_en": "Exams",
+              "polarity": "build",
+              "units": [
+                "minutes"
+              ],
+              "keywords_es": [
+                "parcial",
+                "parciales",
+                "preparar parciales",
+                "quiz",
+                "previo",
+                "icfes",
+                "saber pro",
+                "final"
+              ],
+              "keywords_en": [
+                "midterm",
+                "midterms",
+                "finals",
+                "quiz",
+                "test",
+                "test prep",
+                "standardized test"
+              ]
+            },
+            {
+              "key": "education.formal.thesis",
+              "name_es": "Tesis",
+              "name_en": "Thesis",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "words",
+                "pages"
+              ],
+              "keywords_es": [
+                "trabajo de grado",
+                "proyecto de grado",
+                "monografía",
+                "tesina",
+                "tesista",
+                "director de tesis"
+              ],
+              "keywords_en": [
+                "dissertation",
+                "capstone",
+                "final project",
+                "senior project",
+                "graduation project",
+                "thesis advisor"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education.complementary",
+          "name_es": "Complementaria",
+          "name_en": "Complementary",
+          "subcategories": [
+            {
+              "key": "education.complementary.classes",
+              "name_es": "Clases",
+              "name_en": "Classes",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ],
+              "keywords_es": [
+                "curso",
+                "cursos",
+                "taller",
+                "clases de inglés",
+                "academia",
+                "diplomado",
+                "clases particulares"
+              ],
+              "keywords_en": [
+                "course",
+                "courses",
+                "workshop",
+                "english lessons",
+                "academy",
+                "private lessons",
+                "bootcamp",
+                "certificate program"
+              ]
+            },
+            {
+              "key": "education.complementary.study",
+              "name_es": "Estudio",
+              "name_en": "Study",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ],
+              "keywords_es": [
+                "estudiar",
+                "estudiar para el curso",
+                "material del curso",
+                "idiomas",
+                "estudiar inglés",
+                "certificación",
+                "módulos"
+              ],
+              "keywords_en": [
+                "studying",
+                "course material",
+                "languages",
+                "learn english",
+                "certification prep",
+                "modules"
+              ]
+            },
+            {
+              "key": "education.complementary.practice",
+              "name_es": "Práctica",
+              "name_en": "Practice",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ],
+              "keywords_es": [
+                "practicar",
+                "practicar inglés",
+                "ejercicios prácticos",
+                "simulacros",
+                "practicar lo del curso"
+              ],
+              "keywords_en": [
+                "practicing",
+                "drills",
+                "hands-on exercises",
+                "mock tests",
+                "lab practice"
+              ]
+            },
+            {
+              "key": "education.complementary.homework",
+              "name_es": "Tareas",
+              "name_en": "Homework",
+              "polarity": "build",
+              "units": [
+                "times",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "tarea del curso",
+                "ejercicios del curso",
+                "trabajo del curso",
+                "tarea de inglés",
+                "actividades del curso",
+                "entregar actividad"
+              ],
+              "keywords_en": [
+                "course assignments",
+                "course activities",
+                "workshop tasks",
+                "submit activity",
+                "module tasks"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "education.self_taught",
+          "name_es": "Autodidacta",
+          "name_en": "Self-taught",
+          "subcategories": [
+            {
+              "key": "education.self_taught.reading",
+              "name_es": "Lectura",
+              "name_en": "Reading",
+              "polarity": "build",
+              "units": [
+                "pages",
+                "minutes"
+              ],
+              "keywords_es": [
+                "leer",
+                "libro",
+                "libros",
+                "páginas",
+                "kindle",
+                "audiolibro",
+                "leer libros"
+              ],
+              "keywords_en": [
+                "read",
+                "books",
+                "book",
+                "pages",
+                "kindle",
+                "audiobook",
+                "chapter"
+              ]
+            },
+            {
+              "key": "education.self_taught.study",
+              "name_es": "Estudio",
+              "name_en": "Study",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ],
+              "keywords_es": [
+                "estudiar",
+                "estudiar por mi cuenta",
+                "aprender solo",
+                "cursos online",
+                "tutoriales",
+                "youtube",
+                "platzi"
+              ],
+              "keywords_en": [
+                "studying",
+                "self study",
+                "learn on my own",
+                "online courses",
+                "tutorials",
+                "youtube",
+                "udemy"
+              ]
+            },
+            {
+              "key": "education.self_taught.practice",
+              "name_es": "Práctica",
+              "name_en": "Practice",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ],
+              "keywords_es": [
+                "practicar",
+                "duolingo",
+                "ejercicios de programación",
+                "practicar idioma",
+                "practicar por mi cuenta",
+                "leetcode",
+                "katas"
+              ],
+              "keywords_en": [
+                "practicing",
+                "duolingo",
+                "coding exercises",
+                "leetcode",
+                "katas",
+                "skill drills"
+              ]
+            },
+            {
+              "key": "education.self_taught.revision",
+              "name_es": "Repaso",
+              "name_en": "Revision",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ],
+              "keywords_es": [
+                "repasar",
+                "flashcards",
+                "tarjetas de memoria",
+                "anki",
+                "memorizar",
+                "fichas",
+                "recordar lo aprendido"
+              ],
+              "keywords_en": [
+                "flashcards",
+                "anki",
+                "memorize",
+                "spaced repetition",
+                "go over notes",
+                "recall"
+              ]
+            },
+            {
+              "key": "education.self_taught.projects",
+              "name_es": "Proyectos",
+              "name_en": "Projects",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ],
+              "keywords_es": [
+                "proyecto personal",
+                "side project",
+                "construir algo",
+                "proyecto de aprendizaje",
+                "hacer un proyecto"
+              ],
+              "keywords_en": [
+                "side project",
+                "personal project",
+                "build something",
+                "learning project",
+                "pet project"
+              ]
+            },
+            {
+              "key": "education.self_taught.research",
+              "name_es": "Investigación",
+              "name_en": "Research",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times",
+                "pages"
+              ],
+              "keywords_es": [
+                "investigar",
+                "buscar información",
+                "leer artículos",
+                "papers",
+                "documentarse",
+                "consultar fuentes",
+                "artículos científicos"
+              ],
+              "keywords_en": [
+                "investigate",
+                "look up",
+                "read articles",
+                "papers",
+                "deep dive",
+                "sources",
+                "scientific articles"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "money",
+      "name_es": "Dinero",
+      "name_en": "Money",
+      "description_es": "Finanzas personales: gastos, ahorro e inversión.",
+      "description_en": "Personal finances: spending, saving and investing.",
+      "categories": [
+        {
+          "key": "money.spending",
+          "name_es": "Gastos",
+          "name_en": "Spending",
+          "subcategories": [
+            {
+              "key": "money.spending.budget",
+              "name_es": "Presupuesto",
+              "name_en": "Budget",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ],
+              "keywords_es": [
+                "planear gastos",
+                "plan de gastos",
+                "organizar la plata",
+                "quincena",
+                "límite de gastos",
+                "finanzas personales",
+                "controlar la plata"
+              ],
+              "keywords_en": [
+                "spending plan",
+                "spending limit",
+                "plan expenses",
+                "personal finance",
+                "money plan",
+                "paycheck plan"
+              ]
+            },
+            {
+              "key": "money.spending.tracking",
+              "name_es": "Registro",
+              "name_en": "Tracking",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "anotar gastos",
+                "registrar gastos",
+                "apuntar gastos",
+                "control de gastos",
+                "gastos diarios",
+                "en qué gasto",
+                "app de gastos"
+              ],
+              "keywords_en": [
+                "log expenses",
+                "track expenses",
+                "track spending",
+                "expense log",
+                "daily expenses",
+                "where my money goes"
+              ]
+            },
+            {
+              "key": "money.spending.payments",
+              "name_es": "Pagos",
+              "name_en": "Payments",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "money"
+              ],
+              "keywords_es": [
+                "pagar cuentas",
+                "pagar servicios",
+                "recibos",
+                "servicios públicos",
+                "arriendo",
+                "seguros",
+                "administración"
+              ],
+              "keywords_en": [
+                "pay bills",
+                "bills",
+                "utilities",
+                "rent",
+                "insurance",
+                "subscriptions",
+                "due payments"
+              ]
+            },
+            {
+              "key": "money.spending.repayments",
+              "name_es": "Abonos",
+              "name_en": "Repayments",
+              "polarity": "build",
+              "units": [
+                "money"
+              ],
+              "keywords_es": [
+                "pagar deudas",
+                "abonar",
+                "abono a capital",
+                "salir de deudas",
+                "deudas",
+                "tarjeta de crédito",
+                "cuotas"
+              ],
+              "keywords_en": [
+                "pay off debt",
+                "pay down debt",
+                "debt",
+                "debt free",
+                "credit card",
+                "loan payments",
+                "installments"
+              ]
+            },
+            {
+              "key": "money.spending.shopping",
+              "name_es": "Compras",
+              "name_en": "Shopping",
+              "polarity": "quit",
+              "units": [
+                "money",
+                "times"
+              ],
+              "keywords_es": [
+                "dejar de comprar",
+                "compras impulsivas",
+                "comprar por impulso",
+                "gastar menos",
+                "comprar ropa",
+                "gastos hormiga"
+              ],
+              "keywords_en": [
+                "stop buying",
+                "impulse buying",
+                "compulsive buying",
+                "spend less",
+                "buy clothes",
+                "no spend"
+              ]
+            },
+            {
+              "key": "money.spending.borrowing",
+              "name_es": "Endeudamiento",
+              "name_en": "Borrowing",
+              "polarity": "quit",
+              "units": [
+                "money",
+                "times"
+              ],
+              "keywords_es": [
+                "dejar de endeudarme",
+                "no pedir prestado",
+                "pedir prestado",
+                "préstamos",
+                "gota a gota",
+                "sobregiro",
+                "avances de tarjeta"
+              ],
+              "keywords_en": [
+                "stop borrowing",
+                "borrow money",
+                "loans",
+                "payday loans",
+                "overdraft",
+                "cash advance",
+                "new debt"
+              ]
+            },
+            {
+              "key": "money.spending.takeout",
+              "name_es": "Domicilios",
+              "name_en": "Takeout",
+              "polarity": "quit",
+              "units": [
+                "times",
+                "money"
+              ],
+              "keywords_es": [
+                "dejar de pedir domicilios",
+                "pedir domicilio",
+                "domicilio",
+                "rappi",
+                "pedir comida",
+                "comer afuera",
+                "restaurantes",
+                "comida a domicilio"
+              ],
+              "keywords_en": [
+                "stop ordering food",
+                "food delivery",
+                "order food",
+                "eat out",
+                "restaurants",
+                "delivery apps",
+                "uber eats",
+                "doordash"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "money.saving",
+          "name_es": "Ahorro",
+          "name_en": "Saving",
+          "subcategories": [
+            {
+              "key": "money.saving.emergency_fund",
+              "name_es": "Emergencias",
+              "name_en": "Emergency fund",
+              "polarity": "build",
+              "units": [
+                "money"
+              ],
+              "keywords_es": [
+                "ahorrar",
+                "fondo de emergencia",
+                "colchón financiero",
+                "guardar plata",
+                "alcancía",
+                "imprevistos"
+              ],
+              "keywords_en": [
+                "save money",
+                "savings",
+                "rainy day fund",
+                "safety net",
+                "piggy bank",
+                "unexpected expenses"
+              ]
+            },
+            {
+              "key": "money.saving.retirement",
+              "name_es": "Retiro",
+              "name_en": "Retirement",
+              "polarity": "build",
+              "units": [
+                "money"
+              ],
+              "keywords_es": [
+                "ahorrar",
+                "pensión",
+                "jubilación",
+                "pensión voluntaria",
+                "fondo de pensiones",
+                "retirarme",
+                "vejez"
+              ],
+              "keywords_en": [
+                "savings",
+                "pension",
+                "retire early",
+                "pension fund",
+                "nest egg",
+                "ira"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "money.investing",
+          "name_es": "Inversión",
+          "name_en": "Investing",
+          "subcategories": [
+            {
+              "key": "money.investing.contributions",
+              "name_es": "Aportes",
+              "name_en": "Contributions",
+              "polarity": "build",
+              "units": [
+                "money"
+              ],
+              "keywords_es": [
+                "invertir",
+                "comprar acciones",
+                "acciones",
+                "bolsa",
+                "fondo de inversión",
+                "cdt",
+                "etf"
+              ],
+              "keywords_en": [
+                "invest",
+                "buy stocks",
+                "stocks",
+                "stock market",
+                "index fund",
+                "etf",
+                "monthly deposit",
+                "dollar cost averaging"
+              ]
+            },
+            {
+              "key": "money.investing.follow_up",
+              "name_es": "Seguimiento",
+              "name_en": "Follow-up",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ],
+              "keywords_es": [
+                "revisar inversiones",
+                "rendimientos",
+                "mirar la bolsa",
+                "revisar cdt",
+                "rebalancear",
+                "balance de inversiones"
+              ],
+              "keywords_en": [
+                "check investments",
+                "track investments",
+                "returns",
+                "rebalance",
+                "check portfolio",
+                "market check"
+              ]
+            },
+            {
+              "key": "money.investing.analysis",
+              "name_es": "Análisis",
+              "name_en": "Analysis",
+              "polarity": "build",
+              "units": [
+                "minutes"
+              ],
+              "keywords_es": [
+                "analizar acciones",
+                "analizar empresas",
+                "valoración",
+                "noticias financieras",
+                "reportes financieros",
+                "informes trimestrales"
+              ],
+              "keywords_en": [
+                "stock research",
+                "analyze stocks",
+                "valuation",
+                "financial news",
+                "earnings reports",
+                "fundamentals",
+                "charts"
+              ]
+            },
+            {
+              "key": "money.investing.speculation",
+              "name_es": "Especulación",
+              "name_en": "Speculation",
+              "polarity": "quit",
+              "units": [
+                "money",
+                "times"
+              ],
+              "keywords_es": [
+                "dejar de especular",
+                "trading",
+                "day trading",
+                "cripto",
+                "criptomonedas",
+                "forex",
+                "apalancamiento",
+                "memecoins"
+              ],
+              "keywords_en": [
+                "stop speculating",
+                "quit day trading",
+                "trading",
+                "day trading",
+                "crypto",
+                "forex",
+                "leverage",
+                "meme stocks"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "purpose",
+      "name_es": "Propósito",
+      "name_en": "Purpose",
+      "description_es": "Espiritualidad y contribución a otros.",
+      "description_en": "Spirituality and contribution to others.",
+      "categories": [
+        {
+          "key": "purpose.spirituality",
+          "name_es": "Espiritualidad",
+          "name_en": "Spirituality",
+          "subcategories": [
+            {
+              "key": "purpose.spirituality.prayer",
+              "name_es": "Oración",
+              "name_en": "Prayer",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "orar",
+                "rezar",
+                "rosario",
+                "rezar el rosario",
+                "padre nuestro",
+                "devocional",
+                "hablar con dios"
+              ],
+              "keywords_en": [
+                "pray",
+                "rosary",
+                "devotional",
+                "talk to god",
+                "grace",
+                "bible"
+              ]
+            },
+            {
+              "key": "purpose.spirituality.contemplation",
+              "name_es": "Contemplación",
+              "name_en": "Contemplation",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "contemplar",
+                "silencio interior",
+                "estar en silencio",
+                "retiro espiritual",
+                "lectio divina",
+                "adoración"
+              ],
+              "keywords_en": [
+                "contemplate",
+                "silence",
+                "stillness",
+                "spiritual retreat",
+                "lectio divina",
+                "adoration"
+              ]
+            },
+            {
+              "key": "purpose.spirituality.reflection",
+              "name_es": "Reflexión",
+              "name_en": "Reflection",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "yes_no"
+              ],
+              "keywords_es": [
+                "reflexionar",
+                "pensar en mi vida",
+                "examen de conciencia",
+                "propósito de vida",
+                "sentido de la vida",
+                "preguntarme"
+              ],
+              "keywords_en": [
+                "reflect",
+                "meaning of life",
+                "life purpose",
+                "examen",
+                "soul searching",
+                "ponder"
+              ]
+            },
+            {
+              "key": "purpose.spirituality.community",
+              "name_es": "Comunidad",
+              "name_en": "Community",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "misa",
+                "ir a misa",
+                "iglesia",
+                "culto",
+                "congregación",
+                "grupo de fe"
+              ],
+              "keywords_en": [
+                "church",
+                "mass",
+                "go to church",
+                "worship service",
+                "congregation",
+                "faith group",
+                "temple"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "purpose.contribution",
+          "name_es": "Contribución",
+          "name_en": "Contribution",
+          "subcategories": [
+            {
+              "key": "purpose.contribution.volunteering",
+              "name_es": "Voluntariado",
+              "name_en": "Volunteering",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ],
+              "keywords_es": [
+                "voluntario",
+                "ayudar a otros",
+                "servicio social",
+                "labor social",
+                "fundación",
+                "reciclar",
+                "ayuda comunitaria"
+              ],
+              "keywords_en": [
+                "volunteer",
+                "help others",
+                "community service",
+                "charity work",
+                "nonprofit",
+                "recycle",
+                "recycling"
+              ]
+            },
+            {
+              "key": "purpose.contribution.donations",
+              "name_es": "Donaciones",
+              "name_en": "Donations",
+              "polarity": "build",
+              "units": [
+                "money",
+                "times"
+              ],
+              "keywords_es": [
+                "donar",
+                "dar limosna",
+                "diezmo",
+                "ofrenda",
+                "caridad",
+                "ayudar con plata"
+              ],
+              "keywords_en": [
+                "donate",
+                "give",
+                "tithe",
+                "charity",
+                "offering",
+                "give money",
+                "fundraiser"
+              ]
+            },
+            {
+              "key": "purpose.contribution.mentoring",
+              "name_es": "Mentoría",
+              "name_en": "Mentoring",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ],
+              "keywords_es": [
+                "mentor",
+                "mentorear",
+                "enseñar",
+                "guiar a alguien",
+                "asesorar",
+                "apadrinar"
+              ],
+              "keywords_en": [
+                "mentor",
+                "mentee",
+                "teach",
+                "coach someone",
+                "guide someone",
+                "tutoring"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "leisure",
+      "name_es": "Ocio",
+      "name_en": "Leisure",
+      "description_es": "Hobbies, creatividad y salidas.",
+      "description_en": "Hobbies, creative practice and outings.",
+      "categories": [
+        {
+          "key": "leisure.hobbies",
+          "name_es": "Hobbies",
+          "name_en": "Hobbies",
+          "subcategories": [
+            {
+              "key": "leisure.hobbies.games",
+              "name_es": "Juegos",
+              "name_en": "Games",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ],
+              "keywords_es": [
+                "juegos de mesa",
+                "ajedrez",
+                "cartas",
+                "rompecabezas",
+                "parqués",
+                "crucigramas",
+                "sudoku",
+                "dominó"
+              ],
+              "keywords_en": [
+                "board games",
+                "chess",
+                "card games",
+                "puzzles",
+                "jigsaw",
+                "crossword",
+                "sudoku"
+              ]
+            },
+            {
+              "key": "leisure.hobbies.movies",
+              "name_es": "Cine",
+              "name_en": "Movies",
+              "polarity": "build",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "ir a cine",
+                "ver películas",
+                "película",
+                "peli",
+                "pelis",
+                "cartelera",
+                "cineforo"
+              ],
+              "keywords_en": [
+                "watch movies",
+                "movie",
+                "film",
+                "films",
+                "go to the movies",
+                "cinema",
+                "movie night"
+              ]
+            },
+            {
+              "key": "leisure.hobbies.concerts",
+              "name_es": "Conciertos",
+              "name_en": "Concerts",
+              "polarity": "build",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "ir a conciertos",
+                "música en vivo",
+                "festival",
+                "toque",
+                "show",
+                "teatro"
+              ],
+              "keywords_en": [
+                "live music",
+                "gig",
+                "festival",
+                "show",
+                "theater",
+                "live show"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leisure.creativity",
+          "name_es": "Creatividad",
+          "name_en": "Creativity",
+          "subcategories": [
+            {
+              "key": "leisure.creativity.music",
+              "name_es": "Música",
+              "name_en": "Music",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ],
+              "keywords_es": [
+                "tocar guitarra",
+                "guitarra",
+                "piano",
+                "cantar",
+                "instrumento",
+                "componer",
+                "tocar un instrumento"
+              ],
+              "keywords_en": [
+                "play guitar",
+                "guitar",
+                "piano",
+                "sing",
+                "instrument",
+                "compose",
+                "songwriting"
+              ]
+            },
+            {
+              "key": "leisure.creativity.drawing",
+              "name_es": "Dibujo",
+              "name_en": "Drawing",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ],
+              "keywords_es": [
+                "dibujar",
+                "bocetos",
+                "sketch",
+                "sketchbook",
+                "ilustración",
+                "garabatear",
+                "cómic"
+              ],
+              "keywords_en": [
+                "draw",
+                "sketch",
+                "sketching",
+                "sketchbook",
+                "illustration",
+                "doodle",
+                "comics"
+              ]
+            },
+            {
+              "key": "leisure.creativity.painting",
+              "name_es": "Pintura",
+              "name_en": "Painting",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ],
+              "keywords_es": [
+                "pintar",
+                "acuarela",
+                "óleo",
+                "lienzo",
+                "acrílico",
+                "cuadro"
+              ],
+              "keywords_en": [
+                "paint",
+                "watercolor",
+                "oil paint",
+                "canvas",
+                "acrylic",
+                "artwork"
+              ]
+            },
+            {
+              "key": "leisure.creativity.writing",
+              "name_es": "Escritura",
+              "name_en": "Writing",
+              "polarity": "build",
+              "units": [
+                "words",
+                "minutes",
+                "pages"
+              ],
+              "keywords_es": [
+                "escribir",
+                "cuentos",
+                "poesía",
+                "poemas",
+                "escribir un libro",
+                "escribir una novela",
+                "blog",
+                "guion"
+              ],
+              "keywords_en": [
+                "write",
+                "short stories",
+                "poetry",
+                "poems",
+                "write a book",
+                "novel",
+                "blog",
+                "screenplay"
+              ]
+            },
+            {
+              "key": "leisure.creativity.photography",
+              "name_es": "Fotografía",
+              "name_en": "Photography",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ],
+              "keywords_es": [
+                "tomar fotos",
+                "fotos",
+                "cámara",
+                "fotografiar",
+                "editar fotos",
+                "lightroom"
+              ],
+              "keywords_en": [
+                "take photos",
+                "photos",
+                "camera",
+                "shoot photos",
+                "photo editing",
+                "lightroom"
+              ]
+            },
+            {
+              "key": "leisure.creativity.crafts",
+              "name_es": "Manualidades",
+              "name_en": "Crafts",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ],
+              "keywords_es": [
+                "tejer",
+                "crochet",
+                "bordar",
+                "coser",
+                "origami",
+                "bisutería",
+                "macramé",
+                "cerámica"
+              ],
+              "keywords_en": [
+                "knitting",
+                "crochet",
+                "sewing",
+                "embroidery",
+                "origami",
+                "pottery",
+                "diy"
+              ]
+            },
+            {
+              "key": "leisure.creativity.dance",
+              "name_es": "Baile",
+              "name_en": "Dance",
+              "polarity": "build",
+              "units": [
+                "minutes",
+                "times"
+              ],
+              "keywords_es": [
+                "bailar",
+                "salsa",
+                "bachata",
+                "merengue",
+                "champeta",
+                "rumba",
+                "zumba"
+              ],
+              "keywords_en": [
+                "dancing",
+                "salsa",
+                "bachata",
+                "zumba",
+                "hip hop",
+                "ballet",
+                "dance class"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "leisure.outings",
+          "name_es": "Salidas",
+          "name_en": "Outings",
+          "subcategories": [
+            {
+              "key": "leisure.outings.nature",
+              "name_es": "Naturaleza",
+              "name_en": "Nature",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes",
+                "meters"
+              ],
+              "keywords_es": [
+                "senderismo",
+                "caminata ecológica",
+                "montaña",
+                "parque",
+                "aire libre",
+                "acampar",
+                "ir al río"
+              ],
+              "keywords_en": [
+                "hiking",
+                "hike",
+                "outdoors",
+                "park",
+                "camping",
+                "mountains",
+                "trail"
+              ]
+            },
+            {
+              "key": "leisure.outings.getaways",
+              "name_es": "Escapadas",
+              "name_en": "Getaways",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "viajar",
+                "viaje",
+                "paseo",
+                "finca",
+                "paseo de olla",
+                "salir de la ciudad",
+                "puente festivo",
+                "playa"
+              ],
+              "keywords_en": [
+                "travel",
+                "trip",
+                "weekend trip",
+                "road trip",
+                "vacation",
+                "beach",
+                "leave the city"
+              ]
+            },
+            {
+              "key": "leisure.outings.exploration",
+              "name_es": "Exploración",
+              "name_en": "Exploration",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "explorar",
+                "conocer lugares nuevos",
+                "museos",
+                "recorrer la ciudad",
+                "turismo local",
+                "planes nuevos"
+              ],
+              "keywords_en": [
+                "explore",
+                "new places",
+                "museums",
+                "sightseeing",
+                "local tourism",
+                "try something new"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "home",
+      "name_es": "Hogar",
+      "name_en": "Home",
+      "description_es": "Responsabilidades del hogar: limpieza, orden, cocina y mantenimiento.",
+      "description_en": "Home responsibilities: cleaning, order, cooking and upkeep.",
+      "categories": [
+        {
+          "key": "home.cleaning",
+          "name_es": "Limpieza",
+          "name_en": "Cleaning",
+          "subcategories": [
+            {
+              "key": "home.cleaning.housework",
+              "name_es": "Aseo",
+              "name_en": "Housework",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ],
+              "keywords_es": [
+                "hacer aseo",
+                "limpiar",
+                "limpiar la casa",
+                "barrer",
+                "trapear",
+                "aspirar",
+                "limpiar el baño"
+              ],
+              "keywords_en": [
+                "clean",
+                "cleaning",
+                "clean the house",
+                "sweep",
+                "mop",
+                "vacuum",
+                "chores"
+              ]
+            },
+            {
+              "key": "home.cleaning.laundry",
+              "name_es": "Ropa",
+              "name_en": "Laundry",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "lavar ropa",
+                "lavar la ropa",
+                "planchar",
+                "doblar ropa",
+                "colgar ropa",
+                "lavadora",
+                "ropa sucia"
+              ],
+              "keywords_en": [
+                "wash clothes",
+                "ironing",
+                "fold clothes",
+                "hang clothes",
+                "washing machine",
+                "dirty clothes"
+              ]
+            },
+            {
+              "key": "home.cleaning.dishes",
+              "name_es": "Loza",
+              "name_en": "Dishes",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "lavar platos",
+                "lavar la loza",
+                "platos",
+                "lavaplatos",
+                "ollas",
+                "cocina limpia"
+              ],
+              "keywords_en": [
+                "wash dishes",
+                "dishwasher",
+                "plates",
+                "pots and pans",
+                "clean kitchen"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "home.order",
+          "name_es": "Orden",
+          "name_en": "Order",
+          "subcategories": [
+            {
+              "key": "home.order.decluttering",
+              "name_es": "Depuración",
+              "name_en": "Decluttering",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ],
+              "keywords_es": [
+                "botar cosas",
+                "regalar ropa",
+                "desechar",
+                "deshacerme de cosas",
+                "sacar lo que no uso",
+                "minimalismo",
+                "desocupar"
+              ],
+              "keywords_en": [
+                "declutter",
+                "throw away",
+                "give away",
+                "let go of things",
+                "minimalism",
+                "konmari",
+                "purge"
+              ]
+            },
+            {
+              "key": "home.order.organizing",
+              "name_es": "Organización",
+              "name_en": "Organizing",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "minutes"
+              ],
+              "keywords_es": [
+                "ordenar",
+                "organizar la casa",
+                "organizar el closet",
+                "acomodar",
+                "tender la cama",
+                "cajones",
+                "poner en orden"
+              ],
+              "keywords_en": [
+                "tidy up",
+                "tidy",
+                "make the bed",
+                "organize closet",
+                "put things away",
+                "drawers"
+              ]
+            },
+            {
+              "key": "home.order.hoarding",
+              "name_es": "Acumulación",
+              "name_en": "Hoarding",
+              "polarity": "quit",
+              "units": [
+                "times"
+              ],
+              "keywords_es": [
+                "dejar de acumular",
+                "acumular",
+                "guardar todo",
+                "cachivaches",
+                "cosas que no uso",
+                "traer cosas nuevas"
+              ],
+              "keywords_en": [
+                "stop hoarding",
+                "hoard",
+                "clutter",
+                "keep everything",
+                "stuff piling up",
+                "new stuff"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "home.kitchen",
+          "name_es": "Cocina",
+          "name_en": "Kitchen",
+          "subcategories": [
+            {
+              "key": "home.kitchen.groceries",
+              "name_es": "Mercado",
+              "name_en": "Groceries",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "hacer mercado",
+                "supermercado",
+                "ir al súper",
+                "comprar comida",
+                "lista de compras",
+                "plaza"
+              ],
+              "keywords_en": [
+                "grocery shopping",
+                "grocery list",
+                "grocery run",
+                "supermarket",
+                "shopping list",
+                "buy food"
+              ]
+            },
+            {
+              "key": "home.kitchen.meal_planning",
+              "name_es": "Menú",
+              "name_en": "Meal planning",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "planear comidas",
+                "plan de comidas",
+                "qué cocinar",
+                "planear almuerzos",
+                "recetas de la semana",
+                "minuta"
+              ],
+              "keywords_en": [
+                "plan meals",
+                "meal plan",
+                "what to cook",
+                "weekly menu",
+                "recipes for the week"
+              ]
+            },
+            {
+              "key": "home.kitchen.meal_prep",
+              "name_es": "Preparación",
+              "name_en": "Meal prep",
+              "polarity": "build",
+              "units": [
+                "times",
+                "minutes"
+              ],
+              "keywords_es": [
+                "cocinar",
+                "cocinar para la semana",
+                "preparar almuerzos",
+                "llevar almuerzo",
+                "porciones",
+                "recetas"
+              ],
+              "keywords_en": [
+                "cook",
+                "cooking",
+                "batch cooking",
+                "prep lunches",
+                "pack lunch",
+                "recipes",
+                "portions"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "home.maintenance",
+          "name_es": "Mantenimiento",
+          "name_en": "Maintenance",
+          "subcategories": [
+            {
+              "key": "home.maintenance.repairs",
+              "name_es": "Reparaciones",
+              "name_en": "Repairs",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "arreglar",
+                "reparar",
+                "arreglos de la casa",
+                "plomería",
+                "pintar la casa",
+                "cambiar bombillos",
+                "goteras"
+              ],
+              "keywords_en": [
+                "fix",
+                "fix things",
+                "plumbing",
+                "paint the house",
+                "handyman",
+                "leaks"
+              ]
+            },
+            {
+              "key": "home.maintenance.plants",
+              "name_es": "Plantas",
+              "name_en": "Plants",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "regar",
+                "regar las matas",
+                "matas",
+                "jardín",
+                "jardinería",
+                "huerta",
+                "fertilizar"
+              ],
+              "keywords_en": [
+                "water plants",
+                "watering",
+                "garden",
+                "gardening",
+                "houseplants",
+                "fertilize",
+                "repot"
+              ]
+            },
+            {
+              "key": "home.maintenance.vehicle",
+              "name_es": "Vehículo",
+              "name_en": "Vehicle",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "carro",
+                "moto",
+                "lavar el carro",
+                "cambio de aceite",
+                "tecnomecánica",
+                "soat",
+                "llantas"
+              ],
+              "keywords_en": [
+                "car",
+                "motorbike",
+                "car wash",
+                "oil change",
+                "tires",
+                "car maintenance",
+                "inspection"
+              ]
+            },
+            {
+              "key": "home.maintenance.errands",
+              "name_es": "Trámites",
+              "name_en": "Errands",
+              "polarity": "build",
+              "units": [
+                "yes_no",
+                "times"
+              ],
+              "keywords_es": [
+                "hacer vueltas",
+                "diligencias",
+                "banco",
+                "notaría",
+                "papeleo",
+                "pasaporte",
+                "cédula"
+              ],
+              "keywords_en": [
+                "paperwork",
+                "bank",
+                "notary",
+                "passport",
+                "post office",
+                "id renewal",
+                "bureaucracy"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "suggestions": [
+    {
+      "subcategory": "health.physical.hydration",
+      "unit": "milliliters",
+      "minimum": 2000,
+      "target": 3000,
+      "serving": 250
+    },
+    {
+      "subcategory": "health.physical.movement",
+      "unit": "steps",
+      "minimum": 6000,
+      "target": 8000,
+      "serving": null
+    },
+    {
+      "subcategory": "health.physical.training",
+      "unit": "minutes",
+      "minimum": 30,
+      "target": 45,
+      "serving": null
+    },
+    {
+      "subcategory": "health.physical.training",
+      "unit": "meters",
+      "minimum": 3000,
+      "target": 5000,
+      "serving": null
+    },
+    {
+      "subcategory": "health.mental.meditation",
+      "unit": "minutes",
+      "minimum": 10,
+      "target": 20,
+      "serving": null
+    },
+    {
+      "subcategory": "health.mental.screens",
+      "unit": "minutes",
+      "minimum": 240,
+      "target": 120,
+      "serving": null
+    },
+    {
+      "subcategory": "health.mental.social_media",
+      "unit": "minutes",
+      "minimum": 120,
+      "target": 60,
+      "serving": null
+    },
+    {
+      "subcategory": "health.mental.gaming",
+      "unit": "minutes",
+      "minimum": 120,
+      "target": 60,
+      "serving": null
+    },
+    {
+      "subcategory": "health.physical.sugar",
+      "unit": "grams",
+      "minimum": 50,
+      "target": 25,
+      "serving": null
+    },
+    {
+      "subcategory": "health.physical.caffeine",
+      "unit": "times",
+      "minimum": 3,
+      "target": 2,
+      "serving": null
+    },
+    {
+      "subcategory": "health.physical.alcohol",
+      "unit": "times",
+      "minimum": 2,
+      "target": 0,
+      "serving": null
+    },
+    {
+      "subcategory": "education.self_taught.reading",
+      "unit": "pages",
+      "minimum": 10,
+      "target": 20,
+      "serving": null
+    },
+    {
+      "subcategory": "health.physical.sleep",
+      "unit": "yes_no",
+      "minimum": 1,
+      "target": 1,
+      "serving": null
+    }
+  ]
+}

@@ -1,0 +1,465 @@
+import * as ToastStories from './toast.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import * as ToasterStories from './toaster.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={ToastStories} />
+
+# Toast
+
+## Overview
+
+**Status:** `beta`
+
+A toast tells the person that something happened, on the inverse surface, and asks nothing of them. It stays for `timing-toast-dwell`, pauses while the pointer or the focus is on it, then fades out and calls `onDismiss`; the previews below loop so each one shows its entrance and its exit. It is built from these library components, and carries no action besides Undo and close:
+
+- [Icon](?path=/docs/atoms-icon--docs): the glyph of the tone at `sm`, in the toast's text colour.
+- [Text](?path=/docs/atoms-text--docs): the message, in the `bodySm` variant as a `p`.
+- [Button](?path=/docs/atoms-button--docs) (optional): Undo, in the `toast` variant at size `sm`, shown when `undoLabel` is set.
+- [IconButton](?path=/docs/atoms-iconbutton--docs) (optional): close, in the `toast` variant, shown when `dismissLabel` is set.
+
+A toast has no role of its own. In the product it is never placed by hand: the [Toaster](#toaster), exported with it, renders it, one at a time, inside its `aria-live="polite"` region, which announces it, and screens raise it with `toast()`.
+
+## When to use
+
+- **A confirmation of an action the person just took:** a habit saved, a session logged.
+- **A message the person must act on, a warning or an error:** Use a [Banner](?path=/docs/molecules-banner--docs) instead, which stays and always has an action.
+- **A problem with one field:** Use the field's [FieldMessage](?path=/docs/molecules-fieldmessage--docs) instead.
+- **Information that exists only in the toast:** never; it disappears, so the result must also show on the page.
+
+## Anatomy
+
+1. **Icon:** an [Icon](?path=/docs/atoms-icon--docs) with the [Lucide](?path=/docs/foundations-iconography--docs) glyph of the tone at `icon-sm`, hidden from assistive technology, in `toast-fg`, centred on the first line of text.
+2. **Text:** the message in a [Text](?path=/docs/atoms-text--docs) of the `body-sm` text style, in `toast-fg`.
+3. **Undo (optional):** a [Button](?path=/docs/atoms-button--docs) in the `toast` variant, labelled by `undoLabel`; it calls `onUndo` and the toast leaves.
+4. **Close (optional):** an [IconButton](?path=/docs/atoms-iconbutton--docs) in the `toast` variant, an X named by `dismissLabel`.
+5. **Surface:** `toast-bg` with the `float` shadow and the card corner. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
+
+<ThemePreview of={ToastStories.Playground} layout="light" />
+
+## Variants
+
+The tone of the toast, shown by its icon.
+
+### Success
+
+A check icon.
+
+**When to use:** an action that worked, such as a habit saved.
+
+**When not to use:** a result that changes the page for good; use a success [Banner](?path=/docs/molecules-banner--docs).
+
+<ThemePreview of={ToastStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Icon',
+      component: 'Atoms/Icon',
+      token: '--mk-color-toast-fg',
+      value: 'CircleCheck',
+    },
+  ]}
+/>
+
+### Info
+
+An info icon.
+
+**When to use:** a background step the person started, such as a sync that began.
+
+**When not to use:** something the person has to read later; use a [Banner](?path=/docs/molecules-banner--docs).
+
+<ThemePreview of={ToastStories.InfoTone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-toast-fg', value: 'Info' }]}
+/>
+
+## Sizes
+
+Toast has one size; its width follows its text between two bounds.
+
+### Default
+
+It fits its text between 288 px, which fits a 320 px phone with its margins, and 360 px wide, then wraps. It is at least 48 px high, one line of text with room for the 44 px close button; a second line makes it grow, with the icon, Undo and close on the first line.
+
+**When to use:** every toast.
+
+**When not to use:** a message longer than two lines; use a [Banner](?path=/docs/molecules-banner--docs).
+
+<ThemePreview of={ToastStories.Wrapping} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Least width', token: '--mk-size-toast-min', utility: 'min-w-(--mk-size-toast-min)' },
+    { part: 'Most width', token: '--mk-size-dialog-sm', utility: 'max-w-(--mk-size-dialog-sm)' },
+    { part: 'Least height', utility: 'min-h-12', value: '48 px' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-sm' },
+  ]}
+/>
+
+## States
+
+How a toast enters, stays, offers its buttons and leaves.
+
+### Entering
+
+When it mounts, the toast rises 8 px and fades in over `motion-duration-base`. Under reduced motion it does not rise: it only fades in over `motion-reduced-fade` (150 ms).
+
+**When to use:** shown by itself whenever a toast is raised.
+
+**When not to use:** never replayed by the product.
+
+<ThemePreview of={ToastStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Enter', token: '--mk-motion-duration-base', utility: 'animate-toast-in' },
+    { part: 'Enter, reduced motion', token: '--mk-motion-reduced-fade' },
+  ]}
+/>
+
+### Dwelling
+
+It stays for `timing-toast-dwell` (3.2 s), which reduced motion does not shorten. The timer pauses while the pointer or the focus is on it (the root then carries `data-paused`) and resumes with the time it had left once both are gone.
+
+**When to use:** shown by itself once it has entered.
+
+**When not to use:** a message the person must act on; use a [Banner](?path=/docs/molecules-banner--docs).
+
+<ThemePreview of={ToastStories.InfoTone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Dwell', token: '--mk-timing-toast-dwell', value: '3.2 s' }]}
+/>
+
+### With close
+
+`dismissLabel`: an X at the end lets the person close the toast before the dwell ends.
+
+**When to use:** every toast the Toaster shows, which passes its `dismissLabel`.
+
+**When not to use:** a toast in a preview with nothing behind it to reach.
+
+<ThemePreview of={ToastStories.WithClose} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Close', component: 'Atoms/IconButton', value: 'toast variant' }]}
+/>
+
+### Undoing
+
+`undoLabel` and `onUndo`: Undo reverts what the person just did. It calls `onUndo`, then the toast leaves. Undo sits before the close button on the first line.
+
+**When to use:** an action that can be reverted, such as archiving a habit.
+
+**When not to use:** an action that cannot be reverted; ask first with a dialog.
+
+<ThemePreview of={ToastStories.WithUndo} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Undo',
+      component: 'Atoms/Button',
+      token: '--mk-color-toast-action-text',
+      value: 'toast variant',
+    },
+  ]}
+/>
+
+### Undo and close hover
+
+A pointer is over Undo or close: the button fills with `toast-action-subtle`. Hovering also pauses the dwell.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={ToastStories.UndoHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Undo and close, hover', token: '--mk-color-toast-action-subtle' }]}
+/>
+
+### Undo and close focus
+
+Undo or close has keyboard focus: the focus outline appears in `toast-action-text`, which reads on the inverse surface. Focus inside the toast also pauses the dwell.
+
+**When to use:** shown by the browser when a button is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={ToastStories.UndoFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-toast-action-text' },
+  ]}
+/>
+
+### Leaving
+
+After the dwell, Undo or close, it drops 8 px and fades out over `motion-duration-base`, then calls `onDismiss` and renders nothing. Under reduced motion it does not drop, and the 0 ms duration makes it go at once. The preview shows a toast that loops back once it has left.
+
+**When to use:** shown by itself when the toast ends.
+
+**When not to use:** never kept on screen by the product; raise a new toast instead.
+
+<ThemePreview of={ToastStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Exit', token: '--mk-motion-duration-base', utility: 'translate-y-2 opacity-0' },
+    { part: 'Exit easing', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+## Responsive
+
+A toast keeps its bounds at every width; the Toaster places it.
+
+### Phone
+
+Below 768 px the toast is at least 288 px wide, which fits a 320 px phone with its margins; the Toaster lifts it above the bottom nav or the mini timer.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ToastStories.Wrapping} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Least width', token: '--mk-size-toast-min', value: 'fits 320 px' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes; the toast keeps the width of its text.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ToastStories.InfoTone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Width', utility: 'w-fit', value: 'width of its text' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the toast stops at 360 px and wraps.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ToastStories.WithUndo} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Most width', token: '--mk-size-dialog-sm', value: '360 px' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Surface', token: '--mk-color-toast-bg', utility: 'bg-toast-bg' },
+    { part: 'Text', component: 'Atoms/Text', token: '--mk-color-toast-fg' },
+    { part: 'Text style', token: '--mk-text-style-body-sm' },
+    { part: 'Corner', token: '--mk-radius-card', utility: 'rounded-card' },
+    { part: 'Shadow', token: '--mk-shadow-float', utility: 'shadow-float' },
+    { part: 'Gap', token: '--mk-gap-inline', utility: 'gap-inline' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={ToastStories} />
+
+Toast spreads the remaining attributes of a `div` on its root, except `role`; the handlers it uses to pause (`onMouseEnter`, `onMouseLeave`, `onFocus`, `onBlur`) still call the ones the product passes. Undo shows only when `undoLabel` is set, and `onUndo` does nothing without it; close shows only when `dismissLabel` is set. `onDismiss` runs once, after the exit, whatever made the toast leave.
+
+Screens do not render Toast themselves: they call `toast(message, { tone, undoLabel, onUndo })` and the [Toaster](#toaster), rendered once at the root of the product, shows it, passes its `dismissLabel` when it has one and removes the toast in `onDismiss`. A new toast replaces the one on screen.
+
+### Toaster
+
+The Toaster is not drawn: it is the `aria-live="polite"` region where toasts appear, and what shows in it is always a Toast. A product renders it once, at its root, and every screen raises a toast with one call; the Toaster keeps one toast at a time, replaces it when a new one comes, removes it when it leaves and places it above the navigation.
+
+```tsx
+<Toaster label="Notifications" dismissLabel="Close" placement="bottomNav" />;
+toast('Habit saved');
+toast('Verification email sent', {
+  tone: 'info',
+});
+toast('Habit archived', {
+  undoLabel: 'Undo',
+  onUndo: restore,
+});
+dismissToast();
+```
+
+`placement` sets where the region sits on a phone; from 768 px it always sits 24 px from the bottom right corner. The previews show a 320 px phone frame.
+
+**`edge`:** the default, on screens with no bottom nav, such as signing in: 12 px from the bottom edge.
+
+<ThemePreview of={ToasterStories.Playground} />
+
+**`bottomNav`:** on the app screens: 12 px above the bottom nav.
+
+<ThemePreview of={ToasterStories.AboveBottomNav} />
+
+**`miniTimer`:** while a focus session runs: above the bottom nav and the mini timer.
+
+<ThemePreview of={ToasterStories.AboveMiniTimer} />
+
+The Toaster takes these props; `toast()` takes the message and the `tone`, `undoLabel` and `onUndo` of the Toast.
+
+<PropsTable of={ToasterStories} />
+
+<ComponentTokens
+  rows={[
+    { part: 'Layer', token: '--mk-z-index-toast' },
+    { part: 'Offset (phone)', token: '--mk-space-3' },
+    { part: 'Offset above the mini timer', token: '--mk-space-4' },
+    { part: 'Offset (wide screen)', token: '--mk-space-6' },
+    { part: 'Above the bottom nav', token: '--mk-size-bottom-nav' },
+    { part: 'Above the mini timer', token: '--mk-size-mini-timer' },
+  ]}
+/>
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Each tone has its own icon, and the text says what happened.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. `toast-fg` on `toast-bg` is a contrast pair of the [Colors](?path=/docs/foundations-colors--docs) foundation.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The toast stays apart from the page under forced colors, where the shadow disappears and the background becomes `Canvas`: it gains a `CanvasText` border.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Undo and close are reached with Tab and work with Enter; the focus inside pauses the dwell.
+- [2.2.1 Timing Adjustable](https://www.w3.org/TR/WCAG22/#timing-adjustable). Users can extend a time limit. The dwell pauses while the pointer or the focus is on the toast, and the result it reports also shows on the page.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. Under reduced motion the toast neither rises nor drops: it fades in over `motion-reduced-fade` (150 ms) and leaves at once.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. When the close button that has the focus leaves with the toast, the focus goes to the next control of the page, or the previous one at the end, never back to the top of the document.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. Undo is named by its label and close by `dismissLabel`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The [Toaster](#toaster)'s `aria-live="polite"` region, named by its `label`, announces each toast.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to Undo, then to close, and pauses the dwell.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>
+        Undoes or closes; the toast then leaves and hands the focus to the next control of the page,
+        or the previous one at the end of the page.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Close:** `dismissLabel` names the X, such as Close.
+- **Language:** the message, `undoLabel` and `dismissLabel` come in through props, translated by the product.
+- **Length:** one short sentence, two lines at most (Habit saved).
+- **Tense:** what already happened, not what to do.
+- **Tone:** plain and calm, with no exclamation marks.
+- **Undo:** one word, Undo; a toast never carries another action.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Confirm in a few words.
+        <PracticeExample>
+          <code>{"toast('Habit saved')"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Explain in a paragraph.
+        <PracticeExample>
+          <code>{"toast('Your habit was saved and will show on Today from tomorrow …')"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the result on the page too.
+        <PracticeExample>
+          <code>{'onSave → add the habit to the list, then show the toast'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put information only in the toast.
+        <PracticeExample>
+          <code>{"toast('Your code is 482913')"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a Banner for a failure that blocks.
+        <PracticeExample>
+          <code>
+            {
+              '<Banner tone="error" title="We could not sync your calendar" action={retry} dismissLabel="Dismiss">…</Banner>'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Report a blocking failure in a toast.
+        <PracticeExample>
+          <code>{"toast('Sync failed. Reconnect your calendar')"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Raise it through the Toaster, which announces it.
+        <PracticeExample>
+          <code>{"toast('Habit saved')"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Render a toast by hand, outside a live region.
+        <PracticeExample>
+          <code>{'<main><Toast>Habit saved</Toast></main>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

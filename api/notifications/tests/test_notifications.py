@@ -16,7 +16,7 @@ def streak(user, django_capture_on_commit_callbacks):
     today = local_today(user)
     habit = make_habit(user, today - timedelta(days=8))
     for n in range(1, 8):
-        log(habit, today - timedelta(days=n), 2)
+        log(habit, today - timedelta(days=n), 1500)
     with django_capture_on_commit_callbacks(execute=True):
         evaluate_habit(habit)
     return habit
@@ -25,14 +25,15 @@ def streak(user, django_capture_on_commit_callbacks):
 def test_milestone_creates_one_notification(user, streak):
     evaluate_habit(streak)
     notes = Notification.objects.filter(user=user, type="milestone")
-    assert notes.count() == 1 and notes.get().payload["threshold_days"] == 7
+    assert notes.count() == 1 and notes.get().payload["threshold"] == 7
+    assert notes.get().payload["threshold_unit"] == "days"
 
 
 def test_list_read_and_read_all(auth_client, user, other_user, streak):
     Notification.objects.create(
-        user=user, type="weekly_report", payload={"week_start": "2026-11-02"}
+        user=user, type="report_ready", payload={"horizon": "week", "period_start": "2026-11-02"}
     )
-    Notification.objects.create(user=other_user, type="weekly_report", payload={})
+    Notification.objects.create(user=other_user, type="report_ready", payload={})
     page = auth_client.get("/api/v1/notifications", {"unread": "true"}).json()
     assert set(page) == {"next", "previous", "results"} and len(page["results"]) == 2
     first = page["results"][0]["id"]
@@ -48,7 +49,8 @@ def test_milestones_list_and_seen(auth_client, user, streak):
     body = auth_client.get("/api/v1/milestones", {"unseen": "true"}).json()
     assert body["count"] == 1
     milestone = body["results"][0]
-    assert milestone["threshold_days"] == 7 and "7" in milestone["message"]
+    assert (milestone["threshold"], milestone["threshold_unit"]) == (7, "days")
+    assert milestone["message"] == "7 days in a row. Keep going!"
     seen = auth_client.post(f"/api/v1/milestones/{milestone['id']}/seen").json()
     assert seen["seen_at"] is not None
     assert auth_client.get("/api/v1/milestones", {"unseen": "true"}).json()["count"] == 0

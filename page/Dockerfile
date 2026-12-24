@@ -35,6 +35,9 @@ COPY --chown=node:node page/package.json page/
 RUN --mount=type=cache,id=mikairo-pnpm-store,target=/pnpm/store,uid=1000,gid=1000 \
     pnpm install --frozen-lockfile --filter "page..." --store-dir /pnpm/store
 
+COPY --chown=node:node ui/scripts/sync-brand-files.mjs ui/scripts/
+COPY --chown=node:node ui/src/brands/generated/ ui/src/brands/generated/
+
 FROM deps AS dev
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 # Root only for the browser and its system libraries.

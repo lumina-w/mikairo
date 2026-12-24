@@ -60,8 +60,7 @@
   "empty": {
     "title": "Aún no tienes hábitos",
     "body": "Empieza con uno pequeño. Lo que cuenta es cumplir el mínimo cada día.",
-    "cta": "Crear hábito",
-    "import": "Importar desde CSV"
+    "cta": "Crear hábito"
   },
   "miniTimer": {
     "focus": "Enfoque · ciclo {{cycle}} de {{total}}",

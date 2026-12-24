@@ -8,29 +8,65 @@ class HealthSerializer(serializers.Serializer):
 
 
 class LimitsSerializer(serializers.Serializer):
+    habits_max = serializers.IntegerField()
+    subcategories_max = serializers.IntegerField()
+    labels_max = serializers.IntegerField()
     habit_title_max = serializers.IntegerField()
     habit_description_max = serializers.IntegerField()
-    category_name_max = serializers.IntegerField()
     note_max = serializers.IntegerField()
-    checkins_per_day_max = serializers.IntegerField()
     reminders_per_habit_max = serializers.IntegerField()
-    import_max_bytes = serializers.IntegerField()
-    import_max_rows = serializers.IntegerField()
     sync_max_operations = serializers.IntegerField()
-    checkin_label_max = serializers.IntegerField()
-    quick_adds_max = serializers.IntegerField()
+
+
+class CoinAmountsSerializer(serializers.Serializer):
+    """Coins of one closed period by result (flow 19 decision 1)."""
+
+    minimum = serializers.IntegerField(min_value=0)
+    partial = serializers.IntegerField(min_value=0)  # type: ignore[assignment]
+    target = serializers.IntegerField(min_value=0)
+    failed = serializers.IntegerField(max_value=0)
+
+
+class HabitCoinsSerializer(serializers.Serializer):
+    daily = CoinAmountsSerializer()
+    weekly = CoinAmountsSerializer()
+    biweekly = CoinAmountsSerializer()
+    monthly = CoinAmountsSerializer()
+    quarterly = CoinAmountsSerializer()
 
 
 class GamificationSettingsSerializer(serializers.Serializer):
-    coins_per_minimum = serializers.IntegerField()
-    coins_per_target = serializers.IntegerField()
+    habit_coins = HabitCoinsSerializer()
+    horizon_bonus_coins = serializers.IntegerField(min_value=0)
     streak_freeze_price = serializers.IntegerField()
     streak_freeze_window_hours = serializers.IntegerField()
     streak_freeze_max_available = serializers.IntegerField()
 
 
+class MilestoneThresholdsSerializer(serializers.Serializer):
+    """R9: the thresholds of each milestone unit (flow 18)."""
+
+    days = serializers.ListField(child=serializers.IntegerField(min_value=1))
+    weeks = serializers.ListField(child=serializers.IntegerField(min_value=1))
+    months = serializers.ListField(child=serializers.IntegerField(min_value=1))
+
+
+class ProductLinksSerializer(serializers.Serializer):
+    """The guide and legal pages of one locale."""
+
+    guide = serializers.URLField()
+    terms = serializers.URLField()
+    privacy = serializers.URLField()
+    data_protection = serializers.URLField()
+
+
+class LocaleLinksSerializer(serializers.Serializer):
+    es = ProductLinksSerializer()
+    en = ProductLinksSerializer()
+
+
 class EnumsSerializer(serializers.Serializer):
-    units = serializers.ListField(child=serializers.ChoiceField(choices=enums.Unit.choices))
+    units = serializers.ListField(child=serializers.ChoiceField(choices=enums.MeasureUnit.choices))
     frequencies = serializers.ListField(
         child=serializers.ChoiceField(choices=enums.Frequency.choices)
     )
@@ -40,12 +76,7 @@ class EnumsSerializer(serializers.Serializer):
     link_types = serializers.ListField(
         child=serializers.ChoiceField(choices=enums.LinkType.choices)
     )
-    category_colors = serializers.ListField(
-        child=serializers.ChoiceField(choices=enums.CategoryColor.choices)
-    )
-    milestone_thresholds = serializers.ListField(
-        child=serializers.ChoiceField(choices=[(t, str(t)) for t in enums.MILESTONE_THRESHOLDS])
-    )
+    milestone_thresholds = MilestoneThresholdsSerializer()
     locales = serializers.ListField(
         child=serializers.ChoiceField(choices=[("es", "es"), ("en", "en")])
     )
@@ -60,3 +91,9 @@ class EnumsSerializer(serializers.Serializer):
     limits = LimitsSerializer()
     gamification = GamificationSettingsSerializer()
     privacy_policy_version = serializers.CharField(min_length=1)
+    links = LocaleLinksSerializer()
+    support_email = serializers.CharField(allow_blank=True)
+    currencies = serializers.ListField(
+        child=serializers.ChoiceField(choices=enums.Currency.choices)
+    )
+    moments = serializers.ListField(child=serializers.ChoiceField(choices=enums.Moment.choices))

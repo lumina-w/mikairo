@@ -1,0 +1,426 @@
+import { Switch } from '@/components/atoms/switch';
+import * as SwitchStories from './switch.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={SwitchStories} />
+
+# Switch
+
+## Overview
+
+**Status:** `beta`
+
+A switch turns one setting on or off, and the change applies at once, such as the reminders of a habit or linking it to a block. It is built on the Radix switch: a `button` with the `switch` role and `aria-checked`, drawn as a 44 by 26 track with a 20 px thumb that slides to the right when on.
+
+The `label` is required: by default it is a visible label before the switch, on the same row, and it names the switch; with `hideLabel` it only names the switch through `aria-label`. A disabled switch is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus.
+
+## When to use
+
+- **A setting that applies at once:** reminders, the daily summary, a calendar link.
+- **A list of settings:** one switch per row, each with its label.
+- **A choice that takes effect on submit:** Use a [Checkbox](?path=/docs/atoms-checkbox--docs), such as accepting the terms.
+- **One choice among several:** Use a [Radio](?path=/docs/atoms-radio--docs) group or a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
+- **A filter in a row of options:** Use a [Chip](?path=/docs/atoms-chip--docs).
+
+## Anatomy
+
+1. **Row (visible label only):** a `div` at least `control-sm` high, the label at the start and the switch at the end; `className` lands on it.
+2. **Label:** a native `label` in `body-sm`, linked to the switch with `htmlFor`, so a click on it toggles the switch.
+3. **Track:** the switch `button`, `tap` wide and `switch-height` high, with the `full` radius: `border-control` when off, `action` when on. An invisible band keeps a 44 px tall hit area around it. In forced colors, which repaint every fill, it keeps a `CanvasText` ring.
+4. **Thumb:** a `switch-thumb` circle filled with the `switch-thumb` color (white in light, the deep `on-action` green in dark, so it keeps 3:1 on every track), with the `sm` shadow, 3 px inside the track, sliding 18 px to the right when on. In forced colors it takes a `CanvasText` fill, so its place still says on or off.
+5. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the track with the `disabledReason`, linked to the switch through `aria-describedby`.
+
+<ThemePreview of={SwitchStories.Playground} layout="light" />
+
+## Variants
+
+The label is shown by default and can be hidden; the switch keeps its name either way.
+
+### Visible label
+
+The default: the label sits before the switch, on one row that spans its container.
+
+**When to use:** settings lists and forms, where the label is the only text that says what the switch does.
+
+**When not to use:** a cell whose column header already names the setting; hide the label there.
+
+<ThemePreview of={SwitchStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Row height', token: '--mk-size-control-sm', utility: 'min-h-(--mk-size-control-sm)' },
+    { part: 'Gap', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Label', token: '--mk-color-fg', utility: 'text-fg' },
+  ]}
+/>
+
+### Hidden label
+
+`hideLabel` shows only the track; the `label` still names it through `aria-label`.
+
+**When to use:** a table or a card whose visible text already says what the switch turns on.
+
+**When not to use:** a settings list; a switch with no visible text leaves the person guessing.
+
+<ThemePreview of={SwitchStories.HiddenLabel} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Name', value: 'aria-label' }]} />
+
+## Sizes
+
+Switch has one size.
+
+### Default
+
+A 44 by 26 track with a 20 px thumb, inside a 44 px tall hit area.
+
+**When to use:** every switch.
+
+**When not to use:** a smaller toggle in dense rows; the hit area stays 44 px.
+
+<ThemePreview of={SwitchStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track width', token: '--mk-size-tap', utility: 'w-tap' },
+    {
+      part: 'Track height',
+      token: '--mk-size-switch-height',
+      utility: 'h-(--mk-size-switch-height)',
+    },
+    { part: 'Hit area', token: '--mk-size-tap', utility: 'before:h-tap' },
+    {
+      part: 'Thumb size',
+      token: '--mk-size-switch-thumb',
+      utility: 'size-(--mk-size-switch-thumb)',
+    },
+  ]}
+/>
+
+## States
+
+The change between states is a `micro` transition with the `standard` easing.
+
+### Off
+
+The setting is off: the track is `border-control` and the thumb sits at the start.
+
+**When to use:** a setting that is off.
+
+**When not to use:** a setting that does not exist yet; leave it out.
+
+<ThemePreview of={SwitchStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track, off', token: '--mk-color-border-control', utility: 'bg-border-control' },
+    { part: 'Thumb fill', token: '--mk-color-switch-thumb', utility: 'bg-switch-thumb' },
+    { part: 'Thumb shadow', token: '--mk-shadow-sm', utility: 'shadow-sm' },
+  ]}
+/>
+
+### On
+
+`aria-checked="true"`: the track fills with `action` and the thumb slides to the end. With reduced motion the thumb jumps instead of sliding.
+
+**When to use:** a setting that is on.
+
+**When not to use:** an action that runs once; use a Button.
+
+<ThemePreview of={SwitchStories.On} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Track, on', token: '--mk-color-action', utility: 'bg-action' }]}
+/>
+
+### Hover
+
+A pointer is over an off switch: the track turns `fg-subtle`. A disabled switch keeps its colour.
+
+**When to use:** shown by itself under the pointer.
+
+**When not to use:** as a resting look.
+
+<ThemePreview of={SwitchStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track, off hover', token: '--mk-color-fg-subtle', utility: 'hover:bg-fg-subtle' },
+  ]}
+/>
+
+### Hover and on
+
+A pointer is over a switch that is on: the track turns `action-hover`.
+
+**When to use:** shown by itself under the pointer.
+
+**When not to use:** as a resting look.
+
+<ThemePreview of={SwitchStories.HoverOn} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Track, on hover',
+      token: '--mk-color-action-hover',
+      utility: 'hover:bg-action-hover',
+    },
+  ]}
+/>
+
+### Focus
+
+It has keyboard focus: the track shows the 2 px `action` outline, 2 px away.
+
+**When to use:** shown by itself on keyboard focus.
+
+**When not to use:** as a selected look; on has its own.
+
+<ThemePreview of={SwitchStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+  ]}
+/>
+
+### Disabled
+
+`aria-disabled`: the switch stays focusable, ignores clicks, Space and Enter, fades to the disabled opacity, its label turns `fg-subtle`, and a [Tooltip](?path=/docs/atoms-tooltip--docs) on hover and focus gives the reason.
+
+**When to use:** a setting that depends on another one, with the reason.
+
+**When not to use:** a setting that never applies; leave it out.
+
+<ThemePreview of={SwitchStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Disabled',
+      token: '--mk-opacity-disabled',
+      utility: 'opacity-(--mk-opacity-disabled)',
+    },
+    { part: 'Label, disabled', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+### Disabled and on
+
+A setting that is on and cannot change now.
+
+**When to use:** a setting forced on by another one, such as a summary that needs notifications.
+
+**When not to use:** to show a fixed fact; use text.
+
+<ThemePreview of={SwitchStories.DisabledOn} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Disabled and on', value: 'action track, faded' }]}
+/>
+
+## Responsive
+
+A switch keeps its size at every width; the row with its label fills its container.
+
+### Phone
+
+Below 768 px the row spans the column, the label at the start and the track at the end.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SwitchStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row at phone', utility: 'justify-between', value: 'full width' }]}
+/>
+
+### Tablet
+
+From 768 px the row still spans its container.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SwitchStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row at tablet', value: 'full width' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SwitchStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row at desktop', value: 'full width' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track corners', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Focus outline', token: '--mk-color-action', utility: 'focus-visible:outline-action' },
+    {
+      part: 'Transition duration',
+      token: '--mk-motion-duration-micro',
+      utility: 'transition-control',
+    },
+    {
+      part: 'Transition easing',
+      token: '--mk-motion-easing-standard',
+      utility: 'transition-control',
+    },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SwitchStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+`label` is always required, also with `hideLabel`, so a switch is never left without a name. `checked` with `onCheckedChange` makes it controlled; `defaultChecked` sets the start of an uncontrolled one. `onCheckedChange` is not called while it is disabled, so a controlled parent keeps its value.
+
+`disabled` does not set the native attribute: the switch sets `aria-disabled`, keeps its focus and ignores the toggle. A disabled switch requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows, added to any `aria-describedby` you pass. Inside a form, `name` and `value` are sent while the switch is on.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The visible label is a native `label` linked to the switch with `htmlFor`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. On and off also differ by the place of the thumb, at the start or at the end of the track.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The off track is `border-control` and the on track `action`, both at least 3:1 on `bg` and `surface` in both themes. The thumb keeps 3:1 against the off, hover, on and on-hover tracks in both themes.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled switch closes with Escape and stays open while the pointer is over it.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. The switch is a `button`, toggled with Space and Enter.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion from an interaction can be turned off. The thumb slides only without reduced motion; with it, the thumb moves without a transition.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The track shows the 2 px `action` outline, offset 2 px.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The hit area is 44 by 44, and the visible label toggles it too.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The `switch` role exposes `aria-checked`, the label names it, `aria-disabled` exposes disabled, and the tooltip describes a disabled switch.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Space</kbd> <kbd>Enter</kbd>
+      </td>
+      <td>Turns the switch on or off, unless it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the switch, also when it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip of a disabled switch.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [switch pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/).
+
+## Content
+
+- **Label:** the setting as a noun or a short phrase, sentence case, no final period: Reminders, Daily summary, Link to the block. The switch says on or off, so the label never says Turn on.
+- **Reason:** `disabledReason` says why in one short sentence, such as Turn on notifications first.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the setting.
+        <PracticeExample>
+          <Switch label="Reminders" />
+        </PracticeExample>
+      </td>
+      <td>
+        Name the action, which the state already says.
+        <PracticeExample>
+          <Switch label="Turn reminders on" />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Apply the change at once.
+        <PracticeExample>
+          <code>{'<Switch label="Daily summary" onCheckedChange={save} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wait for a Save button after a switch.
+        <PracticeExample>
+          <code>{'<Switch label="Daily summary" /><Button>Save</Button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why a switch is disabled.
+        <PracticeExample>
+          <code>
+            {
+              '<Switch label="Focus phase alerts" disabled disabledReason="Not available offline" />'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide an unavailable setting with no reason.
+        <PracticeExample>
+          <code>{'<Switch label="Focus phase alerts" aria-hidden />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a positive label.
+        <PracticeExample>
+          <Switch label="Show completed habits" />
+        </PracticeExample>
+      </td>
+      <td>
+        Use a negative label, where on means off.
+        <PracticeExample>
+          <Switch label="Hide completed habits" />
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

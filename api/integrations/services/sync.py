@@ -1,7 +1,7 @@
 """Incremental calendar sync (docs/architecture/calendar-integration.md, R14)."""
 
 import logging
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from django.conf import settings
@@ -9,6 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
+from core.time import local_midnight
 from integrations.models import (
     CalendarConnection,
     CalendarEventInstance,
@@ -19,6 +20,7 @@ from integrations.models import (
 )
 from integrations.providers import get_provider
 from integrations.providers.google import ProviderError
+from integrations.services.cache import clear_source, prune_unlinked
 from integrations.services.links import break_links, restore_links
 from integrations.services.oauth import access_token
 from integrations.signals import calendar_sync_error
@@ -34,14 +36,15 @@ def window(now: datetime | None = None) -> tuple[datetime, datetime]:
     )
 
 
-def _instant(value: dict[str, Any]) -> tuple[datetime | None, bool]:
+def _instant(user: Any, value: dict[str, Any]) -> tuple[datetime | None, bool]:
     if value.get("dateTime"):
         return parse_datetime(value["dateTime"]), False
     if value.get("date"):
         day = parse_date(value["date"])
         if day is None:
             return None, True
-        return datetime.combine(day, datetime.min.time(), tzinfo=UTC), True
+        # An all-day event covers the user's local day, not the UTC one.
+        return local_midnight(user, day), True
     return None, False
 
 
@@ -64,8 +67,8 @@ def apply_events(
             if not event.get("recurringEventId"):
                 CalendarEventInstance.objects.filter(series=series).delete()
             continue
-        starts, all_day = _instant(event.get("start", {}))
-        ends, _all = _instant(event.get("end", {}))
+        starts, all_day = _instant(source.user, event.get("start", {}))
+        ends, _all = _instant(source.user, event.get("end", {}))
         if starts is None or ends is None:
             continue
         title = (event.get("summary") or "")[:500]
@@ -115,6 +118,7 @@ def refresh_series_state(source: CalendarSource) -> None:
             is_active=True, updated_at=timezone.now()
         )
         restore_links(source.user, back)
+    prune_unlinked(source)
 
 
 def sync_source(source: CalendarSource, token: str, now: datetime) -> None:
@@ -123,7 +127,8 @@ def sync_source(source: CalendarSource, token: str, now: datetime) -> None:
     result = provider.sync_events(token, source.external_id, source.sync_token, start, end)
     full = not source.sync_token
     if result.full_resync_required:
-        CalendarEventSeries.objects.filter(source=source).delete()
+        # Series keep their ids, so linked habits survive the resync (flow 12).
+        CalendarEventInstance.objects.filter(series__source=source).delete()
         source.sync_token = ""  # nosec B105 - clears the sync cursor
         result = provider.sync_events(token, source.external_id, "", start, end)
         full = True
@@ -165,10 +170,7 @@ def set_source_included(source: CalendarSource, included: bool) -> CalendarSourc
         return source
     source.included = included
     if not included:
-        series_ids = list(source.series.values_list("id", flat=True))
-        source.series.all().delete()
-        source.sync_token = ""  # nosec B105 - clears the sync cursor
-        break_links(source.user, series_ids)
+        clear_source(source)
     source.save(update_fields=["included", "sync_token", "updated_at"])
     if included:
         from integrations.tasks import sync_calendar_connection

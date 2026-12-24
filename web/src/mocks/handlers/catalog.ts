@@ -39,8 +39,8 @@ export const catalogHandlers = [
     HttpResponse.json({
       privacy_policy_version: 1,
       gamification: {
-        coins_per_minimum: 5,
-        coins_per_target: 5,
+        coins_per_minimum: 2,
+        coins_per_target: 6,
         streak_freeze_price: 100,
         streak_freeze_window_hours: 48,
         streak_freeze_max_available: 3,

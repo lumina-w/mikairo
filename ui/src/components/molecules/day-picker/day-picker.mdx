@@ -1,0 +1,429 @@
+import * as DayPickerStories from './day-picker.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={DayPickerStories} />
+
+# DayPicker
+
+## Overview
+
+**Status:** `beta`
+
+A day picker chooses weekdays in one row of seven round buttons, such as the days a habit is scheduled on in the create a habit form. Each day is a native button with `aria-pressed` (a radio with `aria-checked` in the single mode), a letter on screen and the full day name as its name; the row is a `group` (a `radiogroup` in the single mode) named by `label`, shown above it in a [Text](?path=/docs/atoms-text--docs) or kept for screen readers in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text. The letters and names come from Intl in `locale` or from `dayLabels`, the row starts on `weekStart`, and the value is always ISO weekdays, 1 for Monday to 7 for Sunday, as the API sends `schedule_days`. An `error` shows under the row in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs).
+
+## When to use
+
+- **Days of the week a habit repeats on:** daily, weekly and biweekly habits and the monthly `weekdays` mode, any number of days.
+- **The one weekday of a monthly rule:** "the second Tuesday", with `selectionMode="single"`.
+- **One date of a month or a range of dates:** Use a [Calendar](?path=/docs/molecules-calendar--docs).
+- **A choice between a few named options:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) or a [Chip](?path=/docs/atoms-chip--docs).
+
+## Anatomy
+
+1. **Label:** `label` in the `label` text style, 8 px above the row; with `labelHidden` it stays only as the name of the group.
+2. **Group:** a `group` labelled by the label and described by the error, the seven days 4 px apart.
+3. **Day:** a native button (a radio in the single mode), a circle 44 px across (`control-md`), its letter in 13 px (`font-size-caption`) at the semibold weight, hidden from screen readers; its name is the full day name, in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text inside the button, so the name never contradicts the visible letter. Pressed, it fills with `action` and the letter turns `on-action`; not pressed, it has a 1 px `border-control` line on `surface`.
+4. **Error (optional):** a [FieldMessage](?path=/docs/molecules-fieldmessage--docs) in the error tone, 8 px under the row.
+
+<ThemePreview of={DayPickerStories.Playground} layout="light" />
+
+## Variants
+
+Several days or one, a row that starts on the person's week start, and the letters from the locale or from the product.
+
+### Multiple
+
+The default: each day is pressed and released on its own, and `onValueChange` gets the pressed days in ISO order, Monday first, whatever order the row shows. The preview has the weekdays pressed.
+
+**When to use:** the days a habit repeats on, from none to all seven.
+
+**When not to use:** exactly one weekday; use the single mode.
+
+<ThemePreview of={DayPickerStories.Weekdays} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day', value: 'button with aria-pressed' },
+    { part: 'Pressed day', token: '--mk-color-action', utility: 'bg-action' },
+  ]}
+/>
+
+### Single
+
+`selectionMode="single"` turns the row into a `radiogroup` of seven radios: it keeps one day checked once the person picks it, and checking another day moves the selection there. The row is one tab stop, and the arrow keys move the focus and the check from day to day. `value` and `defaultValue` are one weekday or `null` for none yet.
+
+**When to use:** the weekday of a monthly `nth_weekday` rule, such as "the second Tuesday".
+
+**When not to use:** a weekday that can be left out after it is picked; the single mode cannot release it.
+
+<ThemePreview of={DayPickerStories.Single} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day', value: 'radio with aria-checked' },
+    { part: 'Checked day', token: '--mk-color-action', utility: 'bg-action' },
+  ]}
+/>
+
+### Week start
+
+`weekStart` is the ISO weekday the row starts on: Monday by default, Sunday or Saturday where the person's week starts there. Only the order changes: the value stays in ISO weekdays. The preview starts on Sunday.
+
+**When to use:** pass the person's week start, so the row matches their calendar and the rest of the product.
+
+**When not to use:** to hide days; the row always shows all seven.
+
+<ThemePreview of={DayPickerStories.SundayFirst} />
+
+<ComponentTokens componentColumn rows={[{ part: 'First day', value: 'weekStart' }]} />
+
+### Day labels
+
+Without `dayLabels`, the letters are the narrow weekdays of `locale`, uppercased, and the names its long weekdays, so `es-CO` shows L M M J V S D named lunes to domingo. `dayLabels` passes the seven letters and names, Monday first, when the product wants its own, such as X for miércoles so no two letters repeat. The preview passes two-letter English labels.
+
+**When to use:** `locale` for the person's language; `dayLabels` when the product has its own letters.
+
+**When not to use:** `dayLabels` with names that are not the full day name; the name is all a screen reader hears.
+
+<ThemePreview of={DayPickerStories.OwnLabels} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Letter', token: '--mk-font-size-caption', utility: 'text-caption' },
+    { part: 'Letter weight', token: '--mk-font-weight-semibold' },
+    { part: 'Name', component: 'Atoms/VisuallyHidden', value: 'the full day name' },
+  ]}
+/>
+
+## Sizes
+
+DayPicker has one size, which shrinks with a narrow column.
+
+### Default
+
+Seven circles 44 px across, 4 px apart, 332 px in all. In a narrower column the circles shrink together and stay round, never below 24 px, so the row never wraps: at a 320 px screen with 16 px margins each circle is about 37 px.
+
+**When to use:** every row of weekdays.
+
+**When not to use:** a date; use the Calendar.
+
+<ThemePreview of={DayPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Day',
+      token: '--mk-size-control-md',
+      utility: 'w-(--mk-size-control-md) aspect-square',
+    },
+    { part: 'Smallest day', utility: 'min-w-6', value: '24px' },
+    { part: 'Day gap', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
+
+## States
+
+At rest, hovered pressed or not, focused, or with an error.
+
+### Rest
+
+Pressed days filled with `action`, the others outlined.
+
+**When to use:** every row at rest.
+
+**When not to use:** a row the product locks; DayPicker has no disabled state.
+
+<ThemePreview of={DayPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Day line', token: '--mk-color-border-control', utility: 'border-border-control' },
+    { part: 'Pressed letter', token: '--mk-color-on-action', utility: 'text-on-action' },
+  ]}
+/>
+
+### Pressed hover
+
+A pointer is over a pressed day: the `action-hover` fill.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={DayPickerStories.PressedHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pressed day, hover',
+      token: '--mk-color-action-hover',
+      utility: 'hover:bg-action-hover',
+    },
+  ]}
+/>
+
+### Hover
+
+A pointer is over a day that is not pressed: the `surface-sunken` fill.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={DayPickerStories.UnpressedHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day, hover', token: '--mk-color-surface-sunken', utility: 'hover:bg-surface-sunken' },
+  ]}
+/>
+
+### Focus
+
+A day has keyboard focus: the shared 2 px `action` outline around its circle.
+
+**When to use:** shown by the browser when a day is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={DayPickerStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Error
+
+`error`: the days do not pass the form's check, such as none picked; the message under the row is announced and describes the group.
+
+**When to use:** a refusal when the person tries to go on.
+
+**When not to use:** a hint; the label and the Content say what to pick.
+
+<ThemePreview of={DayPickerStories.WithError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Error',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-danger-text',
+      utility: 'text-danger-text',
+    },
+  ]}
+/>
+
+## Responsive
+
+The row never wraps: the circles shrink together in a narrow column.
+
+### Phone
+
+Below 768 px a column narrower than 332 px shrinks every circle, keeping it round and at least 24 px; at 320 px with its margins each is about 37 px.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={DayPickerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Day', utility: 'shrink min-w-6', value: 'shrinks to fit' }]}
+/>
+
+### Tablet
+
+From 768 px the row has its full 332 px.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={DayPickerStories.Weekdays} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Day', token: '--mk-size-control-md', value: '44px' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes: the row keeps its 332 px and never stretches.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={DayPickerStories.SaturdayFirst} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex items-start gap-1', value: '332px' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Label',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    { part: 'Gap under the label', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Day corner', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Letter', token: '--mk-color-fg', utility: 'text-fg' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={DayPickerStories} />
+
+DayPicker works controlled, with `value` and `onValueChange`, or uncontrolled, with `defaultValue`. The value type follows `selectionMode`: a list of ISO weekdays in the multiple mode, one weekday or `null` in the single mode. It is not a form input: the product reads the value and sends it as `schedule_days`.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure and relationships shown on screen are in the markup. The days are a `group` (a `radiogroup` in the single mode) labelled by `label` and described by `error`, also with `labelHidden`.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). The boundary of a control has at least 3:1 contrast. A day that is not pressed is outlined in `border-control`, not the lighter `border` of the handoff, so its circle stays visible.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. In the multiple mode every day is a native button in the tab order, pressed with Enter or Space; in the single mode the row is one tab stop and the arrow keys check the next or the previous day.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). Any keyboard operable interface has a visible focus indicator. Each day shows the shared focus outline, as the Focus state shows.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Each day is 44 px across and about 37 px at the narrowest phone.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each day is named by its full day name, not its letter, and says whether it is chosen with `aria-pressed` (multiple) or `aria-checked` (single).
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The error has `role="alert"`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>
+        Multiple mode: moves focus to the next or the previous day, in the order of the row. Single
+        mode: moves focus into the row, to the checked day, or out of it.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>Presses or releases the focused day (multiple mode).</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Checks the focused day (single mode).</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>→</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>↑</kbd>
+      </td>
+      <td>
+        Single mode: moves the focus and the check to the next or the previous day, wrapping at the
+        ends; the horizontal arrows follow the reading direction.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** what the days choose, a noun in sentence case, such as Days; hide it only when a heading right above already says it.
+- **Letters:** one or two characters, different for every day where the language allows it: L M X J V S D in Spanish, Mo Tu We Th Fr Sa Su in English.
+- **Names:** the full day name, Lunes, never the letter or an abbreviation.
+- **Error:** one short sentence that says what to do: Pick at least one day.
+- **Language:** every text comes in through props or from Intl in `locale`; the library ships no day names.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Send the value as ISO weekdays.
+        <PracticeExample>
+          <code>{'schedule_days: [1, 3, 5]'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Send the positions in the row.
+        <PracticeExample>
+          <code>{'schedule_days: [0, 2, 4]'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the person's locale and week start.
+        <PracticeExample>
+          <code>{'locale="en-US" weekStart={7}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Reorder <code>dayLabels</code> to start the row on Sunday.
+        <PracticeExample>
+          <code>{"dayLabels={[{ letter: 'S', name: 'Sunday' }, …]}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name each day in full.
+        <PracticeExample>
+          <code>{"{ letter: 'X', name: 'Miércoles' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name a day by its letter.
+        <PracticeExample>
+          <code>{"{ letter: 'X', name: 'X' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say what to do in the error.
+        <PracticeExample>
+          <code>{'error="Pick at least one day"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use the single mode for days that can all be left out.
+        <PracticeExample>
+          <code>{'selectionMode="single" // for reminder days'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

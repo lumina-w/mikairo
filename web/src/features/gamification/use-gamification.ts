@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { api, unwrap } from '@/shared/api/client';
 import { newIdempotencyKey } from '@/shared/api/idempotency';
@@ -7,19 +7,40 @@ import type { components } from '@/shared/api/schema.gen';
 import { db } from '@/shared/offline/db';
 
 export type CoinTransaction = components['schemas']['CoinTransaction'];
+export type GoalHorizon = components['schemas']['GoalHorizon'];
 type PeriodResult = components['schemas']['PeriodResult'];
+
+const ACTIVITY_PAGE = 50;
+
+/** The opaque cursor of a `next` link of a cursor page, or undefined at the end of the list. */
+export function cursorOf(next: string | null): string | undefined {
+  if (!next) return undefined;
+  return new URL(next, 'http://cursor.invalid').searchParams.get('cursor') ?? undefined;
+}
 
 export interface FreezeOffer {
   period: PeriodResult;
   habitTitle: string;
 }
 
-/** Coin activity, newest first (first page of the cursor list). */
+/**
+ * Coin activity, newest first, one cursor page at a time. The pages persist with the query
+ * cache, so the Shop reads the last activity offline; `enabled` is the connection.
+ */
 export function useCoinTransactions(options: { enabled?: boolean } = {}) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: queryKeys.wallet.transactions(),
-    queryFn: () => unwrap(api.GET('/wallet/transactions', { params: { query: { limit: 50 } } })),
-    select: (page) => page.results,
+    queryFn: ({ pageParam }) =>
+      unwrap(
+        api.GET('/wallet/transactions', {
+          params: {
+            query: { limit: ACTIVITY_PAGE, ...(pageParam ? { cursor: pageParam } : {}) },
+          },
+        }),
+      ),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => cursorOf(last.next),
+    select: (data) => data.pages.flatMap((page) => page.results),
     enabled: options.enabled ?? true,
   });
 }
@@ -37,6 +58,32 @@ export function usePurchaseFreeze() {
     onSuccess: async (result) => {
       client.setQueryData(queryKeys.wallet.detail(), result.wallet);
       await client.invalidateQueries({ queryKey: queryKeys.wallet.transactions() });
+    },
+  });
+}
+
+/**
+ * Lifts every open lock of a goal horizon by paying their sum (flow 19 decision 6), with an
+ * Idempotency-Key; 422 `insufficient_coins` charges nothing. Online only. Answers the wallet.
+ */
+export function useRepurchaseGoalLock() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (horizon: GoalHorizon) =>
+      unwrap(
+        api.POST('/store/goal-locks/{horizon}/repurchase', {
+          params: {
+            path: { horizon },
+            header: { 'Idempotency-Key': newIdempotencyKey() },
+          },
+        }),
+      ),
+    onSuccess: async (wallet) => {
+      client.setQueryData(queryKeys.wallet.detail(), wallet);
+      await Promise.all([
+        client.invalidateQueries({ queryKey: queryKeys.wallet.transactions() }),
+        client.invalidateQueries({ queryKey: queryKeys.goals.all }),
+      ]);
     },
   });
 }

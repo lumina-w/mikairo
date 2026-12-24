@@ -7,7 +7,6 @@
     "notifications": "Notifications",
     "focus": "Focus",
     "notificationsAndFocus": "Notifications and focus",
-    "import": "Import CSV",
     "privacy": "Privacy",
     "dataPrivacy": "Data and privacy",
     "app": "App"
@@ -81,33 +80,6 @@
     "summary": "{{cycles}} cycles · {{long}} min long break",
     "summaryNoLong": "{{cycles}} cycles · no long break",
     "delete": "Delete setup"
-  },
-  "import": {
-    "title": "Import CSV",
-    "subtitle": "One row per habit. Rows with errors are skipped; you can fix them and upload again.",
-    "step1": "Download the template",
-    "template": "Template",
-    "step2": "Upload your file",
-    "step3": "Review and confirm",
-    "fileMeta": "{{rows}} rows · {{ok}} ready · {{errors}} with errors",
-    "colRow": "#",
-    "colHabit": "Habit",
-    "colType": "Type",
-    "colMin": "Minimum",
-    "colStatus": "Status",
-    "ready": "Ready",
-    "error": "Error",
-    "positive": "Build",
-    "negative": "Quit",
-    "confirm_one": "Import {{count}} habit",
-    "confirm_other": "Import {{count}} habits",
-    "errors": {
-      "titleMissing": "Title is missing.",
-      "minMissing": "Minimum is missing.",
-      "unitUnknown": "Unit \"{{unit}}\" not recognized. Use times, minutes, hours, litres or grams.",
-      "goalBelowMin": "Goal is lower than the minimum.",
-      "typeUnknown": "Type not recognized. Use build or quit."
-    }
   },
   "privacy": {
     "export": "Export my data",

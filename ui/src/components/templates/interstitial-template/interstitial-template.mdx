@@ -1,0 +1,340 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as InterstitialTemplateStories from './interstitial-template.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
+
+<Meta of={InterstitialTemplateStories} />
+
+# InterstitialTemplate
+
+## Overview
+
+**Status:** `beta`
+
+The interstitial template is the page that stops the person before the app until they answer one question. It is used twice: the privacy policy renewal, with Accept and Delete account, and the restore at sign-in of an account being deleted, with Cancel the deletion and Exit. Nothing else of the app shows until the person answers.
+
+InterstitialTemplate has the frame of the [AuthTemplate](?path=/docs/templates-authtemplate--docs): one column on a phone, a centred 400 px column from 768 px and the brand panel beside it from 1024 px of its own width. It renders the [Logo](?path=/docs/atoms-logo--docs) and the [Text](?path=/docs/atoms-text--docs) title and subtitle; the summary, the answers and the links come from the product, such as a [FeatureList](?path=/docs/molecules-featurelist--docs), [Buttons](?path=/docs/atoms-button--docs) and [Links](?path=/docs/atoms-link--docs).
+
+## When to use
+
+- **A question the person must answer before the app:** the policy renewal and the restore of an account being deleted.
+- **Signing in, signing up or recovering the password:** Use the [AuthTemplate](?path=/docs/templates-authtemplate--docs).
+- **A question inside the app:** Use a [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) or a [BottomSheet](?path=/docs/organisms-bottomsheet--docs).
+
+## Anatomy
+
+1. **Brand panel:** from 1024 px of the template's width, the half on the start side in `action` with the full logo, the tagline and a week-grid motif; hidden from assistive technology.
+2. **Banner:** an optional [Banner](?path=/docs/molecules-banner--docs) at the top of the column, such as an answer that could not be saved.
+3. **Logo:** the full [Logo](?path=/docs/atoms-logo--docs), named by the product, below 1024 px only.
+4. **Title:** the question of the screen, a [Text](?path=/docs/atoms-text--docs) `h1` in the `heading-1` style.
+5. **Subtitle:** one sentence in the `body` style in `fg-muted` that says what is asked.
+6. **Summary:** what the person reads before answering, such as the changes of the policy.
+7. **Answers:** two [Buttons](?path=/docs/atoms-button--docs) at full width, 12 px apart: the one that goes on first.
+8. **Footer:** optional links, centred, such as the full policy and the terms.
+
+The parts of the column are 16 px apart, 24 px from 768 px.
+
+<ThemePreview of={InterstitialTemplateStories.Playground} layout="light" />
+
+## Variants
+
+The two questions the template asks; the frame is the same.
+
+### Policy renewal
+
+The changes of the policy as a compact FeatureList, Accept and a danger ghost Delete account, and the links to the policy and the terms.
+
+**When to use:** the accepted policy version is not the current one.
+
+**When not to use:** a change that needs no new consent; tell it in a notice.
+
+<ThemePreview of={InterstitialTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Summary', component: 'Molecules/FeatureList', value: 'density compact' },
+    { part: 'Accept', component: 'Atoms/Button', value: 'primary, fullWidth' },
+    { part: 'Delete account', component: 'Atoms/Button', value: 'dangerGhost, fullWidth' },
+  ]}
+/>
+
+### Restore
+
+The date the account is deleted for good, what cancelling restores, Cancel the deletion and a ghost Exit.
+
+**When to use:** the person signs in during the grace days of a deletion.
+
+**When not to use:** after the grace days; the account no longer exists.
+
+<ThemePreview of={InterstitialTemplateStories.Restore} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Summary', component: 'Atoms/Text', value: 'body' },
+    { part: 'Cancel the deletion', component: 'Atoms/Button', value: 'primary, fullWidth' },
+    { part: 'Exit', component: 'Atoms/Button', value: 'ghost, fullWidth' },
+  ]}
+/>
+
+## Sizes
+
+The template is as high as the window and lays out by its own width; only the column has a size of its own.
+
+### Column
+
+At most 400 px wide and centred; the answers take its full width, 12 px apart.
+
+**When to use:** always; the question and its answers read as one block.
+
+**When not to use:** a long text such as the whole policy; link to it in the footer.
+
+<ThemePreview of={InterstitialTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column', utility: 'mx-auto max-w-100', value: '400px at most' },
+    { part: 'Gap between answers', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+## States
+
+The template has no interactive state of its own; the answers carry theirs, such as a [Button](?path=/docs/atoms-button--docs) with `loading` while the answer is saved.
+
+### Asking
+
+The question, the summary and the two answers, nothing else of the app.
+
+**When to use:** until the person answers.
+
+**When not to use:** once the answer is saved; the product opens the app.
+
+<ThemePreview of={InterstitialTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-heading-1', value: 'h1' },
+    { part: 'Subtitle', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'muted' },
+  ]}
+/>
+
+### With banner
+
+An answer that could not be saved opens the column with a Banner, above the logo and the question.
+
+**When to use:** the last answer failed, such as without a connection.
+
+**When not to use:** to explain the question; the subtitle and the summary do.
+
+<ThemePreview of={InterstitialTemplateStories.WithBanner} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Banner', component: 'Molecules/Banner', value: 'tone error' }]}
+/>
+
+## Responsive
+
+The template lays out by its own width (a container query), not the window's, with the frame of the [AuthTemplate](?path=/docs/templates-authtemplate--docs).
+
+### Phone
+
+Below 768 px one column with the logo above the question, its parts 16 px apart; only the column scrolls when it cannot fit.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={InterstitialTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column padding', token: '--mk-space-6', utility: 'px-6 py-4' },
+    { part: 'Gap', token: '--mk-space-4', utility: 'gap-4' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the column stays 400 px wide and centred, with 40 px all round and its parts 24 px apart.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={InterstitialTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column padding', token: '--mk-space-10', utility: '@tablet:p-10' },
+    { part: 'Gap', token: '--mk-space-6', utility: '@tablet:gap-6' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the brand panel takes the start half and the column sits in the end half; the logo leaves the column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<DesktopPreview of={InterstitialTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Brand panel', token: '--mk-color-action', utility: '@desktop:flex bg-action' },
+    { part: 'Panel padding', token: '--mk-space-12', utility: 'p-12' },
+  ]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Page', token: '--mk-color-bg', utility: 'bg-bg' },
+    { part: 'Brand text', token: '--mk-color-on-action', utility: 'text-on-action' },
+    { part: 'Scrollbar width', token: '--mk-size-scrollbar', utility: 'scrollbar-brand' },
+    { part: 'Scrollbar thumb', token: '--mk-color-action' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={InterstitialTemplateStories} />
+
+`productName`, `tagline`, `title`, `subtitle` and `actions` are required. `children` is the summary, `footer` the links and `banner` an error at the top. `mainId` is the target of the product's skip link, and `documentTitle` sets the browser tab. `className` is for documentation previews.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is hidden. The logo is named by the product, and the brand panel is hidden.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The page is the `main` landmark with one `h1`, the question.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the banner, the question, the summary, the answers, then the links.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. Below 1024 px the page is one column, and only the column scrolls when it cannot fit.
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A mechanism skips repeated content. `mainId` gives the `main` landmark the id the product's skip link targets.
+- [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Web pages have titles that describe topic or purpose. `documentTitle` names the browser tab after the question.
+
+InterstitialTemplate takes no keyboard input of its own. Tab moves through the summary's links, the answers and the footer's links, in order; their keys are in their own pages.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the answers and the links, in order.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the question or the fact, such as Our privacy policy changed or Your account is being deleted.
+- **Subtitle:** what is asked, in one sentence, with the date when there is one.
+- **Summary:** two to four points of what changed, or one sentence of what cancelling restores.
+- **Answers:** a verb each; the one that goes on first comes first (Accept, Cancel the deletion).
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Put the answer that goes on first.
+        <PracticeExample>
+          <code>
+            {
+              'actions={<><Button icon={Check} fullWidth>Accept</Button><Button variant="dangerGhost" fullWidth>Delete account</Button></>}'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the destructive answer first.
+        <PracticeExample>
+          <code>
+            {
+              'actions={<><Button variant="danger" icon={Trash2}>Delete account</Button><Button icon={Check}>Accept</Button></>}'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Sum up what changed before Accept.
+        <PracticeExample>
+          <code>
+            {
+              '<InterstitialTemplate title="Our privacy policy changed"><FeatureList items={changes} /></InterstitialTemplate>'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Ask for Accept with only a link to the policy.
+        <PracticeExample>
+          <code>
+            {'<InterstitialTemplate title="Accept the new policy" footer={policyLink} />'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give the date the account is deleted for good.
+        <PracticeExample>
+          <code>
+            {'subtitle="It will be deleted for good on 28 December. You can still keep it."'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the person without a date.
+        <PracticeExample>
+          <code>{'subtitle="Your account will be deleted soon."'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show it before the app, in place of the shell.
+        <PracticeExample>
+          <code>{'{policyCurrent ? <AppShell /> : <InterstitialTemplate {...renewal} />}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show it inside the app shell.
+        <PracticeExample>
+          <code>{'<AppShell><InterstitialTemplate {...renewal} /></AppShell>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

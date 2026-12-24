@@ -28,7 +28,8 @@ no trailing period, at most 72 characters, no em dash:
 - Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`,
   `ci`, `chore`, `revert`.
 - Scopes: `api`, `ui`, `db`, `auth`, `ci`, `deploy`, `docs`, `config`,
-  `tests`, `security`, `deps`, `core`, `seo`, `a11y`, `billing`.
+  `tests`, `security`, `deps`, `core`, `seo`, `a11y`, `billing`, `release`
+  (the release PR only).
 
 Typical scopes here: `api`, `db`, `auth`, `core`, `security`, `tests`,
 `deploy`, `config`, `deps`, `docs`.
@@ -55,7 +56,7 @@ single line the TerraCore repositories carry.
   isolation tests for every new endpoint.
 - Language: English in code and docs; user-facing strings in `es` and `en`.
 - Safety: no secrets, no real configuration values, no TerraCore code.
-- Traceability: `CHANGELOG.md` entry under "Unreleased";
+- Traceability: the component's `CHANGELOG.md` entry under "Unreleased";
   `.claude/CHECKPOINT.md` overwritten.
 
 ## Definition of done

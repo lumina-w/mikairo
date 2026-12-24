@@ -1,33 +1,49 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation } from 'react-router';
+import { AppShell as AppShellLayout } from '@mikairo/ui';
+import { Suspense, useEffect, useRef } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router';
 import { markNavigated } from '@/app/routing/route-focus';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
-import { BottomNav } from '@/shared/ui/organisms/bottom-nav';
-import { SideNav } from '@/shared/ui/organisms/side-nav';
-import { ToastRegion } from '@/shared/ui/organisms/toast-region';
-import { AppShellTemplate } from '@/shared/ui/templates/app-shell-template';
+import { PageLoader } from '@/app/layout/page-loader';
+import { AppBottomNav } from '@/app/layout/app-bottom-nav';
+import { AppSideNav } from '@/app/layout/app-side-nav';
 import { Header } from '@/app/layout/header';
 import { MilestoneQueue } from '@/app/layout/milestone-queue';
 import { SessionRunner, ShellMiniTimer } from '@/app/layout/session-runner';
+import { ShellStopwatch } from '@/app/layout/shell-stopwatch';
+import { useMiniTimerShown } from '@/app/layout/use-mini-timer-shown';
+import { useStopwatchShown } from '@/app/layout/use-stopwatch-shown';
+import { ShellAlertBanner } from '@/app/layout/shell-alert-banner';
+import { useToasterPlacement } from '@/app/layout/toaster-placement';
 import { SessionExpired } from '@/app/layout/session-expired';
-import { SyncSheet } from '@/app/layout/sync-sheet';
+import { useSessionExpired } from '@/app/layout/use-session-expired';
 import { useSyncEngine } from '@/app/layout/use-sync-engine';
 import { UpdatePrompt } from '@/app/layout/update-prompt';
 import { useAccountPreferences } from '@/app/layout/use-account-preferences';
 import { useHabitReminders } from '@/app/layout/use-habit-reminders';
-import { useWeeklyReportAlert } from '@/app/layout/use-weekly-report-alert';
+import { useReportAlert } from '@/app/layout/use-report-alert';
 import { useMe } from '@/features/account/use-me';
+import { SensitiveConsentBanner } from '@/features/privacy/sensitive-consent-banner';
 
-/** Signed-in shell container: route focus management plus the AppShell template. */
+/** Signed-in shell container: route focus management plus the library AppShell. */
 export function AppShell() {
   const location = useLocation();
   const lastPath = useRef(location.pathname);
   useAccountPreferences();
   useSyncEngine();
-  useWeeklyReportAlert();
+  useReportAlert();
   useHabitReminders();
-  const [syncOpen, setSyncOpen] = useState(false);
+  const navigate = useNavigate();
   const me = useMe();
+  const focusTimer = useMiniTimerShown();
+  const stopwatchTimer = useStopwatchShown();
+  const miniTimer = focusTimer || stopwatchTimer;
+  const setToasterPlacement = useToasterPlacement((state) => state.setPlacement);
+  const session = useSessionExpired();
+
+  // The one Toaster (app root) sits above the bottom nav here, and above the mini timer too.
+  useEffect(() => {
+    setToasterPlacement(miniTimer ? 'miniTimer' : 'bottomNav');
+    return () => setToasterPlacement('edge');
+  }, [miniTimer, setToasterPlacement]);
 
   // Only a real route change moves focus to the new page heading (safe under StrictMode re-runs).
   useEffect(() => {
@@ -36,10 +52,12 @@ export function AppShell() {
     markNavigated();
   }, [location.pathname]);
 
+  if (session.expired) return <SessionExpired onSignIn={session.signIn} />;
+
   return (
-    <AppShellTemplate
+    <AppShellLayout
       sideNav={
-        <SideNav
+        <AppSideNav
           profile={
             me.data ? { displayName: me.data.display_name, email: me.data.email } : undefined
           }
@@ -47,26 +65,36 @@ export function AppShell() {
       }
       header={
         <Header
-          onSyncClick={() => setSyncOpen(true)}
-          miniTimer={<ShellMiniTimer placement="header" />}
+          onSyncClick={() => void navigate('/settings/sync')}
+          miniTimer={
+            <>
+              <ShellMiniTimer placement="header" />
+              <ShellStopwatch placement="header" />
+            </>
+          }
         />
       }
-      bottomNav={<BottomNav />}
+      bottomNav={<AppBottomNav />}
+      miniTimer={
+        focusTimer ? (
+          <ShellMiniTimer placement="floating" />
+        ) : stopwatchTimer ? (
+          <ShellStopwatch placement="floating" />
+        ) : undefined
+      }
       overlays={
         <>
           <SessionRunner />
-          <ShellMiniTimer placement="floating" />
-          <ToastRegion />
           <UpdatePrompt />
-          <SyncSheet open={syncOpen} onClose={() => setSyncOpen(false)} />
           <MilestoneQueue />
-          <SessionExpired />
         </>
       }
     >
-      <Suspense fallback={<PageSkeleton />}>
+      <ShellAlertBanner />
+      <SensitiveConsentBanner />
+      <Suspense fallback={<PageLoader />}>
         <Outlet />
       </Suspense>
-    </AppShellTemplate>
+    </AppShellLayout>
   );
 }

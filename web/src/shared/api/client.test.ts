@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { UNAUTHORIZED_EVENT, apiEvents, apiFetch, unwrap } from '@/shared/api/client';
+import {
+  REQUEST_TIMEOUT_MS,
+  UNAUTHORIZED_EVENT,
+  apiEvents,
+  apiFetch,
+  unwrap,
+} from '@/shared/api/client';
 import { resetCsrfToken } from '@/shared/api/csrf';
 
 function json(body: unknown, status = 200) {
@@ -88,5 +94,17 @@ describe('unwrap', () => {
         }),
       ),
     ).rejects.toMatchObject({ status: 404, code: 'not_found' });
+  });
+});
+
+describe('apiFetch timeout', () => {
+  it('gives up on a server that does not answer in time', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', () => new Promise<Response>(() => undefined));
+    const pending = apiFetch(new Request('http://localhost/api/v1/me'));
+    const settled = expect(pending).rejects.toMatchObject({ code: 'timeout', status: 0 });
+    await vi.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+    await settled;
+    vi.useRealTimers();
   });
 });

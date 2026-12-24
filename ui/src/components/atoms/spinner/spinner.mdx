@@ -1,0 +1,265 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Save } from 'lucide-react';
+import { Button } from '@/components/atoms/button';
+import { Spinner } from '@/components/atoms/spinner';
+import * as SpinnerStories from './spinner.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={SpinnerStories} />
+
+# Spinner
+
+## Overview
+
+**Status:** `beta`
+
+A spinner says that something is loading and its length is unknown. It turns in the colour of the text around it and stays still when the person asks for reduced motion.
+
+It draws the Lucide loader glyph through [Icon](?path=/docs/atoms-icon--docs), and a standalone spinner keeps its `label` in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text. [Button](?path=/docs/atoms-button--docs) and [IconButton](?path=/docs/atoms-iconbutton--docs) show one on their own while `loading`.
+
+## When to use
+
+- **A control that is working:** [Button](?path=/docs/atoms-button--docs) and [IconButton](?path=/docs/atoms-iconbutton--docs) show it on their own while `loading`; do not add one by hand.
+- **A region that waits for a short request:** with `label`, so the wait is announced.
+- **Content whose shape is known while it loads:** Use [Skeleton](?path=/docs/atoms-skeleton--docs) instead.
+
+## Anatomy
+
+1. **Wrapper:** an inline `span`; with `label` it is the `status` region.
+2. **Ring:** a three-quarter circle, the Lucide `LoaderCircle` glyph drawn by [Icon](?path=/docs/atoms-icon--docs) at the size of `size`, decorative, in the current colour, turning once per `motion-duration-sync`.
+3. **Status text (optional):** the `label` in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs), read by a screen reader when the spinner stands alone.
+
+<ThemePreview of={SpinnerStories.Playground} layout="light" />
+
+## Variants
+
+Spinner has one variant.
+
+### Inherited colour
+
+The ring takes the colour of its context (`currentColor`): the label colour inside a button, the muted colour in a muted region. It reads no colour token.
+
+**When to use:** every spinner.
+
+**When not to use:** a load longer than 400 ms of a region; use a SkeletonRegion.
+
+<ThemePreview of={SpinnerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Ring colour', utility: 'currentColor', value: 'context' }]}
+/>
+
+## Sizes
+
+`size` sets the size of the ring, on the icon scale.
+
+### Small
+
+`size="sm"`: the `icon-sm` size.
+
+**When to use:** inside a button or a field; the size Button uses.
+
+**When not to use:** alone in a region; use `md`.
+
+<ThemePreview of={SpinnerStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Ring, sm', token: '--mk-size-icon-sm', utility: 'size-(--mk-size-icon-sm)' }]}
+/>
+
+### Medium
+
+`size="md"`, the default: the `icon-md` size.
+
+**When to use:** alone in a region that is loading, and the size IconButton uses.
+
+**When not to use:** inside a button; use `sm`.
+
+<ThemePreview of={SpinnerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Ring, md', token: '--mk-size-icon-md', utility: 'size-(--mk-size-icon-md)' }]}
+/>
+
+## States
+
+Under `prefers-reduced-motion: reduce` the ring stops turning and stays still in every state; the label, if any, is unchanged.
+
+### Decorative
+
+The default, with no `label`: inside a control that already says it is busy (`aria-busy`), so the ring is hidden from assistive technology.
+
+**When to use:** inside a Button or an IconButton that is loading.
+
+**When not to use:** alone in a region; give it a `label`.
+
+<ThemePreview of={SpinnerStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Ring, decorative', value: 'aria-hidden' }]} />
+
+### Standalone
+
+`label`: alone in a region, the wrapper is a `status` region that holds the label as visually hidden text.
+
+**When to use:** a short wait with nothing else on screen to say it.
+
+**When not to use:** inside a control that says it is busy; the label would be read twice.
+
+<ThemePreview of={SpinnerStories.Standalone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Status text', component: 'Atoms/VisuallyHidden', value: 'label' }]}
+/>
+
+## Responsive
+
+A spinner keeps its size at every width.
+
+### Phone
+
+Below 768 px the ring keeps its icon size.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={SpinnerStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Ring at phone', value: 'icon size' }]} />
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={SpinnerStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Ring at tablet', value: 'icon size' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={SpinnerStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Ring at desktop', value: 'icon size' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Glyph', component: 'Atoms/Icon', value: 'LoaderCircle' },
+    { part: 'Turn', token: '--mk-motion-duration-sync', utility: 'animate-sync' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SpinnerStories} />
+
+`label` decides the state: without it the spinner is decorative, with it a `status` region. `className` goes on the wrapping `span`; set the colour on the parent instead, so the spinner follows its context.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative, or is hidden when decorative. The ring is always `aria-hidden`; the text is the `label` or the busy control's own name.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving content that starts on its own and lasts more than five seconds can be stopped. The spinner shows only while a request runs and stops turning under `prefers-reduced-motion`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). A status message is announced without moving focus. A standalone spinner is a `status` region holding its label. Not yet verified by a test: that a screen reader announces it, since the region and its text are inserted together, which some screen readers skip; a screen reader test would confirm it.
+
+Spinner has no keyboard interaction.
+
+## Content
+
+- **Label:** what is loading, as a short phrase (Loading your week), passed by the product in its language.
+- **Inside a control:** no label; the control's own text stays visible.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Label a spinner that stands alone.
+        <PracticeExample>
+          <code>{'<Spinner label="Loading your week" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a lone spinner silent.
+        <PracticeExample>
+          <code>{'<Spinner />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the loading state of Button.
+        <PracticeExample>
+          <Button icon={Save} loading loadingReason="Saving your changes">
+            Saving
+          </Button>
+        </PracticeExample>
+      </td>
+      <td>
+        Put a spinner next to a button.
+        <PracticeExample>
+          <span className="inline-flex items-center gap-inline">
+            <Spinner size="sm" />
+            <Button icon={Save}>Save</Button>
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let the spinner take the colour of its context.
+        <PracticeExample>
+          <span className="text-action-text">
+            <Spinner />
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Colour a spinner apart from its context.
+        <PracticeExample>
+          <code>{'<Spinner className="text-reward" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show one spinner per region.
+        <PracticeExample>
+          <Spinner />
+        </PracticeExample>
+      </td>
+      <td>
+        Show a spinner in every row of a list.
+        <PracticeExample>
+          <span className="inline-flex gap-inline">
+            <Spinner size="sm" />
+            <Spinner size="sm" />
+            <Spinner size="sm" />
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

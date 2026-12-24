@@ -1,0 +1,99 @@
+{
+  "summary": {
+    "label": "Tu día"
+  },
+  "blocks": {
+    "now": "Ahora"
+  },
+  "card": {
+    "block": "Hoy {{range}}",
+    "statusOf": "{{habit}}: {{status}}",
+    "serving": "+{{amount}}",
+    "logAction": "Registrar",
+    "streak": {
+      "days_one": "Racha de {{count}} día",
+      "days_other": "Racha de {{count}} días",
+      "weeks_one": "Racha de {{count}} semana",
+      "weeks_other": "Racha de {{count}} semanas",
+      "months_one": "Racha de {{count}} mes",
+      "months_other": "Racha de {{count}} meses"
+    },
+    "atRisk": "En riesgo",
+    "notSynced": "Sin sincronizar",
+    "progress": "{{total}} · mín. {{minimum}} · objetivo {{target}}",
+    "progressText": "{{total}} de {{target}}, mínimo {{minimum}}",
+    "progressQuit": "{{total}} · límite {{limit}}",
+    "progressQuitText": "{{total}} de un límite de {{limit}}",
+    "day": {
+      "done": "{{day}}: hecho",
+      "scheduled": "{{day}}: pendiente",
+      "not-scheduled": "{{day}}: no programado"
+    },
+    "weekCount": "{{met}} de {{due}} esta semana",
+    "stopwatch": "Cronómetro"
+  },
+  "page": {
+    "title": "Hoy",
+    "loading": "Cargando tus hábitos de hoy",
+    "failedTitle": "No pudimos cargar Hoy",
+    "failed": "Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "dismiss": "Cerrar aviso"
+  },
+  "week": {
+    "label": "Esta semana",
+    "day": "{{day}}: {{met}} de {{due}} cumplidos",
+    "dayFree": "{{day}}: nada programado"
+  },
+  "status": {
+    "pending": "Por hacer",
+    "in-progress": "En curso",
+    "min-met": "Mínimo cumplido",
+    "goal-met": "Objetivo cumplido",
+    "missed": "No cumplido",
+    "protected": "Protegido"
+  },
+  "sheet": {
+    "title": "Registrar {{habit}}",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "value": {
+      "label": "Cantidad",
+      "helper": "Lo que hiciste, en la unidad del hábito",
+      "placeholder": "250"
+    },
+    "extra": {
+      "label": "Valor extra",
+      "helper": "Opcional, solo como referencia",
+      "placeholder": "0"
+    },
+    "errors": {
+      "valueMissing": "Escribe una cantidad",
+      "badInput": "Escribe un número válido",
+      "rangeUnderflow": "La cantidad no puede ser negativa"
+    },
+    "moment": {
+      "label": "Momento del día",
+      "none": "Cualquiera"
+    },
+    "date": {
+      "label": "Día",
+      "helper": "El día al que cuenta este registro",
+      "placeholder": "dd/mm/aaaa",
+      "invalid": "Elige un día desde el inicio del hábito hasta mañana"
+    },
+    "note": {
+      "label": "Nota",
+      "helper": "Opcional, para tu propio registro",
+      "placeholder": "Con el almuerzo",
+      "counter": "{{length}} de {{max}}"
+    }
+  },
+  "missedReminders": {
+    "title_one": "Mientras no estabas: {{count}} recordatorio de hoy",
+    "title_other": "Mientras no estabas: {{count}} recordatorios de hoy",
+    "log": "Registrar ahora",
+    "dismiss": "Descartar"
+  }
+}

@@ -1,0 +1,321 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as SettingsTemplateStories from './settings-template.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
+
+<Meta of={SettingsTemplateStories} />
+
+# SettingsTemplate
+
+## Overview
+
+**Status:** `beta`
+
+SettingsTemplate is the layout of Settings inside a [PageTemplate](?path=/docs/templates-pagetemplate--docs). Below 720 px of its own width it is the content alone: the settings index is a grouped list and each sub-page opens on its own. From 720 px, when a phone-width content column fits beside it, a 220 px sub-navigation of the settings pages sits at the start, sticky under the header, and the content takes up to 720 px beside it. The switch follows the template's own column, not the window.
+
+The sub-navigation holds [NavItem](?path=/docs/molecules-navitem--docs) components passed by the product, drawn as rows. The content is usually made of [ListSection](?path=/docs/molecules-listsection--docs) components.
+
+## When to use
+
+- **Settings and its sub-pages:** General, Calendar, Notifications, Focus, Privacy, Sessions, Sync.
+- **Any other page:** Use [PageTemplate](?path=/docs/templates-pagetemplate--docs) alone.
+- **The main navigation of the app:** Use the [SideNav](?path=/docs/organisms-sidenav--docs) of the AppShell.
+
+## Anatomy
+
+1. **Sub-navigation:** from a 720 px column, a 220 px column of [NavItem](?path=/docs/molecules-navitem--docs) rows, 4 px apart, sticky under the header; the current page is marked. It sits 32 px from the content.
+2. **Content:** the settings of the current page, up to 720 px wide, its parts 24 px apart.
+
+<ThemePreview of={SettingsTemplateStories.Playground} layout="light" />
+
+## Variants
+
+The phone layout and the desktop layout; `responsive`, the default, switches between them when the template's own column reaches 720 px.
+
+### Mobile
+
+The content alone: the settings index is a grouped list and each sub-page opens on its own.
+
+**When to use:** a column below 720 px; `responsive` picks it.
+
+**When not to use:** a preview of the desktop layout; set `desktop`.
+
+<ThemePreview of={SettingsTemplateStories.Mobile} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Sub-navigation', utility: 'hidden', value: 'not rendered' }]}
+/>
+
+### Desktop
+
+The sub-navigation at the start and the content beside it.
+
+**When to use:** a column from 720 px; `responsive` picks it.
+
+**When not to use:** a phone; the two columns do not fit.
+
+<DesktopPreview of={SettingsTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Sub-navigation', utility: 'block', value: 'shown' },
+    { part: 'Items', component: 'Molecules/NavItem', value: 'layout row' },
+  ]}
+/>
+
+## Sizes
+
+Two fixed widths, one per column.
+
+### Sub-navigation width
+
+220 px that never shrink.
+
+**When to use:** always, from a 720 px column.
+
+**When not to use:** to fit longer labels; keep each label to the page's short name.
+
+<DesktopPreview of={SettingsTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Width', utility: 'w-55 flex-none', value: '220px' },
+    { part: 'Gap to the content', token: '--mk-space-8', utility: 'gap-8' },
+  ]}
+/>
+
+### Content width
+
+The content fills what is left, up to 720 px.
+
+**When to use:** every settings page; long rows stay readable.
+
+**When not to use:** a page that needs a wider grid; settings never do.
+
+<ThemePreview of={SettingsTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Content', utility: 'max-w-180 min-w-0 flex-1', value: '720px at most' }]}
+/>
+
+## States
+
+SettingsTemplate has no interactive state of its own; the states of the items belong to the [NavItem](?path=/docs/molecules-navitem--docs).
+
+### Current page
+
+The item of the page shown carries `current` and is marked.
+
+**When to use:** always: exactly one item is current.
+
+**When not to use:** a page that is not in the sub-navigation; then no item is current.
+
+<DesktopPreview of={SettingsTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Current item', component: 'Molecules/NavItem', value: 'current' }]}
+/>
+
+### Another page
+
+Moving to another page moves the mark; the sub-navigation stays in place, sticky under the header.
+
+**When to use:** each sub-page of Settings.
+
+**When not to use:** to keep the first item marked on every page.
+
+<DesktopPreview of={SettingsTemplateStories.DesktopOtherPage} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Sticky offset', token: '--mk-size-header-desktop', utility: 'sticky top-header-lg' },
+  ]}
+/>
+
+## Responsive
+
+`responsive` switches the layout on the template's own column, not the window: the sub-navigation shows once a phone-width content column (about 468 px) fits beside its 220 px and the 32 px gap, which is a 720 px column (`@wide`). In the AppShell that column is the window less 320 px on a desktop (704 px at a 1024 px window, 960 px at 1280 px) and less 120 px on a tablet, so the sub-navigation shows from a 1040 px desktop window and from an 840 px tablet window.
+
+### Phone
+
+Below a 720 px column the content alone fills it; the index lists the sub-pages.
+
+**Applies:** container below 720 px (`@wide`), every phone.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SettingsTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Sub-navigation', utility: 'hidden', value: 'not rendered' }]}
+/>
+
+### Tablet
+
+From a 768 px column the sub-navigation sits at the start and the content fills the rest, about 490 to 750 px, since a phone-width content column already fits beside it.
+
+**Applies:** container from 768 to 1023 px (`@tablet`); the switch itself is at 720 px (`@wide`).
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={SettingsTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Layout switch', utility: '@wide:block', value: '720px column' },
+    { part: 'Content', utility: 'min-w-0 flex-1', value: 'the rest of the column' },
+  ]}
+/>
+
+### Desktop
+
+From a 1024 px column the sub-navigation sits at the start and the content stops at 720 px beside it.
+
+**Applies:** container from 1024 px (`@desktop`).
+
+**Behaviour:** `reflow`.
+
+<DesktopPreview of={SettingsTemplateStories.ResponsiveDesktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Container', utility: '@container', value: 'the template' },
+    { part: 'Content', utility: 'max-w-180', value: '720px at most' },
+  ]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between items', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Gap between columns', token: '--mk-space-8', utility: 'gap-8' },
+    { part: 'Gap inside the content', token: '--mk-space-6', utility: 'gap-6' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SettingsTemplateStories} />
+
+`nav` takes the NavItems of the settings pages, in order, the current one with `current`; give each `asChild` with the router's link. `navLabel` names the sub-navigation. `children` is the content of the current page. `layout` is `responsive` by default. `className` places the template.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sub-navigation is a named `nav` with a list of its pages.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the sub-navigation, then the content.
+- [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the user's location within a set of pages is available. The current page carries `aria-current="page"`.
+
+Below a 720 px column the sub-navigation is not rendered and is hidden from assistive technology too, since the index lists the same pages.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves through the items of the sub-navigation, then the controls of the content.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the settings page of the focused item.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Item labels:** the name of each settings page, as its title says it.
+- **Navigation name:** Settings, in the product's language.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Mark the page shown as current.
+        <PracticeExample>
+          <code>{'<NavItem current label="Calendar" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave every item unmarked.
+        <PracticeExample>
+          <code>{'<NavItem label="Calendar" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the index list on phones, with a row per sub-page.
+        <PracticeExample>
+          <code>{'<ListRow control="chevron" title="Calendar" asChild />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Rely on the sub-navigation on phones, where it does not show.
+        <PracticeExample>
+          <code>{'<SettingsTemplate nav={nav}>{subPage}</SettingsTemplate>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the navigation with <code>navLabel</code>.
+        <PracticeExample>
+          <code>{'<SettingsTemplate navLabel="Settings sections" nav={nav} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a second navigation landmark unnamed.
+        <PracticeExample>
+          <code>{'<SettingsTemplate navLabel="" nav={nav} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Wrap the template in a <code>PageTemplate</code> that holds the h1.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Settings"><SettingsTemplate … /></PageTemplate>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use the template as the whole page, with no title.
+        <PracticeExample>
+          <code>{'<SettingsTemplate … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

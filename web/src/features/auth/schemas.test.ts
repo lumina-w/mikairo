@@ -32,15 +32,21 @@ describe('auth schemas', () => {
       display_name: 'Ana',
       email: 'ana@correo.com',
       password: VALID_PASSWORD,
+      repeat: VALID_PASSWORD,
       terms: true,
       sensitive_data_consent: true,
     };
     expect(registerSchema.safeParse(base).success).toBe(true);
-    expect(issues(registerSchema.safeParse({ ...base, password: 'corta' }))).toEqual([
-      'password:passwordWeak',
+    expect(
+      issues(registerSchema.safeParse({ ...base, password: 'corta', repeat: 'corta' })),
+    ).toEqual(['password:passwordWeak']);
+    expect(issues(registerSchema.safeParse({ ...base, repeat: OTHER_PASSWORD }))).toEqual([
+      'repeat:passwordMismatch',
     ]);
     // SR-3: length only, no letter and number rule (design decision 11).
-    expect(registerSchema.safeParse({ ...base, password: LETTERS_ONLY }).success).toBe(true);
+    expect(
+      registerSchema.safeParse({ ...base, password: LETTERS_ONLY, repeat: LETTERS_ONLY }).success,
+    ).toBe(true);
     expect(issues(registerSchema.safeParse({ ...base, terms: false }))).toContain(
       'terms:termsRequired',
     );

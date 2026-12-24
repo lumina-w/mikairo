@@ -12,7 +12,6 @@ from rest_framework.views import APIView
 
 from core.errors import field_error
 from core.idempotency import idempotent
-from core.periods import week_start
 from core.schema import IDEMPOTENCY_KEY
 from core.time import local_today
 from tracking.selectors.views import day_view, month_view, today_view, week_view
@@ -60,10 +59,8 @@ class WeekView(APIView):
         user: Any = request.user
         query = WeekQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
-        start = query.validated_data.get("start") or week_start(
-            local_today(user), user.week_start_day
-        )
-        if week_start(start, user.week_start_day) != start:
+        start = query.validated_data.get("start") or user.weeks.start(local_today(user))
+        if user.weeks.start(start) != start:
             raise field_error("start", "not_week_start", _("Must be the first day of a week."))
         return Response(WeekSerializer(week_view(user, start)).data)
 

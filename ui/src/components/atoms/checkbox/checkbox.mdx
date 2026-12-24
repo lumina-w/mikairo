@@ -1,0 +1,438 @@
+import { Checkbox } from '@/components/atoms/checkbox';
+import * as CheckboxStories from './checkbox.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={CheckboxStories} />
+
+# Checkbox
+
+## Overview
+
+**Status:** `beta`
+
+A checkbox turns one option on or off, such as accepting the terms. It is a native checkbox, invisible over a 44 px hit area, that drives a 22 px box drawn under it.
+
+It draws its check mark with an [Icon](?path=/docs/atoms-icon--docs) at the `sm` size and the `strong` weight. A disabled checkbox is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus. It renders no text of its own: a [Label](?path=/docs/atoms-label--docs) points at its `id`, or it takes an `aria-label`. [CheckboxField](?path=/docs/molecules-checkboxfield--docs) renders it with its Label and a [FieldMessage](?path=/docs/molecules-fieldmessage--docs), and is the way to use it in a form.
+
+## When to use
+
+- **A yes or no that takes effect on submit:** accept the terms, remember this device.
+- **Several independent options:** one checkbox each.
+- **A checkbox with a visible label in a form:** Use [CheckboxField](?path=/docs/molecules-checkboxfield--docs) instead, which adds the Label, the helper and the error.
+- **A setting that applies at once:** Use a [Switch](?path=/docs/atoms-switch--docs) instead.
+
+## Anatomy
+
+1. **Hit area:** the invisible native input, `tap` square; `className` lands on the span around it.
+2. **Box:** a 22 px square with an emphasis border, filled with `action` when checked, hidden from assistive technology.
+3. **Check:** an [Icon](?path=/docs/atoms-icon--docs) with the Lucide Check glyph at `icon-sm` and the `strong` 3 stroke, in `on-action`, shown only when checked.
+4. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the hit area with the `disabledReason`, linked to the input through `aria-describedby`.
+
+<ThemePreview of={CheckboxStories.Playground} layout="light" />
+
+## Variants
+
+Checkbox has one look; only its state changes it.
+
+### Default
+
+A box with the control border on the surface, empty until it is checked.
+
+**When to use:** every checkbox.
+
+**When not to use:** a setting that applies at once; use a [Switch](?path=/docs/atoms-switch--docs).
+
+<ThemePreview of={CheckboxStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Box fill', token: '--mk-color-surface', utility: 'bg-surface' },
+    {
+      part: 'Box border colour',
+      token: '--mk-color-border-control',
+      utility: 'border-border-control',
+    },
+  ]}
+/>
+
+## Sizes
+
+Checkbox has one size.
+
+### Default
+
+A 22 px box inside a 44 px (`tap`) hit area; there is no size token for the box yet.
+
+**When to use:** every checkbox; the box lines up with the 16 px body text of its label.
+
+**When not to use:** a bigger or smaller box for emphasis; the size is fixed.
+
+<ThemePreview of={CheckboxStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Box size', utility: 'size-5.5', value: '22px' }]}
+/>
+
+## States
+
+### Unchecked
+
+The option is off: the box is empty.
+
+**When to use:** the starting state of an option the person turns on, such as consent.
+
+**When not to use:** an option the product already knows is on; render it checked.
+
+<ThemePreview of={CheckboxStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Cursor', utility: 'cursor-pointer', value: 'pointer' }]}
+/>
+
+### Checked
+
+The option is on: the box takes the `action` fill and the check grows and fades in; unchecking reverses it. With reduced motion only the colour changes.
+
+**When to use:** an option that is on.
+
+**When not to use:** to show progress or a result; use a [StatusPill](?path=/docs/atoms-statuspill--docs).
+
+<ThemePreview of={CheckboxStories.Checked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Box fill and border, checked',
+      token: '--mk-color-action',
+      utility: 'peer-checked:bg-action',
+    },
+    { part: 'Check colour', token: '--mk-color-on-action', utility: 'text-on-action' },
+    { part: 'Check', utility: 'scale-50', value: '50% to 100%' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over it: the border turns `fg-subtle`. A disabled or invalid checkbox keeps its border.
+
+**When to use:** shown by the browser on any available checkbox under a pointer.
+
+**When not to use:** a disabled or invalid checkbox, which keeps its border.
+
+<ThemePreview of={CheckboxStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Box border colour, hover',
+      token: '--mk-color-fg-subtle',
+      utility: 'peer-hover:border-fg-subtle',
+    },
+  ]}
+/>
+
+### Focus
+
+It has keyboard focus: the box shows the 2 px focus outline, also when it is disabled.
+
+**When to use:** shown by the browser when the checkbox is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={CheckboxStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    {
+      part: 'Focus outline colour',
+      token: '--mk-color-action',
+      utility: 'peer-focus-visible:outline-action',
+    },
+  ]}
+/>
+
+### Pressed
+
+The pointer is pressing it: the box shrinks to 90% and grows back on release.
+
+**When to use:** shown by the browser while the checkbox is pressed; with reduced motion only the colour changes.
+
+**When not to use:** a disabled checkbox, which does not shrink.
+
+<ThemePreview of={CheckboxStories.Active} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Box scale', utility: 'peer-active:scale-90', value: '0.9' }]}
+/>
+
+### Invalid
+
+It must be checked to go on (`aria-invalid`): the border turns `danger`. Pair it with an error message.
+
+**When to use:** a required checkbox left unchecked on submit, such as the terms.
+
+**When not to use:** without a message; the colour alone does not say what is wrong.
+
+<ThemePreview of={CheckboxStories.Invalid} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Box border colour, invalid', token: '--mk-color-danger', utility: 'border-danger' },
+  ]}
+/>
+
+### Invalid and checked
+
+It is checked while still marked invalid, such as after a server error: the box takes the `action` fill and the check mark but keeps its danger border, so the error stays visible, and `aria-invalid` stays until the product clears it.
+
+**When to use:** an error the server returns for an option the person checked.
+
+**When not to use:** a box the person just checked to fix the error; clear `invalid` instead.
+
+<ThemePreview of={CheckboxStories.InvalidChecked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Box border, invalid and checked',
+      utility: 'peer-checked:border-danger',
+      value: 'danger border',
+    },
+  ]}
+/>
+
+### Disabled
+
+The option is unavailable (`aria-disabled`): it stays focusable, ignores clicks and Space, fades to the disabled opacity, and a tooltip on hover and focus gives the reason.
+
+**When to use:** an option that needs something first; pass `disabled` and `disabledReason`.
+
+**When not to use:** an option that never applies to the person; leave it out. Never put the reason in visible text.
+
+<ThemePreview of={CheckboxStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Box opacity', token: '--mk-opacity-disabled' },
+    { part: 'Cursor, disabled', utility: 'cursor-not-allowed', value: 'not-allowed' },
+    { part: 'Reason', component: 'Atoms/Tooltip' },
+  ]}
+/>
+
+### Disabled and checked
+
+An option that is on and cannot change, faded, with the reason in a tooltip.
+
+**When to use:** an option the product keeps on, such as a required one; pass `disabledReason`.
+
+**When not to use:** an option the person can still turn off.
+
+<ThemePreview of={CheckboxStories.DisabledChecked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Box, disabled and checked',
+      utility: 'peer-checked:bg-action',
+      value: 'action at 0.45',
+    },
+  ]}
+/>
+
+## Responsive
+
+A checkbox keeps its size at every width; only its label wraps.
+
+### Phone
+
+Below 768 px the hit area keeps its 44 px and never shrinks next to a long label.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CheckboxStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Hit area', utility: 'shrink-0', value: '0' }]} />
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CheckboxStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Hit area layout', utility: 'inline-flex', value: '44px' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CheckboxStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Box', utility: 'items-center justify-center', value: 'centred' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Hit area', token: '--mk-size-tap', utility: 'size-tap' },
+    { part: 'Box radius', token: '--mk-radius-sm', utility: 'rounded-sm' },
+    { part: 'Box border width', token: '--mk-border-width-emphasis' },
+    { part: 'Check size', token: '--mk-size-icon-sm', utility: 'size-(--mk-size-icon-sm)' },
+    { part: 'Transition duration', token: '--mk-motion-duration-micro' },
+    { part: 'Transition easing', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CheckboxStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+`disabled` does not set the native attribute: the checkbox sets `aria-disabled`, keeps its focus and ignores the toggle. A disabled checkbox requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows, added to any `aria-describedby` you pass.
+
+Every other attribute of a native checkbox (`id`, `name`, `value`, `checked`, `defaultChecked`, `onChange`, `required`, `aria-label`) reaches the `input`. `onClick` and `onChange` are not called while it is disabled, so a controlled parent keeps its value. `className` goes on the hit area around it.
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. Checked shows a check mark, not only a fill, and an invalid box keeps its danger border when checked and under the pointer.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The border is `border-control`, a non-text pair on `bg` and `surface`, and the checked fill is `action`, a non-text pair on `bg` and `surface`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled checkbox closes with Escape and leaves the focus on the box; it stays open while the pointer is over it, as every [Tooltip](?path=/docs/atoms-tooltip--docs) does.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native checkbox, toggled with Space.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The box shows the 2 px `action` outline, offset 2 px.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The hit area is 44 by 44.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The native input exposes checked and `aria-invalid`, `aria-disabled` exposes disabled, and the tooltip describes a disabled checkbox.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Toggles the checkbox, unless it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the checkbox, also when it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip of a disabled checkbox.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [checkbox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/).
+
+## Content
+
+- **Label:** the option as a statement, I accept the terms, linked with a Label and `htmlFor`.
+- **Default:** leave consent unchecked; the person checks it.
+- **Reason:** `disabledReason` says why in one short sentence, such as Accept the terms first.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Label the checkbox.
+        <PracticeExample>
+          <code>{'<Checkbox id="terms" /><Label htmlFor="terms">I accept the terms</Label>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a checkbox without a name.
+        <PracticeExample>
+          <code>{'<Checkbox />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Leave consent unchecked.
+        <PracticeExample>
+          <Checkbox aria-label="Send me news" />
+        </PracticeExample>
+      </td>
+      <td>
+        Check consent for the person.
+        <PracticeExample>
+          <Checkbox aria-label="Send me news" defaultChecked />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a positive statement.
+        <PracticeExample>
+          <code>{'aria-label="Remember this device"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a negative statement.
+        <PracticeExample>
+          <code>{'aria-label="Don\'t forget this device"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pair invalid with a message.
+        <PracticeExample>
+          <code>{'<Checkbox invalid aria-describedby="terms-error" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show invalid with no message.
+        <PracticeExample>
+          <Checkbox aria-label="Terms" invalid />
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

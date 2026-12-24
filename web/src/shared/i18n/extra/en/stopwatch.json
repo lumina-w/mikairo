@@ -1,0 +1,82 @@
+{
+  "page": {
+    "title": "Stopwatch",
+    "description": "Time a free habit counted in minutes.",
+    "loading": "Loading the stopwatch"
+  },
+  "empty": {
+    "title": "No habits to time yet",
+    "body": "The stopwatch times free habits counted in minutes.",
+    "action": "Create habit"
+  },
+  "picker": {
+    "legend": "Habit to time",
+    "empty": "You have no free habits counted in minutes."
+  },
+  "panel": {
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "discard": "Discard",
+    "paused": "Paused",
+    "pickFirst": "Pick a habit to start",
+    "loggedToday": "This habit already has today's log. Edit it on Today."
+  },
+  "elapsed": {
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds"
+  },
+  "progress": {
+    "label": "{{habit}} today",
+    "text": "{{value}} of {{max}} {{unit}}"
+  },
+  "discardDialog": {
+    "title": "Discard the stopwatch?",
+    "body": "The time measured is not logged.",
+    "confirm": "Discard",
+    "cancel": "Keep timing",
+    "close": "Close"
+  },
+  "stopSheet": {
+    "title": "Log the time",
+    "measured_one": "You timed {{count}} minute of {{habit}}.",
+    "measured_other": "You timed {{count}} minutes of {{habit}}.",
+    "minutes": "Minutes to log",
+    "decrease": "Subtract a minute",
+    "increase": "Add a minute",
+    "minimumReached": "A log takes at least 1 minute",
+    "maximumReached": "1440 minutes is the most one run logs",
+    "minutesText_one": "{{value}} minute",
+    "minutesText_other": "{{value}} minutes",
+    "save": "Save",
+    "back": "Back",
+    "close": "Close",
+    "value": "Amount",
+    "valueMissing": "Enter the amount",
+    "moment": "Moment",
+    "note": "Note",
+    "noteHelper": "What you did, for your own record",
+    "notePlaceholder": "Read two chapters before work",
+    "noteCounter": "{{length}} of {{max}} characters",
+    "required": "Fill in this field",
+    "saving": "Saving the log",
+    "valueHelper": "What you got done while timing",
+    "valuePlaceholder": "10"
+  },
+  "saved_one": "You logged {{count}} minute of {{habit}}.",
+  "saved_other": "You logged {{count}} minutes of {{habit}}.",
+  "discarded": "You discarded the stopwatch.",
+  "notification": {
+    "body": "The stopwatch is running since {{time}}."
+  },
+  "mini": {
+    "phase": "Stopwatch",
+    "paused": "Paused",
+    "time": "{{elapsed}} timed"
+  }
+}

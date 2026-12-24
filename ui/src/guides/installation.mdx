@@ -1,0 +1,386 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as assets from '@/assets';
+import { Button } from '@/components/atoms';
+import { PracticeExample, PreviewCell } from '@/foundations/blocks';
+
+<Meta title="Guides/Installation" />
+
+# Installation
+
+Mi Kairo UI is the private React design-system package in the monorepo. It exposes the components, framework-neutral CSS tokens, a Tailwind theme, self-hosted fonts and shared brand assets. React applications and Astro sites consume the same library.
+
+## Workspace access
+
+The package is private to this workspace. A consumer declares it as a workspace dependency, together with the peer dependencies the library expects and the icon set its components take:
+
+```json
+{
+  "dependencies": {
+    "@mikairo/ui": "workspace:*",
+    "lucide-react": "1.92.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
+```
+
+- **React:** `react` and `react-dom` 19 are peer dependencies; the consumer provides one copy.
+- **Lucide:** components such as Icon and Button take a Lucide icon component, which the consumer imports from `lucide-react`. Use the version the library pins, so there is one copy of the icon set.
+
+Every entry point resolves to the package's `dist/` folder. Turborepo builds the library before the `dev` and `build` tasks of a consumer that depends on it, so no manual step is needed. To build it on its own, run `pnpm --filter @mikairo/ui run build` from the repository root.
+
+Web depends on the package for its components and styles, starting with the screens before signing in; its image and CI build the library first. Page and docs take only the brand files from the library during their builds.
+
+## Entry points
+
+<table>
+  <thead>
+    <tr>
+      <th>Package entry</th>
+      <th>Use</th>
+      <th>Example</th>
+      <th>Preview</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>@mikairo/ui</code>
+      </td>
+      <td>
+        Every component (atoms, molecules, organisms and templates), their prop types and the class
+        name utility <code>cn</code>.
+      </td>
+      <td>
+        <code>import &#123; Button &#125; from '@mikairo/ui'</code>
+      </td>
+      <PreviewCell>
+        <Button>{'Example'}</Button>
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/assets</code>
+      </td>
+      <td>Named URLs for marks and approved artwork used inside library components.</td>
+      <td>
+        <code>mikairoIsotype</code>, <code>googleMark</code>
+      </td>
+      <PreviewCell>
+        <div
+          data-theme="light"
+          className="inline-flex items-center gap-inline bg-surface rounded-control p-2"
+        >
+          <img src={assets.mikairoIsotype} width={32} height={32} alt="Mi Kairo" />
+          <img src={assets.googleMark} width={24} height={24} alt="Google" />
+        </div>
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/base.css</code>
+      </td>
+      <td>Base element styles: page colors, links, text selection and the focus outline.</td>
+      <td>For a consumer that loads the CSS entry points separately.</td>
+      <PreviewCell>
+        <span
+          className="inline-block rounded-control border border-border-control p-2"
+          style={{
+            outline: 'var(--mk-border-width-focus) solid var(--mk-color-action)',
+            outlineOffset: 'var(--mk-offset-focus)',
+          }}
+        >
+          {'Focus'}
+        </span>
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/brands/*</code>
+      </td>
+      <td>Browser, installation and scalable mark files.</td>
+      <td>
+        <a href="?path=/docs/guides-brand-files--docs">Brand files</a>
+      </td>
+      <PreviewCell>
+        <img src="/brands/icon-192.png" width={48} height={48} alt="Application icon" />
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/fonts.css</code>
+      </td>
+      <td>Self-hosted typeface declarations.</td>
+      <td>
+        <a href="?path=/docs/foundations-typography--docs">Typography</a>
+      </td>
+      <PreviewCell>
+        <div style={{ fontFamily: 'var(--mk-font-family-sans)' }}>Inter</div>
+        <div style={{ fontFamily: 'var(--mk-font-family-display)', fontWeight: 600 }}>
+          {'Plus Jakarta Sans'}
+        </div>
+        <div style={{ fontFamily: 'var(--mk-font-family-mono)' }}>JetBrains Mono</div>
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/fonts/*</code>
+      </td>
+      <td>Font files by package subpath, for an explicitly justified preload.</td>
+      <td>
+        <code>inter-latin-400-normal.woff2</code>
+      </td>
+      <PreviewCell>
+        <span
+          style={{
+            fontFamily: 'var(--mk-font-family-sans)',
+            fontWeight: 'var(--mk-font-weight-regular)',
+          }}
+        >
+          {'Aa 123'}
+        </span>
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/icons/*</code>
+      </td>
+      <td>
+        Product icons Lucide does not have and vendor marks. Use Lucide for every other interface
+        icon.
+      </td>
+      <td>
+        <code>google-mark.svg</code>
+      </td>
+      <PreviewCell>
+        <div data-theme="light" className="inline-flex bg-surface rounded-control p-2">
+          <img src={assets.googleMark} width={24} height={24} alt="Google" />
+        </div>
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/illustrations/*</code>
+      </td>
+      <td>Approved illustration artwork, distinct from the interface icon set.</td>
+      <td>
+        <code>empty-dashboard.svg</code>
+      </td>
+      <PreviewCell>
+        <div data-theme="light" className="inline-flex bg-surface rounded-control p-2">
+          <img
+            src={assets.emptyDashboardIllustration}
+            width={96}
+            alt="Empty dashboard illustration"
+          />
+        </div>
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/styles.css</code>
+      </td>
+      <td>Compiled stylesheet including fonts, tokens, base styles and compiled library styles.</td>
+      <td>For a consumer that does not compile Tailwind over the library.</td>
+      <PreviewCell>
+        <span className="rounded-control bg-action px-3 py-2 text-on-action">Action</span>
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/theme.css</code>
+      </td>
+      <td>Tailwind v4 theme mappings and utilities.</td>
+      <td>For a consumer's own Tailwind build.</td>
+      <PreviewCell>
+        <div className="rounded-card border border-border bg-surface p-3 text-fg shadow-md">
+          {'Surface'}
+        </div>
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <code>@mikairo/ui/tokens.css</code>
+      </td>
+      <td>Framework-neutral custom properties, themes and reduced-motion values.</td>
+      <td>
+        <code>var(--mk-color-action)</code>
+      </td>
+      <PreviewCell>
+        <span
+          aria-hidden="true"
+          style={{
+            display: 'block',
+            width: 'var(--mk-space-12)',
+            height: 'var(--mk-space-6)',
+            backgroundColor: 'var(--mk-color-action)',
+          }}
+        />
+      </PreviewCell>
+    </tr>
+  </tbody>
+</table>
+
+## CSS integration
+
+Choose the entry point that matches the consuming application. Load one instance of the library styles at the application root.
+
+### Framework-neutral CSS
+
+For a site that manages its own stylesheet and needs the shared values:
+
+```css
+@import '@mikairo/ui/fonts.css';
+@import '@mikairo/ui/tokens.css';
+@import '@mikairo/ui/base.css';
+
+.example {
+  background: var(--mk-color-surface);
+  color: var(--mk-color-fg);
+}
+```
+
+### Tailwind v4
+
+For a consumer compiling utilities against the library's theme:
+
+```css
+@import 'tailwindcss';
+@import '@mikairo/ui/fonts.css';
+@import '@mikairo/ui/tokens.css' layer(base);
+@import '@mikairo/ui/theme.css';
+@import '@mikairo/ui/base.css' layer(base);
+@source '../node_modules/@mikairo/ui/dist';
+```
+
+The theme maps the semantic custom properties to utility names such as `bg-surface`, `text-fg`, `rounded-control` and `shadow-md`. Tailwind generates the utilities used by the consuming sources and skips `node_modules`, so the `@source` line adds the library's compiled components. Its path is relative to the stylesheet: the example assumes a stylesheet one folder below the consumer's root. [Colors](?path=/docs/foundations-colors--docs), [Spacing](?path=/docs/foundations-spacing--docs) and [Typography](?path=/docs/foundations-typography--docs) list each public variable and its utility.
+
+### Compiled stylesheet
+
+For a consumer using the precompiled library stylesheet:
+
+```ts
+import '@mikairo/ui/styles.css';
+```
+
+This stylesheet already includes fonts, tokens, base styles and compiled styles. Use the Tailwind integration when a consumer needs to compile additional utility classes.
+
+## React and Astro
+
+React applications import the components from `@mikairo/ui`. Astro sites render the same components through the React integration:
+
+```js
+// astro.config.mjs
+import react from '@astrojs/react';
+
+export default { integrations: [react()] };
+```
+
+```astro
+---
+import { Divider } from '@mikairo/ui';
+import { WaitlistForm } from '../components/waitlist-form';
+---
+
+<Divider />
+<WaitlistForm client:visible />
+```
+
+A library component without client interaction renders as static HTML, with no directive. Astro cannot pass functions to a hydrated component, so interactive parts live in a React component of the site that composes library components and owns their handlers; only that island takes a `client:*` directive, so the page ships only the JavaScript it needs. Static CSS, brand files and font files never need hydration; see [Brand files](?path=/docs/guides-brand-files--docs).
+
+## Themes and user preferences
+
+Apply an explicit theme to the document root when the consumer has a user-selected preference.
+
+```html
+<html data-theme="light">
+  <!-- Application content -->
+</html>
+```
+
+Use `data-theme="dark"` for an explicit dark theme. Set the attribute before the first paint, from an inline script in the document head that reads the stored preference, so the page does not flash in the other theme; the library does not ship that script yet. Remove the root attribute for system-based preference. The token stylesheet handles the system dark media query and native `color-scheme`. The Tailwind `dark:` variant follows an explicit `data-theme="dark"` scope, so use the semantic color roles for automatic token-based mode switching.
+
+Reduced-motion duration overrides are built into the token stylesheet. Interactive components must also respect keyboard access, forced colors and text scaling. See [Motion](?path=/docs/foundations-motion--docs), [Colors](?path=/docs/foundations-colors--docs) and [Spacing](?path=/docs/foundations-spacing--docs).
+
+## Token source and verification
+
+The current source is `src/tokens/tokens.json`; its generated CSS is `src/styles/tokens.css`. The theme maps these properties to Tailwind utilities. `build` fails when the generated CSS is stale, and `test` fails when a color pair defined in `src/foundations/contrast-pairs.ts` is below its WCAG minimum, when a color role has no Tailwind utility or when a component uses a primitive.
+
+Regenerate and verify the existing sources from the repository root.
+
+```sh
+pnpm --filter @mikairo/ui run brand:build
+pnpm --filter @mikairo/ui run brand:check
+pnpm --filter @mikairo/ui run tokens:build
+pnpm --filter @mikairo/ui run tokens:check
+pnpm --filter @mikairo/ui run test
+```
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Use the workspace package and its documented subpaths.
+        <PracticeExample>
+          <code>@mikairo/ui/assets</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Import files from another component's private source tree.
+        <PracticeExample>
+          <code>ui/src/assets/…</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Choose one stylesheet integration appropriate to the consumer.
+        <PracticeExample>
+          <code>@mikairo/ui/styles.css</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Load compiled styles and duplicate fonts and token imports.
+        <PracticeExample>
+          <code>styles.css + fonts.css + tokens.css</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Read semantic variables and preserve the user's theme preference.
+        <PracticeExample>
+          <code>color: var(--mk-color-fg)</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Duplicate token values or introduce a separate product palette.
+        <PracticeExample>
+          <code>color: #101828</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Propose missing components in the library.
+        <PracticeExample>
+          <code>@mikairo/ui</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Build local look-alikes in a consumer.
+        <PracticeExample>
+          <code>web/src/components/custom-button.tsx</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

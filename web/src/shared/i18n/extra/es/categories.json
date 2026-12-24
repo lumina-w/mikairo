@@ -1,0 +1,71 @@
+{
+  "habits": {
+    "title": "Hábitos",
+    "new": "Nuevo hábito",
+    "listTitle": "Tus hábitos",
+    "noLabel": "Sin etiqueta",
+    "noArea": "Fuera del árbol",
+    "tabs": {
+      "label": "Estado de los hábitos",
+      "invalid": "Revisa esta pestaña",
+      "active": "Activos",
+      "archived": "Archivados"
+    },
+    "views": {
+      "name": "Cómo ver tus hábitos",
+      "list": "Lista",
+      "area": "Por área",
+      "label": "Por etiqueta"
+    },
+    "search": {
+      "label": "Buscar hábitos",
+      "placeholder": "Busca por nombre",
+      "clear": "Borrar la búsqueda"
+    },
+    "filters": {
+      "open": "Filtros",
+      "openCount": "Filtros ({{count}})",
+      "title": "Filtrar hábitos",
+      "apply": "Mostrar hábitos",
+      "clear": "Quitar filtros",
+      "close": "Cerrar los filtros",
+      "all": "Todos",
+      "kind": "Tipo",
+      "linkType": "Vínculo",
+      "free": "Libre",
+      "calendar": "De calendario",
+      "area": "Área",
+      "label": "Etiqueta"
+    },
+    "kind": {
+      "positive": "Construir",
+      "negative": "Dejar"
+    },
+    "archived": "Archivado",
+    "streak": "Racha actual",
+    "loading": "Cargando tus hábitos",
+    "loadingMore": "Cargando más hábitos",
+    "loadMore": "Ver más hábitos",
+    "shown": "{{shown}} de {{total}} hábitos",
+    "loadMoreFailed": "No pudimos cargar más hábitos. Intenta de nuevo.",
+    "failedTitle": "No pudimos cargar tus hábitos",
+    "failed": "Revisa tu conexión e intenta de nuevo.",
+    "retry": "Reintentar",
+    "dismiss": "Cerrar el aviso",
+    "empty": {
+      "active": {
+        "title": "Aún no tienes hábitos",
+        "body": "Crea el primero y empieza a contar tus días."
+      },
+      "archived": {
+        "title": "No tienes hábitos archivados",
+        "body": "Cuando archives un hábito, lo verás aquí con su historia."
+      },
+      "filtered": {
+        "title": "Ningún hábito coincide",
+        "body": "Prueba con otra búsqueda o quita los filtros."
+      },
+      "clear": "Quitar filtros y búsqueda"
+    }
+  }
+}

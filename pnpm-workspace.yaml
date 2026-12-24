@@ -50,3 +50,6 @@ overrides:
   'cross-spawn@<7.1.2': '>=7.1.2 <9.0.0'
   # ws (denial of service), through the test tooling.
   'ws@<8.23.0': '>=8.23.0'
+  # domutils (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr), CPU and memory
+  # exhaustion, through svgo and css-select under astro (docs).
+  'domutils@<4.1.0': '>=4.1.0'

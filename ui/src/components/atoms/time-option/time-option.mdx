@@ -1,0 +1,401 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as TimeOptionStories from './time-option.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={TimeOptionStories} />
+
+# TimeOption
+
+## Overview
+
+**Status:** `beta`
+
+A time option is one choosable hour, minute or period (a.m. or p.m.) of a [TimeList](?path=/docs/molecules-timelist--docs) column. It is a toggle button: the chosen one is filled and pressed, and one out of range is faded and announced as unavailable.
+
+A disabled option is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus; TimeOption uses no other component of the library. Only the [TimeList](?path=/docs/molecules-timelist--docs) renders it: the TimeList puts the options of each column in a named group, writes their values in the `locale`'s clock, gives each option its `tabIndex` and its arrow keys, decides which option is `selected` or `disabled`, and passes its `outOfRangeReason` to every disabled one. The TimeList in turn opens from the time type of [FormField](?path=/docs/molecules-formfield--docs), inside a [Popover](?path=/docs/atoms-popover--docs).
+
+## When to use
+
+- **An hour, minute or period inside a TimeList:** the TimeList renders them; a product does not place options on its own.
+- **Choosing a time anywhere in a product:** Use a [FormField](?path=/docs/molecules-formfield--docs) of type `time`, which opens the TimeList.
+- **A day, a month or a year:** Use [CalendarCell](?path=/docs/atoms-calendarcell--docs), rendered by the [Calendar](?path=/docs/molecules-calendar--docs).
+- **A choice between a few options:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs) instead.
+
+## Anatomy
+
+1. **Option:** a native `button` of `type="button"` with `aria-pressed`, as wide as its column, `control-sm` high (36 px), with the `control` radius and 8 px of padding on each side.
+2. **Value:** the `children`: the hour, the minute or the period, in the `body` style with tabular figures, so the column lines up. It turns medium weight when the option is selected.
+3. **Focus outline:** the shared 2 px `action` outline at the `--mk-offset-focus` offset; the TimeList column keeps room around its options so its scroll never clips it.
+4. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the option with the `disabledReason`, linked to it through `aria-describedby`; its wrapper keeps the option as wide as its column.
+
+<ThemePreview of={TimeOptionStories.Playground} layout="light" />
+
+## Variants
+
+TimeOption has one look; the column of the TimeList gives it its meaning.
+
+### Hour or minute
+
+An hour or a minute: two digits on a 24-hour clock and for minutes (08, 05), one or two for an hour on a 12-hour clock (8, 12).
+
+**When to use:** every hour and minute of a TimeList.
+
+**When not to use:** a day; use [CalendarCell](?path=/docs/atoms-calendarcell--docs).
+
+<ThemePreview of={TimeOptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Value figures', utility: 'tabular-nums', value: 'tabular' }]}
+/>
+
+### Period
+
+The morning or the afternoon on a 12-hour clock, in the `locale`'s words, such as AM and PM.
+
+**When to use:** the third column of a TimeList on a 12-hour clock.
+
+**When not to use:** a 24-hour clock, which has no period column.
+
+<ThemePreview of={TimeOptionStories.Period} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Period text', value: 'from the locale' }]} />
+
+## Sizes
+
+### Small
+
+TimeOption has one size: 36 px high (`control-sm`), above the 24 px target of WCAG 2.5.8. It is as wide as its column, which the TimeList keeps at least 64 px wide, 4 px of it a gutter for the scrollbar.
+
+**When to use:** every option of every TimeList; there is no other size.
+
+**When not to use:** a target that must be larger; TimeOption has no other size, so use a [FormField](?path=/docs/molecules-formfield--docs) of type `time`.
+
+<ThemePreview of={TimeOptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Option height',
+      token: '--mk-size-control-sm',
+      utility: 'h-(--mk-size-control-sm)',
+    },
+    { part: 'Padding', token: '--mk-space-2', utility: 'px-2' },
+  ]}
+/>
+
+## States
+
+The change of fill and colour between states is a `micro` transition with the `standard` easing.
+
+### Rest
+
+`aria-pressed="false"`: an option that can be chosen, the value in `fg` on no fill.
+
+**When to use:** every hour, minute or period the person can choose.
+
+**When not to use:** a value out of `min` and `max`; use Disabled.
+
+<ThemePreview of={TimeOptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Value', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Cursor', utility: 'cursor-pointer', value: 'pointer' },
+  ]}
+/>
+
+### Hover
+
+A pointer is over an option that is not selected and not disabled: it fills with `action-subtle` and the cursor turns into a pointer.
+
+**When to use:** shown by the browser on any available option under a pointer.
+
+**When not to use:** a disabled option, which does not react; a selected option uses Selected hover.
+
+<ThemePreview of={TimeOptionStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Option fill', token: '--mk-color-action-subtle', utility: 'hover:bg-action-subtle' },
+  ]}
+/>
+
+### Focus
+
+The option has keyboard focus, moved there by Tab or by the TimeList's arrow keys: the shared `action` outline appears around it.
+
+**When to use:** shown by the browser when the option is reached with the keyboard, also when it is disabled.
+
+**When not to use:** never removed or moved inside the edge; the column's padding leaves it room.
+
+<ThemePreview of={TimeOptionStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action', utility: 'outline-action' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+  ]}
+/>
+
+### Selected
+
+`selected`, `aria-pressed="true"`: the chosen hour, minute or period, filled with `action`, the value in `on-action` and medium weight.
+
+**When to use:** the one chosen option of each column.
+
+**When not to use:** two options of a column at once.
+
+<ThemePreview of={TimeOptionStories.Selected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Selected fill', token: '--mk-color-action', utility: 'bg-action' },
+    { part: 'Selected value', token: '--mk-color-on-action', utility: 'text-on-action' },
+    {
+      part: 'Selected weight',
+      token: '--mk-font-weight-medium',
+      utility: 'font-(weight:--mk-font-weight-medium)',
+    },
+  ]}
+/>
+
+### Selected hover
+
+A pointer is over the chosen option: the fill darkens to `action-hover`.
+
+**When to use:** shown by the browser on the selected option under a pointer.
+
+**When not to use:** as a resting look.
+
+<ThemePreview of={TimeOptionStories.SelectedHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Selected fill, hover',
+      token: '--mk-color-action-hover',
+      utility: 'hover:bg-action-hover',
+    },
+  ]}
+/>
+
+### Disabled
+
+`disabled`, `aria-disabled`: out of the TimeList's `min` and `max`, `fg-subtle` at the disabled opacity, no hover fill and a not-allowed cursor. It stays focusable, so the arrow keys move through it, its click does not run, and its tooltip says why on hover and on focus.
+
+**When to use:** every value out of `min` and `max`, kept in its place in the column.
+
+**When not to use:** to hide a value that never applies; the TimeList leaves it out.
+
+<ThemePreview of={TimeOptionStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Disabled value', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' },
+    {
+      part: 'Disabled',
+      token: '--mk-opacity-disabled',
+      utility: 'opacity-(--mk-opacity-disabled)',
+    },
+    { part: 'Cursor', utility: 'cursor-not-allowed', value: 'not-allowed' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+## Responsive
+
+An option fills the width of its column at every width; the TimeList keeps its columns side by side.
+
+### Phone
+
+Below 768 px the option is as wide as its column, at least 64 px with the scrollbar gutter.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TimeOptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Option width', utility: 'w-full', value: 'width of its column' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TimeOptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Option at tablet', value: 'width of its column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TimeOptionStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Option at desktop', value: 'width of its column' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Option corners', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Value style', token: '--mk-text-style-body', utility: 'text-style-body' },
+    {
+      part: 'Transition duration',
+      token: '--mk-motion-duration-micro',
+      utility: 'transition-control',
+    },
+    {
+      part: 'Transition easing',
+      token: '--mk-motion-easing-standard',
+      utility: 'transition-control',
+    },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={TimeOptionStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+TimeOption takes every attribute of a native `button` except `type` (always `button`) and `aria-pressed` (set from `selected`). The TimeList passes the ones it needs: `tabIndex` (0 on the one option of each column that takes Tab, -1 on the others), `onKeyDown` for the arrow keys, Home and End, and `onClick`.
+
+`selected` fills the option and sets `aria-pressed="true"`. `disabled` marks a value out of `min` and `max`: the option fades, sets `aria-disabled="true"` instead of the native `disabled`, so it keeps its focus and its name, but ignores clicks: `onClick` does not run, as with the native attribute. A disabled option requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows, which the TimeList takes from its `outOfRangeReason`; an option that is not disabled takes none. `className` adds layout classes; it never restyles a state.
+
+## Accessibility
+
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The chosen option is `aria-pressed` and an unavailable one `aria-disabled`.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on focus can be dismissed. Escape closes the reason of a disabled option and leaves the focus on it.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. A focused option shows the shared 2 px `action` outline, and the column's padding keeps its scroll from clipping it.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. An option is 36 px high and as wide as its column.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. An option is a toggle button named by its value and exposes `aria-pressed` and `aria-disabled`; the tooltip describes a disabled option with its reason, and the TimeList's group names its column (Hours, Minutes).
+
+The keys belong to the [TimeList](?path=/docs/molecules-timelist--docs), which moves the focus inside a column; the option itself answers only the native button keys.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Activates the option: the TimeList sets that hour, minute or period.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Reaches the one option of each column with <code>tabIndex</code> 0, also when it is
+        disabled; the TimeList's arrow keys move to the others.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Hours:** two digits on a 24-hour clock (08), one or two on a 12-hour clock (8, 12).
+- **Minutes:** always two digits (05), every `minuteStep` minutes of the TimeList.
+- **Period:** the `locale`'s name for the morning and the afternoon, such as AM and PM or a. m. and p. m.
+- **Language:** the TimeList formats every value in its `locale`; an option never translates.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Let the TimeList render the options.
+        <PracticeExample>
+          <code>{'<TimeList labels={labels} onSelect={pick} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Build a list of options by hand.
+        <PracticeExample>
+          <code>{'<TimeOption>08</TimeOption><TimeOption>09</TimeOption>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep an option out of range in its place, <code>disabled</code>.
+        <PracticeExample>
+          <code>{'<TimeList min="08:00" outOfRangeReason="Pick a time after 08:00" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Drop it, so the column jumps.
+        <PracticeExample>
+          <code>{'{inRange && <TimeOption>06</TimeOption>}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the chosen option with <code>selected</code>.
+        <PracticeExample>
+          <code>{'<TimeOption selected>08</TimeOption>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show it with a colour of your own.
+        <PracticeExample>
+          <code>{'<TimeOption className="bg-action">08</TimeOption>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let the TimeList write the hours in the <code>locale</code>'s clock.
+        <PracticeExample>
+          <code>{'<TimeList locale={user.language} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Format a time by hand.
+        <PracticeExample>
+          <code>{'<TimeOption>8:00 AM</TimeOption>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

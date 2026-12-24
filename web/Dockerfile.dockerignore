@@ -4,9 +4,19 @@
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 !scripts/node-container.sh
+!ui/
 !web/
 !api/openapi.yaml
-!ui/docs/design/
+ui/**/node_modules
+ui/dist
+ui/coverage
+ui/storybook-static
+ui/playwright-report
+ui/test-results
+ui/.env
+ui/.env.*
+ui/Dockerfile
+ui/Dockerfile.dockerignore
 web/node_modules
 web/dist
 web/dev-dist
@@ -21,3 +31,5 @@ web/e2e
 web/**/*.md
 web/Dockerfile
 web/Dockerfile.dockerignore
+
+web/public/brands/

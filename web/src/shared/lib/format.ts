@@ -1,16 +1,23 @@
 import type { components } from '@/shared/api/schema.gen';
 
-export type Unit = components['schemas']['Unit'];
+export type Unit = components['schemas']['MeasureUnit'];
 
-/** Contract unit to the short symbol key of `common:units`. `check` has no symbol. */
+/**
+ * Contract unit to the short symbol key of `common:units`. Yes or no habits
+ * have no symbol, and money shows the habit's currency instead.
+ */
 export const unitSymbolKey: Record<Unit, string | null> = {
-  check: null,
+  yes_no: null,
   times: 'times',
   minutes: 'min',
-  hours: 'h',
-  liters: 'L',
   milliliters: 'ml',
   grams: 'g',
+  steps: 'steps',
+  meters: 'm',
+  pages: 'pages',
+  words: 'words',
+  kilocalories: 'kcal',
+  money: null,
 };
 
 /** Numbers with the locale's separators (es "1,5" and "1.020", en "1.5" and "1,020"). */
@@ -51,4 +58,20 @@ export function splitMinutes(totalMinutes: number): { hours: number; minutes: nu
 /** Uppercases only the first character (month and weekday names in Spanish are lowercase). */
 export function capitalizeFirst(text: string, locale: string): string {
   return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+}
+
+/** A file size in the person's language, such as "2,4 MB" or "830 kB" (decimal units). */
+export function formatBytes(bytes: number, locale: string): string {
+  const [unit, size] =
+    bytes >= 1_000_000
+      ? (['megabyte', bytes / 1_000_000] as const)
+      : bytes >= 1_000
+        ? (['kilobyte', bytes / 1_000] as const)
+        : (['byte', bytes] as const);
+  return new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit,
+    unitDisplay: 'short',
+    maximumFractionDigits: 1,
+  }).format(size);
 }
