@@ -1,29 +1,19 @@
-import { UnreadIndicator } from '@/shared/ui/atoms/unread-indicator';
-import { VisuallyHidden } from '@/shared/ui/atoms/visually-hidden';
-import { Stack } from '@/shared/ui/atoms/stack';
-import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  Bell,
-  CalendarX,
-  Download,
-  Flag,
-  Medal,
-  FileText,
-  Target,
-  TrendingDown,
-} from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { useMe } from '@/features/account/use-me';
-import { useOnline } from '@/shared/hooks/use-online';
-import { formatInstant, formatLocalDate } from '@/shared/lib/dates';
-import { db } from '@/shared/offline/db';
-import { Button } from '@/shared/ui/atoms/button';
-import {
-  ListMessage,
+  Button,
+  type ButtonLoadingProps,
   ListRow,
   ListSection,
-  type ListRowIconTone,
-} from '@/shared/ui/molecules/list-row';
+  NoticeRow,
+  type NoticeRowReadProps,
+  Stack,
+} from '@mikairo/ui';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { useMe } from '@/features/account/use-me';
+import { useOnline } from '@/shared/hooks/use-online';
+import { formatLocalDate } from '@/shared/lib/dates';
+import { db } from '@/shared/offline/db';
 import {
   type AppNotification,
   noticePayload,
@@ -32,18 +22,6 @@ import {
   useReadAllNotifications,
   useReadNotification,
 } from '@/features/notifications/use-notifications';
-
-const icons: Record<AppNotification['type'], { icon: typeof Bell; tone: ListRowIconTone }> = {
-  milestone: { icon: Medal, tone: 'ember' },
-  report_ready: { icon: FileText, tone: 'primary' },
-  calendar_sync_error: { icon: CalendarX, tone: 'danger' },
-  calendar_link_broken: { icon: CalendarX, tone: 'danger' },
-  goal_closed: { icon: Target, tone: 'primary' },
-  goal_progress: { icon: Target, tone: 'primary' },
-  habit_horizon_closed: { icon: Flag, tone: 'primary' },
-  limit_proposal: { icon: TrendingDown, tone: 'primary' },
-  export_ready: { icon: Download, tone: 'primary' },
-};
 
 /** In-app notices (online only): each row leads to its habit, report or calendar settings and is marked read. */
 export function NoticesSection() {
@@ -62,29 +40,23 @@ export function NoticesSection() {
   const list = notices.data ?? [];
   const unread = list.some((n) => n.read_at === null);
 
-  const subtitleOf = (notice: AppNotification) => {
+  /** The habit or the report period of a notice; NoticeRow adds when it was written. */
+  const detailOf = (notice: AppNotification) => {
     const payload = noticePayload(notice);
-    const when = formatInstant(notice.created_at, zone, locale, {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-    });
     const habit = typeof payload.habit_id === 'string' ? habitTitles?.get(payload.habit_id) : null;
     if (notice.type === 'report_ready' && typeof payload.period_start === 'string') {
       const start = payload.period_start;
       const year = Number(start.slice(0, 4));
       const month = Number(start.slice(5, 7));
-      const period =
-        payload.horizon === 'quarter'
-          ? t('notices.quarterOf', { number: Math.floor((month - 1) / 3) + 1, year })
-          : payload.horizon === 'month'
-            ? formatLocalDate(start, locale, { month: 'long', year: 'numeric' })
-            : t('notices.weekOf', {
-                date: formatLocalDate(start, locale, { day: 'numeric', month: 'short' }),
-              });
-      return `${period} · ${when}`;
+      return payload.horizon === 'quarter'
+        ? t('notices.quarterOf', { number: Math.floor((month - 1) / 3) + 1, year })
+        : payload.horizon === 'month'
+          ? formatLocalDate(start, locale, { month: 'long', year: 'numeric' })
+          : t('notices.weekOf', {
+              date: formatLocalDate(start, locale, { day: 'numeric', month: 'short' }),
+            });
     }
-    return habit ? `${habit} · ${when}` : when;
+    return habit ?? undefined;
   };
   const titleOf = (notice: AppNotification) => {
     const payload = noticePayload(notice);
@@ -107,51 +79,52 @@ export function NoticesSection() {
     return t(`notices.types.${notice.type}`, { days: threshold });
   };
 
+  const busy: ButtonLoadingProps = readAll.isPending
+    ? { loading: true, loadingReason: t('notices.readAll') }
+    : {};
+
   return (
-    <Stack gap="2">
+    <Stack gap={2}>
       <ListSection title={t('notices.title')} footer={online ? undefined : t('common:onlineOnly')}>
         {online && notices.data === undefined ? (
-          <ListMessage>{t('common:a11y.loading')}</ListMessage>
+          <ListRow as="li" title={t('common:a11y.loading')} />
         ) : null}
         {online && notices.data !== undefined && list.length === 0 ? (
-          <ListMessage>{t('notices.empty')}</ListMessage>
+          <ListRow as="li" title={t('notices.empty')} />
         ) : null}
-        {list.map((notice) => {
-          const { icon: Icon, tone } = icons[notice.type];
+        {list.map((notice, index) => {
           const target = noticeTarget(notice);
-          const isUnread = notice.read_at === null;
-          const markRead = () => {
-            if (isUnread) read.mutate(notice.id);
+          const detail = detailOf(notice);
+          const common = {
+            as: 'li' as const,
+            divider: index > 0,
+            type: notice.type,
+            title: titleOf(notice),
+            createdAt: notice.created_at,
+            locale,
+            timeZone: zone,
+            ...(detail ? { detail } : {}),
           };
-          return (
-            <ListRow
-              key={notice.id}
-              icon={<Icon size={18} strokeWidth={1.75} aria-hidden="true" />}
-              iconTone={tone}
-              title={
-                <>
-                  {titleOf(notice)}
-                  {isUnread ? <VisuallyHidden>, {t('notices.unread')}</VisuallyHidden> : null}
-                </>
-              }
-              subtitle={subtitleOf(notice)}
-              trailing={isUnread ? <UnreadIndicator /> : undefined}
-              to={target ?? undefined}
-              onNavigate={markRead}
-            />
+          const readState: NoticeRowReadProps =
+            notice.read_at === null ? { unread: true, unreadLabel: t('notices.unread') } : {};
+          const markRead = () => {
+            if (notice.read_at === null) read.mutate(notice.id);
+          };
+          return target ? (
+            <NoticeRow key={notice.id} {...common} {...readState} asChild onOpen={markRead}>
+              <Link to={target} />
+            </NoticeRow>
+          ) : (
+            <NoticeRow key={notice.id} {...common} {...readState} />
           );
         })}
       </ListSection>
       {unread ? (
-        <Button
-          variant="ghost"
-          size={40}
-          alignEnd
-          loading={readAll.isPending}
-          onClick={() => readAll.mutate()}
-        >
-          {t('notices.readAll')}
-        </Button>
+        <Stack direction="horizontal" justify="end">
+          <Button type="button" variant="ghost" {...busy} onClick={() => readAll.mutate()}>
+            {t('notices.readAll')}
+          </Button>
+        </Stack>
       ) : null}
     </Stack>
   );
