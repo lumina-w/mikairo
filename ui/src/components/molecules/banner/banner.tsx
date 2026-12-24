@@ -17,29 +17,40 @@ import { focusNeighbour } from '@/lib/focus';
 
 export type BannerTone = 'info' | 'success' | 'warning' | 'error';
 
-export interface BannerProps extends Omit<
-  ComponentProps<'div'>,
-  'children' | 'ref' | 'role' | 'title'
-> {
-  /**
-   * The follow-up with visible text: a small secondary or ghost Button when it acts on the page,
-   * such as "Try again", or a standalone Link when it goes somewhere, such as "See report".
-   */
-  action: ReactNode;
-  /** The body: what happened or what to do, passed by the product in its language. */
-  children: string;
-  /** The accessible name of the close button, an X with no visible text, such as "Dismiss". */
-  dismissLabel: string;
-  /**
-   * Called once the dismissed banner has faded out; the banner then renders nothing. The focus has
-   * already moved to the next control of the page, or the previous one at the end of the page.
-   */
-  onDismiss?: () => void;
-  /** A short heading in bold, passed by the product in its language. */
-  title: string;
-  /** The kind of message; each tone has its own icon and surface. */
-  tone?: BannerTone;
-}
+/** A banner the person can close, or one that stays until the product removes it. */
+export type BannerDismissProps =
+  | {
+      /** The accessible name of the close button, an X with no visible text, such as "Dismiss". */
+      dismissLabel: string;
+      /**
+       * Called once the dismissed banner has faded out; the banner then renders nothing. The focus
+       * has already moved to the next control of the page, or the previous one at the end of it.
+       */
+      onDismiss?: () => void;
+    }
+  | {
+      /** Left out with `onDismiss`, the banner has no close button: it stays while it applies. */
+      dismissLabel?: never;
+      onDismiss?: never;
+    };
+
+export type BannerProps = Omit<ComponentProps<'div'>, 'children' | 'ref' | 'role' | 'title'> &
+  BannerDismissProps & {
+    /**
+     * The follow-up with visible text: a small secondary or ghost Button when it acts on the page,
+     * such as "Try again", a standalone Link when it goes somewhere, such as "See report", or a
+     * Fragment of several Buttons, laid out in a row that wraps.
+     */
+    action: ReactNode;
+    /** The body: what happened or what to do, passed by the product in its language. */
+    children: string;
+    /** The icon that leads the message, such as `CalendarX2`; the tone's own icon by default. */
+    icon?: LucideIcon;
+    /** A short heading in bold, passed by the product in its language. */
+    title: string;
+    /** The kind of message; each tone has its own icon and surface. */
+    tone?: BannerTone;
+  };
 
 const tones: Record<BannerTone, { background: string; icon: LucideIcon; iconTone: IconTone }> = {
   error: { background: 'bg-danger-subtle', icon: CircleAlert, iconTone: 'danger' },
@@ -65,6 +76,7 @@ export function Banner({
   children,
   className,
   dismissLabel,
+  icon: customIcon,
   onDismiss,
   title,
   tone = 'info',
@@ -72,7 +84,8 @@ export function Banner({
 }: BannerProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [state, setState] = useState<'shown' | 'leaving' | 'gone'>('shown');
-  const { background, icon, iconTone } = tones[tone];
+  const { background, icon: toneIcon, iconTone } = tones[tone];
+  const icon = customIcon ?? toneIcon;
   const isLink = isValidElement(action) && action.type === Link;
 
   // Read at the end of the fade, so a new callback passed meanwhile does not restart it.
@@ -119,15 +132,17 @@ export function Banner({
           {children}
         </Text>
         {/* A button is a filled box, so it sits further from the text than a link does. */}
-        <div className={isLink ? undefined : 'mt-2'}>{action}</div>
+        <div className={cn('flex flex-wrap gap-inline', !isLink && 'mt-2')}>{action}</div>
       </div>
-      <IconButton
-        variant="ghost"
-        icon={X}
-        aria-label={dismissLabel}
-        className="-my-3 -me-3"
-        onClick={() => setState('leaving')}
-      />
+      {dismissLabel !== undefined && (
+        <IconButton
+          variant="ghost"
+          icon={X}
+          aria-label={dismissLabel}
+          className="-my-3 -me-3"
+          onClick={() => setState('leaving')}
+        />
+      )}
     </div>
   );
 }

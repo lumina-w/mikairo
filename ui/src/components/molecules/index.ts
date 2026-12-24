@@ -18,7 +18,7 @@ export type {
   BacklogSummaryRowProps,
 } from '@/components/molecules/backlog-summary-row';
 export { Banner } from '@/components/molecules/banner';
-export type { BannerProps, BannerTone } from '@/components/molecules/banner';
+export type { BannerDismissProps, BannerProps, BannerTone } from '@/components/molecules/banner';
 export { Breadcrumb } from '@/components/molecules/breadcrumb';
 export type { BreadcrumbItem, BreadcrumbProps } from '@/components/molecules/breadcrumb';
 export { Calendar } from '@/components/molecules/calendar';

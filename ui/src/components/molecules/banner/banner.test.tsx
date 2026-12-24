@@ -1,15 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { RefreshCw } from 'lucide-react';
+import { CalendarSync, CalendarX2, RefreshCw, Unlink } from 'lucide-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from '@/components/atoms/button';
-import { Banner, type BannerProps, type BannerTone } from '@/components/molecules/banner';
+import { Banner, type BannerTone } from '@/components/molecules/banner';
 import { contrastRatio } from '@/foundations/contrast';
 import tokens from '@/tokens/tokens.json';
 
-const required: Omit<BannerProps, 'children'> = {
+const required = {
   title: 'Saved',
   action: <Button icon={RefreshCw}>Retry</Button>,
   dismissLabel: 'Dismiss',
@@ -220,5 +220,67 @@ describe('Banner', () => {
     await waitFor(() => expect(second).toHaveBeenCalledTimes(1));
     expect(first).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+  });
+
+  it('has no close button without dismissLabel, and stays (WCAG 4.1.2)', () => {
+    render(
+      <Banner title="You are offline" action={null}>
+        It syncs when you connect.
+      </Banner>,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('You are offline');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('rejects onDismiss without dismissLabel at the type level', () => {
+    const props = { title: 'Saved', action: null, children: 'Body', onDismiss: () => undefined };
+    // @ts-expect-error A banner that closes needs the name of its close button.
+    const banner = <Banner {...props} />;
+    expect(banner).toBeTruthy();
+  });
+
+  it('leads with the icon the product passes instead of the tone icon (WCAG 1.4.1)', () => {
+    const { container } = render(
+      <Banner {...required} tone="warning" icon={CalendarX2}>
+        The series is gone.
+      </Banner>,
+    );
+    const name = container.querySelector('svg')?.getAttribute('class') ?? '';
+    expect(name).toMatch(/lucide-calendar-x/);
+    expect(name).not.toMatch(/triangle/);
+  });
+
+  it('lays several actions in a row that wraps, each reachable by Tab (WCAG 1.4.10, 2.1.1)', async () => {
+    const user = userEvent.setup();
+    render(
+      <Banner
+        tone="warning"
+        icon={CalendarX2}
+        title="The block of Reading no longer exists"
+        action={
+          <>
+            <Button size="sm" icon={CalendarSync}>
+              Link to another series
+            </Button>
+            <Button variant="secondary" size="sm" icon={Unlink}>
+              Make it free
+            </Button>
+            <Button variant="ghost" size="sm">
+              Archive
+            </Button>
+          </>
+        }
+      >
+        Choose what to do.
+      </Banner>,
+    );
+    const relink = screen.getByRole('button', { name: 'Link to another series' });
+    expect(relink.parentElement).toHaveClass('flex', 'flex-wrap', 'gap-inline');
+    await user.tab();
+    expect(relink).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Make it free' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Archive' })).toHaveFocus();
   });
 });

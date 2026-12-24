@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CalendarSync, RefreshCw } from 'lucide-react';
+import { CalendarSync, CalendarX2, RefreshCw, Unlink } from 'lucide-react';
 import { Button } from '@/components/atoms/button';
 import { Link } from '@/components/atoms/link';
 import { Banner } from '@/components/molecules/banner';
@@ -103,4 +103,84 @@ export const CloseHover: Story = {
 export const CloseFocus: Story = {
   tags: ['!dev'],
   parameters: { pseudo: { focusVisible: ['button[aria-label="Dismiss"]'] } },
+};
+
+export const Persistent: Story = {
+  tags: ['!dev'],
+  args: {
+    dismissLabel: undefined,
+    onDismiss: undefined,
+    title: 'You are offline',
+    children: 'What you log now is saved on this device and sent when you connect.',
+    action: null,
+  },
+};
+
+export const CustomIcon: Story = {
+  tags: ['!dev'],
+  args: {
+    tone: 'warning',
+    icon: CalendarX2,
+    title: 'The block of Reading is gone',
+    children: 'Its series no longer exists in your calendar.',
+    action: (
+      <Link href="#habit" variant="standalone">
+        Open the habit
+      </Link>
+    ),
+  },
+};
+
+const brokenLink = {
+  tone: 'warning' as const,
+  icon: CalendarX2,
+  dismissLabel: undefined,
+  onDismiss: undefined,
+  title: 'The block of Reading no longer exists in your calendar',
+  children: 'Meanwhile the habit cannot be used in Sessions. Choose what to do:',
+};
+
+export const SeveralActions: Story = {
+  tags: ['!dev'],
+  args: {
+    ...brokenLink,
+    action: (
+      <>
+        <Button size="sm" icon={CalendarSync}>
+          Link to another series
+        </Button>
+        <Button variant="secondary" size="sm" icon={Unlink}>
+          Make it free
+        </Button>
+        <Button variant="ghost" size="sm">
+          Archive
+        </Button>
+      </>
+    ),
+  },
+};
+
+export const SeveralActionsBusy: Story = {
+  tags: ['!dev'],
+  args: {
+    ...brokenLink,
+    action: (
+      <>
+        <Button
+          size="sm"
+          icon={CalendarSync}
+          disabled
+          disabledReason="Wait until the habit is free"
+        >
+          Link to another series
+        </Button>
+        <Button variant="secondary" size="sm" icon={Unlink} loading loadingReason="Making it free">
+          Make it free
+        </Button>
+        <Button variant="ghost" size="sm" disabled disabledReason="Wait until the habit is free">
+          Archive
+        </Button>
+      </>
+    ),
+  },
 };
