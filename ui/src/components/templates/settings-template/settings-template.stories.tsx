@@ -18,8 +18,9 @@ import { cn } from '@/lib/cn';
 
 /**
  * The column the template fills, drawn as a visible frame so the content reads centred in its card:
- * phone wide by default, tablet wide with `parameters.wide`, and on the shared 1280 px screen with
- * `parameters.desktop`, where the frame is the AppShell's content column.
+ * phone wide by default, tablet wide (768 px) with `parameters.tablet`, and on the shared 1280 px
+ * screen with `parameters.desktop`, where the frame is the AppShell's content column. With
+ * `layout="responsive"` the template switches on the width of this frame, not of the window.
  */
 const frame: Decorator = (Story, { parameters }) => {
   if (parameters.desktop)
@@ -36,7 +37,7 @@ const frame: Decorator = (Story, { parameters }) => {
     <div
       className={cn(
         'w-full rounded-card border border-border p-3',
-        parameters.wide ? 'max-w-180' : 'max-w-90',
+        parameters.tablet ? 'max-w-tablet' : 'max-w-90',
       )}
     >
       <Story />
@@ -61,7 +62,7 @@ const meta = {
   tags: ['beta'],
   args: {
     navLabel: 'Settings',
-    layout: 'mobile',
+    layout: 'responsive',
     nav,
     children: (
       <ListSection title="Profile">
@@ -83,13 +84,19 @@ export const Mobile: Story = { tags: ['!dev'], args: { layout: 'mobile' } };
 
 export const Tablet: Story = {
   tags: ['!dev'],
-  args: { layout: 'mobile' },
-  parameters: { wide: true },
+  args: { layout: 'responsive' },
+  parameters: { tablet: true },
 };
 
 export const Desktop: Story = {
   tags: ['!dev'],
   args: { layout: 'desktop' },
+  parameters: { desktop: true },
+};
+
+export const ResponsiveDesktop: Story = {
+  tags: ['!dev'],
+  args: { layout: 'responsive' },
   parameters: { desktop: true },
 };
 

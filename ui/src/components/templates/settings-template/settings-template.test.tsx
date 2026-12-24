@@ -34,12 +34,12 @@ describe('SettingsTemplate', () => {
     );
   });
 
-  it('shows the sub-navigation only from 1024 px', () => {
-    render(<Example />);
-    expect(screen.getByRole('navigation', { name: 'Settings', hidden: true })).toHaveClass(
-      'hidden',
-      'lg:block',
-    );
+  it('shows the sub-navigation from 720 px of its own width, not of the window', () => {
+    const { container } = render(<Example />);
+    expect(container.firstElementChild).toHaveClass('@container', 'w-full');
+    const nav = screen.getByRole('navigation', { name: 'Settings', hidden: true });
+    expect(nav).toHaveClass('hidden', '@wide:block');
+    expect(nav.className).not.toMatch(/(^|\s)(sm|md|lg|xl):/);
   });
 
   it('hides the sub-navigation on a phone and shows it on a desktop', () => {
@@ -50,7 +50,7 @@ describe('SettingsTemplate', () => {
     );
     const nav = () => screen.getByRole('navigation', { name: 'Settings', hidden: true });
     expect(nav()).toHaveClass('hidden');
-    expect(nav()).not.toHaveClass('lg:block');
+    expect(nav()).not.toHaveClass('@wide:block');
     rerender(
       <SettingsTemplate layout="desktop" navLabel="Settings" nav={[]}>
         <p>Profile</p>

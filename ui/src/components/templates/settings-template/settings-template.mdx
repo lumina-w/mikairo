@@ -16,7 +16,7 @@ import {
 
 **Status:** `beta`
 
-SettingsTemplate is the layout of Settings inside a [PageTemplate](?path=/docs/templates-pagetemplate--docs). Below 1024 px it is the content alone: the settings index is a grouped list and each sub-page opens on its own. From 1024 px a 220 px sub-navigation of the settings pages sits at the start, sticky under the header, and the content takes up to 720 px beside it.
+SettingsTemplate is the layout of Settings inside a [PageTemplate](?path=/docs/templates-pagetemplate--docs). Below 720 px of its own width it is the content alone: the settings index is a grouped list and each sub-page opens on its own. From 720 px, when a phone-width content column fits beside it, a 220 px sub-navigation of the settings pages sits at the start, sticky under the header, and the content takes up to 720 px beside it. The switch follows the template's own column, not the window.
 
 The sub-navigation holds [NavItem](?path=/docs/molecules-navitem--docs) components passed by the product, drawn as rows. The content is usually made of [ListSection](?path=/docs/molecules-listsection--docs) components.
 
@@ -28,20 +28,20 @@ The sub-navigation holds [NavItem](?path=/docs/molecules-navitem--docs) componen
 
 ## Anatomy
 
-1. **Sub-navigation:** from 1024 px, a 220 px column of [NavItem](?path=/docs/molecules-navitem--docs) rows, 4 px apart, sticky under the header; the current page is marked. It sits 32 px from the content.
+1. **Sub-navigation:** from a 720 px column, a 220 px column of [NavItem](?path=/docs/molecules-navitem--docs) rows, 4 px apart, sticky under the header; the current page is marked. It sits 32 px from the content.
 2. **Content:** the settings of the current page, up to 720 px wide, its parts 24 px apart.
 
 <ThemePreview of={SettingsTemplateStories.Playground} layout="light" />
 
 ## Variants
 
-The phone layout and the desktop layout; `responsive`, the default, switches between them at 1024 px.
+The phone layout and the desktop layout; `responsive`, the default, switches between them when the template's own column reaches 720 px.
 
 ### Mobile
 
 The content alone: the settings index is a grouped list and each sub-page opens on its own.
 
-**When to use:** below 1024 px; `responsive` picks it.
+**When to use:** a column below 720 px; `responsive` picks it.
 
 **When not to use:** a preview of the desktop layout; set `desktop`.
 
@@ -56,7 +56,7 @@ The content alone: the settings index is a grouped list and each sub-page opens 
 
 The sub-navigation at the start and the content beside it.
 
-**When to use:** from 1024 px; `responsive` picks it.
+**When to use:** a column from 720 px; `responsive` picks it.
 
 **When not to use:** a phone; the two columns do not fit.
 
@@ -78,7 +78,7 @@ Two fixed widths, one per column.
 
 220 px that never shrink.
 
-**When to use:** always, from 1024 px.
+**When to use:** always, from a 720 px column.
 
 **When not to use:** to fit longer labels; keep each label to the page's short name.
 
@@ -145,13 +145,13 @@ Moving to another page moves the mark; the sub-navigation stays in place, sticky
 
 ## Responsive
 
-`responsive` switches the layout at 1024 px.
+`responsive` switches the layout on the template's own column, not the window: the sub-navigation shows once a phone-width content column (about 468 px) fits beside its 220 px and the 32 px gap, which is a 720 px column (`@wide`). In the AppShell that column is the window less 320 px on a desktop (704 px at a 1024 px window, 960 px at 1280 px) and less 120 px on a tablet, so the sub-navigation shows from a 1040 px desktop window and from an 840 px tablet window.
 
 ### Phone
 
-Below 768 px the content alone fills the column; the index lists the sub-pages.
+Below a 720 px column the content alone fills it; the index lists the sub-pages.
 
-**Applies:** container below 768 px.
+**Applies:** container below 720 px (`@wide`), every phone.
 
 **Behaviour:** `fill`.
 
@@ -164,32 +164,38 @@ Below 768 px the content alone fills the column; the index lists the sub-pages.
 
 ### Tablet
 
-From 768 px the content still stands alone, up to 720 px wide.
+From a 768 px column the sub-navigation sits at the start and the content fills the rest, about 490 to 750 px, since a phone-width content column already fits beside it.
 
-**Applies:** container from 768 to 1023 px.
+**Applies:** container from 768 to 1023 px (`@tablet`); the switch itself is at 720 px (`@wide`).
 
-**Behaviour:** `fill`.
+**Behaviour:** `reflow`.
 
 <ThemePreview of={SettingsTemplateStories.Tablet} layout="rows" />
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Content', utility: 'max-w-180', value: '720px at most' }]}
+  rows={[
+    { part: 'Layout switch', utility: '@wide:block', value: '720px column' },
+    { part: 'Content', utility: 'min-w-0 flex-1', value: 'the rest of the column' },
+  ]}
 />
 
 ### Desktop
 
-From 1024 px the sub-navigation shows at the start and the content sits beside it.
+From a 1024 px column the sub-navigation sits at the start and the content stops at 720 px beside it.
 
-**Applies:** container from 1024 px.
+**Applies:** container from 1024 px (`@desktop`).
 
 **Behaviour:** `reflow`.
 
-<DesktopPreview of={SettingsTemplateStories.Desktop} />
+<DesktopPreview of={SettingsTemplateStories.ResponsiveDesktop} />
 
 <ComponentTokens
   componentColumn
-  rows={[{ part: 'Layout switch', token: '--mk-breakpoint-lg', utility: 'lg:block' }]}
+  rows={[
+    { part: 'Container', utility: '@container', value: 'the template' },
+    { part: 'Content', utility: 'max-w-180', value: '720px at most' },
+  ]}
 />
 
 ## Shared tokens
@@ -215,7 +221,7 @@ From 1024 px the sub-navigation shows at the start and the content sits beside i
 - [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the sub-navigation, then the content.
 - [2.4.8 Location](https://www.w3.org/TR/WCAG22/#location). Information about the user's location within a set of pages is available. The current page carries `aria-current="page"`.
 
-Below 1024 px the sub-navigation is not rendered and is hidden from assistive technology too, since the index lists the same pages.
+Below a 720 px column the sub-navigation is not rendered and is hidden from assistive technology too, since the index lists the same pages.
 
 <table>
   <thead>
