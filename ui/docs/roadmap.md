@@ -139,5 +139,10 @@ narrow component.
   window breakpoints stay only for frame-level switches (AppShell, SideNav,
   BottomSheet to modal). The orchestrator session took this over on
   23-12-2026, flow by flow from flow 01.
-- Depends on: nothing; it is library work. The owner still has to say where
-  FilterSheet scrolls and which organisms looked not mobile first.
+- Missing: AppHeader, PageLoading and SteppedFormTemplate still switch on
+  the window (`md:`, `lg:`), so their docs previews show the desktop layout
+  in a wide column; they move to container queries with the rest.
+- Done late on 23-12-2026: the FilterSheet scroll the owner saw in docs. The
+  44 px hit areas of its chips reached 4 px past the BottomSheet body, which
+  now holds them (70957217).
+- Depends on: nothing; it is library work.
