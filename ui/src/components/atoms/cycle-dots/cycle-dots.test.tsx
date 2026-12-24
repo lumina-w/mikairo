@@ -14,7 +14,7 @@ describe('CycleDots', () => {
     expect(container.querySelectorAll('[data-state]')).toHaveLength(4);
   });
 
-  it('fills the finished cycles, rings the one under way and the ones to come (WCAG 1.4.1)', () => {
+  it('fills the finished cycles, rings the one under way and the ones to come', () => {
     const { container } = render(<CycleDots completed={1} total={4} label="Cycle 2 of 4" />);
     expect(states(container)).toEqual(['done', 'current', 'upcoming', 'upcoming']);
     const [done, current, upcoming] = container.querySelectorAll('[data-state]');

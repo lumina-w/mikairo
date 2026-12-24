@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 Cycle dots show the work cycles of a focus session, one dot each: filled once finished, ringed in `action` for the cycle under way and thinly ringed for those still to come. The dots are only seen; `label`, passed by the product, says the count in words, such as "Cycle 2 of 4".
 
-CycleDots uses no other component of the library. It is built for the focus timer and the summary of a session, which no screen of the library renders yet. It is not a control.
+CycleDots uses no other component of the library. The [FocusTimer](?path=/docs/organisms-focustimer--docs) renders it. It is not a control.
 
 ## When to use
 
@@ -202,7 +202,6 @@ From 1024 px nothing changes.
 ## Accessibility
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The row is an `img` named by `label`, and the dots have no text.
-- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A finished cycle is filled, the one under way is a thick ring and those to come a thin ring, so the shape tells them apart.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphical objects have a contrast ratio of at least 3:1. `action` and `border-control` against `bg` and `surface` in both themes.
 
 CycleDots takes no keyboard input and is never focusable. The timer announces a new cycle in its own live region; the dots do not.
