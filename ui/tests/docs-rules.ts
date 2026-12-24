@@ -260,6 +260,7 @@ export const standardSections = [
  * (docsPageProblems) until their migration removes them from this list. Every other page, and
  * every new one, follows standardPageProblems.
  */
+// prettier-ignore
 export const legacyPages = new Set<string>([
 ]);
 
