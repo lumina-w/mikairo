@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Switch } from '@/components/atoms/switch';
 
-/** A phone-wide settings column, like the habit form. */
+/** A phone-wide settings column, like the habit form; a bare track hugs its own width. */
 const decorators: Meta['decorators'] = [
-  (Story) => (
-    <div className="w-72">
+  (Story, { args }) => (
+    <div className={args.hideLabel ? 'w-fit' : 'w-72'}>
       <Story />
     </div>
   ),
