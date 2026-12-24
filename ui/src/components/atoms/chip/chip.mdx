@@ -10,9 +10,9 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 **Status:** `beta`
 
-A chip is a short label in a rounded pill. As a toggle, the default, it is a filter or a setup choice the person presses on and off, such as a category filter of the dashboard or a focus preset like 50/10: a `button` with `aria-pressed`, filled with `action-subtle` once selected. As a static chip (`kind="static"`) it only shows a value, such as the category of a habit, and takes no input.
+A chip is a short label in a rounded pill. As a toggle, the default, it is a filter or a setup choice the person presses on and off, such as a filter of Reports or a focus preset like 50/10: a `button` with `aria-pressed`, filled with `action-subtle` once selected. As a static chip (`kind="static"`) it only shows a value, such as the category of a habit, and takes no input.
 
-Chip renders two other components of the library: an [Icon](?path=/docs/atoms-icon--docs) at the `sm` size, decorative, before the label: the `icon` the product passes, or the check mark of a selected chip, and, on a disabled chip, a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus. It is built for the dashboard filters and the focus setup, which no screen shows yet; no other component of the library renders it.
+Chip renders two other components of the library: an [Icon](?path=/docs/atoms-icon--docs) at the `sm` size, decorative, before the label: the `icon` the product passes, or the check mark of a selected chip, and, on a disabled chip, a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus. The [ChipGroup](?path=/docs/molecules-chipgroup--docs) renders it, and through it the report filters and the focus setup.
 
 ## When to use
 
@@ -58,7 +58,7 @@ The default toggle. Selected, it takes the `action-subtle` fill, the `action-tex
 
 ### Outlined
 
-`outlined` draws the 1.5 px `action` ring around a selected chip, as the category filters of the dashboard do, on top of the check mark every selected chip shows. A chip at rest keeps its 1 px `border` ring.
+`outlined` draws the 1.5 px `action` ring around a selected chip, as the filters of Reports do, on top of the check mark every selected chip shows. A chip at rest keeps its 1 px `border` ring.
 
 **When to use:** category filters, where the ring marks the selection by its outline as well as its fill.
 
@@ -346,7 +346,7 @@ From 1024 px nothing changes; setup choices keep `md`.
 
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The leading icon and the check mark are `aria-hidden`, since the label names the chip.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A selected chip always shows a check mark at its start, and with `outlined` it also takes the `action` ring; both repeat the change of fill.
-- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled chip closes with Escape and stays open while the pointer is over it.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled chip closes with Escape and leaves the focus on the chip; it stays open while the pointer is over it, as every [Tooltip](?path=/docs/atoms-tooltip--docs) does.
 - [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. A toggle chip is a native `button`, reached with Tab and pressed with Space or Enter.
 - [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The chip draws the shared 2 px `action` outline, offset 2 px.
 - [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The `sm` chip keeps a 44 px tall hit area around its 36 px pill, and the `md` chip is 44 px tall.
