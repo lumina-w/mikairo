@@ -29,94 +29,139 @@ It draws the Lucide loader glyph through [Icon](?path=/docs/atoms-icon--docs), a
 2. **Ring:** a three-quarter circle, the Lucide `LoaderCircle` glyph drawn by [Icon](?path=/docs/atoms-icon--docs) at the size of `size`, decorative, in the current colour, turning once per `motion-duration-sync`.
 3. **Status text (optional):** the `label` in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs), read by a screen reader when the spinner stands alone.
 
-<ThemePreview of={SpinnerStories.Playground} />
+<ThemePreview of={SpinnerStories.Playground} layout="light" />
 
 ## Variants
 
-Spinner has no variants: it takes the colour of its context (`currentColor`), so it takes the label colour inside a button and the muted colour in a muted region.
+Spinner has one variant.
+
+### Inherited colour
+
+The ring takes the colour of its context (`currentColor`): the label colour inside a button, the muted colour in a muted region. It reads no colour token.
+
+**When to use:** every spinner.
+
+**When not to use:** a load longer than 400 ms of a region; use a SkeletonRegion.
+
+<ThemePreview of={SpinnerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Ring colour', utility: 'currentColor', value: 'context' }]}
+/>
 
 ## Sizes
 
-<table>
-  <thead>
-    <tr>
-      <th>Size</th>
-      <th>Size token</th>
-      <th>Use</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>sm</code>
-      </td>
-      <td>
-        <code>icon-sm</code>
-      </td>
-      <td>Inside a button or a field; the size Button uses.</td>
-      <ThemePreview of={SpinnerStories.Small} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>md</code>
-      </td>
-      <td>
-        <code>icon-md</code>
-      </td>
-      <td>The default: alone in a region that is loading, and the size IconButton uses.</td>
-      <ThemePreview of={SpinnerStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+`size` sets the size of the ring, on the icon scale.
+
+### Small
+
+`size="sm"`: the `icon-sm` size.
+
+**When to use:** inside a button or a field; the size Button uses.
+
+**When not to use:** alone in a region; use `md`.
+
+<ThemePreview of={SpinnerStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Ring, sm', token: '--mk-size-icon-sm', utility: 'size-(--mk-size-icon-sm)' }]}
+/>
+
+### Medium
+
+`size="md"`, the default: the `icon-md` size.
+
+**When to use:** alone in a region that is loading, and the size IconButton uses.
+
+**When not to use:** inside a button; use `sm`.
+
+<ThemePreview of={SpinnerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Ring, md', token: '--mk-size-icon-md', utility: 'size-(--mk-size-icon-md)' }]}
+/>
 
 ## States
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        Decorative (<code>aria-hidden</code>)
-      </td>
-      <td>
-        The default, with no <code>label</code>: inside a control that already says it is busy (
-        <code>aria-busy</code>), so the ring is hidden from assistive technology.
-      </td>
-      <ThemePreview of={SpinnerStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        Standalone (<code>label</code>, <code>role="status"</code>)
-      </td>
-      <td>
-        Alone in a region: the wrapper is a <code>status</code> region that holds the label as
-        visually hidden text.
-      </td>
-      <ThemePreview of={SpinnerStories.Standalone} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
 Under `prefers-reduced-motion: reduce` the ring stops turning and stays still in every state; the label, if any, is unchanged.
+
+### Decorative
+
+The default, with no `label`: inside a control that already says it is busy (`aria-busy`), so the ring is hidden from assistive technology.
+
+**When to use:** inside a Button or an IconButton that is loading.
+
+**When not to use:** alone in a region; give it a `label`.
+
+<ThemePreview of={SpinnerStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Ring, decorative', value: 'aria-hidden' }]} />
+
+### Standalone
+
+`label`: alone in a region, the wrapper is a `status` region that holds the label as visually hidden text.
+
+**When to use:** a short wait with nothing else on screen to say it.
+
+**When not to use:** inside a control that says it is busy; the label would be read twice.
+
+<ThemePreview of={SpinnerStories.Standalone} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Status text', component: 'Atoms/VisuallyHidden', value: 'label' }]}
+/>
+
+## Responsive
+
+A spinner keeps its size at every width.
+
+### Phone
+
+Below 768 px the ring keeps its icon size.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={SpinnerStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Ring at phone', value: 'icon size' }]} />
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={SpinnerStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Ring at tablet', value: 'icon size' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={SpinnerStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Ring at desktop', value: 'icon size' }]} />
 
 ## Shared tokens
 
-The ring colour is `currentColor`, so it reads no colour token.
-
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Ring', token: '--mk-motion-duration-sync' },
-    { part: 'Ring (sm)', token: '--mk-size-icon-sm' },
-    { part: 'Ring (md)', token: '--mk-size-icon-md' },
+    { part: 'Glyph', component: 'Atoms/Icon', value: 'LoaderCircle' },
+    { part: 'Turn', token: '--mk-motion-duration-sync', utility: 'animate-sync' },
   ]}
 />
 
@@ -128,9 +173,9 @@ The ring colour is `currentColor`, so it reads no colour token.
 
 ## Accessibility
 
-- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative, or is hidden when decorative. The ring is always `aria-hidden`; the text is the `label` or the busy control's own name. Verified by `src/components/atoms/spinner/spinner.test.tsx`.
-- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving content that starts on its own and lasts more than five seconds can be stopped. The spinner shows only while a request runs and stops under `prefers-reduced-motion`. Verified by `tests/foundations.test.ts`.
-- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). A status message is announced without moving focus. A standalone spinner is a `status` region holding its label; the role is verified by `src/components/atoms/spinner/spinner.test.tsx`. That the label is announced is not yet verified: the region and its text are inserted together, which some screen readers do not announce, and only a screen reader test would confirm it.
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative, or is hidden when decorative. The ring is always `aria-hidden`; the text is the `label` or the busy control's own name.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving content that starts on its own and lasts more than five seconds can be stopped. The spinner shows only while a request runs and stops turning under `prefers-reduced-motion`.
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). A status message is announced without moving focus. A standalone spinner is a `status` region holding its label. Not yet verified by a test: that a screen reader announces it, since the region and its text are inserted together, which some screen readers skip; a screen reader test would confirm it.
 
 Spinner has no keyboard interaction.
 
