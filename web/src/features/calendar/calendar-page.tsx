@@ -98,6 +98,7 @@ export function CalendarPage() {
     date: d.date,
     level: d.due > 0 ? heatLevel(d.completion_rate) : 0,
     pct: d.due > 0 ? Math.round((d.completion_rate ?? 0) * 100) : null,
+    ...(d.due > 0 ? { detail: `${d.met}/${d.due}` } : {}),
   }));
   const dayTitle = (date: string) =>
     capitalizeFirst(

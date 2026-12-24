@@ -13,11 +13,7 @@ the screen, what is missing and what the screen does meanwhile.
   while a focus session runs. The library has no floating notice (its
   `Banner` sits in the page flow and screens may not place it), so the
   prompt keeps the local `UpdateBanner`.
-- Calendar list view (`features/calendar/calendar-page.tsx`): the library
-  `CalendarGrid` list shows each day's share only; the per-day "met/due"
-  count the local list showed needs a field on `CalendarGridDay`. Meanwhile
-  the list shows the share alone.
-- Habit detail history (`features/habits/habit-detail/habit-history.tsx`): the
-  library `PeriodResultRow` has no action slot, so "Protect with a freeze" for a
-  failed day sits in a `ListRow` with a Button right under that day's row. It
-  needs an optional action on `PeriodResultRow`.
+- Habit detail history (`features/habits/habit-detail/habit-history.tsx`):
+  `PeriodResultRow` now takes an `action`, but "Protect with a freeze" stays in
+  a `ListRow` under the failed day because that row also shows the freeze
+  deadline, which the result row has no place for.
