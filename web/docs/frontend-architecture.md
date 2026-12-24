@@ -5,9 +5,8 @@ Last updated: 22-12-2026
 `web` is an offline-first PWA built with React, Vite, TypeScript,
 Tailwind, vite-plugin-pwa, Dexie.js (IndexedDB), Recharts and react-i18next.
 This document describes routes, state, the offline layer, the service worker
-and the caching strategy. No visual design is specified here; the functional
-component inventory is in `web/docs/COMPONENTS.md`. Screens and
-application containers compose shared Atomic Design components without native
+and the caching strategy. No visual design is specified here. Screens and
+application containers compose `@mikairo/ui` components only, without native
 HTML elements or inline styling; the frontend lint configuration enforces this
 boundary.
 

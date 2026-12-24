@@ -6,7 +6,7 @@
  * the default 16 px root) so text scales with the user's font size setting.
  */
 @import 'tailwindcss';
-@import '../../shared/ui/styles/tokens.css' layer(base); /* allow-parent-path: prettier-plugin-tailwindcss loads this stylesheet without the @/ alias */
+@import './tokens.css' layer(base);
 @import './fonts.css'; /* allow-parent-path: prettier-plugin-tailwindcss loads this stylesheet without the @/ alias */
 /*
  * @mikairo/ui: its tokens, theme and base styles, before the app's own theme. Both come from the

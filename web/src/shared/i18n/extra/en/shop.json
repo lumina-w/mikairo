@@ -141,8 +141,7 @@
     "shown_other": "{{count}} movements"
   },
   "protectRow": {
-    "title": "You can protect this day",
-    "until": "Until {{deadline}}",
+    "note": "You can protect it until {{deadline}}",
     "button": "Protect with a shield"
   }
 }

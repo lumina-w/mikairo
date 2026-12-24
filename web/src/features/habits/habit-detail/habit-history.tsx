@@ -10,7 +10,7 @@ import {
   SkeletonRegion,
 } from '@mikairo/ui';
 import { Shield } from 'lucide-react';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import { type ProtectableDay, ProtectDayDialog } from '@/features/gamification/protect-day-dialog';
@@ -93,59 +93,57 @@ export function HabitHistory({ habit, today }: { habit: Habit; today: string }) 
               const freeze: PeriodResultRowFreezeProps = result.protected_by_freeze
                 ? { protectedByFreeze: true, freezeLabel: t('page.freeze') }
                 : {};
+              const offer = isFreezeOffer(result, now);
               return (
-                <Fragment key={result.id}>
-                  <PeriodResultRow
-                    as="li"
-                    divider={index < results.length - 1}
-                    locale={locale}
-                    period={
-                      result.period_start === result.period_end
-                        ? date(result.period_start)
-                        : t('page.range', {
-                            start: date(result.period_start),
-                            end: date(result.period_end),
-                          })
-                    }
-                    state={result.state}
-                    stateLabel={t(`page.state.${result.state}`)}
-                    total={amount(result.total_value)}
-                    compliance={t('page.compliance', { value: Math.round(result.compliance_pct) })}
-                    streak={{ count: result.streak_after, label: t('kpi.current') }}
-                    {...freeze}
-                  />
-                  {isFreezeOffer(result, now) ? (
-                    <ListRow
-                      as="li"
-                      divider
-                      title={t('shop:protectRow.title')}
-                      description={t('shop:protectRow.until', {
-                        deadline: deadline(result.freeze_deadline ?? ''),
-                      })}
-                      control="button"
-                      action={
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          icon={Shield}
-                          onClick={() => {
-                            setFailure(null);
-                            setProtecting({
-                              habitId: habit.id,
-                              habitTitle: habit.title,
-                              periodStart: result.period_start,
-                            });
-                          }}
-                          {...(protectReason
-                            ? { disabled: true as const, disabledReason: protectReason }
-                            : { disabled: false as const })}
-                        >
-                          {t('shop:protectRow.button')}
-                        </Button>
-                      }
-                    />
-                  ) : null}
-                </Fragment>
+                <PeriodResultRow
+                  key={result.id}
+                  as="li"
+                  divider={index < results.length - 1}
+                  locale={locale}
+                  period={
+                    result.period_start === result.period_end
+                      ? date(result.period_start)
+                      : t('page.range', {
+                          start: date(result.period_start),
+                          end: date(result.period_end),
+                        })
+                  }
+                  state={result.state}
+                  stateLabel={t(`page.state.${result.state}`)}
+                  total={amount(result.total_value)}
+                  compliance={t('page.compliance', { value: Math.round(result.compliance_pct) })}
+                  streak={{ count: result.streak_after, label: t('kpi.current') }}
+                  note={
+                    offer
+                      ? t('shop:protectRow.note', {
+                          deadline: deadline(result.freeze_deadline ?? ''),
+                        })
+                      : undefined
+                  }
+                  action={
+                    offer ? (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        icon={Shield}
+                        onClick={() => {
+                          setFailure(null);
+                          setProtecting({
+                            habitId: habit.id,
+                            habitTitle: habit.title,
+                            periodStart: result.period_start,
+                          });
+                        }}
+                        {...(protectReason
+                          ? { disabled: true as const, disabledReason: protectReason }
+                          : { disabled: false as const })}
+                      >
+                        {t('shop:protectRow.button')}
+                      </Button>
+                    ) : undefined
+                  }
+                  {...freeze}
+                />
               );
             })
           )}

@@ -31,7 +31,7 @@ import {
 } from '@/features/habits/habit-list/habit-groups';
 import { useHabitList } from '@/features/habits/habit-list/use-habit-list';
 import type { Habit, HabitFilters } from '@/features/habits/use-habits';
-import { areaColor } from '@/shared/ui/atoms/category-colors';
+import { areaColor } from '@/shared/lib/life-areas';
 
 const VIEWS = ['list', 'area', 'label'] as const;
 type View = (typeof VIEWS)[number];

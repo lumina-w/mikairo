@@ -129,7 +129,7 @@ describe('the habit detail (flow 07)', { timeout: 20000 }, () => {
     );
     const { user } = renderDetail();
     await user.click(await screen.findByRole('tab', { name: 'Historial' }));
-    expect(await screen.findByText('Puedes proteger este día')).toBeInTheDocument();
+    expect(await screen.findByText(/^Puedes protegerlo hasta el /)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Proteger con un protector' }));
     const dialog = await screen.findByRole('alertdialog');
     await user.click(within(dialog).getByRole('button', { name: 'Proteger' }));

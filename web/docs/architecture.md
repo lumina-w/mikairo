@@ -18,19 +18,14 @@ src/
     lib/             # dates and periods (account timezone), formats, decimals, week completion
     i18n/            # i18next setup; handoff strings in locales/, app-only strings in extra/
     hooks/           # cross-cutting hooks (online, reduced motion, media query)
-    ui/
-      atoms/         # smallest pieces with their variants: buttons, inputs, pills, icons, logo
-      molecules/     # small groups of atoms: fields, counters, chips groups, sync indicator
-      organisms/     # complex sections: header, navigation, dialogs, habit card, charts, timer
-      templates/     # page frames and layouts without data: shell, page, settings, onboarding, errors
   features/<module>/ # pages (the atomic "pages" level), module components, data hooks, schemas, tests
   mocks/             # MSW handlers per module, built from the contract examples
   test/              # test setup, i18n, axe and render helpers
 e2e/                 # Playwright specs with axe checks
 ```
 
-A level of `src/shared/ui/` only imports from the levels below it; features
-compose organisms and templates and own the data access.
+Screens compose `@mikairo/ui` components only (web has no component kit of
+its own) and own the data access.
 
 ## Routes
 
@@ -135,7 +130,7 @@ visible to anyone.
 | `VITE_DEFAULT_LANGUAGE` | `es` or `en`, fallback before the user's preference is known |
 | `VITE_SUPPORT_EMAIL` | Support mailbox shown in Settings and errors (`SUPPORT_EMAIL`) |
 | `VITE_PRIVACY_POLICY_URL` | Link to the privacy policy on the landing (the policy version is not a build variable: it comes from `/meta/enums`) |
-| `VITE_MOCKS` | Development and tests only: `all` or a list of API modules served by MSW; empty in production builds, which then drop the mocks |
+| `VITE_MOCKS` | Development and tests only: `all` or a list of API modules served by MSW; empty in production builds, which then drop the mocks (the end-to-end build of `playwright.build.config.ts` sets it, and there the mocks answer from a wrapped `fetch` instead of a service worker) |
 
 No OAuth client id is needed in the bundle: Google sign-in and the calendar
 connection start with a server call that returns the authorization URL.
@@ -146,7 +141,7 @@ connection start with a server call that returns the authorization URL.
 - Components in `PascalCase`, hooks `useX`, files in kebab-case. Screens and containers compose UI components without native HTML elements or inline styling; lint enforces this boundary.
 - Data access through the feature data hooks (`use-*.ts`) on top of
   `src/shared/api/` and `src/shared/offline/`, or live queries of the local
-  tables; `src/shared/ui/` (atoms to templates) never calls `fetch` or Dexie.
+  tables; library components receive data as props and never call `fetch` or Dexie.
 - Dates: never `new Date()` for "today"; use the timezone-aware helpers in
   `src/shared/lib/` with the account timezone (R1).
 - Numbers: decimal quantities as strings or fixed-point helpers, two

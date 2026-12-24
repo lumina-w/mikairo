@@ -11,10 +11,9 @@ fixed in the same change.
 
 The offline-first React PWA of Mi Kairo. Status: build phase; the design
 handoff (`ui/docs/design/`) and the API contract (`api/openapi.yaml`) are
-the sources of truth. Screens use the components of `@mikairo/ui` (the
-`ui` workspace package; auth, the onboarding, part of Settings and every
-loading state use it already); `src/shared/ui/` keeps the local components
-the screens not yet moved over still use, and gets nothing new.
+the sources of truth. Every screen uses the components of `@mikairo/ui`
+(the `ui` workspace package) and nothing else; web keeps no component kit
+of its own, and a missing piece is built in `ui` first.
 
 ## Before any change
 

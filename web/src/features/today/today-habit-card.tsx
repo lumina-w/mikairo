@@ -14,7 +14,7 @@ import type { TodayHabit } from '@/features/today/use-today';
 import type { components } from '@/shared/api/schema.gen';
 import { formatLocalDate } from '@/shared/lib/dates';
 import { isTimed } from '@/features/stopwatch/stopwatch-time';
-import { areaColor } from '@/shared/ui/atoms/category-colors';
+import { areaColor } from '@/shared/lib/life-areas';
 
 type DayCell = components['schemas']['DayCell'];
 type DayStatus = components['schemas']['DayStatus'];

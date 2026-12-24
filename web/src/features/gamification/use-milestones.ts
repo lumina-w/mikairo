@@ -1,14 +1,15 @@
+import type { MilestoneDialogVariant } from '@mikairo/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect } from 'react';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
-import type { MilestoneUnit, MilestoneVariant } from '@/shared/ui/organisms/milestone-dialog';
 import { db } from '@/shared/offline/db';
 
 type Milestone = components['schemas']['Milestone'];
 type Habit = components['schemas']['Habit'];
+type MilestoneUnit = components['schemas']['MilestoneUnit'];
 
 /** R9 by frequency (flow 18), as `GET /meta/enums` serves them. */
 export const MILESTONE_THRESHOLDS: Record<MilestoneUnit, readonly number[]> = {
@@ -19,7 +20,7 @@ export const MILESTONE_THRESHOLDS: Record<MilestoneUnit, readonly number[]> = {
 
 export interface QueuedMilestone {
   milestone: Milestone;
-  variant: MilestoneVariant;
+  variant: MilestoneDialogVariant;
   nextDays: number | null;
 }
 
@@ -32,7 +33,7 @@ export function nextThreshold(unit: MilestoneUnit, reached: number): number | nu
 export function milestoneVariant(
   _milestone: Milestone,
   habit: Habit | undefined,
-): MilestoneVariant {
+): MilestoneDialogVariant {
   return habit?.kind === 'negative' ? 'quit' : 'build';
 }
 

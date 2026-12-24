@@ -4,11 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { env } from '@/app/env/env';
 import { isCurrent } from '@/app/layout/nav-current';
-import {
-  sideNavPrimary,
-  sideNavSecondary,
-  type NavItem as NavEntry,
-} from '@/shared/ui/organisms/nav-items';
+import { sideNavPrimary, sideNavSecondary, type NavItem as NavEntry } from '@/app/layout/nav-items';
 
 interface ProfileSummary {
   displayName: string;

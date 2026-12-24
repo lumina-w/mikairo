@@ -1,4 +1,4 @@
-/* Mikairo design tokens — generated from tokens.json. Import once at app root. */
+/* The app's own design tokens from the handoff, under the library's (app.css). Import once at app root. */
 /* Theme switching: set data-theme="light" | "dark" on <html>. Without the attribute, the OS preference applies. */
 
 :root {

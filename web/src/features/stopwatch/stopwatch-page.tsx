@@ -39,7 +39,7 @@ import { useToday } from '@/features/today/use-today';
 import type { components } from '@/shared/api/schema.gen';
 import { todayIn } from '@/shared/lib/dates';
 import { db } from '@/shared/offline/db';
-import { areaColor } from '@/shared/ui/atoms/category-colors';
+import { areaColor } from '@/shared/lib/life-areas';
 
 type Habit = components['schemas']['Habit'];
 type Moment = components['schemas']['Moment'];

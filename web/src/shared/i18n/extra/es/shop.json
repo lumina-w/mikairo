@@ -141,8 +141,7 @@
     "shown_other": "{{count}} movimientos"
   },
   "protectRow": {
-    "title": "Puedes proteger este día",
-    "until": "Hasta el {{deadline}}",
+    "note": "Puedes protegerlo hasta el {{deadline}}",
     "button": "Proteger con un protector"
   }
 }

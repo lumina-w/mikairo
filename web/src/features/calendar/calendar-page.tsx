@@ -14,6 +14,7 @@ import {
   Tabs,
   Text,
   type CalendarGridDay,
+  heatmapLevel,
 } from '@mikairo/ui';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, Pencil, Timer } from 'lucide-react';
@@ -24,6 +25,7 @@ import { PageLoader } from '@/app/layout/page-loader';
 import { shouldFocusHeading } from '@/app/routing/route-focus';
 import { useMe } from '@/features/account/use-me';
 import { WeekView } from '@/features/calendar/week-view';
+import { DESKTOP_QUERY, useMediaQuery } from '@/shared/hooks/use-media-query';
 import { api, unwrap } from '@/shared/api/client';
 import { queryKeys } from '@/shared/api/query-keys';
 import type { components } from '@/shared/api/schema.gen';
@@ -36,9 +38,7 @@ import {
 } from '@/shared/lib/dates';
 import { capitalizeFirst, formatNumber, formatPercent } from '@/shared/lib/format';
 import { controlStatus } from '@/shared/lib/status-control';
-import { dayStatusStyle } from '@/shared/ui/atoms/day-status-style';
-import { ResponsiveVisibility } from '@/shared/ui/atoms/responsive-visibility';
-import { heatLevel } from '@/shared/ui/organisms/heat-level';
+import { dayStatusLabelKey } from '@/shared/lib/day-status';
 
 type CalendarDay = components['schemas']['CalendarDay'];
 type DayHabit = CalendarDay['habits'][number];
@@ -125,6 +125,7 @@ function MonthView({ param }: { param: string | undefined }) {
   const [year, monthNumber] = month.split('-').map(Number) as [number, number];
   const weekStartDay = (me.data?.week_start_day ?? 0) as WeekStartDay;
   const [asList, setAsList] = useState(false);
+  const desktop = useMediaQuery(DESKTOP_QUERY);
   const calendar = useQuery({
     queryKey: queryKeys.views.month(year, monthNumber),
     queryFn: () =>
@@ -150,7 +151,7 @@ function MonthView({ param }: { param: string | undefined }) {
   const byDate = new Map(calendar.data.days.map((d) => [d.date, d]));
   const days: CalendarGridDay[] = calendar.data.days.map((d) => ({
     date: d.date,
-    level: d.due > 0 ? heatLevel(d.completion_rate) : 0,
+    level: d.due > 0 ? heatmapLevel(d.completion_rate) : 0,
     pct: d.due > 0 ? Math.round((d.completion_rate ?? 0) * 100) : null,
     ...(d.due > 0 ? { detail: `${d.met}/${d.due}` } : {}),
   }));
@@ -171,20 +172,19 @@ function MonthView({ param }: { param: string | undefined }) {
         onNext={() => goMonth(shiftMonth(month, 1))}
         {...currentProps}
       />
-      {/* The aside holds the day from 1024 px; below it the day opens in the Dialog instead. */}
+      {/* The aside holds the day from 1024 px; below it the day opens in the Dialog instead. A
+          desktop window whose page is narrower than 1024 px stacks the aside under the grid. */}
       <SplitTemplate
         asideWidth="md"
         aside={
-          <ResponsiveVisibility show="desktop">
-            {day ? (
-              <Card
-                as="section"
-                aria-label={formatLocalDate(day, locale, { day: 'numeric', month: 'long' })}
-              >
-                <DayDetail date={day} />
-              </Card>
-            ) : null}
-          </ResponsiveVisibility>
+          desktop && day ? (
+            <Card
+              as="section"
+              aria-label={formatLocalDate(day, locale, { day: 'numeric', month: 'long' })}
+            >
+              <DayDetail date={day} />
+            </Card>
+          ) : null
         }
       >
         <CalendarGrid
@@ -222,16 +222,14 @@ function MonthView({ param }: { param: string | undefined }) {
           }
         />
       </SplitTemplate>
-      <ResponsiveVisibility show="mobile">
-        <Dialog
-          open={Boolean(day)}
-          onClose={() => goMonth(month)}
-          title={day ? dayTitle(day) : ''}
-          closeLabel={t('day.close')}
-        >
-          {day ? <DayDetail date={day} embedded /> : null}
-        </Dialog>
-      </ResponsiveVisibility>
+      <Dialog
+        open={!desktop && Boolean(day)}
+        onClose={() => goMonth(month)}
+        title={day ? dayTitle(day) : ''}
+        closeLabel={t('day.close')}
+      >
+        {day && !desktop ? <DayDetail date={day} embedded /> : null}
+      </Dialog>
     </Stack>
   );
 }
@@ -294,7 +292,7 @@ function DayDetail({ date, embedded = false }: { date: string; embedded?: boolea
         getKey: (item) => item.habit.id,
         renderItem: (item) => {
           const status = controlStatus[item.status];
-          const label = t(`common:${dayStatusStyle[item.status].labelKey}`);
+          const label = t(`common:${dayStatusLabelKey[item.status]}`);
           return (
             <ListRow
               leading={status ? <StatusControl status={status} label={label} /> : undefined}

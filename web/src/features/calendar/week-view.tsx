@@ -25,8 +25,8 @@ import {
   type WeekStartDay,
 } from '@/shared/lib/dates';
 import { dayCompletion, weekCompletion, type Week } from '@/shared/lib/week-completion';
-import { areaColor } from '@/shared/ui/atoms/category-colors';
-import { dayStatusStyle } from '@/shared/ui/atoms/day-status-style';
+import { areaColor } from '@/shared/lib/life-areas';
+import { dayStatusLabelKey } from '@/shared/lib/day-status';
 import { controlStatus } from '@/shared/lib/status-control';
 
 const toPercent = (share: number | null) => (share == null ? null : Math.round(share * 100));
@@ -70,7 +70,7 @@ export function WeekView({ isoWeek }: { isoWeek: string | undefined }) {
         habit: item.habit.title,
         day: long[isoWeekday(cell.date) - 1],
         date: formatLocalDate(cell.date, locale, { day: 'numeric' }),
-        status: t(`common:${dayStatusStyle[cell.status].labelKey}`),
+        status: t(`common:${dayStatusLabelKey[cell.status]}`),
       });
       const status = controlStatus[cell.status];
       if (status) return { type: 'status', status, label };
@@ -124,11 +124,11 @@ export function WeekView({ isoWeek }: { isoWeek: string | undefined }) {
           total: t('total'),
         }}
         legend={{
-          minimum: t(`common:${dayStatusStyle.minimum.labelKey}`),
-          missed: t(`common:${dayStatusStyle.failed.labelKey}`),
-          protected: t(`common:${dayStatusStyle.protected.labelKey}`),
-          pending: t(`common:${dayStatusStyle.pending.labelKey}`),
-          scheduled: t(`common:${dayStatusStyle.empty.labelKey}`),
+          minimum: t(`common:${dayStatusLabelKey.minimum}`),
+          missed: t(`common:${dayStatusLabelKey.failed}`),
+          protected: t(`common:${dayStatusLabelKey.protected}`),
+          pending: t(`common:${dayStatusLabelKey.pending}`),
+          scheduled: t(`common:${dayStatusLabelKey.empty}`),
         }}
       />
     </Stack>
