@@ -28,7 +28,7 @@ It is built on the [Radix UI tooltip primitive](https://www.radix-ui.com/primiti
 
 1. **Trigger:** the element the tooltip describes, passed as children, inside an inline `span` that listens to hover and focus; it stays focusable. The previews use an info [Icon](?path=/docs/atoms-icon--docs) in a focusable `span`; in a product it is often a disabled control.
 2. **Description:** the same text in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span, always in the page, whose id is added to the trigger's `aria-describedby`.
-3. **Bubble:** the visible text, on the inverted toast surface, 4 px from the trigger on the side set by `side`, centred on it. It fades in on open, is hidden from assistive technology so the text is not read twice, and renders in a portal at the end of the page, carrying the theme of its trigger, so no overflow, table cell, card or preview frame clips it. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
+3. **Bubble:** the visible text, on the inverted toast surface, 4 px from the trigger on the side set by `side`, centred on it. It fades in on open, is hidden from assistive technology so the text is not read twice, and renders in a portal, in a layer at the end of the page that scrolls with it, carrying the theme of its trigger, so no overflow, table cell, card or preview frame clips it and it stays on its trigger while the page scrolls. Under forced colors it gains a 1 px `CanvasText` border, because the shadow disappears.
 
 <ThemePreview of={TooltipStories.Playground} layout="light" />
 

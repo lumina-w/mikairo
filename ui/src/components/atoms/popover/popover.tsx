@@ -1,6 +1,14 @@
 import * as RadixPopover from '@radix-ui/react-popover';
-import type { ReactElement, ReactNode, RefObject } from 'react';
+import {
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { cn } from '@/lib/cn';
+import { createFloatingLayer } from '@/lib/floating-layer';
 
 export type PopoverAlign = 'start' | 'center' | 'end';
 export type PopoverSide = 'top' | 'bottom';
@@ -56,8 +64,10 @@ export interface PopoverProps {
  * A panel that floats next to its trigger, built on the Radix popover primitive. It opens on the
  * trigger, moves the focus into itself, keeps it there with Tab, and closes with Escape or a
  * click outside. Escape returns the focus to the trigger; after a click outside it stays where the
- * person clicked. It is positioned `fixed` above the page, so
- * no container with hidden overflow clips it, and stays inside the trigger's theme scope.
+ * person clicked. The panel renders in a portal, in a layer of its own at the end of the body that
+ * scrolls with the page, so no container with hidden overflow clips it and it never trails its
+ * trigger; it carries the theme of the trigger's closest `data-theme` scope. The layer is made
+ * when the popover mounts, so a popover inside a modal dialog is not hidden with the page.
  */
 export function Popover({
   align = 'start',
@@ -74,27 +84,46 @@ export function Popover({
   side = 'bottom',
   trigger,
 }: PopoverProps) {
+  // Sits beside the trigger, so the panel can read the theme scope it leaves through the portal.
+  const probe = useRef<HTMLSpanElement>(null);
+  const [theme, setTheme] = useState<string>();
+  const [layer, setLayer] = useState<HTMLElement>();
+  useLayoutEffect(() => {
+    const node = probe.current;
+    if (!node) return;
+    setTheme(node.closest('[data-theme]')?.getAttribute('data-theme') ?? undefined);
+    const created = createFloatingLayer(node.ownerDocument, 'var(--mk-z-index-popover)');
+    setLayer(created);
+    return () => created.remove();
+  }, []);
+
   return (
     <RadixPopover.Root defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
       {anchorRef && <RadixPopover.Anchor virtualRef={anchorRef} />}
+      <span ref={probe} hidden />
       <RadixPopover.Trigger asChild>{trigger}</RadixPopover.Trigger>
-      <RadixPopover.Content
-        aria-label={label}
-        align={align}
-        side={side}
-        sideOffset={4}
-        avoidCollisions={avoidCollisions}
-        collisionPadding={8}
-        onOpenAutoFocus={onOpenAutoFocus}
-        className={cn(
-          'z-(--mk-z-index-popover) max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) animate-fade-in overflow-y-auto overscroll-contain rounded-card border border-border bg-surface-elevated p-3 text-fg shadow-float scrollbar-brand',
-          'focus-visible:outline-none',
-          matchAnchorWidth && 'w-(--radix-popover-trigger-width) min-w-max',
-          className,
-        )}
-      >
-        {children}
-      </RadixPopover.Content>
+      {layer && (
+        <RadixPopover.Portal container={layer}>
+          <RadixPopover.Content
+            data-theme={theme}
+            aria-label={label}
+            align={align}
+            side={side}
+            sideOffset={4}
+            avoidCollisions={avoidCollisions}
+            collisionPadding={8}
+            onOpenAutoFocus={onOpenAutoFocus}
+            className={cn(
+              'z-(--mk-z-index-popover) max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) animate-fade-in overflow-y-auto overscroll-contain rounded-card border border-border bg-surface-elevated p-3 text-fg shadow-float scrollbar-brand',
+              'focus-visible:outline-none',
+              matchAnchorWidth && 'w-(--radix-popover-trigger-width) min-w-max',
+              className,
+            )}
+          >
+            {children}
+          </RadixPopover.Content>
+        </RadixPopover.Portal>
+      )}
     </RadixPopover.Root>
   );
 }

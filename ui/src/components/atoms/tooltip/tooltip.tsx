@@ -2,6 +2,16 @@ import * as RadixTooltip from '@radix-ui/react-tooltip';
 import { cloneElement, type ReactElement, useId, useLayoutEffect, useRef, useState } from 'react';
 import { VisuallyHidden } from '@/components/atoms/visually-hidden/visually-hidden';
 import { cn } from '@/lib/cn';
+import { createFloatingLayer } from '@/lib/floating-layer';
+
+/** One layer for every bubble of a document, so a frame keeps its own. */
+function tooltipLayer(document: Document): HTMLElement {
+  const existing = document.querySelector<HTMLElement>('body > [data-tooltip-layer]');
+  if (existing) return existing;
+  const layer = createFloatingLayer(document, 'var(--mk-z-index-tooltip)');
+  layer.setAttribute('data-tooltip-layer', '');
+  return layer;
+}
 
 export type TooltipSide = 'top' | 'right' | 'bottom' | 'left';
 
@@ -52,8 +62,8 @@ export interface TooltipProps {
 /**
  * A short text that describes its trigger, built on the Radix tooltip primitive. It opens on
  * hover and on focus, stays open while the pointer is over it, and closes with Escape (WCAG
- * 1.4.13). The bubble renders in a portal at the end of the body, so no overflow, table cell, card
- * or preview frame clips it, and it takes the theme of the trigger's closest `data-theme` scope. The description is always in the page, so a screen
+ * 1.4.13). The bubble renders in a portal, in a layer at the end of the body that scrolls with the
+ * page, so no overflow, table cell, card or preview frame clips it and it never trails its trigger, and it takes the theme of the trigger's closest `data-theme` scope. The description is always in the page, so a screen
  * reader hears it on focus without waiting for the bubble.
  */
 export function Tooltip({
@@ -74,8 +84,10 @@ export function Tooltip({
   const trigger = useRef<HTMLSpanElement>(null);
   // The portal leaves the trigger's theme scope, so the bubble carries that scope's theme itself.
   const [theme, setTheme] = useState<string>();
+  const [layer, setLayer] = useState<HTMLElement>();
   useLayoutEffect(() => {
     setTheme(trigger.current?.closest('[data-theme]')?.getAttribute('data-theme') ?? undefined);
+    if (trigger.current) setLayer(tooltipLayer(trigger.current.ownerDocument));
   }, []);
 
   return (
@@ -91,7 +103,7 @@ export function Tooltip({
             <VisuallyHidden id={descriptionId}>{content}</VisuallyHidden>
           </span>
         </RadixTooltip.Trigger>
-        <RadixTooltip.Portal>
+        <RadixTooltip.Portal container={layer}>
           <RadixTooltip.Content
             data-tooltip-content=""
             data-theme={theme}

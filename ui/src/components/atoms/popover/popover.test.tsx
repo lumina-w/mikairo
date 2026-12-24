@@ -39,15 +39,22 @@ describe('Popover', () => {
     expect(trigger).toHaveFocus();
   });
 
-  it('renders inline, inside the trigger theme scope', () => {
-    const { container } = render(
-      <div data-theme="dark">
+  it('renders in a layer at the end of the body that scrolls with the page, with the theme of its scope', () => {
+    const { container, unmount } = render(
+      <div data-theme="dark" className="overflow-hidden">
         <Popover label="Week plan" defaultOpen trigger={<button type="button">This week</button>}>
           Plan
         </Popover>
       </div>,
     );
-    expect(container.querySelector('[data-theme="dark"] [role="dialog"]')).not.toBeNull();
+    const panel = screen.getByRole('dialog', { name: 'Week plan' });
+    const layer = panel.closest<HTMLElement>('body > [data-floating-layer]');
+    expect(container).not.toContainElement(panel);
+    expect(layer?.style.position).toBe('absolute');
+    expect(layer?.style.transform).toMatch(/^translateZ\(0(px)?\)$/);
+    expect(panel).toHaveAttribute('data-theme', 'dark');
+    unmount();
+    expect(document.body).not.toContainElement(layer ?? null);
   });
 
   it('keeps its side when collisions are off', () => {

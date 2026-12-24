@@ -112,6 +112,26 @@ describe('Tooltip', () => {
     expect(shown).toHaveAttribute('data-theme', 'dark');
   });
 
+  it('places its bubble in one document layer that scrolls with the page, so it never trails its trigger', () => {
+    render(
+      <>
+        <Tooltip content="First" open>
+          <button type="button">One</button>
+        </Tooltip>
+        <Tooltip content="Second" open>
+          <button type="button">Two</button>
+        </Tooltip>
+      </>,
+    );
+    const layers = document.querySelectorAll<HTMLElement>('body > [data-tooltip-layer]');
+    expect(layers).toHaveLength(1);
+    const [layer] = layers as unknown as HTMLElement[];
+    expect(layer?.style.position).toBe('absolute');
+    expect(layer?.style.transform).toMatch(/^translateZ\(0(px)?\)$/);
+    for (const shown of document.querySelectorAll('[data-tooltip-content]'))
+      expect(layer).toContainElement(shown as HTMLElement);
+  });
+
   it('keeps its side when collisions are off', () => {
     render(
       <Tooltip content="Why" side="left" open avoidCollisions={false}>
