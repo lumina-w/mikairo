@@ -78,7 +78,8 @@ export function ProgressBar({
       aria-label={label}
       aria-valuemin={0}
       aria-valuemax={max}
-      aria-valuenow={value}
+      // The value the bar draws: clamped to the track, like its fill.
+      aria-valuenow={Math.min(Math.max(value, 0), max)}
       aria-valuetext={valueText}
       data-disabled={disabled || undefined}
       data-tone={tone}

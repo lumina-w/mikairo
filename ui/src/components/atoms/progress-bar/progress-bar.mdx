@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A progress bar shows how far a value has come towards a goal: a track, a fill that stops at the end of the track, and optional markers for the minimum that still counts, the end of the track and the pace. The product passes the numbers, the colour and the words; the bar only draws them, so the same bar serves a habit's day, a goal's period and a metric.
 
-ProgressBar uses no other component of the library: the track, the fill and the markers are its own elements. It is built for the goal cards (`sm`) and the goal detail (`md`), which no screen shows yet; no other component of the library renders it.
+ProgressBar uses no other component of the library: the track, the fill and the markers are its own elements. Rows, cards and templates render it, such as [GoalPaceRow](?path=/docs/molecules-goalpacerow--docs), [MetricRow](?path=/docs/molecules-metricrow--docs), [PlanCountsRow](?path=/docs/molecules-plancountsrow--docs), [HabitCard](?path=/docs/organisms-habitcard--docs), [HorizonCard](?path=/docs/organisms-horizoncard--docs) and [SteppedFormTemplate](?path=/docs/templates-steppedformtemplate--docs).
 
 ## When to use
 
@@ -314,7 +314,7 @@ From 1024 px nothing changes.
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The tone repeats what the length of the fill and the words already say; the markers differ by place as well as colour.
 - [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphics needed to understand the content have a contrast ratio of at least 3:1. The markers are separated from the fill and the track by their `surface` halo, and each marker colour has 3:1 against it in both themes.
 - [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. The fill moves with the `base` duration, which reduced motion sets to 0.
-- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Elements expose their name, role and value. A `progressbar` named by `label`, with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext`; a disabled bar keeps them, and its `valueText` says that the progress is closed, since a progress bar has no disabled state in ARIA.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Elements expose their name, role and value. A `progressbar` named by `label`, with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` (kept between 0 and `max`, like the fill) and `aria-valuetext`, which says the real value; a disabled bar keeps them, and its `valueText` says that the progress is closed, since a progress bar has no disabled state in ARIA.
 
 ProgressBar takes no keyboard input: it is not focusable, and a screen reader reads its name and `valueText` where it sits.
 

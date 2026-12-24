@@ -19,12 +19,13 @@ describe('ProgressBar', () => {
     expect(part('fill')).toHaveStyle({ width: '40%' });
   });
 
-  it('caps the fill at the end of the track and at the start', () => {
+  it('caps the fill and aria-valuenow at the end of the track and at the start (WCAG 4.1.2)', () => {
     const { rerender } = render(<ProgressBar {...base} value={30} />);
     expect(part('fill')).toHaveStyle({ width: '100%' });
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '30');
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '20');
     rerender(<ProgressBar {...base} value={-2} />);
     expect(part('fill')).toHaveStyle({ width: '0%' });
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
   });
 
   it('draws no marker by default, and each marker where its value falls, apart by place (WCAG 1.4.1)', () => {
