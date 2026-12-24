@@ -1,15 +1,19 @@
+import { AppHeader, CoinCounter, IconButton, Tooltip } from '@mikairo/ui';
+import { Languages, Moon, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { env } from '@/app/env/env';
 import { applyTheme, storedTheme, type ThemePreference } from '@/app/theme';
 import { useMe, useUpdateMe } from '@/features/account/use-me';
 import { useWallet } from '@/features/gamification/use-wallet';
 import { useOnline } from '@/shared/hooks/use-online';
 import { useSyncStore } from '@/shared/offline/sync-store';
-import { HeaderBar } from '@/shared/ui/organisms/header-bar';
+import { SyncIndicator } from '@/shared/ui/molecules/sync-indicator';
 import { shellAlert } from '@/app/layout/shell-alert';
 import { useWeekLabel } from '@/app/layout/use-week-label';
 
-/** Header container: wires the account, wallet and sync state into the HeaderBar organism. */
+/** Header container: wires the account, wallet and sync state into the library AppHeader. */
 export function Header({
   miniTimer,
   onSyncClick,
@@ -23,7 +27,7 @@ export function Header({
   const sync = useSyncStore();
   const me = useMe();
   const preferences = useUpdateMe();
-  const { t, i18n } = useTranslation('common');
+  const { t, i18n } = useTranslation(['common', 'settings']);
   const locale = me.data?.locale ?? (i18n.language === 'en' ? 'en' : 'es');
   const theme: ThemePreference = me.data?.theme ?? storedTheme();
 
@@ -69,19 +73,55 @@ export function Header({
     );
   };
 
+  const nextLocale = locale === 'es' ? 'en' : 'es';
+  const nextTheme: ThemePreference = theme === 'dark' ? 'light' : 'dark';
+  const nextLocaleName = t(`preferences.${nextLocale === 'es' ? 'spanish' : 'english'}`, {
+    ns: 'settings',
+  });
+  const languageLabel = t('header.changeLanguageTo', { language: nextLocaleName });
+  const themeLabel = t('header.changeThemeTo', {
+    theme: t(`preferences.${nextTheme}`, { ns: 'settings' }),
+  });
+  const coins = wallet.data?.balance ?? 0;
+  const coinsLabel = t('header.coins', { count: coins });
+
+  // A pending preference disables both toggles, with the reason in the IconButton's own tooltip;
+  // otherwise the tooltip repeats the label, as the icon has no visible text.
+  const toggle = (label: string, icon: typeof Sun, onClick: () => void) =>
+    preferences.isPending ? (
+      <IconButton
+        aria-label={label}
+        icon={icon}
+        disabled
+        disabledReason={t('a11y.loading')}
+        onClick={onClick}
+      />
+    ) : (
+      <Tooltip content={label}>
+        <IconButton aria-label={label} icon={icon} onClick={onClick} />
+      </Tooltip>
+    );
+
   return (
-    <HeaderBar
-      weekTitle={week?.title}
-      weekRange={week?.range}
-      coins={wallet.data?.balance ?? 0}
-      sync={{ state: sync.state, online, pendingCount: sync.pendingCount }}
-      locale={locale}
-      theme={theme}
-      preferencesPending={preferences.isPending}
-      onLocaleChange={changeLocale}
-      onThemeChange={changeTheme}
-      miniTimer={miniTimer}
-      onSyncClick={onSyncClick}
-    />
+    <AppHeader
+      heading={week?.title ?? ''}
+      subheading={week?.range}
+      productName={env.appName}
+      timer={miniTimer}
+    >
+      <SyncIndicator
+        state={sync.state}
+        online={online}
+        pendingCount={sync.pendingCount}
+        onClick={onSyncClick}
+      />
+      {toggle(languageLabel, Languages, () => changeLocale(nextLocale))}
+      {toggle(themeLabel, nextTheme === 'dark' ? Moon : Sun, () => changeTheme(nextTheme))}
+      <Tooltip content={coinsLabel}>
+        <Link to="/shop" aria-label={coinsLabel}>
+          <CoinCounter balance={coins} label={coinsLabel} locale={i18n.language} />
+        </Link>
+      </Tooltip>
+    </AppHeader>
   );
 }

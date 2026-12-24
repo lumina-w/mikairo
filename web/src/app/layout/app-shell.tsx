@@ -3,7 +3,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { markNavigated } from '@/app/routing/route-focus';
 import { PageLoader } from '@/app/layout/page-loader';
-import { BottomNav } from '@/shared/ui/organisms/bottom-nav';
+import { AppBottomNav } from '@/app/layout/app-bottom-nav';
 import { SideNav } from '@/shared/ui/organisms/side-nav';
 import { Header } from '@/app/layout/header';
 import { MilestoneQueue } from '@/app/layout/milestone-queue';
@@ -75,7 +75,7 @@ export function AppShell() {
           }
         />
       }
-      bottomNav={<BottomNav />}
+      bottomNav={<AppBottomNav />}
       miniTimer={
         focusTimer ? (
           <ShellMiniTimer placement="floating" />
