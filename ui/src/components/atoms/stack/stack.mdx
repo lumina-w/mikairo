@@ -25,9 +25,11 @@ A stack lays its children out in a column or a row with a gap from the spacing s
 1. **Container:** the element of `as`, a flex column or row with no padding, border or list marker.
 2. **Gap:** a step of the spacing scale between items, `space-4` (16 px) by default.
 
-<ThemePreview of={StackStories.Playground} />
+<ThemePreview of={StackStories.Playground} layout="light" />
 
 ## Variants
+
+`direction`, `wrap` and `columns` set the layout; `align`, `justify` and `as` are options of any of them, listed under Props. The dashed frame of each preview shows the bounds of the stack.
 
 ### Vertical
 
@@ -39,7 +41,10 @@ Items in a column (`direction="vertical"`, the default), as wide as the stack.
 
 <ThemePreview of={StackStories.Playground} />
 
-<ComponentTokens rows={[{ part: 'Gap', token: '--mk-space-4' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column', utility: 'flex-col', value: 'vertical' }]}
+/>
 
 ### Horizontal
 
@@ -51,7 +56,10 @@ Items on one row (`direction="horizontal"`).
 
 <ThemePreview of={StackStories.Horizontal} />
 
-<ComponentTokens rows={[{ part: 'Gap (default)', token: '--mk-space-4' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex-row', value: 'horizontal' }]}
+/>
 
 ### Wrapping
 
@@ -63,7 +71,10 @@ A horizontal stack with `wrap`, which moves items to the next row when they do n
 
 <ThemePreview of={StackStories.Wrapping} />
 
-<ComponentTokens rows={[{ part: 'Gap (default)', token: '--mk-space-4' }]} />
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Wrap', utility: 'flex-wrap', value: 'next row' }]}
+/>
 
 ### Two columns
 
@@ -76,271 +87,106 @@ A vertical stack with `columns={2}`: one column below 768 px of the space it has
 <ThemePreview of={StackStories.TwoColumns} layout="rows" />
 
 <ComponentTokens
-  rows={[
-    { part: 'Columns', utility: 'grid-cols-1 @tablet:grid-cols-2', value: '1, then 2 from 768px' },
-    { part: 'Gap (here)', token: '--mk-space-3' },
-  ]}
+  componentColumn
+  rows={[{ part: 'Columns', utility: 'grid-cols-1 @tablet:grid-cols-2', value: '1, then 2' }]}
 />
-
-### Alignment
-
-`align` places the items across the stack: across the width of a column, across the height of a row.
-
-**When to use:** `stretch` for fields and full-width actions, `center` for an illustration or a lone action, `start` and `end` to keep items at their own width.
-
-**When not to use:** to align the text inside an item; the item owns its text.
-
-<table>
-  <thead>
-    <tr>
-      <th>Value</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>stretch</code>
-      </td>
-      <td>The default: each item takes the full width of a column.</td>
-      <ThemePreview of={StackStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>start</code>
-      </td>
-      <td>Each item keeps its own width at the start edge, such as a link under a field.</td>
-      <ThemePreview of={StackStories.AlignStart} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>center</code>
-      </td>
-      <td>Each item keeps its own width in the middle, such as an illustration.</td>
-      <ThemePreview of={StackStories.Centered} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>end</code>
-      </td>
-      <td>Each item keeps its own width at the end edge, such as a counter.</td>
-      <ThemePreview of={StackStories.AlignEnd} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
-### Justification
-
-`justify` places the items along a horizontal stack.
-
-**When to use:** `start` by default, `center` for a lone group, `end` for actions that close a card, `between` for a back and a next action.
-
-**When not to use:** on a vertical stack, whose height follows its items.
-
-<table>
-  <thead>
-    <tr>
-      <th>Value</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>start</code>
-      </td>
-      <td>The default: the items sit at the start edge.</td>
-      <ThemePreview of={StackStories.JustifyStart} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>center</code>
-      </td>
-      <td>The items sit in the middle, such as a language switch.</td>
-      <ThemePreview of={StackStories.JustifyCenter} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>end</code>
-      </td>
-      <td>The items sit at the end edge, such as the actions of a card.</td>
-      <ThemePreview of={StackStories.JustifyEnd} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>between</code>
-      </td>
-      <td>The first and last items go to both ends.</td>
-      <ThemePreview of={StackStories.Between} layout="cells" />
-    </tr>
-  </tbody>
-</table>
-
-### Element
-
-`as` picks the element, which carries the meaning; Stack adds none.
-
-**When to use:** `form` for a form, `ul` or `ol` for a list, `li` for a list item that lays out its own content, `fieldset` for a group of related fields, `section` for a named part of a page.
-
-**When not to use:** a heading or a paragraph; use [Text](?path=/docs/atoms-text--docs).
-
-<table>
-  <thead>
-    <tr>
-      <th>Value</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>
-        <code>div</code>
-      </td>
-      <td>The default, with no meaning of its own.</td>
-      <ThemePreview of={StackStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>form</code>
-      </td>
-      <td>
-        The fields and actions of a form, named by <code>aria-label</code> when it has no heading.
-      </td>
-      <ThemePreview of={StackStories.AsForm} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>section</code>
-      </td>
-      <td>
-        A part of a page named by its heading or <code>aria-label</code>.
-      </td>
-      <ThemePreview of={StackStories.AsSection} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>fieldset</code>
-      </td>
-      <td>Related fields, such as a date split in parts; its border and padding are removed.</td>
-      <ThemePreview of={StackStories.AsFieldset} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>ul</code>
-      </td>
-      <td>A list whose order does not matter; its markers are removed and its list role kept.</td>
-      <ThemePreview of={StackStories.AsList} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>ol</code>
-      </td>
-      <td>A list whose order matters, such as steps.</td>
-      <ThemePreview of={StackStories.AsOrderedList} layout="cells" />
-    </tr>
-    <tr>
-      <td>
-        <code>li</code>
-      </td>
-      <td>An item of a list that lays out its own content, such as an icon and a label.</td>
-      <ThemePreview of={StackStories.AsListItem} layout="cells" />
-    </tr>
-  </tbody>
-</table>
 
 ## Sizes
 
-The gap is the size: steps 1, 2, 3, 4, 5, 6 and 8 of the spacing scale, 4 to 32 px.
+The gap is the size of a stack.
 
-<table>
-  <thead>
-    <tr>
-      <th>Gap</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>1 (4 px)</td>
-      <td>An item and its own detail, such as a label and its counter.</td>
-      <ThemePreview of={StackStories.Gap1} layout="cells" />
-    </tr>
-    <tr>
-      <td>2 (8 px)</td>
-      <td>Items that read as one group, such as a field and its helper.</td>
-      <ThemePreview of={StackStories.Tight} layout="cells" />
-    </tr>
-    <tr>
-      <td>3 (12 px)</td>
-      <td>Actions side by side.</td>
-      <ThemePreview of={StackStories.Gap3} layout="cells" />
-    </tr>
-    <tr>
-      <td>4 (16 px)</td>
-      <td>The fields of a form, the default.</td>
-      <ThemePreview of={StackStories.Playground} layout="cells" />
-    </tr>
-    <tr>
-      <td>5 (20 px)</td>
-      <td>Groups of a form, such as the fields and the divider before the provider button.</td>
-      <ThemePreview of={StackStories.Gap5} layout="cells" />
-    </tr>
-    <tr>
-      <td>6 (24 px)</td>
-      <td>The blocks of a card or a page column.</td>
-      <ThemePreview of={StackStories.Gap6} layout="cells" />
-    </tr>
-    <tr>
-      <td>8 (32 px)</td>
-      <td>Sections of a screen.</td>
-      <ThemePreview of={StackStories.Loose} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Gap
+
+`gap` takes a step of the spacing scale: 1, 2, 3, 4 (the default), 5, 6 or 8, from 4 to 32 px. The preview shows the default.
+
+**When to use:** 1 or 2 for an item and its own detail, 3 or 4 for the fields and actions of a form, 5 to 8 between the sections of a screen.
+
+**When not to use:** a space outside the scale; pick the nearest step.
+
+<ThemePreview of={StackStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap 1', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Gap 2', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Gap 3', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Gap 4', token: '--mk-space-4', utility: 'gap-4' },
+    { part: 'Gap 5', token: '--mk-space-5', utility: 'gap-5' },
+    { part: 'Gap 6', token: '--mk-space-6', utility: 'gap-6' },
+    { part: 'Gap 8', token: '--mk-space-8', utility: 'gap-8' },
+  ]}
+/>
 
 ## States
 
 Stack is layout only and has no interactive state; its children keep theirs.
 
-<table>
-  <thead>
-    <tr>
-      <th>State</th>
-      <th>When</th>
-      <th>Light</th>
-      <th>Dark</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td>Rest</td>
-      <td>
-        Always: the items laid out with the gap, the alignment and the justification of the props.
-      </td>
-      <ThemePreview of={StackStories.Playground} layout="cells" />
-    </tr>
-  </tbody>
-</table>
+### Rest
+
+Always: the items laid out with the gap, the alignment and the justification of the props.
+
+**When to use:** every stack.
+
+**When not to use:** to show a state; the children show their own.
+
+<ThemePreview of={StackStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Rest', value: 'layout only' }]} />
+
+## Responsive
+
+A stack fills its container; only two columns change with its width.
+
+### Phone
+
+Below 768 px of its container every stack is one column or one row, and a two-column stack lays out one column.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={StackStories.TwoColumns} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Columns at phone', utility: 'grid-cols-1', value: '1' }]}
+/>
+
+### Tablet
+
+From 768 px of its container a two-column stack lays out two equal columns.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={StackStories.TwoColumns} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Columns at tablet', utility: '@tablet:grid-cols-2', value: '2' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing more changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={StackStories.TwoColumns} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Columns at desktop', value: '2' }]} />
 
 ## Shared tokens
 
 <ComponentTokens
+  componentColumn
   rows={[
-    { part: 'Gap 1', token: '--mk-space-1' },
-    { part: 'Gap 2', token: '--mk-space-2' },
-    { part: 'Gap 3', token: '--mk-space-3' },
-    { part: 'Gap 4', token: '--mk-space-4' },
-    { part: 'Gap 5', token: '--mk-space-5' },
-    { part: 'Gap 6', token: '--mk-space-6' },
-    { part: 'Gap 8', token: '--mk-space-8' },
+    { part: 'Reset', utility: 'm-0 p-0 border-0 list-none', value: 'none' },
+    { part: 'Shrink', utility: 'min-w-0', value: '0' },
   ]}
 />
 
@@ -350,11 +196,15 @@ Stack is layout only and has no interactive state; its children keep theirs.
 
 Stack spreads the remaining attributes on its element, such as `onSubmit` and `noValidate` on a form or `aria-label` on a list.
 
+- `align` places the items across the stack: `stretch` (default) for fields and full-width actions, `start` for a link under a field, `center` for an illustration or a lone action, `end` for a counter.
+- `justify` places the items along a horizontal stack: `start` (default) for most rows, `center` for a lone group such as a language switch, `end` for the actions of a card, `between` for a back and a next action.
+- `as` picks the element, which carries the meaning: `div` (default) for a layout with no meaning, `form` for every form, `section` for a named part of a page, `fieldset` for related fields of one answer, `ul` for items in no order, `ol` for steps or a ranking, `li` for an item that lays out its own content.
+
 ## Accessibility
 
-- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. Stack adds no role: a form stays a form and a list keeps its list and item roles. Verified by `src/components/atoms/stack/stack.test.tsx`.
-- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order. Stack never reverses or reorders its children, so the focus and the reading order follow the source. Verified by `src/components/atoms/stack/stack.test.tsx`.
-- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. A horizontal stack with `wrap` moves items to the next row instead of scrolling sideways. Verified by `src/components/atoms/stack/stack.test.tsx`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. Stack adds no role: a form stays a form and a list keeps its list and item roles.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order. Stack never reverses or reorders its children, so the focus and the reading order follow the source.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. A horizontal stack with `wrap` moves items to the next row instead of scrolling sideways.
 
 Stack has no keyboard interaction; its children keep theirs.
 

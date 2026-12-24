@@ -262,7 +262,6 @@ export const standardSections = [
  */
 export const legacyPages = new Set<string>([
   'atoms/spinner',
-  'atoms/stack',
   'atoms/tab',
   'atoms/text',
   'atoms/textarea',

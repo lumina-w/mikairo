@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Stack } from '@/components/atoms/stack';
+import { cn } from '@/lib/cn';
 
 /** Placeholder blocks that make the gap and the alignment visible. */
 function Block({ label, wide = false }: { label: string; wide?: boolean }) {
@@ -30,9 +31,15 @@ const meta = {
   },
   argTypes: { children: { control: false } },
   decorators: [
-    // Two columns need the room of a page; every other story sits in a narrow column.
+    // Two columns need the room of a page; every other story sits in a narrow column. The dashed
+    // frame shows the bounds of the stack, so its alignment and justification read inside them.
     (Story, { args }) => (
-      <div className={args.columns === 2 ? 'w-full p-2' : 'w-64 p-2'}>
+      <div
+        className={cn(
+          'rounded-control border border-dashed border-border p-2',
+          args.columns === 2 ? 'w-full' : 'w-64',
+        )}
+      >
         <Story />
       </div>
     ),
@@ -59,81 +66,6 @@ export const Wrapping: Story = {
     )),
   },
 };
-export const Tight: Story = { tags: ['!dev'], args: { gap: 2 } };
-export const Loose: Story = { tags: ['!dev'], args: { gap: 8 } };
-export const Centered: Story = { tags: ['!dev'], args: { align: 'center' } };
-export const Between: Story = {
-  tags: ['!dev'],
-  args: {
-    direction: 'horizontal',
-    justify: 'between',
-    align: 'center',
-    children: [<Block key="1" label="Back" />, <Block key="2" label="Next" />],
-  },
-};
-
-export const Gap1: Story = { tags: ['!dev'], args: { gap: 1 } };
-export const Gap3: Story = { tags: ['!dev'], args: { gap: 3 } };
-export const Gap5: Story = { tags: ['!dev'], args: { gap: 5 } };
-export const Gap6: Story = { tags: ['!dev'], args: { gap: 6 } };
-export const AlignStart: Story = { tags: ['!dev'], args: { align: 'start' } };
-export const AlignEnd: Story = { tags: ['!dev'], args: { align: 'end' } };
-
-const pair = [<Block key="1" label="Back" />, <Block key="2" label="Next" />];
-export const JustifyStart: Story = {
-  tags: ['!dev'],
-  args: { direction: 'horizontal', gap: 2, justify: 'start', children: pair },
-};
-export const JustifyCenter: Story = {
-  tags: ['!dev'],
-  args: { direction: 'horizontal', gap: 2, justify: 'center', children: pair },
-};
-export const JustifyEnd: Story = {
-  tags: ['!dev'],
-  args: { direction: 'horizontal', gap: 2, justify: 'end', children: pair },
-};
-
-const items = ['Water', 'Reading', 'Walking'];
-export const AsForm: Story = { tags: ['!dev'], args: { as: 'form', 'aria-label': 'Sign in' } };
-export const AsSection: Story = {
-  tags: ['!dev'],
-  args: { as: 'section', 'aria-label': 'Account' },
-};
-export const AsFieldset: Story = { tags: ['!dev'], args: { as: 'fieldset' } };
-export const AsList: Story = {
-  tags: ['!dev'],
-  args: {
-    as: 'ul',
-    gap: 2,
-    children: items.map((label) => (
-      <li key={label}>
-        <Block label={label} />
-      </li>
-    )),
-  },
-};
-export const AsOrderedList: Story = {
-  tags: ['!dev'],
-  args: {
-    as: 'ol',
-    gap: 2,
-    children: items.map((label) => (
-      <li key={label}>
-        <Block label={label} />
-      </li>
-    )),
-  },
-};
-export const AsListItem: Story = {
-  tags: ['!dev'],
-  render: (args) => (
-    <Stack as="ul">
-      <Stack {...args} />
-    </Stack>
-  ),
-  args: { as: 'li', direction: 'horizontal', gap: 2, align: 'center' },
-};
-
 export const TwoColumns: Story = {
   tags: ['!dev'],
   args: {

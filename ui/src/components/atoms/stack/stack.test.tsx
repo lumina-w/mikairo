@@ -16,7 +16,7 @@ describe('Stack', () => {
     expect(html).toContain('data-direction="vertical"');
   });
 
-  it('keeps its children in source order, never reversed', () => {
+  it('keeps its children in source order, never reversed (WCAG 1.3.2)', () => {
     for (const direction of ['vertical', 'horizontal'] as const) {
       const { container, unmount } = render(
         <Stack direction={direction} wrap>
@@ -39,7 +39,7 @@ describe('Stack', () => {
     }
   });
 
-  it('lays out a row, aligns and justifies it, and wraps only a row', () => {
+  it('lays out a row, aligns and justifies it, and wraps only a row (WCAG 1.4.10)', () => {
     const { container, rerender } = render(
       <Stack direction="horizontal" align="center" justify="between" wrap />,
     );
@@ -50,7 +50,7 @@ describe('Stack', () => {
     expect(container.firstElementChild).not.toHaveClass('flex-wrap');
   });
 
-  it('renders the element it is given and keeps its role', () => {
+  it('renders the element it is given and keeps its role (WCAG 1.3.1)', () => {
     render(
       <Stack as="form" aria-label="Sign in">
         <input aria-label="Email" />
