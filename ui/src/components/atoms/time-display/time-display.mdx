@@ -12,7 +12,7 @@ import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/fo
 
 A time display shows a duration as large tabular digits, `mm:ss` or `h:mm:ss`, such as the time left in a focus phase or the time on a stopwatch. The product passes the duration, in seconds or milliseconds, and its words; the display formats the digits in the product's locale and never counts time itself, so the product keeps the clock (from timestamps, as the FocusTimer design asks) and the display only draws it.
 
-TimeDisplay renders one other component of the library: a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span with the `label`, which assistive technology reads in place of the digits. It is built for the FocusTimer, inside a [ProgressRing](?path=/docs/atoms-progressring--docs), and for the MiniTimer, which no screen shows yet; no other component of the library renders it.
+TimeDisplay renders one other component of the library: a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span with the `label`, which assistive technology reads in place of the digits. The [FocusTimer](?path=/docs/organisms-focustimer--docs) renders it inside a [ProgressRing](?path=/docs/atoms-progressring--docs), and the [MiniTimer](?path=/docs/organisms-minitimer--docs) and the [StopwatchPanel](?path=/docs/organisms-stopwatchpanel--docs) render it too.
 
 ## When to use
 
