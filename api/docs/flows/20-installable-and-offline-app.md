@@ -27,6 +27,7 @@ in `api/docs/architecture/offline-sync.md` and, on the web side,
 - [Web](#web)
 - [How it is built](#how-it-is-built-19-12-2026)
 - [Owner decisions](#owner-decisions-approved-on-19-12-2026)
+- [Owner decisions (23-12-2026)](#owner-decisions-23-12-2026)
 
 ## Journey
 
@@ -234,3 +235,15 @@ Contract first: `api/openapi.yaml` and `api/docs/reference/endpoints.md`.
    `web / end-to-end and accessibility` that checks the manifest, the
    registered service worker and an offline cold start of Today with local
    data, instead of the Lighthouse PWA audit that no longer exists.
+
+## Owner decisions (23-12-2026)
+
+How the web build reads three points of the decisions above, approved by the
+owner on 23-12-2026:
+
+1. **First logged day:** the install offer appears once the device holds at
+   least one habit log.
+2. **iOS sheet:** closing the sheet with the install steps counts as "Not
+   now" and hides the offer for 30 days on that device.
+3. **Header indicator:** it opens Settings › Sync (decision 6), not a sheet
+   of its own.
