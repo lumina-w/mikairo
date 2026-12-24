@@ -1,9 +1,9 @@
+import { Button, EmptyState, PageTemplate, Stack } from '@mikairo/ui';
+import { CalendarDays } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
+import { shouldFocusHeading } from '@/app/routing/route-focus';
 import { CalendarConnectResult } from '@/features/integrations/calendar-connect-result';
-import { Button } from '@/shared/ui/atoms/button';
-import { EmptyState } from '@/shared/ui/molecules/empty-state';
-import { Page } from '@/shared/ui/templates/page';
 
 /**
  * Stands in for the habit screens while the habit rules redesign (ADR 0020,
@@ -15,13 +15,30 @@ export function RedesignPage() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   return (
-    <Page title={t('redesign.title')}>
-      <CalendarConnectResult returnTo={pathname === '/habits/new' ? 'habit_form' : 'today'} />
-      <EmptyState
-        title={t('redesign.title')}
-        body={t('redesign.body')}
-        action={<Button onClick={() => void navigate('/week')}>{t('redesign.cta')}</Button>}
-      />
-    </Page>
+    <PageTemplate
+      title={t('redesign.title')}
+      documentTitle={t('pageTitle', { page: t('redesign.title') })}
+      focusTitle={shouldFocusHeading()}
+    >
+      <Stack gap={4}>
+        <CalendarConnectResult returnTo={pathname === '/habits/new' ? 'habit_form' : 'today'} />
+        <EmptyState
+          illustration="empty-dashboard"
+          title={t('redesign.title')}
+          action={
+            <Button
+              type="button"
+              variant="primary"
+              icon={CalendarDays}
+              onClick={() => void navigate('/week')}
+            >
+              {t('redesign.cta')}
+            </Button>
+          }
+        >
+          {t('redesign.body')}
+        </EmptyState>
+      </Stack>
+    </PageTemplate>
   );
 }
