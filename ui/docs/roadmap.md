@@ -17,6 +17,7 @@ against the React Design System Standard, is in `api/docs/roadmap.md`.
 - [Open-room previews and adapted layouts](#open-room-previews-and-adapted-layouts)
 - [Progress fill contrast](#progress-fill-contrast)
 - [Atom rule fixes after the fix batch](#atom-rule-fixes-after-the-fix-batch)
+- [Library work left by the orchestrator](#library-work-left-by-the-orchestrator)
 
 <!-- tocstop -->
 
@@ -145,4 +146,31 @@ narrow component.
 - Done late on 23-12-2026: the FilterSheet scroll the owner saw in docs. The
   44 px hit areas of its chips reached 4 px past the BottomSheet body, which
   now holds them (70957217).
+- Depends on: nothing; it is library work.
+
+## Library work left by the orchestrator
+
+The orchestrator session and its library agent stopped on 23-12-2026 (owner
+order). Everything under "Done" is pushed; the rest is for
+24-12-2026.
+
+- Done: ListRow, FeatureList, CoinTable, FreezeCard, WeekTable (container
+  queries, row link, legend), Banner (icon, dismiss union), SplitTemplate,
+  SideNav (collapse and profile), the `offline` illustration, the
+  flow-alignment fixes the owner approved (ColorPicker removed,
+  MilestoneDialog without the consolidated state, CoinCounter, Dialog,
+  ChipGroup, HabitRow frozen streak), PeriodResultRow `action` and
+  CalendarGrid `detail`; SettingsTemplate switches its sub-navigation on its
+  own width.
+- Missing: screenshots and the centring check of ChipGroup, HabitRow,
+  CalendarGrid and PeriodResultRow; their gates are green, but the
+  Storybook went down during the run.
+- Missing: the owner-approved flow-alignment fixes of BottomSheet (C7) and
+  HorizonCard (C11), not started.
+- Missing: docs previews in two columns (`cards`) for ListRow, FeatureList,
+  CoinTable and FreezeCard.
+- Missing, so web can drop its own pieces (`web/docs/library-pending.md`):
+  a SyncIndicator that can act as a plain trigger instead of opening its
+  own panel, an update notice that can float, and a place for a deadline
+  on PeriodResultRow so "Protect with a freeze" fits its action.
 - Depends on: nothing; it is library work.

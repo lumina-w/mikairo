@@ -25,12 +25,13 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
   - [Documentation standard](#documentation-standard)
   - [Security testing (App)](#security-testing-app)
   - [UI library](#ui-library)
+- [Where web stopped (23-12-2026)](#where-web-stopped-23-12-2026)
+- [Tests written and not run yet (23-12-2026)](#tests-written-and-not-run-yet-23-12-2026)
 <!-- tocstop -->
 
 ## MVP (frontend deliverables)
 
 - [ ] CI of this component: the repository `ci.yml` runs `web / verify` (lint, format, types, tests with coverage, build, bundle budget, API types check), `web / end-to-end and accessibility` and `web / production image` behind `gate`, and `security-node.yml` audits the pnpm lockfile; Lighthouse in CI is pending. Branch protection and the GitHub settings are repository-level (`api/docs/roadmap.md`)
-- [ ] Reports (flow 17 in `api/docs/flows/`): `/reports/:horizon?/:periodStart?` shows the redesign notice until its `@mikairo/ui` components exist
 - [x] Period evaluation (flow 10, ADR 0019, ADR 0020), web side on 23-12-2026: the server judges every period; web shows its results (the habit detail's implementation horizon with its compliance and the archive offer of an approved horizon, the streaks and the History tab, Today's day states and the horizon notices). The client mirror of the day state and of the occurrences a period needs lives in `src/shared/rules/r3-r4-evaluation.ts` (R3, R4), tested against the flow 10 table; Today patches its cached view with it after a local log until the next sync
 - [x] Connect the calendar (flow 12, approved on 18-12-2026), web side on 23-12-2026 with `@mikairo/ui`: `/settings/calendar` (`src/features/settings/settings-calendar.tsx`) shows the three value points and Connect, or the account, the calendars with their colour and a switch (events this week and linked habits), the last sync and "Sincronizar" (blocked for a minute after use), a banner with "Reconectar" while the connection is `error` or `revoked`, and Disconnect. Excluding a calendar with linked habits and disconnecting ask first and name those habits. The habit form's SeriesPicker shows every active series with its calendar colour, its recurrence in words (`src/shared/lib/recurrence.ts`) and its next meeting, and keeps a series another habit holds (`held_by`) blocked, naming that habit. Everything here needs the network
 - [x] Create a goal (flow 13, ADR 0020), web side on 23-12-2026 with `@mikairo/ui`: `/goals` (`src/features/goals/goals-page.tsx`) has a tab per horizon (quarter, month, week) with a period navigator; each period shows its goal and sub-goals with their pace (GoalPaceRow), Edit, Add sub-goal (up to five) and Add a monthly or weekly goal under it, or an empty state whose Create is blocked with its reason for a locked horizon, a past period or one beyond the next. A locked horizon shows its unlock price and a way to the shop. `/goals/new` and `/goals/:id/edit` (`goal-form-page.tsx`) take horizon and period (current or next), area, or the category for a sub-goal, the SMART texts, a deadline inside the period, one to five outcome or process metrics (`metric-editor.tsx`, order and percent rules in `goal-draft.ts`) and the active habits of the area; a taken or locked period says so before anything is typed. Once the period started, editing keeps to the texts and the deadline (R26). Goals need the network (R30).
@@ -46,7 +47,7 @@ Phase 2, Phase 3+ and the backlog of product ideas live in the product roadmap, 
 - [ ] `src/app/layout/use-report-alert.test.tsx` "checks again when the app becomes visible" fails in full runs on a busy machine (its 3 s wait runs out) and passes on its own
 - [ ] Calendar absorbs Week (owner, 23-12-2026; `navigation.md` and `mvp-scope.md` section 12), after flow 20: Week becomes the Week tab of Calendar (tabs Week and Month), `/week` and `/week/:isoWeek` redirect to it so old links keep working, and Week leaves the side and bottom nav
 - [ ] Missed habit reminders summarized in the Today view (`docs/pwa.md`): reminders fire while the app is alive and an occurrence older than 10 minutes is dropped; the summary needs copy and a design state
-- [ ] Installable and offline app (flow 20 in `api/docs/flows/`, approved on 19-12-2026). Built on 23-12-2026, tests written and not run yet: the install offer on Today (Banner) and the iOS steps sheet (BottomSheet with an ordered FeatureList), the manifest from the translations with shortcuts Today, Focus session and Stopwatch and no orientation lock, `navigator.storage.persist()` after the first sign-in, outcome metric readings written offline through the outbox (`metric_reading`), the header sync indicator hidden while synced and showing "Review" for a new sync report entry, and `e2e/installable-offline.spec.ts`. Pending: `PersistentStorageNotice` and "mark the report seen" in Settings › Sync, the pending changes list by kind there, read notices and seen milestones stored and sent on reconnect (flow 18), and the shell served from the service worker in the offline cold start test (it needs a production build)
+- [ ] Installable and offline app (flow 20 in `api/docs/flows/`, approved on 19-12-2026). Built on 23-12-2026, tests written and not run yet: the install offer on Today (Banner) and the iOS steps sheet (BottomSheet with an ordered FeatureList), the manifest from the translations with shortcuts Today, Focus session and Stopwatch and no orientation lock, `navigator.storage.persist()` after the first sign-in, outcome metric readings written offline through the outbox (`metric_reading`), the header sync indicator hidden while synced and showing "Review" for a new sync report entry, and `e2e/installable-offline.spec.ts`. Done since on 23-12-2026: Settings › Sync with `PersistentStorageNotice`, the report marked seen on open, the pending changes by kind and Sync now (91e1f771), the header indicator opening it (727c8a6b), read and seen marks sent on reconnect (309ca045). Pending: the shell served from the service worker in the offline cold start test (it needs a production build).
 - [ ] Profile and settings (flow 04 in `api/docs/flows/`, approved on 19-12-2026): week views that accept a transition week shorter than seven days, with the week screens. Done on 21-12-2026 with `@mikairo/ui` (`src/features/settings/`): Settings › Profile with each field in its own edit sheet that sends the `updated_at` it read, the onboarding answers and the starting point; the timezone mismatch notice with "Use this device's timezone"; the week start sheet that previews the transition week from `week_starts`; "Sign out" per session and on the other devices
 - [x] Account privacy (flow 05 in `api/docs/flows/`, approved on 19-12-2026): built on 22-12-2026 with `@mikairo/ui` (`src/features/privacy/`, `src/features/settings/settings-privacy.tsx`). Settings › Privacy shows the accepted policy version and its link, the ExportStatusCard (idle, preparing, the ZIP with its size and expiry, failed with try again, expired; read from `/me/exports/latest`, the ZIP downloaded only on click), the consent switch with its ConfirmDialog and the delete row; `RequireCurrentPolicy` shows the renewal InterstitialTemplate before the onboarding and the app while `privacy_policy_current` is false and accepts the version of `/meta/enums`; Today shows a Banner while the consent is withdrawn; the DeletionSheet (password or Google, typed email, "Export first") opens from Settings, the renewal screen and the under 18 screen. The outbox keeps changes rejected with `sensitive_consent_required`. Open: Google reauthentication before deleting is not verified against real Google (the API accepts a recent Google sign-in for accounts without a password)
 - [x] Onboarding (flow 03 in `api/docs/flows/`): done on 22-12-2026 with `@mikairo/ui` (`src/features/onboarding/`); step 11 runs the flow 06 form (`HabitForm`) inside the onboarding frame, with the areas and the polarity of steps 4 and 5 and no free or calendar part (the first habit is free; the calendar is step 12), and keeps its own draft
@@ -126,6 +127,34 @@ No open items.
 ### UI library
 
 - [ ] `web` depends on `@mikairo/ui` (`workspace:*`, ADR 0018) instead of a published `@lumina-w/*-ui` package (exception pending, `api/docs/roadmap.md`, component library step 1); 144 files of own components remain in `src/shared/ui/{atoms,molecules,organisms,templates}` - move the remaining screens to the library and delete them.
+
+## Where web stopped (23-12-2026)
+
+Every flow, 01 to 20, is built on `@mikairo/ui` against the API and pushed to
+`feature/app-improvements` (draft PR 226, no PR opened by owner order). Left
+for 24-12-2026, in this order:
+
+1. The verification pass of the next section, then the full web suite,
+   every e2e spec and the build.
+2. The e2e specs already red (`auth.spec.ts`, `gamification.spec.ts`
+   "buys a freeze", `settings.spec.ts` consent copy, `shell.spec.ts`
+   desktop, axe contrast on `/calendar`), listed under MVP above.
+3. Calendar absorbs Week (owner, 23-12-2026), listed under MVP above: not
+   started.
+4. Missed habit reminders summarized in Today: needs the owner's copy and a
+   design state before it is built.
+5. `src/features/settings/settings-sync.tsx` gained the sync status section
+   (91e1f771) with no unit test of its own yet.
+6. The pieces web still draws itself, in `docs/library-pending.md`: the
+   header SyncIndicator, the floating UpdateBanner and the
+   ResponsiveVisibility of the calendar day detail; and "Protect with a
+   freeze" in its own ListRow under the failed day.
+7. Cleanup: `src/shared/ui` files no screen imports any more (the old
+   SideNav, StreakShieldCard, SplitLayout and others; check with a grep
+   first) and the `common` `sync.*` strings only the deleted SyncSheet used
+   (`sheetTitle`, `offlineBanner`, `errorBanner`, `openReport`, `retry`).
+8. Mocks: the habit history mock has no protectable day, so the flow 19
+   protect row shows only in tests, not in `pnpm run dev:web`.
 
 ## Tests written and not run yet (23-12-2026)
 
