@@ -2,7 +2,6 @@
 
 import uuid
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal
 
 import pytest
 
@@ -19,7 +18,7 @@ PUSH, PULL = "/api/v1/sync/push", "/api/v1/sync/pull"
 
 @pytest.fixture
 def water(user):
-    return make_habit(user, local_today(user) - timedelta(days=3), minimum=Decimal("1.5"))
+    return make_habit(user, local_today(user) - timedelta(days=3), minimum=1500)
 
 
 def log_op(habit, day, value, log_id=None, updated=None, op="upsert"):
@@ -29,7 +28,7 @@ def log_op(habit, day, value, log_id=None, updated=None, op="upsert"):
         "habit": str(habit.id),
         "local_date": str(day),
         "value": value,
-        "source": "quick",
+        "source": "manual",
         "client_created_at": stamp,
         "updated_at": stamp,
     }
@@ -58,10 +57,10 @@ def test_apply_duplicate_conflict_and_lww(auth_client, user, water):
     assert first.status_code == 200 and statuses == ["applied", "duplicate"]
     newer = push(auth_client, [log_op(water, today, 2, log_id, t0 + timedelta(minutes=5))]).json()
     assert newer["results"][0]["status"] == "applied"
-    assert newer["results"][0]["server_version"]["value"] == 2.0
+    assert newer["results"][0]["server_version"]["value"] == 2
     older = push(auth_client, [log_op(water, today, 9, log_id, t0 + timedelta(minutes=1))]).json()
     assert older["results"][0]["status"] == "conflict"
-    assert older["results"][0]["server_version"]["value"] == 2.0
+    assert older["results"][0]["server_version"]["value"] == 2
     stale_delete = push(
         auth_client, [log_op(water, today, 0, log_id, t0 + timedelta(minutes=2), op="delete")]
     ).json()
@@ -138,13 +137,20 @@ def test_session_push(auth_client, user):
     series = CalendarEventSeries.objects.create(
         user=user, source=source, external_id="s", title="F"
     )
-    habit = make_habit(
-        user, local_today(user) - timedelta(days=2), unit="hours", minimum=Decimal("1")
-    )
+    habit = make_habit(user, local_today(user) - timedelta(days=2), unit="minutes", minimum=60)
     from habits.models import Habit
 
     Habit.objects.filter(id=habit.id).update(link_type="calendar", calendar_series_id=series.id)
     started = datetime.now(UTC) - timedelta(hours=2)
+    from integrations.models import CalendarEventInstance
+
+    CalendarEventInstance.objects.create(
+        user=user,
+        series=series,
+        external_id="i",
+        start_at=started,
+        end_at=started + timedelta(hours=1),
+    )
     session_id = str(uuid.uuid4())
     state = {
         "id": session_id,
@@ -200,6 +206,21 @@ def test_pull_snapshot_cursor_and_tombstones(auth_client, user, other_user, wate
     assert all(c["data"] is None for c in changes if c["op"] == "delete")
 
 
+def test_a_removed_future_horizon_is_pulled_as_a_delete(auth_client, user, water):
+    """Relinking a habit before its goal starts removes the future horizon (flow 13)."""
+    from habits.services.habits import _replace_horizons, open_horizon
+
+    future = local_today(user) + timedelta(days=40)
+    open_horizon(water, future)
+    horizon = water.horizons.get(start_date=future)
+    cursor = auth_client.get(PULL).json()["next_cursor"]
+    _replace_horizons(water, future)
+    changes = auth_client.get(PULL, {"cursor": cursor}).json()["changes"]
+    assert ("habit_horizon", "delete", str(horizon.id)) in [
+        (c["entity"], c["op"], c["id"]) for c in changes
+    ]
+
+
 def test_pull_pages(auth_client, user, water):
     first = auth_client.get(PULL, {"limit": 1}).json()
     assert len(first["changes"]) == 1 and first["has_more"] is True
@@ -240,3 +261,19 @@ def test_purge_task_is_scheduled_daily():
 
     entry = settings.CELERY_BEAT_SCHEDULE["purge-tombstones"]
     assert entry["task"] == "tracking.tasks.purge_tombstones" and task() == 0
+
+
+def test_pull_habits_costs_the_same_queries_for_one_or_many(auth_client, user, water):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    def pull_queries():
+        with CaptureQueriesContext(connection) as ctx:
+            assert auth_client.get(PULL, {"limit": 500}).status_code == 200
+        return len(ctx.captured_queries)
+
+    pull_queries()  # warms the per-process caches (content types, settings)
+    one = pull_queries()
+    for offset in range(4):
+        make_habit(user, local_today(user) - timedelta(days=offset), minimum=10)
+    assert pull_queries() == one

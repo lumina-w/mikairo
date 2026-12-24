@@ -1,0 +1,71 @@
+{
+  "habits": {
+    "title": "Habits",
+    "new": "New habit",
+    "listTitle": "Your habits",
+    "noLabel": "No label",
+    "noArea": "Outside the tree",
+    "tabs": {
+      "label": "Habit status",
+      "invalid": "Check this tab",
+      "active": "Active",
+      "archived": "Archived"
+    },
+    "views": {
+      "name": "How to see your habits",
+      "list": "List",
+      "area": "By area",
+      "label": "By label"
+    },
+    "search": {
+      "label": "Search habits",
+      "placeholder": "Search by name",
+      "clear": "Clear the search"
+    },
+    "filters": {
+      "open": "Filters",
+      "openCount": "Filters ({{count}})",
+      "title": "Filter habits",
+      "apply": "Show habits",
+      "clear": "Clear filters",
+      "close": "Close the filters",
+      "all": "All",
+      "kind": "Kind",
+      "linkType": "Link",
+      "free": "Free",
+      "calendar": "Calendar",
+      "area": "Area",
+      "label": "Label"
+    },
+    "kind": {
+      "positive": "Build",
+      "negative": "Quit"
+    },
+    "archived": "Archived",
+    "streak": "Current streak",
+    "loading": "Loading your habits",
+    "loadingMore": "Loading more habits",
+    "loadMore": "Show more habits",
+    "shown": "{{shown}} of {{total}} habits",
+    "loadMoreFailed": "We could not load more habits. Try again.",
+    "failedTitle": "We could not load your habits",
+    "failed": "Check your connection and try again.",
+    "retry": "Try again",
+    "dismiss": "Close the notice",
+    "empty": {
+      "active": {
+        "title": "You have no habits yet",
+        "body": "Create the first one and start counting your days."
+      },
+      "archived": {
+        "title": "You have no archived habits",
+        "body": "When you archive a habit, you will see it here with its history."
+      },
+      "filtered": {
+        "title": "No habit matches",
+        "body": "Try another search or clear the filters."
+      },
+      "clear": "Clear filters and search"
+    }
+  }
+}

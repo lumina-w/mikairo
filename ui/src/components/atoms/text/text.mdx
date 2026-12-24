@@ -1,0 +1,492 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Text } from '@/components/atoms/text';
+import * as TextStories from './text.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={TextStories} />
+
+# Text
+
+## Overview
+
+**Status:** `beta`
+
+Text renders every piece of copy in an interface with one of the library's text styles and one tone. The style sets the size, weight and family; the element (`as`) sets the meaning, so a heading level never follows from how big the text looks.
+
+It uses no other component. Other components build their copy with it: [Banner](?path=/docs/molecules-banner--docs) (title and message), [FieldMessage](?path=/docs/molecules-fieldmessage--docs) (helper and error), [FormField](?path=/docs/molecules-formfield--docs) (counter), [LabeledDivider](?path=/docs/molecules-labeleddivider--docs) (label), [PasswordRequirements](?path=/docs/molecules-passwordrequirements--docs) (each rule), [Toast](?path=/docs/molecules-toast--docs) (message), [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) (title and body) and [AuthTemplate](?path=/docs/templates-authtemplate--docs) (headings and copy). [Icon](?path=/docs/atoms-icon--docs) takes its tones, so an icon and its text share one colour role.
+
+## When to use
+
+- **Any copy:** headings, paragraphs, labels and captions, so every text reads a text style token.
+- **A field label tied to an input:** Use [Label](?path=/docs/atoms-label--docs) instead.
+- **Text a screen reader needs and the eye does not:** Use [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) instead.
+
+## Anatomy
+
+1. **Element:** `h1`, `h2`, `h3`, `p` (the default) or `span`, chosen by the outline of the page, with no margin of its own.
+2. **Text:** the copy, passed as children, in the style and tone of the props.
+
+<ThemePreview of={TextStories.Playground} layout="light" />
+
+## Variants
+
+Each variant is a text style of the [Typography](?path=/docs/foundations-typography--docs) foundation. The tone is a second prop, combined with any variant: every tone is a `-text` or `fg` role that meets 4.5:1 at every size.
+
+### Display
+
+The largest style, in the display family.
+
+**When to use:** one hero statement at the top of an onboarding or empty screen.
+
+**When not to use:** a page title inside the app; use `heading1` instead.
+
+<ThemePreview of={TextStories.Display} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Style, display', token: '--mk-text-style-display', utility: 'text-style-display' },
+  ]}
+/>
+
+### Heading 1
+
+The page title style, in the display family.
+
+**When to use:** the title of a page.
+
+**When not to use:** a section inside the page; use `heading2` instead.
+
+<ThemePreview of={TextStories.Heading1} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Style, heading 1',
+      token: '--mk-text-style-heading-1',
+      utility: 'text-style-heading-1',
+    },
+  ]}
+/>
+
+### Heading 2
+
+The section title style, in the display family.
+
+**When to use:** the title of a section of a page.
+
+**When not to use:** the title of a card; use `heading3` or `title` instead.
+
+<ThemePreview of={TextStories.Heading2} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Style, heading 2',
+      token: '--mk-text-style-heading-2',
+      utility: 'text-style-heading-2',
+    },
+  ]}
+/>
+
+### Heading 3
+
+The subsection title style, in the text family.
+
+**When to use:** the title of a subsection or a sheet.
+
+**When not to use:** a short title inside a card; use `title` instead.
+
+<ThemePreview of={TextStories.Heading3} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Style, heading 3',
+      token: '--mk-text-style-heading-3',
+      utility: 'text-style-heading-3',
+    },
+  ]}
+/>
+
+### Title
+
+A short emphasized title, in the text family.
+
+**When to use:** the title of a card, a row or a dialog.
+
+**When not to use:** running text; use `body` instead.
+
+<ThemePreview of={TextStories.Title} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Style, title', token: '--mk-text-style-title', utility: 'text-style-title' }]}
+/>
+
+### Body
+
+The running text style.
+
+**When to use:** paragraphs and descriptions.
+
+**When not to use:** secondary details under another text; use `bodySm` instead.
+
+<ThemePreview of={TextStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Style, body', token: '--mk-text-style-body', utility: 'text-style-body' }]}
+/>
+
+### Body small
+
+A smaller running text style.
+
+**When to use:** descriptions under a title and dense lists.
+
+**When not to use:** a field label; use `label` instead.
+
+<ThemePreview of={TextStories.BodySm} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Style, body small', token: '--mk-text-style-body-sm', utility: 'text-style-body-sm' },
+  ]}
+/>
+
+### Label
+
+A medium-weight short text.
+
+**When to use:** the label of a field or a value.
+
+**When not to use:** a note under a field; use `caption` instead.
+
+<ThemePreview of={TextStories.Label} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Style, label', token: '--mk-text-style-label', utility: 'text-style-label' }]}
+/>
+
+### Caption
+
+The smallest running text style.
+
+**When to use:** hints under a field, timestamps and footnotes.
+
+**When not to use:** text a person must read to complete a task; use `bodySm` instead.
+
+<ThemePreview of={TextStories.Caption} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Style, caption', token: '--mk-text-style-caption', utility: 'text-style-caption' },
+  ]}
+/>
+
+### Eyebrow
+
+Uppercase spaced text above a title.
+
+**When to use:** the category above a title.
+
+**When not to use:** a sentence; uppercase text is harder to read.
+
+<ThemePreview of={TextStories.Eyebrow} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Style, eyebrow', token: '--mk-text-style-eyebrow', utility: 'text-style-eyebrow' },
+  ]}
+/>
+
+### Default tone
+
+`tone="default"`: the main text colour.
+
+**When to use:** body text and headings.
+
+**When not to use:** secondary text; use `muted`.
+
+<ThemePreview of={TextStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Default tone', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Muted tone
+
+`tone="muted"`: secondary text, such as descriptions and metadata.
+
+**When to use:** a description under a title.
+
+**When not to use:** the main text of a screen.
+
+<ThemePreview of={TextStories.Muted} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Muted tone', token: '--mk-color-fg-muted', utility: 'text-fg-muted' }]}
+/>
+
+### Subtle tone
+
+`tone="subtle"`: the quietest text, such as placeholders and hints.
+
+**When to use:** a hint that can be skipped.
+
+**When not to use:** text the person must read.
+
+<ThemePreview of={TextStories.Subtle} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Subtle tone', token: '--mk-color-fg-subtle', utility: 'text-fg-subtle' }]}
+/>
+
+### Danger tone
+
+`tone="danger"`: an error message, always with words that say what failed.
+
+**When to use:** an error next to what failed.
+
+**When not to use:** emphasis without an error.
+
+<ThemePreview of={TextStories.Danger} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Danger tone', token: '--mk-color-danger-text', utility: 'text-danger-text' }]}
+/>
+
+### Success tone
+
+`tone="success"`: a confirmation message.
+
+**When to use:** a saved or done message.
+
+**When not to use:** a reward; use a StatusPill in gold.
+
+<ThemePreview of={TextStories.Success} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Success tone', token: '--mk-color-success-text', utility: 'text-success-text' }]}
+/>
+
+### Warning tone
+
+`tone="warning"`: a warning message.
+
+**When to use:** something to act on soon.
+
+**When not to use:** an error that already happened; use `danger`.
+
+<ThemePreview of={TextStories.Warning} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Warning tone', token: '--mk-color-warning-text', utility: 'text-warning-text' }]}
+/>
+
+### Info tone
+
+`tone="info"`: a neutral notice.
+
+**When to use:** a fact the person may want to know.
+
+**When not to use:** body text.
+
+<ThemePreview of={TextStories.Info} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Info tone', token: '--mk-color-info-text', utility: 'text-info-text' }]}
+/>
+
+## Sizes
+
+Text has no size prop: the variant sets the size.
+
+### Variant sets the size
+
+Each variant carries its own size, line height and weight, from `display` down to `eyebrow`; the previews above show each one.
+
+**When to use:** the variant that matches the role of the text.
+
+**When not to use:** a class that sets a font size by hand.
+
+<ThemePreview of={TextStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Size', value: 'from the variant' }]} />
+
+## States
+
+Text has one state.
+
+### Static
+
+Text is static and never interactive, so it has no hover, focus or disabled look. A quieter look comes from the `muted` or `subtle` tone, never from opacity.
+
+**When to use:** every text.
+
+**When not to use:** as a link or a button; use Link or Button.
+
+<ThemePreview of={TextStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Static', value: 'no interaction' }]} />
+
+## Responsive
+
+Text wraps inside its container at every width.
+
+### Phone
+
+Below 768 px a long line wraps onto the next line; nothing is cut.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={TextStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Wrap at phone', value: 'wraps' }]} />
+
+### Tablet
+
+From 768 px the text keeps its style and wraps at the container edge.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={TextStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Wrap at tablet', value: 'wraps' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={TextStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Wrap at desktop', value: 'wraps' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Sans family', token: '--mk-font-family-sans' },
+    { part: 'Display family', token: '--mk-font-family-display' },
+    { part: 'Margin', utility: 'm-0', value: '0' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={TextStories} />
+
+`as` takes `h1`, `h2`, `h3`, `p` or `span`: use a heading element only for a heading in the outline of the page, `p` for a paragraph and `span` for text inside another element, such as a label in a row. Every other attribute of the element passes through, and `className` can replace the style or the tone, since the library classes merge before it.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available in the markup. The heading level comes from `as`, never from the variant.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. Every tone is a text role with a 4.5:1 pair on `surface`, and the `fg` roles also on `bg`, `surface-sunken` and `surface-elevated`.
+- [1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text). Text must remain usable at 200 percent enlargement. Text never sets a fixed height or clips its content, and the text styles scale with browser zoom.
+
+Text has no keyboard interaction.
+
+## Content
+
+- **Case:** sentence case, also in headings; only `eyebrow` is uppercase, by style.
+- **Language:** every text comes in through `children`, translated by the product.
+- **Meaning:** a tone never carries meaning alone: an error says what failed and how to fix it.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Set the heading level with <code>as</code> and the look with <code>variant</code>.
+        <PracticeExample>
+          <code>{'<Text as="h2" variant="heading1">Settings</Text>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pick a heading level to get a size.
+        <PracticeExample>
+          <code>{'<h1 className="text-sm">Settings</h1>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say what failed in an error.
+        <PracticeExample>
+          <Text tone="danger" variant="bodySm">
+            The link expired. Request a new one.
+          </Text>
+        </PracticeExample>
+      </td>
+      <td>
+        Rely on the colour alone.
+        <PracticeExample>
+          <Text tone="danger" variant="bodySm">
+            Something happened.
+          </Text>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use <code>muted</code> for secondary text.
+        <PracticeExample>
+          <Text tone="muted" variant="bodySm">
+            Sent 2 minutes ago
+          </Text>
+        </PracticeExample>
+      </td>
+      <td>
+        Lower the contrast with opacity.
+        <PracticeExample>
+          <code>{'<Text className="opacity-50">Sent 2 minutes ago</Text>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the text styles of the library.
+        <PracticeExample>
+          <Text variant="caption">Updated today</Text>
+        </PracticeExample>
+      </td>
+      <td>
+        Set a font size by hand.
+        <PracticeExample>
+          <code>{'<p style={{ fontSize: 13 }}>Updated today</p>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

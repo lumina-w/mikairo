@@ -1,0 +1,329 @@
+import * as LoadMoreStories from './load-more.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={LoadMoreStories} />
+
+# LoadMore
+
+## Overview
+
+**Status:** `beta`
+
+A load more closes a paginated list, such as the habits of `GET /habits` or the period results of a habit's history. It says how much of the list shows in a [Text](?path=/docs/atoms-text--docs) status and offers a secondary [Button](?path=/docs/atoms-button--docs) that loads the next page in place. When the last page arrives the button leaves and the status says the list is complete. An error of the last page shows under it in a [FieldMessage](?path=/docs/molecules-fieldmessage--docs), and the button stays to try again.
+
+## When to use
+
+- **The end of a paginated list:** habits, history, logs.
+- **A list that fits in one page:** Show it whole, with no load more.
+- **Moving between periods, such as weeks:** Use the [PeriodNavigator](?path=/docs/molecules-periodnavigator--docs).
+
+## Anatomy
+
+1. **Status:** how much shows, in the `caption` style in `fg-muted`, centred; a polite live region.
+2. **Button:** a small secondary Button with a chevron down, under the status, while a page is left.
+3. **Error (optional):** a FieldMessage in the error tone under the button.
+
+<ThemePreview of={LoadMoreStories.Playground} layout="light" />
+
+## Variants
+
+The status with a button while a page is left, or the status alone once the list is complete.
+
+### More to load
+
+The status and the button.
+
+**When to use:** while the API answers a `next` page.
+
+**When not to use:** to load the next page on its own when the person scrolls; the button keeps the end of the list reachable.
+
+<ThemePreview of={LoadMoreStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', component: 'Atoms/Button', value: 'secondary, sm, ChevronDown' }]}
+/>
+
+### All shown
+
+Only the status, which says the list is complete.
+
+**When to use:** once `next` is null.
+
+**When not to use:** to hide the count; the person still learns how long the list is.
+
+<ThemePreview of={LoadMoreStories.AllShown} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Button', value: 'left out' }]} />
+
+## Sizes
+
+LoadMore has one size.
+
+### Default
+
+A small Button under a caption, centred in the list's width.
+
+**When to use:** every list, from a 320 px phone.
+
+**When not to use:** a primary action of the page; the button is secondary.
+
+<ThemePreview of={LoadMoreStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Button',
+      component: 'Atoms/Button',
+      token: '--mk-size-control-sm',
+      utility: 'h-control-sm',
+    },
+    { part: 'Padding', token: '--mk-space-2', utility: 'py-2' },
+  ]}
+/>
+
+## States
+
+The load more rests, loads, reports an error or says the list is complete.
+
+### Rest
+
+A page is left: the status and the button.
+
+**When to use:** after each page while another is left.
+
+**When not to use:** a list that fits in one page.
+
+<ThemePreview of={LoadMoreStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Status', component: 'Atoms/Text', value: 'role status' }]}
+/>
+
+### Loading
+
+`loading`: the next page is fetched, so the button shows its spinner and says `loadingReason` in its tooltip.
+
+**When to use:** while the request for the next page runs.
+
+**When not to use:** the first load of the list; use the list's skeleton.
+
+<ThemePreview of={LoadMoreStories.Loading} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', component: 'Atoms/Button', value: 'loading, aria-busy' }]}
+/>
+
+### Error
+
+`error`: the page did not load, so the message is announced and the button stays to try again.
+
+**When to use:** a failed request for the next page.
+
+**When not to use:** an error of the whole list; show it in a banner.
+
+<ThemePreview of={LoadMoreStories.WithError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Message',
+      component: 'Molecules/FieldMessage',
+      token: '--mk-color-danger-text',
+      value: 'error',
+    },
+  ]}
+/>
+
+### All shown
+
+`hasMore` is false: the list is complete, so only the status shows. If the button had the focus, the focus moves to the status.
+
+**When to use:** after the last page.
+
+**When not to use:** while a page is left.
+
+<ThemePreview of={LoadMoreStories.AllShown} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Status', component: 'Atoms/Text', value: 'tabIndex -1' }]}
+/>
+
+## Responsive
+
+The load more centres itself in the width of its list at every size.
+
+### Phone
+
+Below 768 px the status and the button sit centred under the list; a long status wraps.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LoadMoreStories.WithError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column', utility: 'flex flex-col items-center text-center' }]}
+/>
+
+### Tablet
+
+From 768 px the button keeps its own width, centred under a wider list.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={LoadMoreStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', component: 'Atoms/Button', value: 'its own width' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={LoadMoreStories.AllShown} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Status', value: 'centred under the list' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Status',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    { part: 'Status colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Gap', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={LoadMoreStories} />
+
+`hasMore` follows the `next` link of the page; `status` counts what shows against the page's `count`, in the product's words. The product appends each new page to the list above and passes `loading` while it fetches.
+
+## Accessibility
+
+- [4.1.3 Status Messages](https://www.w3.org/TR/WCAG22/#status-messages). Status messages are announced without moving focus. The status is `role="status"`, so the new count is read after each page; the error is `role="alert"`.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. When the last page removes the focused button, the focus moves to the status, not to the top of the page.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The button is named by `label` and is `aria-busy` while it loads.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Moves to the button and away from it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>Loads the next page.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Status:** what shows against the total, with the noun: 20 of 54 habits; once complete, All 54 habits.
+- **Label:** what the button loads: Load more habits.
+- **Error:** what failed and what to do: We could not load more habits. Try again.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Count what shows against the total.
+        <PracticeExample>
+          <code>{'status={`${items.length} of ${page.count} habits`}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the length of the list unknown.
+        <PracticeExample>
+          <code>{'status="More habits"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Append the new page below what shows.
+        <PracticeExample>
+          <code>{'setItems((all) => [...all, ...page.results])'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Replace the list with the next page.
+        <PracticeExample>
+          <code>{'setItems(page.results)'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Follow the API's <code>next</code> link.
+        <PracticeExample>
+          <code>{'hasMore={page.next !== null}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Guess from the page length.
+        <PracticeExample>
+          <code>{'hasMore={page.results.length === 20}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name what the button loads.
+        <PracticeExample>
+          <code>{'label="Load more habits"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a vague label.
+        <PracticeExample>
+          <code>{'label="More"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

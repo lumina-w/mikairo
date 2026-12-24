@@ -5,7 +5,7 @@ import { expect } from 'vitest';
 export async function expectNoAxeViolations(container: Element): Promise<void> {
   const results = await axe.run(container, {
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
-    // jsdom does not compute layout or colors; contrast is checked in Storybook and Playwright.
+    // jsdom does not compute layout or colors; contrast is checked in Playwright (and in the library's Storybook).
     rules: { 'color-contrast': { enabled: false } },
   });
   const summary = results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`);

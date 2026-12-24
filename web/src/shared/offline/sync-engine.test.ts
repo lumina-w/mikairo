@@ -17,10 +17,10 @@ function log(id: string, overrides: Partial<HabitLog> = {}): HabitLog {
     id,
     habit: 'habit-1',
     local_date: '2026-11-09',
-    value: 0.5,
-    checkin_index: null,
-    negative_status: null,
-    source: 'quick',
+    value: 500,
+    extra_value: null,
+    moment: null,
+    source: 'manual',
     note: null,
     client_created_at: '2026-11-09T13:00:00Z',
     is_deleted: false,
@@ -130,11 +130,11 @@ describe('sync engine', () => {
             ? {
                 changes: [
                   {
-                    entity: 'category',
-                    id: 'cat',
+                    entity: 'label',
+                    id: 'lab',
                     op: 'upsert',
                     change_seq: 2,
-                    data: { id: 'cat', name: 'Salud' },
+                    data: { id: 'lab', name: 'Mañana' },
                   },
                 ],
                 next_cursor: 'p2',
@@ -168,7 +168,7 @@ describe('sync engine', () => {
       'rejected',
     ]);
     expect(await db.habit_logs.get('remote')).toBeDefined();
-    expect(await db.categories.get('cat')).toBeDefined();
+    expect(await db.labels.get('lab')).toBeDefined();
     expect(pulls).toBe(2);
     expect(useSyncStore.getState()).toMatchObject({
       state: 'synced',
@@ -177,7 +177,7 @@ describe('sync engine', () => {
     });
   });
 
-  it('drops a log refused with habit_logging_off and keeps it in the report (R8)', async () => {
+  it('drops a log refused for an archived habit and keeps it in the report', async () => {
     await writeLocal('habit_log', 'upsert', log('paused'));
     server.use(
       http.post(`${base}/sync/push`, () =>
@@ -188,7 +188,7 @@ describe('sync engine', () => {
               entity: 'habit_log',
               id: 'paused',
               status: 'rejected',
-              code: 'habit_logging_off',
+              code: 'habit_archived',
               errors: null,
               clock_skew: false,
               server_version: null,
@@ -205,8 +205,140 @@ describe('sync engine', () => {
     expect(await pendingCount()).toBe(0);
     expect(await db.habit_logs.get('paused')).toBeUndefined();
     expect(await db.sync_rejections.toArray()).toMatchObject([
-      { id: 'paused', status: 'rejected', code: 'habit_logging_off' },
+      { id: 'paused', status: 'rejected', code: 'habit_archived' },
     ]);
+  });
+
+  it('keeps an edit made while its row was being pushed and pushes it next (flow 16)', async () => {
+    await writeLocal('habit_log', 'upsert', log('raced'));
+    const bodies: { operations: { data: { value: number } }[] }[] = [];
+    server.use(
+      http.post(`${base}/sync/push`, async ({ request }) => {
+        const body = (await request.json()) as (typeof bodies)[number];
+        bodies.push(body);
+        const data = body.operations[0]?.data;
+        // The first push answers only after the person edited the same row again.
+        if (bodies.length === 1)
+          await writeLocal(
+            'habit_log',
+            'upsert',
+            log('raced', { value: 0.25, updated_at: '2026-11-09T13:09:00Z' }),
+          );
+        return HttpResponse.json({
+          results: [
+            {
+              index: 0,
+              entity: 'habit_log',
+              id: 'raced',
+              status: 'applied',
+              code: null,
+              errors: null,
+              clock_skew: false,
+              server_version: data,
+            },
+          ],
+          cursor: 'c1',
+        });
+      }),
+      http.get(`${base}/sync/pull`, () =>
+        HttpResponse.json({ changes: [], next_cursor: 'p1', has_more: false }),
+      ),
+    );
+    await runSync();
+    expect(bodies.map((body) => body.operations[0]?.data.value)).toEqual([500, 0.25]);
+    expect(await pendingCount()).toBe(0);
+    expect((await db.habit_logs.get('raced'))?.value).toBe(0.25);
+  });
+
+  it('drops a refused stopwatch stop and the log it wrote (flow 09)', async () => {
+    const run = {
+      id: 'run-1',
+      habit: 'habit-1',
+      local_date: '2026-11-09',
+      started_at: '2026-11-09T12:00:00Z',
+      paused_at: null,
+      paused_seconds: 0,
+      status: 'stopped' as const,
+      stopped_at: '2026-11-09T12:23:00Z',
+      measured_minutes: 23,
+      confirmed_minutes: 23,
+      log: 'log-1',
+      created_at: '2026-11-09T12:00:00Z',
+      updated_at: '2026-11-09T12:23:00Z',
+    };
+    await db.habit_logs.put(log('log-1', { value: 23, source: 'stopwatch' }));
+    await writeLocal('stopwatch_run', 'upsert', run, {
+      id: run.id,
+      habit: run.habit,
+      local_date: run.local_date,
+      started_at: run.started_at,
+      paused_at: null,
+      paused_seconds: 0,
+      status: 'stopped',
+      stopped_at: run.stopped_at,
+      confirmed_minutes: 23,
+      log_id: 'log-1',
+      updated_at: run.updated_at,
+    });
+    expect(await pendingHabitIds()).toEqual(new Set(['habit-1']));
+    server.use(
+      http.post(`${base}/sync/push`, () =>
+        HttpResponse.json({
+          results: [
+            {
+              index: 0,
+              entity: 'stopwatch_run',
+              id: 'run-1',
+              status: 'rejected',
+              code: 'stopwatch_closed',
+              errors: null,
+              clock_skew: false,
+              server_version: null,
+            },
+          ],
+          cursor: 'c1',
+        }),
+      ),
+      http.get(`${base}/sync/pull`, () =>
+        HttpResponse.json({ changes: [], next_cursor: 'p1', has_more: false }),
+      ),
+    );
+    await runSync();
+    expect(await pendingCount()).toBe(0);
+    expect(await db.stopwatch_runs.get('run-1')).toBeUndefined();
+    expect(await db.habit_logs.get('log-1')).toBeUndefined();
+  });
+
+  it('keeps a change refused while the sensitive data consent is withdrawn (flow 05)', async () => {
+    await writeLocal('habit_log', 'upsert', log('waiting'));
+    let pushes = 0;
+    server.use(
+      http.post(`${base}/sync/push`, () => {
+        pushes += 1;
+        return HttpResponse.json({
+          results: [
+            {
+              index: 0,
+              entity: 'habit_log',
+              id: 'waiting',
+              status: 'rejected',
+              code: 'sensitive_consent_required',
+              errors: null,
+              clock_skew: false,
+              server_version: null,
+            },
+          ],
+          cursor: 'c1',
+        });
+      }),
+      http.get(`${base}/sync/pull`, () =>
+        HttpResponse.json({ changes: [], next_cursor: 'p1', has_more: false }),
+      ),
+    );
+    await runSync();
+    expect(pushes).toBe(1);
+    expect(await pendingCount()).toBe(1);
+    expect((await db.habit_logs.get('waiting'))?.value).toBe(500);
   });
 
   it('starts over without a cursor when it expired and never overwrites pending rows', async () => {

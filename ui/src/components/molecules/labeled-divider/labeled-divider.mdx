@@ -1,0 +1,275 @@
+import { Mail } from 'lucide-react';
+import { Button } from '@/components/atoms/button';
+import { Divider } from '@/components/atoms/divider';
+import { LabeledDivider } from '@/components/molecules/labeled-divider';
+import { ProviderButton } from '@/components/molecules/provider-button';
+import * as LabeledDividerStories from './labeled-divider.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={LabeledDividerStories} />
+
+# LabeledDivider
+
+## Overview
+
+**Status:** `beta`
+
+A labeled divider splits two ways of doing the same thing, such as signing in with Google or with an email, with a short word between two lines. The lines are decorative, so a screen reader reads only the word. It is built from these library components:
+
+- [Divider](?path=/docs/atoms-divider--docs): the two horizontal lines, one on each side of the word; each grows to share the width the word leaves.
+- [Text](?path=/docs/atoms-text--docs): the word, a `span` in the `caption` variant with the `muted` tone, kept on one line.
+
+It usually sits between a [ProviderButton](?path=/docs/molecules-providerbutton--docs) and the email path of the sign-in and sign-up screens.
+
+## When to use
+
+- **Two alternatives for one task:** a [ProviderButton](?path=/docs/molecules-providerbutton--docs) above and a form below, split by "or".
+- **Sections of a page:** Use a heading instead; the word does not name what follows.
+- **A line with no word:** Use a [Divider](?path=/docs/atoms-divider--docs).
+
+## Anatomy
+
+1. **Lines:** two [Divider](?path=/docs/atoms-divider--docs) lines, `border-width-default` thick in `border`, that share the width left by the word, hidden from assistive technology.
+2. **Label:** the word, in a [Text](?path=/docs/atoms-text--docs) of the `caption` text style and `fg-muted`, centred between the lines, 12 px (`space-3`) from each.
+
+<ThemePreview of={LabeledDividerStories.Playground} layout="light" />
+
+## Variants
+
+LabeledDivider has one look and no variant prop; only the word changes.
+
+### Default
+
+One word or a short phrase between the lines, passed in the product's language.
+
+**When to use:** between two alternatives that lead to the same result.
+
+**When not to use:** to title a group; a heading names it for every reader.
+
+<ThemePreview of={LabeledDividerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Label',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      value: 'caption, muted',
+    },
+  ]}
+/>
+
+## Sizes
+
+LabeledDivider has one size; it takes the width of its container.
+
+### Default
+
+The label keeps its text on one line while the lines share the rest, so a longer phrase leaves shorter lines.
+
+**When to use:** every divider between two alternatives.
+
+**When not to use:** a phrase too long for the narrowest screen; shorten it.
+
+<ThemePreview of={LabeledDividerStories.LongerLabel} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Label', component: 'Atoms/Text', utility: 'shrink-0', value: 'one line' },
+    { part: 'Lines', component: 'Atoms/Divider', utility: 'w-auto flex-1' },
+  ]}
+/>
+
+## States
+
+The divider is not interactive and has no hover, focus or disabled state.
+
+### Rest
+
+Always shown this way; the preview shows the Spanish label.
+
+**When to use:** every divider.
+
+**When not to use:** to mark a selection or a step; it only splits.
+
+<ThemePreview of={LabeledDividerStories.Spanish} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Lines', component: 'Atoms/Divider', value: 'aria-hidden' }]}
+/>
+
+## Responsive
+
+The row takes the width of its container at every size.
+
+### Phone
+
+Below 768 px the row takes the width of the form column; the lines shrink and the word stays whole.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LabeledDividerStories.LongerLabel} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex w-full', value: 'width of the column' }]}
+/>
+
+### Tablet
+
+From 768 px the column is wider and the lines grow with it.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LabeledDividerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Lines', component: 'Atoms/Divider', utility: 'flex-1' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the row keeps the width of its column.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={LabeledDividerStories.Spanish} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row', value: 'width of the column' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Line', component: 'Atoms/Divider', token: '--mk-color-border' },
+    { part: 'Line width', component: 'Atoms/Divider', token: '--mk-border-width-default' },
+    { part: 'Label', component: 'Atoms/Text', token: '--mk-color-fg-muted' },
+    { part: 'Gap', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={LabeledDividerStories} />
+
+LabeledDivider takes only `label` and `className`; it passes no other attribute to its root, so it carries no `role` or `id`.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The lines are decorative and hidden, so only the word is read, between the two alternatives.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast of at least 4.5:1. The label is `fg-muted` on the page background.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Skips the divider; it holds nothing focusable.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** one lowercase word or a short phrase, such as or, o, or continue with.
+- **Language:** the label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Split two ways of doing the same task.
+        <PracticeExample>
+          <div className="flex w-60 flex-col gap-3">
+            <ProviderButton>Continue with Google</ProviderButton>
+            <LabeledDivider label="or" />
+            <Button variant="secondary" icon={Mail} fullWidth>
+              Use your email
+            </Button>
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Use it as a section title.
+        <PracticeExample>
+          <code>{'<LabeledDivider label="Notifications" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the label to one short word.
+        <PracticeExample>
+          <div className="w-full max-w-60">
+            <LabeledDivider label="or" />
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Write a sentence between the lines.
+        <PracticeExample>
+          <code>{'<LabeledDivider label="If you prefer, you can also use your email" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the label in the product's language.
+        <PracticeExample>
+          <div className="w-full max-w-60">
+            <LabeledDivider label="o" />
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Hardcode the word inside a screen.
+        <PracticeExample>
+          <code>{'<span>---- or ----</span>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a plain Divider when there is no word.
+        <PracticeExample>
+          <div className="w-full max-w-60">
+            <Divider />
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass an empty label.
+        <PracticeExample>
+          <code>{'<LabeledDivider label="" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

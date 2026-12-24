@@ -1,15 +1,4 @@
 {
-  "import": {
-    "download": "Descargar plantilla",
-    "choose": "Elegir archivo CSV",
-    "fileErrors": {
-      "tooLarge": "El archivo supera 1 MB.",
-      "notCsv": "Elige un archivo .csv."
-    },
-    "done_one": "Importamos {{count}} hábito.",
-    "done_other": "Importamos {{count}} hábitos.",
-    "online": "Importar necesita conexión a internet."
-  },
   "calendar": {
     "notConnected": "Sin conectar",
     "connectHelp": "Conecta Google Calendar (solo lectura) para vincular hábitos a bloques y usar Sesiones.",
@@ -24,10 +13,38 @@
     "linkedHabits_other": "{{count}} hábitos vinculados",
     "synced": "Sincronización solicitada.",
     "never": "Nunca",
-    "connectedToast": "Calendario conectado.",
     "eventsThisWeek_one": "{{count}} evento esta semana",
     "eventsThisWeek_other": "{{count}} eventos esta semana",
-    "disconnectHelp": "Si lo desconectas, tus hábitos vinculados pierden su bloque, conservan su historial y Sesiones queda bloqueado hasta reconectar."
+    "disconnectHelp": "Si lo desconectas, tus hábitos vinculados pierden su bloque, conservan su historial y Sesiones queda bloqueado hasta reconectar.",
+    "dismiss": "Cerrar",
+    "connectFailedTitle": "No se pudo conectar",
+    "connecting": "Abriendo Google",
+    "reconnect": "Reconectar",
+    "statusBody": {
+      "error": "Google rechazó el acceso. Tus hábitos conservan su vínculo; las sesiones esperan hasta que reconectes.",
+      "revoked": "Revocaste el acceso en Google. Tus hábitos conservan su vínculo; reconecta para volver a sincronizar.",
+      "active": "Conectado."
+    },
+    "syncing": "Sincronizando",
+    "syncCooldown": "Puedes volver a sincronizar en un minuto.",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "disconnecting": "Desconectando",
+    "disconnected": "Google Calendar desconectado.",
+    "disconnectLinked": "Estos hábitos pierden su bloque y conservan su historial: {{habits}}. Sesiones queda bloqueado hasta reconectar.",
+    "excludeTitle": "¿Excluir {{calendar}}?",
+    "excludeConfirm": "Excluir",
+    "excludeBody": "Estos hábitos quedan marcados hasta que lo incluyas de nuevo: {{habits}}. Conservan su historial.",
+    "saving": "Guardando",
+    "points": {
+      "point1Title": "Vincula hábitos a bloques",
+      "point1Body": "Por ejemplo, Socia invisible de lunes a viernes, 8:00 a 12:00.",
+      "point2Title": "Mide tiempo real con Sesiones",
+      "point2Body": "Enfoque tipo pomodoro que suma minutos al hábito del bloque.",
+      "point3Title": "Planeado contra registrado",
+      "point3Body": "El dashboard compara las horas del calendario con las que cumpliste."
+    },
+    "connectError": "No pudimos iniciar la conexión. Inténtalo de nuevo."
   },
   "broken": {
     "title": "El bloque de {{habit}} ya no existe en tu calendario",
@@ -50,34 +67,100 @@
   "notifications": {
     "noReminders": "Aún no tienes recordatorios. Agrégalos al crear o editar un hábito.",
     "iosNote": "En iPhone y iPad los avisos requieren la app instalada y no están garantizados en segundo plano.",
-    "weeklyReportWhen": "{{day}}, {{time}}",
+    "reports": "Reportes",
+    "reportsWhen": "Primer día de cada semana, mes y trimestre, {{time}}",
     "synced": "Se guardan en tu cuenta. Los avisos llegan a los dispositivos donde permitiste notificaciones."
   },
   "focus": {
     "save": "Guardar configuración",
     "deleted": "Configuración eliminada.",
-    "minutes": "min"
+    "minutes": "min",
+    "counter": "{{length}} de {{max}} caracteres",
+    "namePlaceholder": "Ej.: Lectura profunda",
+    "decrease": "{{label}} −",
+    "increase": "{{label}} +",
+    "minimumReached": "{{label}}: el mínimo es {{min}}",
+    "maximumReached": "{{label}}: el máximo es {{max}}",
+    "saving": "Guardando la configuración",
+    "deleting": "Eliminando la configuración",
+    "offlineTitle": "Sin conexión",
+    "close": "Cerrar"
   },
   "privacy": {
-    "exportPending": "Estamos preparando tu archivo. Puede tardar unos minutos.",
-    "exportReady": "Tu archivo está listo.",
-    "download": "Descargar",
+    "exportPending": "Estamos preparando tu archivo. Puede tardar unos minutos; te avisamos cuando esté listo.",
+    "exportReady": "ZIP de {{size}}. Puedes descargarlo hasta el {{date}}.",
+    "download": "Descargar el archivo",
     "exportFailed": "No pudimos preparar el archivo. Inténtalo de nuevo.",
-    "delete2BodyEmail": "Se borrarán tu cuenta, tus hábitos, registros y monedas. No se puede deshacer. Escribe tu correo ({{email}}) y tu contraseña para confirmar.",
-    "emailLabel": "Tu correo",
-    "passwordLabel": "Tu contraseña",
-    "emailMismatch": "El correo no coincide con el de tu cuenta.",
-    "scheduled": "Tu cuenta se eliminará el {{date}}. Cerramos tu sesión. Si inicias sesión antes de esa fecha, puedes cancelarlo.",
-    "googleOnly": "Tu cuenta usa Google. Para eliminarla, vuelve a iniciar sesión con Google y repite este paso.",
     "consentSection": "Autorizaciones",
     "sensitiveTitle": "Datos sensibles",
     "sensitiveHelp": "Autorizas guardar hábitos que pueden revelar tu salud. Retirarla no borra tus datos.",
     "withdrawTitle": "¿Retirar la autorización de datos sensibles?",
-    "withdrawBody": "Tus hábitos y registros no se borran. Si quieres borrarlos, elimina tu cuenta.",
+    "withdrawBody": "No borramos nada, pero no guardaremos hábitos, registros, sesiones ni lecturas nuevas hasta que la vuelvas a dar. Puedes seguir exportando o eliminar tu cuenta.",
     "withdrawConfirm": "Retirar",
     "withdrawn": "Retiraste la autorización de datos sensibles.",
     "granted": "Autorizaste el tratamiento de tus datos sensibles.",
-    "consentFailed": "No pudimos guardar el cambio. Inténtalo de nuevo."
+    "consentFailed": "No pudimos guardar el cambio. Inténtalo de nuevo.",
+    "consentFailedTitle": "No pudimos guardar tu consentimiento",
+    "tryAgain": "Intentar de nuevo",
+    "dismissAlert": "Cerrar aviso",
+    "exportHelp": "Un ZIP con todos tus datos en JSON y CSV. Te avisamos en la app y por correo cuando esté listo.",
+    "exportBtn": "Exportar mis datos",
+    "exportOffline": "Sin conexión. Conéctate para exportar.",
+    "exportStatus": {
+      "pending": "Preparando",
+      "ready": "Listo",
+      "failed": "Falló"
+    },
+    "saving": "Guardando",
+    "policySection": "Política de privacidad",
+    "policyAccepted": "Versión aceptada",
+    "policyVersion": "Versión {{version}}",
+    "accountSection": "Cuenta",
+    "deleteHelp": "Se cierra ya y se borra para siempre a los 7 días.",
+    "pausedTitle": "No estamos guardando datos nuevos",
+    "pausedBody": "Retiraste la autorización de datos sensibles. Ves todo lo que tienes, pero no guardamos hábitos, registros, sesiones ni lecturas nuevas hasta que la vuelvas a dar.",
+    "giveAgain": "Autorizar de nuevo",
+    "delete": {
+      "title": "¿Eliminar tu cuenta?",
+      "description": "Se cierra ya y se borra para siempre a los 7 días. Si inicias sesión antes, puedes cancelarlo.",
+      "keep": "Conservar mi cuenta",
+      "confirm": "Eliminar cuenta",
+      "items": {
+        "habits": "Hábitos y registros",
+        "habitsDetail": "Cada hábito, registro, sesión e informe.",
+        "goals": "Metas",
+        "goalsDetail": "Tus metas con sus métricas y lecturas.",
+        "coins": "Monedas e hitos",
+        "coinsDetail": "Tu saldo y tus recompensas.",
+        "calendar": "Conexión con el calendario",
+        "calendarDetail": "Dejamos de leer tu Google Calendar."
+      },
+      "exportFirst": "Exportar primero",
+      "failedTitle": "No pudimos eliminar tu cuenta",
+      "deleting": "Eliminando tu cuenta",
+      "fillFirst": "Escribe tu contraseña y tu correo para confirmar.",
+      "google": "Volver a entrar con Google",
+      "password": "Tu contraseña",
+      "passwordHelper": "Vuelve a entrar para confirmar que eres tú.",
+      "email": "Tu correo",
+      "emailHelper": "Escribe {{email}} para confirmar.",
+      "emailMismatch": "El correo no coincide con el de tu cuenta.",
+      "wrongPassword": "La contraseña no es correcta.",
+      "googleAgain": "Vuelve a entrar con Google y repite este paso.",
+      "passwordAgain": "Escribe de nuevo tu contraseña y repite este paso.",
+      "scheduled": "Tu cuenta se eliminará el {{date}}. Cerramos tu sesión. Si inicias sesión antes de esa fecha, puedes cancelarlo."
+    },
+    "renewal": {
+      "title": "Nuestra política de privacidad cambió",
+      "subtitle": "Acéptala para seguir usando la app.",
+      "changes": "Actualizamos cómo tratamos tus datos. Léela completa antes de aceptar; si no estás de acuerdo, puedes eliminar tu cuenta.",
+      "readPolicy": "Leer la política completa",
+      "accept": "Aceptar y continuar",
+      "accepting": "Guardando tu aceptación",
+      "failedTitle": "No pudimos guardar tu aceptación"
+    },
+    "exportReadyNoSize": "Tu ZIP está listo. Puedes descargarlo hasta el {{date}}.",
+    "exportExpired": "El último archivo venció. Pide uno nuevo cuando lo necesites."
   },
   "sessions": {
     "title": "Sesiones activas",
@@ -100,21 +183,122 @@
     "kept": "Tu versión se enviará en la próxima sincronización.",
     "yours": "Tu versión: {{value}}",
     "theirs": "Versión guardada: {{value}}",
-    "loggingOff": "El hábito está archivado con \"Seguir registrando\" apagado, así que no acepta registros ni sesiones. Actívalo en el Archivo para volver a registrarlo."
+    "loggingOff": "El hábito está archivado con \"Seguir registrando\" apagado, así que no acepta registros ni sesiones. Actívalo en el Archivo para volver a registrarlo.",
+    "statusTitle": "Estado de la sincronización",
+    "syncNow": "Sincronizar ahora",
+    "kinds": {
+      "habit_log": "Registros",
+      "focus_session": "Sesiones de enfoque",
+      "stopwatch_run": "Cronómetros",
+      "session_plan_item": "Planes de sesión",
+      "metric_reading": "Lecturas de métricas"
+    },
+    "syncing": "Sincronizando"
   },
   "notices": {
     "title": "Avisos",
     "empty": "No tienes avisos.",
     "readAll": "Marcar todo como leído",
+    "goalApproved": "Tu meta se cerró aprobada",
+    "goalFailed": "Tu meta se cerró sin cumplirse",
     "markRead": "Marcar como leído",
     "types": {
       "milestone": "Nuevo hito: {{days}} días",
       "habit_consolidated": "Hábito consolidado",
-      "weekly_report": "Tu reporte semanal está listo",
+      "report_ready": "Tu reporte está listo",
       "calendar_sync_error": "No pudimos sincronizar tu calendario",
-      "calendar_link_broken": "Un bloque vinculado ya no existe"
+      "calendar_link_broken": "Un bloque vinculado ya no existe",
+      "limit_proposal": "Podrías bajar tu límite",
+      "goal_progress": "Tu meta va por detrás de su ritmo",
+      "export_ready": "Tu exportación de datos está lista"
     },
     "unread": "Sin leer",
-    "weekOf": "Semana del {{date}}"
+    "weekOf": "Semana del {{date}}",
+    "quarterOf": "T{{number}} {{year}}",
+    "reportReady": {
+      "week": "Tu reporte semanal está listo",
+      "month": "Tu reporte mensual está listo",
+      "quarter": "Tu reporte trimestral está listo"
+    },
+    "milestoneBy": {
+      "weeks": "Nuevo hito: {{count}} semanas",
+      "months": "Nuevo hito: {{count}} meses"
+    },
+    "horizonApproved": "El horizonte de tu hábito se cerró aprobado",
+    "horizonFailed": "El horizonte de tu hábito se cerró sin cumplirse",
+    "emptyTitle": "Sin avisos",
+    "gone": {
+      "habit": "Hábito eliminado",
+      "goal": "Meta eliminada"
+    },
+    "proposal": {
+      "title": "Baja el límite de {{habit}}",
+      "description": "Tu semana aprobada muestra que puedes con menos. El nuevo límite cuenta desde el próximo periodo.",
+      "period": "Semana del {{date}}",
+      "current": "Límite actual",
+      "proposed": "Propuesto",
+      "accept": "Bajar el límite",
+      "dismiss": "Ahora no"
+    },
+    "page": {
+      "title": "Notificaciones",
+      "description": "Tus avisos, del más reciente al más antiguo.",
+      "offlineTitle": "Sin conexión",
+      "offline": "Ves los avisos guardados; lo que marques como leído se envía al volver la conexión."
+    }
+  },
+  "edit": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "dismiss": "Descartar",
+    "saving": "Guardando tu cambio",
+    "conflictTitle": "Cambió en otro dispositivo",
+    "conflictBody": "Carga el valor nuevo y vuelve a hacer tu cambio.",
+    "reload": "Cargar el valor nuevo",
+    "notSet": "Sin definir",
+    "unchanged": "Cambia el valor para guardarlo.",
+    "emailReadOnly": "El correo de tu cuenta todavía no se puede cambiar.",
+    "underage": "Debes tener 18 años o más.",
+    "passwordGoogleOnly": "Entras con Google. Crea una contraseña para entrar también con tu correo.",
+    "passwordCreate": "Crear contraseña",
+    "passwordChange": "Cambiar contraseña",
+    "passwordHelp": "Se cierra la sesión en tus otros dispositivos; en este sigues dentro.",
+    "passwordIncomplete": "Completa cada campo con una contraseña válida.",
+    "currentPassword": "Contraseña actual",
+    "newPassword": "Contraseña nueva",
+    "wrongPassword": "Tu contraseña actual no es correcta.",
+    "passwordChanged": "Contraseña guardada. Cerramos la sesión en tus otros dispositivos.",
+    "answersTitle": "Tus respuestas",
+    "answersHelp": "Definen las sugerencias de tu punto de partida. Los hábitos y metas que ya tienes no cambian.",
+    "answers": {
+      "intent": "Qué quieres hacer",
+      "focus_areas": "Áreas en las que enfocarte",
+      "experience_level": "Experiencia con hábitos",
+      "main_obstacle": "Obstáculo principal",
+      "daily_minutes": "Tiempo al día",
+      "current_tracking": "Cómo registras hoy"
+    },
+    "answerEffect": "Al guardarla solo cambia tu punto de partida.",
+    "answerRequired": "Elige una respuesta para guardarla.",
+    "startingPoint": "Tu punto de partida",
+    "languageHelp": "La app, los correos y los reportes cambian de inmediato.",
+    "themeHelp": "Cada dispositivo con tu sesión lo aplica de inmediato.",
+    "timezoneHelp": "Tus días, recordatorios y reportes la siguen desde ahora. Los registros pasados conservan su día.",
+    "zoneMismatchTitle": "Este dispositivo está en otra zona horaria",
+    "zoneMismatchBody": "Este dispositivo usa {{device}} y tu cuenta usa {{account}}.",
+    "useDeviceZone": "Usar la zona de este dispositivo",
+    "weekHelp": "Las semanas que ya terminaron conservan sus resultados.",
+    "weekPending": "{{day}} desde el {{date}}",
+    "weekRange": "{{first}} al {{last}}",
+    "weekLength_one": "{{count}} día",
+    "weekLength_other": "{{count}} días",
+    "transitionWeek": "Semana de transición",
+    "firstWeek": "Primera semana nueva",
+    "weekNote": "Las semanas que ya terminaron conservan sus resultados, monedas y reportes. Los hábitos semanales piden menos días en la semana de transición.",
+    "sessionEnded": "Cerramos la sesión en ese dispositivo.",
+    "signOutDevice": "Cerrar sesión en {{device}}",
+    "signingOut": "Cerrando sesión",
+    "installUnavailable": "Tu navegador no ofrece instalarla desde aquí."
   }
 }

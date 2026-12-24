@@ -43,6 +43,8 @@ export interface SiteContent {
   login: string;
   loginAria: string;
   skipToContent: string;
+  /** Alt text of the share card (`public/social-card-<locale>.png`). */
+  shareCardAlt: string;
   home: string;
   langLabel: string;
   toDark: string;

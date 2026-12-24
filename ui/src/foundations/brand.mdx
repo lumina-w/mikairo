@@ -1,0 +1,159 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as assets from '@/assets';
+import { BrandContrast, BrandMarks, PracticeExample } from '@/foundations/blocks';
+
+<Meta title="Foundations/Brand" />
+
+# Brand
+
+## Overview
+
+The Mi Kairo isotype has one vector geometry master in `src/brands/source/mark.svg`. The full lockup pairs it with the product name. Light, dark, monochrome and on-action treatments preserve the same symbol proportions. In an interface, the [Logo](?path=/docs/atoms-logo--docs) atom renders every treatment; the static files below are for surfaces without React.
+
+## When to use which
+
+- **Clear space and minimum size:** the handoff specifies the 24-unit grid and a 26 px isotype in desktop navigation. The proposed baseline, pending owner approval, is clear space equal to one quarter of the symbol width, an isotype at least 24 CSS px wide and a full lockup at least 144 CSS px wide. The Logo sizes are 24 px (`sm`), 32 px (`md`) and 56 px (`lg`); the Logo does not add clear space around itself, so the layout that places it reserves it. Browser and installation artwork is optically scaled apart, in [Brand files](?path=/docs/guides-brand-files--docs).
+- **Dark:** use the dark treatment on the dark canvas and dark surface. The Logo's default tone switches to it with the theme; only the static files have a separate dark version.
+- **Default:** use the isotype or full lockup on the light canvas and light surface.
+- **Monochrome:** use the single-color symbol when a monochrome treatment is required; select a color with sufficient contrast against the surface.
+- **On-action:** use the white-ring treatment and its lockup on an `action` fill.
+- Use the full lockup where the product needs identification, such as a navbar, footer or sign-in header. Use the isotype when the name appears beside it or space is limited.
+
+## Tokens
+
+The symbol uses the `action` (ring) and `streak` (dot) roles from [Colors](?path=/docs/foundations-colors--docs). The on-action variation reads the `on-action` foreground role on the `action` fill. The monochrome variation uses a single current color. The brand has no additional color tokens.
+
+### Marks
+
+<BrandMarks />
+
+### Mark contrast
+
+<BrandContrast />
+
+The ratios describe the actual ring and streak dot on the preview backgrounds. Treat the symbol as brand identification with its accessible name. When the mark identifies an interactive control, provide an independently readable accessible label and a visible focus state; the decorative streak dot is not a separate status indicator.
+
+## Modes and preferences
+
+Light and dark modes require the matching artwork. The on-action variant follows its `action` fill. Reduced motion leaves the mark static. When forced colors change the surrounding surface, use a readable monochrome treatment or the written name if the original colors lose contrast; the Logo does not adapt to forced colors by itself. A static SVG loaded as an image keeps its own colors and cannot use the page's web fonts, so the static lockups draw the product name in a fallback font; prefer the Logo's `full` variant wherever React renders.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). A mark that supplies the accessible name uses "Mi Kairo" as its alternative; a mark beside a visible product name is decorative (`alt=""`). The Logo atom applies it through its `label` (`role="img"` with that name) and stays decorative without one.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A mark used to identify a control needs 3:1 against its adjacent colors; the Mark contrast table shows the ratio of each treatment on its background. `action` on `bg` and `surface`, `streak` on `surface` and `on-action` on `action` meet 3:1 in both themes. Not yet verified by a test: the `streak` dot on an `action` fill, which gets its contrast pair when the Brand page moves to the docs standard.
+
+## In code
+
+Render the mark through the Logo atom. Each treatment maps to its props:
+
+- **Default and dark:** `tone="default"`, which follows the light or dark theme it sits in.
+- **Monochrome:** `tone="mono"`, which takes the current text color.
+- **On-action:** `tone="onAction"`, on an `action` fill.
+- **Full lockup:** `variant="full"` with the product name in `name`; the isotype is the default variant.
+
+```tsx
+import { Logo } from '@mikairo/ui';
+
+<Logo variant="full" name={appName} label={appName} size="sm" />;
+```
+
+Pass `label` when the logo is the only name on screen, so it is announced once as an image; leave it out when the product name is already in nearby text. The product name comes from the consumer's configuration, never a literal.
+
+Where React does not render, such as an email or a static document, use the static treatments:
+
+```ts
+import {
+  mikairoIsotype,
+  mikairoIsotypeDark,
+  mikairoIsotypeMono,
+  mikairoIsotypeOnAction,
+  mikairoLogo,
+  mikairoLogoDark,
+  mikairoLogoOnAction,
+} from '@mikairo/ui/assets';
+```
+
+The isotype treatments are built from the generated `@mikairo/ui/brands/mark.svg`, the same geometry the Logo draws inline. Load the package first ([Installation](?path=/docs/guides-installation--docs)); the browser and installation icons are in [Brand files](?path=/docs/guides-brand-files--docs).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Keep the original aspect ratio and proportions.
+        <PracticeExample mode="light">
+          <img src={assets.mikairoIsotype} width={48} height={48} alt="" />
+        </PracticeExample>
+      </td>
+      <td>
+        Stretch, redraw or change the stroke width.
+        <PracticeExample mode="light">
+          <img
+            src={assets.mikairoIsotype}
+            width={48}
+            height={48}
+            alt=""
+            style={{ transform: 'scaleX(1.5)', transformOrigin: 'left center' }}
+          />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Select the artwork for its surface.
+        <PracticeExample mode="light">
+          <div className="inline-block rounded-full bg-action p-3">
+            <img src={assets.mikairoIsotypeOnAction} width={48} height={48} alt="" />
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Place the default treatment on an <code>action</code> fill without checking contrast.
+        <PracticeExample mode="light">
+          <div className="inline-block rounded-full bg-action p-3">
+            <img src={assets.mikairoIsotype} width={48} height={48} alt="" />
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the written name or a meaningful text alternative.
+        <PracticeExample>
+          <code>{'<img alt="" /> Mi Kairo'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Give both the mark and adjacent product name duplicate accessible names.
+        <PracticeExample>
+          <code>{'<img alt="Mi Kairo" /> Mi Kairo'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Reserve clear space around the mark.
+        <PracticeExample mode="light">
+          <div className="inline-block border border-border-control p-3">
+            <img src={assets.mikairoIsotype} width={48} height={48} alt="" />
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Crowd the symbol against an edge or another icon.
+        <PracticeExample mode="light">
+          <div className="inline-block border border-border-control">
+            <img src={assets.mikairoIsotype} width={48} height={48} alt="" />
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

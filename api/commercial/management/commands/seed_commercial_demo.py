@@ -9,7 +9,6 @@ is on, and running it again only adds the accounts that are missing.
 import random
 import uuid
 from datetime import date, datetime, time, timedelta
-from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -23,7 +22,7 @@ from django.utils import timezone
 from commercial.models import CommercialEvent, CommercialEventType
 from commercial.selectors.consent import consenting_versions
 from commercial.services.activity import reporting_today, snapshot_day
-from core.enums import Frequency, HabitKind, Unit
+from core.enums import Frequency, HabitKind, MeasureUnit
 from focus.models import FocusSession, FocusSource, FocusStatus
 from habits.models import Habit, HabitConfigVersion
 from tracking.models import HabitLog
@@ -32,12 +31,14 @@ DOMAIN = "demo.example.com"
 HISTORY_DAYS = 180
 HABITS = [
     "Tomar agua",
-    "Leer 20 minutos",
+    "Leer cada noche",
     "Caminar",
     "Meditar",
     "Dormir temprano",
     "Estudiar ingles",
 ]
+# Yes or no habits of the tree: the demo only needs activity, not a fitting subcategory.
+DEMO_SUBCATEGORY = "health.physical.hygiene"
 NAMES = ["Ana", "Luis", "Camila", "Andres", "Valentina", "Mateo", "Sofia", "Juan", "Laura", "Diego"]
 SURNAMES = ["Gomez", "Rodriguez", "Martinez", "Lopez", "Garcia", "Perez", "Sanchez", "Ramirez"]
 INACTIVE_SHARE = 0.05
@@ -152,19 +153,17 @@ def _create_account(email: str, plan: dict[str, Any], policy: str, tz: ZoneInfo)
 
 
 def _activity(user: Any, plan: dict[str, Any], tz: ZoneInfo) -> None:
-    rule = {
-        "unit": Unit.CHECK,
-        "minimum": None,
-        "target": None,
-        "frequency": Frequency.DAILY,
-        "schedule_days": None,
-        "times_per_period": None,
-        "checkins_per_day": 1,
-    }
+    from categories.models import Subcategory
+    from habits.services.habits import title_key
+
+    rule = {"minimum": 1, "target": 1, "frequency": Frequency.DAILY}
     habit = Habit.objects.create(
         user=user,
+        subcategory=Subcategory.objects.get(key=DEMO_SUBCATEGORY),
         kind=HabitKind.POSITIVE,
         title=plan["habit"],
+        title_key=title_key(plan["habit"]),
+        unit=MeasureUnit.YES_NO,
         start_date=plan["signup"],
         config_effective_from=plan["signup"],
         **rule,
@@ -177,8 +176,7 @@ def _activity(user: Any, plan: dict[str, Any], tz: ZoneInfo) -> None:
             user=user,
             habit=habit,
             local_date=day,
-            value=Decimal("1"),
-            checkin_index=1,
+            value=1,
             source="manual",
             client_created_at=_at(day, 19, tz),
             updated_at=_at(day, 19, tz),

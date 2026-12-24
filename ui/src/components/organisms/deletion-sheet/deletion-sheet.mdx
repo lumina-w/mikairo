@@ -1,0 +1,380 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as DeletionSheetStories from './deletion-sheet.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={DeletionSheetStories} />
+
+# DeletionSheet
+
+## Overview
+
+**Status:** `beta`
+
+The deletion sheet deletes the person's account. It opens from "Delete account" in Settings › Privacy or on the policy renewal screen. It lists what is deleted, offers to export the data first, and asks the person to sign in again and type their email before Delete. The account closes at once and is deleted for good after the grace days; signing in within them offers to cancel the deletion.
+
+DeletionSheet is a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) that renders a compact [FeatureList](?path=/docs/molecules-featurelist--docs) of what is deleted, a secondary [Button](?path=/docs/atoms-button--docs) to export first, a [Divider](?path=/docs/atoms-divider--docs), and in its footer a ghost Keep and a danger Delete. The confirmation fields come from the product: a [FormField](?path=/docs/molecules-formfield--docs) for the password, or a [ProviderButton](?path=/docs/molecules-providerbutton--docs) for an account without one, and a FormField for the email.
+
+## When to use
+
+- **Deleting the account:** from Settings › Privacy or the policy renewal screen.
+- **Deleting one habit, goal or log:** Use a [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs).
+- **Signing out:** Use the action of the session, without a sheet.
+
+## Anatomy
+
+1. **Sheet:** a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) whose title asks the question and whose description says when the account is deleted for good.
+2. **Banner:** an optional [Banner](?path=/docs/molecules-banner--docs) over the list, such as a password that is not right.
+3. **What is deleted:** a compact [FeatureList](?path=/docs/molecules-featurelist--docs) of two to four points.
+4. **Export first:** an optional secondary [Button](?path=/docs/atoms-button--docs) with a download icon.
+5. **Divider:** a [Divider](?path=/docs/atoms-divider--docs) between what is deleted and the confirmation.
+6. **Confirmation:** the fields the product passes, in order: signing in again, then the email typed.
+7. **Actions:** a ghost Keep and a danger Delete with a bin, at equal widths in the footer.
+
+The parts are 16 px apart.
+
+<ThemePreview of={DeletionSheetStories.Playground} layout="light" />
+
+## Variants
+
+The confirmation follows how the person signs in, and the export offer shows unless an archive is fresh.
+
+### Password account
+
+A password field to sign in again, then the email.
+
+**When to use:** an account with a password.
+
+**When not to use:** an account that signs in with Google only.
+
+<ThemePreview of={DeletionSheetStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Confirmation', component: 'Molecules/FormField', value: 'password, then email' }]}
+/>
+
+### Google account
+
+A [ProviderButton](?path=/docs/molecules-providerbutton--docs) to sign in again with Google, then the email.
+
+**When to use:** an account without a password.
+
+**When not to use:** an account with a password; ask for it.
+
+<ThemePreview of={DeletionSheetStories.GoogleAccount} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Sign in again', component: 'Molecules/ProviderButton', value: 'google' }]}
+/>
+
+### Without export
+
+No "Export first", when the person just downloaded the archive.
+
+**When to use:** an archive is ready and recent.
+
+**When not to use:** otherwise; offer the export.
+
+<ThemePreview of={DeletionSheetStories.WithoutExport} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Export first', component: 'Atoms/Button', value: 'left out' }]}
+/>
+
+## Sizes
+
+DeletionSheet takes its size from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs); its content scrolls on short screens, between the title and the actions.
+
+### Default
+
+The parts sit in one column 16 px apart, and the two actions share the footer at equal widths.
+
+**When to use:** every account deletion.
+
+**When not to use:** deleting a habit or a log; use a [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs).
+
+<ThemePreview of={DeletionSheetStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between parts', token: '--mk-space-4', utility: 'gap-4' },
+    { part: 'Gap between actions', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+## States
+
+Enter in a field deletes, like Delete, once nothing blocks it. The product owns `open`: Keep, the X, Escape and the swipe call `onClose`, and nothing changes.
+
+### Blocked
+
+`deleteDisabled` is true, such as before the email is typed: Delete stays focusable, ignores presses and gives its reason in a Tooltip.
+
+**When to use:** until the confirmation is complete.
+
+**When not to use:** to hide Delete; it stays with its reason.
+
+<ThemePreview of={DeletionSheetStories.Blocked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Delete, blocked',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+### Deleting
+
+`deleting` is true: Delete shows a spinner, is busy and ignores presses.
+
+**When to use:** while the API closes the account.
+
+**When not to use:** before the person presses Delete.
+
+<ThemePreview of={DeletionSheetStories.Deleting} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Delete, busy', component: 'Atoms/Button', value: 'loading, aria-busy' }]}
+/>
+
+### Sign-in failed
+
+The password is not right: the product shows a Banner over the list.
+
+**When to use:** the API refuses the sign-in.
+
+**When not to use:** an empty field; the field says so itself.
+
+<ThemePreview of={DeletionSheetStories.WrongPassword} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Banner',
+      component: 'Molecules/Banner',
+      token: '--mk-color-danger-subtle',
+      value: 'tone error',
+    },
+  ]}
+/>
+
+## Responsive
+
+The [BottomSheet](?path=/docs/organisms-bottomsheet--docs) switches the shell by the screen width; the content stays one column.
+
+### Phone
+
+Below 768 px the sheet rises from the bottom edge, the full width, with the handle.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={DeletionSheetStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Shell',
+      component: 'Organisms/BottomSheet',
+      token: '--mk-radius-sheet',
+      value: 'sheet',
+    },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the sheet turns into a modal up to 480 px wide, centred, without the handle.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={DeletionSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Modal width',
+      token: '--mk-container-modal',
+      utility: 'md:max-w-(--mk-container-modal)',
+    },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the modal keeps its 480 px.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={DeletionSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Modal width', token: '--mk-container-modal', value: '480 px' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Delete',
+      component: 'Atoms/Button',
+      token: '--mk-color-danger',
+      value: 'danger, Trash2',
+    },
+    { part: 'Keep', component: 'Atoms/Button', value: 'ghost' },
+    { part: 'Divider', component: 'Atoms/Divider', token: '--mk-color-border' },
+  ]}
+/>
+
+The sheet, the list, the fields and the buttons keep their own tokens; see their pages.
+
+## Props
+
+<PropsTable
+  of={DeletionSheetStories}
+  requiredWhen={{
+    deleteDisabledReason: 'When deleteDisabled is true',
+    deletingReason: 'When deleting is true',
+  }}
+/>
+
+`title`, `description`, `closeLabel`, `items`, `children`, `deleteLabel`, `cancelLabel`, `open`, `onClose` and `onDelete` are required. `exportFirst` adds the export action with its `label` and `onClick`. `banner` shows an error over the list. `deleting` and `deleteDisabled` exclude each other, and each one needs its reason. `inline` renders the card in place for documentation previews only.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a modal `dialog` named by its title and described by what happens; what is deleted is a list; the fields are in a form whose submit button is Delete.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: what is deleted, the export, the confirmation, then Keep and Delete.
+- [3.3.4 Error Prevention (Legal, Financial, Data)](https://www.w3.org/TR/WCAG22/#error-prevention-legal-financial-data). A submission that deletes data is checked first. Delete stays blocked until the person signs in again and types the email.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A blocked Delete is `aria-disabled` and described by its reason, and a deleting one is `aria-busy`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>
+        Moves between the X, Export first, the fields, Keep and Delete, cycling inside the sheet.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>In a field, deletes once nothing blocks it; on a button, runs it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the sheet and keeps the account.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+
+## Content
+
+- **Title:** the question, such as Delete your account?
+- **Description:** when the account closes and when it is deleted for good, with the number of days.
+- **What is deleted:** two to four points in plain words, each with one sentence.
+- **Actions:** Export first, Keep my account and Delete account; Keep never says Cancel, which reads like cancelling a deletion.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say when the account is deleted for good.
+        <PracticeExample>
+          <code>{'description="It closes now and is deleted for good after 7 days."'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the grace days out.
+        <PracticeExample>
+          <code>{'description="This cannot be undone."'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer the export before the confirmation.
+        <PracticeExample>
+          <code>{'exportFirst={{ label: "Export first", onClick: startExport }}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Delete the data with no way to keep a copy.
+        <PracticeExample>
+          <code>{'<DeletionSheet exportFirst={undefined} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Block Delete until the email is typed, with its reason.
+        <PracticeExample>
+          <code>
+            {'<DeletionSheet deleteDisabled deleteDisabledReason="Type your email to confirm" />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Delete on the first press.
+        <PracticeExample>
+          <code>{'<DeletionSheet onDelete={deleteNow}>{null}</DeletionSheet>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the way out as keeping the account.
+        <PracticeExample>
+          <code>{'cancelLabel="Keep my account"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name it Cancel.
+        <PracticeExample>
+          <code>{'cancelLabel="Cancel"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

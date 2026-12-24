@@ -1,7 +1,7 @@
-# Handoff: Mikairo PWA — MVP frontend
+# Handoff: Mi Kairo PWA, MVP frontend
 
 ## Overview
-Mikairo (working name, by Lúmina W) is a PWA for building, tracking and measuring habits. Its principle is **"minimum consistency, real progress"**: what counts is hitting a habit's *minimum* every period, not perfection.
+Mi Kairo (working name, by Lúmina W) is a PWA for building, tracking and measuring habits. Its principle is **"minimum consistency, real progress"**: what counts is hitting a habit's *minimum* every period, not perfection.
 
 The MVP scope:
 - **Habits to build:** check, quantity, multi-log or calendar-linked.
@@ -36,14 +36,14 @@ tokens/
 assets/
   logo/                   isotype + lockup (default, dark, mono, on-primary) — SVG
   illustrations/          empty states, locked calendar, verify email, notifications blocked, 3 milestone discs — SVG (colors via CSS vars with fallbacks)
-  icons/                  custom icons (coin, coin-outline, kairo-mark, progress-markers). Everything else is lucide-react.
+  icons/                  legacy reference artwork and progress-marker graphics. All interface icons use lucide-react.
   pwa/                    icon-192/512 (any), icon-maskable-192/512, apple-touch-icon (180), favicon-32/16 PNG, favicon.svg, SVG sources, manifest.webmanifest, head-snippet.html
 i18n/
   es/*.json, en/*.json    17 namespaces, one per screen area (react-i18next format, {{var}} interpolation, _one/_other plurals)
   i18n.ts                 ready-to-use init file
 docs/
   components.md           component inventory: name, variants, states, props, behavior
-  screens.md              routes, data model, data per screen, offline/sync, validation, CSV format
+  screens.md              routes, data model, data per screen, offline/sync, validation
   motion.md               every animation: trigger, property, duration, easing; reduced-motion rules
   responsive.md           breakpoints and per-screen layout changes
   accessibility.md        contrast, focus, tab order per screen, ARIA per component
@@ -61,7 +61,7 @@ Setup steps:
 1. Copy `tokens/tokens.css` into `src/styles/` and import it in `main.tsx`. Use `tokens/tailwind.config.ts` as your Tailwind config.
 2. Copy `assets/pwa/*` into `public/icons/`, then move `favicon.svg` and `manifest.webmanifest` to `public/`. Paste `assets/pwa/head-snippet.html` into `index.html` (it includes the fonts).
 3. Copy `i18n/` into `src/i18n/` and import `i18n.ts` before rendering.
-4. Theme: store the preference in `localStorage['kairo.theme']`. Apply `data-theme="light|dark"` to `<html>`, or leave the attribute off for "system". Set it before first paint, with an inline script in `index.html`, to avoid a flash.
+4. Theme: store the preference in `localStorage['mikairo.theme']`. Apply `data-theme="light|dark"` to `<html>`, or leave the attribute off for "system". Set it before first paint, with an inline script in `index.html`, to avoid a flash.
 
 ## Key decisions (read before building)
 - **Two color layers per accent:** the base token for fills and icons, and a `-text` token for any text under 18 px. This is required for AA (Ember on white is 3.0:1).
@@ -78,7 +78,7 @@ Setup steps:
 | bg / surface / elevated | `#F7F8FA` / `#FFFFFF` / `#FFFFFF` | `#0B1220` / `#121A2B` / `#18233A` |
 | border / sunken | `#E4E7EC` / `#F1F3F6` | `#24314D` / `#1C2840` |
 | text / text-2 / text-3 | `#101828` / `#475467` / `#667085` | `#F2F4F7` / `#98A2B3` / `#7D8799` |
-| primary (Mikairo Teal) | `#0E7C7B` | `#2DB7B1` (text `#4FD1CB`) |
+| primary (Mi Kairo Teal) | `#0E7C7B` | `#2DB7B1` (text `#4FD1CB`) |
 | ember (streaks, active session) | `#F26B3A`, text `#B8441A` | `#FF8A5C`, text `#FF9C75` |
 | gold (coins, shield) | `#F2B53A`, text `#8A5A00` | `#F5C35C` |
 | success (minimum) / achieve (goal) | `#2FA36B` / `#0B7D49` | `#4CC38A` / `#3BD98F` |
@@ -97,15 +97,15 @@ The full route table, with the data each screen shows, is in `docs/screens.md`. 
 
 | Area | Artboards |
 |---|---|
-| Style guide | `kairo-direccion-visual` 1a |
-| Today, Sessions (mobile) | `kairo-direccion-visual` 1b–1k |
-| Today, Sessions (desktop/tablet) | `kairo-escritorio-hoy-sesiones` 3o–3q, 8a–8b |
-| Component library | `kairo-componentes` 2a (light), 2b (dark) |
-| Auth + onboarding | `kairo-auth-onboarding` 3a–3n |
-| Week, Calendar, Habit form, Habit detail | `kairo-semana-calendario-habito` 4a–7c |
-| Dashboard, Report, Milestones | `kairo-dashboard-reporte-hitos` 9a–11c |
-| Archive, Categories, Shop, Settings, Global states | `kairo-archivo-ajustes-estados` 12a–16e |
-| Connected flows (interactive) | `kairo-prototipo-flujos`: onboarding; create + log; session start → finish; offline log + sync; weekly report |
+| Style guide | `mikairo-direccion-visual` 1a |
+| Today, Sessions (mobile) | `mikairo-direccion-visual` 1b–1k |
+| Today, Sessions (desktop/tablet) | `mikairo-escritorio-hoy-sesiones` 3o–3q, 8a–8b |
+| Component library | `mikairo-componentes` 2a (light), 2b (dark) |
+| Auth + onboarding | `mikairo-auth-onboarding` 3a–3n |
+| Week, Calendar, Habit form, Habit detail | `mikairo-semana-calendario-habito` 4a–7c |
+| Dashboard, Report, Milestones | `mikairo-dashboard-reporte-hitos` 9a–11c |
+| Archive, Categories, Shop, Settings, Global states | `mikairo-archivo-ajustes-estados` 12a–16e |
+| Connected flows (interactive) | `mikairo-prototipo-flujos`: onboarding; create + log; session start → finish; offline log + sync; weekly report |
 
 ## Interactions & behavior
 These are summarized here; specs are in the docs.

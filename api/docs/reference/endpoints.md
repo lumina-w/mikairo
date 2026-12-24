@@ -1,16 +1,22 @@
 # Endpoint reference
 
-Last updated: 10-11-2026
+Last updated: 20-12-2026
 
 Readable summary of `openapi.yaml`, the approved contract (schemas, examples,
 errors and permissions per operation live there). All paths are under
-`/api/v1/`. Unless noted:
+`/api/v1/`. The public catalog (`/api/v1/public/*`, `catalog` app, ADR 0016)
+has its own contract, `api/contract/catalog/v1/openapi.yaml`, and is not
+listed here. Unless noted:
 
 - **Auth**: session cookie; unsafe methods send `X-CSRFToken`.
 - **Permission**: owner only. Every query is scoped to the authenticated user
   and another user's id answers `404 not_found` (SR-1).
-- **Errors**: RFC 9457 with a stable `code` (`README.md`). `401` and `429`
-  apply to every authenticated endpoint and are not repeated below.
+- **Errors**: RFC 9457 with a stable `code` (`conventions.md`). `401` and `429`
+  apply to every authenticated endpoint and are not repeated below. While
+  the sensitive data consent is withdrawn, the create and update of habits,
+  logs, sessions, stopwatch runs, backlog stages, items and order, and
+  metric readings answer `422 sensitive_consent_required` (flow 05);
+  deletions do not.
 - **Pagination**: `page` = page number (`page`, `page_size`, max 100);
   `cursor` = cursor (`cursor`, `limit`, max 200); `none` = unpaginated.
 
@@ -19,13 +25,13 @@ errors and permissions per operation live there). All paths are under
 | Method | Path | Auth | Pagination | Purpose | Main error codes |
 |---|---|---|---|---|---|
 | GET | `/health` | none | none | Liveness, no sensitive data | |
-| GET | `/meta/enums` | none | none | Units, frequencies, colors, milestone thresholds, limits (check-in label length, quick adds), gamification settings (freeze price, window and maximum), privacy policy version for signup | |
+| GET | `/meta/enums` | none | none | Units, frequencies, habit kinds, link types, moments, currencies, milestone thresholds by unit, locales, themes, notification types, limits (habits, own subcategories and labels per user, title, description, note, reminders and sync sizes), gamification settings (freeze price, window and maximum), privacy policy version for signup, the guide and legal page URLs per locale (`links`) and the support mailbox (`support_email`) for the app layout and sign-in screens | |
 
 ## Auth
 
 `/auth/csrf` and `/auth/restore` are Mikairo views (RFC 9457 errors). Every other path is served by django-allauth
 headless (`browser` client, mounted at `/api/v1/auth/`), with allauth's own
-envelope instead of RFC 9457 (`README.md`, "Authentication").
+envelope instead of RFC 9457 (`conventions.md`, "Authentication").
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
@@ -49,7 +55,7 @@ envelope instead of RFC 9457 (`README.md`, "Authentication").
 | POST | `/auth/restore` | pending restore in the session | Cancel the deletion, reactivate the account and sign in; answers `User` (`account_restore_unavailable`) |
 | DELETE | `/auth/restore` | none | Keep the deletion: drop the pending restore (idempotent `204`) |
 
-The pinned allauth (65.21.1) also serves `account/email`, `account/providers`,
+The pinned allauth (65.23.2) also serves `account/email`, `account/providers`,
 `auth/provider/token`, `auth/code/confirm` and the phone endpoints. The frontend
 does not use them in the MVP; the phone and code ones stay inactive because
 login is by email and password only.
@@ -58,35 +64,43 @@ login is by email and password only.
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET | `/me` | none | Current user | | |
-| PATCH | `/me` | none | Name, locale, timezone, week start day, theme, sensitive data consent, onboarding completion (`onboarding_completed`), device alert preferences (`notify_focus_phase_end`, `notify_weekly_report`) | `validation_error`, `stale_update` | R1, R12 |
-| DELETE | `/me` | none | Delete the account: recent reauthentication plus `confirm_email`; purge after the grace period | `reauthentication_required`, `confirmation_mismatch` | |
-| POST | `/me/export` | none | Request an export (asynchronous, `Idempotency-Key`) | `idempotency_key_required` | |
+| GET | `/me` | none | Current user, with the week start history (`week_starts`) and the accepted privacy policy (`privacy_policy_version`, `privacy_policy_current`) | | |
+| PATCH | `/me` | none | Name, locale, timezone, week start day (from the first such day on or after today, flow 04), theme, sensitive data consent, birth date, onboarding completion (`onboarding_completed`, refused while a step is missing), device alert preferences (`notify_focus_phase_end`, `notify_reports`) | `validation_error`, `stale_update`, `age_below_minimum`, `onboarding_incomplete` | R1, R12, R31 |
+| GET | `/me/onboarding-answers` | none | The six onboarding answers, null until answered | | |
+| PATCH | `/me/onboarding-answers` | none | Save answers, one or more per call (flow 03) | `validation_error` | |
+| DELETE | `/me` | none | Delete the account: recent reauthentication (the password, or a Google sign-in for an account without one) plus `confirm_email`; purge after the grace period; throttled by `account_delete` (3 per hour, `DELETE` only) | `reauthentication_required`, `confirmation_mismatch` | |
+| POST | `/me/privacy-acceptance` | none | Accept the privacy policy in force (`version`, flow 05) | `validation_error` | |
+| POST | `/me/export` | none | Request an export (asynchronous, `Idempotency-Key`); `202` with a new job, `200` with the pending one; an `export_ready` notice when ready | `idempotency_key_required` | |
+| GET | `/me/exports/latest` | none | The newest export as JSON, any status (`ready` past `expires_at` reads `expired`), for the export card after a reload | `not_found` | |
 | GET | `/me/exports/{id}` | none | `202` status while pending, `200` ZIP when ready, `410` after 72 h | `not_found`, `export_expired` | |
 
 ## Categories
 
 | Method | Path | Pagination | Purpose | Main error codes |
 |---|---|---|---|---|
-| GET | `/categories` | page | List | |
-| POST | `/categories` | | Create (name unique per user, palette color) | `validation_error`, `duplicate_name` |
-| GET | `/categories/{id}` | | Detail | `not_found` |
-| PATCH | `/categories/{id}` | | Update | `duplicate_name`, `stale_update` |
-| DELETE | `/categories/{id}?reassign_to=` | | Delete; habits move to `reassign_to` or become uncategorized | `validation_error`, `not_found` |
+| GET | `/life-areas` | none | The eight fixed areas, ordered, names in both languages | |
+| GET | `/life-areas/tree` | none | Areas, categories and subcategories (factory, then the user's own "Otro"), with allowed units, search keywords in both languages (factory rows only) and one suggestion per unit (R21, R22, R25) | |
+| POST | `/subcategories` | | Create an "Otro" subcategory: one word, polarity fixed, every unit allowed | `validation_error` (field code `name_invalid_characters`), `subcategory_name_taken`, `subcategory_limit_reached` (30 live) |
+| PATCH | `/subcategories/{id}` | | Rename one of the user's own; the key is checked again | `validation_error`, `not_found`, `subcategory_name_taken` |
+| DELETE | `/subcategories/{id}` | | Soft delete; refused while an active habit uses it | `not_found`, `subcategory_in_use` |
+| GET | `/labels` | page | The user's labels by name key, with live habit counts (R23) | |
+| POST | `/labels` | | Create (letters and spaces, 1 to 30); a taken key returns `existing_id` | `validation_error` (field code `name_invalid_characters`), `label_name_taken`, `label_limit_reached` (50 live) |
+| PATCH | `/labels/{id}` | | Rename; the key is checked again | `not_found`, `label_name_taken`, `stale_update` |
+| DELETE | `/labels/{id}` | | Soft delete; its habits lose the label, nothing else changes | `not_found` |
 
 ## Habits
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET | `/habits?status=&kind=&category=&link_type=&search=` | page | List | | |
-| POST | `/habits` | | Create, with reminders, check-in labels and quick adds (positive habits only) | `validation_error`, `calendar_connection_required`, `calendar_series_invalid` | R3, R4, R6 |
+| GET | `/habits?status=&kind=&category=&area=&subcategory=&label=&link_type=&timed=&search=` | page | List; `category` is a tree key such as `health.physical`; `timed=true` lists the stopwatch habits (free, unit or extra unit `minutes`) | | |
+| POST | `/habits` | | Create in a subcategory, with unit, horizons (minimum and target per period), schedule, labels, reminders and an optional `goal` (required for calendar habits; a linked habit's horizon is the goal's period, flow 13) (flow 06); before onboarding ends the subcategory must be in the chosen areas and intent (field codes `area_not_chosen`, `polarity_not_chosen`, flow 03); `Idempotency-Key`, so a retry answers the stored result | `validation_error`, `idempotency_key_required`, `habit_limit_reached` (100 live, archived included), `habit_title_taken`, `month_day_confirmation_required`, `calendar_connection_required`, `calendar_series_invalid`, `calendar_series_taken`, `goal_branch_mismatch`, `goal_not_open` | R3, R4, R6 |
 | GET | `/habits/{id}` | | Detail | `not_found` | |
-| PATCH | `/habits/{id}` | | Update; rule fields scheduled from the next period (`scheduled_config`); relink or unlink a calendar series; labels, quick adds and `keep_logging` apply at once | same as create, `stale_update` | R6, R8, R14 |
-| DELETE | `/habits/{id}` | | Soft delete | `not_found` | R7 |
-| POST | `/habits/{id}/archive` | | Manual archive; the habit leaves Today, `keep_logging` decides whether it is still evaluated | `not_found` | R8 |
-| POST | `/habits/{id}/unarchive` | | Unarchive; a paused habit resumes its evaluation from that day | `not_found` | R8 |
-| GET | `/habits/{id}/stats?period=week\|month\|quarter&anchor=` | none | Stats of a range | `validation_error` | R3 to R5 |
-| GET | `/habits/{id}/history?from=&to=` | page | Closed `PeriodResult`s | | R3, R6 |
+| PATCH | `/habits/{id}` | | Update; rule fields scheduled from the next period (`scheduled_config`); relink or unlink a calendar series; title, labels and reminders apply at once; changing `goal` replaces the current horizon (the cut one closes `dropped`), unlinking starts a new 30-day one, a calendar habit cannot unlink, and once its goal's period started a habit feeding a process metric cannot leave it | same as create, `stale_update`, `habit_feeds_metric` | R6, R14 |
+| DELETE | `/habits/{id}` | | Soft delete | `not_found` | |
+| POST | `/habits/{id}/archive` | | Freeze the habit: it leaves Today, refuses logs and sessions (`habit_archived`), is not evaluated and frees its calendar series; streaks are kept | `not_found` | R7 |
+| POST | `/habits/{id}/unarchive` | | Resume from the local day of the call; archived days are never evaluated; a calendar habit whose series another active habit took comes back unlinked and flagged | `not_found` | R7, R14 |
+| GET | `/habits/{id}/stats?period=week\|month\|quarter&anchor=` | none | Stats of a range; each point carries `extra_value`, the extra unit total (null without one) | `validation_error` | R3 to R5 |
+| GET | `/habits/{id}/history?from=&to=` | page | Closed `PeriodResult`s of every horizon, newest first | | R3, R6 |
 | GET | `/habits/{id}/reminders` | page | List reminders | | |
 | POST | `/habits/{id}/reminders` | | Add a reminder (max 10) | `validation_error` | |
 | PATCH | `/reminders/{id}` | | Update a reminder | `stale_update` | |
@@ -96,9 +110,9 @@ login is by email and password only.
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET | `/logs?from=&to=&habit=` | cursor | List (range required, max 366 days) | `validation_error` | |
-| POST | `/logs` | | Create with the client UUID; replay answers `200` | `checkin_already_logged`, `habit_tracked_by_sessions`, `habit_logging_off` | R1, R3, R4, R8, R13, R16 |
-| PATCH | `/logs/{id}` | | Edit; re-evaluates closed periods | `stale_update` | R3, R5, R13 |
+| GET | `/logs?from=&to=&habit=` | cursor | List (range required, max 366 days) | `validation_error`, `invalid_cursor` | |
+| POST | `/logs` | | Create with the client UUID; replay answers `200` | `day_already_logged`, `habit_tracked_by_sessions`, `habit_archived` | R1, R3, R4, R13, R16 |
+| PATCH | `/logs/{id}` | | Edit; re-evaluates closed periods | `stale_update`, `day_already_logged`, `habit_archived`, `habit_tracked_by_sessions` | R3, R5, R13 |
 | DELETE | `/logs/{id}` | | Tombstone | `not_found` | R13 |
 
 ## Aggregated views
@@ -107,47 +121,56 @@ One call per screen; all computed in the user's timezone.
 
 | Method | Path | Purpose | Rules |
 |---|---|---|---|
-| GET | `/today?date=` | Active habits with today's and the period's progress (archived habits never appear), today's linked calendar blocks, week header, the seven days of the week (`week_days`), summary, wallet | R3, R4, R5, R8, R10, R12 |
+| GET | `/today?date=` | Active habits due or loggable today with the period's progress against minimum and target (archived habits never appear; each summary carries what the log sheet needs: `currency`, `extra_unit`, `repeatable`, `serving`, `moments`, `start_date`), today's linked calendar blocks, week header, the seven days of the week (`week_days`), summary, wallet | R3, R4, R5, R10, R12 |
 | GET | `/week?start=` | Grid of habits by day with counters | R2, R3, R12 |
 | GET | `/calendar/month?year=&month=` | Compliance of each day | R3, R4 |
 | GET | `/calendar/days/{date}` | Day detail: habits, logs, sessions, events | |
+
+## Goals
+
+Flows 13 and 14. Online only (R30); pulled by sync as `goal`, `goal_metric`
+and `metric_reading`. The hourly evaluation job recomputes open goals and
+closes those whose closing window (3 days after the deadline) ended, with a
+`goal_closed` notification.
+
+| Method | Path | Pagination | Purpose | Main error codes | Rules |
+|---|---|---|---|---|---|
+| GET | `/goals?horizon=&period_start=` | none | Parent goals with sub-goals, metrics and linked habit ids, progress against the expected pace (`expected_pct`) and closing (`closing_ends_on`, `coins`, `rescheduled_to`); without filters, the live goals of the current periods | `validation_error` | R26 |
+| POST | `/goals` | | Create a parent goal (current or next period of its horizon, one per period, optional `parent` one horizon above) or a sub-goal (`subgoal_of`, a category of its area), with 1 to 5 metrics and optional habits; `rescheduled_from` replaces a failed goal and moves its habits | `validation_error`, `goal_period_invalid`, `goal_period_taken`, `goal_creation_locked`, `goal_parent_invalid`, `subgoal_category_invalid`, `goal_limit_reached`, `goal_branch_mismatch`, `goal_not_open`, `goal_not_reschedulable`, `habit_feeds_metric` | R24, R26 |
+| GET | `/goals/locks` | none | Horizons locked by an unpaid penalty and their repurchase price | | |
+| GET | `/goals/{id}` | | One parent goal; a sub-goal id answers its parent | `not_found` | |
+| PATCH | `/goals/{id}` | | Texts while open; the deadline only later once started; a sub-goal's category before start | `validation_error`, `goal_started`, `goal_not_open`, `subgoal_category_invalid`, `goal_branch_mismatch`, `stale_update` | R26 |
+| DELETE | `/goals/{id}` | | Only before the period starts; unlinks its free habits | `goal_started`, `goal_has_calendar_habits` | R26 |
+| POST | `/goals/{id}/metrics` | | Add an outcome or process metric (max 5; plan progress waits for backlogs) | `validation_error`, `goal_limit_reached`, `goal_not_open` | |
+| POST | `/goals/{id}/close` | | "Close now" inside the closing window: the goal and its sub-goals close with their own results and coins, a failed monthly or quarterly parent's uncovered penalty locks the horizon, free habits leave and calendar habits stay | `goal_not_due`, `goal_not_open` | R18 |
+| POST | `/goals/{id}/archive` | | Archive an approved goal, its approved sub-goals and the listed habits | `validation_error`, `goal_not_approved`, `goal_branch_mismatch` | |
+| PATCH | `/goal-metrics/{id}` | | Title while open; values, unit and direction before start | `validation_error`, `goal_started`, `goal_not_open`, `subgoal_category_invalid`, `goal_branch_mismatch`, `stale_update` | R26 |
+| DELETE | `/goal-metrics/{id}` | | Before start, never the last one | `goal_started`, `goal_metric_required` | R26 |
+| GET | `/goal-metrics/{id}/readings` | none | Readings of a metric, newest day first, the starting value included | `not_found` | |
+| POST | `/goal-metrics/{id}/readings` | | Record a value of an outcome metric, one per day (the same day replaces it, `200`), from the goal's first counted day to its deadline, never after today | `validation_error`, `metric_not_outcome`, `goal_not_open` | |
+| DELETE | `/metric-readings/{id}` | | Remove a reading, never the starting value | `reading_is_start`, `goal_not_open` | R26 |
 
 ## Sync
 
 | Method | Path | Purpose | Main error codes | Rules |
 |---|---|---|---|---|
-| POST | `/sync/push` | Batch of up to 500 log and session operations, `Idempotency-Key`; per item `applied`, `duplicate`, `conflict` or `rejected` | `payload_too_large`, `idempotency_key_required`; per item `habit_logging_off` among others | R8, R13 |
-| GET | `/sync/pull?cursor=&limit=` | Changes since the cursor (categories, habits, reminders, logs, sessions, presets, period results, milestones, notifications), tombstones included | `invalid_cursor`, `sync_cursor_expired` | R13 |
+| POST | `/sync/push` | Batch of up to 500 log, session, stopwatch, session plan row and outcome metric reading operations, `Idempotency-Key`; per item `applied`, `duplicate`, `conflict` or `rejected` | `payload_too_large`, `idempotency_key_required`; per item `habit_archived` and `sensitive_consent_required` among others | R13 |
+| GET | `/sync/pull?cursor=&limit=` | Changes since the cursor (own subcategories, labels, habits, habit horizons, goals, goal metrics, metric readings, reminders, logs, sessions, presets, backlog stages and items, session plan rows, stopwatch runs, period results, milestones, notifications), tombstones included | `invalid_cursor`, `sync_cursor_expired` | R13 |
 
-Protocol: `/docs/architecture/offline-sync.md`.
-
-## Dashboard
-
-Common filters: `period=week|month|quarter`, `anchor=YYYY-MM-DD`,
-`category=<id>|none`, `kind=positive|negative`.
-
-| Method | Path | Purpose | Rules |
-|---|---|---|---|
-| GET | `/dashboard/summary` | KPIs: compliance, longest streak, habits at risk, coins, focus minutes | R5, R10, R18 |
-| GET | `/dashboard/habits` | Compliance per habit | |
-| GET | `/dashboard/categories` | Compliance per category | |
-| GET | `/dashboard/trend` | Weekly trend | |
-| GET | `/dashboard/heatmap?year=` | Day levels of the year | |
-| GET | `/dashboard/planned-vs-logged` | Planned versus focused minutes, timer and manual | R17 |
-| GET | `/dashboard/focus` | Focus minutes per habit and per category | R16 |
+Protocol: `api/docs/architecture/offline-sync.md`.
 
 ## Calendar integration
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
 | GET | `/integrations/calendar` | none | Connection status (no tokens) | | |
-| POST | `/integrations/google-calendar/connect` | | Authorization URL (`calendar.readonly`, state, PKCE) | `calendar_already_connected` | |
-| GET | `/integrations/google-calendar/callback` | | OAuth callback, redirects to the PWA | | |
+| POST | `/integrations/google-calendar/connect` | | Authorization URL (`calendar.readonly`, state, PKCE); optional `return_to` (`settings`, `today`, `habit_form`); allowed while the connection is `error` or `revoked` | `calendar_already_connected` | |
+| GET | `/integrations/google-calendar/callback` | | OAuth callback, redirects to the `return_to` screen; the same Google account keeps calendars, choices and links, another one replaces the connection and breaks the old links | | R14 |
 | DELETE | `/integrations/google-calendar` | | Disconnect, revoke, delete the cache, break links | `not_found` | R14 |
 | GET | `/integrations/calendar/sources` | page | Calendars of the account, with linked habits and events this week | `not_found` | |
-| PATCH | `/integrations/calendar/sources/{id}` | | Include or exclude a calendar | `not_found` | R14 |
-| POST | `/integrations/calendar/sync` | | Manual sync, once per minute | `rate_limited` | |
-| GET | `/calendar/series?search=&source=` | page | Series to link habits | | |
+| PATCH | `/integrations/calendar/sources/{id}` | | Include or exclude a calendar; excluding drops its events and keeps its linked series inactive, so including it again revives them | `not_found` | R14 |
+| POST | `/integrations/calendar/sync` | | Manual sync, once per minute | `not_found` (no active connection), `rate_limited` | |
+| GET | `/calendar/series?search=&source=` | page | Series to link habits; `held_by` names the active habit holding one | | |
 | GET | `/calendar/events?from=&to=&series=` | none | Cached instances (max 62 days) | `validation_error` | |
 
 ## Focus
@@ -158,51 +181,68 @@ Common filters: `period=week|month|quarter`, `anchor=YYYY-MM-DD`,
 | POST | `/focus/presets` | | Create | `validation_error` | |
 | PATCH | `/focus/presets/{id}` | | Update | `preset_not_editable` | |
 | DELETE | `/focus/presets/{id}` | | Delete | `preset_not_editable` | |
-| GET | `/focus/sessions?from=&to=&habit=&status=` | cursor | List | | |
-| POST | `/focus/sessions` | | Start (timer) or record (manual); suggests the block in progress | `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_session_running`, `focus_seconds_exceed_duration`, `habit_logging_off` | R8, R15, R16 |
-| PATCH | `/focus/sessions/{id}` | | Close, interrupt or edit | `focus_seconds_exceed_duration`, `stale_update` | R16 |
-| DELETE | `/focus/sessions/{id}` | | Tombstone | `not_found` | |
-| GET | `/focus/current-block?habit=` | none | Calendar instance in progress | `focus_habit_not_linked` | |
+| GET | `/focus/sessions?from=&to=&habit=&status=` | cursor | List | `invalid_cursor` | |
+| POST | `/focus/sessions` | | Start a timed session, attached to the block in progress or starting within 5 minutes (flow 16) | `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_no_block`, `focus_session_running`, `habit_archived` | R15, R16 |
+| PATCH | `/focus/sessions/{id}` | | Close, interrupt or edit; focused time stops at the block's end | `focus_seconds_exceed_duration`, `stale_update` | R16 |
+| DELETE | `/focus/sessions/{id}` | | Tombstone, with its plan rows | `not_found` | |
+| GET | `/focus/sessions/{id}/plan` | none | The session's plan rows, in order (rows are written through `/sync/push`) | `not_found` | R27 |
+| GET | `/focus/current-block?habit=` | none | The block in progress or starting within 5 minutes | `focus_habit_not_linked` | R15 |
+| GET | `/habits/{id}/backlog` | none | Stages and items of a calendar habit's backlog, in order (flow 15) | `backlog_needs_calendar_habit` | R27 |
+| POST | `/habits/{id}/backlog/stages` | | Add a stage at the end; answers the whole backlog | `validation_error`, `backlog_needs_calendar_habit`, `habit_archived`, `backlog_limit_reached` (30) | R27 |
+| POST | `/habits/{id}/backlog/items` | | Add an item at the end of its stage, and with `session` to that running session's plan; answers the whole backlog | `validation_error`, `backlog_needs_calendar_habit`, `habit_archived`, `backlog_limit_reached` (300), `plan_limit_reached` (20) | R27 |
+| PUT | `/habits/{id}/backlog/order` | | The whole order: every stage and item once | `validation_error`, `habit_archived` | R27 |
+| PATCH | `/backlog-stages/{id}` | | Rename | `validation_error`, `habit_archived` | R27 |
+| DELETE | `/backlog-stages/{id}` | | Delete; its items move to no stage | `habit_archived` | R27 |
+| PATCH | `/backlog-items/{id}` | | Edit title, stage or done (`done_at`) | `validation_error`, `habit_archived` | R27 |
+| DELETE | `/backlog-items/{id}` | | Soft delete; leaves the plan progress counts | `habit_archived` | R27 |
+
+## Stopwatch
+
+Flow 09: free habits whose unit or extra unit is `minutes`, one open run per
+user, instants from the device.
+
+| Method | Path | Pagination | Purpose | Main error codes | Rules |
+|---|---|---|---|---|---|
+| POST | `/stopwatch-runs` | | Start; idempotent by the client id | `stopwatch_already_running` (carries `existing_id`), `stopwatch_not_allowed`, `habit_archived`, `day_already_logged` | R28 |
+| GET | `/stopwatch-runs/current` | none | The open run, or `204` | | |
+| PATCH | `/stopwatch-runs/{id}` | | Pause or resume | `stopwatch_closed`, `stale_update` | R28 |
+| POST | `/stopwatch-runs/{id}/stop` | | Close and create the log (`source = stopwatch`) on the start day | `stopwatch_closed`, `habit_archived`, `day_already_logged` | R25, R28 |
+| POST | `/stopwatch-runs/{id}/discard` | | Close without a log | `stopwatch_closed` | R28 |
 
 ## Gamification
 
 | Method | Path | Pagination | Purpose | Main error codes | Rules |
 |---|---|---|---|---|---|
-| GET | `/wallet` | none | Balance, available freezes and their maximum, prices | | R18, R19 |
-| GET | `/wallet/transactions` | cursor | Coin transactions | | R18 |
+| GET | `/wallet` | none | Balance, available freezes and their maximum, prices, the coin table by frequency and result (`habit_coins`) and `horizon_bonus_coins` | | R18, R19 |
+| GET | `/wallet/transactions` | cursor | Coin transactions (with `horizon` on a horizon bonus) | `invalid_cursor` | R18 |
 | POST | `/store/streak-freezes/purchase` | | Buy a freeze (`Idempotency-Key`), at most `STREAK_FREEZE_MAX_AVAILABLE` (3) available | `insufficient_coins`, `freeze_limit_reached` | R19 |
-| POST | `/habits/{id}/streak-freeze` | | Protect a closed, failed period within 48 h | `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `period_already_protected` | R19 |
+| POST | `/habits/{id}/streak-freeze` | | Protect a closed, failed day of an eligible daily habit within 48 h | `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `period_already_protected`, `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken` | R19 |
+| POST | `/store/goal-locks/{horizon}/repurchase` | | Pay the sum of the open locks of a horizon and lift them all (`Idempotency-Key`); answers the wallet | `insufficient_coins`, `not_found` | R18 |
 
 ## Notifications and milestones
 
 | Method | Path | Pagination | Purpose | Rules |
 |---|---|---|---|---|
-| GET | `/notifications?unread=` | cursor | In-app notifications | |
+| GET | `/notifications?unread=` | cursor | In-app notifications: `milestone`, `report_ready`, `goal_closed`, `goal_progress`, `habit_horizon_closed`, `limit_proposal`, `export_ready`, `calendar_sync_error`, `calendar_link_broken` (flow 18); a malformed cursor answers `invalid_cursor` | R9, R11 |
 | POST | `/notifications/{id}/read` | | Mark read | |
 | POST | `/notifications/read-all` | | Mark all read | |
-| GET | `/milestones?unseen=&habit=` | page | Milestones (revoked excluded) | R9 |
+| GET | `/milestones?unseen=&habit=` | page | Milestones (revoked excluded): `threshold` and `threshold_unit`, `message` by kind and unit | R9 |
 | POST | `/milestones/{id}/seen` | | Mark seen | R9 |
 
 ## Reports
 
 | Method | Path | Pagination | Purpose | Rules |
 |---|---|---|---|---|
-| GET | `/reports/weekly` | page | List | R11 |
-| GET | `/reports/weekly/{week_start}` | | One report (per habit best streak; days due and met of the daily habits) | R11 |
-| POST | `/reports/weekly/{week_start}/read` | | Mark read | |
+| GET | `/reports?horizon=` | cursor | Closed reports of `week`, `month` or `quarter`, newest first, with the R29 summary of all habits (`validation_error` without a horizon, `invalid_cursor` for a malformed cursor) | R11, R29 |
+| GET | `/reports/{horizon}/current` | | Live report of the open period, built on request and never stored (`in_progress: true`, `id: null`) | R11, R29 |
+| GET | `/reports/{horizon}/{period_start}` | | One report: habit lines, groups, heatmap, goals, coins and breakdown; `validation_error` when `period_start` does not start a period of the horizon, `not_found` when there is no report | R11, R29 |
+| POST | `/reports/{horizon}/{period_start}/read` | | Mark read (idempotent) | R11 |
 
-## Import
-
-| Method | Path | Purpose | Main error codes | Rules |
-|---|---|---|---|---|
-| GET | `/imports/habits/template` | CSV template (`text/csv`) | | R20 |
-| POST | `/imports/habits` | Upload (multipart, 1 MB, 500 rows), validate, preview; creates nothing | `payload_too_large`, `unsupported_media_type`, `import_too_many_rows`, `import_invalid_encoding`, `import_invalid_header` | R20 |
-| POST | `/imports/{id}/confirm` | Create the habits (`mode = all` or `valid_only`) | `import_has_errors`, `import_expired`, `import_already_confirmed` | R20 |
-| GET | `/imports/{id}` | Job status and report | `not_found` | R20 |
+The device pools any filter from the habit lines with the R29 rule (flow 17).
 
 ## Rate limit scopes
 
-`anon`, `user`, `sync`, `calendar_sync`, `calendar_connect`, `export`,
-`import`, `purchase`, `account_delete`, `account_restore`, plus the allauth scopes (`login`,
+`anon`, `internal`, `user`, `sync`, `calendar_sync`, `calendar_connect`, `export`,
+`purchase`, `account_delete`, `account_restore`, plus the allauth scopes (`login`,
 `login_failed`, `signup`, `confirm_email`, `reset_password`). Values:
-`README.md`.
+`conventions.md`, "Rate limiting".

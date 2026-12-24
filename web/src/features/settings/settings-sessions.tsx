@@ -1,16 +1,13 @@
-import { SupportingText } from '@/shared/ui/atoms/supporting-text';
-import { Stack } from '@/shared/ui/atoms/stack';
+import { Button, ListRow, ListSection, PageLoading, Stack, Text } from '@mikairo/ui';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MonitorSmartphone } from 'lucide-react';
+import { LogOut, MonitorSmartphone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useMe } from '@/features/account/use-me';
 import { allauth } from '@/features/auth/allauth';
 import { queryKeys } from '@/shared/api/query-keys';
+import { useOnline } from '@/shared/hooks/use-online';
 import { formatInstant } from '@/shared/lib/dates';
-import { Button } from '@/shared/ui/atoms/button';
-import { ListRow, ListSection } from '@/shared/ui/molecules/list-row';
-import { toast } from '@/shared/ui/organisms/toast-store';
-import { PageSkeleton } from '@/shared/ui/templates/page-skeleton';
+import { toast } from '@mikairo/ui';
 
 interface AuthSession {
   id: number | string;
@@ -22,12 +19,13 @@ interface AuthSession {
 }
 
 /**
- * Active sessions (allauth `auth/sessions`), composed from ListSection and
- * Button: list the open sessions and sign out everywhere else.
+ * Settings › Sessions (flow 04, decision 7): the open sessions of allauth with their device and
+ * last activity, "Sign out" on each other device and "Sign out on the other devices".
  */
 export function SettingsSessions() {
-  const { t, i18n } = useTranslation('settings');
+  const { t, i18n } = useTranslation(['settings', 'common']);
   const me = useMe();
+  const online = useOnline();
   const client = useQueryClient();
   const sessions = useQuery({
     queryKey: queryKeys.auth.sessions(),
@@ -38,17 +36,17 @@ export function SettingsSessions() {
         }
       ).data ?? [],
   });
-  const endOthers = useMutation({
+  const end = useMutation({
     mutationFn: (ids: (number | string)[]) =>
       allauth('DELETE', '/auth/browser/v1/auth/sessions', { sessions: ids }),
-    onSuccess: () => {
-      toast.success(t('sessions.ended'));
+    onSuccess: (_result, ids) => {
+      toast(ids.length > 1 ? t('sessions.ended') : t('edit.sessionEnded'));
       return client.invalidateQueries({ queryKey: queryKeys.auth.sessions() });
     },
   });
-  if (sessions.isPending) return <PageSkeleton />;
+  if (sessions.isPending) return <PageLoading label={t('sessions.title')} />;
   const list = sessions.data ?? [];
-  const others = list.filter((s) => !s.is_current);
+  const others = list.filter((session) => !session.is_current);
   const when = (seconds?: number) =>
     seconds
       ? formatInstant(
@@ -58,37 +56,70 @@ export function SettingsSessions() {
           { dateStyle: 'medium', timeStyle: 'short' },
         )
       : '';
+  const offline = online
+    ? {}
+    : ({ disabled: true, disabledReason: t('common:onlineOnly') } as const);
   return (
-    <Stack gap="6">
+    <Stack gap={6}>
       <ListSection title={t('sessions.title')} footer={t('sessions.help')}>
-        {list.map((session) => (
-          <ListRow
-            key={session.id}
-            icon={<MonitorSmartphone size={18} strokeWidth={1.75} aria-hidden="true" />}
-            title={
-              session.is_current
-                ? t('sessions.current')
-                : (session.user_agent ?? t('sessions.unknown'))
-            }
-            subtitle={
-              session.last_seen_at
-                ? t('sessions.lastSeen', { time: when(session.last_seen_at) })
-                : undefined
-            }
-          />
-        ))}
+        {list.map((session) => {
+          const name = session.user_agent ?? t('sessions.unknown');
+          const lastSeen = session.last_seen_at
+            ? t('sessions.lastSeen', { time: when(session.last_seen_at) })
+            : undefined;
+          return session.is_current ? (
+            <ListRow
+              key={session.id}
+              as="li"
+              divider
+              icon={MonitorSmartphone}
+              title={t('sessions.current')}
+              description={name}
+            />
+          ) : (
+            <ListRow
+              key={session.id}
+              as="li"
+              divider
+              icon={MonitorSmartphone}
+              title={name}
+              description={lastSeen}
+              control="button"
+              action={
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={LogOut}
+                  aria-label={t('edit.signOutDevice', { device: name })}
+                  {...(end.isPending &&
+                  end.variables.length === 1 &&
+                  end.variables[0] === session.id
+                    ? { loading: true, loadingReason: t('edit.signingOut') }
+                    : offline)}
+                  onClick={() => end.mutate([session.id])}
+                >
+                  {t('profile.signOut')}
+                </Button>
+              }
+            />
+          );
+        })}
       </ListSection>
-      {others.length > 0 ? (
+      {others.length > 1 ? (
         <Button
           variant="dangerGhost"
-          loading={endOthers.isPending}
-          onClick={() => endOthers.mutate(others.map((s) => s.id))}
+          {...(end.isPending && end.variables.length > 1
+            ? { loading: true, loadingReason: t('edit.signingOut') }
+            : offline)}
+          onClick={() => end.mutate(others.map((session) => session.id))}
         >
           {t('sessions.endOthers')}
         </Button>
-      ) : (
-        <SupportingText size="sm">{t('sessions.empty')}</SupportingText>
-      )}
+      ) : others.length === 0 ? (
+        <Text as="p" variant="bodySm" tone="muted">
+          {t('sessions.empty')}
+        </Text>
+      ) : null}
     </Stack>
   );
 }

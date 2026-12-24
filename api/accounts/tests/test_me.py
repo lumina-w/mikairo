@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from accounts.services.deletion import purge_due_accounts
+from accounts.tests.test_onboarding import ready_to_complete
 from conftest import AUTH, PASSWORD, login
 from core.models import AuditAction, AuditLog
 
@@ -21,13 +22,17 @@ USER_FIELDS = {
     "locale",
     "timezone",
     "week_start_day",
+    "week_starts",
     "theme",
     "email_verified",
     "has_password",
     "sensitive_data_consent",
+    "privacy_policy_version",
+    "privacy_policy_current",
+    "birth_date",
     "onboarding_completed_at",
     "notify_focus_phase_end",
-    "notify_weekly_report",
+    "notify_reports",
     "created_at",
     "updated_at",
 }
@@ -82,16 +87,14 @@ class TestPatchMe:
                 "password": PASSWORD,
                 "privacy_policy_version": "1",
                 "accept_privacy_policy": True,
+                "sensitive_data_consent": True,
             },
             content_type="application/json",
             HTTP_ACCEPT_LANGUAGE="en",
         )
         created = User.objects.get(email="sin@example.com")
-        assert (created.locale, created.timezone, created.sensitive_data_consent_at) == (
-            "en",
-            "UTC",
-            None,
-        )
+        assert (created.locale, created.timezone) == ("en", "UTC")
+        assert created.sensitive_data_consent_at is not None
 
     def test_email_and_server_fields_are_not_writable(self, auth_client, user):
         response = auth_client.patch(
@@ -187,6 +190,23 @@ class TestDeleteMe:
         assert AuditLog.objects.filter(user=user, action=AuditAction.ACCOUNT_DELETE).exists()
         assert "deleted" in mail.outbox[-1].subject.lower()
 
+    def test_only_the_deletion_is_rate_limited(self, user, monkeypatch):
+        from core.throttling import ScopedThrottle
+
+        monkeypatch.setattr(
+            ScopedThrottle,
+            "THROTTLE_RATES",
+            {**ScopedThrottle.THROTTLE_RATES, "account_delete": "1/hour"},
+        )
+        client = _reauthenticated_client(user)
+        wrong = {"confirm_email": "someone@else.test"}
+        assert (
+            client.delete("/api/v1/me", wrong, content_type="application/json").status_code == 400
+        )
+        response = client.delete("/api/v1/me", wrong, content_type="application/json")
+        assert response.status_code == 429 and response.json()["code"] == "rate_limited"
+        assert client.get("/api/v1/me").status_code == 200
+
     def test_purge_removes_the_account_and_keeps_anonymized_audit(self, user):
         client = _reauthenticated_client(user)
         client.delete("/api/v1/me", {"confirm_email": user.email}, content_type="application/json")
@@ -201,9 +221,10 @@ class TestOnboardingAndAlerts:
     def test_new_accounts_start_without_onboarding_and_with_alerts_on(self, auth_client):
         body = auth_client.get("/api/v1/me").json()
         assert body["onboarding_completed_at"] is None
-        assert body["notify_focus_phase_end"] is True and body["notify_weekly_report"] is True
+        assert body["notify_focus_phase_end"] is True and body["notify_reports"] is True
 
     def test_onboarding_completed_is_idempotent_and_can_be_cleared(self, auth_client, user):
+        ready_to_complete(user)
         first = auth_client.patch("/api/v1/me", {"onboarding_completed": True}, format="json")
         stamp = first.json()["onboarding_completed_at"]
         assert first.status_code == 200 and stamp is not None
@@ -224,18 +245,18 @@ class TestOnboardingAndAlerts:
     def test_alert_preferences_are_stored(self, auth_client, user):
         response = auth_client.patch(
             "/api/v1/me",
-            {"notify_focus_phase_end": False, "notify_weekly_report": False},
+            {"notify_focus_phase_end": False, "notify_reports": False},
             format="json",
         )
         body = response.json()
-        assert (body["notify_focus_phase_end"], body["notify_weekly_report"]) == (False, False)
+        assert (body["notify_focus_phase_end"], body["notify_reports"]) == (False, False)
         user.refresh_from_db()
-        assert not user.notify_focus_phase_end and not user.notify_weekly_report
+        assert not user.notify_focus_phase_end and not user.notify_reports
 
     def test_invalid_preference_answers_a_field_error(self, auth_client):
-        response = auth_client.patch("/api/v1/me", {"notify_weekly_report": "maybe"}, format="json")
+        response = auth_client.patch("/api/v1/me", {"notify_reports": "maybe"}, format="json")
         assert response.status_code == 400
-        assert "notify_weekly_report" in response.json()["errors"]
+        assert "notify_reports" in response.json()["errors"]
 
     def test_migration_marks_existing_accounts_as_onboarded(self, user):
         import importlib
@@ -253,6 +274,69 @@ class TestOnboardingAndAlerts:
         from accounts.services.export import export_profile
 
         row = export_profile(user)[0]
-        assert {"onboarding_completed_at", "notify_focus_phase_end", "notify_weekly_report"} <= set(
-            row
+        assert {"onboarding_completed_at", "notify_focus_phase_end", "notify_reports"} <= set(row)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_purge_commits_for_an_account_with_hard_deleted_rows():
+    """Cascaded reminders and notifications write tombstones on delete; the purge
+    must still commit (deferred foreign keys are checked at commit, not here)."""
+    from datetime import time
+
+    from accounts.tests.factories import UserFactory
+    from core.enums import NotificationType
+    from core.models import SyncTombstone
+    from habits.models import Reminder
+    from notifications.models import Notification
+    from tracking.tests.helpers import TODAY, make_habit
+
+    user = UserFactory()
+    habit = make_habit(user, TODAY)
+    Reminder.objects.create(user=user, habit=habit, local_time=time(8, 0))
+    Notification.objects.create(user=user, type=NotificationType.MILESTONE)
+    User.objects.filter(id=user.id).update(purge_after=timezone.now() - timedelta(days=1))
+
+    assert purge_due_accounts() == 1
+    assert not User.objects.filter(id=user.id).exists()
+    assert not SyncTombstone.objects.filter(user_id=user.id).exists()
+
+
+def _google_client(user, seconds_ago: float) -> Client:
+    """A session whose last authentication was a Google sign-in `seconds_ago`."""
+    import time
+
+    client = Client()
+    client.force_login(user)
+    session = client.session
+    session["account_authentication_methods"] = [
+        {"method": "socialaccount", "at": time.time() - seconds_ago, "provider": "google"}
+    ]
+    session["account_authentication_methods_user"] = str(user.pk)
+    session.save()
+    return client
+
+
+class TestDeleteMeWithGoogle:
+    def test_a_recent_google_sign_in_reauthenticates_an_account_without_password(self, user):
+        user.set_unusable_password()
+        user.save()
+        response = _google_client(user, 10).delete(
+            "/api/v1/me", {"confirm_email": user.email}, content_type="application/json"
         )
+        assert response.status_code == 202
+
+    def test_an_old_google_sign_in_does_not(self, user, settings):
+        user.set_unusable_password()
+        user.save()
+        response = _google_client(user, 301).delete(
+            "/api/v1/me", {"confirm_email": user.email}, content_type="application/json"
+        )
+        assert response.status_code == 401
+        assert response.json()["code"] == "reauthentication_required"
+
+    def test_an_account_with_password_still_needs_the_password(self, user):
+        response = _google_client(user, 10).delete(
+            "/api/v1/me", {"confirm_email": user.email}, content_type="application/json"
+        )
+        assert response.status_code == 401
+        assert response.json()["code"] == "reauthentication_required"

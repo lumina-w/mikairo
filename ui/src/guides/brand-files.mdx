@@ -1,0 +1,282 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { PracticeExample, PreviewCell } from '@/foundations/blocks';
+
+<Meta title="Guides/Brand files" />
+
+# Brand files
+
+Mi Kairo publishes five browser and installation icons, one scalable interface mark and one share card per product language. Web, page and docs share the files from `@mikairo/ui/brands/*`. See [Brand](?path=/docs/foundations-brand--docs) for how to use the marks.
+
+## Files
+
+<table>
+  <thead>
+    <tr>
+      <th>File</th>
+      <th>Format and size</th>
+      <th>Use</th>
+      <th>Preview</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <a href="/brands/apple-touch-icon.png">apple-touch-icon.png</a>
+        <code className="block break-all">@mikairo/ui/brands/apple-touch-icon.png</code>
+      </td>
+      <td>PNG, 180 × 180</td>
+      <td>iOS and iPadOS home screen, opaque background</td>
+      <PreviewCell>
+        <img src="/brands/apple-touch-icon.png" width={48} height={48} alt="" />
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <a href="/brands/favicon.ico">favicon.ico</a>
+        <code className="block break-all">@mikairo/ui/brands/favicon.ico</code>
+      </td>
+      <td>ICO, 16 × 16, 32 × 32, 48 × 48</td>
+      <td>Browser tabs, bookmarks and browser shortcuts</td>
+      <PreviewCell>
+        <div className="flex min-w-max items-center gap-3">
+          <img src="/brands/favicon.ico" width={16} height={16} alt="" />
+          <img src="/brands/favicon.ico" width={32} height={32} alt="" />
+          <img src="/brands/favicon.ico" width={48} height={48} alt="" />
+        </div>
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <a href="/brands/icon-192.png">icon-192.png</a>
+        <code className="block break-all">@mikairo/ui/brands/icon-192.png</code>
+      </td>
+      <td>PNG, 192 × 192</td>
+      <td>Manifest, any</td>
+      <PreviewCell>
+        <img src="/brands/icon-192.png" width={48} height={48} alt="" />
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <a href="/brands/icon-512.png">icon-512.png</a>
+        <code className="block break-all">@mikairo/ui/brands/icon-512.png</code>
+      </td>
+      <td>PNG, 512 × 512</td>
+      <td>Manifest, any, high-resolution installation surfaces</td>
+      <PreviewCell>
+        <img src="/brands/icon-512.png" width={48} height={48} alt="" />
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <a href="/brands/icon-maskable-512.png">icon-maskable-512.png</a>
+        <code className="block break-all">@mikairo/ui/brands/icon-maskable-512.png</code>
+      </td>
+      <td>PNG, 512 × 512</td>
+      <td>Manifest, maskable, Android adaptive home screen</td>
+      <PreviewCell>
+        <img src="/brands/icon-maskable-512.png" width={48} height={48} alt="" />
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <a href="/brands/mark.svg">mark.svg</a>
+        <code className="block break-all">@mikairo/ui/brands/mark.svg</code>
+      </td>
+      <td>SVG, scalable</td>
+      <td>
+        Scalable source of the isotype treatments in{' '}
+        <a href="?path=/docs/foundations-brand--docs">Brand</a>; the{' '}
+        <a href="?path=/docs/atoms-logo--docs">Logo</a> atom draws the same geometry inline
+      </td>
+      <PreviewCell>
+        <div data-theme="light" className="inline-flex bg-surface rounded-control p-2">
+          <img src="/brands/mark.svg" width={48} height={48} alt="" />
+        </div>
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <a href="/brands/social-card-en.png">social-card-en.png</a>
+        <code className="block break-all">@mikairo/ui/brands/social-card-en.png</code>
+      </td>
+      <td>PNG, 1200 × 630, at most 300 KB</td>
+      <td>Open Graph and X share card, English</td>
+      <PreviewCell>
+        <img src="/brands/social-card-en.png" width={96} height={50} alt="" />
+      </PreviewCell>
+    </tr>
+    <tr>
+      <td>
+        <a href="/brands/social-card-es.png">social-card-es.png</a>
+        <code className="block break-all">@mikairo/ui/brands/social-card-es.png</code>
+      </td>
+      <td>PNG, 1200 × 630, at most 300 KB</td>
+      <td>Open Graph and X share card, Spanish</td>
+      <PreviewCell>
+        <img src="/brands/social-card-es.png" width={96} height={50} alt="" />
+      </PreviewCell>
+    </tr>
+  </tbody>
+</table>
+
+The ICO holds three separately rendered frames: 16 px for standard browser tabs, 32 px for higher-density tabs and 48 px for larger browser and shortcut surfaces. The browser selects the frame it needs.
+
+Every file comes from the same 24 × 24 vector mark, drawn in the on-action color on the action color, so its stroke width and geometry stay proportional at every size:
+
+- **Regular icons and ICO:** a full circle, transparent outside it, with the mark at most 72 percent of the icon.
+- **Apple touch icon:** an opaque square, with the mark at most 75 percent of the icon.
+- **Maskable icon:** an opaque square, with the mark's diagonal at 72 percent of the icon, inside the central safe circle with a diameter of 80 percent.
+
+Each mark is rounded down to an even margin, so the ring sits on the exact centre of every frame. The Apple touch and maskable icons stay square because iOS and the launcher apply their own rounded or circular mask: a circle drawn inside would leave black corners on iOS or be cut by the mask.
+
+## In a page
+
+Web, page and docs use the same set of files. During development and build, the library sync script materializes the shared files in each consumer's ignored `public/brands/` directory. Each origin serves its own offline-compatible URLs and owns its own manifest and start URL.
+
+The document head references the multi-resolution favicon and the Apple touch icon. Use the same URLs at each origin. The manifest URL in the example is the owning site's own manifest; adjust it to the consumer's configured route.
+
+```html
+<link
+  rel="icon"
+  href="/brands/favicon.ico"
+  sizes="16x16 32x32 48x48"
+  type="image/vnd.microsoft.icon"
+/>
+<link rel="apple-touch-icon" href="/brands/apple-touch-icon.png" sizes="180x180" />
+<link rel="manifest" href="/manifest.webmanifest" />
+```
+
+A manifest uses the three icons below, with `theme_color` equal to the `action` color token and `background_color` equal to the `bg` token. Web and page have a manifest; docs links only the favicon and the Apple touch icon. The two regular PNG sizes meet Chromium's installation requirements; the 512 px maskable file provides the adaptive Android treatment. [Chrome web app manifest guidance](https://web.dev/learn/pwa/web-app-manifest).
+
+```json
+{
+  "icons": [
+    { "src": "/brands/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brands/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/brands/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
+```
+
+A page in a given language points its share tags at the card of that language, with an absolute URL and a text alternative that describes the card:
+
+```html
+<meta property="og:image" content="https://example.com/brands/social-card-es.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="…" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://example.com/brands/social-card-es.png" />
+```
+
+## Regenerating
+
+The six icon files have two masters: the geometry in `src/brands/source/mark.svg` and the `action` and `on-action` color tokens in `src/tokens/tokens.json`. The master mark's stroke must be the light `action` color; the generator stops otherwise. After changing either master:
+
+1. Run `pnpm --filter @mikairo/ui run brand:build` from the repository root.
+2. Commit the regenerated files in `src/brands/generated/`.
+
+The share cards are composed outside the generator. Replace `src/brands/source/social-card-en.png` or `social-card-es.png` and run the same command: it publishes them unchanged and stops when a card is not a PNG of 1200 × 630 px or weighs more than 300 KB.
+
+The library build runs `brand:check` first, so a master changed without regenerating fails the build until the files match. The three lockups in `src/brands/source/` (`mikairo-logo.svg`, `mikairo-logo-dark.svg` and `mikairo-logo-on-action.svg`) are not brand files: they ship through `@mikairo/ui/assets` and are documented in [Brand](?path=/docs/foundations-brand--docs).
+
+The consumer configurations invoke `ui/scripts/sync-brand-files.mjs` with `web`, `page` or `docs` as the consumer name during development and build. The script copies the canonical generated files, removes stale generated files and leaves each consumer's other public files intact. The generated copy is excluded from Git.
+
+For package setup and framework-specific styles, see [Installation](?path=/docs/guides-installation--docs).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Use the ICO for the document favicon and the PNG touch icon for iOS.
+        <PracticeExample>
+          <div className="flex items-center gap-inline">
+            <img src="/brands/favicon.ico" width={16} height={16} alt="" />
+            <img src="/brands/apple-touch-icon.png" width={48} height={48} alt="" />
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Commit separate 16 px and 32 px favicon PNGs alongside the multi-resolution ICO.
+        <PracticeExample>
+          <code>
+            {'favicon-16.png'}
+            <br />
+            {'favicon-32.png'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the 192 and 512 px regular icons and the 512 px maskable icon in the manifest.
+        <PracticeExample>
+          <div className="flex items-center gap-inline">
+            <img src="/brands/icon-192.png" width={32} height={32} alt="" />
+            <img src="/brands/icon-512.png" width={32} height={32} alt="" />
+            <img src="/brands/icon-maskable-512.png" width={32} height={32} alt="" />
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Upscale a favicon for an installation surface.
+        <PracticeExample>
+          <code>16 × 16 → 512 × 512</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the library's Logo atom for interface branding.
+        <PracticeExample mode="light">
+          <div className="flex items-center gap-inline">
+            <img src="/brands/mark.svg" width={24} height={24} alt="" />
+            {'Mi Kairo'}
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Use the 512 px PWA bitmap as a navbar or footer symbol.
+        <PracticeExample mode="light">
+          <div className="flex items-center gap-inline">
+            <img src="/brands/icon-512.png" width={24} height={24} alt="" />
+            {'Mi Kairo'}
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Regenerate the central assets and let each build materialize its local copies.
+        <PracticeExample>
+          <code>pnpm --filter @mikairo/ui run brand:build</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Keep manually maintained icon copies in individual consumers.
+        <PracticeExample>
+          <code>
+            {'web/public/icons/'}
+            <br />
+            {'page/public/icons/'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

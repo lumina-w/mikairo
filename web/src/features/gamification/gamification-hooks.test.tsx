@@ -93,9 +93,7 @@ describe('streak freeze (R19)', () => {
     expect(applied.period.protected_by_freeze).toBe(true);
     expect((await db.period_results.get(offer.id))?.protected_by_freeze).toBe(true);
     await waitFor(() => expect(result.current.offers).toHaveLength(0));
-    await waitFor(() =>
-      expect(result.current.history.data?.[0]?.reason).toBe('streak_freeze_purchase'),
-    );
+    await waitFor(() => expect(result.current.history.data?.[0]?.reason).toBe('freeze_purchase'));
   });
 
   it('refuses a purchase at the maximum of available freezes without charging', async () => {
@@ -123,16 +121,12 @@ describe('milestones (R8, R9)', () => {
   const base = gamificationDb.milestones[0] as S['Milestone'];
 
   it('computes the next threshold and the variant', () => {
-    expect(nextThreshold(7)).toBe(14);
-    expect(nextThreshold(365)).toBeNull();
+    expect(nextThreshold('days', 7)).toBe(14);
+    expect(nextThreshold('days', 365)).toBeNull();
+    expect(nextThreshold('weeks', 4)).toBe(12);
+    expect(nextThreshold('months', 12)).toBeNull();
     expect(milestoneVariant(base, undefined)).toBe('build');
     expect(milestoneVariant(base, { kind: 'negative' } as S['Habit'])).toBe('quit');
-    expect(
-      milestoneVariant({ ...base, threshold_days: 30 }, {
-        kind: 'positive',
-        archived_reason: 'auto_consolidated',
-      } as S['Habit']),
-    ).toBe('consolidated');
   });
 
   it('queues unseen milestones from the server and marks them seen', async () => {
@@ -157,7 +151,7 @@ describe('notifications', () => {
     );
     await waitFor(() => expect(result.current.unread.data).toHaveLength(2));
     const first = result.current.unread.data?.[0] as AppNotification;
-    expect(first.type).toBe('weekly_report');
+    expect(first.type).toBe('report_ready');
     await result.current.read.mutateAsync(first.id);
     await waitFor(() => expect(result.current.unread.data).toHaveLength(1));
     await result.current.readAll.mutateAsync();
@@ -167,11 +161,10 @@ describe('notifications', () => {
     const notice = (type: AppNotification['type'], payload: Record<string, unknown>) =>
       ({ id: 'n', type, payload, read_at: null, created_at: '' }) as AppNotification;
     expect(noticeTarget(notice('milestone', { habit_id: 'h1' }))).toBe('/habits/h1');
-    expect(noticeTarget(notice('habit_consolidated', {}))).toBeNull();
-    expect(noticeTarget(notice('weekly_report', { week_start: '2026-11-09' }))).toBe(
-      '/report/2026-11-09',
-    );
-    expect(noticeTarget(notice('weekly_report', {}))).toBeNull();
+    expect(
+      noticeTarget(notice('report_ready', { horizon: 'month', period_start: '2026-11-01' })),
+    ).toBe('/reports/month/2026-11-01');
+    expect(noticeTarget(notice('report_ready', {}))).toBeNull();
     expect(noticeTarget(notice('calendar_link_broken', {}))).toBe('/settings/calendar');
     expect(noticeTarget(notice('calendar_sync_error', {}))).toBe('/settings/calendar');
   });

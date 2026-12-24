@@ -20,6 +20,7 @@
     "test": "bash ../scripts/node-container.sh page -- vitest run",
     "test:coverage": "bash ../scripts/node-container.sh page -- vitest run --coverage",
     "test:e2e": "bash ../scripts/node-container.sh page -- playwright test",
+    "social-cards": "bash ../scripts/node-container.sh page -- node scripts/social-cards.mjs",
     "lint:fix": "bash ../scripts/node-container.sh page -- eslint . --fix",
     "test:unit": "bash ../scripts/node-container.sh page -- vitest run",
     "clean": "rm -rf dist .astro coverage playwright-report test-results .turbo node_modules",

@@ -1,0 +1,427 @@
+import { Coins, Flame, Target, Timer, TriangleAlert } from 'lucide-react';
+import { KpiCard } from '@/components/molecules/kpi-card';
+import * as KpiCardStories from './kpi-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={KpiCardStories} />
+
+# KpiCard
+
+## Overview
+
+**Status:** `beta`
+
+A KPI card shows one indicator as a figure, such as the overall completion of the week, the longest streak or the focus minutes: a label row with an icon, the value in large tabular figures and an optional delta line that explains it, such as "+6 pts vs. week 44". It is text, never a control: it takes no focus, and its words carry every meaning its colours repeat.
+
+KpiCard renders no other component of the library: the `icon` the product passes is drawn as a decorative 14 px glyph (`icon-kpi`) before the label, with the stroke of [Icon](?path=/docs/atoms-icon--docs), since 14 px sits between the Icon sizes. The card formats the value itself with `Intl.NumberFormat`, from `value`, `locale` and `numberFormat`. It is built for the KPI rows of the dashboard and the habit detail, which no screen shows yet; no other component of the library renders it.
+
+## When to use
+
+- **One figure that sums up a period:** a rate, a count, a streak or the coins earned, with a word on how it moves.
+- **The state of one item among a few:** Use a [StatusPill](?path=/docs/atoms-statuspill--docs).
+- **Progress towards a goal:** Use a [ProgressBar](?path=/docs/atoms-progressbar--docs) or a [ProgressRing](?path=/docs/atoms-progressring--docs), which show how far is left.
+- **An answer the person can change:** Use a [SummaryCard](?path=/docs/molecules-summarycard--docs), which carries an action.
+
+## Anatomy
+
+1. **Card:** a `div` with a 1 px `border`, the `card` radius, 16 px of padding on the sides and 14 px above and below, and its three lines 4 px apart.
+2. **Icon:** the Lucide glyph of `icon` at 14 px (`icon-kpi`), with the 1.75 stroke of [Icon](?path=/docs/atoms-icon--docs), hidden from assistive technology, 6 px before the label, in the colour of `iconTone` or of the label.
+3. **Label:** the `label`, 12 px (`font-size-xs`) at the `medium` weight in `fg-muted`, on one line cut with an ellipsis when it does not fit.
+4. **Value:** `value` formatted with `Intl.NumberFormat(locale, numberFormat)`, in the `kpi` font size (28 px on a 34 px line, `-0.02em` tracking) at the `semibold` weight, with tabular figures.
+5. **Delta:** the optional `delta`, 12 px at the `medium` weight, in the colour of `deltaTone`. Without `delta` the card has two lines.
+
+<ThemePreview of={KpiCardStories.Playground} layout="light" />
+
+## Variants
+
+The card on `surface` or on gold for coins, with a delta tone that repeats what its words say and an icon tone that marks the indicator.
+
+### Default
+
+The card on `surface` with a `border`, the label in `fg-muted`.
+
+**When to use:** every indicator but the coins earned.
+
+**When not to use:** the coins of the period; use `coins`.
+
+<ThemePreview of={KpiCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Border', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Label', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+### Coins
+
+`variant="coins"` puts the card on `reward-subtle` with a transparent border, and the label and the icon in `reward-text`. The value stays in `fg`.
+
+**When to use:** the coins earned in the period, the one reward figure of a KPI row.
+
+**When not to use:** any other figure; gold is kept for rewards.
+
+<ThemePreview of={KpiCardStories.CoinsEarned} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', token: '--mk-color-reward-subtle', utility: 'bg-reward-subtle' },
+    { part: 'Label and icon', token: '--mk-color-reward-text', utility: 'text-reward-text' },
+  ]}
+/>
+
+### Neutral delta
+
+`deltaTone="neutral"`, the default: a detail of the figure, such as "14 h · 17 sessions", in `fg-muted`.
+
+**When to use:** a delta that adds a detail and says nothing better or worse.
+
+**When not to use:** a change the person should notice; use `improvement` or `risk`.
+
+<ThemePreview of={KpiCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Delta', token: '--mk-color-fg-muted', utility: 'text-fg-muted' }]}
+/>
+
+### Improvement delta
+
+`deltaTone="improvement"`: the figure got better, such as "+6 pts vs. week 44", in `success-text`.
+
+**When to use:** a figure that improved against the period before.
+
+**When not to use:** a figure that stayed the same; use `neutral`.
+
+<ThemePreview of={KpiCardStories.Improvement} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Delta', token: '--mk-color-success-text', utility: 'text-success-text' }]}
+/>
+
+### Risk delta
+
+`deltaTone="risk"`: something needs attention, such as the names of the habits at risk, in `warning-text`.
+
+**When to use:** a figure the person should act on.
+
+**When not to use:** to scold; the words say what needs attention.
+
+<ThemePreview of={KpiCardStories.Risk} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Delta', token: '--mk-color-warning-text', utility: 'text-warning-text' }]}
+/>
+
+### Icon tones
+
+`iconTone` colours the icon alone: `action` for completion, `streak` for streaks and focus, `warning` for risk and `reward` for coins, each its `-text` role. Without it the icon takes the colour of the label. The icon is decorative, so its colour carries no meaning of its own.
+
+**When to use:** a row of cards, so each indicator is found at a glance.
+
+**When not to use:** to say that a figure is good or bad; that is the words of the delta.
+
+<ThemePreview of={KpiCardStories.DashboardRow} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon, action', token: '--mk-color-action-text' },
+    { part: 'Icon, streak', token: '--mk-color-streak-text' },
+    { part: 'Icon, warning', token: '--mk-color-warning-text' },
+    { part: 'Icon, reward', token: '--mk-color-reward-text' },
+  ]}
+/>
+
+## Sizes
+
+KpiCard has one size; it fills the width its layout gives it.
+
+### Default
+
+It never sets a width of its own, so the product lays the cards in a grid (two columns on a phone, five on a desktop dashboard) and passes a grid span in `className`, such as the coins card across both columns. Its height follows its lines, so a card without a delta is one line shorter.
+
+**When to use:** every indicator, in a grid cell.
+
+**When not to use:** a figure inside a sentence or a row; write it in the text.
+
+<ThemePreview of={KpiCardStories.Streak} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', token: '--mk-space-4', utility: 'px-4 py-3.5' },
+    { part: 'Gap between lines', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Gap after the icon', utility: 'gap-1.5', value: '6 px' },
+    { part: 'Icon', token: '--mk-size-icon-kpi', value: '14 px' },
+  ]}
+/>
+
+## States
+
+KpiCard is never interactive: it has no hover, focus, pressed or disabled look. Its states follow what it is given.
+
+### Rest
+
+The card with a neutral delta.
+
+**When to use:** every indicator with a line that explains it.
+
+**When not to use:** a figure with nothing to add; leave the delta out.
+
+<ThemePreview of={KpiCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Value', token: '--mk-color-fg', utility: 'text-fg tabular-nums' }]}
+/>
+
+### Without a delta
+
+No `delta` is passed: the card shows the label and the value only.
+
+**When to use:** a figure that explains itself, such as the coins balance.
+
+**When not to use:** a figure whose change matters; pass the delta.
+
+<ThemePreview of={KpiCardStories.WithoutDelta} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Delta', value: 'left out' }]} />
+
+### Long label
+
+The label does not fit on one line: it is cut with an ellipsis after the icon, and the full label is still read by assistive technology.
+
+**When to use:** shown by itself when a translated label is long.
+
+**When not to use:** to write a sentence as the label; keep it to two or three words.
+
+<ThemePreview of={KpiCardStories.LongLabel} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label', utility: 'truncate whitespace-nowrap', value: 'one line' }]}
+/>
+
+### Another locale
+
+The value is formatted for the locale the product passes, here `es-CO`, with its own decimal and percent signs.
+
+**When to use:** every card; pass the person's locale.
+
+**When not to use:** to format the value by hand; pass `numberFormat`.
+
+<ThemePreview of={KpiCardStories.Spanish} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Value', value: 'Intl.NumberFormat(locale)' }]} />
+
+## Responsive
+
+The card fills its grid cell at every size; the product decides how many cells a row has.
+
+### Phone
+
+Below 768 px the KPI row has two columns, and the coins card spans both.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={KpiCardStories.DashboardRow} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Grid', utility: 'grid-cols-2 col-span-2', value: 'set by the product' }]}
+/>
+
+### Tablet
+
+From 768 px the cells are wider; a long label shows more before its ellipsis.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={KpiCardStories.LongLabel} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', utility: 'min-w-0', value: 'width of the cell' }]}
+/>
+
+### Desktop
+
+From 1024 px the dashboard lays five cards in a row; each card keeps its look.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={KpiCardStories.Improvement} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Card', value: 'width of the cell' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card radius', token: '--mk-radius-card', utility: 'rounded-card' },
+    {
+      part: 'Label and delta',
+      token: '--mk-font-size-xs',
+      utility: 'text-xs',
+    },
+    { part: 'Label and delta weight', token: '--mk-font-weight-medium' },
+    { part: 'Value', token: '--mk-font-size-kpi', utility: 'text-kpi' },
+    { part: 'Value tracking', token: '--mk-letter-spacing-kpi' },
+    { part: 'Value weight', token: '--mk-font-weight-semibold' },
+    { part: 'Icon stroke', component: 'Atoms/Icon', value: '1.75' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={KpiCardStories} />
+
+`label`, `icon`, `value` and `locale` are required. `value` is a number, never a formatted string: the card formats it with `Intl.NumberFormat(locale, numberFormat)`, so `numberFormat` takes the options of that API, such as `{ style: 'percent' }` for a rate (0.78 reads 78%), `{ style: 'unit', unit: 'day', unitDisplay: 'long' }` for a streak or `{ signDisplay: 'exceptZero' }` for coins earned (+86). `delta` is a ready sentence in the product's language. `icon` is a Lucide icon component imported from `lucide-react` by the product. `className` only places the card in a layout, such as `col-span-2`; KpiCard takes no `onClick`, since a card is never a control.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. The icon is `aria-hidden`, since the label names the indicator.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order keeps the meaning. The label, the value and the delta are read in that order, as they are shown.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The delta says in words what moved, such as "+6 pts vs. week 44" or the names of the habits at risk; `deltaTone` only repeats it.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The label, the value and every delta tone use the `fg`, `fg-muted` or a `-text` role on `surface` or `reward-subtle`, in both themes.
+- [1.4.4 Resize Text](https://www.w3.org/TR/WCAG22/#resize-text). Text can be resized up to 200 percent. The card has no fixed height, so larger text makes it taller; the label is cut with an ellipsis instead of overflowing the card.
+
+KpiCard takes no keyboard input: it is not focusable, and a screen reader reads its label, value and delta in the flow of the page, as the dashboard focus order in the design asks (KPI cards are not focusable).
+
+## Content
+
+- **Label:** what is measured, in two to four words, sentence case, no final period: Overall completion, Habits at risk.
+- **Value:** a number, never text; the card formats it for the person's locale.
+- **Delta:** one short line that explains the figure or says how it moved since the last period, with the comparison in words: +6 pts vs. week 44.
+- **Language:** the label and the delta come in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say in the delta what moved.
+        <PracticeExample>
+          <KpiCard
+            icon={Target}
+            iconTone="action"
+            label="Overall completion"
+            locale="en-US"
+            value={0.78}
+            numberFormat={{ style: 'percent' }}
+            delta="+6 pts vs. week 44"
+            deltaTone="improvement"
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Let the colour of the delta carry the news alone.
+        <PracticeExample>
+          <KpiCard
+            icon={Target}
+            iconTone="action"
+            label="Overall completion"
+            locale="en-US"
+            value={0.78}
+            numberFormat={{ style: 'percent' }}
+            delta="+6"
+            deltaTone="improvement"
+          />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the figure as a number with its format.
+        <PracticeExample>
+          <code>{"<KpiCard value={31} numberFormat={{ style: 'unit', unit: 'day' }} … />"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass a figure already written as text.
+        <PracticeExample>
+          <code>{'<KpiCard value="31 days" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the coins variant for the coins earned.
+        <PracticeExample>
+          <KpiCard
+            variant="coins"
+            icon={Coins}
+            label="Coins earned"
+            locale="en-US"
+            value={86}
+            numberFormat={{ signDisplay: 'exceptZero' }}
+            delta="Balance: 120"
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Use gold to make another figure stand out.
+        <PracticeExample>
+          <KpiCard
+            variant="coins"
+            icon={Flame}
+            label="Longest streak"
+            locale="en-US"
+            value={31}
+            delta="Reading"
+          />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the warning delta for what needs attention.
+        <PracticeExample>
+          <KpiCard
+            icon={TriangleAlert}
+            iconTone="warning"
+            label="Habits at risk"
+            locale="en-US"
+            value={2}
+            delta="Self-study and Stretching"
+            deltaTone="risk"
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Mark a neutral detail as a risk.
+        <PracticeExample>
+          <KpiCard
+            icon={Timer}
+            label="Focus minutes"
+            locale="en-US"
+            value={840}
+            delta="14 h · 17 sessions"
+            deltaTone="risk"
+          />
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

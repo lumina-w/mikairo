@@ -1,0 +1,310 @@
+import * as SplitTemplateStories from './split-template.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={SplitTemplateStories} />
+
+# SplitTemplate
+
+## Overview
+
+**Status:** `beta`
+
+SplitTemplate lays out a page body in two columns: the main content and a side column, such as the month of the calendar and the selected day, or the wallet and the streak freezes of the shop. Below 1024 px of its own width the columns stack, the main one first; from 1024 px they sit side by side, 24 px apart. It draws nothing itself and imports no library component: it goes inside a [PageTemplate](?path=/docs/templates-pagetemplate--docs), and the product passes each column, usually a [Card](?path=/docs/atoms-card--docs) section as in the examples on this page.
+
+## When to use
+
+- **A main view and its detail:** the calendar month beside the selected day.
+- **Two related parts of one page:** the wallet and the items of the shop, side by side on a wide screen.
+- **One column of content:** Use a [PageTemplate](?path=/docs/templates-pagetemplate--docs) alone.
+- **A list of settings with its detail:** Use the [SettingsTemplate](?path=/docs/templates-settingstemplate--docs) instead.
+
+## Anatomy
+
+1. **Container:** a `@container` that fills its column; the split depends on its own width, not the window's.
+2. **Main:** `children`, first in the code and in the focus order.
+3. **Aside:** `aside`, under the main column below 1024 px and beside it from there, `sm` (360 px), `md` (400 px) or as wide as the main column (`equal`).
+4. **Gap:** 24 px (`gap-section`) between the columns, both stacked and side by side.
+
+<ThemePreview of={SplitTemplateStories.Playground} layout="light" />
+
+## Variants
+
+The width of the side column from 1024 px, and whether it shows below that width.
+
+### Narrow aside
+
+`asideWidth="sm"`, the default: a 360 px side column beside a main column that takes the rest.
+
+**When to use:** a detail that reads in a narrow column, such as the selected day of the calendar.
+
+**When not to use:** two parts of the same weight; use `equal`.
+
+<DesktopPreview of={SplitTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Aside',
+      token: '--mk-size-split-aside-sm',
+      value: '360px from 1024 px',
+    },
+  ]}
+/>
+
+### Wide aside
+
+`asideWidth="md"`: a 400 px side column, for a detail with more to show.
+
+**When to use:** a side column with a form or a longer list, such as the blocks of a day.
+
+**When not to use:** a short detail; the narrow aside leaves more room to the main column.
+
+<DesktopPreview of={SplitTemplateStories.DesktopMd} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Aside',
+      token: '--mk-size-split-aside-md',
+      value: '400px from 1024 px',
+    },
+  ]}
+/>
+
+### Equal columns
+
+`asideWidth="equal"`: two columns of the same width, here with `align="start"` as the shop uses it.
+
+**When to use:** two parts of the same weight, such as the wallet and the streak freezes.
+
+**When not to use:** a main view and its detail; the main view needs the room.
+
+<DesktopPreview of={SplitTemplateStories.DesktopEqual} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Columns', value: 'two equal columns from 1024 px' }]}
+/>
+
+### Aside only from 1024 px
+
+`asideBelowDesktop="hide"`: below 1024 px of the template's width the aside is not shown and leaves the accessibility tree; from 1024 px it sits beside the main column as usual.
+
+**When to use:** a detail the product shows another way on a narrow screen, such as the selected day of the calendar, which opens in a Dialog there.
+
+**When not to use:** a detail that only lives in the aside; let it stack under the main column.
+
+<ThemePreview of={SplitTemplateStories.AsideHidden} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Aside', utility: 'hidden @desktop:block', value: 'shown from 1024 px' }]}
+/>
+
+## Sizes
+
+The template takes the width of its column; only the aside has a set width from 1024 px.
+
+### Container
+
+The template fills the content column of the page and splits from 1024 px of that width.
+
+**When to use:** every SplitTemplate.
+
+**When not to use:** to set a width on the template; pass `className` with a maximum width instead.
+
+<ThemePreview of={SplitTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap', token: '--mk-gap-section', utility: 'gap-section', value: '24px' },
+    { part: 'Container', utility: '@container w-full min-w-0' },
+  ]}
+/>
+
+## States
+
+The template has no state of its own; each column shows its own.
+
+### Rest
+
+Both columns as the product passes them; `align` lines them up from 1024 px: `stretch` (the default) gives both the height of the taller one, `start` keeps each at its own height, tops aligned.
+
+**When to use:** `start` when the columns are cards of different heights that should not stretch.
+
+**When not to use:** `stretch` with a short card that would look empty when stretched.
+
+<DesktopPreview of={SplitTemplateStories.DesktopStart} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Alignment', utility: '@desktop:items-start', value: 'start' }]}
+/>
+
+## Responsive
+
+The split follows the width of the template, so it stacks inside a narrow column even on a wide window.
+
+### Phone
+
+Below 768 px the columns stack, the main one first, each the full width; with `asideBelowDesktop="hide"` only the main one shows.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={SplitTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Columns', utility: 'grid-cols-1' }]} />
+
+### Tablet
+
+From 768 to 1023 px the columns still stack: two columns would leave the main one too narrow.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={SplitTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Columns', utility: 'grid-cols-1' }]} />
+
+### Desktop
+
+From 1024 px the aside sits beside the main column, at its `asideWidth`.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<DesktopPreview of={SplitTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Columns', value: 'main and aside side by side' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap', token: '--mk-gap-section', utility: 'gap-section' },
+    { part: 'Narrow aside', token: '--mk-size-split-aside-sm' },
+    { part: 'Wide aside', token: '--mk-size-split-aside-md' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SplitTemplateStories} />
+
+`children` is the main column and `aside` the side column; each is any content, usually a [Card](?path=/docs/atoms-card--docs) section with its own heading. `asideWidth` (`sm` by default) and `align` (`stretch` by default) only apply from 1024 px of the template's width. `asideBelowDesktop` (`stack` by default) decides what the aside does below that width: `hide` leaves it out, for a product that shows the same content another way there. `className` places the template in the page, such as a maximum width; never its look.
+
+## Accessibility
+
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is meaningful. The main column comes first in the code at every size, and the aside after it.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. Below 1024 px of its width the columns stack, and each column can shrink (`min-w-0`) instead of overflowing.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that keeps meaning. Tab goes through the main column, then the aside, side by side or stacked.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves through the controls of the main column, then those of the aside.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Headings:** each column starts with its own heading, one level under the page title, such as Selected day.
+- **Language:** the template has no text of its own; every text is in the columns the product passes.
+- **Order:** put what the person came for in the main column, and its detail or what follows in the aside.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Put the main view first.
+        <PracticeExample>
+          <code>{'<SplitTemplate aside={<DayDetail />}><CalendarGrid /></SplitTemplate>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the detail first to show it on the left.
+        <PracticeExample>
+          <code>{'<SplitTemplate aside={<CalendarGrid />}><DayDetail /></SplitTemplate>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pick the aside width from the props.
+        <PracticeExample>
+          <code>{'asideWidth="md"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Set a width on the aside content.
+        <PracticeExample>
+          <code>{'aside={<div className="w-[400px]">…</div>}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use equal columns for parts of the same weight.
+        <PracticeExample>
+          <code>{'asideWidth="equal" align="start"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Squeeze a main view into an equal column.
+        <PracticeExample>
+          <code>{'asideWidth="equal" aside={<WeekTable … />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give each column its own heading.
+        <PracticeExample>
+          <code>{'<Card as="section" aria-labelledby={id}>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the aside without a heading.
+        <PracticeExample>
+          <code>{'aside={<Card>…</Card>}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

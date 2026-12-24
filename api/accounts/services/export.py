@@ -9,17 +9,23 @@ from datetime import timedelta
 from typing import Any
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import DataExport, ExportStatus
 from accounts.services.mail import send_user_email
 from core import registry
 from core.audit import record
+from core.enums import NotificationType
 from core.models import AuditAction
+from notifications.services.receivers import notify
 
 logger = logging.getLogger(__name__)
 
 FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+# A pending export this old lost its job (a worker restart): a new request replaces it.
+PENDING_STALE_AFTER = timedelta(hours=1)
 
 
 def neutralize(value: Any) -> Any:
@@ -41,21 +47,34 @@ def export_profile(user: Any) -> list[dict[str, Any]]:
             "privacy_policy_version": user.privacy_policy_version,
             "privacy_accepted_at": user.privacy_accepted_at,
             "sensitive_data_consent_at": user.sensitive_data_consent_at,
+            "birth_date": user.birth_date,
             "onboarding_completed_at": user.onboarding_completed_at,
             "notify_focus_phase_end": user.notify_focus_phase_end,
-            "notify_weekly_report": user.notify_weekly_report,
+            "notify_reports": user.notify_reports,
             "created_at": user.created_at,
         }
     ]
 
 
-def request_export(user: Any, request: Any = None) -> DataExport:
-    export = DataExport.objects.create(user=user)
-    record(AuditAction.DATA_EXPORT, user=user, request=request)
+def request_export(user: Any, request: Any = None) -> tuple[DataExport, bool]:
+    """Queue an export, or answer the one still pending (flow 05, decision 3).
+    Returns the export and whether it was created. A pending export older than
+    `PENDING_STALE_AFTER` lost its job and is marked failed."""
+    with transaction.atomic():
+        # The user row serializes concurrent requests, so two never both create.
+        get_user_model().objects.select_for_update().only("id").get(pk=user.pk)
+        pending = DataExport.objects.filter(user=user, status=ExportStatus.PENDING).first()
+        if pending is not None:
+            if pending.created_at > timezone.now() - PENDING_STALE_AFTER:
+                return pending, False
+            pending.status = ExportStatus.FAILED
+            pending.save(update_fields=["status", "updated_at"])
+        export = DataExport.objects.create(user=user)
+        record(AuditAction.DATA_EXPORT, user=user, request=request)
     from accounts.tasks import build_data_export
 
     build_data_export.delay(str(export.id))
-    return export
+    return export, True
 
 
 def _csv_bytes(rows: list[dict[str, Any]]) -> bytes:
@@ -96,6 +115,11 @@ def build_export(export_id: str) -> DataExport:
         export.status = ExportStatus.FAILED
         export.save(update_fields=["status", "updated_at"])
         return export
+    notify(
+        user.id,
+        NotificationType.EXPORT_READY,
+        {"export_id": str(export.id), "expires_at": export.expires_at.isoformat()},
+    )
     try:
         send_user_email(user, "export_ready", {"export": export})
     except Exception:

@@ -31,5 +31,5 @@
     },
     "noEmit": true
   },
-  "include": ["src", "e2e", ".storybook/*.tsx", ".storybook/*.ts"]
+  "include": ["src", "e2e"]
 }

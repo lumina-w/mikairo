@@ -1,0 +1,441 @@
+import * as HabitCardStories from './habit-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={HabitCardStories} />
+
+# HabitCard
+
+## Overview
+
+**Status:** `beta`
+
+A habit card is one habit on Today, from the `habits` of `GET /today`. A [Card](?path=/docs/atoms-card--docs) article holds:
+
+- **Header:** a [StatusControl](?path=/docs/atoms-statuscontrol--docs), the title as a heading in [Text](?path=/docs/atoms-text--docs) that links to the habit's detail, a meta line after a [CategoryDot](?path=/docs/atoms-categorydot--docs), and the [StreakFlame](?path=/docs/atoms-streakflame--docs).
+- **Week:** for habits due on some weekdays, a row of [DayDot](?path=/docs/atoms-daydot--docs)s with the count.
+- **Actions:** the ways to log today, which the product passes.
+- **Progress:** a [ProgressBar](?path=/docs/atoms-progressbar--docs) against the minimum and the target, with its line in words.
+- **Pills:** [StatusPill](?path=/docs/atoms-statuspill--docs)s for the status, a sync wait and a risk.
+
+Logging is optimistic: the product updates the card at once and queues the log.
+
+## When to use
+
+- **Today:** every active habit due or loggable today.
+- **A habit in a list:** Use the [HabitRow](?path=/docs/molecules-habitrow--docs).
+- **A habit in a report:** Use the [HabitResultRow](?path=/docs/molecules-habitresultrow--docs).
+
+## Anatomy
+
+1. **Status control:** a 44 px [StatusControl](?path=/docs/atoms-statuscontrol--docs); a button that logs or opens the log sheet, or a display.
+2. **Title:** a heading at `headingLevel` that names the card and links to the detail.
+3. **Meta line (optional):** the category dot, then the category, the block and the description.
+4. **Streak (optional):** the flame at the end of the header.
+5. **Week (optional):** the day dots of a weekday habit and the count.
+6. **Actions (optional):** serving and log Buttons, or Start session for a calendar habit.
+7. **Progress (optional):** the bar, its tone from the status, and the line in words.
+8. **Pills:** not synced, at risk, and the status.
+9. **Note (optional):** a line for a missed, protected or complete day.
+
+<ThemePreview of={HabitCardStories.Playground} layout="light" />
+
+## Variants
+
+The kind of habit decides the control, the actions and the progress.
+
+### Quantity
+
+A serving Button and a Button that opens the log sheet; the control opens it too.
+
+**When to use:** a habit counted in a unit, such as millilitres or pages.
+
+**When not to use:** for a yes or no habit; one tap logs it.
+
+<ThemePreview of={HabitCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Actions', component: 'Atoms/Button', token: '--mk-space-2', value: 'size sm, gap-2' },
+    { part: 'Progress', component: 'Atoms/ProgressBar', value: 'tone from the status' },
+  ]}
+/>
+
+### Yes or no
+
+No actions and no bar: the control is a toggle (`pressed`).
+
+**When to use:** a habit done or not, such as meditating.
+
+**When not to use:** for a repeatable habit; it takes several logs a day.
+
+<ThemePreview of={HabitCardStories.YesOrNo} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Control', component: 'Atoms/StatusControl', value: 'toggle, aria-pressed' }]}
+/>
+
+### Weekdays
+
+The day dots of the week and the count, with the risk pill when the period is at risk.
+
+**When to use:** a habit due on some weekdays or a number of times a week.
+
+**When not to use:** for a daily habit; the bar says it all.
+
+<ThemePreview of={HabitCardStories.Weekdays} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day dots', component: 'Atoms/DayDot', utility: 'gap-0.75' },
+    {
+      part: 'Risk pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-warning-subtle',
+      value: 'tone warning',
+    },
+  ]}
+/>
+
+### Calendar habit
+
+Start session in place of the log actions; the control only shows the status.
+
+**When to use:** a habit fed by focus sessions in its calendar blocks.
+
+**When not to use:** to log time by hand; calendar habits take no logs (`habit_tracked_by_sessions`).
+
+<ThemePreview of={HabitCardStories.CalendarHabit} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Start session', component: 'Atoms/Button', value: 'primary, fullWidth, Play' }]}
+/>
+
+## Sizes
+
+HabitCard has one size: a card as wide as its column.
+
+### Default
+
+16 px inside and 12 px between its rows; the pills wrap under the progress line.
+
+**When to use:** every habit of the day, one column on phones and a two-column grid on wider screens.
+
+**When not to use:** a habit inside a report; use its result card.
+
+<ThemePreview of={HabitCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', component: 'Atoms/Card', token: '--mk-inset-card', value: 'padding md' },
+    { part: 'Gap', token: '--mk-space-3', utility: 'gap-3' },
+    {
+      part: 'Control',
+      component: 'Atoms/StatusControl',
+      token: '--mk-size-tap',
+      utility: 'size-tap',
+    },
+  ]}
+/>
+
+## States
+
+The status sets the control, the pill and the bar together.
+
+### Pending
+
+`pending`: nothing logged today; an empty control and a neutral pill.
+
+**When to use:** a habit not logged yet today.
+
+**When not to use:** a habit not due today; leave it out of the day.
+
+<ThemePreview of={HabitCardStories.YesOrNo} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Pill', component: 'Atoms/StatusPill', value: 'tone neutral' }]}
+/>
+
+### In progress
+
+`in-progress`: logged under the minimum; a plus in the control and an info pill.
+
+**When to use:** a quantity logged below its minimum.
+
+**When not to use:** a yes or no habit; it is done or not.
+
+<ThemePreview of={HabitCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'tone info',
+    },
+  ]}
+/>
+
+### Minimum met
+
+`min-met`: the minimum is met; green control, pill and bar.
+
+**When to use:** a quantity between its minimum and its target.
+
+**When not to use:** a habit that reached its target; use target met.
+
+<ThemePreview of={HabitCardStories.MinimumMet} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Control, pill and bar', token: '--mk-color-success', value: 'tone success' }]}
+/>
+
+### Target met
+
+`goal-met`: the target is met; the achievement control and bar, a gold pill.
+
+**When to use:** a habit that reached its target today.
+
+**When not to use:** a habit at its minimum only.
+
+<ThemePreview of={HabitCardStories.TargetMet} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-reward-subtle',
+      value: 'tone gold',
+    },
+  ]}
+/>
+
+### Protected
+
+`protected`: a freeze kept the streak; a shield, a gold pill and a note.
+
+**When to use:** a missed day covered by a freeze.
+
+**When not to use:** a missed day with no freeze left.
+
+<ThemePreview of={HabitCardStories.Protected} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Note',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'caption, muted',
+    },
+  ]}
+/>
+
+### Not synced
+
+`pendingSyncLabel`: logs wait to sync; an info pill before the status.
+
+**When to use:** logs made offline that the API has not received yet.
+
+**When not to use:** a failed log; show its error.
+
+<ThemePreview of={HabitCardStories.NotSynced} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Sync pill',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-info-subtle',
+      value: 'tone info',
+    },
+  ]}
+/>
+
+## Responsive
+
+The card fills its column; the page decides the columns.
+
+### Phone
+
+Below 768 px the habits of the day are one column, each card the full width.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitCardStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', utility: 'w-full', value: 'the width of its column' }]}
+/>
+
+### Tablet
+
+From 768 px the page lays the cards in a two-column grid; each card fills its cell and its pills and actions wrap.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitCardStories.Weekdays} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Pills and actions', utility: 'flex-wrap', value: 'new lines as needed' }]}
+/>
+
+### Desktop
+
+From 1024 px the grid keeps two columns inside the 1200 px page; the card keeps filling its cell.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={HabitCardStories.CalendarHabit} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title', utility: 'break-words', value: 'long titles wrap' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Meta line and note', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Title', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Streak', component: 'Atoms/StreakFlame' },
+  ]}
+/>
+
+The card, the control, the dots, the flame, the bar, the pills and the actions keep their own tokens; see their pages.
+
+## Props
+
+<PropsTable of={HabitCardStories} />
+
+The product works out `status` from `today.day_state` and `period`: `min-met` and `goal-met` follow `met_minimum` and `met_target`, `protected` a freeze, and `atRiskLabel` `period.at_risk`. Inside a router, pass `link` with the router's link and its `to`.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. The card is an `article` named by its title heading, at the level its place in the page needs.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The status, the sync wait and the risk are words in their pills.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The control is 44 px.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The control is a button named by its action, a toggle with `aria-pressed` for a yes or no habit, or an image named by the status; the bar reads its value in words.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> <kbd>Shift</kbd> + <kbd>Tab</kbd>
+      </td>
+      <td>Moves through the control, the title link and the actions.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>On the control, logs or opens the log sheet; on a yes or no habit, toggles done.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Meta line:** the category, then the block or the frequency: Health · Daily; Work · Today 8:00 to 12:00.
+- **Progress line:** the total, the minimum and the target with their unit: 1.2 L · min 1.5 L · target 2 L.
+- **Status:** two words at most: To do, In progress, Minimum met, Target met, Protected.
+- **Control label:** the action, or the habit and its status: Mark Meditate done; Drink water: in progress.
+- **Language:** every text comes in through props; the library ships no copy.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Update the card at once and queue the log.
+        <PracticeExample>
+          <code>{'onStatusClick={() => logOffline(habit)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wait for the server before showing the log.
+        <PracticeExample>
+          <code>{'onStatusClick={async () => await api.post(…)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Give a calendar habit Start session.
+        <PracticeExample>
+          <code>{'actions={<Button icon={Play} …>Start session</Button>}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Offer to log time for a calendar habit.
+        <PracticeExample>
+          <code>{'onStatusClick={openLogSheet}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark a toggle with <code>pressed</code>.
+        <PracticeExample>
+          <code>{'pressed={today.logs_count > 0}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Pass <code>pressed</code> to a quantity habit.
+        <PracticeExample>
+          <code>{'pressed={value > 0}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the status as it is when a log goes down.
+        <PracticeExample>
+          <code>{"status={metMinimum ? 'min-met' : 'in-progress'}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Animate a loss of coins.
+        <PracticeExample>
+          <code>{'celebrate={coinsChanged}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

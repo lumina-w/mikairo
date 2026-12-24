@@ -1,0 +1,434 @@
+import * as FreezeCardStories from './freeze-card.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={FreezeCardStories} />
+
+# FreezeCard
+
+## Overview
+
+**Status:** `beta`
+
+A freeze card is the streak freeze section of the shop (flow 19): the freezes the person holds out of the most allowed, the price of one with a Buy button, and the failed days a freeze can still protect, each with a Protect button. The product applies the rules (the price, the three held at most, the 48 hour window, the eligible days) and passes the reason when buying or protecting is not possible; the card only shows it. It is built from these library components:
+
+- [Card](?path=/docs/atoms-card--docs): the `section` around it, named by its title.
+- [Text](?path=/docs/atoms-text--docs): the title, the description, the held count, the title of the days and the empty message.
+- [StreakShieldSlots](?path=/docs/molecules-streakshieldslots--docs): the freezes held as gold slots out of `max`, named by `labels.held`.
+- [CoinAmount](?path=/docs/atoms-coinamount--docs): the price of one freeze, as coins spent, named by `labels.price`.
+- [Button](?path=/docs/atoms-button--docs): the primary Buy button with its icon, and the small secondary Protect button of each day, each with its disabled reason in a [Tooltip](?path=/docs/atoms-tooltip--docs).
+- [ListRow](?path=/docs/molecules-listrow--docs): each day that can be protected, a row with the habit, the day and its Protect button.
+
+## When to use
+
+- **The streak freezes of the shop:** held, price, Buy and the days to protect.
+- **The days a freeze can protect:** listed in the same card, so the person buys and protects in one place.
+- **A single day on the habit detail:** Use a [Button](?path=/docs/atoms-button--docs) "Protect with a freeze" on that day instead.
+- **The coin balance:** Use the [WalletBalanceCard](?path=/docs/organisms-walletbalancecard--docs) instead.
+
+## Anatomy
+
+1. **Card:** a [Card](?path=/docs/atoms-card--docs) `section` named by the title, 16 px padding, 16 px between its parts.
+2. **Header:** the title in `heading3` at `headingLevel`, and the description in `body-sm` `fg-muted`.
+3. **Held:** the [StreakShieldSlots](?path=/docs/molecules-streakshieldslots--docs) and `labels.held` beside them, shown and read once through the slots.
+4. **Buy:** the price as a [CoinAmount](?path=/docs/atoms-coinamount--docs) and the primary [Button](?path=/docs/atoms-button--docs) Buy with its icon; they wrap under the held count on a narrow card.
+5. **Days:** under a `border` line, `labels.days` in the `label` text style, which names the list, then a list of [ListRow](?path=/docs/molecules-listrow--docs) rows with a Protect button each, or `labels.daysEmpty`.
+
+<ThemePreview of={FreezeCardStories.Playground} layout="light" />
+
+## Variants
+
+With days to protect, with none and a message, or with none and no list at all.
+
+### With days to protect
+
+The person has failed days of a daily habit still inside their 48 hour window: one row each, with Protect.
+
+**When to use:** whenever the API lists a day a freeze can still protect.
+
+**When not to use:** a day outside its window or of a habit that takes no freezes; the product leaves it out.
+
+<ThemePreview of={FreezeCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day row', component: 'Molecules/ListRow', value: 'control button' },
+    {
+      part: 'Protect',
+      component: 'Atoms/Button',
+      token: '--mk-size-control-sm',
+      value: 'secondary sm',
+    },
+    { part: 'Days separator', token: '--mk-color-border', utility: 'border-t border-border' },
+  ]}
+/>
+
+### No day to protect
+
+No day can be protected now: `labels.daysEmpty` says so under the title of the days.
+
+**When to use:** the shop, so the person knows where protected days would show.
+
+**When not to use:** a place where the days are beside the point; leave `daysEmpty` out.
+
+<ThemePreview of={FreezeCardStories.NoDays} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Empty message', component: 'Atoms/Text', token: '--mk-color-fg-muted' }]}
+/>
+
+### Without the days
+
+No day and no `daysEmpty`: the card ends after the Buy row.
+
+**When to use:** a compact place that only sells freezes.
+
+**When not to use:** the shop; it says when no day can be protected.
+
+<ThemePreview of={FreezeCardStories.NoDaysNoMessage} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'header, held and Buy only' }]}
+/>
+
+## Sizes
+
+The card has one size; it takes the width of its column.
+
+### Default
+
+16 px padding (`inset-card`), 16 px between the header, the held row and the days; the held count and the Buy group 12 px apart.
+
+**When to use:** every freeze card.
+
+**When not to use:** to squeeze the Buy row; it wraps instead.
+
+<ThemePreview of={FreezeCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Padding', component: 'Atoms/Card', token: '--mk-inset-card', utility: 'p-inset-card' },
+    { part: 'Gap between parts', utility: 'gap-4', value: '16 px' },
+    { part: 'Gap in the Buy row', token: '--mk-gap-stack', utility: 'gap-stack' },
+    { part: 'Slots', component: 'Molecules/StreakShieldSlots', token: '--mk-size-shield-slot' },
+  ]}
+/>
+
+## States
+
+Buy and Protect take the states of [Button](?path=/docs/atoms-button--docs); the product passes the reason of each.
+
+### Rest
+
+Freezes held below the most allowed, coins enough and a connection: Buy is ready.
+
+**When to use:** the card as the shop shows it.
+
+**When not to use:** to hide Buy when it cannot run; it stays with its reason.
+
+<ThemePreview of={FreezeCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Buy', component: 'Atoms/Button', token: '--mk-color-action', value: 'primary' }]}
+/>
+
+### Not enough coins
+
+`buyDisabledReason` such as "Not enough coins: you have 40 of 100": Buy stays focusable, inert, and shows the reason in its Tooltip.
+
+**When to use:** the balance is below the price.
+
+**When not to use:** to say it in visible text; the reason lives in the Tooltip.
+
+<ThemePreview of={FreezeCardStories.NotEnoughCoins} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Buy, disabled', component: 'Atoms/Button', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'buyDisabledReason' },
+  ]}
+/>
+
+### Most freezes held
+
+Three of three held: every slot is gold and Buy is inert with "You already hold the most freezes".
+
+**When to use:** `held` equals `max`.
+
+**When not to use:** fewer held; Buy works.
+
+<ThemePreview of={FreezeCardStories.MaxHeld} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Slot held', component: 'Molecules/StreakShieldSlots', token: '--mk-color-reward' },
+  ]}
+/>
+
+### Offline
+
+Buying and protecting need the network: Buy and every Protect are inert with "Needs a connection".
+
+**When to use:** the device has no connection; the card still shows what was cached.
+
+**When not to use:** to hide the card offline; it stays readable.
+
+<ThemePreview of={FreezeCardStories.Offline} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Protect, disabled', component: 'Atoms/Button', value: 'disabledReason' }]}
+/>
+
+### None held
+
+No freeze held: every slot is empty and each Protect is inert with a reason such as "Buy a freeze first".
+
+**When to use:** `held` is 0 and a day can still be protected.
+
+**When not to use:** freezes held; Protect works.
+
+<ThemePreview of={FreezeCardStories.NoneHeld} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Slot empty', component: 'Molecules/StreakShieldSlots', token: '--mk-color-fg-subtle' },
+  ]}
+/>
+
+### Buying
+
+`buyLoadingReason` while the purchase runs: Buy shows a Spinner, is busy and ignores clicks.
+
+**When to use:** between the request and its answer.
+
+**When not to use:** to wait for the wallet; the shop shows a skeleton.
+
+<ThemePreview of={FreezeCardStories.Buying} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Buy, loading', component: 'Atoms/Button', value: 'aria-busy' }]}
+/>
+
+### Protecting
+
+A day's `loadingReason` while its request runs: its Protect button is busy.
+
+**When to use:** between the request and its answer for that day.
+
+**When not to use:** the other days; each keeps its own state.
+
+<ThemePreview of={FreezeCardStories.Protecting} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Protect, loading', component: 'Atoms/Button', value: 'aria-busy' }]}
+/>
+
+### Focus
+
+Buy has keyboard focus: the shared `action` outline.
+
+**When to use:** shown by itself on keyboard focus.
+
+**When not to use:** a pointer press; the outline shows only for the keyboard.
+
+<ThemePreview of={FreezeCardStories.BuyFocus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline', token: '--mk-color-action', utility: 'focus-visible:outline-action' },
+  ]}
+/>
+
+## Responsive
+
+The card fills its column at every size; the Buy group wraps under the held count when they do not fit.
+
+### Phone
+
+Below 768 px, on a narrow card, the price and Buy wrap under the slots, and a long day wraps beside its Protect button.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={FreezeCardStories.Narrow} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Held and Buy row', utility: 'flex flex-wrap justify-between' }]}
+/>
+
+### Tablet
+
+From 768 px the held count and the Buy group share one line.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={FreezeCardStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of the column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the card keeps the width of its column of the shop.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={FreezeCardStories.MaxHeld} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of the column' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', component: 'Atoms/Card', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Card border', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-heading-3' },
+    { part: 'Description', component: 'Atoms/Text', token: '--mk-color-fg-muted' },
+    { part: 'Price', component: 'Atoms/CoinAmount', token: '--mk-color-fg-muted', value: 'spent' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={FreezeCardStories} />
+
+`held`, `max` and `price` come from the wallet and the meta of the API (`streak_freeze_max_available`, `streak_freeze_price`); the price shows as coins spent. `onBuy` runs the purchase; while it runs pass `buyLoadingReason`, and when buying is not possible pass `buyDisabledReason` (not enough coins, the most freezes held, or offline). Each day of `days` has an `id`, a `title`, an optional `description`, `onProtect`, and an optional `disabledReason` or `loadingReason`. `labels` holds every text; `daysEmpty` left out hides the days part when there is none.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The slots are an image named by `labels.held` and the price an image named by `labels.price`.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure conveyed visually is in the code. The card is a `section` named by its heading, and the days are a list named by `labels.days`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background: `fg` and `fg-muted` on `surface`.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. The Buy group wraps under the held count and the rows wrap their text.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. Buy and each Protect are buttons, run with Enter or Space.
+- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings and labels describe their purpose. Each Protect button sits in the row of its habit and day, under the heading of the days.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A Buy or Protect that cannot run is `aria-disabled`, stays focusable and gives its reason in a Tooltip; one that runs is `aria-busy`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves to Buy, then to the Protect button of each day.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> <kbd>Space</kbd>
+      </td>
+      <td>
+        Buy a freeze or protect the day; on an inert button, nothing runs and its Tooltip shows the
+        reason.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Days:** the habit as the title and the day with the end of its window as the description, such as Monday 21 · until Wednesday 23, 9:00.
+- **Description:** what a freeze does in one sentence, with the 48 hour window.
+- **Disabled reasons:** what blocks the action and, when it helps, the numbers: Not enough coins: you have 40 of 100; You already hold the most freezes; Needs a connection.
+- **Held:** the count in words, such as 2 of 3 held; it is shown and read.
+- **Language:** every text comes in through `labels` and the days, translated by the product; `locale` formats the price.
+- **Price:** the price in words, such as Costs 100 coins.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Keep Buy with the reason it cannot run.
+        <PracticeExample>
+          <code>{'buyDisabledReason="Not enough coins"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide Buy when it cannot run.
+        <PracticeExample>
+          <code>{'{canBuy && <FreezeCard … />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the price and the most held from the API.
+        <PracticeExample>
+          <code>{'price={meta.streak_freeze_price}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the price in the screen.
+        <PracticeExample>
+          <code>{'price={100}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the habit and the day of each row.
+        <PracticeExample>
+          <code>{"{ title: 'Reading', description: 'Monday 21' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave only the date.
+        <PracticeExample>
+          <code>{"{ title: '21/12' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say the held count in words.
+        <PracticeExample>
+          <code>{"held: '2 of 3 held'"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the count to the slots alone.
+        <PracticeExample>
+          <code>{"held: ''"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

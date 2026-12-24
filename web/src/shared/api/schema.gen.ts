@@ -109,7 +109,7 @@ export interface paths {
     put?: never;
     /**
      * Register
-     * @description Email, password, `display_name`, `locale`, `timezone`, `privacy_policy_version`, `sensitive_data_consent` (custom signup form). Sends the verification email through Brevo in the user's locale. Never reveals whether the email exists (`ACCOUNT_PREVENT_ENUMERATION`). Rate limited (`signup`). Records the privacy consent (Law 1581).
+     * @description Email, password, `display_name`, `locale`, `timezone`, `privacy_policy_version`, `accept_privacy_policy` and `sensitive_data_consent`, both required to be true (custom signup form). Sends the verification email through Brevo in the user's locale. Never reveals whether the email exists (`ACCOUNT_PREVENT_ENUMERATION`). Rate limited (`signup`). Records the privacy consent (Law 1581).
      *
      *     Served by django-allauth headless (`browser` client). Request and response bodies follow the allauth headless OpenAPI specification of the pinned version; errors use the allauth envelope, not RFC 9457 (documented exception, `README.md`). Excluded from the schema contract test.
      */
@@ -349,7 +349,7 @@ export interface paths {
     put?: never;
     /**
      * Complete a Google signup
-     * @description First Google login of a new account: `SOCIALACCOUNT_AUTO_SIGNUP` is off, so the flow `provider_signup` is pending until the client posts the same consent fields as the email signup (`display_name`, `locale`, `timezone`, `privacy_policy_version`, `accept_privacy_policy`, `sensitive_data_consent`). Law 1581.
+     * @description First Google login of a new account: `SOCIALACCOUNT_AUTO_SIGNUP` is off, so the flow `provider_signup` is pending until the client posts the same consent fields as the email signup (`display_name`, `locale`, `timezone`, `privacy_policy_version`, `accept_privacy_policy`, `sensitive_data_consent`); both consents must be true. Law 1581. The email is the one Google verified (`accounts.headless.ProviderSignupView`); an `email` in the body is ignored.
      *
      *     Served by django-allauth headless (`browser` client). Request and response bodies follow the allauth headless OpenAPI specification of the pinned version; errors use the allauth envelope, not RFC 9457 (documented exception, `README.md`). Excluded from the schema contract test.
      */
@@ -470,7 +470,7 @@ export interface paths {
     post?: never;
     /**
      * Delete the account
-     * @description Requires a session reauthenticated in the last `REAUTH_MAX_AGE_SECONDS` (300) and `confirm_email` equal to the account email. Sets `deleted_at`, ends every session, revokes the calendar token and schedules the purge after `ACCOUNT_DELETION_GRACE_DAYS` (7). `AuditLog` `account_delete`. An informational email is sent; it says that signing in before `purge_after` offers to cancel the deletion (`/auth/restore`).
+     * @description Requires a session reauthenticated in the last `REAUTH_MAX_AGE_SECONDS` (300): the password, or for an account without a password a Google sign-in completed in that window (flow 05); and `confirm_email` equal to the account email. Sets `deleted_at`, ends every session, revokes the calendar token and schedules the purge after `ACCOUNT_DELETION_GRACE_DAYS` (7). `AuditLog` `account_delete`. An informational email is sent; it says that signing in before `purge_after` offers to cancel the deletion (`/auth/restore`).
      *
      *     **Permission:** Authenticated user, recently reauthenticated.
      *
@@ -481,15 +481,71 @@ export interface paths {
     head?: never;
     /**
      * Update profile and preferences
-     * @description Changing `timezone` or `week_start_day` applies from the current day and week (R1, R12). `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. `notify_focus_phase_end` and `notify_weekly_report` are synced preferences of the alerts the PWA fires locally on the device.
+     * @description Changing `timezone` applies from the current day (R1). A new `week_start_day` applies from the first such day on or after today: the week in progress ends the day before (a transition week, its weekly requirements prorated) and earlier weeks keep their boundaries; a change still pending is replaced (R12, flow 04). `week_start_day` answers the latest value and `week_starts` the history. `onboarding_completed: true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. Completing is refused with `onboarding_incomplete` while the birth date, a password, any onboarding answer or a habit is missing; the problem lists them in `missing` (`birth_date`, `password`, `answers`, `habit`). An account already onboarded is never checked again. `birth_date` must give an age of at least 18 on today's date in the user's timezone (R31); a younger date answers `age_below_minimum` and is not stored. `notify_focus_phase_end` and `notify_reports` are synced preferences of the alerts the PWA fires locally on the device.
      *
      *     **Permission:** Authenticated user.
      *
-     *     **Rules:** R1, R12.
+     *     **Rules:** R1, R12, R31.
      *
      *     **Rate limit scope:** `user`.
      */
     patch: operations['updateMe'];
+    trace?: never;
+  };
+  '/me/onboarding-answers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Onboarding answers
+     * @description The six profiling answers of the onboarding (flow 03). Every field is null until answered; before the first `PATCH` every field and `updated_at` are null.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getOnboardingAnswers'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Save onboarding answers
+     * @description Partial: each onboarding step sends its own answer. An answer can be changed but not cleared (`null` is refused). Editing never changes habits or goals.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateOnboardingAnswers'];
+    trace?: never;
+  };
+  '/me/privacy-acceptance': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Accept the privacy policy in force
+     * @description Flow 05: the renewal screen accepts the policy in force when `User.privacy_policy_current` is false. `version` must equal `PRIVACY_POLICY_VERSION` (`validation_error` with code `not_current` otherwise). Stores the version and the time and writes a `ConsentEvent`; accepting the version already accepted changes nothing. Answers the user. Online only.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['acceptPrivacyPolicy'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   '/me/export': {
@@ -503,13 +559,37 @@ export interface paths {
     put?: never;
     /**
      * Request a data export
-     * @description Asynchronous: a Celery job builds a ZIP (JSON plus CSV, formula-neutralized cells) and emails when ready. `AuditLog` `data_export`.
+     * @description Asynchronous: a Celery job builds a ZIP (JSON plus CSV, formula-neutralized cells); when it is ready an email and an `export_ready` notification say so, and the link lasts `EXPORT_LINK_TTL_HOURS`. One export is pending at a time: while one is, a new request answers it with `200` and queues nothing (flow 05). `AuditLog` `data_export`.
      *
      *     **Permission:** Authenticated user.
      *
      *     **Rate limit scope:** `export`.
      */
     post: operations['requestExport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/me/exports/latest': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Newest export status
+     * @description The person's newest export as JSON, whatever its status, so the app shows the export card after a reload without downloading the archive (flow 05). A `ready` export past `expires_at` reads `expired`. The archive itself is `GET /me/exports/{id}`. `404` when the person has no export.
+     *
+     *     **Permission:** Authenticated user; only their own exports.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getLatestExport'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -540,7 +620,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/categories': {
+  '/life-areas': {
     parameters: {
       query?: never;
       header?: never;
@@ -548,29 +628,71 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * List categories
-     * @description Ordered by `sort_order`, then name.
+     * Life areas
+     * @description The eight fixed areas of the life area tree (ADR 0020), ordered, with their names in both languages. The same for every user.
      *
-     *     **Permission:** Authenticated user; the resource must belong to them.
+     *     **Permission:** Authenticated user.
      *
      *     **Rate limit scope:** `user`.
      */
-    get: operations['listCategories'];
+    get: operations['listLifeAreas'];
     put?: never;
-    /**
-     * Create a category
-     * @description **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    post: operations['createCategory'];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  '/categories/{id}': {
+  '/life-areas/tree': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The life area tree
+     * @description The eight areas with their categories and subcategories: the factory ones and the user's own live "Otro" subcategories (R21, R22). Each subcategory lists its allowed units, default first, and one suggestion per allowed unit: its own override, else the unit default of `life-area-tree.md`, else null values (the user enters them).
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getLifeAreaTree'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/subcategories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create an "Otro" subcategory
+     * @description One word of letters in the user's language (`name`), optionally its name in the other language (`name_alt`), inside a category, with a polarity fixed from then on. Unique by name key (R24) inside the category, also against the Spanish and English names of its factory subcategories. Every unit is allowed (R22). At most 30 live subcategories of the user's own (`subcategory_limit_reached`, flow 06).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createSubcategory'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/subcategories/{id}': {
     parameters: {
       query?: never;
       header?: never;
@@ -579,33 +701,95 @@ export interface paths {
       };
       cookie?: never;
     };
-    /**
-     * Get a category
-     * @description **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['getCategory'];
+    get?: never;
     put?: never;
     post?: never;
     /**
-     * Delete a category
-     * @description With `reassign_to`, its habits move to that category; without it, they become uncategorized. Soft delete (sync tombstone).
+     * Delete an "Otro" subcategory
+     * @description Refused with `subcategory_in_use` while an active habit uses it; archived habits keep it. Soft delete (sync tombstone).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
      *     **Rate limit scope:** `user`.
      */
-    delete: operations['deleteCategory'];
+    delete: operations['deleteSubcategory'];
     options?: never;
     head?: never;
     /**
-     * Update a category
-     * @description **Permission:** Authenticated user; the resource must belong to them.
+     * Rename an "Otro" subcategory
+     * @description Only the user's own subcategories; the name key is checked again. The polarity never changes.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
      *
      *     **Rate limit scope:** `user`.
      */
-    patch: operations['updateCategory'];
+    patch: operations['updateSubcategory'];
+    trace?: never;
+  };
+  '/labels': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List labels
+     * @description The user's live labels, ordered by name key, with the number of live habits carrying each (R23).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['listLabels'];
+    put?: never;
+    /**
+     * Create a label
+     * @description 1 to 30 letters and spaces, unique per user by name key (R23, R24). A taken key answers `label_name_taken` with `existing_id`, so the app offers the existing label. At most 50 live labels (`label_limit_reached`, flow 06).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createLabel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/labels/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a label
+     * @description Removes the label from its habits and changes nothing else (R23). Soft delete (sync tombstone).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteLabel'];
+    options?: never;
+    head?: never;
+    /**
+     * Rename a label
+     * @description The name key is checked again.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateLabel'];
     trace?: never;
   };
   '/habits': {
@@ -627,7 +811,9 @@ export interface paths {
     put?: never;
     /**
      * Create a habit (with reminders)
-     * @description **Permission:** Authenticated user; the resource must belong to them.
+     * @description Retry-safe: send an `Idempotency-Key`; a repeated key answers the stored result, so a retry never reports `habit_title_taken` for a habit it created. At most 100 live habits, archived ones included (`habit_limit_reached`, flow 06).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
      *
      *     **Rules:** R3, R4, R6.
      *
@@ -693,11 +879,11 @@ export interface paths {
     put?: never;
     /**
      * Archive manually
-     * @description Sets `archived_reason = manual`. The habit leaves the Today view; its `keep_logging` value (unchanged here, default `true`, set with `PATCH /habits/{id}`) decides whether it keeps accepting logs and being evaluated (R8).
+     * @description Freezes the habit (ADR 0019 section 5): it leaves the Today view, refuses logs and sessions (`habit_archived`) and is not evaluated; its streaks are kept. Frees its calendar series.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
-     *     **Rules:** R8.
+     *     **Rules:** R7.
      *
      *     **Rate limit scope:** `user`.
      */
@@ -719,11 +905,11 @@ export interface paths {
     put?: never;
     /**
      * Unarchive
-     * @description Resets the consecutive count of R8. A habit archived with `keep_logging = false` resumes its evaluation from the local day of this call; the days it was paused are never evaluated (R8).
+     * @description Resumes the habit from the local day of this call: the archived days are never evaluated and its streaks resume where they stopped. A calendar habit whose series another active habit took meanwhile comes back unlinked with `calendar_link_broken = true`, to relink (flow 12).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
-     *     **Rules:** R8.
+     *     **Rules:** R7.
      *
      *     **Rate limit scope:** `user`.
      */
@@ -865,11 +1051,11 @@ export interface paths {
     put?: never;
     /**
      * Create a log (check-in)
-     * @description Idempotent by the client `id`: a replay with the same id answers `200` with the stored row (R13). A new log for an archived habit with `keep_logging = false` answers `422 habit_logging_off` (R8).
+     * @description Idempotent by the client `id`: a replay with the same id answers `200` with the stored row (R13). A log for an archived habit answers `422 habit_archived` (flow 08).
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
-     *     **Rules:** R1, R3, R4, R8, R13, R16.
+     *     **Rules:** R1, R3, R4, R13, R16.
      *
      *     **Rate limit scope:** `user`.
      */
@@ -925,11 +1111,11 @@ export interface paths {
     };
     /**
      * Today screen in one call
-     * @description Active habits due or loggable today with their period progress (archived habits never appear, R8), today's linked calendar blocks, the week header, the seven days of the current week (`week_days`, same counts as `GET /calendar/month` for those dates), a summary and the wallet. `date` defaults to the user's local today and accepts at most 1 day ahead.
+     * @description Active habits due or loggable today with their period progress (archived habits never appear), today's linked calendar blocks, the week header, the seven days of the current week (`week_days`, same counts as `GET /calendar/month` for those dates), a summary and the wallet. `date` defaults to the user's local today and accepts at most 1 day ahead.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
-     *     **Rules:** R3, R4, R5, R8, R10, R12.
+     *     **Rules:** R3, R4, R5, R10, R12.
      *
      *     **Rate limit scope:** `user`.
      */
@@ -951,7 +1137,7 @@ export interface paths {
     };
     /**
      * Week grid
-     * @description `start` must be a week start under the user's `week_start_day`; default: the current week.
+     * @description `start` must be a week start under the user's week start history (`week_starts`); default: the current week. A transition week (flow 04) is shorter than seven days.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
@@ -1023,11 +1209,11 @@ export interface paths {
     put?: never;
     /**
      * Push a batch of offline operations
-     * @description Logs and focus sessions only (other entities are edited online). Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit with `keep_logging = false` is `rejected` with `habit_logging_off` (R8).
+     * @description Logs, focus sessions, stopwatch runs, session plan rows (`session_plan_item`, flow 16) and outcome metric readings (`metric_reading`, flow 20) only; other entities are edited online. A reading follows `recordMetricReading`'s rules (`metric_not_outcome`, `goal_not_open`, `validation_error` on `local_date` or `value`); its `metric` and `local_date` never change; the starting reading answers `reading_is_start`; a deleted reading stays deleted (`not_found`). A new id for a day that already has a reading replaces that reading's value when newer (`applied`) or answers `conflict`; either way `id` and `server_version` are the stored row, whose id the device takes. A plan row picks a pending item of the session's habit once (`validation_error` on `item`), at most 20 per session (`plan_limit_reached` with `limit`); a row change dated after the session ended may only change `done`. Ticking sets the backlog item's `done_at`; unticking clears it only when that session set it. Each item answers `applied`, `duplicate`, `conflict` or `rejected` (R13); the batch never fails as a whole for item errors. Max 500 operations. A new log or session for an archived habit is `rejected` with `habit_archived`. While the sensitive data consent is withdrawn every operation but a `delete` is `rejected` with `sensitive_consent_required`, and the device keeps it queued until the consent is given again (flow 05).
      *
      *     **Permission:** Authenticated user; every item must belong to them (others answer `rejected` `not_found`).
      *
-     *     **Rules:** R8, R13.
+     *     **Rules:** R13.
      *
      *     **Rate limit scope:** `sync`.
      */
@@ -1056,166 +1242,6 @@ export interface paths {
      *     **Rate limit scope:** `sync`.
      */
     get: operations['pullSync'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/dashboard/summary': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * KPIs
-     * @description **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rules:** R5, R10, R18.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['getDashboardSummary'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/dashboard/habits': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Compliance per habit
-     * @description **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['getDashboardHabits'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/dashboard/categories': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Compliance per category
-     * @description **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['getDashboardCategories'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/dashboard/trend': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Weekly compliance trend
-     * @description **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['getDashboardTrend'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/dashboard/heatmap': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Yearly heatmap
-     * @description **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['getDashboardHeatmap'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/dashboard/planned-vs-logged': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Planned versus focused time
-     * @description **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rules:** R17.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['getDashboardPlannedVsLogged'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/dashboard/focus': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Focus minutes per habit and category
-     * @description **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rules:** R16.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['getDashboardFocus'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1257,7 +1283,9 @@ export interface paths {
     put?: never;
     /**
      * Start the Google Calendar OAuth flow
-     * @description Returns the authorization URL with scope `calendar.readonly`, `access_type=offline`, a signed single-use `state` bound to the session (10 min) and PKCE (S256).
+     * @description Returns the authorization URL with scope `calendar.readonly`, `access_type=offline`, a signed single-use `state` bound to the session (10 min) and PKCE (S256). When the user signs in with Google, `login_hint` carries that Google account's email, so Google preselects it and only asks for the calendar scope.
+     *
+     *     `return_to` picks the screen the callback goes back to (`settings`, `today` or `habit_form`, flow 12); it is stored with the state. Allowed while a previous connection is `error` or `revoked`.
      *
      *     **Permission:** Authenticated user.
      *
@@ -1279,7 +1307,7 @@ export interface paths {
     };
     /**
      * Google Calendar OAuth callback
-     * @description Validates `state` and the PKCE verifier, exchanges the code, checks the granted scopes, stores the encrypted tokens (MultiFernet), lists the calendars (primary included by default) and enqueues the first sync. Always answers a redirect to `${APP_URL}/settings/calendar?result=connected|error&code=<code>`; never renders provider errors. `AuditLog` `calendar_connect`.
+     * @description Validates `state` and the PKCE verifier, exchanges the code, checks the granted scopes, stores the encrypted tokens (MultiFernet) and enqueues a sync. The same Google account as the existing connection keeps its calendars, choices, series and habit links (only the tokens change); another account replaces the connection and flags the old links (R14); a first connection lists the calendars with the primary one included. Always answers a redirect to `${APP_URL}<path>?result=connected|error&code=<code>`, where `<path>` is `/settings/calendar`, `/today` or `/habits/new` from the `return_to` of the connect call; never renders provider errors. `code` is one of `invalid_state` (state missing, expired or from another session), `access_denied` (the user declined), `invalid_scope` (the calendar scope was not granted as asked), `invalid_grant`, `rate_limited`, `provider_error` and `sync_token_expired` (Google refused or failed); a client treats any other value as a generic error. `AuditLog` `calendar_connect`.
      *
      *     **Permission:** Authenticated user (session cookie), state bound to that session.
      *
@@ -1438,6 +1466,410 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/goals': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List goals
+     * @description Live parent goals with their sub-goals, metrics and linked habit ids (flow 13), their progress against the expected pace and their closing (flow 14). Without filters, the goals of the current week, month and quarter.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['listGoals'];
+    put?: never;
+    /**
+     * Create a goal or a sub-goal
+     * @description Flow 13 (`api/docs/flows/13-create-a-goal.md`). A parent goal takes `horizon`, `period_start` (the current or the next period, `goal_period_invalid`), `area` and optionally `parent` (a goal of its area one horizon above whose period holds this one, `goal_parent_invalid`); one per horizon and period (`goal_period_taken` with `existing_id`), refused while the horizon is locked (`goal_creation_locked` with `price`). A sub-goal takes `subgoal_of` and a `category` of that goal's area (`subgoal_category_invalid`), at most 5 per goal (`goal_limit_reached` with `limit`). Both take 1 to 5 metrics and may link existing habits of their branch (`habits`, `goal_branch_mismatch`); a process metric reads only a habit linked here. A sub-goal answers its parent goal. A habit that feeds a process metric of another goal whose period started cannot move (`habit_feeds_metric`); a plan progress metric needs a calendar habit linked to the goal or its sub-goals (`process_source` `no_calendar_habit`).
+     *
+     *     Flow 14, reschedule: `rescheduled_from` names a failed parent goal of the same horizon that was not rescheduled yet (`goal_not_reschedulable`); the new goal takes the current or the next free period as above, never while the horizon is locked. Saving marks the failed goal `rescheduled` with `rescheduled_to` and moves to the new goal the habits still linked to it and its sub-goals (its calendar habits).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createGoal'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/goals/locks': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List locked goal horizons
+     * @description Monthly and quarterly horizons locked by the uncovered penalty of a failed goal (ADR 0019 section 6), with the repurchase price.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['listGoalLocks'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/goals/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    /**
+     * Get a goal
+     * @description A parent goal with its sub-goals; the id of a sub-goal answers its parent.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getGoal'];
+    put?: never;
+    post?: never;
+    /**
+     * Delete a goal or a sub-goal
+     * @description Only before the period starts (`goal_started`), never while a calendar habit is linked to it or to its sub-goals (`goal_has_calendar_habits`). Its free habits are unlinked and start a new 30-day horizon; a goal takes its sub-goals and metrics with it.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteGoal'];
+    options?: never;
+    head?: never;
+    /**
+     * Edit a goal or a sub-goal
+     * @description R26: title, why, verification and notes always, while the goal is open (`goal_not_open` once closed). The deadline stays inside the period and from today on, and once the period started it only moves later (`only_later`). A sub-goal changes its category only before the period starts (`goal_started`) and while no habit of the old category is linked (`goal_branch_mismatch`). Answers the parent goal.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateGoal'];
+    trace?: never;
+  };
+  '/goals/{id}/metrics': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add a metric
+     * @description Also during the period (R26), up to 5 per goal or sub-goal (`goal_limit_reached`), while the goal is open (`goal_not_open`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createGoalMetric'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/goals/{id}/close': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Close a goal now
+     * @description Flow 14, "Close now": only inside the closing window, from the day after the latest deadline of the goal and its sub-goals (`goal_not_due` before it), and while the goal is open (`goal_not_open`). The goal and its sub-goals close together, each approved when every one of its own metrics reached its minimum, and pay or deduct their coins once, payments first (approved 20, 100 or 300 by horizon, a sub-goal 30% of that; failed twice that, never below a zero balance). The uncovered part of a failed monthly or quarterly parent goal's penalty locks that horizon (`GET /goals/locks`). Free linked habits are unlinked and calendar habits stay linked; both take a 30-day horizon once their current one closes. When the window ends, the hourly evaluation job closes the goal itself and writes a `goal_closed` notification. Online only (R30). The id of a sub-goal closes its parent; answers the parent goal.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['closeGoal'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/goals/{id}/archive': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Archive an approved goal and chosen habits
+     * @description Flow 14, step 6: archives an approved goal (`goal_not_approved` otherwise), its approved sub-goals, and the habits listed in `habits`, each linked to one of them during their period (`goal_branch_mismatch`). Nothing is archived by itself. Online only (R30). Answers the parent goal.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['archiveGoal'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/goal-metrics/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a metric
+     * @description Only before the period starts (`goal_started`); a goal keeps at least one metric (`goal_metric_required`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteGoalMetric'];
+    options?: never;
+    head?: never;
+    /**
+     * Edit a metric
+     * @description The title always while the goal is open (`goal_not_open` once closed); the rest only before the period starts (`goal_started`, R26). A new starting value replaces the starting reading.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateGoalMetric'];
+    trace?: never;
+  };
+  '/goal-metrics/{id}/readings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    /**
+     * List the readings of a metric
+     * @description Every reading of the metric, newest day first, the starting value included (`is_start`). Also pulled by sync as `metric_reading`.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['listMetricReadings'];
+    put?: never;
+    /**
+     * Record a value of an outcome metric
+     * @description Flow 14, step 2. Outcome metrics only (`metric_not_outcome`), while the goal is open (`goal_not_open`), dated from the goal's first counted day to its deadline and never after today (`local_date` `outside_goal`), so a forgotten value can be entered late and final values during the closing window. One value per metric and day: a second one that day replaces it (`200`, same id); the latest day's value is the metric's current value, and the metric and goal progress are recomputed. Online only (R30).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['recordMetricReading'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/metric-readings/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a reading
+     * @description Never the starting value (`reading_is_start`, R26), and only while the goal is open (`goal_not_open`). The metric's current value falls back to the latest remaining day. Online only (R30).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteMetricReading'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stopwatch-runs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start the stopwatch on a habit
+     * @description Idempotent by the client `id` (replay answers `200`). Free habits whose unit or extra unit is `minutes`; one open run per user. `local_date` is the start day, where the log goes.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rules:** R13, R28.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['startStopwatch'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stopwatch-runs/current': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * The open run
+     * @description The running or paused run of the user, or `204` when there is none.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getCurrentStopwatch'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stopwatch-runs/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Pause or resume
+     * @description The device sends the state and its instants; the elapsed time is computed from them, never counted on the server.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rules:** R28.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateStopwatch'];
+    trace?: never;
+  };
+  '/stopwatch-runs/{id}/stop': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Stop and log the confirmed minutes
+     * @description Closes the run and creates its log (`source = stopwatch`) on the run's `local_date`, in one transaction. With unit `minutes` the confirmed minutes are the value; with extra unit `minutes` they are the extra value and `value` is required. `measured_minutes` is computed from the instants, rounded half up, at least 1.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rules:** R13, R25, R28.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['stopStopwatch'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/stopwatch-runs/{id}/discard': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Throw the run away without a log
+     * @description **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rules:** R28.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['discardStopwatch'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/focus/presets': {
     parameters: {
       query?: never;
@@ -1520,12 +1952,12 @@ export interface paths {
     get: operations['listFocusSessions'];
     put?: never;
     /**
-     * Start a session or record a manual one
-     * @description Idempotent by the client `id` (replay answers `200`). The response suggests the calendar instance of the habit's series in progress at `started_at` (R16). A new session for an archived habit with `keep_logging = false` answers `422 habit_logging_off` (R8).
+     * Start a session
+     * @description Flow 16 (`api/docs/flows/16-focus-session.md`). Idempotent by the client `id` (replay answers `200`). Only from 5 minutes before a block of the habit's series until it ends; the session is attached to that block (`event_instance`). Without such a block: `422 focus_no_block` with `next_block_start` (the next block's start, or null). Manual sessions no longer exist (`source` `manual` answers `validation_error`). `suggested_event_instance` is always null since flow 16. A new session for an archived habit answers `422 habit_archived`.
      *
      *     **Permission:** Authenticated user; the resource must belong to them.
      *
-     *     **Rules:** R8, R15, R16.
+     *     **Rules:** R15, R16.
      *
      *     **Rate limit scope:** `user`.
      */
@@ -1568,6 +2000,32 @@ export interface paths {
     patch: operations['updateFocusSession'];
     trace?: never;
   };
+  '/focus/sessions/{id}/plan': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    /**
+     * The plan of a session
+     * @description Flow 16. The session's live plan rows in order, with each item's title. Rows are written through `/sync/push` (`session_plan_item`).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getFocusSessionPlan'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/focus/current-block': {
     parameters: {
       query?: never;
@@ -1576,8 +2034,10 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Calendar instance in progress for a habit
-     * @description **Permission:** Authenticated user; the resource must belong to them.
+     * The startable block of a habit
+     * @description The block of the habit's series in progress now or starting within 5 minutes (flow 16, decision 2), else null.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
      *
      *     **Rate limit scope:** `user`.
      */
@@ -1588,6 +2048,178 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/habits/{id}/backlog': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    /**
+     * The backlog of a calendar habit
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Stages and live items in order, done items included (`done_at`). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is still read.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getHabitBacklog'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/habits/{id}/backlog/stages': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add a stage
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Added at the end, at most 30 per habit (`backlog_limit_reached` with `limit`). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createBacklogStage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/habits/{id}/backlog/items': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add an item
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Added at the end of its `stage` (a live stage of the habit, or none), at most 300 live items per habit, done ones included (`backlog_limit_reached` with `limit`). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['createBacklogItem'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/habits/{id}/backlog/order': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set the whole order
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Every live stage and every live item exactly once, in the new order, each item with its stage (decision 6); a partial or foreign list answers `validation_error` on `stages` or `items`. Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    put: operations['reorderHabitBacklog'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/backlog-stages/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete a stage
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Its items move to the end of the items without a stage (decision 3). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteBacklogStage'];
+    options?: never;
+    head?: never;
+    /**
+     * Rename a stage
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateBacklogStage'];
+    trace?: never;
+  };
+  '/backlog-items/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete an item
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). A soft delete: past session plans keep it, and it leaves the backlog and the plan progress counts (decision 4). Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    delete: operations['deleteBacklogItem'];
+    options?: never;
+    head?: never;
+    /**
+     * Edit an item
+     * @description Flow 15 (`api/docs/flows/15-calendar-habit-backlog.md`). `title`; `stage` moves it to the end of that stage (null: no stage); `done` sets or clears `done_at`. Refreshes the plan progress metrics that read the habit. Calendar habits only (`backlog_needs_calendar_habit`); an archived habit's backlog is read-only (`habit_archived`). Online only (R30). Answers the habit's whole backlog.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    patch: operations['updateBacklogItem'];
     trace?: never;
   };
   '/wallet': {
@@ -1666,6 +2298,32 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/store/goal-locks/{horizon}/repurchase': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Repurchase a locked goal horizon
+     * @description Flow 19 decision 6: pays the sum of the open locks of the horizon (`GET /goals/locks`) in one `goal_lock_repurchase` transaction and lifts them all; then goals of that horizon can be created or rescheduled again. All or nothing: a balance below the price answers `422 insufficient_coins` and charges nothing. A horizon without an open lock answers `404 not_found`. Online only (R30). Answers the wallet.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rules:** R18.
+     *
+     *     **Rate limit scope:** `purchase`.
+     */
+    post: operations['repurchaseGoalLock'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/habits/{id}/streak-freeze': {
     parameters: {
       query?: never;
@@ -1676,8 +2334,10 @@ export interface paths {
     get?: never;
     put?: never;
     /**
-     * Protect a failed period with a freeze
-     * @description **Permission:** Authenticated user; the resource must belong to them.
+     * Protect a failed day with a freeze
+     * @description Flow 19 (ADR 0019 section 6): only a closed, failed day of a daily habit with every weekday due (`freeze_habit_not_eligible`), within `STREAK_FREEZE_WINDOW_HOURS` after it closed; one per habit and week (`freeze_week_used`), never two days in a row of a habit (`freeze_consecutive_day`) and one per date across habits (`freeze_day_taken`). `period_start` is the day. The day stays failed and still deducts its coins; it keeps the week and the streak alive without adding a streak or milestone day.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
      *
      *     **Rules:** R19.
      *
@@ -1758,6 +2418,110 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/reports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Reports of a horizon
+     * @description Closed periods of one horizon, newest first, with the summary of all habits. The open period is `/reports/{horizon}/current`.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rules:** R11, R29.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['listReports'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/reports/{horizon}/current': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Live report of the open period
+     * @description The open week, month or quarter, built on request with the same rules and never stored (decision 4). Day results reach yesterday; the horizon result counts the days still ahead as not met.
+     *
+     *     **Permission:** Authenticated user.
+     *
+     *     **Rules:** R11, R29.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getCurrentReport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/reports/{horizon}/{period_start}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One report
+     * @description A closed period. 404 when it has no report (not closed yet, or nothing was due).
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rules:** R11, R29.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    get: operations['getReport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/reports/{horizon}/{period_start}/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mark a report as read
+     * @description Idempotent: the first `read_at` is kept.
+     *
+     *     **Permission:** Authenticated user; the resource must belong to them.
+     *
+     *     **Rules:** R11.
+     *
+     *     **Rate limit scope:** `user`.
+     */
+    post: operations['readReport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/milestones': {
     parameters: {
       query?: never;
@@ -1808,178 +2572,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/reports/weekly': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Weekly reports
-     * @description Newest first.
-     *
-     *     **Permission:** Authenticated user.
-     *
-     *     **Rules:** R11.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['listWeeklyReports'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/reports/weekly/{week_start}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * One weekly report
-     * @description **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rules:** R11.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['getWeeklyReport'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/reports/weekly/{week_start}/read': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Mark a report as read
-     * @description **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    post: operations['readWeeklyReport'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/imports/habits/template': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * CSV template
-     * @description **Permission:** Authenticated user.
-     *
-     *     **Rules:** R20.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['getImportTemplate'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/imports/habits': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Upload and validate a CSV
-     * @description `multipart/form-data` with one `file` field: at most 1 MB and 500 data rows, UTF-8 (BOM allowed), CSV content type. Validates every row with the habit rules and returns the preview; creates nothing.
-     *
-     *     **Permission:** Authenticated user.
-     *
-     *     **Rules:** R20.
-     *
-     *     **Rate limit scope:** `import`.
-     */
-    post: operations['uploadHabitImport'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/imports/{id}/confirm': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Confirm an import
-     * @description `mode = all` refuses with `import_has_errors` when any row failed; `valid_only` creates the valid rows. One transaction. `AuditLog` `import_confirm`.
-     *
-     *     **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rules:** R20.
-     *
-     *     **Rate limit scope:** `import`.
-     */
-    post: operations['confirmImport'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/imports/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Import job
-     * @description **Permission:** Authenticated user; the resource must belong to them.
-     *
-     *     **Rules:** R20.
-     *
-     *     **Rate limit scope:** `user`.
-     */
-    get: operations['getImport'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1992,55 +2584,94 @@ export interface components {
     HabitKind: 'positive' | 'negative';
     /** @enum {string} */
     LinkType: 'free' | 'calendar';
-    /** @enum {string} */
-    Unit: 'check' | 'times' | 'minutes' | 'hours' | 'liters' | 'milliliters' | 'grams';
-    /** @enum {string} */
-    Frequency: 'daily' | 'weekly' | 'monthly';
-    /** @enum {string} */
-    HabitStatus: 'active' | 'archived';
-    /** @enum {string} */
-    ArchivedReason: 'auto_consolidated' | 'manual';
-    /** @enum {string} */
-    NegativeStatus: 'clean' | 'relapse';
     /**
-     * @description `quick` is the one-tap check-in of the Today view; `manual` is the log form.
+     * @description ADR 0019 section 3.
      * @enum {string}
      */
-    LogSource: 'manual' | 'quick';
+    Frequency: 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly';
+    /** @enum {string} */
+    HabitStatus: 'active' | 'archived';
+    /**
+     * @description `serving`: one tap of a repeatable habit with a serving.
+     * @enum {string}
+     */
+    LogSource: 'manual' | 'serving' | 'stopwatch';
+    /** @enum {string} */
+    Currency: 'cop' | 'usd';
+    /** @enum {string} */
+    MonthlyMode: 'weekdays' | 'nth_weekday' | 'month_days';
+    /** @enum {string} */
+    RecurrenceEnd: 'never' | 'on_date' | 'after_count' | 'once';
+    /** @enum {string} */
+    Moment: 'morning' | 'afternoon' | 'evening';
+    /** @enum {integer} */
+    HorizonDays: 7 | 30 | 90;
+    /** @enum {string} */
+    EvaluationHorizon: 'day' | 'week' | 'biweekly' | 'month' | 'quarter';
+    /** @enum {string} */
+    StreakHorizon: 'day' | 'week' | 'month' | 'quarter';
+    /**
+     * @description A day ends in `failed`, `minimum` (the limit of a habit to quit), `partial` or `target`. Longer horizons end in `failed`, `approved` or `approved_target`.
+     * @enum {string}
+     */
+    ResultState: 'failed' | 'minimum' | 'partial' | 'target' | 'approved' | 'approved_target';
+    /**
+     * @description `dropped`: cut short when the habit was linked to a goal, unlinked or moved to another (flow 13); never evaluated, no coins and no bonus.
+     * @enum {string}
+     */
+    HorizonResult: 'open' | 'approved' | 'failed' | 'dropped';
     /** @enum {string} */
     FocusStatus: 'in_progress' | 'completed' | 'interrupted';
     /** @enum {string} */
     FocusSource: 'timer' | 'manual';
     /**
-     * @description Palette codes, the 12 category swatches of the visual design in its order. The frontend maps each code to the design token of the same name.
+     * @description Flow 19: habit periods pay `habit_minimum`, `habit_partial` or `habit_target` and deduct `habit_failed`; `horizon_bonus` is the coins of an approved implementation horizon when three freezes are held.
      * @enum {string}
      */
-    CategoryColor:
-      | 'blue'
-      | 'indigo'
-      | 'violet'
-      | 'fuchsia'
-      | 'rose'
-      | 'orange'
-      | 'amber'
-      | 'lime'
-      | 'green'
-      | 'teal'
-      | 'cyan'
-      | 'slate';
-    /** @enum {string} */
-    CoinReason: 'minimum_met' | 'target_met' | 'streak_freeze_purchase' | 'adjustment';
+    CoinReason:
+      | 'habit_minimum'
+      | 'habit_partial'
+      | 'habit_target'
+      | 'habit_failed'
+      | 'horizon_bonus'
+      | 'freeze_purchase'
+      | 'goal_lock_repurchase'
+      | 'adjustment'
+      | 'goal_approved'
+      | 'goal_failed';
+    /**
+     * @description How a freeze was obtained: bought, or the bonus of an approved implementation horizon (flow 19).
+     * @enum {string}
+     */
+    FreezeSource: 'purchase' | 'bonus';
+    /** @description Coins of one closed period of a habit by result (flow 19 decision 1); a failure deducts twice the minimum. */
+    CoinAmounts: {
+      minimum: number;
+      partial: number;
+      target: number;
+      failed: number;
+    };
+    /** @description Coins by the habit's frequency (R18, flow 19). */
+    HabitCoins: {
+      daily: components['schemas']['CoinAmounts'];
+      weekly: components['schemas']['CoinAmounts'];
+      biweekly: components['schemas']['CoinAmounts'];
+      monthly: components['schemas']['CoinAmounts'];
+      quarterly: components['schemas']['CoinAmounts'];
+    };
     /** @enum {string} */
     FreezeStatus: 'available' | 'used';
     /** @enum {string} */
     NotificationType:
       | 'milestone'
-      | 'habit_consolidated'
-      | 'weekly_report'
+      | 'report_ready'
       | 'calendar_sync_error'
-      | 'calendar_link_broken';
-    /** @enum {string} */
-    ImportStatus: 'uploaded' | 'validated' | 'failed' | 'confirmed';
+      | 'calendar_link_broken'
+      | 'goal_closed'
+      | 'goal_progress'
+      | 'habit_horizon_closed'
+      | 'limit_proposal'
+      | 'export_ready';
     /** @enum {string} */
     ExportStatus: 'pending' | 'ready' | 'failed' | 'expired';
     /** @enum {string} */
@@ -2050,32 +2681,41 @@ export interface components {
     /** @enum {string} */
     EventStatus: 'confirmed' | 'tentative' | 'cancelled';
     /**
-     * @description Status of one day cell. `logged` and `empty` are used for days of weekly and monthly habits, which are not evaluated per day.
+     * @description Status of one day cell. Due days of day-specific forms end in `failed`, `minimum` (the limit of a habit to quit), `partial` or `target`; today is `pending` until it reaches a state. `logged` and `empty` mark days of counted forms (weekly X times, quarterly), which are judged per period.
      * @enum {string}
      */
     DayStatus:
-      | 'met'
+      | 'failed'
+      | 'minimum'
       | 'partial'
-      | 'missed'
-      | 'clean'
-      | 'relapse'
+      | 'target'
       | 'protected'
       | 'not_due'
       | 'pending'
       | 'logged'
       | 'empty';
     /** @enum {string} */
-    DashboardPeriod: 'week' | 'month' | 'quarter';
+    StatsPeriod: 'week' | 'month' | 'quarter';
     /** @enum {string} */
-    SyncEntity: 'habit_log' | 'focus_session';
+    SyncEntity:
+      'habit_log' | 'focus_session' | 'stopwatch_run' | 'session_plan_item' | 'metric_reading';
     /** @enum {string} */
     PullEntity:
-      | 'category'
+      | 'subcategory'
+      | 'label'
+      | 'goal'
+      | 'goal_metric'
+      | 'metric_reading'
       | 'habit'
+      | 'habit_horizon'
       | 'reminder'
       | 'habit_log'
       | 'focus_session'
       | 'focus_preset'
+      | 'backlog_stage'
+      | 'backlog_item'
+      | 'session_plan_item'
+      | 'stopwatch_run'
       | 'period_result'
       | 'milestone'
       | 'notification';
@@ -2085,8 +2725,17 @@ export interface components {
     WeekStartDay: number;
     /** @description ISO weekday: 1 = Monday ... 7 = Sunday. */
     IsoWeekday: number;
-    /** @enum {integer} */
-    MilestoneThreshold: 7 | 14 | 30 | 90 | 180 | 365;
+    /**
+     * @description R9 by frequency (flow 18): `days` for daily habits, `weeks` for weekly and biweekly ones, `months` for monthly and quarterly ones.
+     * @enum {string}
+     */
+    MilestoneUnit: 'days' | 'weeks' | 'months';
+    /** @description The milestone thresholds of each unit (R9). */
+    MilestoneThresholds: {
+      days: number[];
+      weeks: number[];
+      months: number[];
+    };
     /**
      * @description Stable machine code. New codes are added, existing ones never change meaning.
      * @enum {string}
@@ -2094,53 +2743,84 @@ export interface components {
     ErrorCode:
       | 'account_pending_deletion'
       | 'account_restore_unavailable'
+      | 'age_below_minimum'
       | 'authentication_required'
+      | 'backlog_limit_reached'
+      | 'backlog_needs_calendar_habit'
       | 'calendar_already_connected'
       | 'calendar_connection_required'
       | 'calendar_series_invalid'
-      | 'checkin_already_logged'
+      | 'calendar_series_taken'
       | 'confirmation_mismatch'
-      | 'duplicate_name'
-      | 'email_not_verified'
+      | 'day_already_logged'
       | 'export_expired'
-      | 'export_not_ready'
       | 'focus_calendar_link_broken'
       | 'focus_calendar_not_connected'
       | 'focus_habit_not_linked'
+      | 'focus_no_block'
       | 'focus_seconds_exceed_duration'
       | 'focus_session_running'
       | 'focus_unit_not_time'
       | 'freeze_limit_reached'
       | 'freeze_not_available'
       | 'freeze_window_closed'
-      | 'habit_logging_off'
+      | 'freeze_habit_not_eligible'
+      | 'freeze_week_used'
+      | 'freeze_consecutive_day'
+      | 'freeze_day_taken'
+      | 'goal_branch_mismatch'
+      | 'goal_creation_locked'
+      | 'goal_has_calendar_habits'
+      | 'goal_limit_reached'
+      | 'goal_metric_required'
+      | 'goal_not_approved'
+      | 'goal_not_due'
+      | 'goal_not_open'
+      | 'goal_not_reschedulable'
+      | 'goal_parent_invalid'
+      | 'goal_period_invalid'
+      | 'goal_period_taken'
+      | 'goal_started'
+      | 'habit_archived'
+      | 'habit_feeds_metric'
+      | 'habit_title_taken'
       | 'habit_tracked_by_sessions'
       | 'idempotency_key_required'
       | 'idempotency_key_reused'
-      | 'import_already_confirmed'
-      | 'import_expired'
-      | 'import_has_errors'
-      | 'import_invalid_encoding'
-      | 'import_invalid_header'
-      | 'import_too_many_rows'
       | 'insufficient_coins'
       | 'invalid_cursor'
+      | 'label_name_taken'
       | 'method_not_allowed'
+      | 'metric_not_outcome'
+      | 'month_day_confirmation_required'
       | 'not_acceptable'
       | 'not_found'
+      | 'onboarding_incomplete'
       | 'payload_too_large'
       | 'period_already_protected'
       | 'period_not_closed'
       | 'period_not_failed'
       | 'permission_denied'
+      | 'plan_limit_reached'
       | 'preset_not_editable'
       | 'rate_limited'
+      | 'reading_is_start'
       | 'reauthentication_required'
       | 'server_error'
       | 'stale_update'
+      | 'stopwatch_already_running'
+      | 'stopwatch_closed'
+      | 'stopwatch_not_allowed'
+      | 'subcategory_in_use'
+      | 'subcategory_name_taken'
+      | 'subgoal_category_invalid'
       | 'sync_cursor_expired'
       | 'unsupported_media_type'
-      | 'validation_error';
+      | 'validation_error'
+      | 'sensitive_consent_required'
+      | 'habit_limit_reached'
+      | 'subcategory_limit_reached'
+      | 'label_limit_reached';
     /** @description RFC 9457 problem detail, `application/problem+json`. `title` and `detail` are translated with `Accept-Language` (or the account locale); `type`, `code` and field names are not. */
     Problem: {
       /**
@@ -2154,6 +2834,11 @@ export interface components {
       /** @description Request path. */
       instance?: string;
       code: components['schemas']['ErrorCode'];
+      /**
+       * Format: uuid
+       * @description Id of the request, generated by the API (a client-sent `X-Request-ID` is ignored), also sent as the `X-Request-ID` header of every response and written in every log line of the request. Shown to the person as the support reference.
+       */
+      request_id?: string;
       /** @description Validation errors by field. Nested fields use dotted paths (`reminders.1.local_time`, `operations.3.data.value`). */
       errors?: {
         [key: string]: {
@@ -2162,45 +2847,52 @@ export interface components {
         }[];
       };
       /** @description On `409 stale_update`: the current server version of the resource. */
-      current?: Record<string, never>;
+      current?: {
+        [key: string]: unknown;
+      };
       /**
        * Format: date-time
        * @description On `409 account_pending_deletion` (login): when the account will be purged unless the deletion is cancelled.
        */
       purge_after?: string;
+      /**
+       * Format: uuid
+       * @description On a conflict with a name, link or run that already exists (`label_name_taken`, `stopwatch_already_running` and the other conflicts that point at one record): the id of the record that holds it.
+       */
+      existing_id?: string;
+      /** @description On a `*_limit_reached` refusal: the limit that was reached. */
+      limit?: number;
     };
     Health: {
       /** @enum {string} */
       status: 'ok';
     };
     Enums: {
-      units: components['schemas']['Unit'][];
+      units: components['schemas']['MeasureUnit'][];
       frequencies: components['schemas']['Frequency'][];
       habit_kinds: components['schemas']['HabitKind'][];
       link_types: components['schemas']['LinkType'][];
-      category_colors: components['schemas']['CategoryColor'][];
-      milestone_thresholds: components['schemas']['MilestoneThreshold'][];
+      milestone_thresholds: components['schemas']['MilestoneThresholds'];
       locales: components['schemas']['Locale'][];
       themes: components['schemas']['Theme'][];
       notification_types: components['schemas']['NotificationType'][];
       limits: {
+        /** @description Live habits per user, archived ones included (flow 06) */
+        habits_max: number;
+        /** @description Live "Otro" subcategories per user (flow 06) */
+        subcategories_max: number;
+        /** @description Live labels per user (flow 06) */
+        labels_max: number;
         habit_title_max: number;
         habit_description_max: number;
-        category_name_max: number;
         note_max: number;
-        checkins_per_day_max: number;
-        /** @description Maximum length of one `Habit.checkin_labels` item, after trimming. */
-        checkin_label_max: number;
-        /** @description Maximum number of `Habit.quick_adds` values. */
-        quick_adds_max: number;
         reminders_per_habit_max: number;
-        import_max_bytes: number;
-        import_max_rows: number;
         sync_max_operations: number;
       };
       gamification: {
-        coins_per_minimum: number;
-        coins_per_target: number;
+        habit_coins: components['schemas']['HabitCoins'];
+        /** @description Coins of an approved implementation horizon when the user already holds the maximum of freezes. */
+        horizon_bonus_coins: number;
         streak_freeze_price: number;
         streak_freeze_window_hours: number;
         /** @description Maximum number of `available` freezes a user can hold (`STREAK_FREEZE_MAX_AVAILABLE`, R19). */
@@ -2208,6 +2900,27 @@ export interface components {
       };
       /** @description Privacy policy version the signup and the provider signup must send as `privacy_policy_version` (`PRIVACY_POLICY_VERSION` setting of the backend). */
       privacy_policy_version: string;
+      /** @description The guide and legal pages per locale, linked from the app layout and the sign-in screens (`PRODUCT_SITE_URL` and `CATALOG_DOCS_URL` settings). */
+      links: components['schemas']['LocaleLinks'];
+      /** @description Support mailbox (`SUPPORT_EMAIL` setting); empty when not configured. */
+      support_email: string;
+      currencies: components['schemas']['Currency'][];
+      moments: components['schemas']['Moment'][];
+    };
+    /** @description The guide and legal pages of one locale. */
+    ProductLinks: {
+      /** Format: uri */
+      guide: string;
+      /** Format: uri */
+      terms: string;
+      /** Format: uri */
+      privacy: string;
+      /** Format: uri */
+      data_protection: string;
+    };
+    LocaleLinks: {
+      es: components['schemas']['ProductLinks'];
+      en: components['schemas']['ProductLinks'];
     };
     CsrfToken: {
       csrf_token: string;
@@ -2222,12 +2935,23 @@ export interface components {
       /** @description IANA timezone name. */
       timezone: string;
       week_start_day: components['schemas']['WeekStartDay'];
+      /** @description The week start history, oldest first (flow 04). Empty until the first change; then its first entry keeps the day in force before it, and the last may be pending (a future `effective_on`). Every week boundary reads it, so weeks before a change keep theirs. */
+      readonly week_starts: components['schemas']['WeekStart'][];
       theme: components['schemas']['Theme'];
       readonly email_verified: boolean;
       /** @description False for Google-only accounts. */
       readonly has_password: boolean;
-      /** @description Explicit authorization for health-related habit data (Law 1581). Writable; withdrawing it does not delete data. */
+      /** @description Explicit authorization for health-related habit data (Law 1581). Writable; withdrawing it deletes no data, but while it is withdrawn new sensitive data (habits, logs, focus sessions, stopwatch runs, plan rows and metric readings) is refused with `422 sensitive_consent_required` (flow 05). Each change is kept in the consent history of the export. */
       sensitive_data_consent: boolean;
+      /** @description The privacy policy version the user accepted last. */
+      readonly privacy_policy_version: string;
+      /** @description Whether `privacy_policy_version` is the version in force (`PRIVACY_POLICY_VERSION`). When false the PWA shows the renewal screen before anything else and accepts with `POST /me/privacy-acceptance`; the API does not block other calls (flow 05). */
+      readonly privacy_policy_current: boolean;
+      /**
+       * Format: date
+       * @description Set in onboarding step 1; null until then. The age it gives is at least 18 (R31).
+       */
+      birth_date: string | null;
       /**
        * Format: date-time
        * @description When the user finished the onboarding; null until then (the PWA sends a user with null to the first onboarding step). Set and cleared through `UserUpdate.onboarding_completed`.
@@ -2239,14 +2963,18 @@ export interface components {
        */
       notify_focus_phase_end: boolean;
       /**
-       * @description Device alert when the weekly report is ready, at 09:00 local time on the first day of the new week (R11). A synced preference only; the PWA fires the alert locally (no server push in the MVP).
+       * @description Device alert when a weekly, monthly or quarterly report is ready, at 09:00 local time on the first day of the next period (R11). A synced preference only; the PWA fires the alert locally (no server push in the MVP).
        * @default true
        */
-      notify_weekly_report: boolean;
+      notify_reports: boolean;
       /** Format: date-time */
       readonly created_at: string;
       /** Format: date-time */
       readonly updated_at: string;
+    };
+    PrivacyAcceptance: {
+      /** @description The version accepted; it must be `PRIVACY_POLICY_VERSION`. */
+      version: string;
     };
     /** @description Partial update. Send `updated_at` (or `If-Unmodified-Since`) to detect conflicts. */
     UserUpdate: {
@@ -2256,12 +2984,150 @@ export interface components {
       week_start_day?: components['schemas']['WeekStartDay'];
       theme?: components['schemas']['Theme'];
       sensitive_data_consent?: boolean;
-      /** @description `true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. */
+      /**
+       * Format: date
+       * @description From 1900-01-01, not in the future, age at least 18 in the user's timezone (R31).
+       */
+      birth_date?: string;
+      /** @description `true` sets `onboarding_completed_at` to the server time when it is null and keeps the first value otherwise (idempotent); `false` clears it. Refused with `onboarding_incomplete` while something is missing. */
       onboarding_completed?: boolean;
       notify_focus_phase_end?: boolean;
-      notify_weekly_report?: boolean;
+      notify_reports?: boolean;
       /** Format: date-time */
       updated_at?: string;
+    };
+    /**
+     * @description ADR 0020 section 6. Quantities are integers in the base unit; `money` in minor units.
+     * @enum {string}
+     */
+    MeasureUnit:
+      | 'yes_no'
+      | 'times'
+      | 'minutes'
+      | 'milliliters'
+      | 'grams'
+      | 'steps'
+      | 'meters'
+      | 'pages'
+      | 'words'
+      | 'kilocalories'
+      | 'money';
+    /** @enum {string} */
+    Polarity: 'build' | 'quit';
+    UnitSuggestion: {
+      unit: components['schemas']['MeasureUnit'];
+      /** @description The limit for a quit subcategory. Null when the user enters it. */
+      minimum: number | null;
+      target: number | null;
+      serving: number | null;
+    };
+    Subcategory: {
+      /** Format: uuid */
+      readonly id: string;
+      /** @description Factory subcategories only, e.g. `health.physical.hydration`. */
+      key: string | null;
+      /** @description The key of its category. */
+      category: string;
+      polarity: components['schemas']['Polarity'];
+      name_es: string | null;
+      name_en: string | null;
+      /** @description Custom subcategories only; the name shown when the other language has none. */
+      created_locale: components['schemas']['Locale'] | null;
+      is_custom: boolean;
+      allowed_units: components['schemas']['MeasureUnit'][];
+      default_unit: components['schemas']['MeasureUnit'];
+      /** @description Search words in Spanish for the habit form's picker, matched with the names ignoring case and accents. Empty for custom subcategories. */
+      keywords_es: string[];
+      /** @description Search words in English, as `keywords_es`. */
+      keywords_en: string[];
+      suggestions: components['schemas']['UnitSuggestion'][];
+    };
+    SubcategoryCreate: {
+      /** @description The key of a category, e.g. `health.physical`. */
+      category: string;
+      /** @description One word of letters, in the user's language. */
+      name: string;
+      /** @description The name in the other language. */
+      name_alt?: string | null;
+      polarity: components['schemas']['Polarity'];
+    };
+    SubcategoryUpdate: {
+      name?: string;
+      name_alt?: string | null;
+    };
+    LifeCategoryTree: {
+      key: string;
+      name_es: string;
+      name_en: string;
+      subcategories: components['schemas']['Subcategory'][];
+    };
+    LifeAreaTree: {
+      key: components['schemas']['LifeAreaKey'];
+      name_es: string;
+      name_en: string;
+      description_es: string;
+      description_en: string;
+      categories: components['schemas']['LifeCategoryTree'][];
+    };
+    Label: {
+      /** Format: uuid */
+      readonly id: string;
+      name: string;
+      name_alt: string | null;
+      created_locale: components['schemas']['Locale'];
+      readonly habits_count: number;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    LabelInput: {
+      name: string;
+      name_alt?: string | null;
+    };
+    LabelUpdate: {
+      name?: string;
+      name_alt?: string | null;
+      /** Format: date-time */
+      updated_at?: string;
+    };
+    LifeArea: {
+      key: components['schemas']['LifeAreaKey'];
+      name_es: string;
+      name_en: string;
+      description_es: string;
+      description_en: string;
+    };
+    /** @enum {string} */
+    LifeAreaKey:
+      'health' | 'relationships' | 'work' | 'education' | 'money' | 'purpose' | 'leisure' | 'home';
+    /** @enum {string} */
+    OnboardingIntent: 'build' | 'quit' | 'both';
+    /** @enum {string} */
+    OnboardingObstacle: 'time' | 'motivation' | 'forgetting' | 'consistency';
+    /** @enum {string} */
+    OnboardingDailyMinutes: '5' | '15' | '30' | '60_plus';
+    /** @enum {string} */
+    OnboardingTracking: 'none' | 'paper' | 'other_app';
+    OnboardingAnswers: {
+      intent: components['schemas']['OnboardingIntent'] | null;
+      /** @description One to three distinct area keys, in the order the user chose them. */
+      focus_areas: components['schemas']['LifeAreaKey'][] | null;
+      experience_level: number | null;
+      main_obstacle: components['schemas']['OnboardingObstacle'] | null;
+      daily_minutes: components['schemas']['OnboardingDailyMinutes'] | null;
+      current_tracking: components['schemas']['OnboardingTracking'] | null;
+      /** Format: date-time */
+      readonly updated_at: string | null;
+    };
+    /** @description Partial update; send only the answers of the step. `null` is refused. */
+    OnboardingAnswersUpdate: {
+      intent?: components['schemas']['OnboardingIntent'];
+      focus_areas?: components['schemas']['LifeAreaKey'][];
+      experience_level?: number;
+      main_obstacle?: components['schemas']['OnboardingObstacle'];
+      daily_minutes?: components['schemas']['OnboardingDailyMinutes'];
+      current_tracking?: components['schemas']['OnboardingTracking'];
     };
     DataExport: {
       /** Format: uuid */
@@ -2296,42 +3162,6 @@ export interface components {
        */
       purge_after: string;
     };
-    Category: {
-      /** Format: uuid */
-      readonly id: string;
-      name: string;
-      color: components['schemas']['CategoryColor'];
-      sort_order: number;
-      readonly habits_count: number;
-      /** Format: date-time */
-      readonly created_at: string;
-      /** Format: date-time */
-      readonly updated_at: string;
-    };
-    CategoryInput: {
-      name: string;
-      color: components['schemas']['CategoryColor'];
-      sort_order?: number;
-    };
-    CategoryUpdate: {
-      name?: string;
-      color?: components['schemas']['CategoryColor'];
-      sort_order?: number;
-      /** Format: date-time */
-      updated_at?: string;
-    };
-    /** @description Rule fields of a habit version (R6). */
-    HabitConfig: {
-      unit: components['schemas']['Unit'];
-      minimum: number | null;
-      target: number | null;
-      frequency: components['schemas']['Frequency'];
-      schedule_days: components['schemas']['IsoWeekday'][] | null;
-      times_per_period: number | null;
-      checkins_per_day: number;
-      /** Format: date */
-      effective_from: string;
-    };
     CalendarSeriesRef: {
       /** Format: uuid */
       id: string;
@@ -2339,12 +3169,331 @@ export interface components {
       source_name: string;
       is_active: boolean;
     };
+    /** @enum {string} */
+    GoalHorizon: 'weekly' | 'monthly' | 'quarterly';
+    /** @enum {string} */
+    GoalStatus: 'active' | 'approved' | 'failed' | 'archived' | 'rescheduled';
+    /** @enum {string} */
+    MetricKind: 'outcome' | 'process';
+    /** @enum {string} */
+    ProcessSource: 'habit_compliance' | 'habit_total' | 'plan_progress';
+    /** @enum {string} */
+    MetricDirection: 'up' | 'down';
+    /**
+     * @description The habit units plus `centimeters` and `percent` (0 to 100).
+     * @enum {string}
+     */
+    MetricUnit:
+      | 'yes_no'
+      | 'times'
+      | 'minutes'
+      | 'milliliters'
+      | 'grams'
+      | 'steps'
+      | 'meters'
+      | 'pages'
+      | 'words'
+      | 'kilocalories'
+      | 'money'
+      | 'centimeters'
+      | 'percent';
+    /** @description A measure of a goal (ADR 0019 section 8). Outcome metrics are entered by the user and start at `start_value`, saved as their first reading: up, `start < minimum <= target`; down, `start > minimum >= target`. Process metrics are computed: a linked habit's compliance percentage, its accumulated total in its unit, or the plan progress of the goal's calendar habits (and its sub-goals'): items done from `first_day` to the deadline over the items pending on `first_day` plus those added until the deadline (flow 15). */
+    GoalMetric: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      readonly goal: string;
+      title: string;
+      kind: components['schemas']['MetricKind'];
+      process_source: components['schemas']['ProcessSource'] | null;
+      /**
+       * Format: uuid
+       * @description The habit a `habit_compliance` or `habit_total` metric reads; null once it leaves the goal.
+       */
+      habit: string | null;
+      unit: components['schemas']['MetricUnit'];
+      currency: components['schemas']['Currency'] | null;
+      direction: components['schemas']['MetricDirection'];
+      /** @description Outcome metrics only. */
+      start_value: number | null;
+      /** @description Fixed from the first day of the period (R26). */
+      minimum: number;
+      target: number;
+      /** @description Outcome: the value of the latest reading's day. Process: computed over the goal's counted days (`first_day` to the deadline): the share of the habit's due occurrences that reached its minimum (every occurrence of those days is due, so it grows as they go by), or the sum of its logged values. */
+      current_value: number | null;
+      /** @description Percentage with two decimals, capped at 100. Outcome: (current - start) / (target - start); process: current / target. */
+      progress_pct: number;
+      /** @description The current value reached the minimum (at or below it for a `down` metric). */
+      reached_minimum: boolean;
+      /** @description The current value reached the target; shown as a mark, it pays nothing extra. */
+      reached_target: boolean;
+      sort_order: number;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    /** @description A sub-goal lives inside a parent goal, shares its period and area and sits in one category of that area (ADR 0019 section 8). */
+    Subgoal: {
+      /** Format: uuid */
+      readonly id: string;
+      /** @description Key of a tree category of the goal's area. */
+      category: string | null;
+      /** @description SMART title, no digits (R24). */
+      title: string;
+      why: string;
+      verification: string;
+      notes: string | null;
+      /**
+       * Format: date
+       * @description First counted day, the later of the period's start and the day the goal was created.
+       */
+      first_day: string;
+      /** Format: date */
+      deadline: string;
+      /**
+       * Format: date
+       * @description Last day of the closing window, three days after the latest deadline of the goal and its sub-goals (flow 14). The window opens the day after that deadline.
+       */
+      closing_ends_on: string;
+      status: components['schemas']['GoalStatus'];
+      /** @description Average of the metrics' progress, each capped at 100%. */
+      progress_pct: number;
+      /** @description The expected pace, the share of the counted days already gone (today not included). */
+      expected_pct: number;
+      /** @description Coins closing paid (positive) or took (negative, only what the balance covered); null while open. */
+      coins: number | null;
+      /** Format: date-time */
+      closed_at: string | null;
+      metrics: components['schemas']['GoalMetric'][];
+      /** @description Live habits linked to it. */
+      habits: string[];
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    /** @description A SMART goal of a calendar week (by the user's week start day), month or quarter (flow 13, ADR 0019 section 8). */
+    Goal: {
+      /** Format: uuid */
+      readonly id: string;
+      horizon: components['schemas']['GoalHorizon'];
+      /** Format: date */
+      period_start: string;
+      /** Format: date */
+      period_end: string;
+      /** @description Key of a life area. */
+      area: string;
+      /**
+       * Format: uuid
+       * @description The goal one horizon above it hangs from.
+       */
+      parent: string | null;
+      /** @description SMART title, no digits (R24). */
+      title: string;
+      why: string;
+      verification: string;
+      notes: string | null;
+      /**
+       * Format: date
+       * @description First counted day, the later of the period's start and the day the goal was created.
+       */
+      first_day: string;
+      /** Format: date */
+      deadline: string;
+      /**
+       * Format: date
+       * @description Last day of the closing window, three days after the latest deadline of the goal and its sub-goals (flow 14). The window opens the day after that deadline.
+       */
+      closing_ends_on: string;
+      status: components['schemas']['GoalStatus'];
+      /** @description Average of the metrics' progress, each capped at 100%. */
+      progress_pct: number;
+      /** @description The expected pace, the share of the counted days already gone (today not included). */
+      expected_pct: number;
+      /** @description Coins closing paid (positive) or took (negative, only what the balance covered); null while open. */
+      coins: number | null;
+      /** Format: date-time */
+      closed_at: string | null;
+      /**
+       * Format: uuid
+       * @description The goal that replaced this failed one (status `rescheduled`).
+       */
+      rescheduled_to: string | null;
+      metrics: components['schemas']['GoalMetric'][];
+      /** @description Live habits linked to the goal itself. */
+      habits: string[];
+      subgoals: components['schemas']['Subgoal'][];
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    /** @description Outcome: `unit`, `direction` (default up) and `start_value` are required. Process: `process_source`, and `habit` for `habit_compliance` and `habit_total`; the unit is set by the server. */
+    MetricInput: {
+      title: string;
+      kind: components['schemas']['MetricKind'];
+      process_source?: components['schemas']['ProcessSource'] | null;
+      /** Format: uuid */
+      habit?: string | null;
+      unit?: components['schemas']['MetricUnit'] | null;
+      currency?: components['schemas']['Currency'] | null;
+      direction?: components['schemas']['MetricDirection'];
+      start_value?: number | null;
+      minimum: number;
+      target: number;
+    };
+    MetricUpdate: {
+      title?: string;
+      /** Format: uuid */
+      habit?: string | null;
+      unit?: components['schemas']['MetricUnit'];
+      currency?: components['schemas']['Currency'] | null;
+      direction?: components['schemas']['MetricDirection'];
+      start_value?: number | null;
+      minimum?: number;
+      target?: number;
+      /** Format: date-time */
+      updated_at?: string;
+    };
+    /** @description A parent goal sends `horizon`, `period_start` and `area` (or `parent`, whose area it takes); a sub-goal sends `subgoal_of` and `category`. The deadline defaults to the period's last day. `rescheduled_from` names the failed parent goal this one replaces (flow 14). */
+    GoalCreate: {
+      horizon?: components['schemas']['GoalHorizon'] | null;
+      /** Format: date */
+      period_start?: string | null;
+      area?: components['schemas']['LifeAreaKey'] | null;
+      /** Format: uuid */
+      parent?: string | null;
+      /** Format: uuid */
+      subgoal_of?: string | null;
+      /**
+       * Format: uuid
+       * @description A failed parent goal of the same horizon, not rescheduled yet (`goal_not_reschedulable`).
+       */
+      rescheduled_from?: string | null;
+      category?: string | null;
+      title: string;
+      why: string;
+      verification: string;
+      notes?: string | null;
+      /** Format: date */
+      deadline?: string;
+      metrics: components['schemas']['MetricInput'][];
+      /** @description Existing habits of the goal's branch to link. */
+      habits?: string[];
+    };
+    GoalUpdate: {
+      title?: string;
+      why?: string;
+      verification?: string;
+      notes?: string | null;
+      /** Format: date */
+      deadline?: string;
+      /** @description Sub-goals only, before the period starts. */
+      category?: string;
+      /** Format: date-time */
+      updated_at?: string;
+    };
+    /** @description A value of an outcome metric (flow 14). `is_start` marks its starting value, dated the day the metric was created; the others are one per day, from the goal's first counted day to its deadline. */
+    MetricReading: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      readonly metric: string;
+      /** Format: date */
+      local_date: string;
+      value: number;
+      note: string | null;
+      is_start: boolean;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    ReadingInput: {
+      /**
+       * Format: date
+       * @description From the goal's first counted day to its deadline, never after today.
+       */
+      local_date: string;
+      /** @description In the metric's unit; up to 100 for a percent metric. */
+      value: number;
+      note?: string | null;
+    };
+    GoalArchive: {
+      /** @description Habits to archive, linked to the goal or its approved sub-goals during their period. */
+      habits?: string[];
+    };
+    GoalLock: {
+      horizon: components['schemas']['GoalHorizon'];
+      /** @description Coins that lift the lock (the uncovered penalty). */
+      price: number;
+      /**
+       * Format: uuid
+       * @description The failed goal whose penalty was not covered.
+       */
+      goal: string;
+      /** Format: date-time */
+      created_at: string;
+    };
+    /** @description Rule fields of a habit version (R6). */
+    HabitConfig: {
+      minimum: number;
+      target: number;
+      serving: number | null;
+      frequency: components['schemas']['Frequency'];
+      schedule_days: components['schemas']['IsoWeekday'][] | null;
+      times_per_period: number | null;
+      monthly_mode: components['schemas']['MonthlyMode'] | null;
+      /** @description 5 means the last. */
+      nth_week: number | null;
+      month_days: number[] | null;
+      /** Format: date */
+      effective_from: string;
+    };
+    /** @description Streak of one horizon, in units of the horizon (ADR 0019 section 4). */
+    HabitStreak: {
+      horizon: components['schemas']['StreakHorizon'];
+      current: number;
+      best: number;
+      /** Format: date */
+      started_on: string | null;
+    };
+    /** @description Implementation horizon of a habit (ADR 0019 section 5): 7, 30 or 90 days, or the period of the goal it is linked to (`goal`, flow 13). */
+    HabitHorizon: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      goal: string | null;
+      /** Format: date */
+      start_date: string;
+      /** Format: date */
+      end_date: string;
+      result: components['schemas']['HorizonResult'];
+      /** @description Percentage with two decimals. */
+      compliance_pct: number | null;
+      /** Format: date-time */
+      closed_at: string | null;
+      /**
+       * Format: date-time
+       * @description Set when an approved horizon closes: the app offers to archive the habit and never archives it by itself.
+       */
+      archive_offered_at: string | null;
+    };
+    /** @description Quantities are integers in the base unit of `unit` (ADR 0020 section 6). `kind` comes from the subcategory polarity. */
     Habit: {
       /** Format: uuid */
       readonly id: string;
       /** Format: uuid */
-      category: string | null;
-      kind: components['schemas']['HabitKind'];
+      subcategory: string;
+      readonly kind: components['schemas']['HabitKind'];
+      /** Format: uuid */
+      label: string | null;
+      /**
+       * Format: uuid
+       * @description The goal or sub-goal it feeds (flow 13); its horizon is that goal's period.
+       */
+      goal: string | null;
       title: string;
       description: string | null;
       link_type: components['schemas']['LinkType'];
@@ -2352,29 +3501,35 @@ export interface components {
       calendar_series: string | null;
       readonly calendar_series_detail: components['schemas']['CalendarSeriesRef'] | null;
       readonly calendar_link_broken: boolean;
-      unit: components['schemas']['Unit'];
-      minimum: number | null;
-      target: number | null;
+      unit: components['schemas']['MeasureUnit'];
+      currency: components['schemas']['Currency'] | null;
+      extra_unit: components['schemas']['MeasureUnit'] | null;
+      /** @description The limit of a habit to quit. */
+      minimum: number;
+      target: number;
+      repeatable: boolean;
+      serving: number | null;
+      moments: components['schemas']['Moment'][] | null;
       frequency: components['schemas']['Frequency'];
       schedule_days: components['schemas']['IsoWeekday'][] | null;
       times_per_period: number | null;
-      checkins_per_day: number;
-      /** @description Presentation only, not versioned (R6). The label at position `i` (0-based) names the check-in with `checkin_index = i + 1`; each label is 1 to 24 characters after trimming. Missing labels fall back to the number on the client and extra labels are ignored; a count different from `checkins_per_day` is not an error. */
-      checkin_labels: string[] | null;
-      /** @description Presentation only, not versioned (R6). Values in the habit unit that Today offers as one-tap logs. Positive habits only; a non-null value on a negative habit is a `400 validation_error` on `quick_adds`. */
-      quick_adds: number[] | null;
+      monthly_mode: components['schemas']['MonthlyMode'] | null;
+      /** @description 5 means the last. */
+      nth_week: number | null;
+      month_days: number[] | null;
+      recurrence_end: components['schemas']['RecurrenceEnd'];
+      /** Format: date */
+      end_date: string | null;
+      end_count: number | null;
+      /** Format: date */
+      readonly start_date: string;
+      horizon_days: components['schemas']['HorizonDays'] | null;
+      readonly current_horizon: components['schemas']['HabitHorizon'] | null;
+      readonly streaks: components['schemas']['HabitStreak'][];
       readonly scheduled_config: components['schemas']['HabitConfig'] | null;
       readonly status: components['schemas']['HabitStatus'];
       /** Format: date-time */
       readonly archived_at: string | null;
-      readonly archived_reason: components['schemas']['ArchivedReason'] | null;
-      /**
-       * @description Archived habits only (R8). `true`: the habit keeps accepting logs and sessions, is evaluated, keeps its streak and earns coins. `false`: it is not evaluated (no period results, no coins, the streak is paused, not broken) and new logs and sessions answer `422 habit_logging_off`; turning it back on, or unarchiving, resumes the evaluation from that local day and the paused days are never evaluated. Stored without effect while the habit is active. An archived habit never appears in Today either way.
-       * @default true
-       */
-      keep_logging: boolean;
-      readonly current_streak: number;
-      readonly best_streak: number;
       sort_order: number;
       readonly reminders_count: number;
       /** Format: date-time */
@@ -2382,66 +3537,108 @@ export interface components {
       /** Format: date-time */
       readonly updated_at: string;
     };
+    /** @description Flow 06 (`api/docs/flows/06-create-a-habit.md`). Positive habit: minimum > 0 and target >= minimum. Habit to quit: the minimum is the limit (>= 0) and 0 <= target <= limit. `yes_no` takes 1 (0 or 1 for a limit). A serving makes minimum and target whole multiples of it. */
+    HabitCreate: {
+      /**
+       * Format: uuid
+       * @description A factory subcategory or a live one of the user. Before onboarding ends it must be in the chosen `focus_areas` (`area_not_chosen`) and match a `build` or `quit` intent (`polarity_not_chosen`).
+       */
+      subcategory: string;
+      /** Format: uuid */
+      label?: string | null;
+      /** @description No digits (`title_has_digits`); unique by name key among the habits of the subcategory (`habit_title_taken`). */
+      title: string;
+      description?: string | null;
+      link_type: components['schemas']['LinkType'];
+      /**
+       * Format: uuid
+       * @description An open goal of the habit's branch (`goal_branch_mismatch`, `goal_not_open`); required for calendar habits. Linking replaces the current horizon with the goal's period from that day; unlinking starts a 30-day horizon.
+       */
+      goal?: string | null;
+      /** Format: uuid */
+      calendar_series?: string | null;
+      /** @description In the subcategory's `allowed_units` (`unit_not_allowed`); `minutes` for calendar habits. */
+      unit: components['schemas']['MeasureUnit'];
+      /** @description Money only; defaults to the account currency. */
+      currency?: components['schemas']['Currency'] | null;
+      extra_unit?: components['schemas']['MeasureUnit'] | null;
+      minimum: number;
+      target: number;
+      /** @default false */
+      repeatable: boolean;
+      serving?: number | null;
+      moments?: components['schemas']['Moment'][] | null;
+      frequency: components['schemas']['Frequency'];
+      schedule_days?: components['schemas']['IsoWeekday'][] | null;
+      times_per_period?: number | null;
+      monthly_mode?: components['schemas']['MonthlyMode'] | null;
+      /** @description 5 means the last. */
+      nth_week?: number | null;
+      month_days?: number[] | null;
+      /**
+       * @description Required as true when a month day is above 28 (`month_day_confirmation_required`).
+       * @default false
+       */
+      month_days_confirmed: boolean;
+      /** @default never */
+      recurrence_end: components['schemas']['RecurrenceEnd'];
+      /** Format: date */
+      end_date?: string | null;
+      end_count?: number | null;
+      /**
+       * @default today
+       * @enum {string}
+       */
+      start: 'today' | 'next_month';
+      /** @default 30 */
+      horizon_days: components['schemas']['HorizonDays'];
+      sort_order?: number;
+      reminders?: components['schemas']['ReminderInput'][];
+    };
+    /** @description Flow 07. Subcategory, unit, currency, link type, repeatable and serving never change (R26). Minimum, target and the frequency fields apply from the next period (`scheduled_config`, R6). A positive habit lowers its minimum or target only from its next horizon; a habit to quit never raises its limit or target (`limit_cannot_increase`). `horizon_days` applies from the next horizon. */
+    HabitUpdate: {
+      /** Format: uuid */
+      label?: string | null;
+      /** @description No digits (`title_has_digits`); unique by name key among the habits of the subcategory (`habit_title_taken`). */
+      title?: string;
+      description?: string | null;
+      /**
+       * Format: uuid
+       * @description An open goal of the habit's branch (`goal_branch_mismatch`, `goal_not_open`); required for calendar habits. Linking replaces the current horizon with the goal's period from that day; unlinking starts a 30-day horizon.
+       */
+      goal?: string | null;
+      /** Format: uuid */
+      calendar_series?: string | null;
+      extra_unit?: components['schemas']['MeasureUnit'] | null;
+      minimum?: number;
+      target?: number;
+      moments?: components['schemas']['Moment'][] | null;
+      frequency?: components['schemas']['Frequency'];
+      schedule_days?: components['schemas']['IsoWeekday'][] | null;
+      times_per_period?: number | null;
+      monthly_mode?: components['schemas']['MonthlyMode'] | null;
+      /** @description 5 means the last. */
+      nth_week?: number | null;
+      month_days?: number[] | null;
+      /**
+       * @description Required as true when a month day is above 28 (`month_day_confirmation_required`).
+       * @default false
+       */
+      month_days_confirmed: boolean;
+      recurrence_end?: components['schemas']['RecurrenceEnd'];
+      /** Format: date */
+      end_date?: string | null;
+      end_count?: number | null;
+      horizon_days?: components['schemas']['HorizonDays'];
+      sort_order?: number;
+      /** Format: date-time */
+      updated_at?: string;
+    };
     ReminderInput: {
       local_time: string;
       days?: components['schemas']['IsoWeekday'][] | null;
       /** @default true */
       enabled: boolean;
-    };
-    /** @description Validation (R3, R4, R6): negative habits take `unit = check` (default), no minimum, target or times_per_period, `checkins_per_day = 1`. Positive habits require `unit` and `minimum` > 0; `target` is optional and >= minimum. `checkins_per_day` > 1 only with unit `check`. Daily habits accept `schedule_days`, weekly and monthly accept `times_per_period` (1..7, 1..31). `link_type = calendar` requires an active calendar connection and `calendar_series` of an included source. `quick_adds` only on positive habits. */
-    HabitCreate: {
-      /** Format: uuid */
-      category?: string | null;
-      kind: components['schemas']['HabitKind'];
-      title: string;
-      description?: string | null;
-      link_type: components['schemas']['LinkType'];
-      /** Format: uuid */
-      calendar_series?: string | null;
-      unit?: components['schemas']['Unit'];
-      minimum?: number | null;
-      target?: number | null;
-      frequency: components['schemas']['Frequency'];
-      schedule_days?: components['schemas']['IsoWeekday'][] | null;
-      times_per_period?: number | null;
-      checkins_per_day?: number;
-      /** @description Presentation only, not versioned (R6). The label at position `i` (0-based) names the check-in with `checkin_index = i + 1`; each label is 1 to 24 characters after trimming. Missing labels fall back to the number on the client and extra labels are ignored; a count different from `checkins_per_day` is not an error. */
-      checkin_labels?: string[] | null;
-      /** @description Presentation only, not versioned (R6). Values in the habit unit that Today offers as one-tap logs. Positive habits only; a non-null value on a negative habit is a `400 validation_error` on `quick_adds`. */
-      quick_adds?: number[] | null;
-      /**
-       * @description R8; only has an effect while the habit is archived.
-       * @default true
-       */
-      keep_logging: boolean;
-      sort_order?: number;
-      reminders?: components['schemas']['ReminderInput'][];
-    };
-    /** @description `kind` is immutable. Rule fields (unit, minimum, target, frequency, schedule_days, times_per_period, checkins_per_day) are scheduled from the next period and returned in `scheduled_config` (R6); the other fields, `checkin_labels`, `quick_adds` and `keep_logging` included, apply at once. Turning `keep_logging` back on for an archived habit resumes its evaluation from that local day (R8). */
-    HabitUpdate: {
-      /** Format: uuid */
-      category?: string | null;
-      title?: string;
-      description?: string | null;
-      link_type?: components['schemas']['LinkType'];
-      /** Format: uuid */
-      calendar_series?: string | null;
-      unit?: components['schemas']['Unit'];
-      minimum?: number | null;
-      target?: number | null;
-      frequency?: components['schemas']['Frequency'];
-      schedule_days?: components['schemas']['IsoWeekday'][] | null;
-      times_per_period?: number | null;
-      checkins_per_day?: number;
-      /** @description Presentation only, not versioned (R6). The label at position `i` (0-based) names the check-in with `checkin_index = i + 1`; each label is 1 to 24 characters after trimming. Missing labels fall back to the number on the client and extra labels are ignored; a count different from `checkins_per_day` is not an error. */
-      checkin_labels?: string[] | null;
-      /** @description Presentation only, not versioned (R6). Values in the habit unit that Today offers as one-tap logs. Positive habits only; a non-null value on a negative habit is a `400 validation_error` on `quick_adds`. */
-      quick_adds?: number[] | null;
-      /** @description R8; only has an effect while the habit is archived. */
-      keep_logging?: boolean;
-      sort_order?: number;
-      /** Format: date-time */
-      updated_at?: string;
     };
     Reminder: {
       /** Format: uuid */
@@ -2463,17 +3660,25 @@ export interface components {
       /** Format: date-time */
       updated_at?: string;
     };
+    /** @description One closed period of one horizon (flow 10). Days, weeks and biweekly periods need every due occurrence at the minimum; months and quarters 90% of them, rounded up. `met_minimum` is any state but `failed`; `met_target` is `target` or `approved_target`. */
     PeriodResult: {
       /** Format: uuid */
       id: string;
       /** Format: uuid */
       habit: string;
+      horizon: components['schemas']['EvaluationHorizon'];
+      /** @description The horizon of the habit's own frequency: the one that pays coins, takes freezes and drives milestones. */
+      is_primary: boolean;
       /** Format: date */
       period_start: string;
       /** Format: date */
       period_end: string;
+      state: components['schemas']['ResultState'];
       total_value: number;
-      qualifying_days: number | null;
+      due_occurrences: number;
+      met_occurrences: number;
+      target_occurrences: number;
+      compliance_pct: number;
       met_minimum: boolean;
       met_target: boolean;
       protected_by_freeze: boolean;
@@ -2493,7 +3698,7 @@ export interface components {
     HabitStats: {
       /** Format: uuid */
       habit: string;
-      period: components['schemas']['DashboardPeriod'];
+      period: components['schemas']['StatsPeriod'];
       /** Format: date */
       range_start: string;
       /** Format: date */
@@ -2523,6 +3728,8 @@ export interface components {
         met_target: boolean;
         protected_by_freeze: boolean;
         is_open: boolean;
+        /** @description Sum of the logs' extra unit in the period; null when the habit has no extra unit. */
+        extra_value: number | null;
       }[];
     };
     HabitLog: {
@@ -2532,47 +3739,46 @@ export interface components {
       habit: string;
       /** Format: date */
       local_date: string;
-      value: number | null;
-      checkin_index: number | null;
-      negative_status: components['schemas']['NegativeStatus'] | null;
+      /** @description In the base unit; 1 for `yes_no`. */
+      value: number;
+      /** @description In the habit's `extra_unit`; informational (R25). */
+      extra_value: number | null;
+      moment: components['schemas']['Moment'] | null;
       source: components['schemas']['LogSource'];
       note: string | null;
       /** Format: date-time */
       client_created_at: string;
-      readonly is_deleted: boolean;
+      is_deleted: boolean;
       /** Format: date-time */
-      readonly created_at: string;
+      created_at: string;
       /** Format: date-time */
       updated_at: string;
     };
-    /** @description Positive habits: `value` >= 0 required (1 for unit check, with `checkin_index`). Negative habits: `negative_status` required, `value` and `checkin_index` omitted. Refused on calendar-linked habits measured in minutes or hours (`habit_tracked_by_sessions`) and on archived habits with `keep_logging = false` (`habit_logging_off`, R8). */
+    /** @description Flow 08. A habit that is not repeatable takes one live log a day (`day_already_logged`); a repeatable one sums its logs. `serving` logs add exactly the serving. */
     HabitLogCreate: {
       /**
        * Format: uuid
-       * @description UUID v4 generated on the client.
+       * @description Generated by the device (R13); a replay returns the stored log.
        */
       id: string;
       /** Format: uuid */
       habit: string;
       /** Format: date */
       local_date: string;
-      value?: number | null;
-      checkin_index?: number | null;
-      negative_status?: components['schemas']['NegativeStatus'] | null;
+      value: number;
+      extra_value?: number | null;
+      moment?: components['schemas']['Moment'] | null;
       source: components['schemas']['LogSource'];
       note?: string | null;
       /** Format: date-time */
       client_created_at: string;
-      /**
-       * Format: date-time
-       * @description Device instant of the last change (R13).
-       */
+      /** Format: date-time */
       updated_at: string;
     };
-    /** @description `habit`, `source` and `checkin_index` are immutable. */
     HabitLogUpdate: {
-      value?: number | null;
-      negative_status?: components['schemas']['NegativeStatus'] | null;
+      value?: number;
+      extra_value?: number | null;
+      moment?: components['schemas']['Moment'] | null;
       note?: string | null;
       /** Format: date */
       local_date?: string;
@@ -2593,23 +3799,59 @@ export interface components {
       title: string;
       kind: components['schemas']['HabitKind'];
       /** Format: uuid */
-      category: string | null;
-      category_color: components['schemas']['CategoryColor'] | null;
-      unit: components['schemas']['Unit'];
+      subcategory: string;
+      /** @description Key of the tree category. */
+      category: string;
+      area: components['schemas']['LifeAreaKey'];
+      /** Format: uuid */
+      label: string | null;
+      unit: components['schemas']['MeasureUnit'];
+      frequency: components['schemas']['Frequency'];
       link_type: components['schemas']['LinkType'];
       status: components['schemas']['HabitStatus'];
       calendar_link_broken: boolean;
     };
+    /** @description The habit summary plus what the log sheet needs, so Today stands alone offline. */
+    TodayHabitSummary: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+      kind: components['schemas']['HabitKind'];
+      /** Format: uuid */
+      subcategory: string;
+      /** @description Key of the tree category. */
+      category: string;
+      area: components['schemas']['LifeAreaKey'];
+      /** Format: uuid */
+      label: string | null;
+      unit: components['schemas']['MeasureUnit'];
+      frequency: components['schemas']['Frequency'];
+      link_type: components['schemas']['LinkType'];
+      status: components['schemas']['HabitStatus'];
+      calendar_link_broken: boolean;
+      currency: components['schemas']['Currency'] | null;
+      extra_unit: components['schemas']['MeasureUnit'] | null;
+      repeatable: boolean;
+      serving: number | null;
+      moments: components['schemas']['Moment'][] | null;
+      /**
+       * Format: date
+       * @description First day the habit accepts logs (R1).
+       */
+      start_date: string;
+    };
+    /** @description The open period of the habit's own horizon, so far (never stored). */
     PeriodProgress: {
+      horizon: components['schemas']['EvaluationHorizon'];
       /** Format: date */
       period_start: string;
       /** Format: date */
       period_end: string;
       total_value: number;
-      minimum: number | null;
-      target: number | null;
-      qualifying_days: number | null;
-      required_days: number | null;
+      minimum: number;
+      target: number;
+      due_occurrences: number;
+      met_occurrences: number;
       met_minimum: boolean;
       met_target: boolean;
       at_risk: boolean;
@@ -2628,17 +3870,16 @@ export interface components {
       habits: string[];
     };
     TodayHabit: {
-      habit: components['schemas']['HabitSummary'];
+      habit: components['schemas']['TodayHabitSummary'];
       is_due_today: boolean;
-      /** @description Ascending sort key: linked block in progress first, then the other habits. Archived habits never appear in Today (R8). */
+      /** @description Ascending sort key: linked block in progress first, then the other habits. */
       priority: number;
       period: components['schemas']['PeriodProgress'];
       today: {
         total_value: number;
         logs_count: number;
-        checkins_done: number[];
-        checkins_per_day: number;
-        negative_status: components['schemas']['NegativeStatus'] | null;
+        /** @description Today's state when today is a due day of a day-specific form; null otherwise. */
+        day_state: components['schemas']['ResultState'] | null;
         focused_minutes: number | null;
       };
       streak: {
@@ -2651,7 +3892,7 @@ export interface components {
       /** Format: date */
       date: string;
       week: components['schemas']['WeekInfo'];
-      /** @description The seven days of the current week (R12, the user's week start day), in order. Each day has the meaning of the `GET /calendar/month` day of the same date; future days count `due` from the schedule and have `met = 0`. */
+      /** @description The days of the current week (R12, the user's week start history), in order; seven, or fewer in a transition week (flow 04). Each day has the meaning of the `GET /calendar/month` day of the same date; future days count `due` from the schedule and have `met = 0`. */
       week_days: {
         /** Format: date */
         date: string;
@@ -2682,6 +3923,12 @@ export interface components {
       status: components['schemas']['DayStatus'];
       total_value: number;
       logs_count: number;
+    };
+    /** @description From `effective_on` on, weeks start on `day`. */
+    WeekStart: {
+      /** Format: date */
+      effective_on: string;
+      day: number;
     };
     Week: {
       week: components['schemas']['WeekInfo'];
@@ -2726,6 +3973,108 @@ export interface components {
       }[];
       events: components['schemas']['CalendarEventInstance'][];
     };
+    /** @enum {string} */
+    StopwatchStatus: 'running' | 'paused' | 'stopped' | 'discarded';
+    /** @description One timing of a free habit (flow 09). Instants come from the device. */
+    StopwatchRun: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      habit: string;
+      /**
+       * Format: date
+       * @description The start day; the log goes there.
+       */
+      local_date: string;
+      /** Format: date-time */
+      started_at: string;
+      /**
+       * Format: date-time
+       * @description Set while paused.
+       */
+      paused_at: string | null;
+      /** @description Finished pauses, in seconds. */
+      paused_seconds: number;
+      status: components['schemas']['StopwatchStatus'];
+      /** Format: date-time */
+      stopped_at: string | null;
+      measured_minutes: number | null;
+      confirmed_minutes: number | null;
+      /**
+       * Format: uuid
+       * @description The log the stop created.
+       */
+      log: string | null;
+      /** Format: date-time */
+      created_at: string;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    StopwatchRunCreate: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      habit: string;
+      /** Format: date */
+      local_date: string;
+      /** Format: date-time */
+      started_at: string;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    StopwatchRunUpdate: {
+      /** @enum {string} */
+      status?: 'running' | 'paused';
+      /** Format: date-time */
+      paused_at?: string | null;
+      paused_seconds?: number;
+      /** Format: date-time */
+      updated_at?: string;
+    };
+    StopwatchStop: {
+      /** Format: date-time */
+      stopped_at: string;
+      paused_seconds: number;
+      confirmed_minutes: number;
+      /**
+       * Format: uuid
+       * @description Client id of the log the stop creates.
+       */
+      log_id: string;
+      /**
+       * Format: int64
+       * @description Required when the extra unit is `minutes`; refused when the unit is.
+       */
+      value?: number | null;
+      moment?: components['schemas']['Moment'] | null;
+      note?: string | null;
+    };
+    /** @description Full run state pushed through `/sync/push`; `stopped_at`, `confirmed_minutes` and `log_id` go with `stopped`. A pushed delete discards the run. */
+    StopwatchRunSync: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      habit: string;
+      /** Format: date */
+      local_date: string;
+      /** Format: date-time */
+      started_at: string;
+      /** Format: date-time */
+      paused_at?: string | null;
+      paused_seconds: number;
+      status: components['schemas']['StopwatchStatus'];
+      /** Format: date-time */
+      stopped_at?: string | null;
+      confirmed_minutes?: number | null;
+      /** Format: uuid */
+      log_id?: string | null;
+      /** Format: int64 */
+      value?: number | null;
+      moment?: components['schemas']['Moment'] | null;
+      note?: string | null;
+      /** Format: date-time */
+      updated_at: string;
+    };
     SyncOperation: {
       entity: components['schemas']['SyncEntity'];
       /** @enum {string} */
@@ -2733,6 +4082,9 @@ export interface components {
       data:
         | components['schemas']['HabitLogCreate']
         | components['schemas']['FocusSessionSync']
+        | components['schemas']['StopwatchRunSync']
+        | components['schemas']['SessionPlanItemSync']
+        | components['schemas']['MetricReadingSync']
         | components['schemas']['SyncDelete'];
     };
     SyncDelete: {
@@ -2758,7 +4110,12 @@ export interface components {
       errors: Record<string, never> | null;
       clock_skew: boolean;
       server_version:
-        components['schemas']['HabitLog'] | components['schemas']['FocusSession'] | null;
+        | components['schemas']['HabitLog']
+        | components['schemas']['FocusSession']
+        | components['schemas']['StopwatchRun']
+        | components['schemas']['SessionPlanItem']
+        | components['schemas']['MetricReading']
+        | null;
     };
     SyncPushResponse: {
       results: components['schemas']['SyncResult'][];
@@ -2838,6 +4195,18 @@ export interface components {
         end_at: string;
       } | null;
       linked_habits: string[];
+      /**
+       * Format: uuid
+       * @description The active habit linked to this series; no other active habit can link it (flow 12).
+       */
+      held_by: string | null;
+    };
+    CalendarConnect: {
+      /**
+       * @default settings
+       * @enum {string}
+       */
+      return_to: 'settings' | 'today' | 'habit_form';
     };
     CalendarEventInstance: {
       /** Format: uuid */
@@ -2877,6 +4246,77 @@ export interface components {
       /** Format: date-time */
       readonly updated_at: string;
     };
+    /** @description The backlog of a calendar habit (flow 15), in order. Items of no stage have `stage` null. */
+    Backlog: {
+      /** Format: uuid */
+      habit: string;
+      stages: components['schemas']['BacklogStage'][];
+      items: components['schemas']['BacklogItem'][];
+    };
+    /** @description A heading of a backlog. Pulled by sync as `backlog_stage`; a deleted stage is a tombstone. */
+    BacklogStage: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      habit: string;
+      title: string;
+      /** @description Order among the habit's stages. */
+      position: number;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    /** @description A thing the habit's calendar blocks work on. Pulled by sync as `backlog_item`; a deleted item is a tombstone. */
+    BacklogItem: {
+      /** Format: uuid */
+      readonly id: string;
+      /** Format: uuid */
+      habit: string;
+      /** Format: uuid */
+      stage: string | null;
+      title: string;
+      /** @description Order inside its stage (or among the items without a stage). */
+      position: number;
+      /**
+       * Format: date-time
+       * @description When it was marked done; null while pending.
+       */
+      done_at: string | null;
+      /** Format: date-time */
+      readonly created_at: string;
+      /** Format: date-time */
+      readonly updated_at: string;
+    };
+    BacklogStageInput: {
+      title: string;
+    };
+    BacklogItemInput: {
+      title: string;
+      /** Format: uuid */
+      stage?: string | null;
+      /**
+       * Format: uuid
+       * @description A running session of the habit; the new item also joins its plan (flow 16). Otherwise `validation_error` on `session`; a full plan answers `plan_limit_reached`.
+       */
+      session?: string | null;
+    };
+    BacklogItemUpdate: {
+      title?: string;
+      /** Format: uuid */
+      stage?: string | null;
+      done?: boolean;
+    };
+    BacklogOrder: {
+      stages: string[];
+      items: components['schemas']['BacklogOrderItem'][];
+    };
+    BacklogOrderItem: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      stage: string | null;
+    };
     FocusPresetInput: {
       name: string;
       work_minutes: number;
@@ -2912,13 +4352,19 @@ export interface components {
       status: components['schemas']['FocusStatus'];
       source: components['schemas']['FocusSource'];
       note: string | null;
+      /** @description Live rows of the session's plan (flow 16). */
+      readonly planned_items: number;
+      /** @description Rows ticked done. */
+      readonly done_items: number;
+      /** @description `done_items / planned_items` in percent, two decimals; null with no plan (R27). */
+      readonly plan_progress_pct: number | null;
       readonly is_deleted: boolean;
       /** Format: date-time */
       readonly created_at: string;
       /** Format: date-time */
       updated_at: string;
     };
-    /** @description `source = timer`: starts a session (`status = in_progress`); `config` or `preset` required. `source = manual`: records a closed session; `ended_at` and `focused_seconds` required, status is `completed`. Refused on archived habits with `keep_logging = false` (`habit_logging_off`, R8). */
+    /** @description Starts a timed session (`status = in_progress`); `config` or `preset` required. Attached to the block of the habit's series in progress at `started_at` or starting within 5 minutes (`event_instance`, when sent, must be that block; `focus_no_block` otherwise). Refused on archived habits (`habit_archived`). */
     FocusSessionCreate: {
       /**
        * Format: uuid
@@ -2932,7 +4378,8 @@ export interface components {
       /** Format: uuid */
       preset?: string | null;
       config?: components['schemas']['FocusConfig'];
-      source: components['schemas']['FocusSource'];
+      /** @description Deprecated (flow 16, decision 1). Optional and ignored; `manual` answers `validation_error`. */
+      source?: components['schemas']['FocusSource'];
       /** Format: date-time */
       started_at: string;
       /** Format: date-time */
@@ -2943,7 +4390,7 @@ export interface components {
       /** Format: date-time */
       updated_at: string;
     };
-    /** @description Full session state pushed through `/sync/push`. */
+    /** @description Full session state pushed through `/sync/push`. A new session follows the block rule of `FocusSessionCreate`; `focused_seconds` stops at the block's end. */
     FocusSessionSync: {
       /** Format: uuid */
       id: string;
@@ -2961,12 +4408,58 @@ export interface components {
       focused_seconds: number;
       cycles_completed: number;
       status: components['schemas']['FocusStatus'];
-      source: components['schemas']['FocusSource'];
+      /** @description Deprecated (flow 16, decision 1). Optional and ignored; `manual` answers `validation_error`. */
+      source?: components['schemas']['FocusSource'];
       note?: string | null;
       /** Format: date-time */
       updated_at: string;
     };
-    /** @description Closes (`completed`), interrupts (`interrupted`) or edits a session. `focused_seconds <= ended_at - started_at` (R16). */
+    /** @description A backlog item planned for one focus session (flow 16, R27). Pulled by sync as `session_plan_item`; a removed row, or a row of a deleted session, is a tombstone. */
+    SessionPlanItem: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      session: string;
+      /** Format: uuid */
+      item: string;
+      /** @description The backlog item's title, kept for past plans of deleted items. */
+      readonly title: string;
+      sort_order: number;
+      /** @description Came first from the previous session of the habit, not done there. */
+      moved: boolean;
+      done: boolean;
+      readonly is_deleted: boolean;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    /** @description An outcome metric reading pushed through `/sync/push` (flow 20); `id` and `updated_at` from the device. */
+    MetricReadingSync: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      metric: string;
+      /** Format: date */
+      local_date: string;
+      value: number;
+      note?: string | null;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    /** @description A plan row pushed through `/sync/push`; `id` and `updated_at` from the device. */
+    SessionPlanItemSync: {
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      session: string;
+      /** Format: uuid */
+      item: string;
+      sort_order: number;
+      moved: boolean;
+      done: boolean;
+      /** Format: date-time */
+      updated_at: string;
+    };
+    /** @description Closes (`completed`), interrupts (`interrupted`) or edits a session. `focused_seconds <= ended_at - started_at` (R16), and no further than the end of the session's block (flow 16, decision 3). */
     FocusSessionUpdate: {
       /** @enum {string} */
       status?: 'completed' | 'interrupted';
@@ -2995,8 +4488,9 @@ export interface components {
       streak_freeze_price: number;
       /** @description Maximum number of `available` freezes (R19); a purchase at the limit answers `422 freeze_limit_reached`. */
       streak_freeze_max_available: number;
-      coins_per_minimum: number;
-      coins_per_target: number;
+      habit_coins: components['schemas']['HabitCoins'];
+      /** @description Coins of an approved implementation horizon when the user already holds the maximum of freezes. */
+      horizon_bonus_coins: number;
     };
     CoinTransaction: {
       /** Format: uuid */
@@ -3007,8 +4501,18 @@ export interface components {
       habit: string | null;
       /** Format: date */
       period_start: string | null;
+      /**
+       * Format: uuid
+       * @description The closed goal of a `goal_approved` or `goal_failed` movement.
+       */
+      goal: string | null;
       /** Format: uuid */
       streak_freeze: string | null;
+      /**
+       * Format: uuid
+       * @description The implementation horizon of a `horizon_bonus` movement.
+       */
+      horizon: string | null;
       balance_after: number;
       /** Format: date-time */
       created_at: string;
@@ -3017,12 +4521,16 @@ export interface components {
       /** Format: uuid */
       id: string;
       status: components['schemas']['FreezeStatus'];
+      source: components['schemas']['FreezeSource'];
       /** Format: date-time */
       purchased_at: string;
       /** Format: uuid */
       used_on_habit: string | null;
-      /** Format: date */
-      used_for_period_start: string | null;
+      /**
+       * Format: date
+       * @description The protected day (flow 19).
+       */
+      used_on_date: string | null;
       /** Format: date-time */
       used_at: string | null;
     };
@@ -3039,11 +4547,250 @@ export interface components {
       freeze: components['schemas']['StreakFreeze'];
       current_streak: number;
     };
+    /** @enum {string} */
+    ReportHorizon: 'week' | 'month' | 'quarter';
+    /** @enum {string} */
+    ReportResult: 'approved_target' | 'approved' | 'failed';
+    /**
+     * @description `not_evaluated`: the habit's frequency is longer than the report and it has no day results in it (decision 2); it stays out of every group.
+     * @enum {string}
+     */
+    ReportHabitResult: 'approved_target' | 'approved' | 'failed' | 'not_evaluated';
+    /** @description R29 result of a group of habits, pooled by occurrences. Information only: no coins, no streaks. */
+    GroupResult: {
+      /** @description R29: approved when the met occurrences reach 90% of the due ones, rounded up; null when nothing was due. */
+      result: components['schemas']['ReportResult'] | null;
+      due: number;
+      met: number;
+      at_target: number;
+      /** @description Occurrences the group needs: 90% of `due`, rounded up. */
+      required: number;
+      compliance_pct: number | null;
+      /** @description Average of the habits' compliance percentages; informational only. */
+      average_pct: number | null;
+      /** @description Habits evaluated in the group. */
+      habits: number;
+      habits_approved: number;
+      habits_not_evaluated: number;
+      best_streak: number;
+      /** @description Net coins of the group's habits; the summary counts every coin of the period (goals included, freeze purchases excluded). */
+      coins: number;
+      freezes_used: number;
+      focused_minutes: number;
+      scheduled_minutes: number;
+      sessions: number;
+      items_planned: number;
+      items_done: number;
+      items_moved: number;
+      backlog_done: number;
+    };
+    ReportGroup: {
+      /** @enum {string} */
+      kind: 'polarity' | 'area' | 'category' | 'subcategory' | 'goal' | 'label';
+      /** @description `build` or `quit`, an area or category key, or a subcategory, goal or label id. */
+      key: string;
+      /** @description R29: approved when the met occurrences reach 90% of the due ones, rounded up; null when nothing was due. */
+      result: components['schemas']['ReportResult'] | null;
+      due: number;
+      met: number;
+      at_target: number;
+      /** @description Occurrences the group needs: 90% of `due`, rounded up. */
+      required: number;
+      compliance_pct: number | null;
+      /** @description Average of the habits' compliance percentages; informational only. */
+      average_pct: number | null;
+      /** @description Habits evaluated in the group. */
+      habits: number;
+      habits_approved: number;
+      habits_not_evaluated: number;
+      best_streak: number;
+      /** @description Net coins of the group's habits; the summary counts every coin of the period (goals included, freeze purchases excluded). */
+      coins: number;
+      freezes_used: number;
+      focused_minutes: number;
+      scheduled_minutes: number;
+      sessions: number;
+      items_planned: number;
+      items_done: number;
+      items_moved: number;
+      backlog_done: number;
+    };
+    /** @description One habit of the period. Every figure is here, so the device pools any filter (decision 3). */
+    ReportHabit: {
+      /** Format: uuid */
+      habit: string;
+      title: string;
+      kind: components['schemas']['HabitKind'];
+      polarity: components['schemas']['Polarity'];
+      unit: components['schemas']['MeasureUnit'];
+      frequency: components['schemas']['Frequency'];
+      /** @description Key of the life area. */
+      area: string;
+      /** @description Key of the tree category. */
+      category: string;
+      /** Format: uuid */
+      subcategory: string;
+      /** Format: uuid */
+      goal: string | null;
+      /** Format: uuid */
+      label: string | null;
+      /** @description `horizon`: the result of the report's horizon; `days`: the day results inside the period (decision 2). */
+      source: ('horizon' | 'days') | null;
+      result: components['schemas']['ReportHabitResult'];
+      due: number;
+      met: number;
+      at_target: number;
+      compliance_pct: number | null;
+      /** @description In the habit's base unit. */
+      total_value: number;
+      /** @description Total per due occurrence. */
+      average_value: number | null;
+      protected_by_freeze: boolean;
+      days: components['schemas']['ReportDay'][];
+      best_streak: number;
+      coins: number;
+      freezes_used: number;
+      time: components['schemas']['ReportTime'] | null;
+      plan: components['schemas']['ReportPlan'] | null;
+      extra: components['schemas']['ReportExtra'] | null;
+    };
+    ReportDay: {
+      /** Format: date */
+      date: string;
+      /** @enum {string} */
+      state: 'failed' | 'minimum' | 'partial' | 'target';
+      protected: boolean;
+    };
+    /** @description Calendar habits: focused minutes against the scheduled minutes of the series (R17, R29). */
+    ReportTime: {
+      focused_minutes: number;
+      scheduled_minutes: number;
+    };
+    /** @description Calendar habits: session plans (R27). */
+    ReportPlan: {
+      sessions: number;
+      items_planned: number;
+      items_done: number;
+      items_moved: number;
+      backlog_done: number;
+    };
+    ReportTrendPoint: {
+      /** Format: date */
+      period_start: string;
+      value: number;
+    };
+    /** @description R25: the habit's extra unit. */
+    ReportExtra: {
+      unit: components['schemas']['MeasureUnit'];
+      total: number;
+      /** @description Logs that carry an extra value. */
+      logs: number;
+      average_per_log: number | null;
+      average_per_day: number;
+      /** @description Per day of a week; per week of a month or quarter. */
+      trend: components['schemas']['ReportTrendPoint'][];
+      /** @description Minutes per kilometer when the pair is Time and Distance, over the logs that carry both. */
+      pace_min_per_km: number | null;
+    };
+    ReportHeatmapDay: {
+      /** Format: date */
+      date: string;
+      due: number;
+      met: number;
+      level: number;
+    };
+    ReportGoal: {
+      /** Format: uuid */
+      goal: string;
+      title: string;
+      horizon: components['schemas']['GoalHorizon'];
+      /** Format: date */
+      period_start: string;
+      /** Format: date */
+      period_end: string;
+      /** Format: uuid */
+      subgoal_of: string | null;
+      area: string;
+      category: string | null;
+      status: components['schemas']['GoalStatus'];
+      progress_pct: number;
+      /** @description The pace expected at the period's end (or today in a preview). */
+      expected_pct: number;
+    };
+    ReportCoins: {
+      earned: number;
+      freezes_used: number;
+    };
+    ReportWeekLink: {
+      /** Format: date */
+      period_start: string;
+      /** Format: date */
+      period_end: string;
+      week_number: number;
+    };
+    ReportMonthLink: {
+      /** Format: date */
+      period_start: string;
+      /** Format: date */
+      period_end: string;
+    };
+    ReportBreakdown: {
+      /** @description Weeks whose fourth day falls in the period (decision 5); empty in a weekly report. */
+      weeks: components['schemas']['ReportWeekLink'][];
+      /** @description Months of a quarter; empty otherwise. */
+      months: components['schemas']['ReportMonthLink'][];
+    };
+    ReportPayload: {
+      summary: components['schemas']['GroupResult'];
+      habits: components['schemas']['ReportHabit'][];
+      /** @description Build, quit, every area, category and subcategory in tree order, every goal and label. */
+      groups: components['schemas']['ReportGroup'][];
+      heatmap: components['schemas']['ReportHeatmapDay'][];
+      /** @description Goals of the period and of shorter horizons ending in it (decision 6). */
+      goals: components['schemas']['ReportGoal'][];
+      coins: components['schemas']['ReportCoins'];
+      breakdown: components['schemas']['ReportBreakdown'];
+    };
+    Report: {
+      /**
+       * Format: uuid
+       * @description Null in the live preview.
+       */
+      id: string | null;
+      horizon: components['schemas']['ReportHorizon'];
+      /** Format: date */
+      period_start: string;
+      /** Format: date */
+      period_end: string;
+      week_number: number | null;
+      /** @description True for the live preview of the open period (never stored). */
+      in_progress: boolean;
+      payload: components['schemas']['ReportPayload'];
+      /** Format: date-time */
+      generated_at: string;
+      /** Format: date-time */
+      read_at: string | null;
+    };
+    ReportListItem: {
+      /** Format: uuid */
+      id: string;
+      horizon: components['schemas']['ReportHorizon'];
+      /** Format: date */
+      period_start: string;
+      /** Format: date */
+      period_end: string;
+      week_number: number | null;
+      summary: components['schemas']['GroupResult'];
+      /** Format: date-time */
+      generated_at: string;
+      /** Format: date-time */
+      read_at: string | null;
+    };
     Notification: {
       /** Format: uuid */
       id: string;
       type: components['schemas']['NotificationType'];
-      /** @description Ids and codes only: `habit_id`, `milestone_id`, `threshold_days`, `week_start`, `error_code`. The client renders the text. */
+      /** @description Ids and codes only, by type: `milestone` (`habit_id`, `milestone_id`, `threshold`, `threshold_unit`), `report_ready` (`horizon`, `period_start`), `goal_closed` (`goal_id`, `status`), `goal_progress` (`goal_id`, `progress_pct`, `expected_pct`, decimal strings), `habit_horizon_closed` (`habit_id`, `horizon_id`, `result`: `approved` or `failed`, `bonus`: `freeze`, `coins` or null, flow 19), `limit_proposal` (`habit_id`, `period_start` of the approved week, `current_limit`, `proposed_limit`, integers in the habit's base unit), `calendar_sync_error` (`error_code`), `calendar_link_broken` (`habit_id`) and `export_ready` (`export_id`, `expires_at`; removed when the export expires, flow 05). The client renders the text. */
       payload: Record<string, never>;
       /** Format: date-time */
       read_at: string | null;
@@ -3059,242 +4806,17 @@ export interface components {
       /** Format: uuid */
       habit: string;
       habit_title: string;
-      threshold_days: components['schemas']['MilestoneThreshold'];
+      /** @description The streak length reached, in `threshold_unit` (R9). */
+      threshold: number;
+      threshold_unit: components['schemas']['MilestoneUnit'];
       /** Format: date */
       streak_started_on: string;
       /** Format: date-time */
       achieved_at: string;
       /** Format: date-time */
       seen_at: string | null;
-      /** @description Congratulation text translated to the user's locale. */
+      /** @description Congratulation text by the habit's kind and the unit, translated to the user's locale (flow 18 decision 2). */
       message: string;
-    };
-    WeeklyReportHabit: {
-      /** Format: uuid */
-      habit: string;
-      title: string;
-      kind: components['schemas']['HabitKind'];
-      unit: components['schemas']['Unit'];
-      frequency: components['schemas']['Frequency'];
-      minimum: number | null;
-      target: number | null;
-      total_value: number | null;
-      daily_average: number | null;
-      met_minimum: boolean;
-      met_target: boolean;
-      clean_days: number | null;
-      due_days: number | null;
-      protected_by_freeze: boolean;
-      /** @description Longest streak the habit reached up to the end of the week, in periods of its frequency like `Habit.best_streak` (the maximum `streak_after` of its periods with `period_start <= week_end`, R11). */
-      best_streak: number;
-      focus: {
-        planned_minutes: number;
-        timer_minutes: number;
-        manual_minutes: number;
-      } | null;
-    };
-    WeeklyReportPayload: {
-      summary: {
-        habits_due: number;
-        habits_met: number;
-        habits_met_target: number;
-        timer_minutes: number;
-        manual_minutes: number;
-        planned_minutes: number;
-        coins_earned: number;
-        freezes_used: number;
-        /** @description Maximum `best_streak` of the report's habits, 0 when there are none. */
-        best_streak: number;
-        /** @description Closed daily periods of the week of the habits with a daily frequency (every day or specific days). Habits with `times_per_period` do not count. A period protected by a freeze counts. */
-        days_due: number;
-        /** @description The `days_due` periods that closed `met_minimum` (a clean day for a negative habit). A period protected by a freeze is not met. */
-        days_met: number;
-      };
-      habits: components['schemas']['WeeklyReportHabit'][];
-    };
-    WeeklyReport: {
-      /** Format: uuid */
-      id: string;
-      /** Format: date */
-      week_start: string;
-      /** Format: date */
-      week_end: string;
-      week_number: number;
-      payload: components['schemas']['WeeklyReportPayload'];
-      /** Format: date-time */
-      generated_at: string;
-      /** Format: date-time */
-      read_at: string | null;
-    };
-    WeeklyReportListItem: {
-      /** Format: uuid */
-      id: string;
-      /** Format: date */
-      week_start: string;
-      /** Format: date */
-      week_end: string;
-      week_number: number;
-      habits_due: number;
-      habits_met: number;
-      /** Format: date-time */
-      generated_at: string;
-      /** Format: date-time */
-      read_at: string | null;
-    };
-    DashboardSummary: {
-      period: components['schemas']['DashboardPeriod'];
-      /** Format: date */
-      range_start: string;
-      /** Format: date */
-      range_end: string;
-      compliance_rate: number | null;
-      periods_due: number;
-      periods_met: number;
-      periods_met_target: number;
-      habits_active: number;
-      habits_at_risk: number;
-      longest_current_streak: {
-        /** Format: uuid */
-        habit: string;
-        title: string;
-        streak: number;
-        frequency: components['schemas']['Frequency'];
-      } | null;
-      coins_earned: number;
-      coins_balance: number;
-      focus_minutes: number;
-    };
-    DashboardHabits: {
-      period: components['schemas']['DashboardPeriod'];
-      /** Format: date */
-      range_start: string;
-      /** Format: date */
-      range_end: string;
-      habits: {
-        habit: components['schemas']['HabitSummary'];
-        compliance_rate: number | null;
-        periods_due: number;
-        periods_met: number;
-        periods_met_target: number;
-        current_streak: number;
-        at_risk: boolean;
-      }[];
-    };
-    /** @description `category = null` groups uncategorized habits. */
-    DashboardCategories: {
-      period: components['schemas']['DashboardPeriod'];
-      /** Format: date */
-      range_start: string;
-      /** Format: date */
-      range_end: string;
-      categories: {
-        /** Format: uuid */
-        category: string | null;
-        name: string | null;
-        color: components['schemas']['CategoryColor'] | null;
-        compliance_rate: number | null;
-        periods_due: number;
-        periods_met: number;
-      }[];
-    };
-    DashboardTrend: {
-      period: components['schemas']['DashboardPeriod'];
-      /** Format: date */
-      range_start: string;
-      /** Format: date */
-      range_end: string;
-      weeks: {
-        /** Format: date */
-        week_start: string;
-        week_number: number;
-        compliance_rate: number | null;
-        periods_due: number;
-        periods_met: number;
-      }[];
-    };
-    /** @description `level` buckets completion_rate: 0 nothing due or 0, 1 < 0.25, 2 < 0.5, 3 < 1, 4 = 1. */
-    DashboardHeatmap: {
-      year: number;
-      days: {
-        /** Format: date */
-        date: string;
-        due: number;
-        met: number;
-        completion_rate: number | null;
-        level: number;
-      }[];
-    };
-    DashboardPlannedVsLogged: {
-      period: components['schemas']['DashboardPeriod'];
-      /** Format: date */
-      range_start: string;
-      /** Format: date */
-      range_end: string;
-      total: {
-        planned_minutes: number;
-        timer_minutes: number;
-        manual_minutes: number;
-      };
-      habits: {
-        habit: components['schemas']['HabitSummary'];
-        planned_minutes: number;
-        timer_minutes: number;
-        manual_minutes: number;
-      }[];
-    };
-    DashboardFocus: {
-      period: components['schemas']['DashboardPeriod'];
-      /** Format: date */
-      range_start: string;
-      /** Format: date */
-      range_end: string;
-      by_habit: {
-        habit: components['schemas']['HabitSummary'];
-        minutes: number;
-        sessions: number;
-      }[];
-      by_category: {
-        /** Format: uuid */
-        category: string | null;
-        name: string | null;
-        color: components['schemas']['CategoryColor'] | null;
-        minutes: number;
-      }[];
-    };
-    ImportRowError: {
-      row: number;
-      field: string | null;
-      code: string;
-      message: string;
-    };
-    ImportJob: {
-      /** Format: uuid */
-      id: string;
-      status: components['schemas']['ImportStatus'];
-      total_rows: number;
-      valid_rows: number;
-      errors: components['schemas']['ImportRowError'][];
-      preview: {
-        row: number;
-        valid: boolean;
-        title: string | null;
-        kind: components['schemas']['HabitKind'] | null;
-        category: string | null;
-        unit: components['schemas']['Unit'] | null;
-        frequency: components['schemas']['Frequency'] | null;
-      }[];
-      created_ids: string[];
-      /** Format: date-time */
-      created_at: string;
-      /** Format: date-time */
-      expires_at: string;
-    };
-    ImportConfirm: {
-      /**
-       * @default all
-       * @enum {string}
-       */
-      mode: 'all' | 'valid_only';
     };
     /** @description django-allauth headless response envelope (`status`, `data`, `meta`) or error envelope (`status`, `errors[]` with `message`, `code`, `param`). Exact shapes: the allauth headless OpenAPI specification of the version pinned in `api`. */
     AllauthEnvelope: {
@@ -3346,7 +4868,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Authenticated but not allowed. Codes: `permission_denied`, `email_not_verified`, `preset_not_editable`. */
+    /** @description Authenticated but not allowed. Codes: `permission_denied`, `preset_not_editable`. */
     Forbidden: {
       headers: {
         [name: string]: unknown;
@@ -3380,7 +4902,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `duplicate_name`, `checkin_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `import_already_confirmed`, `account_pending_deletion`. */
+    /** @description State conflict. `stale_update` carries `current`; `account_pending_deletion` (login) carries `purge_after`. Codes: `stale_update`, `day_already_logged`, `focus_session_running`, `calendar_already_connected`, `period_already_protected`, `account_pending_deletion`, `subcategory_name_taken`, `subcategory_in_use`, `label_name_taken` (carries `existing_id`), `habit_title_taken`, `stopwatch_already_running` (carries `existing_id`), `stopwatch_closed`, `calendar_series_taken` (carries `existing_id`). */
     Conflict: {
       headers: {
         [name: string]: unknown;
@@ -3397,7 +4919,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Expired resource or cursor. Codes: `export_expired`, `import_expired`, `sync_cursor_expired`, `account_restore_unavailable`. */
+    /** @description Expired resource or cursor. Codes: `export_expired`, `sync_cursor_expired`, `account_restore_unavailable`. */
     Gone: {
       headers: {
         [name: string]: unknown;
@@ -3448,7 +4970,7 @@ export interface components {
         'application/problem+json': components['schemas']['Problem'];
       };
     };
-    /** @description Valid input that breaks a business rule. Codes: `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `habit_logging_off`, `import_too_many_rows`, `import_invalid_encoding`, `import_invalid_header`, `import_has_errors`, `export_not_ready`. */
+    /** @description Valid input that breaks a business rule. `onboarding_incomplete` carries `missing`. Codes: `age_below_minimum`, `onboarding_incomplete`, `idempotency_key_required`, `idempotency_key_reused`, `calendar_connection_required`, `calendar_series_invalid`, `habit_tracked_by_sessions`, `focus_calendar_not_connected`, `focus_habit_not_linked`, `focus_calendar_link_broken`, `focus_unit_not_time`, `focus_seconds_exceed_duration`, `insufficient_coins`, `freeze_limit_reached`, `freeze_not_available`, `period_not_closed`, `period_not_failed`, `freeze_window_closed`, `freeze_habit_not_eligible`, `freeze_week_used`, `freeze_consecutive_day`, `freeze_day_taken`, `habit_archived`, `month_day_confirmation_required`, `stopwatch_not_allowed`, `backlog_needs_calendar_habit`, `backlog_limit_reached` (with `limit`), `focus_no_block` (with `next_block_start`), `plan_limit_reached` (with `limit`). */
     Unprocessable: {
       headers: {
         [name: string]: unknown;
@@ -3498,10 +5020,10 @@ export interface components {
     IdempotencyKey: string;
     /** @description `es` or `en`. Anonymous requests use it; authenticated ones fall back to it when the account has no locale. */
     AcceptLanguage: string;
-    DashboardPeriod: components['schemas']['DashboardPeriod'];
+    StatsPeriod: components['schemas']['StatsPeriod'];
     /** @description Any date inside the wanted week, month or quarter. Default: today (user's timezone). */
     Anchor: string;
-    /** @description Category id, or `none` for uncategorized habits. */
+    /** @description Key of a tree category, e.g. `health.physical`. */
     CategoryFilter: string;
     KindFilter: components['schemas']['HabitKind'];
     HabitFilter: string;
@@ -3560,18 +5082,24 @@ export interface operations {
           /**
            * @example {
            *       "units": [
-           *         "check",
+           *         "yes_no",
            *         "times",
            *         "minutes",
-           *         "hours",
-           *         "liters",
            *         "milliliters",
-           *         "grams"
+           *         "grams",
+           *         "steps",
+           *         "meters",
+           *         "pages",
+           *         "words",
+           *         "kilocalories",
+           *         "money"
            *       ],
            *       "frequencies": [
            *         "daily",
            *         "weekly",
-           *         "monthly"
+           *         "biweekly",
+           *         "monthly",
+           *         "quarterly"
            *       ],
            *       "habit_kinds": [
            *         "positive",
@@ -3581,28 +5109,27 @@ export interface operations {
            *         "free",
            *         "calendar"
            *       ],
-           *       "category_colors": [
-           *         "blue",
-           *         "indigo",
-           *         "violet",
-           *         "fuchsia",
-           *         "rose",
-           *         "orange",
-           *         "amber",
-           *         "lime",
-           *         "green",
-           *         "teal",
-           *         "cyan",
-           *         "slate"
-           *       ],
-           *       "milestone_thresholds": [
-           *         7,
-           *         14,
-           *         30,
-           *         90,
-           *         180,
-           *         365
-           *       ],
+           *       "milestone_thresholds": {
+           *         "days": [
+           *           7,
+           *           14,
+           *           30,
+           *           90,
+           *           180,
+           *           365
+           *         ],
+           *         "weeks": [
+           *           4,
+           *           12,
+           *           26,
+           *           52
+           *         ],
+           *         "months": [
+           *           3,
+           *           6,
+           *           12
+           *         ]
+           *       },
            *       "locales": [
            *         "es",
            *         "en"
@@ -3614,32 +5141,83 @@ export interface operations {
            *       ],
            *       "notification_types": [
            *         "milestone",
-           *         "habit_consolidated",
-           *         "weekly_report",
+           *         "report_ready",
            *         "calendar_sync_error",
            *         "calendar_link_broken"
            *       ],
            *       "limits": {
+           *         "habits_max": 100,
+           *         "subcategories_max": 30,
+           *         "labels_max": 50,
            *         "habit_title_max": 60,
-           *         "habit_description_max": 500,
-           *         "category_name_max": 40,
+           *         "habit_description_max": 280,
            *         "note_max": 280,
-           *         "checkins_per_day_max": 10,
-           *         "checkin_label_max": 24,
-           *         "quick_adds_max": 4,
            *         "reminders_per_habit_max": 10,
-           *         "import_max_bytes": 1048576,
-           *         "import_max_rows": 500,
            *         "sync_max_operations": 500
            *       },
            *       "gamification": {
-           *         "coins_per_minimum": 5,
-           *         "coins_per_target": 5,
+           *         "habit_coins": {
+           *           "daily": {
+           *             "minimum": 2,
+           *             "partial": 4,
+           *             "target": 6,
+           *             "failed": -4
+           *           },
+           *           "weekly": {
+           *             "minimum": 6,
+           *             "partial": 12,
+           *             "target": 18,
+           *             "failed": -12
+           *           },
+           *           "biweekly": {
+           *             "minimum": 12,
+           *             "partial": 24,
+           *             "target": 36,
+           *             "failed": -24
+           *           },
+           *           "monthly": {
+           *             "minimum": 24,
+           *             "partial": 48,
+           *             "target": 72,
+           *             "failed": -48
+           *           },
+           *           "quarterly": {
+           *             "minimum": 72,
+           *             "partial": 144,
+           *             "target": 216,
+           *             "failed": -144
+           *           }
+           *         },
+           *         "horizon_bonus_coins": 100,
            *         "streak_freeze_price": 100,
            *         "streak_freeze_window_hours": 48,
            *         "streak_freeze_max_available": 3
            *       },
-           *       "privacy_policy_version": "1"
+           *       "privacy_policy_version": "1",
+           *       "links": {
+           *         "es": {
+           *           "guide": "https://docs.mikairo.co/es/",
+           *           "terms": "https://mikairo.co/terminos",
+           *           "privacy": "https://mikairo.co/privacidad",
+           *           "data_protection": "https://mikairo.co/habeas-data"
+           *         },
+           *         "en": {
+           *           "guide": "https://docs.mikairo.co/en/",
+           *           "terms": "https://mikairo.co/en/terms",
+           *           "privacy": "https://mikairo.co/en/privacy",
+           *           "data_protection": "https://mikairo.co/en/data-protection"
+           *         }
+           *       },
+           *       "support_email": "contact@luminaw.co",
+           *       "currencies": [
+           *         "cop",
+           *         "usd"
+           *       ],
+           *       "moments": [
+           *         "morning",
+           *         "afternoon",
+           *         "evening"
+           *       ]
            *     }
            */
           'application/json': components['schemas']['Enums'];
@@ -4103,13 +5681,17 @@ export interface operations {
            *       "locale": "es",
            *       "timezone": "America/Bogota",
            *       "week_start_day": 0,
+           *       "week_starts": [],
            *       "theme": "system",
            *       "email_verified": true,
            *       "has_password": true,
            *       "sensitive_data_consent": true,
+           *       "privacy_policy_version": "1",
+           *       "privacy_policy_current": true,
+           *       "birth_date": "1996-04-12",
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
-           *       "notify_weekly_report": true,
+           *       "notify_reports": true,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-10T09:00:00Z"
            *     }
@@ -4165,13 +5747,17 @@ export interface operations {
            *       "locale": "es",
            *       "timezone": "America/Bogota",
            *       "week_start_day": 0,
+           *       "week_starts": [],
            *       "theme": "system",
            *       "email_verified": true,
            *       "has_password": true,
            *       "sensitive_data_consent": true,
+           *       "privacy_policy_version": "1",
+           *       "privacy_policy_current": true,
+           *       "birth_date": "1996-04-12",
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
-           *       "notify_weekly_report": true,
+           *       "notify_reports": true,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-09T14:30:00Z"
            *     }
@@ -4258,13 +5844,17 @@ export interface operations {
            *       "locale": "es",
            *       "timezone": "Europe/Madrid",
            *       "week_start_day": 6,
+           *       "week_starts": [],
            *       "theme": "system",
            *       "email_verified": true,
            *       "has_password": true,
            *       "sensitive_data_consent": true,
+           *       "privacy_policy_version": "1",
+           *       "privacy_policy_current": true,
+           *       "birth_date": "1996-04-12",
            *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
            *       "notify_focus_phase_end": true,
-           *       "notify_weekly_report": true,
+           *       "notify_reports": true,
            *       "created_at": "2026-11-01T12:00:00Z",
            *       "updated_at": "2026-11-09T14:30:00Z"
            *     }
@@ -4275,6 +5865,147 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getOnboardingAnswers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Answers */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "intent": "both",
+           *       "focus_areas": [
+           *         "health",
+           *         "money"
+           *       ],
+           *       "experience_level": 4,
+           *       "main_obstacle": "forgetting",
+           *       "daily_minutes": "15",
+           *       "current_tracking": "none",
+           *       "updated_at": "2026-12-18T15:10:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['OnboardingAnswers'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateOnboardingAnswers: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "focus_areas": [
+         *         "health",
+         *         "money"
+         *       ]
+         *     }
+         */
+        'application/json': components['schemas']['OnboardingAnswersUpdate'];
+      };
+    };
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "intent": "both",
+           *       "focus_areas": [
+           *         "health",
+           *         "money"
+           *       ],
+           *       "experience_level": null,
+           *       "main_obstacle": null,
+           *       "daily_minutes": null,
+           *       "current_tracking": null,
+           *       "updated_at": "2026-12-18T15:10:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['OnboardingAnswers'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  acceptPrivacyPolicy: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "version": "1"
+         *     }
+         */
+        'application/json': components['schemas']['PrivacyAcceptance'];
+      };
+    };
+    responses: {
+      /** @description Accepted */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
+           *       "email": "ana@example.com",
+           *       "display_name": "Ana",
+           *       "locale": "es",
+           *       "timezone": "America/Bogota",
+           *       "week_start_day": 0,
+           *       "week_starts": [],
+           *       "theme": "system",
+           *       "email_verified": true,
+           *       "has_password": true,
+           *       "sensitive_data_consent": true,
+           *       "privacy_policy_version": "1",
+           *       "privacy_policy_current": true,
+           *       "birth_date": "1996-04-12",
+           *       "onboarding_completed_at": "2026-11-01T12:05:00Z",
+           *       "notify_focus_phase_end": true,
+           *       "notify_reports": true,
+           *       "created_at": "2026-11-01T12:00:00Z",
+           *       "updated_at": "2026-11-09T14:30:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['User'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -4290,6 +6021,25 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
+      /** @description An export already pending */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7b27c39a-1a2c-497a-8f5a-6b7c8d9e0f1a",
+           *       "status": "pending",
+           *       "size_bytes": null,
+           *       "created_at": "2026-11-09T14:30:00Z",
+           *       "ready_at": null,
+           *       "expires_at": null
+           *     }
+           */
+          'application/json': components['schemas']['DataExport'];
+        };
+      };
       /** @description Queued */
       202: {
         headers: {
@@ -4311,6 +6061,39 @@ export interface operations {
       };
       401: components['responses']['Unauthorized'];
       422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getLatestExport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Newest export */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7b27c39a-1a2c-497a-8f5a-6b7c8d9e0f1a",
+           *       "status": "ready",
+           *       "size_bytes": 48213,
+           *       "created_at": "2026-11-09T14:30:00Z",
+           *       "ready_at": "2026-11-09T14:31:05Z",
+           *       "expires_at": "2026-11-12T14:31:05Z"
+           *     }
+           */
+          'application/json': components['schemas']['DataExport'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -4359,7 +6142,395 @@ export interface operations {
       429: components['responses']['TooManyRequests'];
     };
   };
-  listCategories: {
+  listLifeAreas: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Areas */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "key": "health",
+           *         "name_es": "Salud",
+           *         "name_en": "Health",
+           *         "description_es": "Salud física, mental y emocional.",
+           *         "description_en": "Physical, mental and emotional health."
+           *       }
+           *     ]
+           */
+          'application/json': components['schemas']['LifeArea'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getLifeAreaTree: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Tree */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "key": "health",
+           *         "name_es": "Salud",
+           *         "name_en": "Health",
+           *         "description_es": "Salud física, mental y emocional.",
+           *         "description_en": "Physical, mental and emotional health.",
+           *         "categories": [
+           *           {
+           *             "key": "health.physical",
+           *             "name_es": "Física",
+           *             "name_en": "Physical",
+           *             "subcategories": [
+           *               {
+           *                 "id": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+           *                 "key": "health.physical.hydration",
+           *                 "category": "health.physical",
+           *                 "polarity": "build",
+           *                 "name_es": "Hidratación",
+           *                 "name_en": "Hydration",
+           *                 "created_locale": null,
+           *                 "is_custom": false,
+           *                 "allowed_units": [
+           *                   "milliliters",
+           *                   "times"
+           *                 ],
+           *                 "default_unit": "milliliters",
+           *                 "suggestions": [
+           *                   {
+           *                     "unit": "milliliters",
+           *                     "minimum": 2000,
+           *                     "target": 3000,
+           *                     "serving": 250
+           *                   },
+           *                   {
+           *                     "unit": "times",
+           *                     "minimum": 1,
+           *                     "target": 3,
+           *                     "serving": null
+           *                   }
+           *                 ]
+           *               }
+           *             ]
+           *           }
+           *         ]
+           *       }
+           *     ]
+           */
+          'application/json': components['schemas']['LifeAreaTree'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createSubcategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "category": "health.physical",
+         *       "name": "Pilates",
+         *       "polarity": "build"
+         *     }
+         */
+        'application/json': components['schemas']['SubcategoryCreate'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "2b7e4c1a-9d3f-4e8b-a6c5-1f0e9d8c7b6a",
+           *       "key": null,
+           *       "category": "health.physical",
+           *       "polarity": "build",
+           *       "name_es": "Pilates",
+           *       "name_en": null,
+           *       "created_locale": "es",
+           *       "is_custom": true,
+           *       "allowed_units": [
+           *         "times",
+           *         "yes_no",
+           *         "minutes",
+           *         "milliliters",
+           *         "grams",
+           *         "steps",
+           *         "meters",
+           *         "pages",
+           *         "words",
+           *         "kilocalories",
+           *         "money"
+           *       ],
+           *       "default_unit": "times",
+           *       "suggestions": [
+           *         {
+           *           "unit": "times",
+           *           "minimum": 1,
+           *           "target": 3,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "yes_no",
+           *           "minimum": 1,
+           *           "target": 1,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "minutes",
+           *           "minimum": 15,
+           *           "target": 30,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "milliliters",
+           *           "minimum": 1500,
+           *           "target": 2000,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "grams",
+           *           "minimum": 100,
+           *           "target": 150,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "steps",
+           *           "minimum": 6000,
+           *           "target": 8000,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "meters",
+           *           "minimum": 2000,
+           *           "target": 3000,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "pages",
+           *           "minimum": 10,
+           *           "target": 20,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "words",
+           *           "minimum": 300,
+           *           "target": 500,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "kilocalories",
+           *           "minimum": null,
+           *           "target": null,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "money",
+           *           "minimum": null,
+           *           "target": null,
+           *           "serving": null
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Subcategory'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteSubcategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateSubcategory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "name_alt": "Pilates"
+         *     }
+         */
+        'application/json': components['schemas']['SubcategoryUpdate'];
+      };
+    };
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "2b7e4c1a-9d3f-4e8b-a6c5-1f0e9d8c7b6a",
+           *       "key": null,
+           *       "category": "health.physical",
+           *       "polarity": "build",
+           *       "name_es": "Pilates",
+           *       "name_en": null,
+           *       "created_locale": "es",
+           *       "is_custom": true,
+           *       "allowed_units": [
+           *         "times",
+           *         "yes_no",
+           *         "minutes",
+           *         "milliliters",
+           *         "grams",
+           *         "steps",
+           *         "meters",
+           *         "pages",
+           *         "words",
+           *         "kilocalories",
+           *         "money"
+           *       ],
+           *       "default_unit": "times",
+           *       "suggestions": [
+           *         {
+           *           "unit": "times",
+           *           "minimum": 1,
+           *           "target": 3,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "yes_no",
+           *           "minimum": 1,
+           *           "target": 1,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "minutes",
+           *           "minimum": 15,
+           *           "target": 30,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "milliliters",
+           *           "minimum": 1500,
+           *           "target": 2000,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "grams",
+           *           "minimum": 100,
+           *           "target": 150,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "steps",
+           *           "minimum": 6000,
+           *           "target": 8000,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "meters",
+           *           "minimum": 2000,
+           *           "target": 3000,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "pages",
+           *           "minimum": 10,
+           *           "target": 20,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "words",
+           *           "minimum": 300,
+           *           "target": 500,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "kilocalories",
+           *           "minimum": null,
+           *           "target": null,
+           *           "serving": null
+           *         },
+           *         {
+           *           "unit": "money",
+           *           "minimum": null,
+           *           "target": null,
+           *           "serving": null
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Subcategory'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  listLabels: {
     parameters: {
       query?: {
         page?: components['parameters']['Page'];
@@ -4384,13 +6555,13 @@ export interface operations {
            *       "previous": null,
            *       "results": [
            *         {
-           *           "id": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-           *           "name": "Health",
-           *           "color": "teal",
-           *           "sort_order": 0,
+           *           "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
+           *           "name": "Mañana",
+           *           "name_alt": "Morning",
+           *           "created_locale": "es",
            *           "habits_count": 2,
-           *           "created_at": "2026-11-01T12:05:00Z",
-           *           "updated_at": "2026-11-01T12:05:00Z"
+           *           "created_at": "2026-12-18T12:05:00Z",
+           *           "updated_at": "2026-12-18T12:05:00Z"
            *         }
            *       ]
            *     }
@@ -4401,7 +6572,7 @@ export interface operations {
             next: string | null;
             /** Format: uri */
             previous: string | null;
-            results: components['schemas']['Category'][];
+            results: components['schemas']['Label'][];
           };
         };
       };
@@ -4409,7 +6580,7 @@ export interface operations {
       429: components['responses']['TooManyRequests'];
     };
   };
-  createCategory: {
+  createLabel: {
     parameters: {
       query?: never;
       header?: never;
@@ -4420,11 +6591,11 @@ export interface operations {
       content: {
         /**
          * @example {
-         *       "name": "Health",
-         *       "color": "teal"
+         *       "name": "Mañana",
+         *       "name_alt": "Morning"
          *     }
          */
-        'application/json': components['schemas']['CategoryInput'];
+        'application/json': components['schemas']['LabelInput'];
       };
     };
     responses: {
@@ -4436,66 +6607,28 @@ export interface operations {
         content: {
           /**
            * @example {
-           *       "id": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-           *       "name": "Health",
-           *       "color": "teal",
-           *       "sort_order": 0,
+           *       "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
+           *       "name": "Mañana",
+           *       "name_alt": "Morning",
+           *       "created_locale": "es",
            *       "habits_count": 2,
-           *       "created_at": "2026-11-01T12:05:00Z",
-           *       "updated_at": "2026-11-01T12:05:00Z"
+           *       "created_at": "2026-12-18T12:05:00Z",
+           *       "updated_at": "2026-12-18T12:05:00Z"
            *     }
            */
-          'application/json': components['schemas']['Category'];
+          'application/json': components['schemas']['Label'];
         };
       };
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
   };
-  getCategory: {
+  deleteLabel: {
     parameters: {
       query?: never;
-      header?: never;
-      path: {
-        id: components['parameters']['Id'];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Category */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "id": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-           *       "name": "Health",
-           *       "color": "teal",
-           *       "sort_order": 0,
-           *       "habits_count": 2,
-           *       "created_at": "2026-11-01T12:05:00Z",
-           *       "updated_at": "2026-11-01T12:05:00Z"
-           *     }
-           */
-          'application/json': components['schemas']['Category'];
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      404: components['responses']['NotFound'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  deleteCategory: {
-    parameters: {
-      query?: {
-        /** @description Another category of the user. */
-        reassign_to?: string;
-      };
       header?: never;
       path: {
         id: components['parameters']['Id'];
@@ -4511,13 +6644,12 @@ export interface operations {
         };
         content?: never;
       };
-      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
       429: components['responses']['TooManyRequests'];
     };
   };
-  updateCategory: {
+  updateLabel: {
     parameters: {
       query?: never;
       header?: {
@@ -4533,11 +6665,11 @@ export interface operations {
       content: {
         /**
          * @example {
-         *       "color": "blue",
-         *       "updated_at": "2026-11-01T12:05:00Z"
+         *       "name": "Mañanas",
+         *       "updated_at": "2026-12-18T12:05:00Z"
          *     }
          */
-        'application/json': components['schemas']['CategoryUpdate'];
+        'application/json': components['schemas']['LabelUpdate'];
       };
     };
     responses: {
@@ -4549,16 +6681,16 @@ export interface operations {
         content: {
           /**
            * @example {
-           *       "id": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-           *       "name": "Health",
-           *       "color": "blue",
-           *       "sort_order": 0,
+           *       "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
+           *       "name": "Mañana",
+           *       "name_alt": "Morning",
+           *       "created_locale": "es",
            *       "habits_count": 2,
-           *       "created_at": "2026-11-01T12:05:00Z",
-           *       "updated_at": "2026-11-01T12:05:00Z"
+           *       "created_at": "2026-12-18T12:05:00Z",
+           *       "updated_at": "2026-12-18T12:05:00Z"
            *     }
            */
-          'application/json': components['schemas']['Category'];
+          'application/json': components['schemas']['Label'];
         };
       };
       400: components['responses']['BadRequest'];
@@ -4573,9 +6705,14 @@ export interface operations {
       query?: {
         status?: components['schemas']['HabitStatus'];
         kind?: components['parameters']['KindFilter'];
-        /** @description Category id, or `none` for uncategorized habits. */
+        /** @description Key of a tree category, e.g. `health.physical`. */
         category?: components['parameters']['CategoryFilter'];
+        area?: components['schemas']['LifeAreaKey'];
+        subcategory?: string;
+        label?: string;
         link_type?: components['schemas']['LinkType'];
+        /** @description Free habits whose unit or extra unit is minutes (the stopwatch). */
+        timed?: 'true' | 'false';
         /** @description Case-insensitive match on the title. */
         search?: string;
         page?: components['parameters']['Page'];
@@ -4601,33 +6738,62 @@ export interface operations {
            *       "results": [
            *         {
            *           "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *           "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+           *           "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
            *           "kind": "positive",
+           *           "label": null,
+           *           "goal": null,
            *           "title": "Drink water",
            *           "description": null,
            *           "link_type": "free",
            *           "calendar_series": null,
            *           "calendar_series_detail": null,
            *           "calendar_link_broken": false,
-           *           "unit": "liters",
-           *           "minimum": 1.5,
-           *           "target": 2,
+           *           "unit": "milliliters",
+           *           "currency": null,
+           *           "extra_unit": null,
+           *           "minimum": 2000,
+           *           "target": 3000,
+           *           "repeatable": true,
+           *           "serving": 250,
+           *           "moments": null,
            *           "frequency": "daily",
            *           "schedule_days": null,
            *           "times_per_period": null,
-           *           "checkins_per_day": 1,
-           *           "checkin_labels": null,
-           *           "quick_adds": [
-           *             0.25,
-           *             0.5
+           *           "monthly_mode": null,
+           *           "nth_week": null,
+           *           "month_days": null,
+           *           "recurrence_end": "never",
+           *           "end_date": null,
+           *           "end_count": null,
+           *           "start_date": "2026-11-01",
+           *           "horizon_days": 30,
+           *           "current_horizon": {
+           *             "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+           *             "goal": null,
+           *             "start_date": "2026-11-01",
+           *             "end_date": "2026-11-30",
+           *             "result": "open",
+           *             "compliance_pct": null,
+           *             "closed_at": null,
+           *             "archive_offered_at": null
+           *           },
+           *           "streaks": [
+           *             {
+           *               "horizon": "day",
+           *               "current": 6,
+           *               "best": 12,
+           *               "started_on": "2026-11-03"
+           *             },
+           *             {
+           *               "horizon": "week",
+           *               "current": 1,
+           *               "best": 2,
+           *               "started_on": "2026-11-02"
+           *             }
            *           ],
            *           "scheduled_config": null,
            *           "status": "active",
            *           "archived_at": null,
-           *           "archived_reason": null,
-           *           "keep_logging": true,
-           *           "current_streak": 6,
-           *           "best_streak": 12,
            *           "sort_order": 0,
            *           "reminders_count": 1,
            *           "created_at": "2026-11-01T12:10:00Z",
@@ -4635,8 +6801,10 @@ export interface operations {
            *         },
            *         {
            *           "id": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
-           *           "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+           *           "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
            *           "kind": "positive",
+           *           "label": null,
+           *           "goal": null,
            *           "title": "Deep work",
            *           "description": null,
            *           "link_type": "calendar",
@@ -4648,22 +6816,52 @@ export interface operations {
            *             "is_active": true
            *           },
            *           "calendar_link_broken": false,
-           *           "unit": "hours",
-           *           "minimum": 2,
-           *           "target": 4,
+           *           "unit": "minutes",
+           *           "currency": null,
+           *           "extra_unit": null,
+           *           "minimum": 60,
+           *           "target": 90,
+           *           "repeatable": false,
+           *           "serving": null,
+           *           "moments": null,
            *           "frequency": "daily",
            *           "schedule_days": null,
            *           "times_per_period": null,
-           *           "checkins_per_day": 1,
-           *           "checkin_labels": null,
-           *           "quick_adds": null,
+           *           "monthly_mode": null,
+           *           "nth_week": null,
+           *           "month_days": null,
+           *           "recurrence_end": "never",
+           *           "end_date": null,
+           *           "end_count": null,
+           *           "start_date": "2026-11-01",
+           *           "horizon_days": 30,
+           *           "current_horizon": {
+           *             "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+           *             "goal": null,
+           *             "start_date": "2026-11-01",
+           *             "end_date": "2026-11-30",
+           *             "result": "open",
+           *             "compliance_pct": null,
+           *             "closed_at": null,
+           *             "archive_offered_at": null
+           *           },
+           *           "streaks": [
+           *             {
+           *               "horizon": "day",
+           *               "current": 3,
+           *               "best": 3,
+           *               "started_on": "2026-11-03"
+           *             },
+           *             {
+           *               "horizon": "week",
+           *               "current": 1,
+           *               "best": 2,
+           *               "started_on": "2026-11-02"
+           *             }
+           *           ],
            *           "scheduled_config": null,
            *           "status": "active",
            *           "archived_at": null,
-           *           "archived_reason": null,
-           *           "keep_logging": true,
-           *           "current_streak": 3,
-           *           "best_streak": 3,
            *           "sort_order": 0,
            *           "reminders_count": 1,
            *           "created_at": "2026-11-01T12:10:00Z",
@@ -4682,6 +6880,7 @@ export interface operations {
           };
         };
       };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       429: components['responses']['TooManyRequests'];
     };
@@ -4689,7 +6888,10 @@ export interface operations {
   createHabit: {
     parameters: {
       query?: never;
-      header?: never;
+      header: {
+        /** @description Client-generated key (UUID recommended). The same key and body replay the stored response for 24 hours; the same key with another body answers `422 idempotency_key_reused`. */
+        'Idempotency-Key': components['parameters']['IdempotencyKey'];
+      };
       path?: never;
       cookie?: never;
     };
@@ -4697,19 +6899,17 @@ export interface operations {
       content: {
         /**
          * @example {
-         *       "kind": "positive",
+         *       "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
          *       "title": "Drink water",
-         *       "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
          *       "link_type": "free",
-         *       "unit": "liters",
-         *       "minimum": 1.5,
-         *       "target": 2,
+         *       "unit": "milliliters",
+         *       "minimum": 2000,
+         *       "target": 3000,
+         *       "repeatable": true,
+         *       "serving": 250,
          *       "frequency": "daily",
-         *       "checkins_per_day": 1,
-         *       "quick_adds": [
-         *         0.25,
-         *         0.5
-         *       ],
+         *       "start": "today",
+         *       "horizon_days": 30,
          *       "reminders": [
          *         {
          *           "local_time": "09:00",
@@ -4732,33 +6932,62 @@ export interface operations {
           /**
            * @example {
            *       "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *       "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+           *       "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
            *       "kind": "positive",
+           *       "label": null,
+           *       "goal": null,
            *       "title": "Drink water",
            *       "description": null,
            *       "link_type": "free",
            *       "calendar_series": null,
            *       "calendar_series_detail": null,
            *       "calendar_link_broken": false,
-           *       "unit": "liters",
-           *       "minimum": 1.5,
-           *       "target": 2,
+           *       "unit": "milliliters",
+           *       "currency": null,
+           *       "extra_unit": null,
+           *       "minimum": 2000,
+           *       "target": 3000,
+           *       "repeatable": true,
+           *       "serving": 250,
+           *       "moments": null,
            *       "frequency": "daily",
            *       "schedule_days": null,
            *       "times_per_period": null,
-           *       "checkins_per_day": 1,
-           *       "checkin_labels": null,
-           *       "quick_adds": [
-           *         0.25,
-           *         0.5
+           *       "monthly_mode": null,
+           *       "nth_week": null,
+           *       "month_days": null,
+           *       "recurrence_end": "never",
+           *       "end_date": null,
+           *       "end_count": null,
+           *       "start_date": "2026-11-01",
+           *       "horizon_days": 30,
+           *       "current_horizon": {
+           *         "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+           *         "goal": null,
+           *         "start_date": "2026-11-01",
+           *         "end_date": "2026-11-30",
+           *         "result": "open",
+           *         "compliance_pct": null,
+           *         "closed_at": null,
+           *         "archive_offered_at": null
+           *       },
+           *       "streaks": [
+           *         {
+           *           "horizon": "day",
+           *           "current": 6,
+           *           "best": 12,
+           *           "started_on": "2026-11-03"
+           *         },
+           *         {
+           *           "horizon": "week",
+           *           "current": 1,
+           *           "best": 2,
+           *           "started_on": "2026-11-02"
+           *         }
            *       ],
            *       "scheduled_config": null,
            *       "status": "active",
            *       "archived_at": null,
-           *       "archived_reason": null,
-           *       "keep_logging": true,
-           *       "current_streak": 6,
-           *       "best_streak": 12,
            *       "sort_order": 0,
            *       "reminders_count": 1,
            *       "created_at": "2026-11-01T12:10:00Z",
@@ -4770,6 +6999,7 @@ export interface operations {
       };
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
+      409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -4794,33 +7024,62 @@ export interface operations {
           /**
            * @example {
            *       "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *       "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+           *       "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
            *       "kind": "positive",
+           *       "label": null,
+           *       "goal": null,
            *       "title": "Drink water",
            *       "description": null,
            *       "link_type": "free",
            *       "calendar_series": null,
            *       "calendar_series_detail": null,
            *       "calendar_link_broken": false,
-           *       "unit": "liters",
-           *       "minimum": 1.5,
-           *       "target": 2,
+           *       "unit": "milliliters",
+           *       "currency": null,
+           *       "extra_unit": null,
+           *       "minimum": 2000,
+           *       "target": 3000,
+           *       "repeatable": true,
+           *       "serving": 250,
+           *       "moments": null,
            *       "frequency": "daily",
            *       "schedule_days": null,
            *       "times_per_period": null,
-           *       "checkins_per_day": 1,
-           *       "checkin_labels": null,
-           *       "quick_adds": [
-           *         0.25,
-           *         0.5
+           *       "monthly_mode": null,
+           *       "nth_week": null,
+           *       "month_days": null,
+           *       "recurrence_end": "never",
+           *       "end_date": null,
+           *       "end_count": null,
+           *       "start_date": "2026-11-01",
+           *       "horizon_days": 30,
+           *       "current_horizon": {
+           *         "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+           *         "goal": null,
+           *         "start_date": "2026-11-01",
+           *         "end_date": "2026-11-30",
+           *         "result": "open",
+           *         "compliance_pct": null,
+           *         "closed_at": null,
+           *         "archive_offered_at": null
+           *       },
+           *       "streaks": [
+           *         {
+           *           "horizon": "day",
+           *           "current": 6,
+           *           "best": 12,
+           *           "started_on": "2026-11-03"
+           *         },
+           *         {
+           *           "horizon": "week",
+           *           "current": 1,
+           *           "best": 2,
+           *           "started_on": "2026-11-02"
+           *         }
            *       ],
            *       "scheduled_config": null,
            *       "status": "active",
            *       "archived_at": null,
-           *       "archived_reason": null,
-           *       "keep_logging": true,
-           *       "current_streak": 6,
-           *       "best_streak": 12,
            *       "sort_order": 0,
            *       "reminders_count": 1,
            *       "created_at": "2026-11-01T12:10:00Z",
@@ -4875,7 +7134,7 @@ export interface operations {
         /**
          * @example {
          *       "minimum": 2,
-         *       "target": 2.5,
+         *       "target": 2500,
          *       "updated_at": "2026-11-09T14:30:00Z"
          *     }
          */
@@ -4892,42 +7151,73 @@ export interface operations {
           /**
            * @example {
            *       "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *       "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+           *       "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
            *       "kind": "positive",
+           *       "label": null,
+           *       "goal": null,
            *       "title": "Drink water",
            *       "description": null,
            *       "link_type": "free",
            *       "calendar_series": null,
            *       "calendar_series_detail": null,
            *       "calendar_link_broken": false,
-           *       "unit": "liters",
-           *       "minimum": 1.5,
-           *       "target": 2,
+           *       "unit": "milliliters",
+           *       "currency": null,
+           *       "extra_unit": null,
+           *       "minimum": 2000,
+           *       "target": 3000,
+           *       "repeatable": true,
+           *       "serving": 250,
+           *       "moments": null,
            *       "frequency": "daily",
            *       "schedule_days": null,
            *       "times_per_period": null,
-           *       "checkins_per_day": 1,
-           *       "checkin_labels": null,
-           *       "quick_adds": [
-           *         0.25,
-           *         0.5
+           *       "monthly_mode": null,
+           *       "nth_week": null,
+           *       "month_days": null,
+           *       "recurrence_end": "never",
+           *       "end_date": null,
+           *       "end_count": null,
+           *       "start_date": "2026-11-01",
+           *       "horizon_days": 30,
+           *       "current_horizon": {
+           *         "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+           *         "goal": null,
+           *         "start_date": "2026-11-01",
+           *         "end_date": "2026-11-30",
+           *         "result": "open",
+           *         "compliance_pct": null,
+           *         "closed_at": null,
+           *         "archive_offered_at": null
+           *       },
+           *       "streaks": [
+           *         {
+           *           "horizon": "day",
+           *           "current": 6,
+           *           "best": 12,
+           *           "started_on": "2026-11-03"
+           *         },
+           *         {
+           *           "horizon": "week",
+           *           "current": 1,
+           *           "best": 2,
+           *           "started_on": "2026-11-02"
+           *         }
            *       ],
            *       "scheduled_config": {
-           *         "unit": "liters",
-           *         "minimum": 2,
-           *         "target": 2.5,
+           *         "minimum": 2500,
+           *         "target": 3000,
+           *         "serving": 250,
            *         "frequency": "daily",
            *         "schedule_days": null,
            *         "times_per_period": null,
-           *         "checkins_per_day": 1,
+           *         "monthly_mode": null,
+           *         "nth_week": null,
+           *         "month_days": null,
            *         "effective_from": "2026-11-10"
            *       },
            *       "status": "active",
            *       "archived_at": null,
-           *       "archived_reason": null,
-           *       "keep_logging": true,
-           *       "current_streak": 6,
-           *       "best_streak": 12,
            *       "sort_order": 0,
            *       "reminders_count": 1,
            *       "created_at": "2026-11-01T12:10:00Z",
@@ -4965,33 +7255,62 @@ export interface operations {
           /**
            * @example {
            *       "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *       "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+           *       "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
            *       "kind": "positive",
+           *       "label": null,
+           *       "goal": null,
            *       "title": "Drink water",
            *       "description": null,
            *       "link_type": "free",
            *       "calendar_series": null,
            *       "calendar_series_detail": null,
            *       "calendar_link_broken": false,
-           *       "unit": "liters",
-           *       "minimum": 1.5,
-           *       "target": 2,
+           *       "unit": "milliliters",
+           *       "currency": null,
+           *       "extra_unit": null,
+           *       "minimum": 2000,
+           *       "target": 3000,
+           *       "repeatable": true,
+           *       "serving": 250,
+           *       "moments": null,
            *       "frequency": "daily",
            *       "schedule_days": null,
            *       "times_per_period": null,
-           *       "checkins_per_day": 1,
-           *       "checkin_labels": null,
-           *       "quick_adds": [
-           *         0.25,
-           *         0.5
+           *       "monthly_mode": null,
+           *       "nth_week": null,
+           *       "month_days": null,
+           *       "recurrence_end": "never",
+           *       "end_date": null,
+           *       "end_count": null,
+           *       "start_date": "2026-11-01",
+           *       "horizon_days": 30,
+           *       "current_horizon": {
+           *         "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+           *         "goal": null,
+           *         "start_date": "2026-11-01",
+           *         "end_date": "2026-11-30",
+           *         "result": "open",
+           *         "compliance_pct": null,
+           *         "closed_at": null,
+           *         "archive_offered_at": null
+           *       },
+           *       "streaks": [
+           *         {
+           *           "horizon": "day",
+           *           "current": 6,
+           *           "best": 12,
+           *           "started_on": "2026-11-03"
+           *         },
+           *         {
+           *           "horizon": "week",
+           *           "current": 1,
+           *           "best": 2,
+           *           "started_on": "2026-11-02"
+           *         }
            *       ],
            *       "scheduled_config": null,
            *       "status": "archived",
            *       "archived_at": "2026-11-09T14:30:00Z",
-           *       "archived_reason": "manual",
-           *       "keep_logging": true,
-           *       "current_streak": 6,
-           *       "best_streak": 12,
            *       "sort_order": 0,
            *       "reminders_count": 1,
            *       "created_at": "2026-11-01T12:10:00Z",
@@ -5027,33 +7346,62 @@ export interface operations {
           /**
            * @example {
            *       "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *       "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+           *       "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
            *       "kind": "positive",
+           *       "label": null,
+           *       "goal": null,
            *       "title": "Drink water",
            *       "description": null,
            *       "link_type": "free",
            *       "calendar_series": null,
            *       "calendar_series_detail": null,
            *       "calendar_link_broken": false,
-           *       "unit": "liters",
-           *       "minimum": 1.5,
-           *       "target": 2,
+           *       "unit": "milliliters",
+           *       "currency": null,
+           *       "extra_unit": null,
+           *       "minimum": 2000,
+           *       "target": 3000,
+           *       "repeatable": true,
+           *       "serving": 250,
+           *       "moments": null,
            *       "frequency": "daily",
            *       "schedule_days": null,
            *       "times_per_period": null,
-           *       "checkins_per_day": 1,
-           *       "checkin_labels": null,
-           *       "quick_adds": [
-           *         0.25,
-           *         0.5
+           *       "monthly_mode": null,
+           *       "nth_week": null,
+           *       "month_days": null,
+           *       "recurrence_end": "never",
+           *       "end_date": null,
+           *       "end_count": null,
+           *       "start_date": "2026-11-01",
+           *       "horizon_days": 30,
+           *       "current_horizon": {
+           *         "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+           *         "goal": null,
+           *         "start_date": "2026-11-01",
+           *         "end_date": "2026-11-30",
+           *         "result": "open",
+           *         "compliance_pct": null,
+           *         "closed_at": null,
+           *         "archive_offered_at": null
+           *       },
+           *       "streaks": [
+           *         {
+           *           "horizon": "day",
+           *           "current": 6,
+           *           "best": 12,
+           *           "started_on": "2026-11-03"
+           *         },
+           *         {
+           *           "horizon": "week",
+           *           "current": 1,
+           *           "best": 2,
+           *           "started_on": "2026-11-02"
+           *         }
            *       ],
            *       "scheduled_config": null,
            *       "status": "active",
            *       "archived_at": null,
-           *       "archived_reason": null,
-           *       "keep_logging": true,
-           *       "current_streak": 6,
-           *       "best_streak": 12,
            *       "sort_order": 0,
            *       "reminders_count": 1,
            *       "created_at": "2026-11-01T12:10:00Z",
@@ -5072,7 +7420,7 @@ export interface operations {
   getHabitStats: {
     parameters: {
       query?: {
-        period?: components['parameters']['DashboardPeriod'];
+        period?: components['parameters']['StatsPeriod'];
         /** @description Any date inside the wanted week, month or quarter. Default: today (user's timezone). */
         anchor?: components['parameters']['Anchor'];
       };
@@ -5101,7 +7449,7 @@ export interface operations {
            *       "periods_met_target": 2,
            *       "periods_protected": 0,
            *       "compliance_rate": 0.86,
-           *       "total_value": 11.2,
+           *       "total_value": 11200,
            *       "average_per_period": 1.6,
            *       "focus": null,
            *       "current_streak": 6,
@@ -5110,7 +7458,7 @@ export interface operations {
            *         {
            *           "period_start": "2026-11-08",
            *           "period_end": "2026-11-08",
-           *           "total_value": 1.6,
+           *           "total_value": 1600,
            *           "met_minimum": true,
            *           "met_target": false,
            *           "protected_by_freeze": false,
@@ -5161,23 +7509,31 @@ export interface operations {
            *         {
            *           "id": "ae5a6c7d-8f9b-4cad-9e2f-3a4b5c6d7e8f",
            *           "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *           "horizon": "day",
+           *           "is_primary": true,
            *           "period_start": "2026-11-08",
            *           "period_end": "2026-11-08",
-           *           "total_value": 1.6,
-           *           "qualifying_days": null,
+           *           "state": "minimum",
+           *           "total_value": 1600,
+           *           "due_occurrences": 1,
+           *           "met_occurrences": 1,
+           *           "target_occurrences": 0,
+           *           "compliance_pct": 100,
            *           "met_minimum": true,
            *           "met_target": false,
            *           "protected_by_freeze": false,
            *           "streak_after": 6,
            *           "freeze_deadline": null,
            *           "config": {
-           *             "unit": "liters",
-           *             "minimum": 1.5,
-           *             "target": 2,
+           *             "minimum": 2500,
+           *             "target": 3000,
+           *             "serving": 250,
            *             "frequency": "daily",
            *             "schedule_days": null,
            *             "times_per_period": null,
-           *             "checkins_per_day": 1,
+           *             "monthly_mode": null,
+           *             "nth_week": null,
+           *             "month_days": null,
            *             "effective_from": "2026-11-01"
            *           },
            *           "evaluated_at": "2026-11-09T05:05:10Z",
@@ -5422,10 +7778,10 @@ export interface operations {
            *           "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
            *           "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *           "local_date": "2026-11-09",
-           *           "value": 0.5,
-           *           "checkin_index": null,
-           *           "negative_status": null,
-           *           "source": "quick",
+           *           "value": 500,
+           *           "extra_value": null,
+           *           "moment": null,
+           *           "source": "serving",
            *           "note": null,
            *           "client_created_at": "2026-11-09T13:58:12Z",
            *           "is_deleted": false,
@@ -5463,10 +7819,10 @@ export interface operations {
          *       "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
          *       "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
          *       "local_date": "2026-11-09",
-         *       "value": 0.5,
-         *       "checkin_index": null,
-         *       "negative_status": null,
-         *       "source": "quick",
+         *       "value": 500,
+         *       "extra_value": null,
+         *       "moment": null,
+         *       "source": "serving",
          *       "note": null,
          *       "client_created_at": "2026-11-09T13:58:12Z",
          *       "updated_at": "2026-11-09T13:58:12Z"
@@ -5487,10 +7843,10 @@ export interface operations {
            *       "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
            *       "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *       "local_date": "2026-11-09",
-           *       "value": 0.5,
-           *       "checkin_index": null,
-           *       "negative_status": null,
-           *       "source": "quick",
+           *       "value": 500,
+           *       "extra_value": null,
+           *       "moment": null,
+           *       "source": "serving",
            *       "note": null,
            *       "client_created_at": "2026-11-09T13:58:12Z",
            *       "is_deleted": false,
@@ -5512,10 +7868,10 @@ export interface operations {
            *       "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
            *       "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *       "local_date": "2026-11-09",
-           *       "value": 0.5,
-           *       "checkin_index": null,
-           *       "negative_status": null,
-           *       "source": "quick",
+           *       "value": 500,
+           *       "extra_value": null,
+           *       "moment": null,
+           *       "source": "serving",
            *       "note": null,
            *       "client_created_at": "2026-11-09T13:58:12Z",
            *       "is_deleted": false,
@@ -5573,7 +7929,7 @@ export interface operations {
       content: {
         /**
          * @example {
-         *       "value": 0.75,
+         *       "value": 750,
          *       "updated_at": "2026-11-09T15:00:00Z"
          *     }
          */
@@ -5592,10 +7948,10 @@ export interface operations {
            *       "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
            *       "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *       "local_date": "2026-11-09",
-           *       "value": 0.75,
-           *       "checkin_index": null,
-           *       "negative_status": null,
-           *       "source": "quick",
+           *       "value": 750,
+           *       "extra_value": null,
+           *       "moment": null,
+           *       "source": "serving",
            *       "note": null,
            *       "client_created_at": "2026-11-09T13:58:12Z",
            *       "is_deleted": false,
@@ -5699,33 +8055,41 @@ export interface operations {
            *             "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *             "title": "Drink water",
            *             "kind": "positive",
-           *             "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-           *             "category_color": "teal",
-           *             "unit": "liters",
+           *             "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+           *             "category": "health.physical",
+           *             "area": "health",
+           *             "label": null,
+           *             "unit": "milliliters",
+           *             "frequency": "daily",
            *             "link_type": "free",
            *             "status": "active",
-           *             "calendar_link_broken": false
+           *             "calendar_link_broken": false,
+           *             "currency": null,
+           *             "extra_unit": null,
+           *             "repeatable": true,
+           *             "serving": 250,
+           *             "moments": null,
+           *             "start_date": "2026-10-26"
            *           },
            *           "is_due_today": true,
            *           "priority": 10,
            *           "period": {
+           *             "horizon": "day",
            *             "period_start": "2026-11-09",
            *             "period_end": "2026-11-09",
-           *             "total_value": 0.5,
-           *             "minimum": 1.5,
-           *             "target": 2,
-           *             "qualifying_days": null,
-           *             "required_days": null,
+           *             "total_value": 500,
+           *             "minimum": 1500,
+           *             "target": 2000,
+           *             "due_occurrences": 1,
+           *             "met_occurrences": 0,
            *             "met_minimum": false,
            *             "met_target": false,
            *             "at_risk": false
            *           },
            *           "today": {
-           *             "total_value": 0.5,
+           *             "total_value": 500,
            *             "logs_count": 1,
-           *             "checkins_done": [],
-           *             "checkins_per_day": 1,
-           *             "negative_status": null,
+           *             "day_state": "partial",
            *             "focused_minutes": null
            *           },
            *           "streak": {
@@ -5799,9 +8163,12 @@ export interface operations {
            *             "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *             "title": "Drink water",
            *             "kind": "positive",
-           *             "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-           *             "category_color": "teal",
-           *             "unit": "liters",
+           *             "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+           *             "category": "health.physical",
+           *             "area": "health",
+           *             "label": null,
+           *             "unit": "milliliters",
+           *             "frequency": "daily",
            *             "link_type": "free",
            *             "status": "active",
            *             "calendar_link_broken": false
@@ -5810,7 +8177,7 @@ export interface operations {
            *             {
            *               "date": "2026-11-09",
            *               "status": "pending",
-           *               "total_value": 0.5,
+           *               "total_value": 500,
            *               "logs_count": 1
            *             },
            *             {
@@ -5853,7 +8220,7 @@ export interface operations {
            *           "counters": {
            *             "due_days": 7,
            *             "met_days": 0,
-           *             "total_value": 0.5,
+           *             "total_value": 500,
            *             "met_minimum": false,
            *             "met_target": false
            *           }
@@ -5940,24 +8307,27 @@ export interface operations {
            *             "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *             "title": "Drink water",
            *             "kind": "positive",
-           *             "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-           *             "category_color": "teal",
-           *             "unit": "liters",
+           *             "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+           *             "category": "health.physical",
+           *             "area": "health",
+           *             "label": null,
+           *             "unit": "milliliters",
+           *             "frequency": "daily",
            *             "link_type": "free",
            *             "status": "active",
            *             "calendar_link_broken": false
            *           },
            *           "status": "pending",
-           *           "total_value": 0.5,
+           *           "total_value": 500,
            *           "logs": [
            *             {
            *               "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
            *               "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *               "local_date": "2026-11-09",
-           *               "value": 0.5,
-           *               "checkin_index": null,
-           *               "negative_status": null,
-           *               "source": "quick",
+           *               "value": 500,
+           *               "extra_value": null,
+           *               "moment": null,
+           *               "source": "serving",
            *               "note": null,
            *               "client_created_at": "2026-11-09T13:58:12Z",
            *               "is_deleted": false,
@@ -6015,10 +8385,10 @@ export interface operations {
          *             "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
          *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
          *             "local_date": "2026-11-09",
-         *             "value": 0.5,
-         *             "checkin_index": null,
-         *             "negative_status": null,
-         *             "source": "quick",
+         *             "value": 500,
+         *             "extra_value": null,
+         *             "moment": null,
+         *             "source": "serving",
          *             "note": null,
          *             "client_created_at": "2026-11-09T13:58:12Z",
          *             "updated_at": "2026-11-09T13:58:12Z"
@@ -6060,10 +8430,10 @@ export interface operations {
            *             "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
            *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *             "local_date": "2026-11-09",
-           *             "value": 0.5,
-           *             "checkin_index": null,
-           *             "negative_status": null,
-           *             "source": "quick",
+           *             "value": 500,
+           *             "extra_value": null,
+           *             "moment": null,
+           *             "source": "serving",
            *             "note": null,
            *             "client_created_at": "2026-11-09T13:58:12Z",
            *             "is_deleted": false,
@@ -6126,10 +8496,10 @@ export interface operations {
            *             "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
            *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *             "local_date": "2026-11-09",
-           *             "value": 0.5,
-           *             "checkin_index": null,
-           *             "negative_status": null,
-           *             "source": "quick",
+           *             "value": 500,
+           *             "extra_value": null,
+           *             "moment": null,
+           *             "source": "serving",
            *             "note": null,
            *             "client_created_at": "2026-11-09T13:58:12Z",
            *             "is_deleted": false,
@@ -6138,8 +8508,8 @@ export interface operations {
            *           }
            *         },
            *         {
-           *           "entity": "category",
-           *           "id": "7b2d3f4a-5c6e-4f7a-9b8c-0d1e2f3a4b5c",
+           *           "entity": "label",
+           *           "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
            *           "op": "delete",
            *           "change_seq": 8813,
            *           "data": null
@@ -6155,373 +8525,6 @@ export interface operations {
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       410: components['responses']['Gone'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  getDashboardSummary: {
-    parameters: {
-      query?: {
-        period?: components['parameters']['DashboardPeriod'];
-        /** @description Any date inside the wanted week, month or quarter. Default: today (user's timezone). */
-        anchor?: components['parameters']['Anchor'];
-        /** @description Category id, or `none` for uncategorized habits. */
-        category?: components['parameters']['CategoryFilter'];
-        kind?: components['parameters']['KindFilter'];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Summary */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "period": "month",
-           *       "range_start": "2026-11-01",
-           *       "range_end": "2026-11-30",
-           *       "compliance_rate": 0.78,
-           *       "periods_due": 45,
-           *       "periods_met": 35,
-           *       "periods_met_target": 12,
-           *       "habits_active": 5,
-           *       "habits_at_risk": 1,
-           *       "longest_current_streak": {
-           *         "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *         "title": "Drink water",
-           *         "streak": 6,
-           *         "frequency": "daily"
-           *       },
-           *       "coins_earned": 210,
-           *       "coins_balance": 145,
-           *       "focus_minutes": 640
-           *     }
-           */
-          'application/json': components['schemas']['DashboardSummary'];
-        };
-      };
-      400: components['responses']['BadRequest'];
-      401: components['responses']['Unauthorized'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  getDashboardHabits: {
-    parameters: {
-      query?: {
-        period?: components['parameters']['DashboardPeriod'];
-        /** @description Any date inside the wanted week, month or quarter. Default: today (user's timezone). */
-        anchor?: components['parameters']['Anchor'];
-        /** @description Category id, or `none` for uncategorized habits. */
-        category?: components['parameters']['CategoryFilter'];
-        kind?: components['parameters']['KindFilter'];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Per habit */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "period": "month",
-           *       "range_start": "2026-11-01",
-           *       "range_end": "2026-11-30",
-           *       "habits": [
-           *         {
-           *           "habit": {
-           *             "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *             "title": "Drink water",
-           *             "kind": "positive",
-           *             "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-           *             "category_color": "teal",
-           *             "unit": "liters",
-           *             "link_type": "free",
-           *             "status": "active",
-           *             "calendar_link_broken": false
-           *           },
-           *           "compliance_rate": 0.86,
-           *           "periods_due": 9,
-           *           "periods_met": 8,
-           *           "periods_met_target": 3,
-           *           "current_streak": 6,
-           *           "at_risk": false
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['DashboardHabits'];
-        };
-      };
-      400: components['responses']['BadRequest'];
-      401: components['responses']['Unauthorized'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  getDashboardCategories: {
-    parameters: {
-      query?: {
-        period?: components['parameters']['DashboardPeriod'];
-        /** @description Any date inside the wanted week, month or quarter. Default: today (user's timezone). */
-        anchor?: components['parameters']['Anchor'];
-        /** @description Category id, or `none` for uncategorized habits. */
-        category?: components['parameters']['CategoryFilter'];
-        kind?: components['parameters']['KindFilter'];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Per category */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "period": "month",
-           *       "range_start": "2026-11-01",
-           *       "range_end": "2026-11-30",
-           *       "categories": [
-           *         {
-           *           "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-           *           "name": "Health",
-           *           "color": "teal",
-           *           "compliance_rate": 0.8,
-           *           "periods_due": 20,
-           *           "periods_met": 16
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['DashboardCategories'];
-        };
-      };
-      400: components['responses']['BadRequest'];
-      401: components['responses']['Unauthorized'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  getDashboardTrend: {
-    parameters: {
-      query?: {
-        period?: components['parameters']['DashboardPeriod'];
-        /** @description Any date inside the wanted week, month or quarter. Default: today (user's timezone). */
-        anchor?: components['parameters']['Anchor'];
-        /** @description Category id, or `none` for uncategorized habits. */
-        category?: components['parameters']['CategoryFilter'];
-        kind?: components['parameters']['KindFilter'];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Trend */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "period": "month",
-           *       "range_start": "2026-11-01",
-           *       "range_end": "2026-11-30",
-           *       "weeks": [
-           *         {
-           *           "week_start": "2026-11-02",
-           *           "week_number": 45,
-           *           "compliance_rate": 0.75,
-           *           "periods_due": 20,
-           *           "periods_met": 15
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['DashboardTrend'];
-        };
-      };
-      400: components['responses']['BadRequest'];
-      401: components['responses']['Unauthorized'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  getDashboardHeatmap: {
-    parameters: {
-      query: {
-        year: number;
-        /** @description Category id, or `none` for uncategorized habits. */
-        category?: components['parameters']['CategoryFilter'];
-        kind?: components['parameters']['KindFilter'];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Heatmap */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "year": 2026,
-           *       "days": [
-           *         {
-           *           "date": "2026-11-08",
-           *           "due": 3,
-           *           "met": 2,
-           *           "completion_rate": 0.67,
-           *           "level": 3
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['DashboardHeatmap'];
-        };
-      };
-      400: components['responses']['BadRequest'];
-      401: components['responses']['Unauthorized'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  getDashboardPlannedVsLogged: {
-    parameters: {
-      query?: {
-        period?: components['parameters']['DashboardPeriod'];
-        /** @description Any date inside the wanted week, month or quarter. Default: today (user's timezone). */
-        anchor?: components['parameters']['Anchor'];
-        /** @description Category id, or `none` for uncategorized habits. */
-        category?: components['parameters']['CategoryFilter'];
-        kind?: components['parameters']['KindFilter'];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Planned vs logged */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "period": "month",
-           *       "range_start": "2026-11-01",
-           *       "range_end": "2026-11-30",
-           *       "total": {
-           *         "planned_minutes": 960,
-           *         "timer_minutes": 600,
-           *         "manual_minutes": 40
-           *       },
-           *       "habits": [
-           *         {
-           *           "habit": {
-           *             "id": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
-           *             "title": "Deep work",
-           *             "kind": "positive",
-           *             "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-           *             "category_color": "teal",
-           *             "unit": "hours",
-           *             "link_type": "calendar",
-           *             "status": "active",
-           *             "calendar_link_broken": false
-           *           },
-           *           "planned_minutes": 960,
-           *           "timer_minutes": 600,
-           *           "manual_minutes": 40
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['DashboardPlannedVsLogged'];
-        };
-      };
-      400: components['responses']['BadRequest'];
-      401: components['responses']['Unauthorized'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  getDashboardFocus: {
-    parameters: {
-      query?: {
-        period?: components['parameters']['DashboardPeriod'];
-        /** @description Any date inside the wanted week, month or quarter. Default: today (user's timezone). */
-        anchor?: components['parameters']['Anchor'];
-        /** @description Category id, or `none` for uncategorized habits. */
-        category?: components['parameters']['CategoryFilter'];
-        kind?: components['parameters']['KindFilter'];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Focus */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "period": "month",
-           *       "range_start": "2026-11-01",
-           *       "range_end": "2026-11-30",
-           *       "by_habit": [
-           *         {
-           *           "habit": {
-           *             "id": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
-           *             "title": "Deep work",
-           *             "kind": "positive",
-           *             "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-           *             "category_color": "teal",
-           *             "unit": "hours",
-           *             "link_type": "calendar",
-           *             "status": "active",
-           *             "calendar_link_broken": false
-           *           },
-           *           "minutes": 640,
-           *           "sessions": 9
-           *         }
-           *       ],
-           *       "by_category": [
-           *         {
-           *           "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-           *           "name": "Health",
-           *           "color": "teal",
-           *           "minutes": 640
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': components['schemas']['DashboardFocus'];
-        };
-      };
-      400: components['responses']['BadRequest'];
-      401: components['responses']['Unauthorized'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -6573,7 +8576,16 @@ export interface operations {
       path?: never;
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody?: {
+      content: {
+        /**
+         * @example {
+         *       "return_to": "habit_form"
+         *     }
+         */
+        'application/json': components['schemas']['CalendarConnect'];
+      };
+    };
     responses: {
       /** @description Authorization URL */
       200: {
@@ -6589,6 +8601,7 @@ export interface operations {
           'application/json': components['schemas']['AuthorizationUrl'];
         };
       };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       409: components['responses']['Conflict'];
       429: components['responses']['TooManyRequests'];
@@ -6821,6 +8834,7 @@ export interface operations {
           };
         };
       };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       429: components['responses']['TooManyRequests'];
     };
@@ -6867,6 +8881,1100 @@ export interface operations {
       };
       400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  listGoals: {
+    parameters: {
+      query?: {
+        horizon?: components['schemas']['GoalHorizon'];
+        /** @description First day of the period (YYYY-MM-DD). */
+        period_start?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Goals */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *         "horizon": "monthly",
+           *         "period_start": "2026-12-01",
+           *         "period_end": "2026-12-31",
+           *         "area": "health",
+           *         "parent": null,
+           *         "title": "Correr una carrera de diez kilómetros",
+           *         "why": "Quiero sentirme fuerte",
+           *         "verification": "El registro oficial de la carrera",
+           *         "notes": null,
+           *         "first_day": "2026-12-01",
+           *         "deadline": "2026-12-31",
+           *         "closing_ends_on": "2027-01-03",
+           *         "status": "active",
+           *         "progress_pct": 0,
+           *         "expected_pct": 0,
+           *         "coins": null,
+           *         "closed_at": null,
+           *         "rescheduled_to": null,
+           *         "metrics": [
+           *           {
+           *             "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *             "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *             "title": "Kilómetros por semana",
+           *             "kind": "outcome",
+           *             "process_source": null,
+           *             "habit": null,
+           *             "unit": "meters",
+           *             "currency": null,
+           *             "direction": "up",
+           *             "start_value": 5000,
+           *             "minimum": 15000,
+           *             "target": 25000,
+           *             "current_value": 5000,
+           *             "progress_pct": 0,
+           *             "reached_minimum": false,
+           *             "reached_target": false,
+           *             "sort_order": 0,
+           *             "created_at": "2026-11-28T12:00:00Z",
+           *             "updated_at": "2026-11-28T12:00:00Z"
+           *           }
+           *         ],
+           *         "habits": [
+           *           "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *         ],
+           *         "subgoals": [],
+           *         "created_at": "2026-11-28T12:00:00Z",
+           *         "updated_at": "2026-11-28T12:00:00Z"
+           *       }
+           *     ]
+           */
+          'application/json': components['schemas']['Goal'][];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createGoal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "horizon": "monthly",
+         *       "period_start": "2026-12-01",
+         *       "area": "health",
+         *       "title": "Correr una carrera de diez kilómetros",
+         *       "why": "Quiero sentirme fuerte",
+         *       "verification": "El registro oficial de la carrera",
+         *       "metrics": [
+         *         {
+         *           "title": "Kilómetros por semana",
+         *           "kind": "outcome",
+         *           "unit": "meters",
+         *           "direction": "up",
+         *           "start_value": 5000,
+         *           "minimum": 15000,
+         *           "target": 25000
+         *         }
+         *       ],
+         *       "habits": [
+         *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+         *       ]
+         *     }
+         */
+        'application/json': components['schemas']['GoalCreate'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *       "horizon": "monthly",
+           *       "period_start": "2026-12-01",
+           *       "period_end": "2026-12-31",
+           *       "area": "health",
+           *       "parent": null,
+           *       "title": "Correr una carrera de diez kilómetros",
+           *       "why": "Quiero sentirme fuerte",
+           *       "verification": "El registro oficial de la carrera",
+           *       "notes": null,
+           *       "first_day": "2026-12-01",
+           *       "deadline": "2026-12-31",
+           *       "closing_ends_on": "2027-01-03",
+           *       "status": "active",
+           *       "progress_pct": 0,
+           *       "expected_pct": 0,
+           *       "coins": null,
+           *       "closed_at": null,
+           *       "rescheduled_to": null,
+           *       "metrics": [
+           *         {
+           *           "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *           "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *           "title": "Kilómetros por semana",
+           *           "kind": "outcome",
+           *           "process_source": null,
+           *           "habit": null,
+           *           "unit": "meters",
+           *           "currency": null,
+           *           "direction": "up",
+           *           "start_value": 5000,
+           *           "minimum": 15000,
+           *           "target": 25000,
+           *           "current_value": 5000,
+           *           "progress_pct": 0,
+           *           "reached_minimum": false,
+           *           "reached_target": false,
+           *           "sort_order": 0,
+           *           "created_at": "2026-11-28T12:00:00Z",
+           *           "updated_at": "2026-11-28T12:00:00Z"
+           *         }
+           *       ],
+           *       "habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
+           *       "subgoals": [],
+           *       "created_at": "2026-11-28T12:00:00Z",
+           *       "updated_at": "2026-11-28T12:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['Goal'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  listGoalLocks: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Locks */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "horizon": "monthly",
+           *         "price": 150,
+           *         "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *         "created_at": "2027-01-01T05:00:00Z"
+           *       }
+           *     ]
+           */
+          'application/json': components['schemas']['GoalLock'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getGoal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Goal */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *       "horizon": "monthly",
+           *       "period_start": "2026-12-01",
+           *       "period_end": "2026-12-31",
+           *       "area": "health",
+           *       "parent": null,
+           *       "title": "Correr una carrera de diez kilómetros",
+           *       "why": "Quiero sentirme fuerte",
+           *       "verification": "El registro oficial de la carrera",
+           *       "notes": null,
+           *       "first_day": "2026-12-01",
+           *       "deadline": "2026-12-31",
+           *       "closing_ends_on": "2027-01-03",
+           *       "status": "active",
+           *       "progress_pct": 0,
+           *       "expected_pct": 0,
+           *       "coins": null,
+           *       "closed_at": null,
+           *       "rescheduled_to": null,
+           *       "metrics": [
+           *         {
+           *           "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *           "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *           "title": "Kilómetros por semana",
+           *           "kind": "outcome",
+           *           "process_source": null,
+           *           "habit": null,
+           *           "unit": "meters",
+           *           "currency": null,
+           *           "direction": "up",
+           *           "start_value": 5000,
+           *           "minimum": 15000,
+           *           "target": 25000,
+           *           "current_value": 5000,
+           *           "progress_pct": 0,
+           *           "reached_minimum": false,
+           *           "reached_target": false,
+           *           "sort_order": 0,
+           *           "created_at": "2026-11-28T12:00:00Z",
+           *           "updated_at": "2026-11-28T12:00:00Z"
+           *         }
+           *       ],
+           *       "habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
+           *       "subgoals": [],
+           *       "created_at": "2026-11-28T12:00:00Z",
+           *       "updated_at": "2026-11-28T12:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['Goal'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteGoal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateGoal: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description HTTP-date. Alternative to sending `updated_at` in the body; a newer server copy answers `409 stale_update`. */
+        'If-Unmodified-Since'?: components['parameters']['IfUnmodifiedSince'];
+      };
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "notes": "Entrenar con el club los sábados",
+         *       "updated_at": "2026-11-28T12:00:00Z"
+         *     }
+         */
+        'application/json': components['schemas']['GoalUpdate'];
+      };
+    };
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *       "horizon": "monthly",
+           *       "period_start": "2026-12-01",
+           *       "period_end": "2026-12-31",
+           *       "area": "health",
+           *       "parent": null,
+           *       "title": "Correr una carrera de diez kilómetros",
+           *       "why": "Quiero sentirme fuerte",
+           *       "verification": "El registro oficial de la carrera",
+           *       "notes": null,
+           *       "first_day": "2026-12-01",
+           *       "deadline": "2026-12-31",
+           *       "closing_ends_on": "2027-01-03",
+           *       "status": "active",
+           *       "progress_pct": 0,
+           *       "expected_pct": 0,
+           *       "coins": null,
+           *       "closed_at": null,
+           *       "rescheduled_to": null,
+           *       "metrics": [
+           *         {
+           *           "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *           "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *           "title": "Kilómetros por semana",
+           *           "kind": "outcome",
+           *           "process_source": null,
+           *           "habit": null,
+           *           "unit": "meters",
+           *           "currency": null,
+           *           "direction": "up",
+           *           "start_value": 5000,
+           *           "minimum": 15000,
+           *           "target": 25000,
+           *           "current_value": 5000,
+           *           "progress_pct": 0,
+           *           "reached_minimum": false,
+           *           "reached_target": false,
+           *           "sort_order": 0,
+           *           "created_at": "2026-11-28T12:00:00Z",
+           *           "updated_at": "2026-11-28T12:00:00Z"
+           *         }
+           *       ],
+           *       "habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
+           *       "subgoals": [],
+           *       "created_at": "2026-11-28T12:00:00Z",
+           *       "updated_at": "2026-11-28T12:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['Goal'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createGoalMetric: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Cumplimiento de correr",
+         *       "kind": "process",
+         *       "process_source": "habit_compliance",
+         *       "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+         *       "minimum": 90,
+         *       "target": 100
+         *     }
+         */
+        'application/json': components['schemas']['MetricInput'];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GoalMetric'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  closeGoal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Closed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *       "horizon": "monthly",
+           *       "period_start": "2026-12-01",
+           *       "period_end": "2026-12-31",
+           *       "area": "health",
+           *       "parent": null,
+           *       "title": "Correr una carrera de diez kilómetros",
+           *       "why": "Quiero sentirme fuerte",
+           *       "verification": "El registro oficial de la carrera",
+           *       "notes": null,
+           *       "first_day": "2026-12-01",
+           *       "deadline": "2026-12-31",
+           *       "closing_ends_on": "2027-01-03",
+           *       "status": "active",
+           *       "progress_pct": 0,
+           *       "expected_pct": 0,
+           *       "coins": null,
+           *       "closed_at": null,
+           *       "rescheduled_to": null,
+           *       "metrics": [
+           *         {
+           *           "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *           "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *           "title": "Kilómetros por semana",
+           *           "kind": "outcome",
+           *           "process_source": null,
+           *           "habit": null,
+           *           "unit": "meters",
+           *           "currency": null,
+           *           "direction": "up",
+           *           "start_value": 5000,
+           *           "minimum": 15000,
+           *           "target": 25000,
+           *           "current_value": 5000,
+           *           "progress_pct": 0,
+           *           "reached_minimum": false,
+           *           "reached_target": false,
+           *           "sort_order": 0,
+           *           "created_at": "2026-11-28T12:00:00Z",
+           *           "updated_at": "2026-11-28T12:00:00Z"
+           *         }
+           *       ],
+           *       "habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
+           *       "subgoals": [],
+           *       "created_at": "2026-11-28T12:00:00Z",
+           *       "updated_at": "2026-11-28T12:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['Goal'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  archiveGoal: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "habits": [
+         *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+         *       ]
+         *     }
+         */
+        'application/json': components['schemas']['GoalArchive'];
+      };
+    };
+    responses: {
+      /** @description Archived */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *       "horizon": "monthly",
+           *       "period_start": "2026-12-01",
+           *       "period_end": "2026-12-31",
+           *       "area": "health",
+           *       "parent": null,
+           *       "title": "Correr una carrera de diez kilómetros",
+           *       "why": "Quiero sentirme fuerte",
+           *       "verification": "El registro oficial de la carrera",
+           *       "notes": null,
+           *       "first_day": "2026-12-01",
+           *       "deadline": "2026-12-31",
+           *       "closing_ends_on": "2027-01-03",
+           *       "status": "active",
+           *       "progress_pct": 0,
+           *       "expected_pct": 0,
+           *       "coins": null,
+           *       "closed_at": null,
+           *       "rescheduled_to": null,
+           *       "metrics": [
+           *         {
+           *           "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *           "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+           *           "title": "Kilómetros por semana",
+           *           "kind": "outcome",
+           *           "process_source": null,
+           *           "habit": null,
+           *           "unit": "meters",
+           *           "currency": null,
+           *           "direction": "up",
+           *           "start_value": 5000,
+           *           "minimum": 15000,
+           *           "target": 25000,
+           *           "current_value": 5000,
+           *           "progress_pct": 0,
+           *           "reached_minimum": false,
+           *           "reached_target": false,
+           *           "sort_order": 0,
+           *           "created_at": "2026-11-28T12:00:00Z",
+           *           "updated_at": "2026-11-28T12:00:00Z"
+           *         }
+           *       ],
+           *       "habits": [
+           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876"
+           *       ],
+           *       "subgoals": [],
+           *       "created_at": "2026-11-28T12:00:00Z",
+           *       "updated_at": "2026-11-28T12:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['Goal'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteGoalMetric: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateGoalMetric: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description HTTP-date. Alternative to sending `updated_at` in the body; a newer server copy answers `409 stale_update`. */
+        'If-Unmodified-Since'?: components['parameters']['IfUnmodifiedSince'];
+      };
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Kilómetros semanales"
+         *     }
+         */
+        'application/json': components['schemas']['MetricUpdate'];
+      };
+    };
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GoalMetric'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  listMetricReadings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Readings */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "id": "5c4b3a29-1807-4f6e-9d5c-4b3a2918070f",
+           *         "metric": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *         "local_date": "2026-12-10",
+           *         "value": 12000,
+           *         "note": "Semana fuerte",
+           *         "is_start": false,
+           *         "created_at": "2026-12-10T23:00:00Z",
+           *         "updated_at": "2026-12-10T23:00:00Z"
+           *       }
+           *     ]
+           */
+          'application/json': components['schemas']['MetricReading'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  recordMetricReading: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "local_date": "2026-12-10",
+         *       "value": 12000,
+         *       "note": "Semana fuerte"
+         *     }
+         */
+        'application/json': components['schemas']['ReadingInput'];
+      };
+    };
+    responses: {
+      /** @description Replaced the value of that day */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "5c4b3a29-1807-4f6e-9d5c-4b3a2918070f",
+           *       "metric": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *       "local_date": "2026-12-10",
+           *       "value": 12000,
+           *       "note": "Semana fuerte",
+           *       "is_start": false,
+           *       "created_at": "2026-12-10T23:00:00Z",
+           *       "updated_at": "2026-12-10T23:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['MetricReading'];
+        };
+      };
+      /** @description Recorded */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "5c4b3a29-1807-4f6e-9d5c-4b3a2918070f",
+           *       "metric": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+           *       "local_date": "2026-12-10",
+           *       "value": 12000,
+           *       "note": "Semana fuerte",
+           *       "is_start": false,
+           *       "created_at": "2026-12-10T23:00:00Z",
+           *       "updated_at": "2026-12-10T23:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['MetricReading'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteMetricReading: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  startStopwatch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+         *       "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+         *       "local_date": "2026-11-09",
+         *       "started_at": "2026-11-09T07:00:00Z",
+         *       "updated_at": "2026-11-09T07:00:00Z"
+         *     }
+         */
+        'application/json': components['schemas']['StopwatchRunCreate'];
+      };
+    };
+    responses: {
+      /** @description Replay of an existing id */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+           *       "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+           *       "local_date": "2026-11-09",
+           *       "started_at": "2026-11-09T07:00:00Z",
+           *       "paused_at": null,
+           *       "paused_seconds": 0,
+           *       "status": "running",
+           *       "stopped_at": null,
+           *       "measured_minutes": null,
+           *       "confirmed_minutes": null,
+           *       "log": null,
+           *       "created_at": "2026-11-09T07:00:01Z",
+           *       "updated_at": "2026-11-09T07:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['StopwatchRun'];
+        };
+      };
+      /** @description Started */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+           *       "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+           *       "local_date": "2026-11-09",
+           *       "started_at": "2026-11-09T07:00:00Z",
+           *       "paused_at": null,
+           *       "paused_seconds": 0,
+           *       "status": "running",
+           *       "stopped_at": null,
+           *       "measured_minutes": null,
+           *       "confirmed_minutes": null,
+           *       "log": null,
+           *       "created_at": "2026-11-09T07:00:01Z",
+           *       "updated_at": "2026-11-09T07:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['StopwatchRun'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getCurrentStopwatch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The open run */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+           *       "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+           *       "local_date": "2026-11-09",
+           *       "started_at": "2026-11-09T07:00:00Z",
+           *       "paused_at": null,
+           *       "paused_seconds": 0,
+           *       "status": "running",
+           *       "stopped_at": null,
+           *       "measured_minutes": null,
+           *       "confirmed_minutes": null,
+           *       "log": null,
+           *       "created_at": "2026-11-09T07:00:01Z",
+           *       "updated_at": "2026-11-09T07:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['StopwatchRun'];
+        };
+      };
+      /** @description No open run */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateStopwatch: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description HTTP-date. Alternative to sending `updated_at` in the body; a newer server copy answers `409 stale_update`. */
+        'If-Unmodified-Since'?: components['parameters']['IfUnmodifiedSince'];
+      };
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "status": "paused",
+         *       "paused_at": "2026-11-09T07:20:00Z",
+         *       "paused_seconds": 0,
+         *       "updated_at": "2026-11-09T07:20:00Z"
+         *     }
+         */
+        'application/json': components['schemas']['StopwatchRunUpdate'];
+      };
+    };
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+           *       "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+           *       "local_date": "2026-11-09",
+           *       "started_at": "2026-11-09T07:00:00Z",
+           *       "paused_at": null,
+           *       "paused_seconds": 0,
+           *       "status": "running",
+           *       "stopped_at": null,
+           *       "measured_minutes": null,
+           *       "confirmed_minutes": null,
+           *       "log": null,
+           *       "created_at": "2026-11-09T07:00:01Z",
+           *       "updated_at": "2026-11-09T07:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['StopwatchRun'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  stopStopwatch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "stopped_at": "2026-11-09T07:40:20Z",
+         *       "paused_seconds": 300,
+         *       "confirmed_minutes": 35,
+         *       "log_id": "8d2e3f4a-5b6c-4d7e-9f0a-1b2c3d4e5f6a",
+         *       "note": null
+         *     }
+         */
+        'application/json': components['schemas']['StopwatchStop'];
+      };
+    };
+    responses: {
+      /** @description Stopped and logged */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+           *       "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+           *       "local_date": "2026-11-09",
+           *       "started_at": "2026-11-09T07:00:00Z",
+           *       "paused_at": null,
+           *       "paused_seconds": 300,
+           *       "status": "stopped",
+           *       "stopped_at": "2026-11-09T07:40:20Z",
+           *       "measured_minutes": 35,
+           *       "confirmed_minutes": 35,
+           *       "log": "8d2e3f4a-5b6c-4d7e-9f0a-1b2c3d4e5f6a",
+           *       "created_at": "2026-11-09T07:00:01Z",
+           *       "updated_at": "2026-11-09T07:40:21Z"
+           *     }
+           */
+          'application/json': components['schemas']['StopwatchRun'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  discardStopwatch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Discarded */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['StopwatchRun'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -7096,6 +10204,9 @@ export interface operations {
            *           "status": "completed",
            *           "source": "timer",
            *           "note": null,
+           *           "planned_items": 0,
+           *           "done_items": 0,
+           *           "plan_progress_pct": null,
            *           "is_deleted": false,
            *           "created_at": "2026-11-09T14:02:01Z",
            *           "updated_at": "2026-11-09T16:00:00Z"
@@ -7137,7 +10248,6 @@ export interface operations {
          *         "long_break_minutes": null,
          *         "cycles": 4
          *       },
-         *       "source": "timer",
          *       "started_at": "2026-11-09T14:02:00Z",
          *       "updated_at": "2026-11-09T14:02:00Z"
          *     }
@@ -7172,6 +10282,9 @@ export interface operations {
            *         "status": "in_progress",
            *         "source": "timer",
            *         "note": null,
+           *         "planned_items": 0,
+           *         "done_items": 0,
+           *         "plan_progress_pct": null,
            *         "is_deleted": false,
            *         "created_at": "2026-11-09T14:02:01Z",
            *         "updated_at": "2026-11-09T14:02:00Z"
@@ -7208,22 +10321,14 @@ export interface operations {
            *         "status": "in_progress",
            *         "source": "timer",
            *         "note": null,
+           *         "planned_items": 0,
+           *         "done_items": 0,
+           *         "plan_progress_pct": null,
            *         "is_deleted": false,
            *         "created_at": "2026-11-09T14:02:01Z",
            *         "updated_at": "2026-11-09T14:02:00Z"
            *       },
-           *       "suggested_event_instance": {
-           *         "id": "e29eab01-2d3f-40e1-9c6d-7e8f9a0b1c2d",
-           *         "series": "d18d9fa0-1c2e-4fd0-8b5c-6d7e8f9a0b1c",
-           *         "title": "Focus block",
-           *         "start_at": "2026-11-09T14:00:00Z",
-           *         "end_at": "2026-11-09T16:00:00Z",
-           *         "is_all_day": false,
-           *         "status": "confirmed",
-           *         "linked_habits": [
-           *           "5b4c3d2e-1f0a-4987-a654-32fedcba9876"
-           *         ]
-           *       }
+           *       "suggested_event_instance": null
            *     }
            */
           'application/json': components['schemas']['FocusSessionStarted'];
@@ -7313,6 +10418,9 @@ export interface operations {
            *       "status": "completed",
            *       "source": "timer",
            *       "note": null,
+           *       "planned_items": 0,
+           *       "done_items": 0,
+           *       "plan_progress_pct": null,
            *       "is_deleted": false,
            *       "created_at": "2026-11-09T14:02:01Z",
            *       "updated_at": "2026-11-09T16:00:00Z"
@@ -7326,6 +10434,46 @@ export interface operations {
       404: components['responses']['NotFound'];
       409: components['responses']['Conflict'];
       422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getFocusSessionPlan: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The plan */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example [
+           *       {
+           *         "id": "7e4c3f5b-9d6a-4b2c-8e8d-4f5a6b7c8d9e",
+           *         "session": "04b0cd23-4f5b-4203-9e8f-9a0b1c2d3e4f",
+           *         "item": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *         "title": "Write chapter one",
+           *         "sort_order": 0,
+           *         "moved": true,
+           *         "done": false,
+           *         "is_deleted": false,
+           *         "updated_at": "2026-11-09T14:03:00Z"
+           *       }
+           *     ]
+           */
+          'application/json': components['schemas']['SessionPlanItem'][];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
       429: components['responses']['TooManyRequests'];
     };
   };
@@ -7366,6 +10514,490 @@ export interface operations {
           'application/json': components['schemas']['CurrentBlock'];
         };
       };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getHabitBacklog: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The backlog */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createBacklogStage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Draft"
+         *     }
+         */
+        'application/json': components['schemas']['BacklogStageInput'];
+      };
+    };
+    responses: {
+      /** @description Added */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  createBacklogItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Write chapter one",
+         *       "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c"
+         *     }
+         */
+        'application/json': components['schemas']['BacklogItemInput'];
+      };
+    };
+    responses: {
+      /** @description Added */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  reorderHabitBacklog: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "stages": [
+         *         "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c"
+         *       ],
+         *       "items": [
+         *         {
+         *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+         *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c"
+         *         }
+         *       ]
+         *     }
+         */
+        'application/json': components['schemas']['BacklogOrder'];
+      };
+    };
+    responses: {
+      /** @description Reordered */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteBacklogStage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateBacklogStage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "title": "Review"
+         *     }
+         */
+        'application/json': components['schemas']['BacklogStageInput'];
+      };
+    };
+    responses: {
+      /** @description Renamed */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  deleteBacklogItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  updateBacklogItem: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: components['parameters']['Id'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        /**
+         * @example {
+         *       "done": true
+         *     }
+         */
+        'application/json': components['schemas']['BacklogItemUpdate'];
+      };
+    };
+    responses: {
+      /** @description Updated */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *       "stages": [
+           *         {
+           *           "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "title": "Draft",
+           *           "position": 0,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ],
+           *       "items": [
+           *         {
+           *           "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+           *           "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+           *           "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+           *           "title": "Write chapter one",
+           *           "position": 0,
+           *           "done_at": null,
+           *           "created_at": "2026-11-18T12:00:00Z",
+           *           "updated_at": "2026-11-18T12:00:00Z"
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['Backlog'];
+        };
+      };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       404: components['responses']['NotFound'];
       422: components['responses']['Unprocessable'];
@@ -7393,8 +11025,39 @@ export interface operations {
            *       "available_freezes": 1,
            *       "streak_freeze_price": 100,
            *       "streak_freeze_max_available": 3,
-           *       "coins_per_minimum": 5,
-           *       "coins_per_target": 5
+           *       "habit_coins": {
+           *         "daily": {
+           *           "minimum": 2,
+           *           "partial": 4,
+           *           "target": 6,
+           *           "failed": -4
+           *         },
+           *         "weekly": {
+           *           "minimum": 6,
+           *           "partial": 12,
+           *           "target": 18,
+           *           "failed": -12
+           *         },
+           *         "biweekly": {
+           *           "minimum": 12,
+           *           "partial": 24,
+           *           "target": 36,
+           *           "failed": -24
+           *         },
+           *         "monthly": {
+           *           "minimum": 24,
+           *           "partial": 48,
+           *           "target": 72,
+           *           "failed": -48
+           *         },
+           *         "quarterly": {
+           *           "minimum": 72,
+           *           "partial": 144,
+           *           "target": 216,
+           *           "failed": -144
+           *         }
+           *       },
+           *       "horizon_bonus_coins": 100
            *     }
            */
           'application/json': components['schemas']['Wallet'];
@@ -7430,11 +11093,13 @@ export interface operations {
            *       "results": [
            *         {
            *           "id": "37e3f056-7c8e-4536-8b1c-2d3e4f5a6b7c",
-           *           "amount": 5,
-           *           "reason": "minimum_met",
+           *           "amount": 6,
+           *           "reason": "habit_target",
            *           "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *           "period_start": "2026-11-08",
+           *           "goal": null,
            *           "streak_freeze": null,
+           *           "horizon": null,
            *           "balance_after": 145,
            *           "created_at": "2026-11-09T05:05:10Z"
            *         }
@@ -7478,9 +11143,10 @@ export interface operations {
            *       "freeze": {
            *         "id": "48f40167-8d9f-4647-9c2d-3e4f5a6b7c8d",
            *         "status": "available",
+           *         "source": "purchase",
            *         "purchased_at": "2026-11-09T14:30:00Z",
            *         "used_on_habit": null,
-           *         "used_for_period_start": null,
+           *         "used_on_date": null,
            *         "used_at": null
            *       },
            *       "wallet": {
@@ -7488,8 +11154,39 @@ export interface operations {
            *         "available_freezes": 2,
            *         "streak_freeze_price": 100,
            *         "streak_freeze_max_available": 3,
-           *         "coins_per_minimum": 5,
-           *         "coins_per_target": 5
+           *         "habit_coins": {
+           *           "daily": {
+           *             "minimum": 2,
+           *             "partial": 4,
+           *             "target": 6,
+           *             "failed": -4
+           *           },
+           *           "weekly": {
+           *             "minimum": 6,
+           *             "partial": 12,
+           *             "target": 18,
+           *             "failed": -12
+           *           },
+           *           "biweekly": {
+           *             "minimum": 12,
+           *             "partial": 24,
+           *             "target": 36,
+           *             "failed": -24
+           *           },
+           *           "monthly": {
+           *             "minimum": 24,
+           *             "partial": 48,
+           *             "target": 72,
+           *             "failed": -48
+           *           },
+           *           "quarterly": {
+           *             "minimum": 72,
+           *             "partial": 144,
+           *             "target": 216,
+           *             "failed": -144
+           *           }
+           *         },
+           *         "horizon_bonus_coins": 100
            *       }
            *     }
            */
@@ -7497,6 +11194,77 @@ export interface operations {
         };
       };
       401: components['responses']['Unauthorized'];
+      422: components['responses']['Unprocessable'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  repurchaseGoalLock: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description Client-generated key (UUID recommended). The same key and body replay the stored response for 24 hours; the same key with another body answers `422 idempotency_key_reused`. */
+        'Idempotency-Key': components['parameters']['IdempotencyKey'];
+      };
+      path: {
+        /** @description The locked goal horizon, `monthly` or `quarterly`. */
+        horizon: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Repurchased */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "balance": 20,
+           *       "available_freezes": 1,
+           *       "streak_freeze_price": 100,
+           *       "streak_freeze_max_available": 3,
+           *       "habit_coins": {
+           *         "daily": {
+           *           "minimum": 2,
+           *           "partial": 4,
+           *           "target": 6,
+           *           "failed": -4
+           *         },
+           *         "weekly": {
+           *           "minimum": 6,
+           *           "partial": 12,
+           *           "target": 18,
+           *           "failed": -12
+           *         },
+           *         "biweekly": {
+           *           "minimum": 12,
+           *           "partial": 24,
+           *           "target": 36,
+           *           "failed": -24
+           *         },
+           *         "monthly": {
+           *           "minimum": 24,
+           *           "partial": 48,
+           *           "target": 72,
+           *           "failed": -48
+           *         },
+           *         "quarterly": {
+           *           "minimum": 72,
+           *           "partial": 144,
+           *           "target": 216,
+           *           "failed": -144
+           *         }
+           *       },
+           *       "horizon_bonus_coins": 100
+           *     }
+           */
+          'application/json': components['schemas']['Wallet'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
       422: components['responses']['Unprocessable'];
       429: components['responses']['TooManyRequests'];
     };
@@ -7532,23 +11300,31 @@ export interface operations {
            *       "period": {
            *         "id": "ae5a6c7d-8f9b-4cad-9e2f-3a4b5c6d7e8f",
            *         "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *         "horizon": "day",
+           *         "is_primary": true,
            *         "period_start": "2026-11-08",
            *         "period_end": "2026-11-08",
-           *         "total_value": 1.6,
-           *         "qualifying_days": null,
+           *         "state": "failed",
+           *         "total_value": 1600,
+           *         "due_occurrences": 1,
+           *         "met_occurrences": 0,
+           *         "target_occurrences": 0,
+           *         "compliance_pct": 0,
            *         "met_minimum": false,
            *         "met_target": false,
            *         "protected_by_freeze": true,
            *         "streak_after": 6,
            *         "freeze_deadline": null,
            *         "config": {
-           *           "unit": "liters",
-           *           "minimum": 1.5,
-           *           "target": 2,
+           *           "minimum": 2500,
+           *           "target": 3000,
+           *           "serving": 250,
            *           "frequency": "daily",
            *           "schedule_days": null,
            *           "times_per_period": null,
-           *           "checkins_per_day": 1,
+           *           "monthly_mode": null,
+           *           "nth_week": null,
+           *           "month_days": null,
            *           "effective_from": "2026-11-01"
            *         },
            *         "evaluated_at": "2026-11-09T05:05:10Z",
@@ -7557,9 +11333,10 @@ export interface operations {
            *       "freeze": {
            *         "id": "48f40167-8d9f-4647-9c2d-3e4f5a6b7c8d",
            *         "status": "used",
+           *         "source": "purchase",
            *         "purchased_at": "2026-11-09T14:30:00Z",
            *         "used_on_habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *         "used_for_period_start": "2026-11-08",
+           *         "used_on_date": "2026-11-08",
            *         "used_at": "2026-11-09T14:30:00Z"
            *       },
            *       "current_streak": 7
@@ -7607,7 +11384,8 @@ export interface operations {
            *           "payload": {
            *             "habit_id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *             "milestone_id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
-           *             "threshold_days": 7
+           *             "threshold": 7,
+           *             "threshold_unit": "days"
            *           },
            *           "read_at": null,
            *           "created_at": "2026-11-09T05:05:11Z"
@@ -7653,7 +11431,8 @@ export interface operations {
            *       "payload": {
            *         "habit_id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *         "milestone_id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
-           *         "threshold_days": 7
+           *         "threshold": 7,
+           *         "threshold_unit": "days"
            *       },
            *       "read_at": "2026-11-09T14:30:00Z",
            *       "created_at": "2026-11-09T05:05:11Z"
@@ -7694,6 +11473,508 @@ export interface operations {
       429: components['responses']['TooManyRequests'];
     };
   };
+  listReports: {
+    parameters: {
+      query: {
+        horizon: components['schemas']['ReportHorizon'];
+        /** @description Opaque cursor taken from `next` or `previous`. */
+        cursor?: components['parameters']['Cursor'];
+        limit?: components['parameters']['CursorLimit'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Cursor page */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "next": null,
+           *       "previous": null,
+           *       "results": [
+           *         {
+           *           "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
+           *           "horizon": "week",
+           *           "period_start": "2026-11-02",
+           *           "period_end": "2026-11-08",
+           *           "week_number": 45,
+           *           "summary": {
+           *             "result": "approved",
+           *             "due": 14,
+           *             "met": 13,
+           *             "at_target": 7,
+           *             "required": 13,
+           *             "compliance_pct": 92.86,
+           *             "average_pct": 92.86,
+           *             "habits": 2,
+           *             "habits_approved": 1,
+           *             "habits_not_evaluated": 0,
+           *             "best_streak": 12,
+           *             "coins": 85,
+           *             "freezes_used": 0,
+           *             "focused_minutes": 0,
+           *             "scheduled_minutes": 0,
+           *             "sessions": 0,
+           *             "items_planned": 0,
+           *             "items_done": 0,
+           *             "items_moved": 0,
+           *             "backlog_done": 0
+           *           },
+           *           "generated_at": "2026-11-09T05:15:00Z",
+           *           "read_at": null
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': {
+            /** Format: uri */
+            next: string | null;
+            /** Format: uri */
+            previous: string | null;
+            results: components['schemas']['ReportListItem'][];
+          };
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getCurrentReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        horizon: components['schemas']['ReportHorizon'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Live report */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": null,
+           *       "horizon": "week",
+           *       "period_start": "2026-11-09",
+           *       "period_end": "2026-11-15",
+           *       "week_number": 46,
+           *       "in_progress": true,
+           *       "payload": {
+           *         "summary": {
+           *           "result": "approved",
+           *           "due": 14,
+           *           "met": 13,
+           *           "at_target": 7,
+           *           "required": 13,
+           *           "compliance_pct": 92.86,
+           *           "average_pct": 92.86,
+           *           "habits": 2,
+           *           "habits_approved": 1,
+           *           "habits_not_evaluated": 0,
+           *           "best_streak": 12,
+           *           "coins": 85,
+           *           "freezes_used": 0,
+           *           "focused_minutes": 0,
+           *           "scheduled_minutes": 0,
+           *           "sessions": 0,
+           *           "items_planned": 0,
+           *           "items_done": 0,
+           *           "items_moved": 0,
+           *           "backlog_done": 0
+           *         },
+           *         "habits": [
+           *           {
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "title": "Drink water",
+           *             "kind": "positive",
+           *             "polarity": "build",
+           *             "unit": "milliliters",
+           *             "frequency": "daily",
+           *             "area": "health",
+           *             "category": "health.physical",
+           *             "subcategory": "6c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f",
+           *             "goal": null,
+           *             "label": null,
+           *             "source": "horizon",
+           *             "result": "failed",
+           *             "due": 7,
+           *             "met": 6,
+           *             "at_target": 0,
+           *             "compliance_pct": 85.71,
+           *             "total_value": 10000,
+           *             "average_value": 1428.57,
+           *             "protected_by_freeze": false,
+           *             "days": [
+           *               {
+           *                 "date": "2026-11-02",
+           *                 "state": "minimum",
+           *                 "protected": false
+           *               }
+           *             ],
+           *             "best_streak": 12,
+           *             "coins": 30,
+           *             "freezes_used": 0,
+           *             "time": null,
+           *             "plan": null,
+           *             "extra": null
+           *           }
+           *         ],
+           *         "groups": [
+           *           {
+           *             "kind": "polarity",
+           *             "key": "build",
+           *             "result": "failed",
+           *             "due": 7,
+           *             "met": 6,
+           *             "at_target": 0,
+           *             "required": 7,
+           *             "compliance_pct": 85.71,
+           *             "average_pct": 85.71,
+           *             "habits": 1,
+           *             "habits_approved": 0,
+           *             "habits_not_evaluated": 0,
+           *             "best_streak": 12,
+           *             "coins": 30,
+           *             "freezes_used": 0,
+           *             "focused_minutes": 0,
+           *             "scheduled_minutes": 0,
+           *             "sessions": 0,
+           *             "items_planned": 0,
+           *             "items_done": 0,
+           *             "items_moved": 0,
+           *             "backlog_done": 0
+           *           }
+           *         ],
+           *         "heatmap": [
+           *           {
+           *             "date": "2026-11-02",
+           *             "due": 2,
+           *             "met": 2,
+           *             "level": 4
+           *           }
+           *         ],
+           *         "goals": [],
+           *         "coins": {
+           *           "earned": 85,
+           *           "freezes_used": 0
+           *         },
+           *         "breakdown": {
+           *           "weeks": [],
+           *           "months": []
+           *         }
+           *       },
+           *       "generated_at": "2026-11-11T15:00:00Z",
+           *       "read_at": null
+           *     }
+           */
+          'application/json': components['schemas']['Report'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  getReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        horizon: components['schemas']['ReportHorizon'];
+        /** @description First day of a week of the user (R12), of a calendar month or of a calendar quarter. */
+        period_start: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Report */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
+           *       "horizon": "week",
+           *       "period_start": "2026-11-02",
+           *       "period_end": "2026-11-08",
+           *       "week_number": 45,
+           *       "in_progress": false,
+           *       "payload": {
+           *         "summary": {
+           *           "result": "approved",
+           *           "due": 14,
+           *           "met": 13,
+           *           "at_target": 7,
+           *           "required": 13,
+           *           "compliance_pct": 92.86,
+           *           "average_pct": 92.86,
+           *           "habits": 2,
+           *           "habits_approved": 1,
+           *           "habits_not_evaluated": 0,
+           *           "best_streak": 12,
+           *           "coins": 85,
+           *           "freezes_used": 0,
+           *           "focused_minutes": 0,
+           *           "scheduled_minutes": 0,
+           *           "sessions": 0,
+           *           "items_planned": 0,
+           *           "items_done": 0,
+           *           "items_moved": 0,
+           *           "backlog_done": 0
+           *         },
+           *         "habits": [
+           *           {
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "title": "Drink water",
+           *             "kind": "positive",
+           *             "polarity": "build",
+           *             "unit": "milliliters",
+           *             "frequency": "daily",
+           *             "area": "health",
+           *             "category": "health.physical",
+           *             "subcategory": "6c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f",
+           *             "goal": null,
+           *             "label": null,
+           *             "source": "horizon",
+           *             "result": "failed",
+           *             "due": 7,
+           *             "met": 6,
+           *             "at_target": 0,
+           *             "compliance_pct": 85.71,
+           *             "total_value": 10000,
+           *             "average_value": 1428.57,
+           *             "protected_by_freeze": false,
+           *             "days": [
+           *               {
+           *                 "date": "2026-11-02",
+           *                 "state": "minimum",
+           *                 "protected": false
+           *               }
+           *             ],
+           *             "best_streak": 12,
+           *             "coins": 30,
+           *             "freezes_used": 0,
+           *             "time": null,
+           *             "plan": null,
+           *             "extra": null
+           *           }
+           *         ],
+           *         "groups": [
+           *           {
+           *             "kind": "polarity",
+           *             "key": "build",
+           *             "result": "failed",
+           *             "due": 7,
+           *             "met": 6,
+           *             "at_target": 0,
+           *             "required": 7,
+           *             "compliance_pct": 85.71,
+           *             "average_pct": 85.71,
+           *             "habits": 1,
+           *             "habits_approved": 0,
+           *             "habits_not_evaluated": 0,
+           *             "best_streak": 12,
+           *             "coins": 30,
+           *             "freezes_used": 0,
+           *             "focused_minutes": 0,
+           *             "scheduled_minutes": 0,
+           *             "sessions": 0,
+           *             "items_planned": 0,
+           *             "items_done": 0,
+           *             "items_moved": 0,
+           *             "backlog_done": 0
+           *           }
+           *         ],
+           *         "heatmap": [
+           *           {
+           *             "date": "2026-11-02",
+           *             "due": 2,
+           *             "met": 2,
+           *             "level": 4
+           *           }
+           *         ],
+           *         "goals": [],
+           *         "coins": {
+           *           "earned": 85,
+           *           "freezes_used": 0
+           *         },
+           *         "breakdown": {
+           *           "weeks": [],
+           *           "months": []
+           *         }
+           *       },
+           *       "generated_at": "2026-11-09T05:15:00Z",
+           *       "read_at": null
+           *     }
+           */
+          'application/json': components['schemas']['Report'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
+  readReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        horizon: components['schemas']['ReportHorizon'];
+        /** @description First day of a week of the user (R12), of a calendar month or of a calendar quarter. */
+        period_start: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Read */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
+           *       "horizon": "week",
+           *       "period_start": "2026-11-02",
+           *       "period_end": "2026-11-08",
+           *       "week_number": 45,
+           *       "in_progress": false,
+           *       "payload": {
+           *         "summary": {
+           *           "result": "approved",
+           *           "due": 14,
+           *           "met": 13,
+           *           "at_target": 7,
+           *           "required": 13,
+           *           "compliance_pct": 92.86,
+           *           "average_pct": 92.86,
+           *           "habits": 2,
+           *           "habits_approved": 1,
+           *           "habits_not_evaluated": 0,
+           *           "best_streak": 12,
+           *           "coins": 85,
+           *           "freezes_used": 0,
+           *           "focused_minutes": 0,
+           *           "scheduled_minutes": 0,
+           *           "sessions": 0,
+           *           "items_planned": 0,
+           *           "items_done": 0,
+           *           "items_moved": 0,
+           *           "backlog_done": 0
+           *         },
+           *         "habits": [
+           *           {
+           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+           *             "title": "Drink water",
+           *             "kind": "positive",
+           *             "polarity": "build",
+           *             "unit": "milliliters",
+           *             "frequency": "daily",
+           *             "area": "health",
+           *             "category": "health.physical",
+           *             "subcategory": "6c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f",
+           *             "goal": null,
+           *             "label": null,
+           *             "source": "horizon",
+           *             "result": "failed",
+           *             "due": 7,
+           *             "met": 6,
+           *             "at_target": 0,
+           *             "compliance_pct": 85.71,
+           *             "total_value": 10000,
+           *             "average_value": 1428.57,
+           *             "protected_by_freeze": false,
+           *             "days": [
+           *               {
+           *                 "date": "2026-11-02",
+           *                 "state": "minimum",
+           *                 "protected": false
+           *               }
+           *             ],
+           *             "best_streak": 12,
+           *             "coins": 30,
+           *             "freezes_used": 0,
+           *             "time": null,
+           *             "plan": null,
+           *             "extra": null
+           *           }
+           *         ],
+           *         "groups": [
+           *           {
+           *             "kind": "polarity",
+           *             "key": "build",
+           *             "result": "failed",
+           *             "due": 7,
+           *             "met": 6,
+           *             "at_target": 0,
+           *             "required": 7,
+           *             "compliance_pct": 85.71,
+           *             "average_pct": 85.71,
+           *             "habits": 1,
+           *             "habits_approved": 0,
+           *             "habits_not_evaluated": 0,
+           *             "best_streak": 12,
+           *             "coins": 30,
+           *             "freezes_used": 0,
+           *             "focused_minutes": 0,
+           *             "scheduled_minutes": 0,
+           *             "sessions": 0,
+           *             "items_planned": 0,
+           *             "items_done": 0,
+           *             "items_moved": 0,
+           *             "backlog_done": 0
+           *           }
+           *         ],
+           *         "heatmap": [
+           *           {
+           *             "date": "2026-11-02",
+           *             "due": 2,
+           *             "met": 2,
+           *             "level": 4
+           *           }
+           *         ],
+           *         "goals": [],
+           *         "coins": {
+           *           "earned": 85,
+           *           "freezes_used": 0
+           *         },
+           *         "breakdown": {
+           *           "weeks": [],
+           *           "months": []
+           *         }
+           *       },
+           *       "generated_at": "2026-11-09T05:15:00Z",
+           *       "read_at": "2026-11-09T14:00:00Z"
+           *     }
+           */
+          'application/json': components['schemas']['Report'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+    };
+  };
   listMilestones: {
     parameters: {
       query?: {
@@ -7724,11 +12005,12 @@ export interface operations {
            *           "id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
            *           "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *           "habit_title": "Drink water",
-           *           "threshold_days": 7,
+           *           "threshold": 7,
+           *           "threshold_unit": "days",
            *           "streak_started_on": "2026-11-03",
            *           "achieved_at": "2026-11-09T05:05:11Z",
            *           "seen_at": null,
-           *           "message": "¡Una semana seguida! Sigue así."
+           *           "message": "7 days in a row. Keep going!"
            *         }
            *       ]
            *     }
@@ -7743,6 +12025,7 @@ export interface operations {
           };
         };
       };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       429: components['responses']['TooManyRequests'];
     };
@@ -7769,514 +12052,15 @@ export interface operations {
            *       "id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
            *       "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
            *       "habit_title": "Drink water",
-           *       "threshold_days": 7,
+           *       "threshold": 7,
+           *       "threshold_unit": "days",
            *       "streak_started_on": "2026-11-03",
            *       "achieved_at": "2026-11-09T05:05:11Z",
            *       "seen_at": "2026-11-09T14:30:00Z",
-           *       "message": "¡Una semana seguida! Sigue así."
+           *       "message": "7 days in a row. Keep going!"
            *     }
            */
           'application/json': components['schemas']['Milestone'];
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      404: components['responses']['NotFound'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  listWeeklyReports: {
-    parameters: {
-      query?: {
-        page?: components['parameters']['Page'];
-        page_size?: components['parameters']['PageSize'];
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Page */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "count": 1,
-           *       "next": null,
-           *       "previous": null,
-           *       "results": [
-           *         {
-           *           "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
-           *           "week_start": "2026-11-02",
-           *           "week_end": "2026-11-08",
-           *           "week_number": 45,
-           *           "habits_due": 2,
-           *           "habits_met": 1,
-           *           "generated_at": "2026-11-09T05:15:00Z",
-           *           "read_at": null
-           *         }
-           *       ]
-           *     }
-           */
-          'application/json': {
-            count: number;
-            /** Format: uri */
-            next: string | null;
-            /** Format: uri */
-            previous: string | null;
-            results: components['schemas']['WeeklyReportListItem'][];
-          };
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  getWeeklyReport: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        week_start: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Report */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
-           *       "week_start": "2026-11-02",
-           *       "week_end": "2026-11-08",
-           *       "week_number": 45,
-           *       "payload": {
-           *         "summary": {
-           *           "habits_due": 2,
-           *           "habits_met": 1,
-           *           "habits_met_target": 0,
-           *           "timer_minutes": 180,
-           *           "manual_minutes": 30,
-           *           "planned_minutes": 240,
-           *           "coins_earned": 40,
-           *           "freezes_used": 0,
-           *           "best_streak": 12,
-           *           "days_due": 14,
-           *           "days_met": 12
-           *         },
-           *         "habits": [
-           *           {
-           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *             "title": "Drink water",
-           *             "kind": "positive",
-           *             "unit": "liters",
-           *             "frequency": "daily",
-           *             "minimum": 1.5,
-           *             "target": 2,
-           *             "total_value": 11.2,
-           *             "daily_average": 1.6,
-           *             "met_minimum": true,
-           *             "met_target": false,
-           *             "clean_days": null,
-           *             "due_days": 7,
-           *             "protected_by_freeze": false,
-           *             "best_streak": 12,
-           *             "focus": null
-           *           },
-           *           {
-           *             "habit": "4a3b2c1d-0e9f-4876-9543-21edcba98765",
-           *             "title": "Quit smoking",
-           *             "kind": "negative",
-           *             "unit": "check",
-           *             "frequency": "daily",
-           *             "minimum": null,
-           *             "target": null,
-           *             "total_value": null,
-           *             "daily_average": null,
-           *             "met_minimum": false,
-           *             "met_target": false,
-           *             "clean_days": 5,
-           *             "due_days": 7,
-           *             "protected_by_freeze": false,
-           *             "best_streak": 5,
-           *             "focus": null
-           *           }
-           *         ]
-           *       },
-           *       "generated_at": "2026-11-09T05:15:00Z",
-           *       "read_at": null
-           *     }
-           */
-          'application/json': components['schemas']['WeeklyReport'];
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      404: components['responses']['NotFound'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  readWeeklyReport: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        week_start: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Read */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
-           *       "week_start": "2026-11-02",
-           *       "week_end": "2026-11-08",
-           *       "week_number": 45,
-           *       "payload": {
-           *         "summary": {
-           *           "habits_due": 2,
-           *           "habits_met": 1,
-           *           "habits_met_target": 0,
-           *           "timer_minutes": 180,
-           *           "manual_minutes": 30,
-           *           "planned_minutes": 240,
-           *           "coins_earned": 40,
-           *           "freezes_used": 0,
-           *           "best_streak": 12,
-           *           "days_due": 14,
-           *           "days_met": 12
-           *         },
-           *         "habits": [
-           *           {
-           *             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *             "title": "Drink water",
-           *             "kind": "positive",
-           *             "unit": "liters",
-           *             "frequency": "daily",
-           *             "minimum": 1.5,
-           *             "target": 2,
-           *             "total_value": 11.2,
-           *             "daily_average": 1.6,
-           *             "met_minimum": true,
-           *             "met_target": false,
-           *             "clean_days": null,
-           *             "due_days": 7,
-           *             "protected_by_freeze": false,
-           *             "best_streak": 12,
-           *             "focus": null
-           *           },
-           *           {
-           *             "habit": "4a3b2c1d-0e9f-4876-9543-21edcba98765",
-           *             "title": "Quit smoking",
-           *             "kind": "negative",
-           *             "unit": "check",
-           *             "frequency": "daily",
-           *             "minimum": null,
-           *             "target": null,
-           *             "total_value": null,
-           *             "daily_average": null,
-           *             "met_minimum": false,
-           *             "met_target": false,
-           *             "clean_days": 5,
-           *             "due_days": 7,
-           *             "protected_by_freeze": false,
-           *             "best_streak": 5,
-           *             "focus": null
-           *           }
-           *         ]
-           *       },
-           *       "generated_at": "2026-11-09T05:15:00Z",
-           *       "read_at": "2026-11-09T14:30:00Z"
-           *     }
-           */
-          'application/json': components['schemas']['WeeklyReport'];
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      404: components['responses']['NotFound'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  getImportTemplate: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Template */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example title,description,kind,category,unit,minimum,target,frequency,schedule_days,times_per_period,checkins_per_day,reminders
-           *     # Drink water,,positive,Health,liters,1.5,2,daily,1;2;3;4;5;6;7,,1,09:00;15:00
-           */
-          'text/csv': string;
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  uploadHabitImport: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description Client-generated key (UUID recommended). The same key and body replay the stored response for 24 hours; the same key with another body answers `422 idempotency_key_reused`. */
-        'Idempotency-Key': components['parameters']['IdempotencyKey'];
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'multipart/form-data': {
-          file: string;
-        };
-      };
-    };
-    responses: {
-      /** @description Validated (or failed) job */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "id": "6a16b289-0f1b-4869-9e4f-5a6b7c8d9e0f",
-           *       "status": "validated",
-           *       "total_rows": 3,
-           *       "valid_rows": 2,
-           *       "errors": [
-           *         {
-           *           "row": 3,
-           *           "field": "target",
-           *           "code": "target_below_minimum",
-           *           "message": "Debe ser mayor o igual al mínimo."
-           *         }
-           *       ],
-           *       "preview": [
-           *         {
-           *           "row": 1,
-           *           "valid": true,
-           *           "title": "Read",
-           *           "kind": "positive",
-           *           "category": "Mind",
-           *           "unit": "minutes",
-           *           "frequency": "daily"
-           *         },
-           *         {
-           *           "row": 2,
-           *           "valid": true,
-           *           "title": "No sugar",
-           *           "kind": "negative",
-           *           "category": "Health",
-           *           "unit": "check",
-           *           "frequency": "daily"
-           *         },
-           *         {
-           *           "row": 3,
-           *           "valid": false,
-           *           "title": "Walk",
-           *           "kind": "positive",
-           *           "category": null,
-           *           "unit": "minutes",
-           *           "frequency": "weekly"
-           *         }
-           *       ],
-           *       "created_ids": [],
-           *       "created_at": "2026-11-09T14:30:00Z",
-           *       "expires_at": "2026-11-10T14:30:00Z"
-           *     }
-           */
-          'application/json': components['schemas']['ImportJob'];
-        };
-      };
-      400: components['responses']['BadRequest'];
-      401: components['responses']['Unauthorized'];
-      413: components['responses']['PayloadTooLarge'];
-      415: components['responses']['UnsupportedMediaType'];
-      422: components['responses']['Unprocessable'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  confirmImport: {
-    parameters: {
-      query?: never;
-      header: {
-        /** @description Client-generated key (UUID recommended). The same key and body replay the stored response for 24 hours; the same key with another body answers `422 idempotency_key_reused`. */
-        'Idempotency-Key': components['parameters']['IdempotencyKey'];
-      };
-      path: {
-        id: components['parameters']['Id'];
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        /**
-         * @example {
-         *       "mode": "valid_only"
-         *     }
-         */
-        'application/json': components['schemas']['ImportConfirm'];
-      };
-    };
-    responses: {
-      /** @description Confirmed */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "id": "6a16b289-0f1b-4869-9e4f-5a6b7c8d9e0f",
-           *       "status": "confirmed",
-           *       "total_rows": 3,
-           *       "valid_rows": 2,
-           *       "errors": [
-           *         {
-           *           "row": 3,
-           *           "field": "target",
-           *           "code": "target_below_minimum",
-           *           "message": "Debe ser mayor o igual al mínimo."
-           *         }
-           *       ],
-           *       "preview": [
-           *         {
-           *           "row": 1,
-           *           "valid": true,
-           *           "title": "Read",
-           *           "kind": "positive",
-           *           "category": "Mind",
-           *           "unit": "minutes",
-           *           "frequency": "daily"
-           *         },
-           *         {
-           *           "row": 2,
-           *           "valid": true,
-           *           "title": "No sugar",
-           *           "kind": "negative",
-           *           "category": "Health",
-           *           "unit": "check",
-           *           "frequency": "daily"
-           *         },
-           *         {
-           *           "row": 3,
-           *           "valid": false,
-           *           "title": "Walk",
-           *           "kind": "positive",
-           *           "category": null,
-           *           "unit": "minutes",
-           *           "frequency": "weekly"
-           *         }
-           *       ],
-           *       "created_ids": [
-           *         "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-           *         "4a3b2c1d-0e9f-4876-9543-21edcba98765"
-           *       ],
-           *       "created_at": "2026-11-09T14:30:00Z",
-           *       "expires_at": "2026-11-10T14:30:00Z"
-           *     }
-           */
-          'application/json': components['schemas']['ImportJob'];
-        };
-      };
-      401: components['responses']['Unauthorized'];
-      404: components['responses']['NotFound'];
-      409: components['responses']['Conflict'];
-      410: components['responses']['Gone'];
-      422: components['responses']['Unprocessable'];
-      429: components['responses']['TooManyRequests'];
-    };
-  };
-  getImport: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: components['parameters']['Id'];
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Job */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          /**
-           * @example {
-           *       "id": "6a16b289-0f1b-4869-9e4f-5a6b7c8d9e0f",
-           *       "status": "validated",
-           *       "total_rows": 3,
-           *       "valid_rows": 2,
-           *       "errors": [
-           *         {
-           *           "row": 3,
-           *           "field": "target",
-           *           "code": "target_below_minimum",
-           *           "message": "Debe ser mayor o igual al mínimo."
-           *         }
-           *       ],
-           *       "preview": [
-           *         {
-           *           "row": 1,
-           *           "valid": true,
-           *           "title": "Read",
-           *           "kind": "positive",
-           *           "category": "Mind",
-           *           "unit": "minutes",
-           *           "frequency": "daily"
-           *         },
-           *         {
-           *           "row": 2,
-           *           "valid": true,
-           *           "title": "No sugar",
-           *           "kind": "negative",
-           *           "category": "Health",
-           *           "unit": "check",
-           *           "frequency": "daily"
-           *         },
-           *         {
-           *           "row": 3,
-           *           "valid": false,
-           *           "title": "Walk",
-           *           "kind": "positive",
-           *           "category": null,
-           *           "unit": "minutes",
-           *           "frequency": "weekly"
-           *         }
-           *       ],
-           *       "created_ids": [],
-           *       "created_at": "2026-11-09T14:30:00Z",
-           *       "expires_at": "2026-11-10T14:30:00Z"
-           *     }
-           */
-          'application/json': components['schemas']['ImportJob'];
         };
       };
       401: components['responses']['Unauthorized'];

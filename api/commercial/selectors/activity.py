@@ -14,7 +14,6 @@ from django.db.models import Q
 
 from focus.models import FocusSession, FocusStatus
 from gamification.models import CoinReason, CoinTransaction
-from imports.models import ImportJob, ImportStatus
 from integrations.models import CalendarConnection, CalendarStatus
 from tracking.models import HabitLog
 
@@ -58,8 +57,7 @@ def _features(day: date) -> list[dict[str, Any]]:
     start_30, end = _window(day, 30)
     start_1 = day_start(day)
     completed = FocusSession.objects.filter(status=FocusStatus.COMPLETED)
-    confirmed = ImportJob.objects.filter(status=ImportStatus.CONFIRMED)
-    freezes = CoinTransaction.objects.filter(reason=CoinReason.STREAK_FREEZE_PURCHASE)
+    freezes = CoinTransaction.objects.filter(reason=CoinReason.FREEZE_PURCHASE)
     return [
         {
             "key": "habits",
@@ -85,13 +83,6 @@ def _features(day: date) -> list[dict[str, Any]]:
             "events_1d": CalendarConnection.objects.filter(
                 created_at__gte=start_1, created_at__lt=end
             ).count(),
-        },
-        {
-            "key": "imports",
-            "active_accounts_30d": len(
-                _users(confirmed.filter(updated_at__gte=start_30, updated_at__lt=end))
-            ),
-            "events_1d": confirmed.filter(updated_at__gte=start_1, updated_at__lt=end).count(),
         },
         {
             "key": "gamification",

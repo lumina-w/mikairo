@@ -1,0 +1,370 @@
+import { PeriodCounter } from '@/components/molecules/period-counter';
+import * as PeriodCounterStories from './period-counter.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={PeriodCounterStories} />
+
+# PeriodCounter
+
+## Overview
+
+**Status:** `beta`
+
+A period counter shows the progress of a habit due a number of times in a week or a month, such as three times a week: the count in words, such as "2/3 this week", over a row of seven day dots for a week or a bar of segments for a month. It is the standalone form of the period row of a HabitCard, with larger dots and room for a caption that names the schedule, such as "Weekly · M, W, F". It is a display, never a control: the count says the progress, and the dots and the segments repeat it.
+
+PeriodCounter is built from these library components: the caption and the count are [Text](?path=/docs/atoms-text--docs) paragraphs (`caption` and `label`, at the `medium` and `semibold` weights), and a week shows seven [DayDot](?path=/docs/atoms-daydot--docs) atoms at the `md` size (36 px), one per entry of `days`. The month bar is drawn by the counter itself. The two counts are formatted with `Intl.NumberFormat` for `locale`. It is built for the habit screens, which no screen shows yet; no other component of the library renders it.
+
+## When to use
+
+- **A habit due a number of times per period:** a weekly or a monthly target, such as three times a week or eight times a month.
+- **A habit due every day:** Use a [ProgressBar](?path=/docs/atoms-progressbar--docs) for the value of the day; the period counter is for targets counted over a week or a month.
+- **Picking the days a habit is due:** Use a control for each day; a day dot is never pressed.
+- **One figure of a period on a dashboard:** Use a [KpiCard](?path=/docs/molecules-kpicard--docs).
+
+## Anatomy
+
+1. **Caption:** the optional `caption`, 13 px (`font-size-caption`) at the `medium` weight in `fg-muted`, on one line cut with an ellipsis when it does not fit.
+2. **Count:** `done` and `target` formatted for `locale` and joined by a slash, then `periodLabel`, such as "2/3 this week": 14 px (`font-size-sm`) at the `semibold` weight in `fg`, with tabular figures, on one line. It sits at the end of the row, 12 px or more after the caption.
+3. **Week row:** for `period="week"`, a list (`ul`) named by the count, with one [DayDot](?path=/docs/atoms-daydot--docs) at the `md` size per day, 6 px apart, 14 px under the count.
+4. **Month bar:** for `period="month"`, a bar 8 px high across the full width, 14 px under the count, with one segment per time of `target`, 4 px apart and fully rounded: the first `done` segments in `success`, the rest in `track`. It is hidden from assistive technology, since the count says the same.
+
+<ThemePreview of={PeriodCounterStories.Playground} layout="light" />
+
+## Variants
+
+A week shows its seven days; a month shows a bar of segments.
+
+### Week
+
+`period="week"` draws the seven days the product passes in `days`, in the order of the person's week: done days filled, scheduled days ringed, the other days as a muted letter. The caption names the schedule.
+
+**When to use:** a habit with a weekly target, such as three times a week on Monday, Wednesday and Friday.
+
+**When not to use:** a monthly target; thirty dots do not fit a phone.
+
+<ThemePreview of={PeriodCounterStories.WithCaption} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Day', component: 'Atoms/DayDot', token: '--mk-size-day-dot-lg', value: 'size md' },
+    { part: 'Gap between days', utility: 'gap-1.5', value: '6 px' },
+  ]}
+/>
+
+### Month
+
+`period="month"` draws one segment per time of `target` and fills the first `done` of them; it takes no `days`.
+
+**When to use:** a habit with a monthly target, such as eight times a month.
+
+**When not to use:** a weekly target; the week row also shows which days are left.
+
+<ThemePreview of={PeriodCounterStories.Month} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Bar height',
+      token: '--mk-size-progress-track',
+      utility: 'h-(--mk-size-progress-track)',
+    },
+    { part: 'Done segment', token: '--mk-color-success', utility: 'bg-success' },
+    { part: 'Segment left', token: '--mk-color-track', utility: 'bg-track' },
+    { part: 'Segment', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Gap between segments', token: '--mk-space-1', utility: 'gap-1' },
+  ]}
+/>
+
+## Sizes
+
+PeriodCounter has one size: it fills the width of its container.
+
+### Default
+
+The week row is 288 px wide (seven 36 px dots, 6 px apart), so it fits a 320 px phone with its margins; the month bar stretches to the full width, its segments sharing it equally. The period row inside a HabitCard is a smaller form with 28 px dots, drawn by the HabitCard with [DayDot](?path=/docs/atoms-daydot--docs) at the `sm` size.
+
+**When to use:** the period progress of a habit on its own, such as on the habit detail.
+
+**When not to use:** inside a HabitCard; it draws its own smaller row.
+
+<ThemePreview of={PeriodCounterStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap under the count', utility: 'gap-3.5', value: '14 px' },
+    { part: 'Gap after the caption', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+## States
+
+One state per progress of the period. PeriodCounter is never interactive, so it has no hover, focus, pressed or disabled look.
+
+### In progress
+
+Some of the target is done: two of three days filled, the third still ringed.
+
+**When to use:** shown by itself while the period is under way.
+
+**When not to use:** to say the habit is late; the count only shows the numbers.
+
+<ThemePreview of={PeriodCounterStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Done day', component: 'Atoms/DayDot', value: 'done' }]}
+/>
+
+### Not started
+
+`done` is 0: every scheduled day is ringed and the count reads 0/3.
+
+**When to use:** the start of a period.
+
+**When not to use:** to hide the counter; it shows the target from day one.
+
+<ThemePreview of={PeriodCounterStories.WeekNotStarted} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Scheduled day', component: 'Atoms/DayDot', value: 'scheduled' }]}
+/>
+
+### Target met
+
+`done` reaches `target`: every scheduled day is filled. The counter sets `data-met` on its root and draws nothing else.
+
+**When to use:** shown by itself once the target is reached.
+
+**When not to use:** to celebrate; the product shows any celebration elsewhere.
+
+<ThemePreview of={PeriodCounterStories.WeekMet} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Root', value: 'data-met' }]} />
+
+### Month not started
+
+Every segment is in `track` and the count reads 0/8.
+
+**When to use:** the start of a monthly period.
+
+**When not to use:** a weekly target; use the week row.
+
+<ThemePreview of={PeriodCounterStories.MonthNotStarted} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Segment', token: '--mk-color-track', utility: 'bg-track' }]}
+/>
+
+### Month met
+
+Every segment is in `success` and the count reads 8/8.
+
+**When to use:** shown by itself once a monthly target is reached.
+
+**When not to use:** a target still open.
+
+<ThemePreview of={PeriodCounterStories.MonthMet} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Segment', token: '--mk-color-success', utility: 'bg-success' }]}
+/>
+
+### Past the target
+
+`done` is over `target`: every segment is filled and the count keeps the real figure, such as 10/8.
+
+**When to use:** shown by itself when the person does more than the target.
+
+**When not to use:** to cap the count at the target; it says the real figure.
+
+<ThemePreview of={PeriodCounterStories.MonthPastTarget} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Count', value: 'done/target, uncapped' }]} />
+
+### Another locale
+
+`locale` formats the counts, here `es-CO`, and the caption and `periodLabel` come translated.
+
+**When to use:** every counter; pass the person's locale.
+
+**When not to use:** to write the counts by hand; pass the numbers.
+
+<ThemePreview of={PeriodCounterStories.Spanish} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Count', value: 'Intl.NumberFormat' }]} />
+
+## Responsive
+
+The counter fills its container at every size; the caption is cut before the count moves.
+
+### Phone
+
+Below 768 px the week row keeps its 288 px and the month bar shrinks with its container; a long caption is cut with an ellipsis.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PeriodCounterStories.WithCaption} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Caption', utility: 'min-w-0 truncate', value: 'cut with an ellipsis' }]}
+/>
+
+### Tablet
+
+From 768 px the caption fits; the week row keeps its width and the month bar stretches.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PeriodCounterStories.Month} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Segment', utility: 'flex-1', value: 'equal share of the bar' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the count stays at the end of the row.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PeriodCounterStories.MonthMet} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Count', utility: 'ms-auto shrink-0', value: 'end of the row' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Caption', component: 'Atoms/Text', token: '--mk-font-size-caption', value: 'caption' },
+    {
+      part: 'Caption colour',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-muted',
+      value: 'muted',
+    },
+    { part: 'Caption weight', token: '--mk-font-weight-medium' },
+    { part: 'Count', component: 'Atoms/Text', token: '--mk-font-size-sm', value: 'label' },
+    { part: 'Count colour', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Count weight', token: '--mk-font-weight-semibold', utility: 'tabular-nums' },
+  ]}
+/>
+
+The day dots take their own tokens, listed on the [DayDot](?path=/docs/atoms-daydot--docs) page.
+
+## Props
+
+<PropsTable of={PeriodCounterStories} requiredWhen={{ days: 'When period is week' }} />
+
+`period`, `done`, `target`, `locale` and `periodLabel` are required; `days` is required for a week and not allowed for a month. Each day has a visible `letter`, an accessible `label` with the full day name and its state, such as "Monday, done", and a `state` (`done`, `scheduled` or `not-scheduled`). The counter does not work out the days or the count: the product passes both from the same data, so they always agree. A month draws one segment per whole time of `target`, and at least one. `className` only places the counter in a layout, such as a margin.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. Each day dot is an image named by its `label`, and the month bar is `aria-hidden`, since the count says the same in words.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technology. The week is a list of seven items, named by the count with `aria-labelledby`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The count says the progress in figures, a done day is filled and a scheduled day is ringed, so the fill colour only repeats them.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. The count is `fg` and the caption `fg-muted` on the page, in both themes.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content fits a 320 px wide viewport without scrolling sideways. The week row is 288 px wide and the month bar shrinks with its container.
+
+PeriodCounter takes no keyboard input: it is not focusable, and a screen reader reads the caption, the count and then the list of days, each with its state.
+
+## Content
+
+- **Count:** `periodLabel` is the period in a few words after the figures, lowercase, no final period: this week, this month.
+- **Caption:** how often the habit is due, in a few words: Weekly · M, W, F, or Monthly · 8 times.
+- **Days:** the `letter` is the first letter of the day in the product's language, and the `label` the full day name and its state: Monday, done.
+- **Language:** the caption, `periodLabel` and every day come in through props, translated by the product, in the order of the person's week.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name every day in full with its state.
+        <PracticeExample>
+          <code>{"{ letter: 'M', label: 'Monday, done', state: 'done' }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name a day by its letter alone.
+        <PracticeExample>
+          <code>{"{ letter: 'M', label: 'M', state: 'done' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a month bar for a monthly target.
+        <PracticeExample>
+          <PeriodCounter
+            className="w-full"
+            period="month"
+            done={5}
+            target={8}
+            locale="en-US"
+            periodLabel="this month"
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Count a monthly target in a week row.
+        <PracticeExample>
+          <code>{'<PeriodCounter period="week" target={8} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the days and the count from the same data.
+        <PracticeExample>
+          <code>{'done={days.filter(isDone).length}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a count the days do not match.
+        <PracticeExample>
+          <code>{'done={3}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the caption to the schedule.
+        <PracticeExample>
+          <code>{'caption="Weekly · M, W, F"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat the count in the caption.
+        <PracticeExample>
+          <code>{'caption="You did 2 of 3 this week"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -20,7 +20,7 @@
 ## Tab order (per screen)
 | Screen | Order |
 |---|---|
-| Shell | Skip link "Saltar al contenido" (visible on focus) → header (sync, coins, mini-timer pause) → main → nav (sidebar before main in DOM on desktop; bottom nav after main on mobile) |
+| Shell | header (sync, coins, mini-timer pause) → main → nav (sidebar before main in DOM on desktop; bottom nav after main on mobile) |
 | Today | h1 greeting → report banner → summary → blocks (each row: start button) → "Crear" → each card in visual order (status control → title link → stepper −/+ → quick-adds → segments → clean day / relapse → start session) → next section |
 | Week | prev → next → "Ir a esta semana" → table (row headers announced; cells are not focusable individually; each row's counter is read) |
 | Calendar | prev month → next month → day grid (roving tabindex: arrow keys move by day/week, Home/End jump to week start/end, Enter opens detail) → "Ver como lista" → streak strips |

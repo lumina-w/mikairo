@@ -1,0 +1,334 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as DragHandleStories from './drag-handle.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={DragHandleStories} />
+
+# DragHandle
+
+## Overview
+
+**Status:** `beta`
+
+A drag handle is the grip that moves an item of a sortable list, such as an item of a habit's backlog. A pointer drags it, and the up and down arrow keys move the item one place, so the keyboard does everything the pointer does (WCAG 2.1.1). The single-pointer alternative to dragging (WCAG 2.5.7), "Move up" and "Move down" in a menu, belongs to the list that renders the handles. The handle only reports the move: the list reorders its items and announces where the item landed.
+
+It is built from two other atoms: an [IconButton](?path=/docs/atoms-iconbutton--docs) in the `ghost` variant with the grip icon, which also gives the [Tooltip](?path=/docs/atoms-tooltip--docs) of a disabled handle, and a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span with the keyboard `instructions`, which describe the handle.
+
+## When to use
+
+- **An item of a list the person orders by hand:** a backlog item or a stage of the backlog.
+- **A list ordered by a field, such as a date:** Use a sort control; nothing is dragged.
+- **A menu action that moves an item to another list:** Use a menu item, such as "Move to stage".
+
+## Anatomy
+
+1. **Button:** an [IconButton](?path=/docs/atoms-iconbutton--docs), 44 px (`tap`), `ghost`, named by `aria-label`, with the grab cursor and no touch scrolling while it is active.
+2. **Grip:** the Lucide `GripVertical` icon at `md` (`icon-md`), hidden from assistive technology.
+3. **Instructions:** the `instructions` in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span, read as the button's description.
+4. **Tooltip (disabled only):** the IconButton's [Tooltip](?path=/docs/atoms-tooltip--docs) with the `disabledReason`, after the instructions in the description.
+
+<ThemePreview of={DragHandleStories.Playground} layout="light" />
+
+## Variants
+
+DragHandle takes no `variant`, so every sortable list looks the same.
+
+### Default
+
+The `ghost` IconButton with the grip, and the keyboard instructions read as its description.
+
+**When to use:** next to every item of a list the person orders by hand.
+
+**When not to use:** a list ordered by a field; nothing is dragged.
+
+<ThemePreview of={DragHandleStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Button', component: 'Atoms/IconButton', value: 'ghost' },
+    { part: 'Grip icon', value: 'GripVertical' },
+    { part: 'Instructions', component: 'Atoms/VisuallyHidden' },
+  ]}
+/>
+
+## Sizes
+
+DragHandle has one size.
+
+### Default
+
+44 px (`tap`), with the grip at `icon-md`, so it meets the target size on a phone.
+
+**When to use:** every handle.
+
+**When not to use:** a smaller handle in a dense list; the list keeps the 44 px.
+
+<ThemePreview of={DragHandleStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Button', token: '--mk-size-tap', utility: 'size-tap' },
+    { part: 'Grip', component: 'Atoms/Icon', token: '--mk-size-icon-md' },
+  ]}
+/>
+
+## States
+
+While a pointer holds it, the handle shows the grabbing cursor; the list draws the item being dragged. The IconButton's press scale is a `micro` transition, and reduced motion removes it.
+
+### Rest
+
+The grip in `fg-muted`, no fill.
+
+**When to use:** every handle the pointer is not over.
+
+**When not to use:** hidden until hover; the handle is always shown, so a phone can reach it.
+
+<ThemePreview of={DragHandleStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Grip colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' }]}
+/>
+
+### Hover
+
+A pointer is over the handle: the `surface-sunken` fill and the grip in `fg`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** as the only sign that the item can move; the grip says it.
+
+<ThemePreview of={DragHandleStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Fill on hover',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+    { part: 'Grip on hover', token: '--mk-color-fg', utility: 'hover:text-fg' },
+  ]}
+/>
+
+### Focus
+
+The handle has keyboard focus: the base focus outline rings it, and the arrow keys move the item.
+
+**When to use:** shown by the browser when the handle is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={DragHandleStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Disabled
+
+The item cannot move now, such as while offline: dimmed, still focusable, no grab cursor, and its tooltip gives the `disabledReason`.
+
+**When to use:** a list that cannot be reordered for a while, with the reason.
+
+**When not to use:** to hide the handle; keep it and say why.
+
+<ThemePreview of={DragHandleStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Disabled', token: '--mk-opacity-disabled' },
+    { part: 'Reason', component: 'Atoms/Tooltip' },
+  ]}
+/>
+
+## Responsive
+
+A handle keeps its size at every width; only the input that drags it changes.
+
+### Phone
+
+Below 768 px a touch drags the item, and the page does not scroll under the handle.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={DragHandleStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Touch', utility: 'touch-none', value: 'no scroll under a drag' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={DragHandleStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Handle at tablet', value: '44px, fixed' }]} />
+
+### Desktop
+
+From 1024 px a mouse drags it, with the grab cursor.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={DragHandleStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Cursor', utility: 'cursor-grab', value: 'grab' },
+    { part: 'Cursor while held', utility: 'active:cursor-grabbing', value: 'grabbing' },
+  ]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Button shape', token: '--mk-radius-control' },
+    { part: 'Transition duration', token: '--mk-motion-duration-micro' },
+    { part: 'Transition easing', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={DragHandleStories} requiredWhen={{ disabledReason: 'When disabled is true' }} />
+
+`aria-label` names the handle with the item in it, and `instructions` says how to move it with the keyboard; both come from the product in its language. `onMove` is called with `up` or `down` for the arrow keys; the list moves the item one place, keeps the focus on its handle and announces the new place in a polite live region. `onPointerDown` starts a pointer drag in the list. `disabled` keeps the handle focusable but inert and requires `disabledReason`. DragHandle takes no `className` and no `onClick`.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The grip is hidden and `aria-label` names the handle with its item.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on hover or focus can be dismissed and hovered, and stays visible. The tooltip of a disabled handle closes with Escape.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. The up and down arrow keys move the item.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline, 2 px of `action`, offset 2 px.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The handle is 44 by 44.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A `button` named by `aria-label`, described by its instructions and, when disabled, its reason, with `aria-disabled`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the handle, also when it is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↑</kbd> <kbd>↓</kbd>
+      </td>
+      <td>Moves the item one place up or down, unless the handle is disabled.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip of a disabled handle.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** the verb and the item, such as "Move Buy running shoes", so a list of handles is told apart.
+- **Instructions:** one sentence on the keys, such as "Use the up and down arrow keys to move it".
+- **Disabled reason:** one short sentence that says why and what unlocks it, such as "Connect to the internet to reorder".
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the handle with its item.
+        <PracticeExample>
+          <code>{'<DragHandle aria-label="Move Buy running shoes" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Give every handle the same name.
+        <PracticeExample>
+          <code>{'<DragHandle aria-label="Drag" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Move the item on <code>onMove</code> and announce its new place.
+        <PracticeExample>
+          <code>{'onMove={(direction) => { move(item, direction); announce("3 of 7"); }}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the keys out and rely on the pointer.
+        <PracticeExample>
+          <code>{'onMove={() => {}}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the handle focusable and say why it cannot move.
+        <PracticeExample>
+          <code>
+            {'<DragHandle disabled disabledReason="Connect to the internet to reorder" … />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the handle when the item cannot move.
+        <PracticeExample>
+          <code>{'{online && <DragHandle … />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Start the drag only from the handle.
+        <PracticeExample>
+          <code>{'<DragHandle onPointerDown={startDrag} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Make the whole row draggable, so a scroll on a phone moves items.
+        <PracticeExample>
+          <code>{'<li onPointerDown={startDrag}>…</li>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

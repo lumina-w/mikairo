@@ -1,0 +1,458 @@
+import * as ErrorTemplateStories from './error-template.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={ErrorTemplateStories} />
+
+# ErrorTemplate
+
+## Overview
+
+**Status:** `beta`
+
+The error template is the full page of a state with no content to show: a page that does not exist, a failure, an expired session, no connection, a service that is down, too many attempts, or a new version to load. It says what happened in plain words and gives one or two ways out, so the person is never left on a dead end. It never shows an HTTP code: the person reads only the title, the body and the actions.
+
+ErrorTemplate centres one column on a page exactly as high as the window: the isotype [Logo](?path=/docs/atoms-logo--docs) named by the product, a big decorative [Icon](?path=/docs/atoms-icon--docs) on a tinted disc, the title and the body in a [Text](?path=/docs/atoms-text--docs), the actions in a [Stack](?path=/docs/atoms-stack--docs) up to 320 px wide, such as a [Button](?path=/docs/atoms-button--docs), and an optional support reference. The column is **always centred, horizontally and vertically**, at every width and in every variant, with one action or two and with or without the reference; no prop moves it. The document never scrolls; only the column does, with the thin brand scrollbar, when its content cannot fit, such as at 200 percent zoom.
+
+## When to use
+
+- **A route that does not exist:** with a way back to Today.
+- **A failure the app cannot recover from by itself:** with Try again, Report the problem and the support reference.
+- **A session that ended:** with Sign in.
+- **No connection:** with Try again, saying what stays on the device.
+- **A service that is down for a while:** with Try again and the support reference.
+- **Too many attempts:** with the wait in words and a way back.
+- **A new version of the app:** with Reload.
+- **A request that failed inside a page that still works:** Use a [Banner](?path=/docs/molecules-banner--docs) at the top of that page.
+- **A list or a place with nothing in it yet:** Use an [EmptyState](?path=/docs/molecules-emptystate--docs).
+
+## Anatomy
+
+1. **Logo:** the isotype [Logo](?path=/docs/atoms-logo--docs) in the `md` size, named by `productName`.
+2. **Icon:** `icon`, a Lucide icon at the 56 px `icon-hero` size on a 104 px round disc: `action-text` on `action-subtle`, or with `tone="streak"` `streak-text` on `streak-subtle`. Decorative and hidden from assistive technology, since the title says the same in words.
+3. **Title:** the page's only `h1`, in the `heading-1` style.
+4. **Body:** one or two sentences in the `body` style in `fg-muted`, 8 px under the title.
+5. **Actions:** the Buttons or Links of `actions` at full width in a column up to 320 px wide, 12 px apart, the primary first.
+6. **Support reference (optional):** `reference.label` and `reference.value` in the `caption` style in `fg-subtle`; the value, such as the id of the failed request, uses tabular numbers, breaks anywhere on a phone and is selected whole with one click.
+
+The parts of the column are 24 px apart, centred both ways, in a column up to 384 px wide with 24 px of side padding and 40 px above and below.
+
+<ThemePreview of={ErrorTemplateStories.Playground} layout="light" />
+
+## Variants
+
+One page per state with no content to show; the icon, the words and the ways out change, the column does not.
+
+### Not found
+
+A compass in `action`, a title that says the page is not there, and one way back.
+
+**When to use:** a route the app does not know, or an object that no longer exists.
+
+**When not to use:** an object of another person; the API answers not found for it too, and this same page keeps it private.
+
+<ThemePreview of={ErrorTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Disc', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+  ]}
+/>
+
+### General error
+
+With `tone="streak"` the icon is warm, the actions are Try again and Report the problem, and the support reference names the failed request.
+
+**When to use:** an error boundary of the app, or a server failure with no way to go on.
+
+**When not to use:** a failed save in a form; keep the form and show its error in a Banner.
+
+<ThemePreview of={ErrorTemplateStories.GeneralError} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-streak-text', utility: 'text-streak-text' },
+    { part: 'Disc', token: '--mk-color-streak-subtle', utility: 'bg-streak-subtle' },
+    { part: 'Report', component: 'Atoms/Button', value: 'secondary, fullWidth' },
+  ]}
+/>
+
+### Session expired
+
+A clock and Sign in as the only action.
+
+**When to use:** the server no longer accepts the session of a signed-in screen.
+
+**When not to use:** the first visit of a person who never signed in; send them to the sign-in page.
+
+<ThemePreview of={ErrorTemplateStories.SessionExpired} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Sign in', component: 'Atoms/Button', value: 'primary, fullWidth' },
+  ]}
+/>
+
+### Offline
+
+No connection, with Try again, and what stays safe on the device.
+
+**When to use:** a screen that cannot open without the network.
+
+**When not to use:** a screen that works offline; let it work and show the sync state.
+
+<ThemePreview of={ErrorTemplateStories.Offline} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Try again', component: 'Atoms/Button', value: 'primary, fullWidth' },
+  ]}
+/>
+
+### Service unavailable
+
+A warm cloud, Try again, and the support reference.
+
+**When to use:** the service is down or under maintenance for a while.
+
+**When not to use:** a single failed request; use the general error.
+
+<ThemePreview of={ErrorTemplateStories.ServiceUnavailable} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-streak-text', utility: 'text-streak-text' },
+    { part: 'Disc', token: '--mk-color-streak-subtle', utility: 'bg-streak-subtle' },
+  ]}
+/>
+
+### Too many attempts
+
+An hourglass, the wait in words, and a way back.
+
+**When to use:** sign-in, verification or recovery is blocked for a while.
+
+**When not to use:** a wrong password on its first tries; show the error in the form.
+
+<ThemePreview of={ErrorTemplateStories.TooManyAttempts} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Back to sign in', component: 'Atoms/Button', value: 'primary, fullWidth' },
+  ]}
+/>
+
+### New version available
+
+Sparkles and Reload.
+
+**When to use:** the app on the device is older than the one the server needs.
+
+**When not to use:** an optional update; tell the person in a Banner and let them go on.
+
+<ThemePreview of={ErrorTemplateStories.NewVersion} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', token: '--mk-color-action-text', utility: 'text-action-text' },
+    { part: 'Reload', component: 'Atoms/Button', value: 'primary, fullWidth' },
+  ]}
+/>
+
+## Sizes
+
+The page is exactly as high as the window; the column has fixed widths.
+
+### Column
+
+Up to 384 px wide, centred both ways, with 24 px at the sides and 40 px above and below; on a phone it fills the width.
+
+**When to use:** always; no prop moves it.
+
+**When not to use:** a long explanation; link to a help page from an action.
+
+<ThemePreview of={ErrorTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Column', utility: 'm-auto max-w-96', value: '384px at most' },
+    { part: 'Padding', token: '--mk-space-6', utility: 'px-6 py-10' },
+  ]}
+/>
+
+### Icon disc
+
+A 56 px icon on a 104 px round disc, the largest icon of the library.
+
+**When to use:** every variant; the icon tells the state at a glance.
+
+**When not to use:** a small state inside a page; use an [EmptyState](?path=/docs/molecules-emptystate--docs).
+
+<ThemePreview of={ErrorTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-hero', value: '56px' },
+    { part: 'Disc padding', token: '--mk-space-6', value: 'icon + 2 x 24px' },
+  ]}
+/>
+
+### Actions column
+
+The actions take the full width of a column up to 320 px, 12 px apart, the primary first.
+
+**When to use:** one or two ways out.
+
+**When not to use:** three or more; pick the two that matter.
+
+<ThemePreview of={ErrorTemplateStories.GeneralError} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Actions', component: 'Atoms/Stack', utility: 'max-w-80', value: 'gap 3' },
+    { part: 'Gap between actions', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+## States
+
+ErrorTemplate has no interactive state of its own; its Buttons and Links carry theirs.
+
+### One way out
+
+The title, the body and one action.
+
+**When to use:** a state with one clear next step, such as Sign in.
+
+**When not to use:** a failure support may need to trace; add the reference.
+
+<ThemePreview of={ErrorTemplateStories.SessionExpired} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Body', component: 'Atoms/Text', token: '--mk-color-fg-muted', value: 'muted' }]}
+/>
+
+### With support reference
+
+A failure support can trace: the second action under the first and the small reference line under both; the column stays centred.
+
+**When to use:** a failure of the server or the app, with the id of the failed request.
+
+**When not to use:** a state the person caused or can fix, such as offline; never an HTTP status.
+
+<ThemePreview of={ErrorTemplateStories.GeneralError} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Reference',
+      component: 'Atoms/Text',
+      token: '--mk-color-fg-subtle',
+      value: 'caption, subtle',
+    },
+    {
+      part: 'Reference value',
+      utility: 'tabular-nums select-all wrap-anywhere',
+      value: 'one click selects it',
+    },
+  ]}
+/>
+
+## Responsive
+
+The page does not change with the width: the same column stays centred both ways.
+
+### Phone
+
+Below 768 px the column fills the width with 24 px at the sides; the reference breaks anywhere so a long id never overflows.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ErrorTemplateStories.GeneralError} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column', utility: 'w-full px-6', value: 'fills the width' }]}
+/>
+
+### Tablet
+
+From 768 px the column stops at 384 px and stays in the middle.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ErrorTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column', utility: 'max-w-96', value: '384px at most' }]}
+/>
+
+### Desktop
+
+From 1024 px the same column sits in the middle of the screen.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<DesktopPreview of={ErrorTemplateStories.DesktopGeneralError} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column', utility: 'm-auto', value: 'centred both ways' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Page', token: '--mk-color-bg', utility: 'bg-bg' },
+    { part: 'Logo', component: 'Atoms/Logo', value: 'isotype, md' },
+    { part: 'Title', component: 'Atoms/Text', token: '--mk-text-style-heading-1', value: 'h1' },
+    { part: 'Column gap', token: '--mk-space-6', utility: 'gap-6' },
+    { part: 'Gap between title and body', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Scrollbar width', token: '--mk-size-scrollbar', utility: 'scrollbar-brand' },
+    { part: 'Scrollbar thumb', token: '--mk-color-action' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={ErrorTemplateStories} />
+
+`productName`, `icon`, `title`, `body` and `actions` are required. `tone` colours the icon: `action` by default, `streak` for a failure. `reference` adds the support reference, `{ label, value }`, such as Support reference and the id of the failed request; never an HTTP status. `mainId` is the target of the product's skip link, and `documentTitle` sets the browser tab. `className` is for documentation previews. No prop moves the column: it is always centred.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is hidden. The logo is named by the product, and the big icon is hidden, since the title says it in words.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The page is the `main` landmark with one `h1`, the title.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the title, the body, the actions, then the support reference.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide without scrolling in two directions. Only the column scrolls, up and down, when the content cannot fit.
+- [2.4.1 Bypass Blocks](https://www.w3.org/TR/WCAG22/#bypass-blocks). A mechanism skips repeated content. `mainId` gives the `main` landmark the id the product's skip link targets.
+- [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Web pages have titles that describe topic or purpose. `documentTitle` names the browser tab after the error.
+
+ErrorTemplate takes no keyboard input of its own. Tab moves through its actions, in order; their keys are in their own pages.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the actions, in order.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **No HTTP codes:** never 404, 500 or 401, not in the title, the body nor the reference. The person reads only natural language.
+- **Icon:** one that matches the case: Compass, TriangleAlert, Clock, WifiOff, CloudOff, Hourglass, Sparkles.
+- **Title:** what happened, in a few words: Page not found, Something went wrong, Your session ended, You are offline.
+- **Body:** why, and that the person's data is safe when it is, in one or two sentences, without blame.
+- **Actions:** a verb each, the way out first: Go to Today, Try again, Report the problem, Sign in, Reload.
+- **Support reference:** a label and the id of the failed request, such as Support reference 3f2b8c1e-…; never an HTTP status.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Always give a way out.
+        <PracticeExample>
+          <code>{"actions={<Button icon={CalendarCheck} fullWidth>{t('today')}</Button>}"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the person on a page with nothing to press.
+        <PracticeExample>
+          <code>{'actions={null}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the error in the title, in words.
+        <PracticeExample>
+          <code>{'<ErrorTemplate icon={Compass} title="Page not found" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show an HTTP code to the person.
+        <PracticeExample>
+          <code>{'<ErrorTemplate title="Error 404" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the warm tone for a failure of the app.
+        <PracticeExample>
+          <code>{'<ErrorTemplate tone="streak" icon={TriangleAlert} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the stack trace or the server's message.
+        <PracticeExample>
+          <code>{'body={error.stack}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep a failed save inside its page, in a Banner.
+        <PracticeExample>
+          <code>{'<Banner tone="error" title={t(\'notSaved\')} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Replace a whole form with this page when one request fails.
+        <PracticeExample>
+          <code>{'if (saveFailed) return <ErrorTemplate … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

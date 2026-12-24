@@ -1,0 +1,401 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as MiniTimerStories from './mini-timer.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={MiniTimerStories} />
+
+# MiniTimer
+
+## Overview
+
+**Status:** `beta`
+
+The mini timer keeps a running focus session or stopwatch in reach on every screen. It shows the habit, the phase and the time, opens the session when pressed and pauses or resumes it with its button. On phones it floats over the bottom navigation; on desktops it is a pill in the header.
+
+MiniTimer renders two other components of the library: a [TimeDisplay](?path=/docs/atoms-timedisplay--docs) with the time and a circle [IconButton](?path=/docs/atoms-iconbutton--docs) that pauses or resumes. The product passes the time each second; the mini timer never counts. The [AppShell](?path=/docs/templates-appshell--docs) places the floating one and the [AppHeader](?path=/docs/organisms-appheader--docs) the header one.
+
+## When to use
+
+- **A session running while the person is on another screen:** a focus session or a stopwatch.
+- **The screen of the running session itself:** Use the [StopwatchPanel](?path=/docs/organisms-stopwatchpanel--docs) or the focus timer of that screen.
+- **A session that ended:** Use a [Toast](?path=/docs/molecules-toast--docs) to say it was logged.
+
+## Anatomy
+
+1. **Card:** floating, `surface-elevated` with a border, the `card` radius and the `float` shadow, 60 px high at least; in the header, a 40 px pill in `streak-subtle`.
+2. **Phase dot:** 10 px, `streak` with a 4 px `streak-subtle` halo in focus, `action` with an `action-subtle` halo in a break, `fg-subtle` without a halo when paused. It is only seen; the phase line says it.
+3. **Habit:** 14 px semibold, truncated with an ellipsis.
+4. **Phase line:** 12 px medium in the phase colour, such as "Focus · cycle 2 of 4"; in the header it follows the habit on one line.
+5. **Time:** a [TimeDisplay](?path=/docs/atoms-timedisplay--docs) at `sm`, 20 px tabular digits.
+6. **Link:** the habit, the phase and the time form one link that covers the card, so a press anywhere but the button opens the session.
+7. **Pause:** a circle [IconButton](?path=/docs/atoms-iconbutton--docs), 44 px on `surface-sunken` when floating and 32 px on `surface` in the header; a play icon resumes.
+
+<ThemePreview of={MiniTimerStories.Playground} layout="light" />
+
+## Variants
+
+The phase of the session sets the colour of the dot and the phase line.
+
+### Focus
+
+A focus phase or a stopwatch: the dot and the phase line in the streak colour.
+
+**When to use:** while the person is focusing or timing a habit.
+
+**When not to use:** a break; use the break phase.
+
+<ThemePreview of={MiniTimerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Dot', token: '--mk-color-streak', utility: 'bg-streak' },
+    { part: 'Halo', token: '--mk-color-streak-subtle' },
+    { part: 'Phase line', token: '--mk-color-streak-text', utility: 'text-streak-text' },
+  ]}
+/>
+
+### Break
+
+A break between focus cycles: the dot and the phase line in the action colour.
+
+**When to use:** while a break counts down.
+
+**When not to use:** a paused session; pass `paused`.
+
+<ThemePreview of={MiniTimerStories.Break} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Dot', token: '--mk-color-action', utility: 'bg-action' },
+    { part: 'Halo', token: '--mk-color-action-subtle' },
+    { part: 'Phase line', token: '--mk-color-action-text', utility: 'text-action-text' },
+  ]}
+/>
+
+### Stopwatch
+
+A stopwatch is a `focus` phase whose time counts up, with `rounding="floor"` and a phase line such as "Stopwatch".
+
+**When to use:** a stopwatch run of a habit counted in time.
+
+**When not to use:** a focus session with cycles; say the cycle in the phase line.
+
+<ThemePreview of={MiniTimerStories.Stopwatch} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Time', component: 'Atoms/TimeDisplay', value: 'rounding floor' }]}
+/>
+
+## Sizes
+
+One size per `layout`.
+
+### Floating
+
+`floating`, the default: the width the shell gives it, 60 px high at least, with a 44 px button.
+
+**When to use:** phones, over the bottom navigation.
+
+**When not to use:** the desktop header; use `header`.
+
+<ThemePreview of={MiniTimerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Height', token: '--mk-size-mini-timer', utility: 'min-h-(--mk-size-mini-timer)' },
+    { part: 'Button', component: 'Atoms/IconButton', token: '--mk-size-tap', utility: 'size-tap' },
+    { part: 'Gap', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+### Header
+
+`header`: a 40 px pill as wide as its content, the habit and phase up to 160 px, with a 32 px button.
+
+**When to use:** desktops, in the AppHeader.
+
+**When not to use:** a phone; the pill has no room there.
+
+<ThemePreview of={MiniTimerStories.Header} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Pill',
+      token: '--mk-color-streak-subtle',
+      utility: 'h-10 rounded-full bg-streak-subtle',
+    },
+    {
+      part: 'Button',
+      component: 'Atoms/IconButton',
+      token: '--mk-color-surface',
+      utility: 'size-8 bg-surface',
+    },
+    { part: 'Gap', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+## States
+
+On hover and focus the link and the button show the states of a link and of an [IconButton](?path=/docs/atoms-iconbutton--docs). MiniTimer has no disabled or loading state: while no session runs, the product does not render it.
+
+### Running
+
+The session counts: the dot has its halo and the button pauses.
+
+**When to use:** while the session or the stopwatch runs.
+
+**When not to use:** a paused session; pass `paused`.
+
+<ThemePreview of={MiniTimerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', component: 'Atoms/IconButton', value: 'Pause' }]}
+/>
+
+### Paused
+
+`paused` is true: the dot turns grey without a halo, the phase line is muted and the button resumes.
+
+**When to use:** the person paused the session.
+
+**When not to use:** a break; it still counts.
+
+<ThemePreview of={MiniTimerStories.Paused} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Dot', token: '--mk-color-fg-subtle', utility: 'bg-fg-subtle' },
+    { part: 'Phase line', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+### Paused in the header
+
+The same in the pill: the dot turns grey and the button resumes.
+
+**When to use:** a paused session on a desktop.
+
+**When not to use:** a running session.
+
+<ThemePreview of={MiniTimerStories.HeaderPaused} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Button', component: 'Atoms/IconButton', value: 'Play' }]}
+/>
+
+### Long habit
+
+The habit is cut with an ellipsis and the time keeps its place.
+
+**When to use:** shown by itself when the habit's name is longer than the card.
+
+**When not to use:** to shorten the name by hand; the card truncates it.
+
+<ThemePreview of={MiniTimerStories.LongHabit} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Habit', utility: 'truncate', value: 'one line' }]}
+/>
+
+## Responsive
+
+The shell picks the layout: floating on a phone, in the header on a desktop.
+
+### Phone
+
+Below 768 px the card floats over the bottom navigation, the width of the page less its margins.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={MiniTimerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Layer', token: '--mk-z-index-mini-timer', value: 'floating' }]}
+/>
+
+### Tablet
+
+From 768 to 1023 px the card still floats; the habit gets more room before it truncates.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={MiniTimerStories.Break} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Habit, phase', utility: 'min-w-0 flex-1', value: 'take the room left' }]}
+/>
+
+### Desktop
+
+From 1024 px the AppHeader holds the `header` pill before its controls.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={MiniTimerStories.Header} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Habit and phase', utility: 'max-w-40 truncate', value: 'up to 160 px' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Card, floating',
+      token: '--mk-color-surface-elevated',
+      utility: 'bg-surface-elevated',
+    },
+    { part: 'Border, floating', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Corner, floating', token: '--mk-radius-card', utility: 'rounded-card' },
+    { part: 'Shadow, floating', token: '--mk-shadow-float', utility: 'shadow-float' },
+    { part: 'Button, floating', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Time', component: 'Atoms/TimeDisplay', value: 'size sm' },
+  ]}
+/>
+
+## Props
+
+<PropsTable
+  of={MiniTimerStories}
+  requiredWhen={{ href: 'Unless asChild is true', children: 'When asChild is true' }}
+/>
+
+`habit`, `phase`, `phaseLabel`, `time`, `timeLabel`, `pauseLabel`, `resumeLabel`, `onPause` and `onResume` are required, and either `href` or a router link as the child with `asChild`. `paused` swaps the button and greys the dot. `rounding` is `ceil` for a countdown and `floor` for a stopwatch. `layout` picks the floating card or the header pill.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is hidden. The phase dot is hidden, since the phase line says the phase; the digits are hidden and the time is read in words from `timeLabel`.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Color is not the only visual means of conveying information. The phase is written in the phase line, not only in the colour of the dot.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. The link is named by the habit, the phase and the time, with a space between each.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order: the link, then the button; the focus stays on the button when Pause becomes Resume.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. The button is 44 px when floating and 32 px in the header, and the link covers the rest of the card.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name. The button is named by `pauseLabel` or `resumeLabel`, and it is never inside the link.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves to the link, then to the button.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>On the link, opens the session; on the button, pauses or resumes.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>On the button, pauses or resumes.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Habit:** the name the person gave it.
+- **Phase line:** the phase and, in a focus session, the cycle (Focus · cycle 2 of 4, Break · cycle 2 of 4, Stopwatch, Paused); in the header only the phase (Focus).
+- **Time in words:** what is left or what was measured (18 minutes 5 seconds left, 12 minutes 5 seconds).
+- **Button:** Pause and Resume.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say the phase in words.
+        <PracticeExample>
+          <code>{'<MiniTimer phase="break" phaseLabel="Break · cycle 2 of 4" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the phase to the colour of the dot.
+        <PracticeExample>
+          <code>{'<MiniTimer phase="break" phaseLabel="" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the time each second from the session's timestamps.
+        <PracticeExample>
+          <code>
+            {'<MiniTimer time={secondsLeft(session, now)} timeLabel={t("left", { time })} />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the digits without the time in words.
+        <PracticeExample>
+          <code>{'<MiniTimer time={1085} timeLabel="" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the router link of the session with <code>asChild</code>.
+        <PracticeExample>
+          <code>{'<MiniTimer asChild {...props}><Link to="/sessions/active" /></MiniTimer>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Open the session from a click handler on the card.
+        <PracticeExample>
+          <code>{'<div onClick={openSession}><MiniTimer {...props} /></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Render it only while a session runs.
+        <PracticeExample>
+          <code>{'{session && <MiniTimer {...props} />}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Keep it on screen with zero time once the session ends.
+        <PracticeExample>
+          <code>{'<MiniTimer time={0} phaseLabel="Done" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -1,5 +1,23 @@
 {
   "consolidated": {
     "keepLoggingArchived": "Keep logging it"
-  }
+  },
+  "byUnit": {
+    "weeks": {
+      "kicker": "Milestone · {{count}} weeks",
+      "buildTitle": "{{count}} weeks in a row of {{habit}}",
+      "quitTitle": "{{count}} weeks without {{what}}",
+      "buildBody": "{{count}} weeks hitting your minimum. Every week counts.",
+      "next": "Next milestone: {{count}} weeks"
+    },
+    "months": {
+      "kicker": "Milestone · {{count}} months",
+      "buildTitle": "{{count}} months in a row of {{habit}}",
+      "quitTitle": "{{count}} months without {{what}}",
+      "buildBody": "{{count}} months hitting your minimum. Every month counts.",
+      "next": "Next milestone: {{count}} months"
+    }
+  },
+  "queue": "{{position}} of {{total}}",
+  "close": "Close"
 }

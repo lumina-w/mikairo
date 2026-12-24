@@ -1,54 +1,31 @@
 from datetime import date, datetime, time
-from decimal import Decimal
 from typing import Any
 
-from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from core.enums import Frequency, HabitKind, LinkType, Unit
-from habits.models import Habit, HabitConfigVersion, Reminder
+from core.enums import (
+    HORIZON_DAYS,
+    Currency,
+    Frequency,
+    LinkType,
+    MeasureUnit,
+    Moment,
+    MonthlyMode,
+    RecurrenceEnd,
+)
+from habits.models import Habit, HabitConfigVersion, HabitHorizon, HabitStreak, Reminder
+
+MAX_QUANTITY = 9007199254740991  # Number.MAX_SAFE_INTEGER, so clients keep exact integers
 
 
-def decimal_field(**kwargs: Any) -> serializers.DecimalField:
-    """Quantities: Decimal with two places, never negative, JSON numbers."""
-    return serializers.DecimalField(
-        max_digits=10, decimal_places=2, min_value=Decimal("0"), coerce_to_string=False, **kwargs
-    )
+def quantity_field(**kwargs: Any) -> serializers.IntegerField:
+    """Quantities: integers in the unit's base unit, never negative."""
+    kwargs.setdefault("min_value", 0)
+    return serializers.IntegerField(max_value=MAX_QUANTITY, **kwargs)
 
 
 TIME_PATTERN = r"^([01][0-9]|2[0-3]):[0-5][0-9]$"
-
-
-class CheckinLabelsField(serializers.ListField):
-    """Names of the check-in slots: label `i` names `checkin_index = i + 1`."""
-
-    child = serializers.CharField(min_length=1, max_length=24)
-
-    def __init__(self, **kwargs: Any) -> None:
-        kwargs.setdefault("max_length", 10)
-        kwargs.setdefault("allow_null", True)
-        super().__init__(**kwargs)
-
-
-class QuickAddsField(serializers.ListField):
-    """One-tap values of Today, in the habit unit: 1 to 4 unique values > 0."""
-
-    child = serializers.DecimalField(
-        max_digits=10, decimal_places=2, min_value=Decimal("0.01"), coerce_to_string=False
-    )
-
-    def __init__(self, **kwargs: Any) -> None:
-        kwargs.setdefault("min_length", 1)
-        kwargs.setdefault("max_length", 4)
-        kwargs.setdefault("allow_null", True)
-        super().__init__(**kwargs)
-
-    def to_internal_value(self, data: Any) -> Any:
-        values = super().to_internal_value(data)
-        if len(set(values)) != len(values):
-            raise serializers.ValidationError(_("Each value appears once."), code="not_unique")
-        return values
 
 
 class IsoWeekdaysField(serializers.ListField):
@@ -60,23 +37,91 @@ class IsoWeekdaysField(serializers.ListField):
         super().__init__(**kwargs)
 
 
+class MonthDaysField(serializers.ListField):
+    child = serializers.IntegerField(min_value=1, max_value=31)
+
+    def __init__(self, **kwargs: Any) -> None:
+        kwargs.setdefault("min_length", 1)
+        kwargs.setdefault("max_length", 31)
+        super().__init__(**kwargs)
+
+
+class MomentsField(serializers.ListField):
+    child = serializers.ChoiceField(choices=Moment.choices)
+
+    def __init__(self, **kwargs: Any) -> None:
+        kwargs.setdefault("min_length", 1)
+        kwargs.setdefault("max_length", 3)
+        super().__init__(**kwargs)
+
+    def to_internal_value(self, data: Any) -> Any:
+        values = super().to_internal_value(data)
+        order = list(Moment.values)
+        return sorted(set(values), key=order.index)
+
+
 class HabitConfigSerializer(serializers.ModelSerializer):
-    minimum = decimal_field(allow_null=True)
-    target = decimal_field(allow_null=True)
+    minimum = quantity_field()
+    target = quantity_field()
+    serving = quantity_field(allow_null=True, min_value=1)
     schedule_days = IsoWeekdaysField(allow_null=True)
+    times_per_period = serializers.IntegerField(allow_null=True, min_value=1, max_value=7)
+    nth_week = serializers.IntegerField(allow_null=True, min_value=1, max_value=5)
+    month_days = MonthDaysField(allow_null=True)
 
     class Meta:
         model = HabitConfigVersion
         fields = [
-            "unit",
             "minimum",
             "target",
+            "serving",
             "frequency",
             "schedule_days",
             "times_per_period",
-            "checkins_per_day",
+            "monthly_mode",
+            "nth_week",
+            "month_days",
             "effective_from",
         ]
+        read_only_fields = fields
+
+
+class HabitHorizonSerializer(serializers.ModelSerializer):
+    goal = serializers.UUIDField(source="goal_id", allow_null=True)
+    compliance_pct = serializers.DecimalField(
+        max_digits=5, decimal_places=2, coerce_to_string=False, allow_null=True
+    )
+
+    class Meta:
+        model = HabitHorizon
+        fields = [
+            "id",
+            "goal",
+            "start_date",
+            "end_date",
+            "result",
+            "compliance_pct",
+            "closed_at",
+            "archive_offered_at",
+        ]
+        read_only_fields = fields
+
+
+class HabitHorizonSyncSerializer(HabitHorizonSerializer):
+    """A horizon pulled by `/sync/pull`, which needs its habit."""
+
+    habit = serializers.UUIDField(source="habit_id", read_only=True)
+    updated_at = serializers.DateTimeField(read_only=True)
+
+    class Meta(HabitHorizonSerializer.Meta):
+        fields = ["habit", *HabitHorizonSerializer.Meta.fields, "updated_at"]
+        read_only_fields = fields
+
+
+class HabitStreakSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = HabitStreak
+        fields = ["horizon", "current", "best", "started_on"]
         read_only_fields = fields
 
 
@@ -87,26 +132,38 @@ class CalendarSeriesRefSerializer(serializers.Serializer):
     is_active = serializers.BooleanField()
 
 
+STREAK_ORDER = ["day", "week", "month", "quarter"]
+
+
 class HabitSerializer(serializers.ModelSerializer):
-    category = serializers.UUIDField(source="category_id", allow_null=True)
+    subcategory = serializers.UUIDField(source="subcategory_id")
+    label = serializers.UUIDField(source="label_id", allow_null=True)  # type: ignore[assignment]
+    goal = serializers.UUIDField(source="goal_id", allow_null=True)
     calendar_series = serializers.UUIDField(source="calendar_series_id", allow_null=True)
     calendar_series_detail = serializers.SerializerMethodField()
-    minimum = decimal_field(allow_null=True)
-    target = decimal_field(allow_null=True)
+    minimum = quantity_field()
+    target = quantity_field()
+    serving = quantity_field(allow_null=True, min_value=1)
+    moments = MomentsField(allow_null=True)
     schedule_days = IsoWeekdaysField(allow_null=True)
-    times_per_period = serializers.IntegerField(allow_null=True, min_value=1, max_value=31)
-    checkins_per_day = serializers.IntegerField(min_value=1, max_value=10)
+    times_per_period = serializers.IntegerField(allow_null=True, min_value=1, max_value=7)
+    nth_week = serializers.IntegerField(allow_null=True, min_value=1, max_value=5)
+    month_days = MonthDaysField(allow_null=True)
+    end_count = serializers.IntegerField(allow_null=True, min_value=2, max_value=365)
+    horizon_days = serializers.ChoiceField(choices=HORIZON_DAYS, allow_null=True)
+    current_horizon = serializers.SerializerMethodField()
+    streaks = serializers.SerializerMethodField()
     scheduled_config = serializers.SerializerMethodField()
     reminders_count = serializers.SerializerMethodField()
-    checkin_labels = CheckinLabelsField()
-    quick_adds = QuickAddsField()
 
     class Meta:
         model = Habit
         fields = [
             "id",
-            "category",
+            "subcategory",
             "kind",
+            "label",
+            "goal",
             "title",
             "description",
             "link_type",
@@ -114,21 +171,29 @@ class HabitSerializer(serializers.ModelSerializer):
             "calendar_series_detail",
             "calendar_link_broken",
             "unit",
+            "currency",
+            "extra_unit",
             "minimum",
             "target",
+            "repeatable",
+            "serving",
+            "moments",
             "frequency",
             "schedule_days",
             "times_per_period",
-            "checkins_per_day",
-            "checkin_labels",
-            "quick_adds",
+            "monthly_mode",
+            "nth_week",
+            "month_days",
+            "recurrence_end",
+            "end_date",
+            "end_count",
+            "start_date",
+            "horizon_days",
+            "current_horizon",
+            "streaks",
             "scheduled_config",
             "status",
             "archived_at",
-            "archived_reason",
-            "keep_logging",
-            "current_streak",
-            "best_streak",
             "sort_order",
             "reminders_count",
             "created_at",
@@ -155,6 +220,26 @@ class HabitSerializer(serializers.ModelSerializer):
             "source_name": series.source.name,
             "is_active": series.is_active,
         }
+
+    @extend_schema_field(HabitHorizonSerializer(allow_null=True))
+    def get_current_horizon(self, obj: Habit) -> dict | None:
+        horizons = getattr(obj, "recent_horizons", None)
+        if horizons is None:
+            horizons = list(obj.horizons.order_by("-start_date")[:2])
+        today: date | None = self.context.get("today")
+        current = next(
+            (h for h in horizons if today is None or h.start_date <= today),
+            horizons[-1] if horizons else None,
+        )
+        return HabitHorizonSerializer(current).data if current else None
+
+    @extend_schema_field(HabitStreakSerializer(many=True))
+    def get_streaks(self, obj: Habit) -> list[dict]:
+        rows = getattr(obj, "all_streaks", None)
+        if rows is None:
+            rows = list(obj.streaks.all())
+        rows = sorted(rows, key=lambda r: STREAK_ORDER.index(r.horizon))
+        return list(HabitStreakSerializer(rows, many=True).data)
 
     @extend_schema_field(HabitConfigSerializer(allow_null=True))
     def get_scheduled_config(self, obj: Habit) -> dict | None:
@@ -187,51 +272,57 @@ class ReminderInputSerializer(serializers.Serializer):
         return sorted(set(value)) if value else value
 
 
-class _RuleFields(serializers.Serializer):
-    unit = serializers.ChoiceField(choices=Unit.choices, required=False)
-    minimum = decimal_field(allow_null=True, required=False)
-    target = decimal_field(allow_null=True, required=False)
-    frequency = serializers.ChoiceField(choices=Frequency.choices)
+class _EditableFields(serializers.Serializer):
+    label = serializers.UUIDField(allow_null=True, required=False)  # type: ignore[assignment]
+    title = serializers.CharField(min_length=3, max_length=60, required=False)
+    description = serializers.CharField(
+        max_length=280, allow_null=True, required=False, allow_blank=True
+    )
+    calendar_series = serializers.UUIDField(allow_null=True, required=False)
+    goal = serializers.UUIDField(allow_null=True, required=False)
+    extra_unit = serializers.ChoiceField(
+        choices=MeasureUnit.choices, allow_null=True, required=False
+    )
+    minimum = quantity_field(required=False)
+    target = quantity_field(required=False)
+    moments = MomentsField(allow_null=True, required=False)
+    frequency = serializers.ChoiceField(choices=Frequency.choices, required=False)
     schedule_days = IsoWeekdaysField(allow_null=True, required=False)
     times_per_period = serializers.IntegerField(
-        allow_null=True, required=False, min_value=1, max_value=31
+        allow_null=True, required=False, min_value=1, max_value=7
     )
-    checkins_per_day = serializers.IntegerField(required=False, min_value=1, max_value=10)
-
-
-class HabitCreateSerializer(_RuleFields):
-    category = serializers.UUIDField(allow_null=True, required=False)
-    kind = serializers.ChoiceField(choices=HabitKind.choices)
-    title = serializers.CharField(min_length=1, max_length=60)
-    description = serializers.CharField(
-        max_length=500, allow_null=True, required=False, allow_blank=True
+    monthly_mode = serializers.ChoiceField(
+        choices=MonthlyMode.choices, allow_null=True, required=False
     )
-    link_type = serializers.ChoiceField(choices=LinkType.choices)
-    calendar_series = serializers.UUIDField(allow_null=True, required=False)
+    nth_week = serializers.IntegerField(allow_null=True, required=False, min_value=1, max_value=5)
+    month_days = MonthDaysField(allow_null=True, required=False)
+    month_days_confirmed = serializers.BooleanField(required=False, default=False)
+    recurrence_end = serializers.ChoiceField(choices=RecurrenceEnd.choices, required=False)
+    end_date = serializers.DateField(allow_null=True, required=False)
+    end_count = serializers.IntegerField(
+        allow_null=True, required=False, min_value=2, max_value=365
+    )
+    horizon_days = serializers.ChoiceField(choices=HORIZON_DAYS, required=False)
     sort_order = serializers.IntegerField(required=False)
-    checkin_labels = CheckinLabelsField(required=False)
-    quick_adds = QuickAddsField(required=False)
-    keep_logging = serializers.BooleanField(required=False, default=True)
+
+
+class HabitCreateSerializer(_EditableFields):
+    subcategory = serializers.UUIDField()
+    title = serializers.CharField(min_length=3, max_length=60)
+    link_type = serializers.ChoiceField(choices=LinkType.choices)
+    unit = serializers.ChoiceField(choices=MeasureUnit.choices)
+    currency = serializers.ChoiceField(choices=Currency.choices, allow_null=True, required=False)
+    minimum = quantity_field()
+    target = quantity_field()
+    repeatable = serializers.BooleanField(required=False, default=False)
+    serving = quantity_field(allow_null=True, required=False, min_value=1)
+    frequency = serializers.ChoiceField(choices=Frequency.choices)
+    start = serializers.ChoiceField(choices=["today", "next_month"], required=False)
     reminders = ReminderInputSerializer(many=True, required=False, max_length=10)  # type: ignore[call-arg]
 
 
-class HabitUpdateSerializer(_RuleFields):
-    category = serializers.UUIDField(allow_null=True, required=False)
-    title = serializers.CharField(min_length=1, max_length=60, required=False)
-    description = serializers.CharField(
-        max_length=500, allow_null=True, required=False, allow_blank=True
-    )
-    link_type = serializers.ChoiceField(choices=LinkType.choices, required=False)
-    calendar_series = serializers.UUIDField(allow_null=True, required=False)
-    sort_order = serializers.IntegerField(required=False)
-    checkin_labels = CheckinLabelsField(required=False)
-    quick_adds = QuickAddsField(required=False)
-    keep_logging = serializers.BooleanField(required=False)
+class HabitUpdateSerializer(_EditableFields):
     updated_at = serializers.DateTimeField(required=False, write_only=True)
-
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        self.fields["frequency"].required = False
 
 
 class ReminderSerializer(serializers.ModelSerializer):

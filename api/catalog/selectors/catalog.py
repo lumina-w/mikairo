@@ -24,9 +24,11 @@ from catalog.models import (
     ProductProfile,
     ProductTechnicalProfile,
 )
-from tracking.services.evaluation import CONSOLIDATION_PERIODS
 
 VALID_LANGS = frozenset({"es", "en"})
+# Auto-archive after consolidation left with ADR 0020; the catalog contract
+# (dev-standards) still requires the field, so it keeps its last value.
+CONSOLIDATION_PERIODS = 30
 
 
 def _iso(dt: datetime) -> str:
@@ -285,8 +287,10 @@ def get_public_parameters() -> dict[str, Any]:
     return {
         "privacy_policy_version": int(settings.PRIVACY_POLICY_VERSION),
         "gamification": {
-            "coins_per_minimum": int(settings.COINS_PER_MINIMUM),
-            "coins_per_target": int(settings.COINS_PER_TARGET),
+            # The external catalog contract keeps its two fields: they carry the
+            # daily amounts at the minimum and at the target (flow 19).
+            "coins_per_minimum": int(settings.COINS_MINIMUM),
+            "coins_per_target": int(settings.COINS_TARGET),
             "streak_freeze_price": int(settings.STREAK_FREEZE_PRICE),
             "streak_freeze_window_hours": int(settings.STREAK_FREEZE_WINDOW_HOURS),
             "streak_freeze_max_available": int(settings.STREAK_FREEZE_MAX_AVAILABLE),

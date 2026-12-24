@@ -1,0 +1,304 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as CountBadgeStories from './count-badge.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={CountBadgeStories} />
+
+# CountBadge
+
+## Overview
+
+**Status:** `beta`
+
+A count badge marks unread items on a control, such as the notifications bell or an item of the navigation: a number capped at `max`, such as 9+. The number is only seen; `label`, passed by the product, says the same thing in words to assistive technology.
+
+CountBadge renders one other component of the library: a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span with the `label`. The [NotificationBell](?path=/docs/molecules-notificationbell--docs) and the [NavItem](?path=/docs/molecules-navitem--docs) render it. It is not a control: the bell or the item it sits on is.
+
+## When to use
+
+- **Unread items on a control:** notices on the bell, or new items behind a navigation entry.
+- **The state of an item:** Use a [StatusPill](?path=/docs/atoms-statuspill--docs).
+- **A count that is the content itself, such as a total in a card:** Use [Text](?path=/docs/atoms-text--docs) with `tabular-nums`.
+- **A message about what happened:** Use a [Banner](?path=/docs/molecules-banner--docs) or a [Toast](?path=/docs/molecules-toast--docs).
+
+## Anatomy
+
+1. **Number:** a pill 16 px high and at least 16 px wide, with 4 px of padding on each side, the `full` radius and the `action` fill; the number in `on-action`, 11 px (`font-size-2xs`) at the `semibold` weight, with tabular figures, on one line, only seen.
+2. **Ring:** a 2 px ring in `surface` around the pill (`shadow-marker`), so the badge stays apart from the icon it overlaps.
+3. **Label:** the `label` in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) span, read in place of the number.
+
+<ThemePreview of={CountBadgeStories.Playground} layout="light" />
+
+## Variants
+
+`max` and `locale` change how the number is written; the product places the badge.
+
+### Number
+
+With `count`, the badge shows the number, formatted by `Intl.NumberFormat` in `locale`.
+
+**When to use:** when the number matters, such as notices waiting on the bell.
+
+**When not to use:** a count that is always 1 or that the person cannot act on; leave the badge out.
+
+<ThemePreview of={CountBadgeStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Number figures', utility: 'tabular-nums', value: 'tabular' }]}
+/>
+
+### Higher max
+
+A `max` above 9, such as 99: the pill grows with the digits, from at least 16 px wide.
+
+**When to use:** only where the badge has room for two digits.
+
+**When not to use:** on the bell or the navigation; they keep 9.
+
+<ThemePreview of={CountBadgeStories.HighMax} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Pill width', token: '--mk-size-icon-sm', utility: 'min-w-(--mk-size-icon-sm)' },
+    { part: 'Pill padding', token: '--mk-space-1', utility: 'px-1' },
+  ]}
+/>
+
+### Locale
+
+`locale` sets the separators of the number, such as 1.500 in `de-DE`; the browser's locale by default.
+
+**When to use:** always pass the locale of the product's language.
+
+**When not to use:** to translate the label; the product passes it already in its language.
+
+<ThemePreview of={CountBadgeStories.Locale} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Number format', value: 'per locale' }]} />
+
+### On a bell
+
+Placed by the product over the top end corner of the bell, with a ring in `surface` that keeps it apart from the icon.
+
+**When to use:** the notifications bell of the header.
+
+**When not to use:** inside the name of an icon button; it sits next to it.
+
+<ThemePreview of={CountBadgeStories.OnBell} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Ring', token: '--mk-shadow-marker', utility: 'shadow-(--mk-shadow-marker)' },
+    { part: 'Ring colour', token: '--mk-color-surface' },
+  ]}
+/>
+
+## Sizes
+
+CountBadge has one size.
+
+### Default
+
+A pill 16 px high, the number 11 px at the `semibold` weight, so it fits over the corner of an icon or after a navigation label.
+
+**When to use:** every badge.
+
+**When not to use:** a large count in a card; use [Text](?path=/docs/atoms-text--docs).
+
+<ThemePreview of={CountBadgeStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Pill height', token: '--mk-size-icon-sm', utility: 'h-(--mk-size-icon-sm)' },
+    { part: 'Number size', token: '--mk-font-size-2xs', utility: 'text-2xs' },
+    { part: 'Number line height', token: '--mk-line-height-2xs' },
+    { part: 'Number weight', token: '--mk-font-weight-semibold' },
+  ]}
+/>
+
+## States
+
+A `count` under 1, or one that is not a number, renders nothing, so the badge leaves when nothing is unread. A fraction is dropped, never rounded up: 9.6 shows 9. CountBadge is static and never interactive, so it has no hover, focus, pressed or disabled look, and it adds no animation, so reduced motion changes nothing.
+
+### Counted
+
+`count` from 1 to `max`: the number.
+
+**When to use:** every count the badge can show whole.
+
+**When not to use:** a count of 0; the badge renders nothing.
+
+<ThemePreview of={CountBadgeStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Count from 1 to max', value: 'the number' }]} />
+
+### Capped
+
+`count` above `max`: `max` and a plus sign, such as 9+, so the pill keeps its width; `label` still says the real count.
+
+**When to use:** shown by the badge itself when the count passes `max`.
+
+**When not to use:** to cap the count in the product; pass the real one.
+
+<ThemePreview of={CountBadgeStories.Overflow} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Count above max', value: 'max and +' }]} />
+
+## Responsive
+
+A badge keeps its size and stays on one line at every width.
+
+### Phone
+
+Below 768 px the badge never shrinks or wraps next to a label.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CountBadgeStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Badge', utility: 'flex-none', value: 'never shrinks' },
+    { part: 'Number', utility: 'whitespace-nowrap', value: 'one line' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CountBadgeStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Badge layout', utility: 'inline-flex', value: 'width of its number' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={CountBadgeStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Number in the pill', utility: 'items-center', value: 'centred' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Pill', token: '--mk-radius-full', utility: 'rounded-full' },
+    { part: 'Pill fill', token: '--mk-color-action', utility: 'bg-action' },
+    { part: 'Number colour', token: '--mk-color-on-action', utility: 'text-on-action' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={CountBadgeStories} />
+
+`label` is required and says the badge in words, in the product's language. `count` is the number of unread items. `max` caps the shown number and `locale` formats it. CountBadge takes no `className` and no position: the product places it, such as in an `absolute` span over the top end corner of the bell.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The number is `aria-hidden`, and `label` is read in their place.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Information conveyed through presentation is available in text. A capped number such as 9+ hides the real count from the eye only; `label` says it, such as "12 unread notifications".
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The number is text; it does not rest on its colour.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has a contrast ratio of at least 4.5:1. `on-action` on `action` in both themes.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphical objects have a contrast ratio of at least 3:1. The `action` pill against `bg` and `surface` in both themes.
+
+CountBadge takes no keyboard input and is never focusable. Inside a control that takes its name from its content, `label` joins the name, such as "Notifications 12 unread". An [IconButton](?path=/docs/atoms-iconbutton--docs) takes no content and is named by its `aria-label` alone, so the badge sits next to it, placed over its corner by the product, and is not part of its name: put the count in that name too, such as "Notifications, 12 unread", since a screen reader on the button reads only the name.
+
+## Content
+
+- **Label:** the count and what it counts, in the product's language, such as "3 unread notifications". Say the real count even when the number is capped.
+- **Max:** 9 on the bell and the navigation; 99 only where the badge has room for two digits.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say what the count counts in the label.
+        <PracticeExample>
+          <code>{'<CountBadge count={3} label="3 unread notifications" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat the bare number as the label.
+        <PracticeExample>
+          <code>{'<CountBadge count={3} label="3" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say the real count when the number is capped.
+        <PracticeExample>
+          <code>{'<CountBadge count={12} label="12 unread notifications" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Copy the capped number into the label.
+        <PracticeExample>
+          <code>{'<CountBadge count={12} label="9+ unread notifications" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the count as it is; the badge leaves at 0.
+        <PracticeExample>
+          <code>{'<CountBadge count={unread} label={t("unread", { count: unread })} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Cap the count yourself: the plus sign is lost.
+        <PracticeExample>
+          <code>{'<CountBadge count={Math.min(unread, 9)} label={…} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put the count in the name of an icon button too.
+        <PracticeExample>
+          <code>{'<IconButton aria-label="Notifications, 3 unread" icon={Bell} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Make the badge a control of its own.
+        <PracticeExample>
+          <code>
+            {'<button onClick={openNotices}><CountBadge count={3} label="3 unread" /></button>'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

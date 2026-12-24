@@ -7,10 +7,12 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from core.concurrency import ensure_not_stale
-from core.enums import HabitKind, LinkType
-from core.schema import IF_UNMODIFIED_SINCE
+from core.consent import requires_sensitive_consent
+from core.enums import HabitKind, LifeAreaKey, LinkType
+from core.idempotency import idempotent
+from core.schema import IDEMPOTENCY_KEY, IF_UNMODIFIED_SINCE
 from core.time import local_today
-from habits.models import HabitStatus, Reminder
+from habits.models import Habit, HabitStatus, Reminder
 from habits.selectors.habits import filter_habits, habits_for
 from habits.serializers import (
     HabitCreateSerializer,
@@ -26,6 +28,7 @@ from habits.services.habits import (
     create_habit,
     create_reminder,
     delete_habit,
+    delete_reminder,
     unarchive_habit,
     update_habit,
     update_reminder,
@@ -36,22 +39,30 @@ class HabitFilterSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=HabitStatus.choices, required=False)
     kind = serializers.ChoiceField(choices=HabitKind.choices, required=False)
     link_type = serializers.ChoiceField(choices=LinkType.choices, required=False)
-    category = serializers.CharField(required=False)
+    timed = serializers.ChoiceField(choices=["true", "false"], required=False)
+    area = serializers.ChoiceField(choices=LifeAreaKey.choices, required=False)
+    category = serializers.CharField(required=False, max_length=60)
+    subcategory = serializers.UUIDField(required=False)
+    label = serializers.UUIDField(required=False)  # type: ignore[assignment]
     search = serializers.CharField(required=False, max_length=60)
-
-    def validate_category(self, value: str) -> str:
-        if value != "none":
-            serializers.UUIDField().to_internal_value(value)
-        return value
 
 
 HABIT_FILTERS = [
     OpenApiParameter("status", str, enum=HabitStatus.values),
     OpenApiParameter("kind", str, enum=HabitKind.values),
     OpenApiParameter(
-        "category", str, description="Category id, or `none` for uncategorized habits."
+        "category", str, description="Key of a tree category, e.g. `health.physical`."
     ),
+    OpenApiParameter("area", str, enum=LifeAreaKey.values),
+    OpenApiParameter("subcategory", str),
+    OpenApiParameter("label", str),
     OpenApiParameter("link_type", str, enum=LinkType.values),
+    OpenApiParameter(
+        "timed",
+        str,
+        enum=["true", "false"],
+        description="Free habits whose unit or extra unit is minutes (the stopwatch).",
+    ),
     OpenApiParameter("search", str),
 ]
 
@@ -73,6 +84,7 @@ class HabitMixin:
 
 class HabitListView(HabitMixin, generics.ListAPIView):
     serializer_class = HabitSerializer
+    queryset = Habit.objects.none()  # schema model; get_queryset scopes by user
 
     def get_queryset(self):
         params = HabitFilterSerializer(data=self.request.query_params)
@@ -86,9 +98,12 @@ class HabitListView(HabitMixin, generics.ListAPIView):
     @extend_schema(
         operation_id="createHabit",
         tags=["habits"],
+        parameters=[IDEMPOTENCY_KEY],
         request=HabitCreateSerializer,
         responses={201: HabitSerializer},
     )
+    @requires_sensitive_consent
+    @idempotent("createHabit")
     def post(self, request: Request) -> Response:
         serializer = HabitCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -113,6 +128,7 @@ class HabitDetailView(HabitMixin, generics.GenericAPIView):
         request=HabitUpdateSerializer,
         responses={200: HabitSerializer},
     )
+    @requires_sensitive_consent
     def patch(self, request: Request, id: str) -> Response:
         habit = self.get_object()
         serializer = HabitUpdateSerializer(data=request.data, partial=True)
@@ -156,6 +172,7 @@ class HabitUnarchiveView(HabitMixin, generics.GenericAPIView):
 
 class HabitReminderListView(HabitMixin, generics.ListAPIView):
     serializer_class = ReminderSerializer
+    queryset = Reminder.objects.none()  # schema model; get_queryset scopes by user
 
     def _habit(self):
         user: Any = self.request.user
@@ -210,5 +227,5 @@ class ReminderDetailView(generics.GenericAPIView):
 
     @extend_schema(operation_id="deleteReminder", tags=["habits"], responses={204: None})
     def delete(self, request: Request, id: str) -> Response:
-        self.get_object().delete()
+        delete_reminder(self.get_object())
         return Response(status=204)

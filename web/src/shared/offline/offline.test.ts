@@ -18,7 +18,8 @@ describe('offline storage', () => {
 
   it('persists successful reads except online-only ones', () => {
     expect(shouldPersistQuery(query(['me', 'detail']))).toBe(true);
-    expect(shouldPersistQuery(query(['dashboard', 'summary', {}]))).toBe(false);
+    expect(shouldPersistQuery(query(['auth', 'session']))).toBe(false);
+    expect(shouldPersistQuery(query(['reports', 'detail', 'week', '2026-11-02']))).toBe(true);
     expect(shouldPersistQuery(query(['me', 'detail'], 'error'))).toBe(false);
   });
 

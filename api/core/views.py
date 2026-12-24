@@ -18,6 +18,8 @@ from core import enums
 from core.authentication import SessionAuthentication
 from core.errors import TITLES, ErrorCode
 from core.exceptions import PROBLEM_BASE_URI, PROBLEM_CONTENT_TYPE
+from core.request_id import current_request_id
+from core.selectors.links import product_links
 from core.serializers import EnumsSerializer, HealthSerializer
 from core.services.api_reference import build_reference
 
@@ -43,25 +45,32 @@ class EnumsView(APIView):
         operation_id="getEnums", tags=["meta"], auth=[], responses={200: EnumsSerializer}
     )
     def get(self, request: Request) -> Response:
+        from gamification.services.coins import habit_coins
+
         data = {
-            "units": enums.Unit.values,
+            "units": enums.MeasureUnit.values,
             "frequencies": enums.Frequency.values,
             "habit_kinds": enums.HabitKind.values,
             "link_types": enums.LinkType.values,
-            "category_colors": enums.CategoryColor.values,
-            "milestone_thresholds": list(enums.MILESTONE_THRESHOLDS),
+            "milestone_thresholds": {
+                str(unit): list(values) for unit, values in enums.MILESTONE_THRESHOLDS.items()
+            },
             "locales": [code for code, _name in settings.LANGUAGES],
             "themes": ["light", "dark", "system"],
             "notification_types": enums.NotificationType.values,
             "limits": enums.LIMITS,
             "gamification": {
-                "coins_per_minimum": settings.COINS_PER_MINIMUM,
-                "coins_per_target": settings.COINS_PER_TARGET,
+                "habit_coins": habit_coins(),
+                "horizon_bonus_coins": settings.STREAK_FREEZE_PRICE,
                 "streak_freeze_price": settings.STREAK_FREEZE_PRICE,
                 "streak_freeze_window_hours": settings.STREAK_FREEZE_WINDOW_HOURS,
                 "streak_freeze_max_available": settings.STREAK_FREEZE_MAX_AVAILABLE,
             },
             "privacy_policy_version": settings.PRIVACY_POLICY_VERSION,
+            "links": product_links(),
+            "support_email": settings.SUPPORT_EMAIL,
+            "currencies": enums.Currency.values,
+            "moments": enums.Moment.values,
         }
         response = Response(data)
         response["Cache-Control"] = "public, max-age=3600"
@@ -114,6 +123,9 @@ def _problem(request: HttpRequest, status: int, code: str) -> JsonResponse:
         "code": code,
         "instance": request.path,
     }
+    request_id = current_request_id()
+    if request_id:
+        body["request_id"] = request_id
     return JsonResponse(body, status=status, content_type=PROBLEM_CONTENT_TYPE)
 
 
