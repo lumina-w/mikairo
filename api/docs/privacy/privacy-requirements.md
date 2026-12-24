@@ -29,7 +29,9 @@ product-specific legal drafting (decided on 09-11-2026).
 |---|---|---|---|---|---|
 | Email, password hash, display name | Registration | Account and authentication | Consent at registration (explicit, informed) | Contract (art. 6.1.b) | Until deletion |
 | Timezone, week start, language, theme, device alert preferences, onboarding completion | Settings | Correct dates and localization | Consent | Contract | Until deletion |
-| Habits (titles, descriptions, values, relapses), categories | User input | Core service | Explicit consent; **sensitive data** when it reveals health (art. 5 and 6: explicit authorization, optional, informed) | Contract; explicit consent for health data (art. 9.2.a) | Until deletion |
+| Birth date | Onboarding | Check the minimum age of 18 (R31); never sent to Lúmina OS | Consent | Contract (art. 6.1.b) | Until deletion |
+| Onboarding answers (intent, focus areas, experience, obstacle, daily time, current tracking) | Onboarding | Personalize the starting point; never sent to Lúmina OS | Consent | Contract | Until deletion |
+| Habits (titles, descriptions, values, relapses), categories | User input | Core service | Explicit consent; **sensitive data** when it reveals health (art. 5 and 6: explicit, informed authorization; required to create the account) | Contract; explicit consent for health data (art. 9.2.a) | Until deletion |
 | Focus sessions, timestamps | User action | Core service | Consent | Contract | Until deletion |
 | Calendar connection (account email, encrypted tokens) and cached event titles and times | Google, with the user's authorization | Linking habits to blocks | Consent, plus Google's user data policy | Consent (art. 6.1.a) | Tokens until disconnect; cache until disconnect or deselection |
 | Coins, streaks, milestones, reports | Derived | Core service | Consent | Contract | Until deletion |
@@ -64,22 +66,33 @@ Requests through `SUPPORT_EMAIL` (`contact@luminaw.co` for now) are answered wit
 1. Registration shows the privacy policy and terms (both languages) with a
    required checkbox; the policy version is stored with the consent. The
    version the server accepts is `PRIVACY_POLICY_VERSION`
-   (`/docs/VARIABLES.md`), served to the PWA by `GET /meta/enums`.
-2. A separate, explicit, optional checkbox authorizes processing of **sensitive
-   data** (habits that may reveal health). Without it, the app still works
-   but shows a notice when a habit is created in categories the user marks as
-   health-related; the product does not infer sensitivity automatically.
+   (`api/docs/VARIABLES.md`), served to the PWA by `GET /meta/enums`.
+2. A separate, explicit checkbox authorizes processing of **sensitive data**
+   (habits that may reveal health). The law makes this authorization optional
+   for the user, but the account is not created without it: the signup and
+   the first Google sign-in refuse it unchecked (owner decision, 17-12-2026),
+   because the core service stores those habits. It can still be withdrawn
+   later (item 5).
 3. Connecting Google Calendar is its own consent, at Google and in the app,
    explaining what is read (titles and times of selected calendars) and that
    nothing is written.
 4. Any change of policy requires renewed acceptance on next login, with the
-   diff summarized.
+   diff summarized. Raising `PRIVACY_POLICY_VERSION` makes
+   `privacy_policy_current` false on `GET /me`; the app shows the renewal
+   screen and `POST /me/privacy-acceptance` stores the new version. The API
+   blocks nothing meanwhile (flow 05).
 5. The sensitive data consent can be withdrawn and given again at any time in
    Settings, privacy section (`/settings/privacy`): a switch bound to
    `User.sensitive_data_consent` (`PATCH /me`). Withdrawing asks for
    confirmation first, clears `sensitive_data_consent_at` and deletes no data
    (the screen says so and points to the account deletion for that); giving
-   it again stores a new consent time. It needs a connection.
+   it again stores a new consent time. It needs a connection. While it is
+   withdrawn, new sensitive data (habits, logs, sessions, stopwatch runs,
+   plans and metric readings) is refused with `sensitive_consent_required`;
+   reading, deleting, the export and the account deletion keep working.
+6. Every consent given, withdrawn or renewed is recorded as a
+   `ConsentEvent` and included in the export, as proof of the authorization
+   (art. 8.b).
 
 ## Account deletion and its cancellation
 
@@ -102,12 +115,12 @@ Owner decision of 10-11-2026.
 - **Salir** keeps the deletion scheduled and leaves the user signed out.
 - After `purge_after` the account no longer exists: no restore is offered and
   the purge job deletes it.
-- Security of the restore step: `/docs/security/security-requirements.md`
-  (SR-16) and `/docs/security/threat-model.md`.
+- Security of the restore step: `api/docs/security/security-requirements.md`
+  (SR-16) and `api/docs/security/threat-model.md`.
 
 ## Security measures (summary)
 
-Detailed in `/docs/security/security-requirements.md`: encryption in transit and
+Detailed in `api/docs/security/security-requirements.md`: encryption in transit and
 of backups, OAuth tokens encrypted at rest, per-user isolation, audit trail,
 minimal calendar cache, log scrubbing, access restricted to the controller's
 staff by need.
@@ -115,7 +128,7 @@ staff by need.
 ## International transfers
 
 - Hosting: Hostinger VPS, data center location chosen at provisioning
-  (document it in `/docs/deployment/vps-hostinger.md` once decided; prefer a
+  (document it in `deploy/docs/vps-hostinger.md` once decided; prefer a
   jurisdiction with an adequate level of protection or sign standard clauses).
 - Brevo (EU-based) and Google (global): covered by their terms; listed in the
   policy as transfers.

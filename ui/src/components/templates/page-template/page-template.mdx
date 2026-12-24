@@ -1,0 +1,360 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as PageTemplateStories from './page-template.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import {
+  ComponentTokens,
+  DesktopPreview,
+  PracticeExample,
+  PropsTable,
+  ThemePreview,
+} from '@/foundations/blocks';
+
+<Meta of={PageTemplateStories} />
+
+# PageTemplate
+
+## Overview
+
+**Status:** `beta`
+
+PageTemplate is the frame of every page inside the [AppShell](?path=/docs/templates-appshell--docs): the page's only heading, an optional description and actions on the title line, then the content. It sets the text of the browser tab and, after a navigation, moves the focus to the heading, so a screen reader starts at the new page.
+
+It renders [Text](?path=/docs/atoms-text--docs) for the description. The heading is a plain `h1` in the `heading-1` text style, since the focus after a navigation needs its reference. The actions, usually a small [Button](?path=/docs/atoms-button--docs), come from the product.
+
+## When to use
+
+- **Each page of the app:** Today, Week, Settings, Goals, inside the AppShell.
+- **The settings pages:** PageTemplate holds the [SettingsTemplate](?path=/docs/templates-settingstemplate--docs).
+- **Sign in, sign up and onboarding:** Use [AuthTemplate](?path=/docs/templates-authtemplate--docs) or [OnboardingTemplate](?path=/docs/templates-onboardingtemplate--docs) instead.
+- **A page still loading:** Use [PageLoading](?path=/docs/templates-pageloading--docs) in its place.
+
+## Anatomy
+
+1. **Title:** the page's only `h1`, in the `heading-1` text style and `fg`; it takes the focus after a navigation and draws no outline then.
+2. **Description:** an optional sentence under the title, in the `body-sm` text style and `fg-muted`, 4 px under it.
+3. **Actions:** optional buttons at the end of the title line, 8 px apart and 12 px from the title.
+4. **Content:** the rest of the page, 16 px under the title line.
+
+<ThemePreview of={PageTemplateStories.Playground} layout="light" />
+
+## Variants
+
+What the title line holds besides the title.
+
+### Title only
+
+The title and the content.
+
+**When to use:** most pages.
+
+**When not to use:** the page needs one line on what it is for; add a description.
+
+<ThemePreview of={PageTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title', token: '--mk-text-style-heading-1', utility: 'text-style-heading-1' }]}
+/>
+
+### With description
+
+A sentence under the title.
+
+**When to use:** the page's name does not say enough, such as Archive.
+
+**When not to use:** a long text; put it in the content.
+
+<ThemePreview of={PageTemplateStories.WithDescription} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Description',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-sm',
+      value: 'bodySm',
+    },
+    { part: 'Description gap', token: '--mk-space-1', utility: 'mt-1' },
+  ]}
+/>
+
+### With actions
+
+Buttons at the end of the title line.
+
+**When to use:** the main action of the page, such as New goal.
+
+**When not to use:** an action on one item; put it in that item.
+
+<ThemePreview of={PageTemplateStories.WithActions} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Action', component: 'Atoms/Button', value: 'size sm' },
+    { part: 'Gap between actions', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Gap to the title', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+### Hidden title
+
+The title and the description are hidden from sight and kept for assistive technology; actions stay in sight at the end of the line.
+
+**When to use:** the design shows no page title, such as Today with its date header.
+
+**When not to use:** any page with a visible name.
+
+<ThemePreview of={PageTemplateStories.HiddenTitleWithActions} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Hidden title', utility: 'sr-only', value: 'kept for assistive technology' },
+    { part: 'Actions', utility: 'justify-end', value: 'at the end of the line' },
+  ]}
+/>
+
+## Sizes
+
+PageTemplate has no size scale: it fills the content column it is given.
+
+### Column width
+
+The title line and the content take the full width of the column; the title shrinks before the actions do.
+
+**When to use:** always; the AppShell gives the column its width.
+
+**When not to use:** to set a width of its own; pass one through `className` only for a layout need.
+
+<ThemePreview of={PageTemplateStories.WithActions} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title block', utility: 'min-w-0 flex-1', value: 'shrinks first' },
+    { part: 'Actions', utility: 'flex-none', value: 'never shrink' },
+  ]}
+/>
+
+## States
+
+PageTemplate has no interactive state of its own; the states of the actions belong to them (see [Button](?path=/docs/atoms-button--docs)).
+
+### Shown
+
+The page is ready, with its title in sight.
+
+**When to use:** the usual state of a page.
+
+**When not to use:** a page still loading; use [PageLoading](?path=/docs/templates-pageloading--docs).
+
+<ThemePreview of={PageTemplateStories.WithDescription} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title colour', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Focused title
+
+With `focusTitle`, after a navigation: the heading takes the focus by script with no outline, so the next Tab reaches the first control of the page.
+
+**When to use:** every navigation inside the app.
+
+**When not to use:** the first load; the skip link comes first.
+
+<ThemePreview of={PageTemplateStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title focus', utility: 'focus:outline-none', value: 'tabIndex -1' }]}
+/>
+
+### Hidden title without actions
+
+With `hideTitle` and no actions the whole title line leaves the layout, so the content starts at the top.
+
+**When to use:** a page whose own content names it, such as Today.
+
+**When not to use:** a page with actions; they stay in sight on their own line.
+
+<ThemePreview of={PageTemplateStories.HiddenTitle} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title line', utility: 'sr-only', value: 'out of the layout' }]}
+/>
+
+## Responsive
+
+PageTemplate fills its column at every width; only the title line wraps.
+
+### Phone
+
+Below 768 px the title line keeps the actions at its end and the title wraps on several lines; with `wrapActions` the actions move under the title when both do not fit.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PageTemplateStories.WrapActions} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title line', utility: 'flex flex-wrap', value: 'wraps' },
+    { part: 'Wrapping title block', utility: 'flex-auto', value: 'wrapActions' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the column is wider: the title block and the actions share one line, the description under the title.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={PageTemplateStories.Tablet} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title line', utility: 'items-start', value: 'one line' }]}
+/>
+
+### Desktop
+
+From 1024 px the page fills the AppShell's content column, up to its 1200 px width.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<DesktopPreview of={PageTemplateStories.Desktop} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column', component: 'Templates/AppShell', value: 'content column' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title', token: '--mk-text-style-heading-1', utility: 'text-style-heading-1' },
+    { part: 'Title colour', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Description colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Gap under the title line', token: '--mk-space-4', utility: 'gap-4' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={PageTemplateStories} />
+
+`title` and `children` are required. `description` and `actions` complete the title line, `wrapActions` lets the actions move under the title, and `hideTitle` keeps the title only for assistive technology. `documentTitle` sets the browser tab text, composed by the product with the product name. `focusTitle` moves the focus to the title when the page opens. `className` places the page.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title is the page's only `h1`, before the content.
+- [2.4.2 Page Titled](https://www.w3.org/TR/WCAG22/#page-titled). Web pages have titles that describe their topic. `documentTitle` sets the browser tab text of each page.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in an order that preserves meaning. With `focusTitle` the focus starts at the new page's heading after a navigation; Tab then reaches the actions and the content.
+- [2.4.6 Headings and Labels](https://www.w3.org/TR/WCAG22/#headings-and-labels). Headings describe their topic. The page has one `h1`, its name, even when the design hides it.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). The keyboard focus is visible. A hidden title never hides the actions, so a focused action is always in sight.
+
+The heading takes the focus by script only (`tabIndex={-1}`): Tab never stops on it.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the actions and the controls of the content, in order.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Title:** the name of the page as the navigation says it, such as Settings.
+- **Description:** one sentence, without a final instruction.
+- **Browser tab:** the page name, then the product name from `APP_NAME`, composed by the product.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Turn on the focus after a navigation only.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Week" focusTitle={navigated} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Move the focus on the first load, which skips the skip link.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Week" focusTitle />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Hide the title when the design has none.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Today" hideTitle />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the page without an h1.
+        <PracticeExample>
+          <code>{'<div>{content}</div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the browser tab with <code>documentTitle</code>.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Week" documentTitle={`Week, ${appName}`} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave every page with the same tab title.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Week" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Put the page actions in <code>actions</code>, next to the title.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Habits" actions={<Button … />} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put the main action at the end of the content.
+        <PracticeExample>
+          <code>{'<PageTemplate title="Habits">{list}<Button … /></PageTemplate>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

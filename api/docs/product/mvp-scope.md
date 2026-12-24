@@ -1,15 +1,19 @@
 # MVP scope
 
-Last updated: 01-12-2026
+Last updated: 20-12-2026
 
 The MVP is the only scope under construction. Each item below has acceptance
 criteria; an item is done when every criterion holds, is covered by tests
-(`/docs/quality/testing-strategy.md`) and meets the definition of done
-(`/docs/quality/definition-of-done.md`). Anything not listed here is out of the
-MVP and lives only in `/docs/roadmap.md`.
+(`api/docs/quality/testing-strategy.md`) and meets the definition of done
+(`api/docs/quality/definition-of-done.md`). Anything not listed here is out of the
+MVP and lives only in `api/docs/product/roadmap.md`.
 
 Rules referenced here are detailed in `business-rules.md`. Entities are in
-`/docs/data-model/erd.md`. The app starts empty: there is no default data.
+`api/docs/data-model/erd.md`. The app starts with the fixed life-area tree and
+no habits or goals. Items 2, 3, 5, 6, 8, 11, 14 and 17 follow ADR 0019
+(owner decision, 17-12-2026), and items 1 to 4, 7, 8, 11, 12, 17 and 18
+follow ADR 0020 (owner decisions, 18-12-2026); the ADRs win where a rule
+still says otherwise.
 
 ## 1. Accounts
 
@@ -17,7 +21,9 @@ Rules referenced here are detailed in `business-rules.md`. Entities are in
   password recovery sent through Brevo; or with Google (django-allauth).
 - The user sets their timezone (IANA name) and their week start day.
 - A first-run onboarding after sign in, completed once per account
-  (`User.onboarding_completed_at`, stored on the server).
+  (`User.onboarding_completed_at`, stored on the server), with personal
+  details, a birth date (minimum age 18), a password also for Google
+  accounts and mandatory profiling questions (`onboarding.md`).
 - Total data isolation per user.
 
 Acceptance criteria:
@@ -33,52 +39,67 @@ Acceptance criteria:
 - Every API call that reads or writes user data is scoped to the
   authenticated user; a request for another user's object by id answers 404.
 - Sessions use `httpOnly` cookies with CSRF protection
-  (`/docs/security/security-requirements.md`).
+  (`api/docs/security/security-requirements.md`).
+- Onboarding: every step but the calendar is mandatory; a user under 18 is
+  refused (rule R31); the answers stay editable in Settings › Profile, where
+  editing changes nothing created and only recomputes suggestions.
 
-## 2. Categories
+## 2. Life areas
 
-- Created by the user with a name and a color. No limit on count.
+- A fixed tree of eight areas (Salud, Relaciones, Trabajo, Educación,
+  Dinero, Propósito, Ocio, Hogar), 27 categories and 138 subcategories, the
+  same for every user and translated (es, en):
+  `life-area-tree.md`.
+- Each subcategory is a single noun with one polarity (build or quit) and
+  the units it allows. Every category ends with "Otro", where the user
+  creates a subcategory of their own.
+- Labels (level 4): free names of up to 30 characters, created once and
+  reused under any subcategory, at most one per habit.
 
 Acceptance criteria:
 
-- Name is required (max 40) and unique per user (case-insensitive); color is
-  a code of the allowed palette (`GET /meta/enums`).
-- Deleting a category moves its habits to the category the user picks
-  (`reassign_to`) or leaves them uncategorized; a habit's category is
-  optional.
+- Users cannot create, rename or delete factory areas, categories or
+  subcategories.
+- Every habit and goal sits in the tree; a habit sits in a subcategory, and
+  its kind is the polarity of that subcategory.
+- "Otro" subcategories and labels follow rules R22 to R24: unique by name
+  key, renamable, an "Otro" subcategory deletable only without active
+  habits, a deleted label removed from its habits.
+- The tree is seeded once its English names and suggested values are
+  approved.
 
 ## 3. Habits
 
-- No limit on count. Kind positive or negative. Title (max 60) and
-  description. Optional category. Link type `calendar` or `free`. Unit
-  `check`, `times`, `minutes`, `hours`, `liters`, `milliliters` or `grams`.
-  Minimum and optional target. Frequency daily (optionally on specific
-  weekdays), weekly or monthly (optionally "X times per period"). One or
-  several check-ins per day, each with an optional label. Up to four quick add
-  values for positive habits. One or several reminder times. Status active or
-  archived.
+- At most 100 live habits (archived included, `habit_limit_reached`). Positive (build) or negative (quit), set by the
+  subcategory. Title (3 to 60 characters, no digits), optional description
+  (up to 280), mandatory subcategory, optional label, optional goal. Link
+  type `calendar` or `free`. One evaluated unit from the subcategory's
+  allowed list, stored as integers in a base unit, and an optional
+  informational extra unit. Minimum and target, both mandatory and prefilled
+  with suggested values; negative habits call the minimum a limit. Repeatable
+  habits with an optional serving and optional moments of the day.
+  Frequency daily, weekly, biweekly, monthly or quarterly with chosen days and
+  an end rule. Reminders. Status active or archived.
 
 Acceptance criteria:
 
-- A positive habit requires unit and minimum; the target is optional and >=
-  minimum. For unit `check`, minimum and target count check-ins and
-  `checkins_per_day` sets the daily slots.
-- A negative habit uses unit `check` with a clean or relapse status per day
-  and has no minimum or target.
-- A `calendar` habit requires an active calendar connection and a calendar
-  series (recurring or single event); a `free` habit has none.
-- Frequency `daily` accepts schedule days (default all); `weekly` and
-  `monthly` accept "X times per period". Specific weekdays of a weekly habit
-  are a daily habit with schedule days.
-- Changing minimum, target, unit or frequency applies from the next period,
-  except on the habit's creation day, when it applies at once (rule R6).
-- Reminders are local notifications at the configured times in the user's
-  timezone; they are configured on the habit and fired by the client. Server
-  push is Phase 2.
-- Archiving (manual or automatic, rule R8) removes the habit from the Today
-  view. With "keep logging" on (default) it stays loggable and evaluated from
-  the Archive; with it off it is paused (no evaluation, no coins, streak
-  paused) and new logs are refused. Unarchiving is allowed.
+- A "minimum equals target" option disables the target and copies the
+  minimum. Positive: minimum > 0, target >= minimum. Negative: 0 <= target <=
+  limit, target 0 by default.
+- A habit has an implementation horizon: its goal's period, or 30 days from
+  its start by default (7 or 90 days on request); approval of the horizon
+  offers to archive it, never archives it by itself.
+- A `calendar` habit requires a goal, a subcategory that allows Time and a
+  calendar series held by no other active habit; it has a backlog for its
+  session plans (rule R27); its due days are its series' events.
+- A title with the same name key as another habit of the same subcategory
+  is refused (rule R24). The evaluated unit and the subcategory cannot be
+  edited (rule R26).
+- Positive minimum and target go up from the next period and down only when
+  the horizon renews; a negative limit and target never go up, and the app
+  proposes a lower limit after each approved week.
+- Archiving freezes the habit (no logs, no evaluation, streaks kept) until it
+  is unarchived. Reminders stay local notifications; server push is Phase 2.
 
 ## 4. Offline logging
 
@@ -86,8 +107,10 @@ Acceptance criteria:
 - Every log carries a client-generated UUID so sync is idempotent.
 - Conflict resolution: last-write-wins by `updated_at`.
 - Charts and sync refresh when the connection returns.
-- Categories, habits, reminders and presets are edited online and pulled
-  for offline reading; the UI says when an edit needs the connection.
+- Habits, goals, labels, "Otro" subcategories, backlogs, reminders and
+  presets are edited online and pulled for offline reading; the UI says when
+  an edit needs the connection. The stopwatch, ticking session plan items
+  and outcome metric readings work offline (rule R30, flow 20).
 
 Acceptance criteria:
 
@@ -97,49 +120,56 @@ Acceptance criteria:
   is accepted once and never duplicated (rule R13).
 - Two devices editing the same log keep the version with the latest
   `updated_at`; the losing version is recorded in the sync report, not lost
-  silently (`/docs/architecture/offline-sync.md`).
-- Dashboard figures recompute after each successful sync.
+  silently (`api/docs/architecture/offline-sync.md`).
+- Report figures recompute after each successful sync.
 
 ## 5. Compliance rules
 
-- Positive habit: meets the minimum when the logged value reaches it, and the
-  target when it reaches the target.
-- Negative habit: each day is clean or has a relapse; the streak counts days
-  since the last relapse.
-- Streaks count in the habit's frequency unit.
+- Day: failed, minimum, partial or target (for negative habits, the limit
+  mirrors the minimum and exceeding it is a relapse that resets the streak).
+- Week and biweekly: approved by the habit's own minimum (every due day, or X
+  times). Month and quarter: approved when 90% of the due occurrences reach
+  the minimum, rounded up.
+- Above the day: failed, approved or approved at target. Every horizon
+  stores its percentage; streaks are kept per horizon.
 
-Acceptance criteria: rules R3 to R6 with their examples and edge cases, in the
-user's timezone.
+Acceptance criteria: ADR 0019 section 4 and the rules that replace R3 to R6,
+in the user's timezone.
 
-## 6. Automatic archive
+## 6. Archive proposal
 
-- After 30 consecutive compliant periods the habit moves to the Archive.
-- It leaves the Today view; it can still be logged and evaluated unless the
-  user turns "keep logging" off (rule R8).
+- When a habit or a goal is approved at the end of its horizon, the app
+  shows its result and offers to archive it. Nothing is archived by itself.
 
-Acceptance criteria: rule R8; the nightly job (`/docs/architecture/background-jobs.md`)
-archives at most once per habit and notifies in-app.
+Acceptance criteria: an archived habit leaves the Today view, refuses logs
+and sessions, is not evaluated and keeps its streaks; unarchiving resumes it.
 
 ## 7. Milestones
 
-- In-app congratulation and motivation messages at 7, 14, 30, 90, 180 and
-  365 days, for positive and negative habits.
+- In-app congratulation and motivation messages for positive and negative
+  habits, by frequency: daily habits at 7, 14, 30, 90, 180 and 365 days;
+  weekly and biweekly habits at 4, 12, 26 and 52 weeks; monthly and
+  quarterly habits at 3, 6 and 12 months.
 
 Acceptance criteria: rule R9; each milestone is created once per habit,
 threshold and streak, in both languages, and shown on the next app open.
 
-## 8. Weekly report
+## 8. Reports
 
-- Generated in-app when the user's week closes (local midnight after its last
-  day), by their week start day.
-- Details each habit against its minimum. Example: "Water: minimum 1.5 L,
-  average 1.6 L, met. Quit smoking: 5 of 7 days."
+- Weekly, monthly and quarterly reports, generated in-app when each period
+  closes, for every habit and every branch of the tree whatever its horizon.
+- Compliance per habit and per branch, heatmap, planned versus focused time,
+  focus per habit and branch, each goal against its expected pace, plan items
+  done and moved. The monthly report breaks down weeks and days, the
+  quarterly report months, weeks and days.
+- Group evaluation (rule R29): any filter set is a group, approved by pooled
+  occurrences at 90%, with the average of its habits' percentages shown as
+  information; it pays no coins. The extra unit's trend and pace.
 
-Acceptance criteria: rule R11; one report per user and week, generated by the
-background job in the user's timezone, readable from the Week view, never
-emailed in the MVP (PDF and email are Phase 2). A local device alert at 09:00
-on the first day of the new week when the user keeps the weekly report alert
-on.
+Acceptance criteria: one report per user and period, generated by the
+background job in the user's timezone, with a notification; filters by
+polarity, result, area, category, subcategory, goal and label; never emailed in the MVP (PDF and email
+are Phase 2).
 
 ## 9. Week header
 
@@ -160,7 +190,7 @@ Acceptance criteria: rule R12; localized dates (es, en).
 - The connector layer is designed so Microsoft Calendar and Google Fit can be
   added in Phase 2 without changing the core.
 
-Acceptance criteria: `/docs/architecture/calendar-integration.md`; minimal scopes
+Acceptance criteria: `api/docs/architecture/calendar-integration.md`; minimal scopes
 (`calendar.readonly` plus `openid email` when used for sign-in); a `410 Gone`
 from Google triggers a full resync; disconnecting revokes the token and deletes
 the cached events; rule R14 for orphaned blocks.
@@ -168,7 +198,7 @@ the cached events; rule R14 for orphaned blocks.
 ## 11. Sessions module (pomodoro)
 
 - Requires a connected calendar.
-- Choosing a habit linked to a calendar series, measured in minutes or hours,
+- Choosing a habit linked to a calendar series, measured in minutes,
   is mandatory, validated on the client and the server. Free habits never
   have sessions.
 - Read-only presets 25/5 and 50/10 plus custom ones (work, break, cycles,
@@ -180,71 +210,78 @@ the cached events; rule R14 for orphaned blocks.
   background and offline mode.
 - The habit's time is the sum of its sessions. Example: minimum 2 h, target
   4 h; two sessions of 1 h 15 min meet the minimum.
-- If a calendar block of the habit's series is in progress, the server
-  suggests it and the session is associated with it.
+- A session starts only from 5 minutes before a block of the habit's series
+  until it ends; the server attaches it to that block.
 - Local notification with sound and vibration at the end of work and of break,
   when the user keeps the focus alert on (synced account preference).
   iOS limitations documented: the PWA must be installed and background alerts
   are not guaranteed.
-- Manual time is a session with source `manual`; source `timer` is
-  preferred.
+- Manual time does not exist: a session starts at most 5 minutes before an
+  event of the habit's series and counts only while that event is current
+  (ADR 0019). Each session has its own plan, picked by the user from the
+  habit's backlog; unfinished items come first in the next session, marked
+  moved (rule R27). Free habits use the stopwatch (item 18).
 
-Acceptance criteria: `/docs/architecture/sessions-module.md`, rules R15 to R17.
+Acceptance criteria: `api/docs/architecture/sessions-module.md`, rules R15 to R17.
 
 ## 12. Views (functional description only, no visual design)
 
+The sidebar, mobile bar and detail pages are in `navigation.md`, which
+wins over the list below where they differ (Habits absorbs Categories and
+Archive, Calendar absorbs Week, Reports replaces Dashboard).
+
 - Today: active habits due today in priority order (linked blocks in
-  progress first; archived habits never appear), quick check-in with the
-  check-in labels and quick add values, relapse button for negative habits,
+  progress first; archived habits never appear), logging by unit (yes or
+  no, a quantity or a serving), the stopwatch on free Time habits, relapse
+  button for negative habits,
   the days of the current week (`week_days` of `GET /today`).
-- Week: the week header, each day's compliance per habit, the weekly report
-  once generated.
-- Monthly calendar: compliance of each day (met, partial, missed, clean,
-  relapse, frozen).
+- Week: the week header, each day's compliance per habit, a link to the
+  week's report once generated.
+- Monthly calendar: compliance of each day (met, partial, missed, relapse,
+  protected, pending).
 - Sessions: start a session for a linked habit, running timer, history of the
   day.
-- Dashboard with a filter by week, month and quarter:
-  - Indicators: global compliance, longest streak, habits at risk, coins.
-  - Bars: compliance per habit.
-  - Donut: compliance per category.
-  - Line: weekly trend.
-  - GitHub-style heatmap (own component).
-  - Planned hours versus logged hours, separating session time and manual
-    time.
-  - Focus minutes per habit and per category.
-- Archive: archived habits, their history, the "keep logging" switch,
-  unarchive action.
+- Reports (flow 17, replaces the Dashboard): weekly, monthly and quarterly
+  tabs with a period navigator and a live preview of the open period;
+  filters by build or quit, result, area, category, subcategory, goal and
+  label pooled with R29; sections for habits, branches, heatmap, focused
+  against scheduled time, goals, session plans, the extra unit and coins.
+- Archive: archived habits and goals, their history, unarchive action.
+- Goals: the goals of each horizon with their sub-goals, metrics, plan and
+  linked habits, and read-only progress bars against the horizon.
 - Settings: profile, timezone, week start day, language, calendar connection
   and calendar selection (with the number of events this week per included
   calendar), reminders permission, device alerts (end of a focus phase,
-  weekly report), focus presets, CSV import, export and account deletion.
+  reports), focus presets, export and account deletion.
 
 Acceptance criteria: each view reads from the local database first and never
 blocks on the network; every figure matches the rules in `business-rules.md`
 and the definitions in the glossary.
 
-## 13. CSV import of habits
+## 13. CSV import of habits (removed)
 
-- Downloadable template, validation and a per-row error report.
-
-Acceptance criteria: the template lists every habit field with its allowed
-values; the import validates each row with the same rules as the habit form,
-creates nothing when a row fails unless the user chooses "import valid rows",
-and reports row number, field and message for each error, in the user's
-language.
+Removed from the MVP by the owner on 18-12-2026: habits are created in the
+app, and importing them (CSV or `.xlsx`) is a Phase 2 item of
+`roadmap.md`. The number stays so the references to items 14 to 16 hold.
 
 ## 14. Gamification
 
-- Coins for meeting habits.
-- A streak freeze purchasable with coins that saves one missed period.
-- Coin amounts and the freeze price are configurable settings
-  (`COINS_PER_MINIMUM` 5, `COINS_PER_TARGET` 5, `STREAK_FREEZE_PRICE` 100,
-  `/docs/VARIABLES.md`). A freeze is applied by the user to a closed,
-  failed period within 48 hours. A user holds at most
-  `STREAK_FREEZE_MAX_AVAILABLE` (3) available freezes.
+- Coins per closed period of a habit's frequency (daily: minimum 2, partial
+  4, target 6; weekly three times that) and per approved goal (weekly 20,
+  monthly 100, quarterly 300; a sub-goal 30% of its parent). A failure
+  deducts twice the reward, and the balance never goes below zero.
+- An unpaid penalty of a monthly or quarterly goal locks goals of that
+  horizon until repurchased at the penalty price.
+- Streak freezes at 100 coins, at most three held, only for habits due every
+  day: one day per week, never consecutive, one habit per day; they keep the
+  streak but not the coins.
 
-Acceptance criteria: rules R18 and R19; every coin movement is a
-`CoinTransaction`; parameters live in server configuration, not in code.
+Acceptance criteria: ADR 0019 section 6; every coin movement is a
+`CoinTransaction`; habit coin amounts and the freeze price live in server
+configuration (`COINS_MINIMUM`, `COINS_PARTIAL`, `COINS_TARGET`,
+`STREAK_FREEZE_PRICE`); the frequency multipliers are a setting not read from
+the environment, and the goal amounts and sub-goal share are constants of
+`goals/services/closing.py`.
 
 ## 15. Privacy
 
@@ -254,7 +291,7 @@ Acceptance criteria: rules R18 and R19; every coin movement is a
 - Privacy policy aligned with Colombian Law 1581 of 2012 (Habeas Data) and
   prepared for GDPR.
 
-Acceptance criteria: `/docs/privacy/privacy-requirements.md`; export is a
+Acceptance criteria: `api/docs/privacy/privacy-requirements.md`; export is a
 downloadable archive (JSON plus CSV) produced by a background job; deletion
 requires a recent reauthentication and typing the account email, revokes
 calendar tokens at once and removes the user's data within
@@ -270,10 +307,10 @@ confirmation before withdrawing, and withdrawing deletes no data.
 Not an end-user feature: the company's back-office, Lúmina OS, reads account
 and activity facts of Mikairo through the internal API of the Lúmina W
 Internal Product Integration Standard (LW-STD-IPI 1.0.0). Added by the owner
-on 01-12-2026; design in `/docs/adr/0015-internal-commercial-integration-with-lumina-os.md`.
+on 01-12-2026; design in `api/docs/adr/0015-internal-commercial-integration-with-lumina-os.md`.
 
 - Internal read-only namespace `/internal/commercial/v1/` with the `accounts`,
-  `events` and `activity` capabilities (`/docs/api/internal-commercial.md`).
+  `events` and `activity` capabilities (`api/docs/reference/internal-commercial.md`).
 - Account lifecycle events recorded at the source, including the purge.
 - Daily activity aggregates (registered, new and active users, feature
   adoption), counts only.
@@ -286,9 +323,42 @@ cancelled deletion and purge produces exactly one event in the same
 transaction as the change; the purge leaves only a tombstone; the namespace
 answers `404` while `INTERNAL_COMMERCIAL_API_ENABLED` is off, and it is not
 enabled in production before the privacy policy names the new purpose
-(`/docs/privacy/privacy-requirements.md`).
+(`api/docs/privacy/privacy-requirements.md`).
+
+## 17. Goals and plans
+
+- SMART goals on weekly, monthly and quarterly horizons (calendar periods),
+  at most one parent goal per period of each horizon, optionally nested
+  (weekly in monthly in quarterly, same area). A parent goal has a SMART
+  title (no digits), an area, a mandatory "why it matters", metrics, how it
+  is verified and notes; sub-goals sit in one category of the parent's area
+  with their own metrics.
+- Metrics with a minimum and a target: outcome metrics entered by the user,
+  process metrics computed from habits and from the backlogs of its
+  calendar habits.
+- Plans per session (ADR 0020 section 8): each calendar habit keeps a
+  backlog, optionally grouped into stages, and each session gets the items
+  the user picks; unfinished items come first in the next session of the
+  same habit.
+
+Acceptance criteria: ADR 0019 section 8 and ADR 0020 sections 5, 7 and 8;
+a goal is approved when every metric reaches its minimum; a metric's
+minimum and target are fixed once the period starts (rule R26); a failed
+goal can be rescheduled to the next free period with its metrics, habits
+and pending items.
+
+## 18. Stopwatch
+
+- A module of its own for free habits that use Time, as the evaluated or
+  the extra unit, also started from a habit card in Today. Sessions stay for
+  calendar habits.
+- One stopwatch at a time, with pause and resume, computed from timestamps.
+
+Acceptance criteria: rule R28; it keeps counting offline and with the app
+closed; on stop the user confirms or adjusts the minutes, rounded to the
+nearest minute (at least 1) and logged on the day it started.
 
 ## Out of the MVP
 
-Phase 2, Phase 3+ and the backlog are only in `/docs/roadmap.md`. Nothing there
+Phase 2, Phase 3+ and the backlog are only in `api/docs/product/roadmap.md`. Nothing there
 is designed, estimated or started before every item above is done.

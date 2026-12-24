@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useMe } from '@/features/account/use-me';
 import { wipeLocalData } from '@/shared/offline/db';
+import { requestPersistentStorage } from '@/shared/offline/persistent-storage';
 import { localOwner, setLocalOwner, startSyncEngine } from '@/shared/offline/sync-engine';
 
 /**
@@ -22,6 +23,8 @@ export function useSyncEngine(): void {
       const owner = await localOwner();
       if (owner && owner !== userId) await wipeLocalData();
       await setLocalOwner(userId);
+      // Asked once per device after the first sign-in (flow 20, decision 3); never blocks the sync.
+      void requestPersistentStorage().catch(() => undefined);
       if (!run.cancelled) stop = startSyncEngine(client);
     })();
     return () => {

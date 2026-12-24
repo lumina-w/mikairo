@@ -1,0 +1,283 @@
+import * as StackStories from './stack.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={StackStories} />
+
+# Stack
+
+## Overview
+
+**Status:** `beta`
+
+A stack lays its children out in a column or a row with a gap from the spacing scale. Screens use it to space fields, actions and sections, so no product writes spacing classes of its own. It is layout only: it adds no colour, no surface and no role; the element chosen with `as` carries the meaning, such as a `form` or a list.
+
+## When to use
+
+- **The fields and actions of a form:** a vertical stack rendered `as="form"`.
+- **A row of actions or chips:** a horizontal stack, wrapping when the items do not fit.
+- **Spacing that belongs to a component, such as the inside of a Banner:** The component owns it; do not wrap its parts in a stack.
+- **A list of cards, one column on phones and two on wider screens:** a vertical stack with `columns={2}`, such as the habit cards of Today.
+- **A grid of more than two columns, or of cells that span:** Use a template that owns the grid instead.
+
+## Anatomy
+
+1. **Container:** the element of `as`, a flex column or row with no padding, border or list marker.
+2. **Gap:** a step of the spacing scale between items, `space-4` (16 px) by default.
+
+<ThemePreview of={StackStories.Playground} layout="light" />
+
+## Variants
+
+`direction`, `wrap` and `columns` set the layout; `align`, `justify` and `as` are options of any of them, listed under Props. The dashed frame of each preview shows the bounds of the stack.
+
+### Vertical
+
+Items in a column (`direction="vertical"`, the default), as wide as the stack.
+
+**When to use:** the fields of a form, sections of a page, a list of cards.
+
+**When not to use:** items that share one line; use `horizontal`.
+
+<ThemePreview of={StackStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column', utility: 'flex-col', value: 'vertical' }]}
+/>
+
+### Horizontal
+
+Items on one row (`direction="horizontal"`).
+
+**When to use:** a row of buttons, an icon beside its text, two links.
+
+**When not to use:** more items than fit a phone without `wrap`.
+
+<ThemePreview of={StackStories.Horizontal} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex-row', value: 'horizontal' }]}
+/>
+
+### Wrapping
+
+A horizontal stack with `wrap`, which moves items to the next row when they do not fit.
+
+**When to use:** chips or tags of varying count.
+
+**When not to use:** a pair of actions that must stay together; use a plain `horizontal` stack.
+
+<ThemePreview of={StackStories.Wrapping} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Wrap', utility: 'flex-wrap', value: 'next row' }]}
+/>
+
+### Two columns
+
+A vertical stack with `columns={2}`: one column below 768 px of the space it has, two equal columns from there (`@tablet`). The stack sits in its own container, so it reads its own width, not the window's. `justify` does not apply to it.
+
+**When to use:** a list of cards that reads better side by side on a tablet or a desktop, such as the habit cards of Today.
+
+**When not to use:** a form or a row of actions; fields keep one column.
+
+<ThemePreview of={StackStories.TwoColumns} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Columns', utility: 'grid-cols-1 @tablet:grid-cols-2', value: '1, then 2' }]}
+/>
+
+## Sizes
+
+The gap is the size of a stack.
+
+### Gap
+
+`gap` takes a step of the spacing scale: 1, 2, 3, 4 (the default), 5, 6 or 8, from 4 to 32 px. The preview shows the default.
+
+**When to use:** 1 or 2 for an item and its own detail, 3 or 4 for the fields and actions of a form, 5 to 8 between the sections of a screen.
+
+**When not to use:** a space outside the scale; pick the nearest step.
+
+<ThemePreview of={StackStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap 1', token: '--mk-space-1', utility: 'gap-1' },
+    { part: 'Gap 2', token: '--mk-space-2', utility: 'gap-2' },
+    { part: 'Gap 3', token: '--mk-space-3', utility: 'gap-3' },
+    { part: 'Gap 4', token: '--mk-space-4', utility: 'gap-4' },
+    { part: 'Gap 5', token: '--mk-space-5', utility: 'gap-5' },
+    { part: 'Gap 6', token: '--mk-space-6', utility: 'gap-6' },
+    { part: 'Gap 8', token: '--mk-space-8', utility: 'gap-8' },
+  ]}
+/>
+
+## States
+
+Stack is layout only and has no interactive state; its children keep theirs.
+
+### Rest
+
+Always: the items laid out with the gap, the alignment and the justification of the props.
+
+**When to use:** every stack.
+
+**When not to use:** to show a state; the children show their own.
+
+<ThemePreview of={StackStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Rest', value: 'layout only' }]} />
+
+## Responsive
+
+A stack fills its container; only two columns change with its width.
+
+### Phone
+
+Below 768 px of its container every stack is one column or one row, and a two-column stack lays out one column.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={StackStories.TwoColumns} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Columns at phone', utility: 'grid-cols-1', value: '1' }]}
+/>
+
+### Tablet
+
+From 768 px of its container a two-column stack lays out two equal columns.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={StackStories.TwoColumns} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Columns at tablet', utility: '@tablet:grid-cols-2', value: '2' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing more changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={StackStories.TwoColumns} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Columns at desktop', value: '2' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Reset', utility: 'm-0 p-0 border-0 list-none', value: 'none' },
+    { part: 'Shrink', utility: 'min-w-0', value: '0' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={StackStories} />
+
+Stack spreads the remaining attributes on its element, such as `onSubmit` and `noValidate` on a form or `aria-label` on a list.
+
+- `align` places the items across the stack: `stretch` (default) for fields and full-width actions, `start` for a link under a field, `center` for an illustration or a lone action, `end` for a counter.
+- `justify` places the items along a horizontal stack: `start` (default) for most rows, `center` for a lone group such as a language switch, `end` for the actions of a card, `between` for a back and a next action.
+- `as` picks the element, which carries the meaning: `div` (default) for a layout with no meaning, `form` for every form, `section` for a named part of a page, `fieldset` for related fields of one answer, `ul` for items in no order, `ol` for steps or a ranking, `li` for an item that lays out its own content.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. Stack adds no role: a form stays a form and a list keeps its list and item roles.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order. Stack never reverses or reorders its children, so the focus and the reading order follow the source.
+- [1.4.10 Reflow](https://www.w3.org/TR/WCAG22/#reflow). Content reflows at 320 px wide. A horizontal stack with `wrap` moves items to the next row instead of scrolling sideways.
+
+Stack has no keyboard interaction; its children keep theirs.
+
+## Content
+
+- **Text:** Stack has no text of its own; its children carry it.
+- **Order:** put children in the order they are read; never reorder them with styles.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Space a form with a stack.
+        <PracticeExample>
+          <code>{'<Stack as="form" gap={4} onSubmit={save}>…</Stack>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write spacing classes in a screen.
+        <PracticeExample>
+          <code>{'<form className="flex flex-col gap-4">…</form>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Take a step of the scale.
+        <PracticeExample>
+          <code>{'<Stack gap={6}>…</Stack>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Set a gap in pixels.
+        <PracticeExample>
+          <code>{'<Stack className="gap-[18px]">…</Stack>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let a row of chips wrap.
+        <PracticeExample>
+          <code>{'<Stack direction="horizontal" gap={2} wrap>…</Stack>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Let a row scroll sideways.
+        <PracticeExample>
+          <code>{'<Stack direction="horizontal" className="overflow-x-auto">…</Stack>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the source in reading order.
+        <PracticeExample>
+          <code>{'<Stack>{title}{fields}{submit}</Stack>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Reorder children with styles.
+        <PracticeExample>
+          <code>{'<Stack className="flex-col-reverse">…</Stack>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

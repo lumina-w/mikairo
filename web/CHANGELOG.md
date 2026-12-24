@@ -9,6 +9,15 @@ the Lúmina W release standard (`docs/release-standard.md` in
 
 ### Added
 
+- 22-12-2026: the onboarding of flow 03 runs its twelve steps against the
+  API with `@mikairo/ui` components: profile (Continue stays disabled until
+  the name, email and an 18-or-older birth date are set; the date picker
+  stops at the 18-year date), password for Google accounts, preferences,
+  the six answers, the starting point, the first habit (a free habit placed
+  in the life area tree, `POST /habits`) and the calendar. The page resumes
+  at the first incomplete step.
+- 21-12-2026: every loading state uses `PageLoading` from `@mikairo/ui`; a
+  401 on start forgets the cached account and sends the user to sign in.
 - 10-11-2026: cancelling an account deletion at sign-in (owner decision).
   When the login answers `409 account_pending_deletion`, or Google returns
   to `/auth/google` with `error=account_pending_deletion` (the purge date

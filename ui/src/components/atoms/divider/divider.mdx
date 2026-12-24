@@ -1,0 +1,273 @@
+import { Divider } from '@/components/atoms/divider';
+import * as DividerStories from './divider.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { Text } from '@/components/atoms/text';
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={DividerStories} />
+
+# Divider
+
+## Overview
+
+**Status:** `beta`
+
+A divider is a thin line that separates groups of content. It is decorative: hidden from assistive technology, so structure comes from headings and lists, never from the line.
+
+Divider uses no other component of the library. [LabeledDivider](?path=/docs/molecules-labeleddivider--docs) is built from it: two horizontal dividers that stretch on each side of a short word, such as or between two ways to sign in. The examples on this page put [Text](?path=/docs/atoms-text--docs) on each side of the line.
+
+## When to use
+
+- **Between groups in a list or a sheet:** the `horizontal` orientation.
+- **Between items on a row:** the `vertical` orientation, which stretches with the row.
+- **A break with a word in it, such as or:** Use [LabeledDivider](?path=/docs/molecules-labeleddivider--docs) instead.
+- **A break that carries meaning:** Use a heading instead.
+
+## Anatomy
+
+1. **Line:** an empty `div` with `aria-hidden="true"`, filled with `border`, one `border-width-default` (1 px) thick. A horizontal line is as wide as its container; a vertical one stretches to the height of its row. It never shrinks in a flex row.
+
+<ThemePreview of={DividerStories.Playground} layout="light" />
+
+## Variants
+
+`orientation` sets the direction of the line; its length follows the container.
+
+### Horizontal
+
+The default (`orientation="horizontal"`): a line as wide as its container.
+
+**When to use:** between stacked groups, such as two sections of a sheet.
+
+**When not to use:** between items on a row; use `vertical`.
+
+<ThemePreview of={DividerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Thickness, horizontal',
+      token: '--mk-border-width-default',
+      utility: 'h-(--mk-border-width-default)',
+    },
+    { part: 'Length, horizontal', utility: 'w-full', value: 'container width' },
+  ]}
+/>
+
+### Vertical
+
+`orientation="vertical"`: a line as tall as its row, which needs a flex row with a height or with items that give it one.
+
+**When to use:** between items on a row, such as two links.
+
+**When not to use:** between stacked groups; use `horizontal`.
+
+<ThemePreview of={DividerStories.Vertical} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Thickness, vertical',
+      token: '--mk-border-width-default',
+      utility: 'w-(--mk-border-width-default)',
+    },
+    { part: 'Length, vertical', utility: 'self-stretch', value: 'row height' },
+  ]}
+/>
+
+## Sizes
+
+Divider has one thickness; its length follows its container.
+
+### Default
+
+The 1 px `border-width-default`: the full width for `horizontal`, the full height of the row for `vertical`.
+
+**When to use:** every divider.
+
+**When not to use:** a thicker break; use space or a heading instead.
+
+<ThemePreview of={DividerStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Thickness', value: 'one, 1px' }]} />
+
+## States
+
+A divider is not interactive and does not change, so it has no hover, focus, pressed or disabled look, and reduced motion changes nothing.
+
+### Rest
+
+The only state.
+
+**When to use:** every divider.
+
+**When not to use:** to mark a selected or current item; the item shows its own state.
+
+<ThemePreview of={DividerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Line element', value: 'hidden, no focus stop' }]}
+/>
+
+## Responsive
+
+A horizontal divider fills the width it is given at every size; a vertical one follows its row.
+
+### Phone
+
+Below 768 px the line fills its container and never shrinks in a flex row.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={DividerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Line', utility: 'shrink-0', value: 'never shrinks' }]}
+/>
+
+### Tablet
+
+From 768 px the line still fills its container.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={DividerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Line at tablet', value: 'fills its container' }]}
+/>
+
+### Desktop
+
+From 1024 px the line still fills its container.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={DividerStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Line at desktop', value: 'fills its container' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Line colour', token: '--mk-color-border', utility: 'bg-border' }]}
+/>
+
+## Props
+
+<PropsTable of={DividerStories} />
+
+Divider takes no children and no colour: `orientation` sets its direction, and `className` only places it, such as a margin, or `w-auto flex-1` to share a row with a word as LabeledDivider does.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The divider is `aria-hidden`, so headings and lists carry the structure.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphics needed to understand the content have 3:1 against their surroundings. It does not apply: the line is decorative, hidden from assistive technology, and the content it separates is understood without it.
+
+Divider has no keyboard interaction.
+
+## Content
+
+- **Text:** Divider has no text. A labelled break, such as or between two sign-in options, is a [LabeledDivider](?path=/docs/molecules-labeleddivider--docs).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Separate groups.
+        <PracticeExample>
+          <span className="flex w-40 flex-col gap-2">
+            <Text variant="bodySm">Habits</Text>
+            <Divider />
+            <Text variant="bodySm">Sessions</Text>
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Separate every row.
+        <PracticeExample>
+          <span className="flex w-40 flex-col gap-1">
+            <Text variant="bodySm">One</Text>
+            <Divider />
+            <Text variant="bodySm">Two</Text>
+            <Divider />
+            <Text variant="bodySm">Three</Text>
+          </span>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a heading for structure.
+        <PracticeExample>
+          <Text as="h3" variant="title">
+            Sessions
+          </Text>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a line as the only structure.
+        <PracticeExample>
+          <code>{'<Divider /> instead of a heading'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let a vertical divider stretch.
+        <PracticeExample>
+          <span className="flex h-8 items-center gap-2">
+            <Text variant="bodySm">Terms</Text>
+            <Divider orientation="vertical" />
+            <Text variant="bodySm">Privacy</Text>
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Give a divider a fixed height.
+        <PracticeExample>
+          <code>{'<Divider orientation="vertical" className="h-3" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep the border colour.
+        <PracticeExample>
+          <span className="w-40">
+            <Divider />
+          </span>
+        </PracticeExample>
+      </td>
+      <td>
+        Colour a divider.
+        <PracticeExample>
+          <code>{'<Divider className="bg-action" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

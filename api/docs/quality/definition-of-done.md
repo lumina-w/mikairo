@@ -1,9 +1,9 @@
 # Definition of done
 
-Last updated: 09-11-2026
+Last updated: 20-12-2026
 
-Applies to every change in the four Mikairo repositories. An MVP item in
-`/docs/product/mvp-scope.md` is done when all of its acceptance criteria meet
+Applies to every change in the Mikairo monorepo (ADR 0018). An MVP item in
+`api/docs/product/mvp-scope.md` is done when all of its acceptance criteria meet
 this definition.
 
 ## For every change
@@ -18,14 +18,14 @@ this definition.
       the change touches rules, entities, endpoints or architecture, the
       canonical document in `api/docs/` (and the summaries in the other
       components when they mention it).
-- [ ] `CHANGELOG.md` entry under "Unreleased" when the change is visible to
+- [ ] The component's `CHANGELOG.md` (for example `api/CHANGELOG.md`) entry under "Unreleased" when the change is visible to
       users or to readers of the repository.
 - [ ] `.claude/CHECKPOINT.md` overwritten with the new state.
 
 ## For application code (build phase)
 
 - [ ] The repository's lint, format, typecheck (where it exists) and test
-      commands pass locally and in CI (`ci / gate` green).
+      commands pass locally and in CI (`gate` green).
 - [ ] New behavior has tests; a bug fix has the regression test; rule tests
       are named after the rule id.
 - [ ] Every new endpoint has an authentication test and a two-user isolation
@@ -49,8 +49,8 @@ this definition.
 
 ## For a release (MVP)
 
-- [ ] Every item of `/docs/product/mvp-scope.md` checked off in
-      `/docs/roadmap.md`.
+- [ ] Every item of `api/docs/product/mvp-scope.md` checked off in
+      `api/docs/roadmap.md`.
 - [ ] Manual checks of `testing-strategy.md` executed on staging and recorded
       in a checkpoint.
 - [ ] Threat model mitigations marked MVP verified; backup restore rehearsed.

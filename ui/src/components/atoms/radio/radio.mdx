@@ -1,0 +1,408 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as RadioStories from './radio.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={RadioStories} />
+
+# Radio
+
+## Overview
+
+**Status:** `beta`
+
+A radio is one answer of a question that takes exactly one, such as what the person wants to do with their habits in onboarding. It is a 20 px circle that shows an 8 px dot once checked, so the choice never rests on colour alone. It is a Radix radio group item, so it only works inside a Radix radio group, which gives the arrow keys, the single tab stop and the name of the question.
+
+A disabled radio is wrapped in a [Tooltip](?path=/docs/atoms-tooltip--docs) that gives its `disabledReason` on hover and on focus. A radio renders no text of its own: a [Label](?path=/docs/atoms-label--docs) points at its `id`, or it takes an `aria-label`. The [RadioCardGroup](?path=/docs/molecules-radiocardgroup--docs) places it inside a [Card](?path=/docs/atoms-card--docs) with its title, and passes `aria-describedby` so the card's description describes it. The product does not use Radio on its own, and does not build a radio group by hand: it uses the RadioCardGroup, which names the question and holds the radios.
+
+## When to use
+
+- **One answer among a few, all visible:** a radio for each answer, inside one named group.
+- **Two to four short options in a bar:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs).
+- **Several answers at once:** Use a [Checkbox](?path=/docs/atoms-checkbox--docs) for each.
+- **A long list of answers:** a listbox of [Option](?path=/docs/atoms-option--docs) rows, in a [SelectField](?path=/docs/molecules-selectfield--docs).
+
+## Anatomy
+
+1. **Circle:** a `button` with the `radio` role, 20 px wide, fully round, with a 1.5 px (`border-width-emphasis`) `border-control` border on `surface`.
+2. **Dot:** 8 px of `action`, centred, drawn only when the radio is checked.
+3. **Hit area:** a 44 px square centred on the circle.
+4. **Focus outline:** the base focus outline of the library, 2 px of `action`, 2 px outside the circle.
+5. **Tooltip (disabled only):** a [Tooltip](?path=/docs/atoms-tooltip--docs) around the radio with the `disabledReason`, linked to it through `aria-describedby`.
+
+<ThemePreview of={RadioStories.Playground} layout="light" />
+
+## Variants
+
+Radio has one variant: its look changes only with its state.
+
+### Default
+
+An empty circle that takes a dot once chosen, always inside a `radiogroup` named by its question.
+
+**When to use:** one answer out of a few short options, all shown at once.
+
+**When not to use:** several answers at once; use Checkbox. More than about seven options; use a SelectField.
+
+<ThemePreview of={RadioStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Circle', token: '--mk-color-surface', utility: 'bg-surface' }]}
+/>
+
+## Sizes
+
+Radio has one size.
+
+### Default
+
+A 20 px circle with an 8 px dot, inside a 44 px hit area. There is no size token for the circle yet.
+
+**When to use:** every radio.
+
+**When not to use:** a choice with a title and a description; use a RadioCardGroup.
+
+<ThemePreview of={RadioStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Circle size', utility: 'size-5', value: '20px' },
+    { part: 'Dot size', utility: 'size-2', value: '8px' },
+    { part: 'Hit area', token: '--mk-size-tap', utility: 'before:size-tap' },
+  ]}
+/>
+
+## States
+
+The change between states is a `micro` transition with the `standard` easing.
+
+### Rest
+
+`aria-checked="false"`: not chosen, an empty circle with the `border-control` border.
+
+**When to use:** every option not chosen.
+
+**When not to use:** to hide an option; leave it out.
+
+<ThemePreview of={RadioStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Border', token: '--mk-color-border-control', utility: 'border-border-control' }]}
+/>
+
+### Hover
+
+A pointer is over the radio: the border turns `fg-subtle`. A disabled or invalid radio keeps its border.
+
+**When to use:** shown by itself under the pointer.
+
+**When not to use:** as a resting look.
+
+<ThemePreview of={RadioStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Border on hover', token: '--mk-color-fg-subtle', utility: 'hover:border-fg-subtle' },
+  ]}
+/>
+
+### Focus
+
+The radio has keyboard focus, reached with Tab or moved by the arrow keys: the base focus outline rings the circle.
+
+**When to use:** shown by itself on keyboard focus.
+
+**When not to use:** as a selected look; checked has its own.
+
+<ThemePreview of={RadioStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+  ]}
+/>
+
+### Checked
+
+`aria-checked="true"`: chosen by click or an arrow key, an `action` border and an 8 px `action` dot.
+
+**When to use:** the answer chosen.
+
+**When not to use:** two radios of one group at once; only one can be checked.
+
+<ThemePreview of={RadioStories.Checked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Border and dot, checked',
+      token: '--mk-color-action',
+      utility: 'border-action bg-action',
+    },
+  ]}
+/>
+
+### Invalid
+
+`invalid`: the group failed validation, such as a required question left unanswered. A `danger` border and `aria-invalid`.
+
+**When to use:** every radio of a required group left unanswered, with the error message of the field.
+
+**When not to use:** before the person tried to continue.
+
+<ThemePreview of={RadioStories.Invalid} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Border, invalid', token: '--mk-color-danger', utility: 'border-danger' }]}
+/>
+
+### Invalid and checked
+
+An invalid radio keeps its `danger` border around the `action` dot.
+
+**When to use:** a chosen answer the product rejects.
+
+**When not to use:** a valid answer; drop `invalid`.
+
+<ThemePreview of={RadioStories.InvalidChecked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Invalid and checked', value: 'danger border, action dot' }]}
+/>
+
+### Disabled
+
+`disabled`: an option that cannot be chosen now. It is dimmed, still focusable, and its tooltip says why.
+
+**When to use:** an option that depends on an earlier answer.
+
+**When not to use:** an option that never applies; leave it out.
+
+<ThemePreview of={RadioStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Disabled',
+      token: '--mk-opacity-disabled',
+      utility: 'opacity-(--mk-opacity-disabled)',
+    },
+    { part: 'Reason', component: 'Atoms/Tooltip', value: 'disabledReason' },
+  ]}
+/>
+
+### Disabled and checked
+
+A fixed answer: the dot stays, dimmed, and the tooltip says why it cannot change.
+
+**When to use:** an answer fixed once the person moved on.
+
+**When not to use:** an answer the person can still change.
+
+<ThemePreview of={RadioStories.DisabledChecked} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Disabled, checked', value: 'dimmed dot' }]} />
+
+## Responsive
+
+A radio keeps its size at every width.
+
+### Phone
+
+Below 768 px the circle and its 44 px hit area stay the same.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={RadioStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Radio at phone', value: '20px, 44px hit area' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={RadioStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Radio at tablet', value: '20px' }]} />
+
+### Desktop
+
+From 1024 px nothing changes.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={RadioStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Radio at desktop', value: '20px' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Circle corners', token: '--mk-radius-full', utility: 'rounded-full' },
+    {
+      part: 'Border width',
+      token: '--mk-border-width-emphasis',
+      utility: 'border-(length:--mk-border-width-emphasis)',
+    },
+    {
+      part: 'Transition duration',
+      token: '--mk-motion-duration-micro',
+      utility: 'transition-control',
+    },
+    {
+      part: 'Transition easing',
+      token: '--mk-motion-easing-standard',
+      utility: 'transition-control',
+    },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={RadioStories} />
+
+`value` must be unique in the group: it is what the group reports to `onValueChange` and what a controlled `value` checks. `disabled` does not set the native attribute: the radio sets `aria-disabled`, keeps its focus and ignores the click and the arrow keys. A disabled radio requires `disabledReason`, the text its [Tooltip](?path=/docs/atoms-tooltip--docs) shows. Radio takes no `className` and no `onClick`: the group reports the choice.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The radios sit in a `radiogroup` named by the question.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A checked radio shows a dot, not only a coloured border.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). User interface components have 3:1 against their surroundings. The border is `border-control` and the dot `action`, with 3:1 on `bg` and `surface` in both themes, and so is the `danger` border.
+- [1.4.13 Content on Hover or Focus](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus). Content shown on focus can be dismissed. Escape closes the reason of a disabled radio and leaves the focus on it.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys move between radios and check them; a disabled radio takes the focus but not the choice.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base `:focus-visible` outline draws 2 px of `action` around the circle.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The hit area is 44 by 44.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A radio is named by its label or `aria-label` and exposes `aria-checked`, `aria-invalid` and `aria-disabled`; the tooltip describes a disabled radio.
+
+The keys belong to the Radix radio group: one tab stop for the whole group, on the checked radio or the first one.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus into the group, to the checked radio, then out of the group.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>
+      </td>
+      <td>
+        Move the focus to the previous or next radio and check it, wrapping at the ends; a disabled
+        radio takes the focus but stays unchecked.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Checks the focused radio.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Label:** the answer, in sentence case, no final period, passed by the product in its language: Build habits, Lack of time, 15 min.
+- **Group name:** the question, given to the group: What do you want to do?
+- **Disabled reason:** one short sentence that says why and, when it can, what unlocks it.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Name the group with the question it answers.
+        <PracticeExample>
+          <code>{'<RadioGroup.Root aria-label="What do you want to do?">…</RadioGroup.Root>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the group without a name.
+        <PracticeExample>
+          <code>{'<RadioGroup.Root>…</RadioGroup.Root>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name each radio with a visible label.
+        <PracticeExample>
+          <code>
+            {'<Radio value="build" id="build" /><Label htmlFor="build">Build habits</Label>'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave a radio without a name.
+        <PracticeExample>
+          <code>{'<Radio value="build" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why a radio is disabled.
+        <PracticeExample>
+          <code>{'<Radio value="both" disabled disabledReason="Fixed once you continue" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide an option that cannot be chosen now.
+        <PracticeExample>
+          <code>{'{canQuit && <Radio value="quit" />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use radios for one answer among a few.
+        <PracticeExample>
+          <code>{'<Radio value="5" aria-label="5 min" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a radio for a choice that can take several answers; use a Checkbox.
+        <PracticeExample>
+          <code>{'<Radio value="walk" aria-label="Walk" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

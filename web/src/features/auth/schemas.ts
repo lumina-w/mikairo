@@ -30,6 +30,7 @@ export const registerSchema = z
     display_name: z.string().check(z.trim(), z.minLength(1, 'nameRequired'), z.maxLength(80)),
     email: emailSchema,
     password: z.string(),
+    repeat: z.string(),
     terms: z.literal(true, { error: 'termsRequired' }),
     sensitive_data_consent: z.literal(true, { error: 'sensitiveRequired' }),
   })
@@ -39,6 +40,11 @@ export const registerSchema = z
         passwordRules.length(data.password) && passwordRules.notEmail(data.password, data.email),
       { path: ['password'], message: 'passwordWeak' },
     ),
+    // The API takes one password; the repeat is checked here only (owner decision of 18-12-2026).
+    z.refine((data) => data.password === data.repeat, {
+      path: ['repeat'],
+      message: 'passwordMismatch',
+    }),
   );
 
 /** First Google sign-in of a new account (`provider_signup` flow): name and the same consents as the email signup. */

@@ -150,5 +150,6 @@ def test_public_parameters_returns_settings_values(settings):
     assert res.status_code == 200
     body = res.json()
     assert body["privacy_policy_version"] == int(settings.PRIVACY_POLICY_VERSION)
-    assert body["gamification"]["coins_per_minimum"] == settings.COINS_PER_MINIMUM
+    assert body["gamification"]["coins_per_minimum"] == settings.COINS_MINIMUM
+    assert body["gamification"]["coins_per_target"] == settings.COINS_TARGET
     assert body["gamification"]["consolidation_periods"] == 30

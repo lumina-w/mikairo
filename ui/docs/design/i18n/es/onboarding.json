@@ -4,7 +4,7 @@
     "skip": "Saltar"
   },
   "step1": {
-    "title": "Hagamos Mikairo tuyo",
+    "title": "Hagamos Mi Kairo tuyo",
     "subtitle": "Tres datos para que tus días y semanas cuadren con tu vida.",
     "language": "Idioma",
     "timezone": "Zona horaria",
@@ -24,15 +24,7 @@
     "habit": "Hábito",
     "help": "Diario, un registro al día. Frecuencia, recordatorios y calendario se ajustan después.",
     "preview": "Vista previa",
-    "submit": "Crear y continuar",
-    "importCsv": "Prefiero importar un CSV"
-  },
-  "csv": {
-    "title": "Importar desde CSV",
-    "subtitle": "Usa la plantilla: una fila por hábito con categoría, tipo, unidad, mínimo y objetivo.",
-    "submit_one": "Importar {{count}} hábito",
-    "submit_other": "Importar {{count}} hábitos",
-    "skippedRow": "La fila {{row}} se omite. Puedes corregirla y subir el archivo otra vez."
+    "submit": "Crear y continuar"
   },
   "step3": {
     "title": "Conecta tu calendario",

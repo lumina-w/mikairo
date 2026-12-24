@@ -3,8 +3,8 @@ import type { components } from '@/shared/api/schema.gen';
 export type Week = components['schemas']['Week'];
 export type DayStatus = components['schemas']['DayStatus'];
 
-const MET: DayStatus[] = ['met', 'clean', 'protected'];
-const EVALUATED: DayStatus[] = ['met', 'partial', 'missed', 'clean', 'relapse', 'protected'];
+const MET: DayStatus[] = ['minimum', 'target', 'protected'];
+const EVALUATED: DayStatus[] = ['failed', 'partial', 'minimum', 'target', 'protected'];
 
 /** Share of due habits that met their minimum on a day (week footer, Today week strip); null when nothing was due yet. */
 export function dayCompletion(week: Week, dayIndex: number): number | null {

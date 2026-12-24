@@ -14,7 +14,7 @@ One repository, one pnpm workspace (Node 24, pnpm 11, Turborepo, lefthook):
 |---|---|---|
 | `api/` | REST API and Celery jobs (`api/docs/` holds its internal docs, `api/openapi.yaml` the contract) | Django, DRF, PostgreSQL, Redis, uv |
 | `web/` | The PWA | React, Vite, TypeScript |
-| `ui/` | Design system `@mikairo/ui` (private workspace package, two Storybooks) | React, Astro components |
+| `ui/` | Design system `@mikairo/ui` (private workspace package, Storybook) | React |
 | `page/` | Landing | Astro |
 | `docs/` | Public product guide site | Astro |
 | `deploy/` | VPS stack, deploy, backup and restore scripts, runbook `deploy/DEPLOYMENT.md` | Docker Compose, bash |
@@ -28,8 +28,8 @@ with the rules of that component; this file wins where they overlap.
 Build phase, opened by the owner on 09-11-2026 with the approved API contract
 (`api/openapi.yaml`, ADR 0012, moved here by ADR 0018). Every MVP module of the
 API is built (`core`, `accounts`, `categories`, `habits`, `tracking`,
-`integrations`, `focus`, `gamification`, `notifications`, `reports`,
-`imports`) and every contract operation is served; CI runs the contract test
+`integrations`, `goals`, `focus`, `gamification`, `notifications` and `reports`; the
+CSV import left the MVP on 18-12-2026) and every contract operation is served; CI runs the contract test
 with `CONTRACT_REQUIRE_COMPLETE=1`. The `commercial` app (MVP item 16,
 ADR 0015) serves the internal API for Lúmina OS under
 `/internal/commercial/v1/` (off unless `INTERNAL_COMMERCIAL_API_ENABLED`),
@@ -41,7 +41,9 @@ checked against `api/contract/catalog/v1/openapi.yaml` (initial data via
 `python manage.py seed_catalog`). Its `/technical` resource (ADR 0017) holds
 the commercial status and technical map Lúmina OS edits, and
 `/internal/commercial/v1/profile` is built from it, never from env vars. The
-monorepo migration and what is still open: `api/docs/roadmap.md`.
+PWA builds every MVP flow (01 to 20) against the API, every screen made of
+`@mikairo/ui` components (24-12-2026; web keeps no component kit of its own).
+The monorepo migration and what is still open: `api/docs/roadmap.md`.
 
 ## Read before acting
 
@@ -52,10 +54,10 @@ where they overlap. Then:
 
 1. `api/docs/VARIABLES.md`: product-wide values, the `APP_NAME` rule.
 2. `api/docs/product/mvp-scope.md` and `api/docs/product/business-rules.md`:
-   scope and rules (R1 to R20).
+   scope and rules (R1 to R31).
 3. `api/docs/architecture/backend-modules.md`, `api/docs/data-model/erd.md`,
    `api/docs/reference/conventions.md` and `api/openapi.yaml`.
-4. `api/docs/security/security-requirements.md` (SR-1 to SR-26) and
+4. `api/docs/security/security-requirements.md` (SR-1 to SR-30) and
    `api/docs/security/threat-model.md`.
 5. `api/docs/architecture.md`, `api/docs/environment.md`,
    `api/docs/security.md` and `.claude/CHECKPOINT.md` (current state).
@@ -145,7 +147,7 @@ dependencies` for runtime, `[dependency-groups] dev` for tooling), then
 | Contract | `pnpm run api:openapi:check` (contract tests) and `pnpm run web:types` |
 | Translations | `pnpm --filter api run i18n`; the `.mo` files are committed |
 | Dependency audit | `pnpm --filter api run audit` (pip-audit of `uv.lock`) and `pnpm audit --audit-level=high` |
-| Local stack | `pnpm run dev` (api at `http://api.mikairo.localhost:8000`, web at `http://app.mikairo.localhost:5174`, Mailpit at `http://mail.mikairo.localhost:55402`); `pnpm run dev:web` only the PWA (mocked API); `pnpm run dev:ui` the Storybooks (`ui.mikairo.localhost:6007` and `6008`); `pnpm run dev:sites` the landing (`page.mikairo.localhost:4321`) and the guide (`docs.mikairo.localhost:4402`); `pnpm run infra:up` only PostgreSQL, Redis and Mailpit |
+| Local stack | `pnpm run dev` (api at `http://api.mikairo.localhost:8000`, web at `http://app.mikairo.localhost:5174`, Mailpit at `http://mail.mikairo.localhost:55402`); `pnpm run dev:web` only the PWA (mocked API); `pnpm run dev:ui` the Storybook (`ui.mikairo.localhost:6007`); `pnpm run dev:sites` the landing (`page.mikairo.localhost:4321`) and the guide (`docs.mikairo.localhost:4402`); `pnpm run infra:up` only PostgreSQL, Redis and Mailpit |
 | Images | `pnpm run docker:build` (`runtime` stage of `mikairo-api:local` and `mikairo-web:local`, context = repository root) |
 | Deploy scripts | `shellcheck -x --source-path=SCRIPTDIR deploy/scripts/*.sh deploy/tests/run.sh deploy/tests/fake-docker` and `PGHOST=... PGPORT=... PGUSER=... PGPASSWORD=... deploy/tests/run.sh` (local PostgreSQL, no Docker daemon) |
 
@@ -153,12 +155,17 @@ CI (`.github/workflows/ci.yml`): `changes` decides which components a PR
 touches, and only those run: `api / lint, types and tests` (ruff, black, mypy,
 check, migrations, bandit, pytest with PostgreSQL and Redis and the coverage
 gate, inside the `dev` image), `api / production image`, `web / verify`,
-`web / end-to-end and accessibility`, `web / production image`,
-`ui / verify`, `page / verify`, `docs / verify` (each JavaScript job inside
+`web / end-to-end and accessibility` (Playwright with axe on the dev server,
+then the `*.build.spec.ts` specs on a production build, such as the offline
+cold start served by the service worker), `web / production image`,
+`ui / verify`, `ui / storybook accessibility` (outside `gate`: it reports,
+never blocks), `page / verify`, `docs / verify` (each JavaScript job inside
 its component's `dev` image), `workspace` (frozen lockfile,
 script descriptions, Turborepo, `pnpm audit`), `deploy / scripts` (shellcheck,
 `docker compose config`, deploy, backup and restore tests) and `gitleaks`.
-`gate` is the only required check. `security-node.yml` audits the pnpm
+`gate` is the only required check. On a promotion PR into `stg` or
+`main` no component job runs (its tree already passed on its PR into `dev`):
+`gate` waits only on `changes` and `gitleaks`. `security-node.yml` audits the pnpm
 lockfile (`audit / pnpm-audit`, blocking at high). `security.yml` audits `api/uv.lock` and
 runs bandit (blocking, also weekly); `codeql.yml` analyzes Python and
 JavaScript. CD (`cd.yml`, push to `stg` or `main`): builds, scans and pushes

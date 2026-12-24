@@ -5,7 +5,7 @@ Last updated: 09-11-2026
 Mikairo is three deployable pieces plus a product guide site, in one repository. The backend
 is a Django REST API with background workers; the frontend is an offline-first
 React PWA; the landing is a static Astro site. Decisions and their reasons are
-in `/docs/adr`.
+in `api/docs/adr`.
 
 ## System context (C4 level 1)
 
@@ -13,7 +13,7 @@ in `/docs/adr`.
 C4Context
     title Mikairo system context
     Person(user, "User", "Tracks habits on phone and desktop, in es or en")
-    System(kairo, "Mikairo", "Habit tracking PWA with focus sessions, read-only calendar link, dashboard and gamification")
+    System(kairo, "Mikairo", "Habit tracking PWA with focus sessions, read-only calendar link, reports and gamification")
     System_Ext(google_cal, "Google Calendar API", "Read-only source of calendar blocks (OAuth 2.0)")
     System_Ext(google_id, "Google Identity", "OAuth 2.0 sign-in")
     System_Ext(brevo, "Brevo", "Transactional email: verification, password recovery, deletion confirmation")
@@ -34,7 +34,7 @@ C4Container
     System_Boundary(vps, "Hostinger VPS (Docker Compose)") {
         Container(proxy, "Reverse proxy", "Nginx", "TLS termination, security headers, rate limiting, static assets")
         Container(api, "API", "Django + Django REST Framework", "REST API /api/v1/, session auth with httpOnly cookies, business rules")
-        Container(worker, "Worker", "Celery", "Calendar sync, period evaluation, archive, milestones, weekly report, coins, export")
+        Container(worker, "Worker", "Celery", "Calendar sync, period evaluation, archive, milestones, reports, coins, export")
         Container(beat, "Scheduler", "Celery Beat", "Periodic task schedule")
         ContainerDb(db, "Database", "PostgreSQL", "All user data; daily backups")
         ContainerDb(redis, "Broker and cache", "Redis", "Celery broker and result backend, throttling counters")
@@ -62,13 +62,13 @@ C4Container
 
 | Property | How it is achieved | Detail |
 |---|---|---|
-| Per-user data isolation | Every model carries `user` (FK); every queryset starts from `request.user`; object lookups by id are scoped to the user and answer 404 otherwise | `/docs/security/security-requirements.md` |
+| Per-user data isolation | Every model carries `user` (FK); every queryset starts from `request.user`; object lookups by id are scoped to the user and answer 404 otherwise | `api/docs/security/security-requirements.md` |
 | Offline-first | The PWA reads from IndexedDB, writes to an outbox and syncs logs and sessions through `/api/v1/sync/` with idempotent client-generated ids | `offline-sync.md`, `frontend-architecture.md` |
-| Timezone correctness | Dates computed in the user's IANA timezone; `local_date` stored on logs | `/docs/product/business-rules.md` R1 |
+| Timezone correctness | Dates computed in the user's IANA timezone; `local_date` stored on logs | `api/docs/product/business-rules.md` R1 |
 | Extensible connectors | `integrations` app with a provider interface; Google Calendar is the first implementation | `calendar-integration.md` |
 | Bilingual | Django translations on the server, react-i18next on the client, Astro i18n routing on the landing | `i18n.md` |
-| Security baseline | Session cookies `httpOnly` + CSRF, encrypted OAuth tokens, ASVS level 2 checklist, secret scanning and audits in CI | `/docs/security` |
-| Operability | Docker Compose on one VPS, automatic TLS, daily PostgreSQL backups with tested restore | `/docs/deployment/vps-hostinger.md` |
+| Security baseline | Session cookies `httpOnly` + CSRF, encrypted OAuth tokens, ASVS level 2 checklist, secret scanning and audits in CI | `api/docs/security` |
+| Operability | Docker Compose on one VPS, automatic TLS, daily PostgreSQL backups with tested restore | `deploy/docs/vps-hostinger.md` |
 
 ## Components and boundaries
 
@@ -88,13 +88,13 @@ outbox, renders immediately, then pushes the outbox to `/api/v1/sync/`. The API
 upserts by the client-generated id, returns the server state, and the PWA reconciles.
 
 **Check-in while offline.** Same first two steps; the push waits for the
-`online` event or the next app open. Dashboards use local data meanwhile.
+`online` event or the next app open. Views use local data meanwhile.
 
 **Nightly evaluation.** Celery Beat enqueues `evaluate_periods` per user
 timezone bucket shortly after local midnight. The worker closes the finished
 period of each habit, grants coins, applies streak freezes, archives habits
-that reached 30 periods, creates milestones and, on the last day of the week,
-generates the weekly report.
+that reached 30 periods, creates milestones and, after the last day of a week, month or quarter,
+generates its report.
 
 **Calendar sync.** Every 15 minutes the worker calls Google with the stored
 `syncToken` per included calendar, updates the series and instances cache, flags habits

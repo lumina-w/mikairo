@@ -5,7 +5,7 @@ import { APP_NAME, type Lang } from '@utils/constants';
 // Copy rules: Spanish of Colombia with "tú", sentence case, no em dash, no emojis.
 const es = {
   siteTitle: `Guía de ${APP_NAME}`,
-  siteDescription: `Aprende a usar ${APP_NAME} paso a paso: hábitos, tu día y tu semana, sesiones de enfoque, Google Calendar, monedas, dashboard, tus datos y tu cuenta.`,
+  siteDescription: `Aprende a usar ${APP_NAME} paso a paso: hábitos, metas, tu día y tu semana, sesiones de enfoque, cronómetro, Google Calendar, monedas, reportes, tus datos y tu cuenta.`,
   tagline: 'Guía de uso',
   skipToContent: 'Saltar al contenido',
   mainNav: 'Contenido de la guía',
@@ -48,7 +48,7 @@ export type UiStrings = typeof es;
 
 const en: UiStrings = {
   siteTitle: `${APP_NAME} guide`,
-  siteDescription: `Learn to use ${APP_NAME} step by step: habits, your day and week, focus sessions, Google Calendar, coins, the dashboard, your data and your account.`,
+  siteDescription: `Learn to use ${APP_NAME} step by step: habits, goals, your day and week, focus sessions, the stopwatch, Google Calendar, coins, reports, your data and your account.`,
   tagline: 'User guide',
   skipToContent: 'Skip to content',
   mainNav: 'Guide contents',

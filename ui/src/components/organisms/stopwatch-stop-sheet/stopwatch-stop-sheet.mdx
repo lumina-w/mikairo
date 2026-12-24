@@ -1,0 +1,419 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as StopwatchStopSheetStories from './stopwatch-stop-sheet.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={StopwatchStopSheetStories} />
+
+# StopwatchStopSheet
+
+## Overview
+
+**Status:** `beta`
+
+The stopwatch stop sheet closes a stopwatch run. It opens when the person presses Stop: it says what the run measured, lets them confirm or adjust the minutes to log, from 1 to 1440, and holds the other fields of the log the product passes. Save writes the log on the day the run started; Back returns to the run, which keeps going.
+
+StopwatchStopSheet is a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) that renders a [Text](?path=/docs/atoms-text--docs) paragraph with the measured time, a [Label](?path=/docs/atoms-label--docs) and a [Stepper](?path=/docs/molecules-stepper--docs) for the minutes, and two [Buttons](?path=/docs/atoms-button--docs): Back and Save. The other fields, such as a [NumberWithUnit](?path=/docs/molecules-numberwithunit--docs), a [ChipGroup](?path=/docs/molecules-chipgroup--docs) or a [FormField](?path=/docs/molecules-formfield--docs), and a [Banner](?path=/docs/molecules-banner--docs) with an error, come from the product.
+
+## When to use
+
+- **The end of a stopwatch run:** the person pressed Stop on the [StopwatchPanel](?path=/docs/organisms-stopwatchpanel--docs) and confirms what to log.
+- **A log written by hand, without a run:** Use a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with the fields of the log.
+- **Throwing the run away:** Use a [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) from Discard.
+
+## Anatomy
+
+1. **Sheet:** a [BottomSheet](?path=/docs/organisms-bottomsheet--docs) with the title and the X; a bottom sheet below 768 px, a modal from 768 px.
+2. **Banner:** an optional [Banner](?path=/docs/molecules-banner--docs) over the fields, such as the error of a run already closed.
+3. **Measured:** a [Text](?path=/docs/atoms-text--docs) paragraph in the `body` style that says what the run measured.
+4. **Minutes:** a visible [Label](?path=/docs/atoms-label--docs) and a large [Stepper](?path=/docs/molecules-stepper--docs) from 1 to 1440, starting at the measured minutes.
+5. **Fields:** what the product passes, in order: the main value when the minutes are the extra unit, the moment of a repeatable habit and the note.
+6. **Actions:** a ghost Back and a primary Save with a check, at equal widths in the footer.
+
+The parts are 16 px apart; the label sits 8 px over the stepper.
+
+<ThemePreview of={StopwatchStopSheetStories.Playground} layout="light" />
+
+## Variants
+
+The fields after the minutes follow the habit.
+
+### With a note
+
+The minutes and a note, the default for a habit measured in time.
+
+**When to use:** a habit counted in minutes that logs once a day.
+
+**When not to use:** a habit with more to log; pass its fields too.
+
+<ThemePreview of={StopwatchStopSheetStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Note', component: 'Molecules/FormField', value: 'multiline' }]}
+/>
+
+### Minutes only
+
+No fields after the minutes.
+
+**When to use:** a product that keeps the log to its duration.
+
+**When not to use:** a habit whose main value is not the minutes; pass a NumberWithUnit for it.
+
+<ThemePreview of={StopwatchStopSheetStories.MinutesOnly} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Minutes', component: 'Molecules/Stepper', value: 'size lg, 1 to 1440' }]}
+/>
+
+### With the moment
+
+A [ChipGroup](?path=/docs/molecules-chipgroup--docs) of one choice for the moment, then the note.
+
+**When to use:** a habit that repeats in the day, whose log names when it happened.
+
+**When not to use:** a habit logged once a day.
+
+<ThemePreview of={StopwatchStopSheetStories.WithMoment} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Moment', component: 'Molecules/ChipGroup', value: 'single' }]}
+/>
+
+## Sizes
+
+StopwatchStopSheet takes its size from the [BottomSheet](?path=/docs/organisms-bottomsheet--docs). The stepper is always the large one, so the minutes read at a glance.
+
+### Sheet
+
+The full width on the bottom edge, with the handle, below 768 px.
+
+**When to use:** phones.
+
+**When not to use:** a wide screen; the BottomSheet turns into a modal there.
+
+<ThemePreview of={StopwatchStopSheetStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap between parts', token: '--mk-space-4', utility: 'gap-4' },
+    { part: 'Gap under the label', token: '--mk-space-2', utility: 'gap-2' },
+  ]}
+/>
+
+### Modal
+
+Up to 480 px wide, centred, without the handle, from 768 px.
+
+**When to use:** tablets and desktops.
+
+**When not to use:** a phone; the sheet keeps the stepper in reach.
+
+<ThemePreview of={StopwatchStopSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Modal width', component: 'Organisms/BottomSheet', token: '--mk-container-modal' },
+  ]}
+/>
+
+## States
+
+At 1 minute the stepper's minus is blocked, and at 1440 its plus, each with its reason in a Tooltip. Enter in a field saves, like Save. The product owns `open` and `minutes`: Back, the X, Escape and the swipe call `onClose`, and the run keeps going.
+
+### Open
+
+The person pressed Stop; the minutes start at the measured ones.
+
+**When to use:** the run stopped and waits to be logged.
+
+**When not to use:** a run still counting; the StopwatchPanel shows it.
+
+<ThemePreview of={StopwatchStopSheetStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Save',
+      component: 'Atoms/Button',
+      token: '--mk-color-action',
+      value: 'primary, Check',
+    },
+  ]}
+/>
+
+### Saving
+
+`saving` is true: Save shows a spinner, is busy and ignores presses until the log is written.
+
+**When to use:** while the log is written.
+
+**When not to use:** to block Save for another reason; use `saveDisabled`.
+
+<ThemePreview of={StopwatchStopSheetStories.Saving} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Save, busy', component: 'Atoms/Button', value: 'loading' }]}
+/>
+
+### Save blocked
+
+`saveDisabled` is true: Save stays focusable, ignores presses and gives its reason in a Tooltip; the product shows the error in the banner.
+
+**When to use:** the run was closed elsewhere, or the API refused the log.
+
+**When not to use:** while saving; use `saving`.
+
+<ThemePreview of={StopwatchStopSheetStories.SaveBlocked} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Banner', component: 'Molecules/Banner', value: 'tone error' },
+    {
+      part: 'Save, blocked',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+## Responsive
+
+The [BottomSheet](?path=/docs/organisms-bottomsheet--docs) switches the shell by the screen width; the content stays one column.
+
+### Phone
+
+Below 768 px the sheet rises from the bottom edge, the full width, with the handle.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={StopwatchStopSheetStories.WithMoment} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Shell',
+      component: 'Organisms/BottomSheet',
+      token: '--mk-radius-sheet',
+      value: 'sheet, top corners',
+    },
+    { part: 'Sides', token: '--mk-space-5', utility: 'px-5' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the sheet turns into a modal up to 480 px wide, centred, without the handle.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={StopwatchStopSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Modal width',
+      token: '--mk-container-modal',
+      utility: 'md:max-w-(--mk-container-modal)',
+    },
+    { part: 'Padding', token: '--mk-space-6', utility: 'md:p-6' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px the modal keeps its 480 px; the page behind it does not change it.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={StopwatchStopSheetStories.Modal} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Modal width', token: '--mk-container-modal', value: '480 px' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Measured',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-font-size',
+      value: 'body',
+    },
+    {
+      part: 'Label',
+      component: 'Atoms/Label',
+      token: '--mk-text-style-label-font-size',
+      value: 'label',
+    },
+    { part: 'Gap between actions', token: '--mk-space-3', utility: 'gap-3' },
+  ]}
+/>
+
+## Props
+
+<PropsTable
+  of={StopwatchStopSheetStories}
+  requiredWhen={{
+    saveDisabledReason: 'When saveDisabled is true',
+    savingReason: 'When saving is true',
+  }}
+/>
+
+`title`, `closeLabel`, `measured`, `minutes`, `minutesLabel`, `minutesLabels`, `minutesValueText`, `saveLabel`, `cancelLabel`, `open`, `onClose`, `onMinutesChange` and `onSave` are required. `children` takes the other fields of the log and `banner` an error over them. `saving` and `saveDisabled` exclude each other, and each one needs its reason. `inline` renders the card in place for documentation previews only, as the phone sheet or the modal.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The sheet is a modal `dialog` named by its title; the minutes are named by their visible label, and the fields are in one form whose submit button is Save.
+- [1.3.2 Meaningful Sequence](https://www.w3.org/TR/WCAG22/#meaningful-sequence). The reading order is the visual order: the banner, the measured time, the minutes, the fields, then Back and Save.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrows change the minutes, Enter saves and Escape goes back to the run.
+- [3.3.4 Error Prevention (Legal, Financial, Data)](https://www.w3.org/TR/WCAG22/#error-prevention-legal-financial-data). Data the person submits can be checked and corrected before it is saved. The minutes start at the measured ones and can be adjusted, and Back returns to the run without logging anything.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name, role and value. The minutes are a `spinbutton` with their limits and their value said with the unit; a blocked Save is `aria-disabled` and described by its reason, and a saving one is `aria-busy`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>
+        Moves between the X, the minutes, the fields, Back and Save, cycling inside the sheet.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>↑</kbd> or <kbd>↓</kbd>
+      </td>
+      <td>On the minutes, adds or subtracts a minute.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>In a field, saves the log; on a button, runs it.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Goes back to the run without logging.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) and [spinbutton pattern](https://www.w3.org/WAI/ARIA/apg/patterns/spinbutton/).
+
+## Content
+
+- **Title:** what the sheet does, such as Log the run.
+- **Measured:** one sentence with the minutes and the habit (You timed 23 minutes of Read).
+- **Minutes label:** what the number is (Minutes to log), with the unit said by `minutesValueText`.
+- **Actions:** Back and Save; Back never says Cancel, since the run goes on.
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Start the minutes at the measured ones.
+        <PracticeExample>
+          <code>
+            {'<StopwatchStopSheet measured="You timed 23 minutes of Read." minutes={23} />'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Start the minutes at zero and make the person type them.
+        <PracticeExample>
+          <code>
+            {'<StopwatchStopSheet measured="You timed 23 minutes of Read." minutes={1} />'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the other fields as children, in the order of the log.
+        <PracticeExample>
+          <code>
+            {'<StopwatchStopSheet {...props}><ChipGroup label="Moment" /></StopwatchStopSheet>'}
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put a second minutes field in the children.
+        <PracticeExample>
+          <code>
+            {'<StopwatchStopSheet {...props}><Stepper aria-label="Minutes" /></StopwatchStopSheet>'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Block Save with its reason when the run is closed.
+        <PracticeExample>
+          <code>
+            {
+              '<StopwatchStopSheet saveDisabled saveDisabledReason="The run was closed on another device" />'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Write the reason as text next to Save.
+        <PracticeExample>
+          <code>{'<StopwatchStopSheet saveLabel="Save (closed on another device)" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the way back after the run.
+        <PracticeExample>
+          <code>{'<StopwatchStopSheet cancelLabel="Back" />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name it as if the run were thrown away.
+        <PracticeExample>
+          <code>{'<StopwatchStopSheet cancelLabel="Discard" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

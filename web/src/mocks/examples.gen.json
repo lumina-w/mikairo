@@ -13,55 +13,101 @@
     "path": "/meta/enums",
     "responses": {
       "200": {
-        "units": ["check", "times", "minutes", "hours", "liters", "milliliters", "grams"],
-        "frequencies": ["daily", "weekly", "monthly"],
+        "units": [
+          "yes_no",
+          "times",
+          "minutes",
+          "milliliters",
+          "grams",
+          "steps",
+          "meters",
+          "pages",
+          "words",
+          "kilocalories",
+          "money"
+        ],
+        "frequencies": ["daily", "weekly", "biweekly", "monthly", "quarterly"],
         "habit_kinds": ["positive", "negative"],
         "link_types": ["free", "calendar"],
-        "category_colors": [
-          "blue",
-          "indigo",
-          "violet",
-          "fuchsia",
-          "rose",
-          "orange",
-          "amber",
-          "lime",
-          "green",
-          "teal",
-          "cyan",
-          "slate"
-        ],
-        "milestone_thresholds": [7, 14, 30, 90, 180, 365],
+        "milestone_thresholds": {
+          "days": [7, 14, 30, 90, 180, 365],
+          "weeks": [4, 12, 26, 52],
+          "months": [3, 6, 12]
+        },
         "locales": ["es", "en"],
         "themes": ["light", "dark", "system"],
         "notification_types": [
           "milestone",
-          "habit_consolidated",
-          "weekly_report",
+          "report_ready",
           "calendar_sync_error",
           "calendar_link_broken"
         ],
         "limits": {
+          "habits_max": 100,
+          "subcategories_max": 30,
+          "labels_max": 50,
           "habit_title_max": 60,
-          "habit_description_max": 500,
-          "category_name_max": 40,
+          "habit_description_max": 280,
           "note_max": 280,
-          "checkins_per_day_max": 10,
-          "checkin_label_max": 24,
-          "quick_adds_max": 4,
           "reminders_per_habit_max": 10,
-          "import_max_bytes": 1048576,
-          "import_max_rows": 500,
           "sync_max_operations": 500
         },
         "gamification": {
-          "coins_per_minimum": 5,
-          "coins_per_target": 5,
+          "habit_coins": {
+            "daily": {
+              "minimum": 2,
+              "partial": 4,
+              "target": 6,
+              "failed": -4
+            },
+            "weekly": {
+              "minimum": 6,
+              "partial": 12,
+              "target": 18,
+              "failed": -12
+            },
+            "biweekly": {
+              "minimum": 12,
+              "partial": 24,
+              "target": 36,
+              "failed": -24
+            },
+            "monthly": {
+              "minimum": 24,
+              "partial": 48,
+              "target": 72,
+              "failed": -48
+            },
+            "quarterly": {
+              "minimum": 72,
+              "partial": 144,
+              "target": 216,
+              "failed": -144
+            }
+          },
+          "horizon_bonus_coins": 100,
           "streak_freeze_price": 100,
           "streak_freeze_window_hours": 48,
           "streak_freeze_max_available": 3
         },
-        "privacy_policy_version": "1"
+        "privacy_policy_version": "1",
+        "links": {
+          "es": {
+            "guide": "https://docs.mikairo.co/es/",
+            "terms": "https://mikairo.co/terminos",
+            "privacy": "https://mikairo.co/privacidad",
+            "data_protection": "https://mikairo.co/habeas-data"
+          },
+          "en": {
+            "guide": "https://docs.mikairo.co/en/",
+            "terms": "https://mikairo.co/en/terms",
+            "privacy": "https://mikairo.co/en/privacy",
+            "data_protection": "https://mikairo.co/en/data-protection"
+          }
+        },
+        "support_email": "contact@luminaw.co",
+        "currencies": ["cop", "usd"],
+        "moments": ["morning", "afternoon", "evening"]
       }
     }
   },
@@ -193,13 +239,17 @@
         "locale": "es",
         "timezone": "America/Bogota",
         "week_start_day": 0,
+        "week_starts": [],
         "theme": "system",
         "email_verified": true,
         "has_password": true,
         "sensitive_data_consent": true,
+        "privacy_policy_version": "1",
+        "privacy_policy_current": true,
+        "birth_date": "1996-04-12",
         "onboarding_completed_at": "2026-11-01T12:05:00Z",
         "notify_focus_phase_end": true,
-        "notify_weekly_report": true,
+        "notify_reports": true,
         "created_at": "2026-11-01T12:00:00Z",
         "updated_at": "2026-11-10T09:00:00Z"
       }
@@ -221,13 +271,17 @@
         "locale": "es",
         "timezone": "America/Bogota",
         "week_start_day": 0,
+        "week_starts": [],
         "theme": "system",
         "email_verified": true,
         "has_password": true,
         "sensitive_data_consent": true,
+        "privacy_policy_version": "1",
+        "privacy_policy_current": true,
+        "birth_date": "1996-04-12",
         "onboarding_completed_at": "2026-11-01T12:05:00Z",
         "notify_focus_phase_end": true,
-        "notify_weekly_report": true,
+        "notify_reports": true,
         "created_at": "2026-11-01T12:00:00Z",
         "updated_at": "2026-11-09T14:30:00Z"
       }
@@ -244,13 +298,17 @@
         "locale": "es",
         "timezone": "Europe/Madrid",
         "week_start_day": 6,
+        "week_starts": [],
         "theme": "system",
         "email_verified": true,
         "has_password": true,
         "sensitive_data_consent": true,
+        "privacy_policy_version": "1",
+        "privacy_policy_current": true,
+        "birth_date": "1996-04-12",
         "onboarding_completed_at": "2026-11-01T12:05:00Z",
         "notify_focus_phase_end": true,
-        "notify_weekly_report": true,
+        "notify_reports": true,
         "created_at": "2026-11-01T12:00:00Z",
         "updated_at": "2026-11-09T14:30:00Z"
       }
@@ -266,10 +324,75 @@
       }
     }
   },
+  "getOnboardingAnswers": {
+    "method": "GET",
+    "path": "/me/onboarding-answers",
+    "responses": {
+      "200": {
+        "intent": "both",
+        "focus_areas": ["health", "money"],
+        "experience_level": 4,
+        "main_obstacle": "forgetting",
+        "daily_minutes": "15",
+        "current_tracking": "none",
+        "updated_at": "2026-12-18T15:10:00Z"
+      }
+    }
+  },
+  "updateOnboardingAnswers": {
+    "method": "PATCH",
+    "path": "/me/onboarding-answers",
+    "responses": {
+      "200": {
+        "intent": "both",
+        "focus_areas": ["health", "money"],
+        "experience_level": null,
+        "main_obstacle": null,
+        "daily_minutes": null,
+        "current_tracking": null,
+        "updated_at": "2026-12-18T15:10:00Z"
+      }
+    }
+  },
+  "acceptPrivacyPolicy": {
+    "method": "POST",
+    "path": "/me/privacy-acceptance",
+    "responses": {
+      "200": {
+        "id": "0b9f3c4e-1d2a-4c8e-9a51-6f1e2d3c4b5a",
+        "email": "ana@example.com",
+        "display_name": "Ana",
+        "locale": "es",
+        "timezone": "America/Bogota",
+        "week_start_day": 0,
+        "week_starts": [],
+        "theme": "system",
+        "email_verified": true,
+        "has_password": true,
+        "sensitive_data_consent": true,
+        "privacy_policy_version": "1",
+        "privacy_policy_current": true,
+        "birth_date": "1996-04-12",
+        "onboarding_completed_at": "2026-11-01T12:05:00Z",
+        "notify_focus_phase_end": true,
+        "notify_reports": true,
+        "created_at": "2026-11-01T12:00:00Z",
+        "updated_at": "2026-11-09T14:30:00Z"
+      }
+    }
+  },
   "requestExport": {
     "method": "POST",
     "path": "/me/export",
     "responses": {
+      "200": {
+        "id": "7b27c39a-1a2c-497a-8f5a-6b7c8d9e0f1a",
+        "status": "pending",
+        "size_bytes": null,
+        "created_at": "2026-11-09T14:30:00Z",
+        "ready_at": null,
+        "expires_at": null
+      },
       "202": {
         "id": "7b27c39a-1a2c-497a-8f5a-6b7c8d9e0f1a",
         "status": "pending",
@@ -277,6 +400,20 @@
         "created_at": "2026-11-09T14:30:00Z",
         "ready_at": null,
         "expires_at": null
+      }
+    }
+  },
+  "getLatestExport": {
+    "method": "GET",
+    "path": "/me/exports/latest",
+    "responses": {
+      "200": {
+        "id": "7b27c39a-1a2c-497a-8f5a-6b7c8d9e0f1a",
+        "status": "ready",
+        "size_bytes": 48213,
+        "created_at": "2026-11-09T14:30:00Z",
+        "ready_at": "2026-11-09T14:31:05Z",
+        "expires_at": "2026-11-12T14:31:05Z"
       }
     }
   },
@@ -294,9 +431,275 @@
       }
     }
   },
-  "listCategories": {
+  "listLifeAreas": {
     "method": "GET",
-    "path": "/categories",
+    "path": "/life-areas",
+    "responses": {
+      "200": [
+        {
+          "key": "health",
+          "name_es": "Salud",
+          "name_en": "Health",
+          "description_es": "Salud física, mental y emocional.",
+          "description_en": "Physical, mental and emotional health."
+        }
+      ]
+    }
+  },
+  "getLifeAreaTree": {
+    "method": "GET",
+    "path": "/life-areas/tree",
+    "responses": {
+      "200": [
+        {
+          "key": "health",
+          "name_es": "Salud",
+          "name_en": "Health",
+          "description_es": "Salud física, mental y emocional.",
+          "description_en": "Physical, mental and emotional health.",
+          "categories": [
+            {
+              "key": "health.physical",
+              "name_es": "Física",
+              "name_en": "Physical",
+              "subcategories": [
+                {
+                  "id": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+                  "key": "health.physical.hydration",
+                  "category": "health.physical",
+                  "polarity": "build",
+                  "name_es": "Hidratación",
+                  "name_en": "Hydration",
+                  "created_locale": null,
+                  "is_custom": false,
+                  "allowed_units": ["milliliters", "times"],
+                  "default_unit": "milliliters",
+                  "suggestions": [
+                    {
+                      "unit": "milliliters",
+                      "minimum": 2000,
+                      "target": 3000,
+                      "serving": 250
+                    },
+                    {
+                      "unit": "times",
+                      "minimum": 1,
+                      "target": 3,
+                      "serving": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "createSubcategory": {
+    "method": "POST",
+    "path": "/subcategories",
+    "responses": {
+      "201": {
+        "id": "2b7e4c1a-9d3f-4e8b-a6c5-1f0e9d8c7b6a",
+        "key": null,
+        "category": "health.physical",
+        "polarity": "build",
+        "name_es": "Pilates",
+        "name_en": null,
+        "created_locale": "es",
+        "is_custom": true,
+        "allowed_units": [
+          "times",
+          "yes_no",
+          "minutes",
+          "milliliters",
+          "grams",
+          "steps",
+          "meters",
+          "pages",
+          "words",
+          "kilocalories",
+          "money"
+        ],
+        "default_unit": "times",
+        "suggestions": [
+          {
+            "unit": "times",
+            "minimum": 1,
+            "target": 3,
+            "serving": null
+          },
+          {
+            "unit": "yes_no",
+            "minimum": 1,
+            "target": 1,
+            "serving": null
+          },
+          {
+            "unit": "minutes",
+            "minimum": 15,
+            "target": 30,
+            "serving": null
+          },
+          {
+            "unit": "milliliters",
+            "minimum": 1500,
+            "target": 2000,
+            "serving": null
+          },
+          {
+            "unit": "grams",
+            "minimum": 100,
+            "target": 150,
+            "serving": null
+          },
+          {
+            "unit": "steps",
+            "minimum": 6000,
+            "target": 8000,
+            "serving": null
+          },
+          {
+            "unit": "meters",
+            "minimum": 2000,
+            "target": 3000,
+            "serving": null
+          },
+          {
+            "unit": "pages",
+            "minimum": 10,
+            "target": 20,
+            "serving": null
+          },
+          {
+            "unit": "words",
+            "minimum": 300,
+            "target": 500,
+            "serving": null
+          },
+          {
+            "unit": "kilocalories",
+            "minimum": null,
+            "target": null,
+            "serving": null
+          },
+          {
+            "unit": "money",
+            "minimum": null,
+            "target": null,
+            "serving": null
+          }
+        ]
+      }
+    }
+  },
+  "updateSubcategory": {
+    "method": "PATCH",
+    "path": "/subcategories/{id}",
+    "responses": {
+      "200": {
+        "id": "2b7e4c1a-9d3f-4e8b-a6c5-1f0e9d8c7b6a",
+        "key": null,
+        "category": "health.physical",
+        "polarity": "build",
+        "name_es": "Pilates",
+        "name_en": null,
+        "created_locale": "es",
+        "is_custom": true,
+        "allowed_units": [
+          "times",
+          "yes_no",
+          "minutes",
+          "milliliters",
+          "grams",
+          "steps",
+          "meters",
+          "pages",
+          "words",
+          "kilocalories",
+          "money"
+        ],
+        "default_unit": "times",
+        "suggestions": [
+          {
+            "unit": "times",
+            "minimum": 1,
+            "target": 3,
+            "serving": null
+          },
+          {
+            "unit": "yes_no",
+            "minimum": 1,
+            "target": 1,
+            "serving": null
+          },
+          {
+            "unit": "minutes",
+            "minimum": 15,
+            "target": 30,
+            "serving": null
+          },
+          {
+            "unit": "milliliters",
+            "minimum": 1500,
+            "target": 2000,
+            "serving": null
+          },
+          {
+            "unit": "grams",
+            "minimum": 100,
+            "target": 150,
+            "serving": null
+          },
+          {
+            "unit": "steps",
+            "minimum": 6000,
+            "target": 8000,
+            "serving": null
+          },
+          {
+            "unit": "meters",
+            "minimum": 2000,
+            "target": 3000,
+            "serving": null
+          },
+          {
+            "unit": "pages",
+            "minimum": 10,
+            "target": 20,
+            "serving": null
+          },
+          {
+            "unit": "words",
+            "minimum": 300,
+            "target": 500,
+            "serving": null
+          },
+          {
+            "unit": "kilocalories",
+            "minimum": null,
+            "target": null,
+            "serving": null
+          },
+          {
+            "unit": "money",
+            "minimum": null,
+            "target": null,
+            "serving": null
+          }
+        ]
+      }
+    }
+  },
+  "deleteSubcategory": {
+    "method": "DELETE",
+    "path": "/subcategories/{id}",
+    "responses": {}
+  },
+  "listLabels": {
+    "method": "GET",
+    "path": "/labels",
     "responses": {
       "200": {
         "count": 1,
@@ -304,66 +707,51 @@
         "previous": null,
         "results": [
           {
-            "id": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-            "name": "Health",
-            "color": "teal",
-            "sort_order": 0,
+            "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
+            "name": "Mañana",
+            "name_alt": "Morning",
+            "created_locale": "es",
             "habits_count": 2,
-            "created_at": "2026-11-01T12:05:00Z",
-            "updated_at": "2026-11-01T12:05:00Z"
+            "created_at": "2026-12-18T12:05:00Z",
+            "updated_at": "2026-12-18T12:05:00Z"
           }
         ]
       }
     }
   },
-  "createCategory": {
+  "createLabel": {
     "method": "POST",
-    "path": "/categories",
+    "path": "/labels",
     "responses": {
       "201": {
-        "id": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-        "name": "Health",
-        "color": "teal",
-        "sort_order": 0,
+        "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
+        "name": "Mañana",
+        "name_alt": "Morning",
+        "created_locale": "es",
         "habits_count": 2,
-        "created_at": "2026-11-01T12:05:00Z",
-        "updated_at": "2026-11-01T12:05:00Z"
+        "created_at": "2026-12-18T12:05:00Z",
+        "updated_at": "2026-12-18T12:05:00Z"
       }
     }
   },
-  "getCategory": {
-    "method": "GET",
-    "path": "/categories/{id}",
-    "responses": {
-      "200": {
-        "id": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-        "name": "Health",
-        "color": "teal",
-        "sort_order": 0,
-        "habits_count": 2,
-        "created_at": "2026-11-01T12:05:00Z",
-        "updated_at": "2026-11-01T12:05:00Z"
-      }
-    }
-  },
-  "updateCategory": {
+  "updateLabel": {
     "method": "PATCH",
-    "path": "/categories/{id}",
+    "path": "/labels/{id}",
     "responses": {
       "200": {
-        "id": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-        "name": "Health",
-        "color": "blue",
-        "sort_order": 0,
+        "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
+        "name": "Mañana",
+        "name_alt": "Morning",
+        "created_locale": "es",
         "habits_count": 2,
-        "created_at": "2026-11-01T12:05:00Z",
-        "updated_at": "2026-11-01T12:05:00Z"
+        "created_at": "2026-12-18T12:05:00Z",
+        "updated_at": "2026-12-18T12:05:00Z"
       }
     }
   },
-  "deleteCategory": {
+  "deleteLabel": {
     "method": "DELETE",
-    "path": "/categories/{id}",
+    "path": "/labels/{id}",
     "responses": {}
   },
   "listHabits": {
@@ -377,30 +765,62 @@
         "results": [
           {
             "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-            "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+            "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
             "kind": "positive",
+            "label": null,
+            "goal": null,
             "title": "Drink water",
             "description": null,
             "link_type": "free",
             "calendar_series": null,
             "calendar_series_detail": null,
             "calendar_link_broken": false,
-            "unit": "liters",
-            "minimum": 1.5,
-            "target": 2,
+            "unit": "milliliters",
+            "currency": null,
+            "extra_unit": null,
+            "minimum": 2000,
+            "target": 3000,
+            "repeatable": true,
+            "serving": 250,
+            "moments": null,
             "frequency": "daily",
             "schedule_days": null,
             "times_per_period": null,
-            "checkins_per_day": 1,
-            "checkin_labels": null,
-            "quick_adds": [0.25, 0.5],
+            "monthly_mode": null,
+            "nth_week": null,
+            "month_days": null,
+            "recurrence_end": "never",
+            "end_date": null,
+            "end_count": null,
+            "start_date": "2026-11-01",
+            "horizon_days": 30,
+            "current_horizon": {
+              "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+              "goal": null,
+              "start_date": "2026-11-01",
+              "end_date": "2026-11-30",
+              "result": "open",
+              "compliance_pct": null,
+              "closed_at": null,
+              "archive_offered_at": null
+            },
+            "streaks": [
+              {
+                "horizon": "day",
+                "current": 6,
+                "best": 12,
+                "started_on": "2026-11-03"
+              },
+              {
+                "horizon": "week",
+                "current": 1,
+                "best": 2,
+                "started_on": "2026-11-02"
+              }
+            ],
             "scheduled_config": null,
             "status": "active",
             "archived_at": null,
-            "archived_reason": null,
-            "keep_logging": true,
-            "current_streak": 6,
-            "best_streak": 12,
             "sort_order": 0,
             "reminders_count": 1,
             "created_at": "2026-11-01T12:10:00Z",
@@ -408,8 +828,10 @@
           },
           {
             "id": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
-            "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+            "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
             "kind": "positive",
+            "label": null,
+            "goal": null,
             "title": "Deep work",
             "description": null,
             "link_type": "calendar",
@@ -421,22 +843,52 @@
               "is_active": true
             },
             "calendar_link_broken": false,
-            "unit": "hours",
-            "minimum": 2,
-            "target": 4,
+            "unit": "minutes",
+            "currency": null,
+            "extra_unit": null,
+            "minimum": 60,
+            "target": 90,
+            "repeatable": false,
+            "serving": null,
+            "moments": null,
             "frequency": "daily",
             "schedule_days": null,
             "times_per_period": null,
-            "checkins_per_day": 1,
-            "checkin_labels": null,
-            "quick_adds": null,
+            "monthly_mode": null,
+            "nth_week": null,
+            "month_days": null,
+            "recurrence_end": "never",
+            "end_date": null,
+            "end_count": null,
+            "start_date": "2026-11-01",
+            "horizon_days": 30,
+            "current_horizon": {
+              "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+              "goal": null,
+              "start_date": "2026-11-01",
+              "end_date": "2026-11-30",
+              "result": "open",
+              "compliance_pct": null,
+              "closed_at": null,
+              "archive_offered_at": null
+            },
+            "streaks": [
+              {
+                "horizon": "day",
+                "current": 3,
+                "best": 3,
+                "started_on": "2026-11-03"
+              },
+              {
+                "horizon": "week",
+                "current": 1,
+                "best": 2,
+                "started_on": "2026-11-02"
+              }
+            ],
             "scheduled_config": null,
             "status": "active",
             "archived_at": null,
-            "archived_reason": null,
-            "keep_logging": true,
-            "current_streak": 3,
-            "best_streak": 3,
             "sort_order": 0,
             "reminders_count": 1,
             "created_at": "2026-11-01T12:10:00Z",
@@ -452,30 +904,62 @@
     "responses": {
       "201": {
         "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-        "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+        "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
         "kind": "positive",
+        "label": null,
+        "goal": null,
         "title": "Drink water",
         "description": null,
         "link_type": "free",
         "calendar_series": null,
         "calendar_series_detail": null,
         "calendar_link_broken": false,
-        "unit": "liters",
-        "minimum": 1.5,
-        "target": 2,
+        "unit": "milliliters",
+        "currency": null,
+        "extra_unit": null,
+        "minimum": 2000,
+        "target": 3000,
+        "repeatable": true,
+        "serving": 250,
+        "moments": null,
         "frequency": "daily",
         "schedule_days": null,
         "times_per_period": null,
-        "checkins_per_day": 1,
-        "checkin_labels": null,
-        "quick_adds": [0.25, 0.5],
+        "monthly_mode": null,
+        "nth_week": null,
+        "month_days": null,
+        "recurrence_end": "never",
+        "end_date": null,
+        "end_count": null,
+        "start_date": "2026-11-01",
+        "horizon_days": 30,
+        "current_horizon": {
+          "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+          "goal": null,
+          "start_date": "2026-11-01",
+          "end_date": "2026-11-30",
+          "result": "open",
+          "compliance_pct": null,
+          "closed_at": null,
+          "archive_offered_at": null
+        },
+        "streaks": [
+          {
+            "horizon": "day",
+            "current": 6,
+            "best": 12,
+            "started_on": "2026-11-03"
+          },
+          {
+            "horizon": "week",
+            "current": 1,
+            "best": 2,
+            "started_on": "2026-11-02"
+          }
+        ],
         "scheduled_config": null,
         "status": "active",
         "archived_at": null,
-        "archived_reason": null,
-        "keep_logging": true,
-        "current_streak": 6,
-        "best_streak": 12,
         "sort_order": 0,
         "reminders_count": 1,
         "created_at": "2026-11-01T12:10:00Z",
@@ -489,30 +973,62 @@
     "responses": {
       "200": {
         "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-        "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+        "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
         "kind": "positive",
+        "label": null,
+        "goal": null,
         "title": "Drink water",
         "description": null,
         "link_type": "free",
         "calendar_series": null,
         "calendar_series_detail": null,
         "calendar_link_broken": false,
-        "unit": "liters",
-        "minimum": 1.5,
-        "target": 2,
+        "unit": "milliliters",
+        "currency": null,
+        "extra_unit": null,
+        "minimum": 2000,
+        "target": 3000,
+        "repeatable": true,
+        "serving": 250,
+        "moments": null,
         "frequency": "daily",
         "schedule_days": null,
         "times_per_period": null,
-        "checkins_per_day": 1,
-        "checkin_labels": null,
-        "quick_adds": [0.25, 0.5],
+        "monthly_mode": null,
+        "nth_week": null,
+        "month_days": null,
+        "recurrence_end": "never",
+        "end_date": null,
+        "end_count": null,
+        "start_date": "2026-11-01",
+        "horizon_days": 30,
+        "current_horizon": {
+          "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+          "goal": null,
+          "start_date": "2026-11-01",
+          "end_date": "2026-11-30",
+          "result": "open",
+          "compliance_pct": null,
+          "closed_at": null,
+          "archive_offered_at": null
+        },
+        "streaks": [
+          {
+            "horizon": "day",
+            "current": 6,
+            "best": 12,
+            "started_on": "2026-11-03"
+          },
+          {
+            "horizon": "week",
+            "current": 1,
+            "best": 2,
+            "started_on": "2026-11-02"
+          }
+        ],
         "scheduled_config": null,
         "status": "active",
         "archived_at": null,
-        "archived_reason": null,
-        "keep_logging": true,
-        "current_streak": 6,
-        "best_streak": 12,
         "sort_order": 0,
         "reminders_count": 1,
         "created_at": "2026-11-01T12:10:00Z",
@@ -526,39 +1042,73 @@
     "responses": {
       "200": {
         "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-        "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+        "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
         "kind": "positive",
+        "label": null,
+        "goal": null,
         "title": "Drink water",
         "description": null,
         "link_type": "free",
         "calendar_series": null,
         "calendar_series_detail": null,
         "calendar_link_broken": false,
-        "unit": "liters",
-        "minimum": 1.5,
-        "target": 2,
+        "unit": "milliliters",
+        "currency": null,
+        "extra_unit": null,
+        "minimum": 2000,
+        "target": 3000,
+        "repeatable": true,
+        "serving": 250,
+        "moments": null,
         "frequency": "daily",
         "schedule_days": null,
         "times_per_period": null,
-        "checkins_per_day": 1,
-        "checkin_labels": null,
-        "quick_adds": [0.25, 0.5],
+        "monthly_mode": null,
+        "nth_week": null,
+        "month_days": null,
+        "recurrence_end": "never",
+        "end_date": null,
+        "end_count": null,
+        "start_date": "2026-11-01",
+        "horizon_days": 30,
+        "current_horizon": {
+          "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+          "goal": null,
+          "start_date": "2026-11-01",
+          "end_date": "2026-11-30",
+          "result": "open",
+          "compliance_pct": null,
+          "closed_at": null,
+          "archive_offered_at": null
+        },
+        "streaks": [
+          {
+            "horizon": "day",
+            "current": 6,
+            "best": 12,
+            "started_on": "2026-11-03"
+          },
+          {
+            "horizon": "week",
+            "current": 1,
+            "best": 2,
+            "started_on": "2026-11-02"
+          }
+        ],
         "scheduled_config": {
-          "unit": "liters",
-          "minimum": 2,
-          "target": 2.5,
+          "minimum": 2500,
+          "target": 3000,
+          "serving": 250,
           "frequency": "daily",
           "schedule_days": null,
           "times_per_period": null,
-          "checkins_per_day": 1,
+          "monthly_mode": null,
+          "nth_week": null,
+          "month_days": null,
           "effective_from": "2026-11-10"
         },
         "status": "active",
         "archived_at": null,
-        "archived_reason": null,
-        "keep_logging": true,
-        "current_streak": 6,
-        "best_streak": 12,
         "sort_order": 0,
         "reminders_count": 1,
         "created_at": "2026-11-01T12:10:00Z",
@@ -577,30 +1127,62 @@
     "responses": {
       "200": {
         "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-        "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+        "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
         "kind": "positive",
+        "label": null,
+        "goal": null,
         "title": "Drink water",
         "description": null,
         "link_type": "free",
         "calendar_series": null,
         "calendar_series_detail": null,
         "calendar_link_broken": false,
-        "unit": "liters",
-        "minimum": 1.5,
-        "target": 2,
+        "unit": "milliliters",
+        "currency": null,
+        "extra_unit": null,
+        "minimum": 2000,
+        "target": 3000,
+        "repeatable": true,
+        "serving": 250,
+        "moments": null,
         "frequency": "daily",
         "schedule_days": null,
         "times_per_period": null,
-        "checkins_per_day": 1,
-        "checkin_labels": null,
-        "quick_adds": [0.25, 0.5],
+        "monthly_mode": null,
+        "nth_week": null,
+        "month_days": null,
+        "recurrence_end": "never",
+        "end_date": null,
+        "end_count": null,
+        "start_date": "2026-11-01",
+        "horizon_days": 30,
+        "current_horizon": {
+          "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+          "goal": null,
+          "start_date": "2026-11-01",
+          "end_date": "2026-11-30",
+          "result": "open",
+          "compliance_pct": null,
+          "closed_at": null,
+          "archive_offered_at": null
+        },
+        "streaks": [
+          {
+            "horizon": "day",
+            "current": 6,
+            "best": 12,
+            "started_on": "2026-11-03"
+          },
+          {
+            "horizon": "week",
+            "current": 1,
+            "best": 2,
+            "started_on": "2026-11-02"
+          }
+        ],
         "scheduled_config": null,
         "status": "archived",
         "archived_at": "2026-11-09T14:30:00Z",
-        "archived_reason": "manual",
-        "keep_logging": true,
-        "current_streak": 6,
-        "best_streak": 12,
         "sort_order": 0,
         "reminders_count": 1,
         "created_at": "2026-11-01T12:10:00Z",
@@ -614,30 +1196,62 @@
     "responses": {
       "200": {
         "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-        "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
+        "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
         "kind": "positive",
+        "label": null,
+        "goal": null,
         "title": "Drink water",
         "description": null,
         "link_type": "free",
         "calendar_series": null,
         "calendar_series_detail": null,
         "calendar_link_broken": false,
-        "unit": "liters",
-        "minimum": 1.5,
-        "target": 2,
+        "unit": "milliliters",
+        "currency": null,
+        "extra_unit": null,
+        "minimum": 2000,
+        "target": 3000,
+        "repeatable": true,
+        "serving": 250,
+        "moments": null,
         "frequency": "daily",
         "schedule_days": null,
         "times_per_period": null,
-        "checkins_per_day": 1,
-        "checkin_labels": null,
-        "quick_adds": [0.25, 0.5],
+        "monthly_mode": null,
+        "nth_week": null,
+        "month_days": null,
+        "recurrence_end": "never",
+        "end_date": null,
+        "end_count": null,
+        "start_date": "2026-11-01",
+        "horizon_days": 30,
+        "current_horizon": {
+          "id": "0e1d2c3b-4a59-4687-9a8b-7c6d5e4f3a2b",
+          "goal": null,
+          "start_date": "2026-11-01",
+          "end_date": "2026-11-30",
+          "result": "open",
+          "compliance_pct": null,
+          "closed_at": null,
+          "archive_offered_at": null
+        },
+        "streaks": [
+          {
+            "horizon": "day",
+            "current": 6,
+            "best": 12,
+            "started_on": "2026-11-03"
+          },
+          {
+            "horizon": "week",
+            "current": 1,
+            "best": 2,
+            "started_on": "2026-11-02"
+          }
+        ],
         "scheduled_config": null,
         "status": "active",
         "archived_at": null,
-        "archived_reason": null,
-        "keep_logging": true,
-        "current_streak": 6,
-        "best_streak": 12,
         "sort_order": 0,
         "reminders_count": 1,
         "created_at": "2026-11-01T12:10:00Z",
@@ -659,7 +1273,7 @@
         "periods_met_target": 2,
         "periods_protected": 0,
         "compliance_rate": 0.86,
-        "total_value": 11.2,
+        "total_value": 11200,
         "average_per_period": 1.6,
         "focus": null,
         "current_streak": 6,
@@ -668,7 +1282,7 @@
           {
             "period_start": "2026-11-08",
             "period_end": "2026-11-08",
-            "total_value": 1.6,
+            "total_value": 1600,
             "met_minimum": true,
             "met_target": false,
             "protected_by_freeze": false,
@@ -690,23 +1304,31 @@
           {
             "id": "ae5a6c7d-8f9b-4cad-9e2f-3a4b5c6d7e8f",
             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+            "horizon": "day",
+            "is_primary": true,
             "period_start": "2026-11-08",
             "period_end": "2026-11-08",
-            "total_value": 1.6,
-            "qualifying_days": null,
+            "state": "minimum",
+            "total_value": 1600,
+            "due_occurrences": 1,
+            "met_occurrences": 1,
+            "target_occurrences": 0,
+            "compliance_pct": 100,
             "met_minimum": true,
             "met_target": false,
             "protected_by_freeze": false,
             "streak_after": 6,
             "freeze_deadline": null,
             "config": {
-              "unit": "liters",
-              "minimum": 1.5,
-              "target": 2,
+              "minimum": 2500,
+              "target": 3000,
+              "serving": 250,
               "frequency": "daily",
               "schedule_days": null,
               "times_per_period": null,
-              "checkins_per_day": 1,
+              "monthly_mode": null,
+              "nth_week": null,
+              "month_days": null,
               "effective_from": "2026-11-01"
             },
             "evaluated_at": "2026-11-09T05:05:10Z",
@@ -785,10 +1407,10 @@
             "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
             "local_date": "2026-11-09",
-            "value": 0.5,
-            "checkin_index": null,
-            "negative_status": null,
-            "source": "quick",
+            "value": 500,
+            "extra_value": null,
+            "moment": null,
+            "source": "serving",
             "note": null,
             "client_created_at": "2026-11-09T13:58:12Z",
             "is_deleted": false,
@@ -807,10 +1429,10 @@
         "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
         "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
         "local_date": "2026-11-09",
-        "value": 0.5,
-        "checkin_index": null,
-        "negative_status": null,
-        "source": "quick",
+        "value": 500,
+        "extra_value": null,
+        "moment": null,
+        "source": "serving",
         "note": null,
         "client_created_at": "2026-11-09T13:58:12Z",
         "is_deleted": false,
@@ -821,10 +1443,10 @@
         "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
         "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
         "local_date": "2026-11-09",
-        "value": 0.5,
-        "checkin_index": null,
-        "negative_status": null,
-        "source": "quick",
+        "value": 500,
+        "extra_value": null,
+        "moment": null,
+        "source": "serving",
         "note": null,
         "client_created_at": "2026-11-09T13:58:12Z",
         "is_deleted": false,
@@ -841,10 +1463,10 @@
         "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
         "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
         "local_date": "2026-11-09",
-        "value": 0.75,
-        "checkin_index": null,
-        "negative_status": null,
-        "source": "quick",
+        "value": 750,
+        "extra_value": null,
+        "moment": null,
+        "source": "serving",
         "note": null,
         "client_created_at": "2026-11-09T13:58:12Z",
         "is_deleted": false,
@@ -929,33 +1551,41 @@
               "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
               "title": "Drink water",
               "kind": "positive",
-              "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-              "category_color": "teal",
-              "unit": "liters",
+              "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+              "category": "health.physical",
+              "area": "health",
+              "label": null,
+              "unit": "milliliters",
+              "frequency": "daily",
               "link_type": "free",
               "status": "active",
-              "calendar_link_broken": false
+              "calendar_link_broken": false,
+              "currency": null,
+              "extra_unit": null,
+              "repeatable": true,
+              "serving": 250,
+              "moments": null,
+              "start_date": "2026-10-26"
             },
             "is_due_today": true,
             "priority": 10,
             "period": {
+              "horizon": "day",
               "period_start": "2026-11-09",
               "period_end": "2026-11-09",
-              "total_value": 0.5,
-              "minimum": 1.5,
-              "target": 2,
-              "qualifying_days": null,
-              "required_days": null,
+              "total_value": 500,
+              "minimum": 1500,
+              "target": 2000,
+              "due_occurrences": 1,
+              "met_occurrences": 0,
               "met_minimum": false,
               "met_target": false,
               "at_risk": false
             },
             "today": {
-              "total_value": 0.5,
+              "total_value": 500,
               "logs_count": 1,
-              "checkins_done": [],
-              "checkins_per_day": 1,
-              "negative_status": null,
+              "day_state": "partial",
               "focused_minutes": null
             },
             "streak": {
@@ -1006,9 +1636,12 @@
               "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
               "title": "Drink water",
               "kind": "positive",
-              "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-              "category_color": "teal",
-              "unit": "liters",
+              "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+              "category": "health.physical",
+              "area": "health",
+              "label": null,
+              "unit": "milliliters",
+              "frequency": "daily",
               "link_type": "free",
               "status": "active",
               "calendar_link_broken": false
@@ -1017,7 +1650,7 @@
               {
                 "date": "2026-11-09",
                 "status": "pending",
-                "total_value": 0.5,
+                "total_value": 500,
                 "logs_count": 1
               },
               {
@@ -1060,7 +1693,7 @@
             "counters": {
               "due_days": 7,
               "met_days": 0,
-              "total_value": 0.5,
+              "total_value": 500,
               "met_minimum": false,
               "met_target": false
             }
@@ -1104,24 +1737,27 @@
               "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
               "title": "Drink water",
               "kind": "positive",
-              "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-              "category_color": "teal",
-              "unit": "liters",
+              "subcategory": "7f6e5d4c-3b2a-4190-8e7d-6c5b4a392817",
+              "category": "health.physical",
+              "area": "health",
+              "label": null,
+              "unit": "milliliters",
+              "frequency": "daily",
               "link_type": "free",
               "status": "active",
               "calendar_link_broken": false
             },
             "status": "pending",
-            "total_value": 0.5,
+            "total_value": 500,
             "logs": [
               {
                 "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
                 "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
                 "local_date": "2026-11-09",
-                "value": 0.5,
-                "checkin_index": null,
-                "negative_status": null,
-                "source": "quick",
+                "value": 500,
+                "extra_value": null,
+                "moment": null,
+                "source": "serving",
                 "note": null,
                 "client_created_at": "2026-11-09T13:58:12Z",
                 "is_deleted": false,
@@ -1165,10 +1801,10 @@
               "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
               "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
               "local_date": "2026-11-09",
-              "value": 0.5,
-              "checkin_index": null,
-              "negative_status": null,
-              "source": "quick",
+              "value": 500,
+              "extra_value": null,
+              "moment": null,
+              "source": "serving",
               "note": null,
               "client_created_at": "2026-11-09T13:58:12Z",
               "is_deleted": false,
@@ -1206,10 +1842,10 @@
               "id": "9d4f5b6c-7e8a-4b9c-8d1e-2f3a4b5c6d7e",
               "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
               "local_date": "2026-11-09",
-              "value": 0.5,
-              "checkin_index": null,
-              "negative_status": null,
-              "source": "quick",
+              "value": 500,
+              "extra_value": null,
+              "moment": null,
+              "source": "serving",
               "note": null,
               "client_created_at": "2026-11-09T13:58:12Z",
               "is_deleted": false,
@@ -1218,8 +1854,8 @@
             }
           },
           {
-            "entity": "category",
-            "id": "7b2d3f4a-5c6e-4f7a-9b8c-0d1e2f3a4b5c",
+            "entity": "label",
+            "id": "5c3d2e1f-0a9b-4c8d-b7e6-f5a4b3c2d1e0",
             "op": "delete",
             "change_seq": 8813,
             "data": null
@@ -1227,193 +1863,6 @@
         ],
         "next_cursor": "eyJzIjo4ODEzfQ",
         "has_more": false
-      }
-    }
-  },
-  "getDashboardSummary": {
-    "method": "GET",
-    "path": "/dashboard/summary",
-    "responses": {
-      "200": {
-        "period": "month",
-        "range_start": "2026-11-01",
-        "range_end": "2026-11-30",
-        "compliance_rate": 0.78,
-        "periods_due": 45,
-        "periods_met": 35,
-        "periods_met_target": 12,
-        "habits_active": 5,
-        "habits_at_risk": 1,
-        "longest_current_streak": {
-          "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-          "title": "Drink water",
-          "streak": 6,
-          "frequency": "daily"
-        },
-        "coins_earned": 210,
-        "coins_balance": 145,
-        "focus_minutes": 640
-      }
-    }
-  },
-  "getDashboardHabits": {
-    "method": "GET",
-    "path": "/dashboard/habits",
-    "responses": {
-      "200": {
-        "period": "month",
-        "range_start": "2026-11-01",
-        "range_end": "2026-11-30",
-        "habits": [
-          {
-            "habit": {
-              "id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-              "title": "Drink water",
-              "kind": "positive",
-              "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-              "category_color": "teal",
-              "unit": "liters",
-              "link_type": "free",
-              "status": "active",
-              "calendar_link_broken": false
-            },
-            "compliance_rate": 0.86,
-            "periods_due": 9,
-            "periods_met": 8,
-            "periods_met_target": 3,
-            "current_streak": 6,
-            "at_risk": false
-          }
-        ]
-      }
-    }
-  },
-  "getDashboardCategories": {
-    "method": "GET",
-    "path": "/dashboard/categories",
-    "responses": {
-      "200": {
-        "period": "month",
-        "range_start": "2026-11-01",
-        "range_end": "2026-11-30",
-        "categories": [
-          {
-            "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-            "name": "Health",
-            "color": "teal",
-            "compliance_rate": 0.8,
-            "periods_due": 20,
-            "periods_met": 16
-          }
-        ]
-      }
-    }
-  },
-  "getDashboardTrend": {
-    "method": "GET",
-    "path": "/dashboard/trend",
-    "responses": {
-      "200": {
-        "period": "month",
-        "range_start": "2026-11-01",
-        "range_end": "2026-11-30",
-        "weeks": [
-          {
-            "week_start": "2026-11-02",
-            "week_number": 45,
-            "compliance_rate": 0.75,
-            "periods_due": 20,
-            "periods_met": 15
-          }
-        ]
-      }
-    }
-  },
-  "getDashboardHeatmap": {
-    "method": "GET",
-    "path": "/dashboard/heatmap",
-    "responses": {
-      "200": {
-        "year": 2026,
-        "days": [
-          {
-            "date": "2026-11-08",
-            "due": 3,
-            "met": 2,
-            "completion_rate": 0.67,
-            "level": 3
-          }
-        ]
-      }
-    }
-  },
-  "getDashboardPlannedVsLogged": {
-    "method": "GET",
-    "path": "/dashboard/planned-vs-logged",
-    "responses": {
-      "200": {
-        "period": "month",
-        "range_start": "2026-11-01",
-        "range_end": "2026-11-30",
-        "total": {
-          "planned_minutes": 960,
-          "timer_minutes": 600,
-          "manual_minutes": 40
-        },
-        "habits": [
-          {
-            "habit": {
-              "id": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
-              "title": "Deep work",
-              "kind": "positive",
-              "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-              "category_color": "teal",
-              "unit": "hours",
-              "link_type": "calendar",
-              "status": "active",
-              "calendar_link_broken": false
-            },
-            "planned_minutes": 960,
-            "timer_minutes": 600,
-            "manual_minutes": 40
-          }
-        ]
-      }
-    }
-  },
-  "getDashboardFocus": {
-    "method": "GET",
-    "path": "/dashboard/focus",
-    "responses": {
-      "200": {
-        "period": "month",
-        "range_start": "2026-11-01",
-        "range_end": "2026-11-30",
-        "by_habit": [
-          {
-            "habit": {
-              "id": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
-              "title": "Deep work",
-              "kind": "positive",
-              "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-              "category_color": "teal",
-              "unit": "hours",
-              "link_type": "calendar",
-              "status": "active",
-              "calendar_link_broken": false
-            },
-            "minutes": 640,
-            "sessions": 9
-          }
-        ],
-        "by_category": [
-          {
-            "category": "6a1c2e3f-4b5d-4e6f-8a7b-9c0d1e2f3a4b",
-            "name": "Health",
-            "color": "teal",
-            "minutes": 640
-          }
-        ]
       }
     }
   },
@@ -1550,6 +1999,519 @@
       ]
     }
   },
+  "listGoals": {
+    "method": "GET",
+    "path": "/goals",
+    "responses": {
+      "200": [
+        {
+          "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+          "horizon": "monthly",
+          "period_start": "2026-12-01",
+          "period_end": "2026-12-31",
+          "area": "health",
+          "parent": null,
+          "title": "Correr una carrera de diez kilómetros",
+          "why": "Quiero sentirme fuerte",
+          "verification": "El registro oficial de la carrera",
+          "notes": null,
+          "first_day": "2026-12-01",
+          "deadline": "2026-12-31",
+          "closing_ends_on": "2027-01-03",
+          "status": "active",
+          "progress_pct": 0,
+          "expected_pct": 0,
+          "coins": null,
+          "closed_at": null,
+          "rescheduled_to": null,
+          "metrics": [
+            {
+              "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+              "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+              "title": "Kilómetros por semana",
+              "kind": "outcome",
+              "process_source": null,
+              "habit": null,
+              "unit": "meters",
+              "currency": null,
+              "direction": "up",
+              "start_value": 5000,
+              "minimum": 15000,
+              "target": 25000,
+              "current_value": 5000,
+              "progress_pct": 0,
+              "reached_minimum": false,
+              "reached_target": false,
+              "sort_order": 0,
+              "created_at": "2026-11-28T12:00:00Z",
+              "updated_at": "2026-11-28T12:00:00Z"
+            }
+          ],
+          "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+          "subgoals": [],
+          "created_at": "2026-11-28T12:00:00Z",
+          "updated_at": "2026-11-28T12:00:00Z"
+        }
+      ]
+    }
+  },
+  "createGoal": {
+    "method": "POST",
+    "path": "/goals",
+    "responses": {
+      "201": {
+        "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "horizon": "monthly",
+        "period_start": "2026-12-01",
+        "period_end": "2026-12-31",
+        "area": "health",
+        "parent": null,
+        "title": "Correr una carrera de diez kilómetros",
+        "why": "Quiero sentirme fuerte",
+        "verification": "El registro oficial de la carrera",
+        "notes": null,
+        "first_day": "2026-12-01",
+        "deadline": "2026-12-31",
+        "closing_ends_on": "2027-01-03",
+        "status": "active",
+        "progress_pct": 0,
+        "expected_pct": 0,
+        "coins": null,
+        "closed_at": null,
+        "rescheduled_to": null,
+        "metrics": [
+          {
+            "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+            "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "title": "Kilómetros por semana",
+            "kind": "outcome",
+            "process_source": null,
+            "habit": null,
+            "unit": "meters",
+            "currency": null,
+            "direction": "up",
+            "start_value": 5000,
+            "minimum": 15000,
+            "target": 25000,
+            "current_value": 5000,
+            "progress_pct": 0,
+            "reached_minimum": false,
+            "reached_target": false,
+            "sort_order": 0,
+            "created_at": "2026-11-28T12:00:00Z",
+            "updated_at": "2026-11-28T12:00:00Z"
+          }
+        ],
+        "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+        "subgoals": [],
+        "created_at": "2026-11-28T12:00:00Z",
+        "updated_at": "2026-11-28T12:00:00Z"
+      }
+    }
+  },
+  "listGoalLocks": {
+    "method": "GET",
+    "path": "/goals/locks",
+    "responses": {
+      "200": [
+        {
+          "horizon": "monthly",
+          "price": 150,
+          "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+          "created_at": "2027-01-01T05:00:00Z"
+        }
+      ]
+    }
+  },
+  "getGoal": {
+    "method": "GET",
+    "path": "/goals/{id}",
+    "responses": {
+      "200": {
+        "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "horizon": "monthly",
+        "period_start": "2026-12-01",
+        "period_end": "2026-12-31",
+        "area": "health",
+        "parent": null,
+        "title": "Correr una carrera de diez kilómetros",
+        "why": "Quiero sentirme fuerte",
+        "verification": "El registro oficial de la carrera",
+        "notes": null,
+        "first_day": "2026-12-01",
+        "deadline": "2026-12-31",
+        "closing_ends_on": "2027-01-03",
+        "status": "active",
+        "progress_pct": 0,
+        "expected_pct": 0,
+        "coins": null,
+        "closed_at": null,
+        "rescheduled_to": null,
+        "metrics": [
+          {
+            "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+            "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "title": "Kilómetros por semana",
+            "kind": "outcome",
+            "process_source": null,
+            "habit": null,
+            "unit": "meters",
+            "currency": null,
+            "direction": "up",
+            "start_value": 5000,
+            "minimum": 15000,
+            "target": 25000,
+            "current_value": 5000,
+            "progress_pct": 0,
+            "reached_minimum": false,
+            "reached_target": false,
+            "sort_order": 0,
+            "created_at": "2026-11-28T12:00:00Z",
+            "updated_at": "2026-11-28T12:00:00Z"
+          }
+        ],
+        "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+        "subgoals": [],
+        "created_at": "2026-11-28T12:00:00Z",
+        "updated_at": "2026-11-28T12:00:00Z"
+      }
+    }
+  },
+  "updateGoal": {
+    "method": "PATCH",
+    "path": "/goals/{id}",
+    "responses": {
+      "200": {
+        "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "horizon": "monthly",
+        "period_start": "2026-12-01",
+        "period_end": "2026-12-31",
+        "area": "health",
+        "parent": null,
+        "title": "Correr una carrera de diez kilómetros",
+        "why": "Quiero sentirme fuerte",
+        "verification": "El registro oficial de la carrera",
+        "notes": null,
+        "first_day": "2026-12-01",
+        "deadline": "2026-12-31",
+        "closing_ends_on": "2027-01-03",
+        "status": "active",
+        "progress_pct": 0,
+        "expected_pct": 0,
+        "coins": null,
+        "closed_at": null,
+        "rescheduled_to": null,
+        "metrics": [
+          {
+            "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+            "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "title": "Kilómetros por semana",
+            "kind": "outcome",
+            "process_source": null,
+            "habit": null,
+            "unit": "meters",
+            "currency": null,
+            "direction": "up",
+            "start_value": 5000,
+            "minimum": 15000,
+            "target": 25000,
+            "current_value": 5000,
+            "progress_pct": 0,
+            "reached_minimum": false,
+            "reached_target": false,
+            "sort_order": 0,
+            "created_at": "2026-11-28T12:00:00Z",
+            "updated_at": "2026-11-28T12:00:00Z"
+          }
+        ],
+        "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+        "subgoals": [],
+        "created_at": "2026-11-28T12:00:00Z",
+        "updated_at": "2026-11-28T12:00:00Z"
+      }
+    }
+  },
+  "deleteGoal": {
+    "method": "DELETE",
+    "path": "/goals/{id}",
+    "responses": {}
+  },
+  "createGoalMetric": {
+    "method": "POST",
+    "path": "/goals/{id}/metrics",
+    "responses": {}
+  },
+  "closeGoal": {
+    "method": "POST",
+    "path": "/goals/{id}/close",
+    "responses": {
+      "200": {
+        "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "horizon": "monthly",
+        "period_start": "2026-12-01",
+        "period_end": "2026-12-31",
+        "area": "health",
+        "parent": null,
+        "title": "Correr una carrera de diez kilómetros",
+        "why": "Quiero sentirme fuerte",
+        "verification": "El registro oficial de la carrera",
+        "notes": null,
+        "first_day": "2026-12-01",
+        "deadline": "2026-12-31",
+        "closing_ends_on": "2027-01-03",
+        "status": "active",
+        "progress_pct": 0,
+        "expected_pct": 0,
+        "coins": null,
+        "closed_at": null,
+        "rescheduled_to": null,
+        "metrics": [
+          {
+            "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+            "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "title": "Kilómetros por semana",
+            "kind": "outcome",
+            "process_source": null,
+            "habit": null,
+            "unit": "meters",
+            "currency": null,
+            "direction": "up",
+            "start_value": 5000,
+            "minimum": 15000,
+            "target": 25000,
+            "current_value": 5000,
+            "progress_pct": 0,
+            "reached_minimum": false,
+            "reached_target": false,
+            "sort_order": 0,
+            "created_at": "2026-11-28T12:00:00Z",
+            "updated_at": "2026-11-28T12:00:00Z"
+          }
+        ],
+        "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+        "subgoals": [],
+        "created_at": "2026-11-28T12:00:00Z",
+        "updated_at": "2026-11-28T12:00:00Z"
+      }
+    }
+  },
+  "archiveGoal": {
+    "method": "POST",
+    "path": "/goals/{id}/archive",
+    "responses": {
+      "200": {
+        "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+        "horizon": "monthly",
+        "period_start": "2026-12-01",
+        "period_end": "2026-12-31",
+        "area": "health",
+        "parent": null,
+        "title": "Correr una carrera de diez kilómetros",
+        "why": "Quiero sentirme fuerte",
+        "verification": "El registro oficial de la carrera",
+        "notes": null,
+        "first_day": "2026-12-01",
+        "deadline": "2026-12-31",
+        "closing_ends_on": "2027-01-03",
+        "status": "active",
+        "progress_pct": 0,
+        "expected_pct": 0,
+        "coins": null,
+        "closed_at": null,
+        "rescheduled_to": null,
+        "metrics": [
+          {
+            "id": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+            "goal": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "title": "Kilómetros por semana",
+            "kind": "outcome",
+            "process_source": null,
+            "habit": null,
+            "unit": "meters",
+            "currency": null,
+            "direction": "up",
+            "start_value": 5000,
+            "minimum": 15000,
+            "target": 25000,
+            "current_value": 5000,
+            "progress_pct": 0,
+            "reached_minimum": false,
+            "reached_target": false,
+            "sort_order": 0,
+            "created_at": "2026-11-28T12:00:00Z",
+            "updated_at": "2026-11-28T12:00:00Z"
+          }
+        ],
+        "habits": ["3f2e1d0c-9b8a-4765-8432-10fedcba9876"],
+        "subgoals": [],
+        "created_at": "2026-11-28T12:00:00Z",
+        "updated_at": "2026-11-28T12:00:00Z"
+      }
+    }
+  },
+  "updateGoalMetric": {
+    "method": "PATCH",
+    "path": "/goal-metrics/{id}",
+    "responses": {}
+  },
+  "deleteGoalMetric": {
+    "method": "DELETE",
+    "path": "/goal-metrics/{id}",
+    "responses": {}
+  },
+  "listMetricReadings": {
+    "method": "GET",
+    "path": "/goal-metrics/{id}/readings",
+    "responses": {
+      "200": [
+        {
+          "id": "5c4b3a29-1807-4f6e-9d5c-4b3a2918070f",
+          "metric": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+          "local_date": "2026-12-10",
+          "value": 12000,
+          "note": "Semana fuerte",
+          "is_start": false,
+          "created_at": "2026-12-10T23:00:00Z",
+          "updated_at": "2026-12-10T23:00:00Z"
+        }
+      ]
+    }
+  },
+  "recordMetricReading": {
+    "method": "POST",
+    "path": "/goal-metrics/{id}/readings",
+    "responses": {
+      "200": {
+        "id": "5c4b3a29-1807-4f6e-9d5c-4b3a2918070f",
+        "metric": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+        "local_date": "2026-12-10",
+        "value": 12000,
+        "note": "Semana fuerte",
+        "is_start": false,
+        "created_at": "2026-12-10T23:00:00Z",
+        "updated_at": "2026-12-10T23:00:00Z"
+      },
+      "201": {
+        "id": "5c4b3a29-1807-4f6e-9d5c-4b3a2918070f",
+        "metric": "1b2c3d4e-5f6a-4b7c-8d9e-0f1a2b3c4d5e",
+        "local_date": "2026-12-10",
+        "value": 12000,
+        "note": "Semana fuerte",
+        "is_start": false,
+        "created_at": "2026-12-10T23:00:00Z",
+        "updated_at": "2026-12-10T23:00:00Z"
+      }
+    }
+  },
+  "deleteMetricReading": {
+    "method": "DELETE",
+    "path": "/metric-readings/{id}",
+    "responses": {}
+  },
+  "startStopwatch": {
+    "method": "POST",
+    "path": "/stopwatch-runs",
+    "responses": {
+      "200": {
+        "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+        "local_date": "2026-11-09",
+        "started_at": "2026-11-09T07:00:00Z",
+        "paused_at": null,
+        "paused_seconds": 0,
+        "status": "running",
+        "stopped_at": null,
+        "measured_minutes": null,
+        "confirmed_minutes": null,
+        "log": null,
+        "created_at": "2026-11-09T07:00:01Z",
+        "updated_at": "2026-11-09T07:00:00Z"
+      },
+      "201": {
+        "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+        "local_date": "2026-11-09",
+        "started_at": "2026-11-09T07:00:00Z",
+        "paused_at": null,
+        "paused_seconds": 0,
+        "status": "running",
+        "stopped_at": null,
+        "measured_minutes": null,
+        "confirmed_minutes": null,
+        "log": null,
+        "created_at": "2026-11-09T07:00:01Z",
+        "updated_at": "2026-11-09T07:00:00Z"
+      }
+    }
+  },
+  "getCurrentStopwatch": {
+    "method": "GET",
+    "path": "/stopwatch-runs/current",
+    "responses": {
+      "200": {
+        "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+        "local_date": "2026-11-09",
+        "started_at": "2026-11-09T07:00:00Z",
+        "paused_at": null,
+        "paused_seconds": 0,
+        "status": "running",
+        "stopped_at": null,
+        "measured_minutes": null,
+        "confirmed_minutes": null,
+        "log": null,
+        "created_at": "2026-11-09T07:00:01Z",
+        "updated_at": "2026-11-09T07:00:00Z"
+      }
+    }
+  },
+  "updateStopwatch": {
+    "method": "PATCH",
+    "path": "/stopwatch-runs/{id}",
+    "responses": {
+      "200": {
+        "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+        "local_date": "2026-11-09",
+        "started_at": "2026-11-09T07:00:00Z",
+        "paused_at": null,
+        "paused_seconds": 0,
+        "status": "running",
+        "stopped_at": null,
+        "measured_minutes": null,
+        "confirmed_minutes": null,
+        "log": null,
+        "created_at": "2026-11-09T07:00:01Z",
+        "updated_at": "2026-11-09T07:00:00Z"
+      }
+    }
+  },
+  "stopStopwatch": {
+    "method": "POST",
+    "path": "/stopwatch-runs/{id}/stop",
+    "responses": {
+      "200": {
+        "id": "7c1d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e5f",
+        "habit": "5b4c3d2e-1f0a-4987-a654-32fedcba9876",
+        "local_date": "2026-11-09",
+        "started_at": "2026-11-09T07:00:00Z",
+        "paused_at": null,
+        "paused_seconds": 300,
+        "status": "stopped",
+        "stopped_at": "2026-11-09T07:40:20Z",
+        "measured_minutes": 35,
+        "confirmed_minutes": 35,
+        "log": "8d2e3f4a-5b6c-4d7e-9f0a-1b2c3d4e5f6a",
+        "created_at": "2026-11-09T07:00:01Z",
+        "updated_at": "2026-11-09T07:40:21Z"
+      }
+    }
+  },
+  "discardStopwatch": {
+    "method": "POST",
+    "path": "/stopwatch-runs/{id}/discard",
+    "responses": {}
+  },
   "listFocusPresets": {
     "method": "GET",
     "path": "/focus/presets",
@@ -1639,6 +2601,9 @@
             "status": "completed",
             "source": "timer",
             "note": null,
+            "planned_items": 0,
+            "done_items": 0,
+            "plan_progress_pct": null,
             "is_deleted": false,
             "created_at": "2026-11-09T14:02:01Z",
             "updated_at": "2026-11-09T16:00:00Z"
@@ -1670,6 +2635,9 @@
           "status": "in_progress",
           "source": "timer",
           "note": null,
+          "planned_items": 0,
+          "done_items": 0,
+          "plan_progress_pct": null,
           "is_deleted": false,
           "created_at": "2026-11-09T14:02:01Z",
           "updated_at": "2026-11-09T14:02:00Z"
@@ -1695,20 +2663,14 @@
           "status": "in_progress",
           "source": "timer",
           "note": null,
+          "planned_items": 0,
+          "done_items": 0,
+          "plan_progress_pct": null,
           "is_deleted": false,
           "created_at": "2026-11-09T14:02:01Z",
           "updated_at": "2026-11-09T14:02:00Z"
         },
-        "suggested_event_instance": {
-          "id": "e29eab01-2d3f-40e1-9c6d-7e8f9a0b1c2d",
-          "series": "d18d9fa0-1c2e-4fd0-8b5c-6d7e8f9a0b1c",
-          "title": "Focus block",
-          "start_at": "2026-11-09T14:00:00Z",
-          "end_at": "2026-11-09T16:00:00Z",
-          "is_all_day": false,
-          "status": "confirmed",
-          "linked_habits": ["5b4c3d2e-1f0a-4987-a654-32fedcba9876"]
-        }
+        "suggested_event_instance": null
       }
     }
   },
@@ -1734,6 +2696,9 @@
         "status": "completed",
         "source": "timer",
         "note": null,
+        "planned_items": 0,
+        "done_items": 0,
+        "plan_progress_pct": null,
         "is_deleted": false,
         "created_at": "2026-11-09T14:02:01Z",
         "updated_at": "2026-11-09T16:00:00Z"
@@ -1744,6 +2709,25 @@
     "method": "DELETE",
     "path": "/focus/sessions/{id}",
     "responses": {}
+  },
+  "getFocusSessionPlan": {
+    "method": "GET",
+    "path": "/focus/sessions/{id}/plan",
+    "responses": {
+      "200": [
+        {
+          "id": "7e4c3f5b-9d6a-4b2c-8e8d-4f5a6b7c8d9e",
+          "session": "04b0cd23-4f5b-4203-9e8f-9a0b1c2d3e4f",
+          "item": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+          "title": "Write chapter one",
+          "sort_order": 0,
+          "moved": true,
+          "done": false,
+          "is_deleted": false,
+          "updated_at": "2026-11-09T14:03:00Z"
+        }
+      ]
+    }
   },
   "getCurrentBlock": {
     "method": "GET",
@@ -1764,6 +2748,254 @@
       }
     }
   },
+  "getHabitBacklog": {
+    "method": "GET",
+    "path": "/habits/{id}/backlog",
+    "responses": {
+      "200": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "createBacklogStage": {
+    "method": "POST",
+    "path": "/habits/{id}/backlog/stages",
+    "responses": {
+      "201": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "createBacklogItem": {
+    "method": "POST",
+    "path": "/habits/{id}/backlog/items",
+    "responses": {
+      "201": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "reorderHabitBacklog": {
+    "method": "PUT",
+    "path": "/habits/{id}/backlog/order",
+    "responses": {
+      "200": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "updateBacklogStage": {
+    "method": "PATCH",
+    "path": "/backlog-stages/{id}",
+    "responses": {
+      "200": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "deleteBacklogStage": {
+    "method": "DELETE",
+    "path": "/backlog-stages/{id}",
+    "responses": {
+      "200": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "updateBacklogItem": {
+    "method": "PATCH",
+    "path": "/backlog-items/{id}",
+    "responses": {
+      "200": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "deleteBacklogItem": {
+    "method": "DELETE",
+    "path": "/backlog-items/{id}",
+    "responses": {
+      "200": {
+        "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+        "stages": [
+          {
+            "id": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "title": "Draft",
+            "position": 0,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ],
+        "items": [
+          {
+            "id": "6d3b2e4a-8c5f-4a1b-9d7c-3e4f5a6b7c8d",
+            "habit": "4b1f0c2e-6a3d-4e8f-9b7a-1c2d3e4f5a6b",
+            "stage": "5c2a1d3f-7b4e-4f9a-8c6b-2d3e4f5a6b7c",
+            "title": "Write chapter one",
+            "position": 0,
+            "done_at": null,
+            "created_at": "2026-11-18T12:00:00Z",
+            "updated_at": "2026-11-18T12:00:00Z"
+          }
+        ]
+      }
+    }
+  },
   "getWallet": {
     "method": "GET",
     "path": "/wallet",
@@ -1773,8 +3005,39 @@
         "available_freezes": 1,
         "streak_freeze_price": 100,
         "streak_freeze_max_available": 3,
-        "coins_per_minimum": 5,
-        "coins_per_target": 5
+        "habit_coins": {
+          "daily": {
+            "minimum": 2,
+            "partial": 4,
+            "target": 6,
+            "failed": -4
+          },
+          "weekly": {
+            "minimum": 6,
+            "partial": 12,
+            "target": 18,
+            "failed": -12
+          },
+          "biweekly": {
+            "minimum": 12,
+            "partial": 24,
+            "target": 36,
+            "failed": -24
+          },
+          "monthly": {
+            "minimum": 24,
+            "partial": 48,
+            "target": 72,
+            "failed": -48
+          },
+          "quarterly": {
+            "minimum": 72,
+            "partial": 144,
+            "target": 216,
+            "failed": -144
+          }
+        },
+        "horizon_bonus_coins": 100
       }
     }
   },
@@ -1788,11 +3051,13 @@
         "results": [
           {
             "id": "37e3f056-7c8e-4536-8b1c-2d3e4f5a6b7c",
-            "amount": 5,
-            "reason": "minimum_met",
+            "amount": 6,
+            "reason": "habit_target",
             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
             "period_start": "2026-11-08",
+            "goal": null,
             "streak_freeze": null,
+            "horizon": null,
             "balance_after": 145,
             "created_at": "2026-11-09T05:05:10Z"
           }
@@ -1808,9 +3073,10 @@
         "freeze": {
           "id": "48f40167-8d9f-4647-9c2d-3e4f5a6b7c8d",
           "status": "available",
+          "source": "purchase",
           "purchased_at": "2026-11-09T14:30:00Z",
           "used_on_habit": null,
-          "used_for_period_start": null,
+          "used_on_date": null,
           "used_at": null
         },
         "wallet": {
@@ -1818,9 +3084,85 @@
           "available_freezes": 2,
           "streak_freeze_price": 100,
           "streak_freeze_max_available": 3,
-          "coins_per_minimum": 5,
-          "coins_per_target": 5
+          "habit_coins": {
+            "daily": {
+              "minimum": 2,
+              "partial": 4,
+              "target": 6,
+              "failed": -4
+            },
+            "weekly": {
+              "minimum": 6,
+              "partial": 12,
+              "target": 18,
+              "failed": -12
+            },
+            "biweekly": {
+              "minimum": 12,
+              "partial": 24,
+              "target": 36,
+              "failed": -24
+            },
+            "monthly": {
+              "minimum": 24,
+              "partial": 48,
+              "target": 72,
+              "failed": -48
+            },
+            "quarterly": {
+              "minimum": 72,
+              "partial": 144,
+              "target": 216,
+              "failed": -144
+            }
+          },
+          "horizon_bonus_coins": 100
         }
+      }
+    }
+  },
+  "repurchaseGoalLock": {
+    "method": "POST",
+    "path": "/store/goal-locks/{horizon}/repurchase",
+    "responses": {
+      "200": {
+        "balance": 20,
+        "available_freezes": 1,
+        "streak_freeze_price": 100,
+        "streak_freeze_max_available": 3,
+        "habit_coins": {
+          "daily": {
+            "minimum": 2,
+            "partial": 4,
+            "target": 6,
+            "failed": -4
+          },
+          "weekly": {
+            "minimum": 6,
+            "partial": 12,
+            "target": 18,
+            "failed": -12
+          },
+          "biweekly": {
+            "minimum": 12,
+            "partial": 24,
+            "target": 36,
+            "failed": -24
+          },
+          "monthly": {
+            "minimum": 24,
+            "partial": 48,
+            "target": 72,
+            "failed": -48
+          },
+          "quarterly": {
+            "minimum": 72,
+            "partial": 144,
+            "target": 216,
+            "failed": -144
+          }
+        },
+        "horizon_bonus_coins": 100
       }
     }
   },
@@ -1832,23 +3174,31 @@
         "period": {
           "id": "ae5a6c7d-8f9b-4cad-9e2f-3a4b5c6d7e8f",
           "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+          "horizon": "day",
+          "is_primary": true,
           "period_start": "2026-11-08",
           "period_end": "2026-11-08",
-          "total_value": 1.6,
-          "qualifying_days": null,
+          "state": "failed",
+          "total_value": 1600,
+          "due_occurrences": 1,
+          "met_occurrences": 0,
+          "target_occurrences": 0,
+          "compliance_pct": 0,
           "met_minimum": false,
           "met_target": false,
           "protected_by_freeze": true,
           "streak_after": 6,
           "freeze_deadline": null,
           "config": {
-            "unit": "liters",
-            "minimum": 1.5,
-            "target": 2,
+            "minimum": 2500,
+            "target": 3000,
+            "serving": 250,
             "frequency": "daily",
             "schedule_days": null,
             "times_per_period": null,
-            "checkins_per_day": 1,
+            "monthly_mode": null,
+            "nth_week": null,
+            "month_days": null,
             "effective_from": "2026-11-01"
           },
           "evaluated_at": "2026-11-09T05:05:10Z",
@@ -1857,9 +3207,10 @@
         "freeze": {
           "id": "48f40167-8d9f-4647-9c2d-3e4f5a6b7c8d",
           "status": "used",
+          "source": "purchase",
           "purchased_at": "2026-11-09T14:30:00Z",
           "used_on_habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-          "used_for_period_start": "2026-11-08",
+          "used_on_date": "2026-11-08",
           "used_at": "2026-11-09T14:30:00Z"
         },
         "current_streak": 7
@@ -1880,7 +3231,8 @@
             "payload": {
               "habit_id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
               "milestone_id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
-              "threshold_days": 7
+              "threshold": 7,
+              "threshold_unit": "days"
             },
             "read_at": null,
             "created_at": "2026-11-09T05:05:11Z"
@@ -1899,7 +3251,8 @@
         "payload": {
           "habit_id": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
           "milestone_id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
-          "threshold_days": 7
+          "threshold": 7,
+          "threshold_unit": "days"
         },
         "read_at": "2026-11-09T14:30:00Z",
         "created_at": "2026-11-09T05:05:11Z"
@@ -1912,6 +3265,409 @@
     "responses": {
       "200": {
         "updated": 3
+      }
+    }
+  },
+  "listReports": {
+    "method": "GET",
+    "path": "/reports",
+    "responses": {
+      "200": {
+        "next": null,
+        "previous": null,
+        "results": [
+          {
+            "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
+            "horizon": "week",
+            "period_start": "2026-11-02",
+            "period_end": "2026-11-08",
+            "week_number": 45,
+            "summary": {
+              "result": "approved",
+              "due": 14,
+              "met": 13,
+              "at_target": 7,
+              "required": 13,
+              "compliance_pct": 92.86,
+              "average_pct": 92.86,
+              "habits": 2,
+              "habits_approved": 1,
+              "habits_not_evaluated": 0,
+              "best_streak": 12,
+              "coins": 85,
+              "freezes_used": 0,
+              "focused_minutes": 0,
+              "scheduled_minutes": 0,
+              "sessions": 0,
+              "items_planned": 0,
+              "items_done": 0,
+              "items_moved": 0,
+              "backlog_done": 0
+            },
+            "generated_at": "2026-11-09T05:15:00Z",
+            "read_at": null
+          }
+        ]
+      }
+    }
+  },
+  "getCurrentReport": {
+    "method": "GET",
+    "path": "/reports/{horizon}/current",
+    "responses": {
+      "200": {
+        "id": null,
+        "horizon": "week",
+        "period_start": "2026-11-09",
+        "period_end": "2026-11-15",
+        "week_number": 46,
+        "in_progress": true,
+        "payload": {
+          "summary": {
+            "result": "approved",
+            "due": 14,
+            "met": 13,
+            "at_target": 7,
+            "required": 13,
+            "compliance_pct": 92.86,
+            "average_pct": 92.86,
+            "habits": 2,
+            "habits_approved": 1,
+            "habits_not_evaluated": 0,
+            "best_streak": 12,
+            "coins": 85,
+            "freezes_used": 0,
+            "focused_minutes": 0,
+            "scheduled_minutes": 0,
+            "sessions": 0,
+            "items_planned": 0,
+            "items_done": 0,
+            "items_moved": 0,
+            "backlog_done": 0
+          },
+          "habits": [
+            {
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "title": "Drink water",
+              "kind": "positive",
+              "polarity": "build",
+              "unit": "milliliters",
+              "frequency": "daily",
+              "area": "health",
+              "category": "health.physical",
+              "subcategory": "6c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f",
+              "goal": null,
+              "label": null,
+              "source": "horizon",
+              "result": "failed",
+              "due": 7,
+              "met": 6,
+              "at_target": 0,
+              "compliance_pct": 85.71,
+              "total_value": 10000,
+              "average_value": 1428.57,
+              "protected_by_freeze": false,
+              "days": [
+                {
+                  "date": "2026-11-02",
+                  "state": "minimum",
+                  "protected": false
+                }
+              ],
+              "best_streak": 12,
+              "coins": 30,
+              "freezes_used": 0,
+              "time": null,
+              "plan": null,
+              "extra": null
+            }
+          ],
+          "groups": [
+            {
+              "kind": "polarity",
+              "key": "build",
+              "result": "failed",
+              "due": 7,
+              "met": 6,
+              "at_target": 0,
+              "required": 7,
+              "compliance_pct": 85.71,
+              "average_pct": 85.71,
+              "habits": 1,
+              "habits_approved": 0,
+              "habits_not_evaluated": 0,
+              "best_streak": 12,
+              "coins": 30,
+              "freezes_used": 0,
+              "focused_minutes": 0,
+              "scheduled_minutes": 0,
+              "sessions": 0,
+              "items_planned": 0,
+              "items_done": 0,
+              "items_moved": 0,
+              "backlog_done": 0
+            }
+          ],
+          "heatmap": [
+            {
+              "date": "2026-11-02",
+              "due": 2,
+              "met": 2,
+              "level": 4
+            }
+          ],
+          "goals": [],
+          "coins": {
+            "earned": 85,
+            "freezes_used": 0
+          },
+          "breakdown": {
+            "weeks": [],
+            "months": []
+          }
+        },
+        "generated_at": "2026-11-11T15:00:00Z",
+        "read_at": null
+      }
+    }
+  },
+  "getReport": {
+    "method": "GET",
+    "path": "/reports/{horizon}/{period_start}",
+    "responses": {
+      "200": {
+        "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
+        "horizon": "week",
+        "period_start": "2026-11-02",
+        "period_end": "2026-11-08",
+        "week_number": 45,
+        "in_progress": false,
+        "payload": {
+          "summary": {
+            "result": "approved",
+            "due": 14,
+            "met": 13,
+            "at_target": 7,
+            "required": 13,
+            "compliance_pct": 92.86,
+            "average_pct": 92.86,
+            "habits": 2,
+            "habits_approved": 1,
+            "habits_not_evaluated": 0,
+            "best_streak": 12,
+            "coins": 85,
+            "freezes_used": 0,
+            "focused_minutes": 0,
+            "scheduled_minutes": 0,
+            "sessions": 0,
+            "items_planned": 0,
+            "items_done": 0,
+            "items_moved": 0,
+            "backlog_done": 0
+          },
+          "habits": [
+            {
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "title": "Drink water",
+              "kind": "positive",
+              "polarity": "build",
+              "unit": "milliliters",
+              "frequency": "daily",
+              "area": "health",
+              "category": "health.physical",
+              "subcategory": "6c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f",
+              "goal": null,
+              "label": null,
+              "source": "horizon",
+              "result": "failed",
+              "due": 7,
+              "met": 6,
+              "at_target": 0,
+              "compliance_pct": 85.71,
+              "total_value": 10000,
+              "average_value": 1428.57,
+              "protected_by_freeze": false,
+              "days": [
+                {
+                  "date": "2026-11-02",
+                  "state": "minimum",
+                  "protected": false
+                }
+              ],
+              "best_streak": 12,
+              "coins": 30,
+              "freezes_used": 0,
+              "time": null,
+              "plan": null,
+              "extra": null
+            }
+          ],
+          "groups": [
+            {
+              "kind": "polarity",
+              "key": "build",
+              "result": "failed",
+              "due": 7,
+              "met": 6,
+              "at_target": 0,
+              "required": 7,
+              "compliance_pct": 85.71,
+              "average_pct": 85.71,
+              "habits": 1,
+              "habits_approved": 0,
+              "habits_not_evaluated": 0,
+              "best_streak": 12,
+              "coins": 30,
+              "freezes_used": 0,
+              "focused_minutes": 0,
+              "scheduled_minutes": 0,
+              "sessions": 0,
+              "items_planned": 0,
+              "items_done": 0,
+              "items_moved": 0,
+              "backlog_done": 0
+            }
+          ],
+          "heatmap": [
+            {
+              "date": "2026-11-02",
+              "due": 2,
+              "met": 2,
+              "level": 4
+            }
+          ],
+          "goals": [],
+          "coins": {
+            "earned": 85,
+            "freezes_used": 0
+          },
+          "breakdown": {
+            "weeks": [],
+            "months": []
+          }
+        },
+        "generated_at": "2026-11-09T05:15:00Z",
+        "read_at": null
+      }
+    }
+  },
+  "readReport": {
+    "method": "POST",
+    "path": "/reports/{horizon}/{period_start}/read",
+    "responses": {
+      "200": {
+        "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
+        "horizon": "week",
+        "period_start": "2026-11-02",
+        "period_end": "2026-11-08",
+        "week_number": 45,
+        "in_progress": false,
+        "payload": {
+          "summary": {
+            "result": "approved",
+            "due": 14,
+            "met": 13,
+            "at_target": 7,
+            "required": 13,
+            "compliance_pct": 92.86,
+            "average_pct": 92.86,
+            "habits": 2,
+            "habits_approved": 1,
+            "habits_not_evaluated": 0,
+            "best_streak": 12,
+            "coins": 85,
+            "freezes_used": 0,
+            "focused_minutes": 0,
+            "scheduled_minutes": 0,
+            "sessions": 0,
+            "items_planned": 0,
+            "items_done": 0,
+            "items_moved": 0,
+            "backlog_done": 0
+          },
+          "habits": [
+            {
+              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+              "title": "Drink water",
+              "kind": "positive",
+              "polarity": "build",
+              "unit": "milliliters",
+              "frequency": "daily",
+              "area": "health",
+              "category": "health.physical",
+              "subcategory": "6c5d4e3f-2a1b-4c0d-9e8f-7a6b5c4d3e2f",
+              "goal": null,
+              "label": null,
+              "source": "horizon",
+              "result": "failed",
+              "due": 7,
+              "met": 6,
+              "at_target": 0,
+              "compliance_pct": 85.71,
+              "total_value": 10000,
+              "average_value": 1428.57,
+              "protected_by_freeze": false,
+              "days": [
+                {
+                  "date": "2026-11-02",
+                  "state": "minimum",
+                  "protected": false
+                }
+              ],
+              "best_streak": 12,
+              "coins": 30,
+              "freezes_used": 0,
+              "time": null,
+              "plan": null,
+              "extra": null
+            }
+          ],
+          "groups": [
+            {
+              "kind": "polarity",
+              "key": "build",
+              "result": "failed",
+              "due": 7,
+              "met": 6,
+              "at_target": 0,
+              "required": 7,
+              "compliance_pct": 85.71,
+              "average_pct": 85.71,
+              "habits": 1,
+              "habits_approved": 0,
+              "habits_not_evaluated": 0,
+              "best_streak": 12,
+              "coins": 30,
+              "freezes_used": 0,
+              "focused_minutes": 0,
+              "scheduled_minutes": 0,
+              "sessions": 0,
+              "items_planned": 0,
+              "items_done": 0,
+              "items_moved": 0,
+              "backlog_done": 0
+            }
+          ],
+          "heatmap": [
+            {
+              "date": "2026-11-02",
+              "due": 2,
+              "met": 2,
+              "level": 4
+            }
+          ],
+          "goals": [],
+          "coins": {
+            "earned": 85,
+            "freezes_used": 0
+          },
+          "breakdown": {
+            "weeks": [],
+            "months": []
+          }
+        },
+        "generated_at": "2026-11-09T05:15:00Z",
+        "read_at": "2026-11-09T14:00:00Z"
       }
     }
   },
@@ -1928,11 +3684,12 @@
             "id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
             "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
             "habit_title": "Drink water",
-            "threshold_days": 7,
+            "threshold": 7,
+            "threshold_unit": "days",
             "streak_started_on": "2026-11-03",
             "achieved_at": "2026-11-09T05:05:11Z",
             "seen_at": null,
-            "message": "¡Una semana seguida! Sigue así."
+            "message": "7 days in a row. Keep going!"
           }
         ]
       }
@@ -1946,332 +3703,12 @@
         "id": "15c1de34-5a6c-4314-8f9a-0b1c2d3e4f5a",
         "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
         "habit_title": "Drink water",
-        "threshold_days": 7,
+        "threshold": 7,
+        "threshold_unit": "days",
         "streak_started_on": "2026-11-03",
         "achieved_at": "2026-11-09T05:05:11Z",
         "seen_at": "2026-11-09T14:30:00Z",
-        "message": "¡Una semana seguida! Sigue así."
-      }
-    }
-  },
-  "listWeeklyReports": {
-    "method": "GET",
-    "path": "/reports/weekly",
-    "responses": {
-      "200": {
-        "count": 1,
-        "next": null,
-        "previous": null,
-        "results": [
-          {
-            "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
-            "week_start": "2026-11-02",
-            "week_end": "2026-11-08",
-            "week_number": 45,
-            "habits_due": 2,
-            "habits_met": 1,
-            "generated_at": "2026-11-09T05:15:00Z",
-            "read_at": null
-          }
-        ]
-      }
-    }
-  },
-  "getWeeklyReport": {
-    "method": "GET",
-    "path": "/reports/weekly/{week_start}",
-    "responses": {
-      "200": {
-        "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
-        "week_start": "2026-11-02",
-        "week_end": "2026-11-08",
-        "week_number": 45,
-        "payload": {
-          "summary": {
-            "habits_due": 2,
-            "habits_met": 1,
-            "habits_met_target": 0,
-            "timer_minutes": 180,
-            "manual_minutes": 30,
-            "planned_minutes": 240,
-            "coins_earned": 40,
-            "freezes_used": 0,
-            "best_streak": 12,
-            "days_due": 14,
-            "days_met": 12
-          },
-          "habits": [
-            {
-              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-              "title": "Drink water",
-              "kind": "positive",
-              "unit": "liters",
-              "frequency": "daily",
-              "minimum": 1.5,
-              "target": 2,
-              "total_value": 11.2,
-              "daily_average": 1.6,
-              "met_minimum": true,
-              "met_target": false,
-              "clean_days": null,
-              "due_days": 7,
-              "protected_by_freeze": false,
-              "best_streak": 12,
-              "focus": null
-            },
-            {
-              "habit": "4a3b2c1d-0e9f-4876-9543-21edcba98765",
-              "title": "Quit smoking",
-              "kind": "negative",
-              "unit": "check",
-              "frequency": "daily",
-              "minimum": null,
-              "target": null,
-              "total_value": null,
-              "daily_average": null,
-              "met_minimum": false,
-              "met_target": false,
-              "clean_days": 5,
-              "due_days": 7,
-              "protected_by_freeze": false,
-              "best_streak": 5,
-              "focus": null
-            }
-          ]
-        },
-        "generated_at": "2026-11-09T05:15:00Z",
-        "read_at": null
-      }
-    }
-  },
-  "readWeeklyReport": {
-    "method": "POST",
-    "path": "/reports/weekly/{week_start}/read",
-    "responses": {
-      "200": {
-        "id": "26d2ef45-6b7d-4425-9a0b-1c2d3e4f5a6b",
-        "week_start": "2026-11-02",
-        "week_end": "2026-11-08",
-        "week_number": 45,
-        "payload": {
-          "summary": {
-            "habits_due": 2,
-            "habits_met": 1,
-            "habits_met_target": 0,
-            "timer_minutes": 180,
-            "manual_minutes": 30,
-            "planned_minutes": 240,
-            "coins_earned": 40,
-            "freezes_used": 0,
-            "best_streak": 12,
-            "days_due": 14,
-            "days_met": 12
-          },
-          "habits": [
-            {
-              "habit": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-              "title": "Drink water",
-              "kind": "positive",
-              "unit": "liters",
-              "frequency": "daily",
-              "minimum": 1.5,
-              "target": 2,
-              "total_value": 11.2,
-              "daily_average": 1.6,
-              "met_minimum": true,
-              "met_target": false,
-              "clean_days": null,
-              "due_days": 7,
-              "protected_by_freeze": false,
-              "best_streak": 12,
-              "focus": null
-            },
-            {
-              "habit": "4a3b2c1d-0e9f-4876-9543-21edcba98765",
-              "title": "Quit smoking",
-              "kind": "negative",
-              "unit": "check",
-              "frequency": "daily",
-              "minimum": null,
-              "target": null,
-              "total_value": null,
-              "daily_average": null,
-              "met_minimum": false,
-              "met_target": false,
-              "clean_days": 5,
-              "due_days": 7,
-              "protected_by_freeze": false,
-              "best_streak": 5,
-              "focus": null
-            }
-          ]
-        },
-        "generated_at": "2026-11-09T05:15:00Z",
-        "read_at": "2026-11-09T14:30:00Z"
-      }
-    }
-  },
-  "getImportTemplate": {
-    "method": "GET",
-    "path": "/imports/habits/template",
-    "responses": {}
-  },
-  "uploadHabitImport": {
-    "method": "POST",
-    "path": "/imports/habits",
-    "responses": {
-      "201": {
-        "id": "6a16b289-0f1b-4869-9e4f-5a6b7c8d9e0f",
-        "status": "validated",
-        "total_rows": 3,
-        "valid_rows": 2,
-        "errors": [
-          {
-            "row": 3,
-            "field": "target",
-            "code": "target_below_minimum",
-            "message": "Debe ser mayor o igual al mínimo."
-          }
-        ],
-        "preview": [
-          {
-            "row": 1,
-            "valid": true,
-            "title": "Read",
-            "kind": "positive",
-            "category": "Mind",
-            "unit": "minutes",
-            "frequency": "daily"
-          },
-          {
-            "row": 2,
-            "valid": true,
-            "title": "No sugar",
-            "kind": "negative",
-            "category": "Health",
-            "unit": "check",
-            "frequency": "daily"
-          },
-          {
-            "row": 3,
-            "valid": false,
-            "title": "Walk",
-            "kind": "positive",
-            "category": null,
-            "unit": "minutes",
-            "frequency": "weekly"
-          }
-        ],
-        "created_ids": [],
-        "created_at": "2026-11-09T14:30:00Z",
-        "expires_at": "2026-11-10T14:30:00Z"
-      }
-    }
-  },
-  "confirmImport": {
-    "method": "POST",
-    "path": "/imports/{id}/confirm",
-    "responses": {
-      "200": {
-        "id": "6a16b289-0f1b-4869-9e4f-5a6b7c8d9e0f",
-        "status": "confirmed",
-        "total_rows": 3,
-        "valid_rows": 2,
-        "errors": [
-          {
-            "row": 3,
-            "field": "target",
-            "code": "target_below_minimum",
-            "message": "Debe ser mayor o igual al mínimo."
-          }
-        ],
-        "preview": [
-          {
-            "row": 1,
-            "valid": true,
-            "title": "Read",
-            "kind": "positive",
-            "category": "Mind",
-            "unit": "minutes",
-            "frequency": "daily"
-          },
-          {
-            "row": 2,
-            "valid": true,
-            "title": "No sugar",
-            "kind": "negative",
-            "category": "Health",
-            "unit": "check",
-            "frequency": "daily"
-          },
-          {
-            "row": 3,
-            "valid": false,
-            "title": "Walk",
-            "kind": "positive",
-            "category": null,
-            "unit": "minutes",
-            "frequency": "weekly"
-          }
-        ],
-        "created_ids": [
-          "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
-          "4a3b2c1d-0e9f-4876-9543-21edcba98765"
-        ],
-        "created_at": "2026-11-09T14:30:00Z",
-        "expires_at": "2026-11-10T14:30:00Z"
-      }
-    }
-  },
-  "getImport": {
-    "method": "GET",
-    "path": "/imports/{id}",
-    "responses": {
-      "200": {
-        "id": "6a16b289-0f1b-4869-9e4f-5a6b7c8d9e0f",
-        "status": "validated",
-        "total_rows": 3,
-        "valid_rows": 2,
-        "errors": [
-          {
-            "row": 3,
-            "field": "target",
-            "code": "target_below_minimum",
-            "message": "Debe ser mayor o igual al mínimo."
-          }
-        ],
-        "preview": [
-          {
-            "row": 1,
-            "valid": true,
-            "title": "Read",
-            "kind": "positive",
-            "category": "Mind",
-            "unit": "minutes",
-            "frequency": "daily"
-          },
-          {
-            "row": 2,
-            "valid": true,
-            "title": "No sugar",
-            "kind": "negative",
-            "category": "Health",
-            "unit": "check",
-            "frequency": "daily"
-          },
-          {
-            "row": 3,
-            "valid": false,
-            "title": "Walk",
-            "kind": "positive",
-            "category": null,
-            "unit": "minutes",
-            "frequency": "weekly"
-          }
-        ],
-        "created_ids": [],
-        "created_at": "2026-11-09T14:30:00Z",
-        "expires_at": "2026-11-10T14:30:00Z"
+        "message": "7 days in a row. Keep going!"
       }
     }
   }

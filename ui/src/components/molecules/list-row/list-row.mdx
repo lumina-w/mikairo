@@ -1,0 +1,566 @@
+import { Clock, Globe, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/atoms/button';
+import { ListRow } from '@/components/molecules/list-row';
+import * as ListRowStories from './list-row.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={ListRowStories} />
+
+# ListRow
+
+## Overview
+
+**Status:** `beta`
+
+A list row is one line of a settings group or a list: the language, a connected calendar, the reminder of a habit, the last sync. It has a title, an optional description, something that leads it and a control at its end. A row that navigates is itself the link or the button, so its whole surface is the target; a row with a switch, a checkbox or a button stays static, and its title names that control. It is built from these library components:
+
+- [Icon](?path=/docs/atoms-icon--docs): the leading icon on its tile, the chevron of a row that navigates and the external mark of a link to another site, all hidden from assistive technology.
+- [Text](?path=/docs/atoms-text--docs): the title in the `label` variant, the description in the `caption` variant and the value in the `bodySm` variant, each as a `span`.
+- [Switch](?path=/docs/atoms-switch--docs): the control of `control="switch"`, named by the title with its own label hidden.
+- [Checkbox](?path=/docs/atoms-checkbox--docs): the control of `control="checkbox"`, at the start of the row, named by the title.
+- [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs): the `externalLabel` after the title of a link to another site.
+- [Button](?path=/docs/atoms-button--docs), passed by the product in `action` with `control="button"`, usually small and secondary or ghost.
+- [CoinAmount](?path=/docs/atoms-coinamount--docs), passed by the product in `trailing`, such as the coins of an activity row or the price of a locked horizon.
+
+## When to use
+
+- **A setting, a connection or an item of a list:** in Settings, the calendar connection and the goals.
+- **A row that opens a sub-page or a sheet:** `control="chevron"`, the whole row is the link or the button.
+- **A setting that changes at once:** `control="switch"`, such as the reminders of a habit.
+- **A form field with a label above it:** Use a [FormField](?path=/docs/molecules-formfield--docs) instead.
+- **A single accepted condition, such as the terms:** Use a [CheckboxField](?path=/docs/molecules-checkboxfield--docs) instead.
+
+## Anatomy
+
+1. **Leading:** with `icon`, an [Icon](?path=/docs/atoms-icon--docs) on a 36 px `surface-sunken` tile; with `leading`, any other element, such as a [CategoryDot](?path=/docs/atoms-categorydot--docs).
+2. **Title:** the main text, in a [Text](?path=/docs/atoms-text--docs) of the `label` text style.
+3. **Description:** an optional second line, in the `caption` text style and `fg-muted`.
+4. **Value or trailing:** an optional short value at the end, in the `body-sm` text style and `fg-muted`, with tabular figures; or, in its place, the `trailing` element the product passes, such as a [CoinAmount](?path=/docs/atoms-coinamount--docs).
+5. **Control:** the chevron, the external mark, the [Switch](?path=/docs/atoms-switch--docs), the [Checkbox](?path=/docs/atoms-checkbox--docs) (at the start) or the `action`.
+
+<ThemePreview of={ListRowStories.Playground} layout="light" />
+
+## Variants
+
+One variant per `control`: a static row, a row that navigates inside the app or to another site, or a row that holds a switch, a checkbox or a button.
+
+### Static
+
+`control="none"`, the default: a row with no control, which may show a `value`, such as the time zone or the last sync.
+
+**When to use:** a fact the person reads but does not change from here.
+
+**When not to use:** a value the person can change; make the row navigate to where it changes.
+
+<ThemePreview of={ListRowStories.Playground} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Value', token: '--mk-text-style-body-sm', utility: 'text-style-body-sm' },
+    { part: 'Value colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted tabular-nums' },
+  ]}
+/>
+
+### Chevron
+
+`control="chevron"`: the whole row is a link, with `href` or a router link through `asChild`, or a button with `onClick`. A chevron ends it, after the optional `value`; it points the other way in a right-to-left page.
+
+**When to use:** a row that opens a sub-page, such as Language, or a sheet, such as the profile.
+
+**When not to use:** a change that applies on the row itself; use a switch or a checkbox.
+
+<ThemePreview of={ListRowStories.ChevronLink} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Chevron',
+      component: 'Atoms/Icon',
+      token: '--mk-color-fg-subtle',
+      value: 'ChevronRight',
+    },
+  ]}
+/>
+
+### External
+
+`control="external"`: the whole row is a link to another site that opens in a new tab. An external mark ends it, and `externalLabel` follows the title for assistive technology.
+
+**When to use:** the policies, the help centre or the calendar of the provider.
+
+**When not to use:** a page of the app; use `chevron`.
+
+<ThemePreview of={ListRowStories.External} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'External mark',
+      component: 'Atoms/Icon',
+      token: '--mk-size-icon-sm',
+      value: 'ExternalLink',
+    },
+    { part: 'Label', component: 'Atoms/VisuallyHidden', value: 'externalLabel' },
+  ]}
+/>
+
+### Switch
+
+`control="switch"`: a static row with a Switch at its end. The title names the switch and a click on it turns the switch; the description describes it.
+
+**When to use:** a setting that applies at once, such as the reminders of each habit.
+
+**When not to use:** several items to pick from a list; use `checkbox`.
+
+<ThemePreview of={ListRowStories.SwitchOn} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track on', component: 'Atoms/Switch', token: '--mk-color-action' },
+    { part: 'Track off', component: 'Atoms/Switch', token: '--mk-color-border-control' },
+  ]}
+/>
+
+### Checkbox
+
+`control="checkbox"`: a static row with a Checkbox at its start, before the leading element. The title names the box and a click on it toggles the box.
+
+**When to use:** picking several items of a list, such as the calendars whose events can link to habits.
+
+**When not to use:** a single setting that applies at once; use `switch`.
+
+<ThemePreview of={ListRowStories.CheckboxOn} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Box checked', component: 'Atoms/Checkbox', token: '--mk-color-action' },
+    { part: 'Box', component: 'Atoms/Checkbox', token: '--mk-color-border-control' },
+  ]}
+/>
+
+### Button
+
+`control="button"`: a static row with the button the product passes in `action` at its end.
+
+**When to use:** an action about the row that stays on the page, such as Sync now.
+
+**When not to use:** a row that opens somewhere; use `chevron`.
+
+<ThemePreview of={ListRowStories.WithButton} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Action', component: 'Atoms/Button', token: '--mk-size-control-sm', value: 'sm' }]}
+/>
+
+### Trailing
+
+`trailing` on a static row or a row that navigates: the element the product passes sits where `value` would, after the text and before the chevron, and never shrinks. A row takes `value` or `trailing`, never both; a type error says so.
+
+**When to use:** an amount that is more than text, such as the signed [CoinAmount](?path=/docs/atoms-coinamount--docs) of each row of the shop's activity.
+
+**When not to use:** a plain word or date; use `value`. A control such as a button; use `control="button"`.
+
+<ThemePreview of={ListRowStories.Trailing} layout="rows" />
+
+<ThemePreview of={ListRowStories.TrailingChevron} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Trailing', utility: 'inline-flex shrink-0 items-center', value: 'never shrinks' },
+    { part: 'Coins earned', component: 'Atoms/CoinAmount', token: '--mk-color-reward-text' },
+  ]}
+/>
+
+### Button with a trailing element
+
+`control="button"` with `trailing`: the element sits before the `action`, such as the price of a locked goal horizon before its Repurchase button. A switch, a checkbox or an external link takes no `trailing`.
+
+**When to use:** a row whose action has a cost or a count to read first, such as Repurchase with its price.
+
+**When not to use:** an amount with no action; use a static row with `trailing`.
+
+<ThemePreview of={ListRowStories.ButtonWithTrailing} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Price', component: 'Atoms/CoinAmount', token: '--mk-color-fg-muted', value: 'spent' },
+    { part: 'Action', component: 'Atoms/Button', token: '--mk-size-control-sm', value: 'sm' },
+  ]}
+/>
+
+## Sizes
+
+ListRow has one size; a row stands alone or sits in a group.
+
+### Default
+
+The full width of its container, at least 44 px (`tap`) high, with 10 px of padding above and below and 14 px (`inset-control`) at the sides. A row with an icon tile or a description grows to fit them, and a long title or description wraps while the value, the chevron and the control keep their place.
+
+**When to use:** every row of a settings page or a list of options.
+
+**When not to use:** a row of a domain list with its own facts, such as a habit; use its own row.
+
+<ThemePreview of={ListRowStories.Wrapping} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Height', token: '--mk-size-tap', utility: 'min-h-tap' },
+    { part: 'Padding at the sides', token: '--mk-inset-control', utility: 'px-inset-control' },
+    { part: 'Padding above and below', utility: 'py-2.5', value: '10 px' },
+  ]}
+/>
+
+### In a group
+
+Rows of a group sit in a list: `as="li"` inside a `ul`, with `divider` on each row, draws a `border` line between each two rows and none above the first.
+
+**When to use:** several settings in one card.
+
+**When not to use:** a single row; leave `divider` off.
+
+<ThemePreview of={ListRowStories.Group} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Divider',
+      token: '--mk-color-border',
+      utility: 'not-first:border-t border-border',
+    },
+  ]}
+/>
+
+## States
+
+ListRow has no disabled, error or loading state of its own: a Button passed in `action` keeps its disabled and loading states.
+
+### Rest
+
+The row is on the page and nothing has focus or a pointer.
+
+**When to use:** every row as the page shows it.
+
+**When not to use:** to mark a current choice; show it in the `value`.
+
+<ThemePreview of={ListRowStories.ChevronLink} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Title', component: 'Atoms/Text', token: '--mk-color-fg', utility: 'text-fg' }]}
+/>
+
+### Hover
+
+A pointer is over a row that navigates: the whole row fills with `surface-sunken`. A static row does not change; its control keeps its own hover.
+
+**When to use:** shown by itself under a pointer on a row that navigates.
+
+**When not to use:** a static row; it does nothing on a click.
+
+<ThemePreview of={ListRowStories.Hover} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Row',
+      token: '--mk-color-surface-sunken',
+      utility: 'hover:bg-surface-sunken',
+    },
+    { part: 'Transition', token: '--mk-motion-duration-micro', utility: 'transition-control' },
+  ]}
+/>
+
+### Focus
+
+A row that navigates has keyboard focus: the focus outline is drawn inside its edges, so a card around the rows does not clip it. In a static row the control takes the focus.
+
+**When to use:** shown by itself when the keyboard reaches the row.
+
+**When not to use:** to draw another ring; the outline is global.
+
+<ThemePreview of={ListRowStories.Focus} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline', token: '--mk-color-action', value: '2 px' },
+    { part: 'Offset', token: '--mk-border-width-focus', value: 'inside the edge' },
+  ]}
+/>
+
+### On
+
+The switch or the checkbox of the row is on, from `checked`, `defaultChecked` or a click on the control or on the title.
+
+**When to use:** a setting that is on, or an item that is picked.
+
+**When not to use:** a row with no switch or checkbox.
+
+<ThemePreview of={ListRowStories.SwitchOn} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Switch', component: 'Atoms/Switch', value: 'aria-checked true' }]}
+/>
+
+### Off
+
+The switch or the checkbox of the row is off.
+
+**When to use:** a setting that is off, or an item that is not picked.
+
+**When not to use:** a row with no switch or checkbox.
+
+<ThemePreview of={ListRowStories.CheckboxOff} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Checkbox', component: 'Atoms/Checkbox', value: 'unchecked' }]}
+/>
+
+## Responsive
+
+The row fills its container at every size; the title and the description wrap.
+
+### Phone
+
+Below 768 px a long title or description wraps under itself, while the value, the chevron and the control keep their place at the end.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={ListRowStories.Wrapping} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Text column', utility: 'min-w-0 flex-1', value: 'wraps' },
+    { part: 'Value', utility: 'shrink-0 whitespace-nowrap' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the title and the value fit one line in a settings column.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ListRowStories.Group} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Row', utility: 'flex w-full', value: 'width of the column' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the row keeps the width of its card.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={ListRowStories.External} layout="rows" />
+
+<ComponentTokens componentColumn rows={[{ part: 'Row', value: 'width of the card' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Gap', token: '--mk-gap-stack', utility: 'gap-stack' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      utility: 'text-style-label',
+    },
+    {
+      part: 'Description',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    { part: 'Description colour', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+    { part: 'Icon tile', token: '--mk-size-control-sm', utility: 'size-control-sm' },
+    { part: 'Icon tile corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Icon tile fill', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-md' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={ListRowStories} />
+
+`control` decides what the row is. Without it (`none`) the row is static and may show `value`. `chevron` needs one of `href` (an `a`), `asChild` with a router link as the only child, which gets the classes and the content of the row, or `onClick` (a `button`); it may show `value` before the chevron. `external` needs `href` and `externalLabel`, and opens in a new tab with `rel="noopener noreferrer"`. `switch` and `checkbox` take `checked` with `onCheckedChange` to own the state, or `defaultChecked` to leave it to the row, and `name` inside a form. `button` takes the element to place in `action`. `trailing` takes any element in place of `value` on a static row or a row that navigates, and before the `action` of a button row; `value` and `trailing` are exclusive, and a `switch`, `checkbox` or `external` row takes neither `value` nor `trailing`, all checked by the types. `icon` and `leading` are exclusive: `icon` draws the tile, `leading` places any other element. `as="li"` makes the row a list item for a `ul`, and `divider` draws the line above every row but the first of its container.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The title names the switch or the checkbox through its label, and the description describes it through `aria-describedby`.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The title is `fg`, the description and the value `fg-muted`, on `surface` and on `surface-sunken` on hover.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. A row that navigates is one link or button, reached with Tab; a static row passes the focus to its control.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. A link to another site says it opens in a new tab through `externalLabel`.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). The keyboard focus indicator is visible. A row that navigates draws the focus outline inside its edges.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. Every row is at least 44 px high, and the switch and the checkbox keep their 44 px hit areas.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. A row that navigates is named by its text; the switch exposes `aria-checked` and the checkbox `checked`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to a row that navigates, or to the control of a static row.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Follows the link of the row or runs its button.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Runs the button of the row, turns the switch or toggles the checkbox.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Description:** one short line that adds a detail, such as an email or the time of the last sync; no full stop.
+- **Language:** the title, the description, the value and `externalLabel` come in through props, translated by the product.
+- **Title:** the setting or the item in a few words, sentence case, no full stop.
+- **Trailing:** an element, never a control, such as a [CoinAmount](?path=/docs/atoms-coinamount--docs) named in words by its `label`.
+- **Value:** the current value in one or two words, such as Español or Today, 9:38; dates and numbers formatted by the product for the locale.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Make the whole row the link to the sub-page.
+        <PracticeExample>
+          <ListRow
+            control="chevron"
+            href="#language"
+            icon={Globe}
+            title="Language"
+            value="Español"
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Put a separate button inside a row that navigates.
+        <PracticeExample>
+          <ListRow
+            control="button"
+            icon={Globe}
+            title="Language"
+            action={
+              <Button variant="ghost" size="sm">
+                Open
+              </Button>
+            }
+          />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show the current value before the chevron.
+        <PracticeExample>
+          <ListRow control="chevron" href="#zone" icon={Clock} title="Time zone" value="Bogotá" />
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat the value in the description.
+        <PracticeExample>
+          <ListRow
+            control="chevron"
+            href="#zone"
+            icon={Clock}
+            title="Time zone"
+            description="Your time zone is Bogotá"
+            value="Bogotá"
+          />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Let the title name the switch.
+        <PracticeExample>
+          <ListRow control="switch" title="Reminders" defaultChecked />
+        </PracticeExample>
+      </td>
+      <td>
+        Write the state in the title.
+        <PracticeExample>
+          <ListRow control="switch" title="Reminders are on" defaultChecked />
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the action after what it does.
+        <PracticeExample>
+          <ListRow
+            control="button"
+            title="Sync now"
+            action={
+              <Button variant="secondary" size="sm" icon={RefreshCw}>
+                Sync
+              </Button>
+            }
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Use a vague action label.
+        <PracticeExample>
+          <ListRow
+            control="button"
+            title="Sync now"
+            action={
+              <Button variant="secondary" size="sm" icon={RefreshCw}>
+                OK
+              </Button>
+            }
+          />
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

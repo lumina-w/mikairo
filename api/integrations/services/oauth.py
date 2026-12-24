@@ -8,6 +8,7 @@ import time
 from datetime import timedelta
 from typing import Any
 
+from allauth.socialaccount.models import SocialAccount
 from django.db import transaction
 from django.http import HttpRequest
 from django.utils import timezone
@@ -25,9 +26,11 @@ from integrations.services.links import break_links
 logger = logging.getLogger(__name__)
 STATE_KEY = "calendar_oauth"
 STATE_TTL = 600
+# Where the callback sends the user back (flow 12, decision 4); never read from the callback.
+RETURN_PATHS = {"settings": "/settings/calendar", "today": "/today", "habit_form": "/habits/new"}
 
 
-def start_connect(request: HttpRequest) -> str:
+def start_connect(request: HttpRequest, return_to: str = "settings") -> str:
     user: Any = request.user
     if CalendarConnection.objects.filter(user=user, status=CalendarStatus.ACTIVE).exists():
         raise ApiError(
@@ -38,65 +41,138 @@ def start_connect(request: HttpRequest) -> str:
     challenge = (
         base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     )
-    request.session[STATE_KEY] = {"state": state, "verifier": verifier, "at": int(time.time())}
-    return get_provider().authorization_url(state, challenge)
+    request.session[STATE_KEY] = {
+        "state": state,
+        "verifier": verifier,
+        "at": int(time.time()),
+        "return_to": return_to if return_to in RETURN_PATHS else "settings",
+    }
+    return get_provider().authorization_url(state, challenge, _google_sign_in_email(user))
 
 
-def _pop_state(request: HttpRequest, state: str) -> str | None:
-    stored = request.session.pop(STATE_KEY, None)
+def _google_sign_in_email(user: Any) -> str:
+    """The Google account the user signs in with, so Google preselects it and only asks for the
+    calendar scope; empty for an email-only account, which picks its Google account itself."""
+    account = SocialAccount.objects.filter(user=user, provider="google").first()
+    if account is None:
+        return ""
+    return str(account.extra_data.get("email") or user.email)
+
+
+def _pop_state(request: HttpRequest, state: str) -> tuple[str | None, str]:
+    """The PKCE verifier (None when the state is bad or old) and the return screen."""
+    stored = request.session.pop(STATE_KEY, None) or {}
+    return_to = RETURN_PATHS.get(str(stored.get("return_to")), RETURN_PATHS["settings"])
     if not stored or not secrets.compare_digest(str(stored.get("state", "")), state or ""):
-        return None
+        return None, return_to
     if int(time.time()) - int(stored.get("at", 0)) > STATE_TTL:
-        return None
-    return str(stored["verifier"])
+        return None, return_to
+    return str(stored["verifier"]), return_to
 
 
 def complete_callback(
     request: HttpRequest, code: str | None, state: str | None, error: str | None
-) -> str:
-    """Returns a result code for the redirect: connected or an error code."""
+) -> tuple[str, str]:
+    """The result code for the redirect (connected or an error code) and the path to go back to."""
     user: Any = request.user
-    verifier = _pop_state(request, state or "")
+    verifier, return_to = _pop_state(request, state or "")
     if verifier is None:
-        return "invalid_state"
+        return "invalid_state", return_to
     if error or not code:
-        return "access_denied"
+        return "access_denied", return_to
     provider = get_provider()
     try:
         tokens = provider.exchange_code(code, verifier)
         if SCOPE not in tokens.scopes or any("calendar" in s and s != SCOPE for s in tokens.scopes):
             provider.revoke(tokens.access_token)
-            return "invalid_scope"
+            return "invalid_scope", return_to
         calendars = provider.list_calendars(tokens.access_token)
     except ProviderError as exc:
         logger.warning("calendar_connect_failed", extra={"code": exc.code})
-        return exc.code
+        return exc.code, return_to
     primary = next((c for c in calendars if c["primary"]), None)
+    email = primary["id"] if primary and "@" in primary["id"] else ""
     with transaction.atomic():
-        CalendarConnection.objects.filter(user=user).delete()
-        connection = CalendarConnection.objects.create(
-            user=user,
-            account_email=primary["id"] if primary and "@" in primary["id"] else "",
-            access_token=crypto.encrypt(tokens.access_token),
-            refresh_token=crypto.encrypt(tokens.refresh_token) if tokens.refresh_token else "",
-            token_expires_at=tokens.expires_at,
-            scopes=tokens.scopes,
-        )
-        for calendar in calendars:
-            CalendarSource.objects.create(
-                user=user,
-                connection=connection,
-                external_id=calendar["id"],
-                name=calendar["name"],
-                color=calendar["color"],
-                is_primary=calendar["primary"],
-                included=calendar["primary"],
-            )
+        current = CalendarConnection.objects.select_for_update().filter(user=user).first()
+        if current is not None and email and current.account_email == email:
+            connection = _reconnect(current, tokens, calendars)
+        else:
+            if current is not None:
+                _replace(current)
+            connection = _create(user, email, tokens, calendars)
         record(AuditAction.CALENDAR_CONNECT, user=user, request=request)
     from integrations.tasks import sync_calendar_connection
 
     transaction.on_commit(lambda: sync_calendar_connection.delay(str(connection.id)))
-    return "connected"
+    return "connected", return_to
+
+
+def _create(user: Any, email: str, tokens: Any, calendars: list[dict]) -> CalendarConnection:
+    connection = CalendarConnection.objects.create(
+        user=user,
+        account_email=email,
+        access_token=crypto.encrypt(tokens.access_token),
+        refresh_token=crypto.encrypt(tokens.refresh_token) if tokens.refresh_token else "",
+        token_expires_at=tokens.expires_at,
+        scopes=tokens.scopes,
+    )
+    for calendar in calendars:
+        _new_source(connection, calendar, included=calendar["primary"])
+    return connection
+
+
+def _new_source(connection: CalendarConnection, calendar: dict, included: bool) -> None:
+    CalendarSource.objects.create(
+        user=connection.user,
+        connection=connection,
+        external_id=calendar["id"],
+        name=calendar["name"],
+        color=calendar["color"],
+        is_primary=calendar["primary"],
+        included=included,
+    )
+
+
+def _reconnect(
+    connection: CalendarConnection, tokens: Any, calendars: list[dict]
+) -> CalendarConnection:
+    """Same Google account: new tokens, every choice, series and link kept (flow 12, decision 1)."""
+    connection.access_token = crypto.encrypt(tokens.access_token)
+    if tokens.refresh_token:
+        connection.refresh_token = crypto.encrypt(tokens.refresh_token)
+    connection.token_expires_at = tokens.expires_at
+    connection.scopes = tokens.scopes
+    connection.status = CalendarStatus.ACTIVE
+    connection.last_error = ""
+    connection.save()
+    sources = {s.external_id: s for s in connection.sources.all()}
+    for calendar in calendars:
+        source = sources.pop(calendar["id"], None)
+        if source is None:
+            _new_source(connection, calendar, included=False)
+            continue
+        source.name = calendar["name"]
+        source.color = calendar["color"]
+        source.is_primary = calendar["primary"]
+        source.save(update_fields=["name", "color", "is_primary", "updated_at"])
+    for gone in sources.values():  # calendars the account no longer has
+        break_links(connection.user, list(gone.series.values_list("id", flat=True)))
+        gone.delete()
+    return connection
+
+
+def _replace(connection: CalendarConnection) -> None:
+    """Another Google account: the old links break (R14) before the old cache goes."""
+    from integrations.models import CalendarEventSeries
+
+    series = list(
+        CalendarEventSeries.objects.filter(source__connection=connection).values_list(
+            "id", flat=True
+        )
+    )
+    _revoke(connection)
+    connection.delete()
+    break_links(connection.user, series)
 
 
 def access_token(connection: CalendarConnection) -> str:

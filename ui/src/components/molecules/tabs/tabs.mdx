@@ -1,0 +1,373 @@
+import * as TabsStories from './tabs.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={TabsStories} />
+
+# Tabs
+
+## Overview
+
+**Status:** `beta`
+
+Tabs show one panel of content among two to four, in one place: the parts of a long form, such as the account, the password and the permissions of the sign-up, or the periods of the goals. A named tab list of [Tab](?path=/docs/atoms-tab--docs) atoms sits on a sunken track above the panels. Every panel stays mounted and only the selected one shows, so a form split across tabs keeps its values and its validation. A tab whose panel holds an error shows an alert [Icon](?path=/docs/atoms-icon--docs) and says so in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text. It is built on the Radix tabs.
+
+## When to use
+
+- **A long form that would scroll:** split its fields into two to four tabs, so the screen fits without a vertical scroll.
+- **Panels of content in one place:** each tab shows its own panel and the rest of the screen stays.
+- **A setting or a filter that changes one value:** Use a [SegmentedControl](?path=/docs/molecules-segmentedcontrol--docs), which is a radio group.
+- **Moving to another screen:** Use a [Link](?path=/docs/atoms-link--docs) or the navigation; tabs never change the address.
+
+## Anatomy
+
+1. **Tab list:** a `tablist` named by `aria-label`, on the `surface-sunken` track with the `control` radius and 4 px of padding, `control-md` or `control-sm` high.
+2. **Tab:** a [Tab](?path=/docs/atoms-tab--docs) for each item, raised once selected.
+3. **Error mark (optional):** on an `invalid` tab, the `CircleAlert` [Icon](?path=/docs/atoms-icon--docs) at `sm` in `danger` after the label, and `invalidLabel` in a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text.
+4. **Panels:** a `tabpanel` for each item, labelled by its tab, 16 px below the list; only the selected one shows.
+
+<ThemePreview of={TabsStories.Playground} layout="light" />
+
+## Variants
+
+Tabs has one look; the width of its own container decides how the list lays out.
+
+### Narrow container
+
+Below 480 px of its own width, such as a phone or a form column, the list fills the width and the tabs share it equally, so every tab has room for its label.
+
+**When to use:** in a form or a narrow column; the list switches by itself.
+
+**When not to use:** there is no prop to set; the width decides.
+
+<ThemePreview of={TabsStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Tab list', utility: 'w-full', value: 'tabs share the width' }]}
+/>
+
+### Wide container
+
+From 480 px of its own width, such as above a report, the list is as wide as its tabs, so they never stretch.
+
+**When to use:** above a wide panel; the list switches by itself.
+
+**When not to use:** there is no prop to set; the width decides.
+
+<ThemePreview of={TabsStories.Wide} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Tab list from 480 px',
+      token: '--mk-container-modal',
+      utility: '@regular:w-fit',
+    },
+  ]}
+/>
+
+## Sizes
+
+Two list heights; each tab keeps a 44 px hit area at both.
+
+### Small
+
+`size="sm"`: dense places, such as a card header.
+
+**When to use:** a card header or a toolbar.
+
+**When not to use:** a form or a page section; keep `md`.
+
+<ThemePreview of={TabsStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List height', token: '--mk-size-control-sm', utility: 'h-control-sm' }]}
+/>
+
+### Medium
+
+The default `md`: forms and page sections.
+
+**When to use:** every Tabs unless the place is dense.
+
+**When not to use:** a card header; use `sm`.
+
+<ThemePreview of={TabsStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'List height', token: '--mk-size-control-md', utility: 'h-control-md' }]}
+/>
+
+## States
+
+At rest, hovered, focused, and the invalid and disabled tabs.
+
+### Rest
+
+The first tab, or the one given, is selected and its panel shows.
+
+**When to use:** every Tabs once rendered.
+
+**When not to use:** never set by the product; pass `value` or `defaultValue`.
+
+<ThemePreview of={TabsStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Selected tab', component: 'Atoms/Tab', token: '--mk-color-surface' }]}
+/>
+
+### Hover
+
+A pointer is over a tab that is not selected: its label turns `fg`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={TabsStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Label, hover', component: 'Atoms/Tab', token: '--mk-color-fg' }]}
+/>
+
+### Focus
+
+The list has keyboard focus: the focus outline is on the selected tab.
+
+**When to use:** shown by the browser when the list is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={TabsStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### Invalid
+
+`invalid`: the panel of a tab holds an error, such as a field to fix after a submit. The alert icon in `danger` and `invalidLabel` read after the label.
+
+**When to use:** a tab whose panel holds a field with an error.
+
+**When not to use:** the error itself; it stays under its field in the panel.
+
+<ThemePreview of={TabsStories.Invalid} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Error mark',
+      component: 'Atoms/Icon',
+      token: '--mk-color-danger-text',
+      value: 'CircleAlert',
+    },
+    { part: 'Error words', component: 'Atoms/VisuallyHidden', value: 'invalidLabel' },
+  ]}
+/>
+
+### Disabled
+
+`disabled` with `disabledReason`: a tab with nothing to show yet; it dims, keeps the focus but is never selected, and says why in a tooltip.
+
+**When to use:** a step the person cannot reach yet.
+
+**When not to use:** a tab the person can open; keep it enabled even when its panel is empty.
+
+<ThemePreview of={TabsStories.Disabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Tab', component: 'Atoms/Tab', token: '--mk-opacity-disabled' }]}
+/>
+
+## Responsive
+
+The list reads the width of its own container, not of the window.
+
+### Phone
+
+Below 768 px the container is narrow and the tabs share the width of the list.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={TabsStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Tab', utility: 'flex-1', value: 'equal share' }]}
+/>
+
+### Tablet
+
+From 768 px the list fits its tabs once its own container is 480 px or wider.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={TabsStories.Wide} layout="rows" />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Tab list', utility: '@regular:w-fit', value: 'as wide as its tabs' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the list keeps the width of its tabs.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={TabsStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Panels', utility: 'gap-4', token: '--mk-space-4', value: 'under the list' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Track radius', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Track padding', token: '--mk-space-1', utility: 'p-1' },
+    { part: 'Panel gap', token: '--mk-space-4', utility: 'gap-4' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={TabsStories} />
+
+Each item has a `value`, a `label` and a `panel`, and may be `invalid`, or `disabled` with its `disabledReason`. `value` must be unique among the items: it is what `onValueChange` reports and what a controlled `value` selects. Without `value` or `defaultValue` the first tab is selected.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The tab list is named, each tab controls its panel and each panel is labelled by its tab.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. An invalid tab shows an alert icon and reads `invalidLabel`, not only a red colour.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is available from a keyboard. The arrow keys, Home and End move between tabs and select them; a disabled one takes the focus but not the selection.
+- [3.3.1 Error Identification](https://www.w3.org/TR/WCAG22/#error-identification). An input error is identified and described in text. A tab whose hidden panel holds an error says so in its name, so the error is found without opening each tab.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The list has the `tablist` role and its `aria-label`, and each tab exposes `aria-selected`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the selected tab, then out of the list into its panel.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>←</kbd> <kbd>→</kbd>
+      </td>
+      <td>Move to the previous or next tab and select it; a disabled tab takes the focus only.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Home</kbd> <kbd>End</kbd>
+      </td>
+      <td>Move to the first or last tab and select it.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **List name:** what the tabs switch, such as Sign-up steps or Period, through `aria-label`.
+- **Labels:** one or two words each, sentence case, no final period: Account, Password, Permissions.
+- **Invalid label:** a few words read after the label of an invalid tab, such as has errors.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Split a long form so the screen does not scroll.
+        <PracticeExample>
+          <code>{'items={[account, password, permissions]}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put each field in its own tab.
+        <PracticeExample>
+          <code>{'items={[name, email, password, repeat, terms, data]}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark the tab whose panel holds an error.
+        <PracticeExample>
+          <code>{"{ value: 'password', invalid: true, … }"}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave an error hidden in a tab the person cannot see.
+        <PracticeExample>
+          <code>{"{ value: 'password', … } with an error inside"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the tab list.
+        <PracticeExample>
+          <code>{'aria-label="Sign-up steps"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the list unnamed.
+        <PracticeExample>
+          <code>{'aria-label=""'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use a SegmentedControl to set one value.
+        <PracticeExample>
+          <code>{'<SegmentedControl aria-label="Language" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use tabs with empty panels to set a value.
+        <PracticeExample>
+          <code>{"items={[{ value: 'es', label: 'ES', panel: null }]}"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

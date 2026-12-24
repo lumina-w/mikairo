@@ -1,0 +1,418 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as ProgressRingStories from './progress-ring.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={ProgressRingStories} />
+
+# ProgressRing
+
+## Overview
+
+**Status:** `beta`
+
+A progress ring shows a share of a whole as an arc around a circle: a track, an arc that starts at 12 o'clock and runs clockwise, and an optional centre for the value in digits or words. The product passes the share, the colour and the words; the ring only draws them, so the same ring serves the focus timer, where the arc is the time gone in a phase, and the summaries, where it is the share of days done.
+
+ProgressRing renders no other component of the library: the track and the arc are its own SVG circles, and the centre holds whatever the product passes, such as a [TimeDisplay](?path=/docs/atoms-timedisplay--docs) in the focus timer. It is built for the FocusTimer and the week and report summaries, which no screen shows yet; no other component of the library renders it.
+
+## When to use
+
+- **A share of a whole in a compact square:** the time gone in a focus phase, the days done in a week, the share of a report.
+- **An amount towards a goal in a row or a card:** Use a [ProgressBar](?path=/docs/atoms-progressbar--docs); it reads better in a line of text.
+- **Work whose length is unknown:** Use a [Spinner](?path=/docs/atoms-spinner--docs).
+- **A breakdown by category:** Use a donut chart; a ring has one arc.
+
+## Anatomy
+
+1. **Track:** a full circle in the `track` colour, behind the arc.
+2. **Arc:** the share of the circumference given by `value`, from 12 o'clock and clockwise, with round ends, in the colour of `tone`. It is not drawn at 0, so no dot shows on an empty ring.
+3. **Centre (optional):** the `children`, centred over the ring, such as the time left or a percentage.
+
+<ThemePreview of={ProgressRingStories.Playground} layout="light" />
+
+## Variants
+
+`tone` paints the arc with the colour role of the same name; `action` by default. The product picks it from the phase or the rule it applies. `children` sits in the middle of the ring; when it says the value already, the ring is `decorative`, so the value is read once.
+
+### Action tone
+
+`tone="action"`, the default: a break phase, and the summaries.
+
+**When to use:** a break, or progress in a summary.
+
+**When not to use:** a focus phase; use `streak`.
+
+<ThemePreview of={ProgressRingStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Arc, action', token: '--mk-color-action', utility: 'stroke-action' }]}
+/>
+
+### Streak tone
+
+`tone="streak"`: a focus phase.
+
+**When to use:** the focus timer while a focus phase runs.
+
+**When not to use:** progress that is not a focus session.
+
+<ThemePreview of={ProgressRingStories.Streak} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Arc, streak', token: '--mk-color-streak', utility: 'stroke-streak' }]}
+/>
+
+### Subtle tone
+
+`tone="subtle"`: a paused session; the arc keeps its length in a quiet colour.
+
+**When to use:** a paused focus session, with `label` saying it in words.
+
+**When not to use:** progress that is only slow; it is not paused.
+
+<ThemePreview of={ProgressRingStories.Subtle} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Arc, subtle', token: '--mk-color-fg-subtle', utility: 'stroke-fg-subtle' }]}
+/>
+
+### Success tone
+
+`tone="success"`: a reached share in a report, such as the days that met their minimum.
+
+**When to use:** a share that met its rule.
+
+**When not to use:** a share still under way; use `action`.
+
+<ThemePreview of={ProgressRingStories.Success} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Arc, success', token: '--mk-color-success', utility: 'stroke-success' }]}
+/>
+
+### Percentage centre
+
+`decorative` with a percentage as `children`: the centre says the value, so the ring is hidden from assistive technology.
+
+**When to use:** a summary card that shows the share as a number.
+
+**When not to use:** a ring with no words in it; give it `label` and `valueText`.
+
+<ThemePreview of={ProgressRingStories.WithCentre} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Centre', utility: 'place-items-center', value: 'children' }]}
+/>
+
+### Time centre
+
+`decorative` with a TimeDisplay as `children`, whose `label` says the time in words.
+
+**When to use:** the focus timer.
+
+**When not to use:** a value that is not a time.
+
+<ThemePreview of={ProgressRingStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Time left', component: 'Atoms/TimeDisplay', value: 'children' }]}
+/>
+
+## Sizes
+
+The stroke is set in the units of the SVG, so it grows with the ring: each size keeps the geometry of its design reference, thinner at `xl` as the desktop design draws it. The stroke has no token.
+
+### Small
+
+`size="sm"`: 80 px, stroke 7 of 64.
+
+**When to use:** a summary card.
+
+**When not to use:** a timer; it is too small to hold the time.
+
+<ThemePreview of={ProgressRingStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Diameter, sm',
+      token: '--mk-size-progress-ring-sm',
+      utility: 'w-(--mk-size-progress-ring-sm)',
+    },
+  ]}
+/>
+
+### Medium
+
+`size="md"`, the default: 150 px, stroke 9 of 150.
+
+**When to use:** a side panel.
+
+**When not to use:** the main focus timer; use `lg` or `xl`.
+
+<ThemePreview of={ProgressRingStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Diameter, md',
+      token: '--mk-size-progress-ring-md',
+      utility: 'w-(--mk-size-progress-ring-md)',
+    },
+  ]}
+/>
+
+### Large
+
+`size="lg"`: 280 px, stroke 14 of 280.
+
+**When to use:** the focus timer on mobile.
+
+**When not to use:** a card or a list; it takes the whole width of a phone.
+
+<ThemePreview of={ProgressRingStories.Large} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Diameter, lg',
+      token: '--mk-size-progress-ring-lg',
+      utility: 'w-(--mk-size-progress-ring-lg)',
+    },
+  ]}
+/>
+
+### Extra large
+
+`size="xl"`: 400 px, stroke 12 of 280.
+
+**When to use:** the focus timer on desktop.
+
+**When not to use:** a phone; use `lg`.
+
+<ThemePreview of={ProgressRingStories.ExtraLarge} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Diameter, xl',
+      token: '--mk-size-progress-ring-xl',
+      utility: 'w-(--mk-size-progress-ring-xl)',
+    },
+  ]}
+/>
+
+## States
+
+ProgressRing is not interactive: it has no hover, focus or pressed look. A change of `value` moves the arc in one step, so a timer that updates every second never drifts.
+
+### Empty
+
+`value` is 0 or less: the track shows alone, with no dot.
+
+**When to use:** progress that has not started.
+
+**When not to use:** to hide a ring with no progress; the empty track says it.
+
+<ThemePreview of={ProgressRingStories.Empty} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Arc, empty', value: 'not drawn' }]} />
+
+### Partial
+
+`value` is between 0 and 1: the arc covers its share, from 12 o'clock and clockwise.
+
+**When to use:** progress under way.
+
+**When not to use:** a value that is not a share of a whole.
+
+<ThemePreview of={ProgressRingStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Arc, partial', value: 'value of the circle' }]} />
+
+### Complete
+
+`value` is 1 or more: the arc closes the circle.
+
+**When to use:** a share fully reached, with the success tone.
+
+**When not to use:** to show how far past the whole it went; say it in words.
+
+<ThemePreview of={ProgressRingStories.Complete} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Arc, complete', value: 'full circle' }]} />
+
+### Paused
+
+A paused session: `tone="subtle"`, while `label` says it in words.
+
+**When to use:** a paused focus session.
+
+**When not to use:** a finished session; show it complete.
+
+<ThemePreview of={ProgressRingStories.Subtle} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Arc, paused', value: 'subtle tone' }]} />
+
+## Responsive
+
+A ring keeps its diameter at every width and never grows past its container.
+
+### Phone
+
+Below 768 px the ring keeps its diameter and shrinks only when its container is narrower.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ProgressRingStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Max width', utility: 'max-w-full', value: 'container' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ProgressRingStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Ring at tablet', value: 'its diameter' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the focus timer moves from `lg` to `xl` in the product.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={ProgressRingStories.Playground} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Ring at desktop', value: 'its diameter' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track', token: '--mk-color-track', utility: 'stroke-track' },
+    {
+      part: 'Colour motion duration',
+      token: '--mk-motion-duration-sheet',
+      utility: 'duration-sheet',
+    },
+    {
+      part: 'Colour motion easing',
+      token: '--mk-motion-easing-standard',
+      utility: 'ease-standard',
+    },
+    { part: 'Arc ends', utility: 'stroke-linecap round', value: 'round' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={ProgressRingStories} />
+
+`value` is the share from 0 to 1; the product divides, since only it knows the whole. `label` names the ring and `valueText` says the value in words, both in the product's language; left out, `valueText` lets assistive technology read the percentage. With `decorative` the ring takes neither and is hidden from assistive technology, while `children` stays readable. ProgressRing takes no `className`: its size comes from `size`.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative or is marked decorative. A ring is a `progressbar` named by `label` with its value, or `aria-hidden` when `decorative`, since its centre says the value.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The tone repeats what the length of the arc and the words already say, such as the phase label of the focus timer.
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). Graphics needed to understand the content have a contrast ratio of at least 3:1. Every arc tone has 3:1 against the `surface` fill in both themes. On the lighter light-theme page `bg` the `streak` arc is 2.85:1, so the focus timer also says its phase and time in words.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. Only the arc colour eases, with the `sheet` duration, which reduced motion sets to 0; the arc length never animates.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Elements expose their name, role and value. The SVG is a `progressbar` named by `label`, with `aria-valuemin` 0, `aria-valuemax` 100, `aria-valuenow` the rounded percentage and `aria-valuetext` the words. The centre sits outside it, since a progressbar's children are presentational.
+
+ProgressRing takes no keyboard input: it is not focusable, and a screen reader reads its name and value where it sits.
+
+## Content
+
+- **Label:** what the ring measures, in a few words, such as Focus or Week progress; add the state when the tone carries one, such as Focus, paused.
+- **Value text:** the value with its unit, as the person would say it: "31 minutes 18 seconds left", "3 of 7 days".
+- **Centre:** the value in digits, short enough to fit inside the track: a TimeDisplay, or a percentage such as 43 %.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say the value in words with its unit.
+        <PracticeExample>
+          <code>{'<ProgressRing label="Focus" valueText="31 minutes left" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave assistive technology with a bare share.
+        <PracticeExample>
+          <code>{'<ProgressRing label="Focus" valueText="0.63" … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Make the ring decorative when its centre says the value.
+        <PracticeExample>
+          <code>{'<ProgressRing decorative value={0.43}>43 %</ProgressRing>'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Name the ring and repeat the value in its centre, so it is read twice.
+        <PracticeExample>
+          <code>{'<ProgressRing label="43 %" value={0.43}>43 %</ProgressRing>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pick the tone from the phase.
+        <PracticeExample>
+          <code>{'<ProgressRing tone={paused ? "subtle" : "streak"} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Use a tone as decoration.
+        <PracticeExample>
+          <code>{'<ProgressRing tone="success" value={0.1} … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the share and let the ring step with it.
+        <PracticeExample>
+          <code>{'<ProgressRing value={elapsed / length} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Animate the arc with a transition, so the timer drifts.
+        <PracticeExample>
+          <code>{'<div className="transition-all"><ProgressRing … /></div>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

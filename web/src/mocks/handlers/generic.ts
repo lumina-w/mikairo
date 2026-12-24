@@ -15,6 +15,14 @@ export function moduleOf(path: string): MockModule | null {
     ['/categories', 'categories'],
     ['/habits', 'habits'],
     ['/reminders', 'habits'],
+    // The life-area tree, labels, goals and backlogs answer from the stateful `habits` handlers.
+    ['/life-areas', 'habits'],
+    ['/subcategories', 'habits'],
+    ['/labels', 'habits'],
+    ['/goals', 'habits'],
+    ['/goal-metrics', 'habits'],
+    ['/backlog-', 'habits'],
+    ['/stopwatch-runs', 'focus'],
     ['/logs', 'logs'],
     ['/today', 'today'],
     ['/week', 'week'],
@@ -22,15 +30,13 @@ export function moduleOf(path: string): MockModule | null {
     ['/calendar/events', 'integrations'],
     ['/calendar/', 'calendar'],
     ['/sync/', 'sync'],
-    ['/dashboard/', 'dashboard'],
     ['/integrations/', 'integrations'],
     ['/focus/', 'focus'],
     ['/wallet', 'wallet'],
     ['/store/', 'wallet'],
     ['/notifications', 'notifications'],
     ['/milestones', 'milestones'],
-    ['/reports/', 'reports'],
-    ['/imports/', 'imports'],
+    ['/reports', 'reports'],
   ];
   return map.find(([prefix]) => path.startsWith(prefix))?.[1] ?? null;
 }

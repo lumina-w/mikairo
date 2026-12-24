@@ -8,6 +8,7 @@ export const site: SiteContent = {
   login: 'Log in',
   loginAria: `Log in to ${A}`,
   skipToContent: 'Skip to content',
+  shareCardAlt: `${A}: your calendar shows what you plan, ${A} shows what you actually do. A habit at its minimum and planned vs. done hours.`,
   home: `${A}, home`,
   langLabel: 'Language',
   toDark: 'Switch to dark mode',

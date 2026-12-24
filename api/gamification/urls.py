@@ -10,5 +10,10 @@ urlpatterns = [
     path(
         "store/streak-freezes/purchase", views.PurchaseFreezeView.as_view(), name="freeze-purchase"
     ),
+    path(
+        "store/goal-locks/<str:horizon>/repurchase",
+        views.RepurchaseLockView.as_view(),
+        name="goal-lock-repurchase",
+    ),
     path("habits/<uuid:id>/streak-freeze", views.ApplyFreezeView.as_view(), name="freeze-apply"),
 ]

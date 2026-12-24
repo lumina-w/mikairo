@@ -22,7 +22,8 @@ class SignupForm(forms.Form):
     timezone = forms.CharField(max_length=64, required=False, validators=[validate_timezone])
     privacy_policy_version = forms.CharField(max_length=16)
     accept_privacy_policy = forms.BooleanField(required=True)
-    sensitive_data_consent = forms.BooleanField(required=False)
+    # Both consents are required to create an account (owner decision, 17-12-2026).
+    sensitive_data_consent = forms.BooleanField(required=True)
 
     def clean_privacy_policy_version(self) -> str:
         version: str = self.cleaned_data["privacy_policy_version"]

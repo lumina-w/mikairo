@@ -1,0 +1,380 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as NotificationBellStories from './notification-bell.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { NotificationBell } from '@/components/molecules/notification-bell';
+
+<Meta of={NotificationBellStories} />
+
+# NotificationBell
+
+## Overview
+
+**Status:** `beta`
+
+The notification bell sits in the header and leads to the Notifications page: a 44 px link with the Bell icon and, while there are unread notices, a [CountBadge](?path=/docs/atoms-countbadge--docs) with their number over its top end corner. It is a link, not a button: it opens a page, never a panel, and it works offline, since the notices are read from the device.
+
+NotificationBell renders two other components of the library: an [Icon](?path=/docs/atoms-icon--docs) with the Bell glyph and a [CountBadge](?path=/docs/atoms-countbadge--docs). With `asChild` it renders the product's router link, such as a React Router `Link`, instead of its own `a`.
+
+## When to use
+
+- **The entry to the Notifications page in the header:** one bell per header, next to the coins and the sync state.
+- **An action that runs where the person is, such as marking every notice read:** Use an [IconButton](?path=/docs/atoms-iconbutton--docs) or a [Button](?path=/docs/atoms-button--docs).
+- **A count on an item of the navigation:** Put a [CountBadge](?path=/docs/atoms-countbadge--docs) on that item.
+- **A notice that needs the person now:** Use a [Banner](?path=/docs/molecules-banner--docs) or a [Toast](?path=/docs/molecules-toast--docs).
+
+## Anatomy
+
+1. **Target:** a 44 px square link (`size-tap`) with the `control` radius, transparent at rest.
+2. **Icon:** the Bell glyph at 20 px (`icon-md`) in `fg-muted`, only seen.
+3. **Badge:** a [CountBadge](?path=/docs/atoms-countbadge--docs) of the unread count, placed 8 px in from the top end corner of the target, over the corner of the icon, only seen; it leaves at 0.
+4. **Name:** `label`, with the count in it, as text inside the link: the CountBadge's hidden text, or a [VisuallyHidden](?path=/docs/atoms-visuallyhidden--docs) text without unread notices. It is never an `aria-label`, so the name always contains what the badge shows.
+
+<ThemePreview of={NotificationBellStories.Playground} layout="light" />
+
+## Variants
+
+NotificationBell has one look; the count and `current` change what it shows (see States).
+
+### Default
+
+A muted bell in a transparent 44 px target, with the unread count over its top end corner.
+
+**When to use:** the header of every screen, as the way to the Notifications page.
+
+**When not to use:** a list of notices; use [NoticeRow](?path=/docs/molecules-noticerow--docs) on the Notifications page.
+
+<ThemePreview of={NotificationBellStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-fg-muted', value: 'Bell' },
+    { part: 'Badge', component: 'Atoms/CountBadge', token: '--mk-space-2', utility: 'end-2 top-2' },
+  ]}
+/>
+
+## Sizes
+
+NotificationBell has one size, on every screen.
+
+### Default
+
+A 44 px square target with the Bell icon at 20 px.
+
+**When to use:** the header, on every screen size.
+
+**When not to use:** a smaller bell in a toolbar; the target stays 44 px.
+
+<ThemePreview of={NotificationBellStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Target', token: '--mk-size-tap', utility: 'size-tap' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-size-icon-md', value: 'size md' },
+  ]}
+/>
+
+## States
+
+One state per count, pointer, focus and open page. NotificationBell has no disabled state: the Notifications page opens offline too, so the bell always leads somewhere. A count under 1, or one that is not a number, shows no badge, so the product passes the count as it is.
+
+### Rest, unread
+
+`count` from 1: the muted bell with the number over its corner.
+
+**When to use:** the person has unread notices.
+
+**When not to use:** to count anything but unread notices.
+
+<ThemePreview of={NotificationBellStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Badge', component: 'Atoms/CountBadge', value: 'count from 1' }]}
+/>
+
+### Rest, nothing unread
+
+`count` is 0: the bell alone, named by `label` in a hidden text.
+
+**When to use:** every notice was read.
+
+**When not to use:** to hide the bell; it stays in the header.
+
+<ThemePreview of={NotificationBellStories.NoUnread} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Name', component: 'Atoms/VisuallyHidden', value: 'label' }]}
+/>
+
+### Capped
+
+`count` above 9: the badge shows 9+, while `label` says the real count.
+
+**When to use:** shown by itself from 10 unread notices.
+
+**When not to use:** to show the real count; `label` says it.
+
+<ThemePreview of={NotificationBellStories.Capped} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Badge', component: 'Atoms/CountBadge', value: '9+' }]}
+/>
+
+### Hover
+
+A pointer is over it: the `surface-sunken` fill and the icon in `fg`.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark the open page; use `current`.
+
+<ThemePreview of={NotificationBellStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill', token: '--mk-color-surface-sunken', utility: 'hover:bg-surface-sunken' },
+    { part: 'Icon', token: '--mk-color-fg', utility: 'hover:text-fg' },
+  ]}
+/>
+
+### Focus
+
+It has keyboard focus: the shared 2 px focus outline in `action` appears.
+
+**When to use:** shown by itself when the keyboard reaches the bell.
+
+**When not to use:** a pointer press; the outline shows for the keyboard only.
+
+<ThemePreview of={NotificationBellStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Outline', token: '--mk-color-focus-ring' },
+    { part: 'Outline width', token: '--mk-border-width-focus' },
+  ]}
+/>
+
+### Active
+
+It is being pressed: it shrinks to 94% and grows back on release. With reduced motion only the colour changes.
+
+**When to use:** shown by itself while pressed.
+
+**When not to use:** to mark the open page; use `current`.
+
+<ThemePreview of={NotificationBellStories.Active} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill', token: '--mk-color-surface-sunken', utility: 'active:bg-surface-sunken' },
+    { part: 'Press', utility: 'active:scale-[0.94]', value: '94%' },
+  ]}
+/>
+
+### Current
+
+`current` sets `aria-current="page"` while the Notifications page is open: the `action-subtle` fill and the icon in `action-text`.
+
+**When to use:** the header on the Notifications page.
+
+**When not to use:** any other page.
+
+<ThemePreview of={NotificationBellStories.Current} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Fill', token: '--mk-color-action-subtle', utility: 'bg-action-subtle' },
+    { part: 'Icon', token: '--mk-color-action-text', utility: 'text-action-text' },
+  ]}
+/>
+
+## Responsive
+
+The bell keeps its size at every width; the header places it.
+
+### Phone
+
+Below 768 px the bell sits at the end of the header, 44 px square.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={NotificationBellStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Target', utility: 'shrink-0', value: 'never shrinks' }]}
+/>
+
+### Tablet
+
+From 768 px nothing changes; the bell keeps its size.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={NotificationBellStories.Capped} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Target', value: '44 by 44 px' }]} />
+
+### Desktop
+
+From 1024 px nothing changes; the bell keeps its size.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={NotificationBellStories.Current} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Target', value: '44 by 44 px' }]} />
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Target corner', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Transition', token: '--mk-motion-duration-micro', utility: 'transition-control' },
+    { part: 'Easing', token: '--mk-motion-easing-standard', utility: 'transition-control' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={NotificationBellStories} />
+
+`label` is required and names the link with the count in it, in the product's language. `count` is required and is the unread count as the product has it. `href` gives the address, or `asChild` takes the product's router link as the only child, with its `to` and no content: the bell puts its own icon and badge inside it. `current` marks the bell while the Notifications page is open. `locale` formats the number of the badge.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The icon and the badge are hidden, and `label`, required by the type, names the link.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Information conveyed through presentation is available in text. The count the badge shows is in the name of the link, such as "Notifications, 3 unread", also when the badge caps it at 9+.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. It is a native link, reached with Tab and followed with Enter.
+- [2.4.4 Link Purpose (In Context)](https://www.w3.org/TR/WCAG22/#link-purpose-in-context). The purpose of each link can be determined from its text. `label` says where it leads and how many notices wait there.
+- [2.4.7 Focus Visible](https://www.w3.org/TR/WCAG22/#focus-visible). A focused control shows a visible indicator. The base focus outline is 2 px of `action`, offset 2 px.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The bell is 44 by 44.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. `label`, as hidden text inside the link, names it and `aria-current="page"` says it is the open page.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the bell.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd>
+      </td>
+      <td>Opens the Notifications page.</td>
+    </tr>
+  </tbody>
+</table>
+
+It is a native link; Space scrolls the page, as on every link.
+
+## Content
+
+- **Label:** what the bell opens and the real unread count, in the product's language, such as "Notifications, 3 unread"; with nothing unread, "Notifications" alone.
+- **Address:** the Notifications page, `/notifications`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Put the real count in the label.
+        <PracticeExample>
+          <NotificationBell href="#notifications" count={12} label="Notifications, 12 unread" />
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the count out of the label.
+        <PracticeExample>
+          <code>
+            {'<NotificationBell count={12} label="Notifications" href="/notifications" />'}
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the router link with <code>asChild</code>.
+        <PracticeExample>
+          <code>
+            {
+              '<NotificationBell asChild count={unread} label={name}><Link to="/notifications" /></NotificationBell>'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wrap the bell in a router link.
+        <PracticeExample>
+          <code>
+            {
+              '<Link to="/notifications"><NotificationBell href="/notifications" count={3} label={name} /></Link>'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the count as it is; the badge leaves at 0.
+        <PracticeExample>
+          <NotificationBell href="#notifications" count={0} label="Notifications" />
+        </PracticeExample>
+      </td>
+      <td>
+        Hide the bell when nothing is unread.
+        <PracticeExample>
+          <code>
+            {
+              '{unread > 0 && <NotificationBell count={unread} label={name} href="/notifications" />}'
+            }
+          </code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark the bell while its page is open.
+        <PracticeExample>
+          <NotificationBell href="#notifications" count={0} label="Notifications" current />
+        </PracticeExample>
+      </td>
+      <td>
+        Make the bell a button that opens a panel.
+        <PracticeExample>
+          <code>{'<IconButton aria-label="Notifications" icon={Bell} onClick={openPanel} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

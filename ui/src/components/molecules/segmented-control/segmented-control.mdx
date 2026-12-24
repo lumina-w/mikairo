@@ -1,0 +1,395 @@
+import { SegmentedControl } from '@/components/molecules/segmented-control';
+import * as SegmentedControlStories from './segmented-control.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={SegmentedControlStories} />
+
+# SegmentedControl
+
+## Overview
+
+**Status:** `beta`
+
+A segmented control picks one of two to four options that change what the screen shows or how it speaks, such as the period of a report or the language. It is a radio group built on Radix: one tab stop, the arrow keys move the selection, and the selected option is raised with a border and a semibold label, so the choice never rests on colour alone.
+
+Every option is a [Segment](?path=/docs/atoms-segment--docs), the one library component it uses: SegmentedControl draws the track, sizes it and passes each option's `value`, `label`, `ariaLabel` and `lang` to its Segment, which draws the option and its selected look. A Segment works only inside a SegmentedControl.
+
+## When to use
+
+- **Two to four short, exclusive options that apply at once:** the language switch (es and en) and the period of a chart.
+- **Five or more options, or long labels:** Use a select.
+- **An option that needs a confirmation or a form submit:** Use radio buttons in a form.
+- **A setting that is on or off:** Use a [Checkbox](?path=/docs/atoms-checkbox--docs).
+
+## Anatomy
+
+1. **Track:** the `surface-sunken` container, at the control height of its size.
+2. **Option:** a [Segment](?path=/docs/atoms-segment--docs), a radio with its label in the `control` text style, `fg-muted` at rest.
+3. **Selected option:** the selected Segment: `surface`, a `border-control` border, the `sm` shadow and a semibold `fg` label.
+
+<ThemePreview of={SegmentedControlStories.Playground} layout="light" />
+
+## Variants
+
+Options with a word each, or the language switch with short codes.
+
+### Text options
+
+Two to four options with a word each, passed in the product's language.
+
+**When to use:** a period, a view or a mode that changes the content in place.
+
+**When not to use:** a choice that saves only after a submit; use radio buttons in the form.
+
+<ThemePreview of={SegmentedControlStories.FourOptions} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+    { part: 'Option label', component: 'Atoms/Segment', token: '--mk-color-fg-muted' },
+  ]}
+/>
+
+### Language switch
+
+The es and en switch: short codes on screen, the full language name for assistive technology through `ariaLabel`, and `lang` on each option so it is spoken in its own language.
+
+**When to use:** the language of the app, in the header, onboarding and settings.
+
+**When not to use:** more than four languages; use a select with each name in its own language.
+
+<ThemePreview of={SegmentedControlStories.Language} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Option name', value: 'ariaLabel' },
+    { part: 'Option language', value: 'lang' },
+  ]}
+/>
+
+## Sizes
+
+The two control heights; each option keeps a 44 px hit area at both.
+
+### Small
+
+`sm`: `control-sm` high.
+
+**When to use:** headers and dense rows, such as the language switch.
+
+**When not to use:** above a chart or a list; use `md`.
+
+<ThemePreview of={SegmentedControlStories.Small} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track', token: '--mk-size-control-sm', utility: 'h-control-sm' },
+    {
+      part: 'Hit area',
+      component: 'Atoms/Segment',
+      token: '--mk-size-tap',
+      utility: 'before:h-tap',
+    },
+  ]}
+/>
+
+### Medium
+
+`md`, the default: `control-md` high.
+
+**When to use:** above charts and lists.
+
+**When not to use:** a header row; use `sm`.
+
+<ThemePreview of={SegmentedControlStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Track', token: '--mk-size-control-md', utility: 'h-control-md' }]}
+/>
+
+## States
+
+SegmentedControl has no disabled, error or loading state: every option can always be chosen, and a choice applies at once, so there is nothing to wait for or to reject. When an option cannot apply now, leave it out of `options`.
+
+### Rest
+
+One option is selected and raised; the others are flat and muted.
+
+**When to use:** every control at rest.
+
+**When not to use:** with no option selected; one always is.
+
+<ThemePreview of={SegmentedControlStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Option label', component: 'Atoms/Segment', token: '--mk-color-fg-muted' }]}
+/>
+
+### Hover
+
+A pointer is over an option: its label turns `fg` and the cursor turns into a pointer.
+
+**When to use:** shown by itself under a pointer.
+
+**When not to use:** to mark the selected option; it rises.
+
+<ThemePreview of={SegmentedControlStories.Hover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Option label', component: 'Atoms/Segment', token: '--mk-color-fg' }]}
+/>
+
+### Focus
+
+The selected option has keyboard focus: the focus outline appears.
+
+**When to use:** shown by itself when the keyboard reaches the control.
+
+**When not to use:** a pointer press; the outline shows for the keyboard only.
+
+<ThemePreview of={SegmentedControlStories.Focus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Outline', token: '--mk-color-focus-ring' },
+    { part: 'Outline width', token: '--mk-border-width-focus' },
+  ]}
+/>
+
+### Selected
+
+`aria-checked`: the option was chosen by click or arrow key. It rises with a border, a shadow and a semibold label; the change is a smooth transition, and only the colour changes with reduced motion.
+
+**When to use:** the option that applies now.
+
+**When not to use:** more than one option; use a chip group.
+
+<ThemePreview of={SegmentedControlStories.Language} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Selected option', component: 'Atoms/Segment', token: '--mk-color-surface' },
+    { part: 'Border', component: 'Atoms/Segment', token: '--mk-color-border-control' },
+    { part: 'Shadow', component: 'Atoms/Segment', token: '--mk-shadow-sm' },
+    { part: 'Label', token: '--mk-font-weight-semibold' },
+  ]}
+/>
+
+## Responsive
+
+The control always takes the width of its container and the options share it equally.
+
+### Phone
+
+Below 768 px the control fills the column; keep labels short so four options fit a 328 px phone column.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SegmentedControlStories.FullWidth} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track', utility: 'flex w-full', value: 'width of the container' },
+    { part: 'Options', utility: 'flex-1', value: 'equal shares' },
+  ]}
+/>
+
+### Tablet
+
+From 768 px the control keeps the width of the panel it sits in.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SegmentedControlStories.FourOptions} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Track', utility: 'w-full', value: 'width of the panel' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; above a chart it takes the chart's width.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={SegmentedControlStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Track', utility: 'w-full', value: 'width of the chart' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Track', token: '--mk-radius-control', utility: 'rounded-control' },
+    { part: 'Track padding', token: '--mk-space-1', utility: 'p-1' },
+    { part: 'Option', component: 'Atoms/Segment', token: '--mk-radius-sm' },
+    { part: 'Option label', component: 'Atoms/Segment', token: '--mk-text-style-control' },
+    { part: 'Option padding', component: 'Atoms/Segment', token: '--mk-space-3' },
+    { part: 'Transition', token: '--mk-motion-duration-micro', utility: 'transition-control' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={SegmentedControlStories} />
+
+Each option is `{ value, label, ariaLabel?, lang? }`: `value` is what `onValueChange` and the form get, `label` the visible text, `ariaLabel` a fuller name that starts with the label (Español for ES), and `lang` the language of a label that names a language. The type allows two, three or four options; a fifth is a type error. Pass `value` and `onValueChange` to control the selection, or `defaultValue` to leave it to the control; with neither, or with a value no option has, no option is selected until the person picks one. The group needs a name: `aria-label`, or `aria-labelledby` with the id of a visible label, never both. With `name`, a control inside a form sends the selected value with it.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The options are radios inside a named radio group.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Color is not the only visual means of conveying information. The selected option is raised with a border and a semibold label.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable from a keyboard. Tab reaches the selected option and the arrow keys move the selection, wrapping at the ends.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). Targets are at least 24 by 24 CSS pixels. Every option has a hit area of at least 44 by 44 px.
+- [3.1.2 Language of Parts](https://www.w3.org/TR/WCAG22/#language-of-parts). The language of each passage can be determined. A language option carries its own `lang`.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. The group is named by `aria-label` or `aria-labelledby`, and each option exposes `aria-checked`.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Moves focus to the selected option (the first one when none is selected), and out of the
+        group on the next press.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>→</kbd>, <kbd>↓</kbd>
+      </td>
+      <td>Selects the next option; from the last it wraps to the first.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>←</kbd>, <kbd>↑</kbd>
+      </td>
+      <td>Selects the previous option; from the first it wraps to the last.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Space</kbd>
+      </td>
+      <td>Selects the focused option.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Group name:** what the options choose, such as Language or Period, through `aria-label` or a visible label with `aria-labelledby`.
+- **Labels:** one word each, sentence case, of similar length.
+- **Language codes:** ES and EN on screen, with the name of each language in that language (Español, English) as `ariaLabel`.
+- **Language:** every text comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Offer two to four short options.
+        <PracticeExample>
+          <SegmentedControl
+            aria-label="Period"
+            defaultValue="week"
+            options={[
+              { value: 'week', label: 'Week' },
+              { value: 'month', label: 'Month' },
+            ]}
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Squeeze five or more options into the track.
+        <PracticeExample>
+          <code>{'options={[mon, tue, wed, thu, fri]}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name each language in its own language.
+        <PracticeExample>
+          <SegmentedControl
+            aria-label="Idioma"
+            defaultValue="es"
+            size="sm"
+            options={[
+              { value: 'es', label: 'ES', ariaLabel: 'Español', lang: 'es' },
+              { value: 'en', label: 'EN', ariaLabel: 'English', lang: 'en' },
+            ]}
+          />
+        </PracticeExample>
+      </td>
+      <td>
+        Translate the language names.
+        <PracticeExample>
+          <code>{"{ label: 'EN', ariaLabel: 'Inglés' }"}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Apply the choice as soon as it changes.
+        <PracticeExample>
+          <code>{'onValueChange={setPeriod}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Wait for a save button to apply it.
+        <PracticeExample>
+          <code>{'<SegmentedControl … /><Button>Apply</Button>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Name the group.
+        <PracticeExample>
+          <code>{'<SegmentedControl aria-label="Language" … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the group unnamed.
+        <PracticeExample>
+          <code>{'<SegmentedControl options={…} />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

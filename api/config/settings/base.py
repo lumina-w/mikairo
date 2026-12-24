@@ -50,18 +50,19 @@ INSTALLED_APPS = [
     "accounts",
     "categories",
     "habits",
+    "goals",
     "tracking",
     "integrations",
     "focus",
     "gamification",
     "notifications",
     "reports",
-    "imports",
     "commercial",
     "catalog",
 ]
 
 MIDDLEWARE = [
+    "core.request_id.RequestIdMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
@@ -72,6 +73,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "allauth.usersessions.middleware.UserSessionsMiddleware",
+    "core.middleware.AbsoluteSessionMiddleware",
     "core.middleware.UserLocaleMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -128,6 +130,8 @@ else:
 SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 SESSION_COOKIE_AGE = env.int("SESSION_COOKIE_AGE", default=60 * 60 * 24 * 30)
 SESSION_SAVE_EVERY_REQUEST = True  # sliding idle timeout (SR-4)
+# Absolute lifetime from login, whatever the activity (SR-4).
+SESSION_ABSOLUTE_AGE = env.int("SESSION_ABSOLUTE_AGE", default=60 * 60 * 24 * 180)
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=True)
@@ -148,6 +152,8 @@ CORS_ALLOW_HEADERS = (
     "idempotency-key",
     "if-unmodified-since",
 )
+# The web shows the id of a failed request so the person can quote it to support.
+CORS_EXPOSE_HEADERS = ("x-request-id",)
 
 # ---------------------------------------------------------------- auth
 AUTH_USER_MODEL = "accounts.User"
@@ -268,7 +274,6 @@ REST_FRAMEWORK = {
         "calendar_sync": "1/min",
         "calendar_connect": "10/hour",
         "export": "2/day",
-        "import": "10/hour",
         "purchase": "20/hour",
         "account_delete": "3/hour",
         "account_restore": "20/hour",
@@ -281,7 +286,7 @@ REST_FRAMEWORK = {
 
 SPECTACULAR_SETTINGS = {
     "TITLE": f"{APP_NAME} API",
-    "VERSION": "1.0.0",
+    "VERSION": "1.0.0-beta.1",
     "OAS_VERSION": "3.1.0",
     "SCHEMA_PATH_PREFIX": r"/api/v1",
     "SCHEMA_PATH_PREFIX_TRIM": True,
@@ -298,6 +303,45 @@ SPECTACULAR_SETTINGS = {
         "Locale": "accounts.models.Locale",
         "Theme": "accounts.models.Theme",
         "ExportStatus": "accounts.models.ExportStatus",
+        # One name per choice set, so fields that share a name ("status",
+        # "kind", "horizon"...) get stable component names (drf_spectacular.W001).
+        "HabitKind": "core.enums.HabitKind",
+        "MeasureUnit": "core.enums.MeasureUnit",
+        "MetricUnit": "core.enums.MetricUnit",
+        "MetricKind": "core.enums.MetricKind",
+        "GoalHorizon": "core.enums.GoalHorizon",
+        "GoalStatus": "core.enums.GoalStatus",
+        "StreakHorizon": "core.enums.StreakHorizon",
+        "EvaluationHorizon": "core.enums.EvaluationHorizon",
+        "ResultState": "core.enums.ResultState",
+        "HabitStatus": "habits.models.HabitStatus",
+        "LogSource": "tracking.models.LogSource",
+        "StopwatchStatus": "tracking.models.StopwatchStatus",
+        "OpenStopwatchStatus": "tracking.serializers.OPEN_STATUSES",
+        "ConsentKind": "accounts.models.ConsentKind",
+        "ReportHorizon": "reports.models.ReportHorizon",
+        "ReportResult": "reports.serializers.RESULTS",
+        "ReportLineResult": "reports.serializers.LINE_RESULTS",
+        "ReportDayState": "reports.serializers.DAY_STATES",
+        "ReportGroupKind": "reports.serializers.GROUP_KINDS",
+        "FocusStatus": "focus.models.FocusStatus",
+        "FocusSource": "focus.models.FocusSource",
+        "FreezeStatus": "gamification.models.FreezeStatus",
+        "FreezeSource": "gamification.models.FreezeSource",
+        "SurfaceKind": "catalog.models.SurfaceKind",
+        "LinkKind": "catalog.models.LinkKind",
+        "FeatureStatus": "catalog.models.FeatureStatus",
+        "PlanStatus": "catalog.models.PlanStatus",
+        "CalendarStatus": "integrations.models.CalendarStatus",
+        "SyncEntity": "tracking.view_serializers.SYNC_ENTITIES",
+        "PullEntity": "tracking.view_serializers.PULL_ENTITIES",
+        "Currency": "core.enums.Currency",
+        "Frequency": "core.enums.Frequency",
+        "LinkType": "core.enums.LinkType",
+        "Moment": "core.enums.Moment",
+        "NotificationType": "core.enums.NotificationType",
+        "LifeAreaKey": "core.enums.LifeAreaKey",
+        "DayStatus": "tracking.view_serializers.DAY_STATUSES",
     },
 }
 
@@ -308,6 +352,8 @@ EMAIL_FROM_NAME = env("EMAIL_FROM_NAME", default=APP_NAME)
 DEFAULT_FROM_EMAIL = f"{EMAIL_FROM_NAME} <{EMAIL_FROM_ADDRESS}>"
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 SUPPORT_EMAIL = env("SUPPORT_EMAIL", default="")
+# Landing with the legal pages, linked from the PWA layout (`/meta/enums` links).
+PRODUCT_SITE_URL = env("PRODUCT_SITE_URL", default="https://mikairo.co")
 ANYMAIL = {"BREVO_API_KEY": env("BREVO_API_KEY", default="")}
 
 # ---------------------------------------------------------------- celery
@@ -402,10 +448,17 @@ LOG_LEVEL = env("LOG_LEVEL", default="INFO")
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "filters": {"scrub": {"()": "core.logging.ScrubFilter"}},
+    "filters": {
+        "request_id": {"()": "core.request_id.RequestIdFilter"},
+        "scrub": {"()": "core.logging.ScrubFilter"},
+    },
     "formatters": {"json": {"()": "core.logging.JsonFormatter"}},
     "handlers": {
-        "console": {"class": "logging.StreamHandler", "formatter": "json", "filters": ["scrub"]},
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "json",
+            "filters": ["request_id", "scrub"],
+        },
     },
     "root": {"handlers": ["console"], "level": LOG_LEVEL},
     "loggers": {
@@ -426,17 +479,20 @@ ADMIN_CSP = (
 )
 
 # ---------------------------------------------------------------- gamification (R18, R19)
-COINS_PER_MINIMUM = env.int("COINS_PER_MINIMUM", default=5)
-COINS_PER_TARGET = env.int("COINS_PER_TARGET", default=5)
+# Daily amounts by result (flow 19); a failure deducts twice the minimum.
+COINS_MINIMUM = env.int("COINS_MINIMUM", default=2)
+COINS_PARTIAL = env.int("COINS_PARTIAL", default=4)
+COINS_TARGET = env.int("COINS_TARGET", default=6)
+# Longer frequencies scale the daily amounts by their length in weeks times 3
+# (ADR 0019 section 6: weekly is three times daily).
+COIN_FREQUENCY_MULTIPLIER = {"daily": 1, "weekly": 3, "biweekly": 6, "monthly": 12, "quarterly": 36}
 STREAK_FREEZE_PRICE = env.int("STREAK_FREEZE_PRICE", default=100)
 STREAK_FREEZE_WINDOW_HOURS = env.int("STREAK_FREEZE_WINDOW_HOURS", default=48)
 STREAK_FREEZE_MAX_AVAILABLE = env.int("STREAK_FREEZE_MAX_AVAILABLE", default=3)
-IMPORT_TTL_HOURS = env.int("IMPORT_TTL_HOURS", default=24)
-IMPORT_MAX_BYTES = 1024 * 1024
-IMPORT_MAX_ROWS = 500
 AT_RISK_ELAPSED_RATIO = env.float("AT_RISK_ELAPSED_RATIO", default=0.7)
 
 # ---------------------------------------------------------------- offline sync (R13)
 SYNC_MAX_OPERATIONS = 500
 SYNC_PULL_MAX_LIMIT = 1000
 TOMBSTONE_RETENTION_DAYS = env.int("TOMBSTONE_RETENTION_DAYS", default=90)
+AUDIT_LOG_RETENTION_DAYS = env.int("AUDIT_LOG_RETENTION_DAYS", default=365)  # SR-13

@@ -38,7 +38,7 @@ import en_errors from './en/errors.json';
 export const namespaces = ["common","auth","onboarding","today","week","calendar","habitForm","habitDetail","sessions","dashboard","report","milestones","archive","categories","shop","settings","errors"] as const;
 
 i18n.use(initReactI18next).init({
-  lng: localStorage.getItem('kairo.lang') ?? (navigator.language.startsWith('es') ? 'es' : 'en'),
+  lng: localStorage.getItem('mikairo.lang') ?? (navigator.language.startsWith('es') ? 'es' : 'en'),
   fallbackLng: 'es',
   defaultNS: 'common',
   ns: namespaces as unknown as string[],

@@ -14,13 +14,16 @@ type User = components['schemas']['User'];
 
 /**
  * The two device alerts. Their on/off state is a synced account preference
- * (`User.notify_focus_phase_end`, `User.notify_weekly_report`, design
- * decision 9); the alerts themselves are fired locally (no server push in the MVP).
+ * (`User.notify_focus_phase_end`, `User.notify_reports`, design decision 9,
+ * flow 17 decision 7); the alerts themselves are fired locally (no server push in the MVP).
  */
-export type AlertPreference = 'notify_focus_phase_end' | 'notify_weekly_report';
+export type AlertPreference = 'notify_focus_phase_end' | 'notify_reports';
 
-/** Local hour of the weekly report alert, on the first day of the new week (R11 builds the report at midnight). */
-export const WEEKLY_REPORT_ALERT_HOUR = 9;
+/** Report horizons (R11), shortest first. */
+export type ReportHorizon = 'week' | 'month' | 'quarter';
+
+/** Local hour of the report alert, on the first day of the new period (R11 builds the report at midnight). */
+export const REPORT_ALERT_HOUR = 9;
 
 /** An alert is on unless the account turned it off (both default to `true`). */
 export function alertEnabled(
@@ -31,34 +34,45 @@ export function alertEnabled(
 }
 
 /**
- * Week start whose report alert is due now: today is the first day of the
- * user's week (R12), it is 09:00 or later in the account timezone and this
- * week's alert was not shown yet. Null otherwise.
+ * The longest horizon whose period closed yesterday, so `day` starts a new
+ * week of the user (R12), a calendar month or a calendar quarter. Null when
+ * `day` starts none.
  */
-export function weeklyReportAlertDue(
-  now: Date,
-  timeZone: string,
-  weekStartDay: WeekStartDay,
-  lastShownWeek: LocalDate | undefined,
-): LocalDate | null {
-  const today = todayIn(timeZone, now);
-  if (weekStartFor(today, weekStartDay) !== today) return null;
-  if (hourIn(timeZone, now) < WEEKLY_REPORT_ALERT_HOUR) return null;
-  return lastShownWeek === today ? null : today;
+export function closedHorizon(day: LocalDate, weekStartDay: WeekStartDay): ReportHorizon | null {
+  const month = Number(day.slice(5, 7));
+  const date = Number(day.slice(8, 10));
+  if (date === 1 && (month - 1) % 3 === 0) return 'quarter';
+  if (date === 1) return 'month';
+  return weekStartFor(day, weekStartDay) === day ? 'week' : null;
 }
 
-/** The next instant the weekly report alert is due: 09:00 local on the next first day of the week. */
-export function nextWeeklyReportAlert(
+/**
+ * The report alert due now: today starts a period, it is 09:00 or later in
+ * the account timezone and today's alert was not shown yet (one alert a day,
+ * naming the longest horizon that closed). Null otherwise.
+ */
+export function reportAlertDue(
   now: Date,
   timeZone: string,
   weekStartDay: WeekStartDay,
-): Date {
+  lastShownDay: LocalDate | undefined,
+): { day: LocalDate; horizon: ReportHorizon } | null {
   const today = todayIn(timeZone, now);
-  const start = weekStartFor(today, weekStartDay);
+  const horizon = closedHorizon(today, weekStartDay);
+  if (!horizon || hourIn(timeZone, now) < REPORT_ALERT_HOUR) return null;
+  return lastShownDay === today ? null : { day: today, horizon };
+}
+
+/** The next instant a report alert is due: 09:00 local on the next day that starts a period. */
+export function nextReportAlert(now: Date, timeZone: string, weekStartDay: WeekStartDay): Date {
+  const today = todayIn(timeZone, now);
   const at = (date: LocalDate) =>
-    fromZonedTime(`${date}T${String(WEEKLY_REPORT_ALERT_HOUR).padStart(2, '0')}:00:00`, timeZone);
-  const candidate = at(start);
-  return candidate.getTime() > now.getTime() ? candidate : at(addDaysLocal(start, 7));
+    fromZonedTime(`${date}T${String(REPORT_ALERT_HOUR).padStart(2, '0')}:00:00`, timeZone);
+  // A week starts within seven days, so the loop always returns.
+  for (let offset = 0; ; offset += 1) {
+    const day = addDaysLocal(today, offset);
+    if (closedHorizon(day, weekStartDay) && at(day).getTime() > now.getTime()) return at(day);
+  }
 }
 
 export function permissionState(): NotificationPermission | 'unsupported' {
@@ -80,12 +94,20 @@ export async function showLocalNotification(
   const options: NotificationOptions & { vibrate?: number[] } = {
     body,
     tag,
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-192.png',
+    icon: '/brands/icon-192.png',
+    badge: '/brands/icon-192.png',
     vibrate: [120, 60, 120],
   };
   if (registration) await registration.showNotification(title, options);
   else new Notification(title, options);
+}
+
+/** Removes the local notifications of a tag, such as a stopwatch that stopped running. */
+export async function closeLocalNotification(tag: string): Promise<void> {
+  if (!('serviceWorker' in navigator)) return;
+  const registration = await navigator.serviceWorker.getRegistration();
+  const shown = (await registration?.getNotifications({ tag })) ?? [];
+  for (const notification of shown) notification.close();
 }
 
 type Reminder = components['schemas']['Reminder'];
@@ -101,6 +123,14 @@ export interface ReminderSlot {
   habitId: string;
   title: string;
   at: Date;
+}
+
+/** Device state: the reminder occurrences this device already showed today. */
+export const REMINDERS_SHOWN_KEY = 'alert:reminders_shown';
+
+export interface ShownReminders {
+  date: LocalDate;
+  keys: string[];
 }
 
 /** A reminder fires only within this window after its time; older ones are missed, never shown late (PWA notifications). */
@@ -156,6 +186,22 @@ export function dueReminders(
     const elapsed = now.getTime() - slot.at.getTime();
     return elapsed >= 0 && elapsed <= REMINDER_GRACE_MS && !shown.has(slot.key);
   });
+}
+
+/**
+ * Occurrences of today this device never showed and can no longer show: their time passed more
+ * than `REMINDER_GRACE_MS` ago while the app was closed or hidden. Today summarizes them.
+ */
+export function missedReminders(
+  now: Date,
+  timeZone: string,
+  reminders: readonly ReminderRule[],
+  habits: readonly ReminderHabit[],
+  shown: ReadonlySet<string>,
+): ReminderSlot[] {
+  return reminderSlotsOn(todayIn(timeZone, now), timeZone, reminders, habits).filter(
+    (slot) => now.getTime() - slot.at.getTime() > REMINDER_GRACE_MS && !shown.has(slot.key),
+  );
 }
 
 /** Next instant to look for due reminders: the next occurrence today or tomorrow, else in a day. */

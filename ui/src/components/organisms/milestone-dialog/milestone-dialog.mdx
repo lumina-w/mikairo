@@ -1,0 +1,348 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as MilestoneDialogStories from './milestone-dialog.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={MilestoneDialogStories} />
+
+# MilestoneDialog
+
+## Overview
+
+**Status:** `beta`
+
+A milestone dialog celebrates one milestone of a habit's streak (flow 18): 7 days in a row of a daily habit, 4 weeks of a weekly one, 3 months of a monthly one, or a clean run of a habit to quit. It shows what was reached (`habit_title` with the `threshold` and `threshold_unit`), the `message` the API serves translated and the next milestone; milestones pay no coins (R18). The product queues the unseen milestones and shows one at a time; closing the dialog or its action marks it seen (`seen_at`).
+
+MilestoneDialog renders three other components of the library: a [Dialog](?path=/docs/organisms-dialog--docs) with its title, X and actions, a decorative [Icon](?path=/docs/atoms-icon--docs) in the disc, and a [Text](?path=/docs/atoms-text--docs) kicker, next line and queue line.
+
+## When to use
+
+- **An unseen milestone:** on the next app open or right after the log that reached it, one dialog per milestone, in order.
+- **An approved horizon:** Use the archive offer of the [HorizonCard](?path=/docs/organisms-horizoncard--docs); a habit is never archived by itself (R8).
+- **The list of past milestones and other notices:** Use a [NoticeRow](?path=/docs/molecules-noticerow--docs) on the Notifications page.
+- **A small confirmation after a log:** Use a [Toast](?path=/docs/molecules-toast--docs).
+
+## Anatomy
+
+1. **Dialog:** a [Dialog](?path=/docs/organisms-dialog--docs) of the `sm` size: the scrim, the card, the title with the X named by `closeLabel`, and the footer.
+2. **Title:** what was reached, with the habit's name, the dialog's name; an `h2` by default.
+3. **Message:** the API's `message`, the dialog's description.
+4. **Art:** hidden from assistive technology: a halo, a ring and a disc of twice the `icon-hero` size with an Icon of the `icon-hero` size, and three small sparks in `streak`, `reward` and `action`. The disc and the icon change by variant.
+5. **Kicker:** a [Text](?path=/docs/atoms-text--docs) in the `eyebrow` style with the kind and size of the milestone, in the variant's text colour.
+6. **Next:** when `next` is set, the line in the `caption` style in `fg-muted` on `surface-sunken`, 36 px high and fully rounded.
+7. **Queue:** a [Text](?path=/docs/atoms-text--docs) in the `caption` style in `fg-subtle`, from `queue.label`, only when more than one milestone waits.
+8. **Action:** one primary action with an arrow.
+
+<ThemePreview of={MilestoneDialogStories.Playground} layout="light" />
+
+## Variants
+
+The kind of habit sets the disc, the icon and the actions.
+
+### Build
+
+The default: a streak of a habit to build, a flame on a `streak` disc over a `streak-subtle` halo, the kicker in `streak-text`, and one action.
+
+**When to use:** every milestone of a habit to build, in days, weeks or months.
+
+**When not to use:** a habit to quit; use `quit`.
+
+<ThemePreview of={MilestoneDialogStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Disc, ring', token: '--mk-color-streak', utility: 'bg-streak' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-on-streak', value: 'Flame' },
+    { part: 'Halo', token: '--mk-color-streak-subtle', utility: 'bg-streak-subtle' },
+    { part: 'Kicker', component: 'Atoms/Text', token: '--mk-color-streak-text', value: 'eyebrow' },
+  ]}
+/>
+
+### Quit
+
+A clean run of a habit to quit: a check on a `success` disc over a `success-subtle` halo, the kicker in `success-text`, and one action.
+
+**When to use:** every milestone of a habit to quit.
+
+**When not to use:** a habit to build; use `build`.
+
+<ThemePreview of={MilestoneDialogStories.Quit} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Disc, ring', token: '--mk-color-success', utility: 'bg-success' },
+    { part: 'Icon', component: 'Atoms/Icon', token: '--mk-color-on-success', value: 'Check' },
+    { part: 'Halo', token: '--mk-color-success-subtle', utility: 'bg-success-subtle' },
+    { part: 'Kicker', component: 'Atoms/Text', token: '--mk-color-success-text', value: 'eyebrow' },
+  ]}
+/>
+
+## Sizes
+
+MilestoneDialog has one size.
+
+### Default
+
+A Dialog of the `sm` size, up to 360 px wide and as wide as the screen less 16 px on each side below that. The art is 208 px square: the disc is twice `size-icon-hero` (112 px) and the art adds twice `space-12` around it. A long title wraps, and the content scrolls when the card reaches its height limit.
+
+**When to use:** every milestone.
+
+**When not to use:** a reward that is not a milestone, such as coins for a day; use a Toast.
+
+<ThemePreview of={MilestoneDialogStories.Spanish} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', component: 'Organisms/Dialog', token: '--mk-size-dialog-sm', value: 'size sm' },
+    { part: 'Disc', token: '--mk-size-icon-hero', value: 'twice, 112 px' },
+    { part: 'Art', token: '--mk-space-12', value: '208 px square' },
+  ]}
+/>
+
+## States
+
+Closed, nothing renders, and the focus goes back to the control that had it. The product owns `open`: the X and Escape call `onClose`, the action calls its own handler, and the product marks the milestone seen and opens the next one. There is no sound and no confetti.
+
+### Open
+
+`open` is true: the card enters as a Dialog does, the disc scales up from 60% and fades in over `motion-duration-sheet`, the sparks fade in, and the focus lands on the card. With reduced motion the disc, the sparks and the card only fade in.
+
+**When to use:** a milestone the person has not seen yet.
+
+**When not to use:** a milestone already seen; the product marks it.
+
+<ThemePreview of={MilestoneDialogStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Disc enter', token: '--mk-motion-duration-sheet', utility: 'animate-milestone-disc' },
+    { part: 'Enter easing', token: '--mk-motion-easing-standard' },
+  ]}
+/>
+
+### Without next
+
+No `next`: the next line is left out.
+
+**When to use:** the last milestone of its kind, with none after it.
+
+**When not to use:** a milestone with a next one; say which.
+
+<ThemePreview of={MilestoneDialogStories.WithoutExtras} />
+
+<ComponentTokens componentColumn rows={[{ part: 'Next', value: 'not rendered' }]} />
+
+### Queued
+
+`queue.total` is above 1: the queue line says which milestone this is.
+
+**When to use:** more than one milestone waits to be seen.
+
+**When not to use:** a single milestone; the line hides by itself.
+
+<ThemePreview of={MilestoneDialogStories.Queued} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Queue', component: 'Atoms/Text', token: '--mk-color-fg-subtle', value: 'caption' },
+  ]}
+/>
+
+## Responsive
+
+The [Dialog](?path=/docs/organisms-dialog--docs) keeps the card centred at every size; only its width follows a narrow screen.
+
+### Phone
+
+Below 768 px the card is 360 px wide, or the screen less 16 px on each side on a narrower phone; a long next line wraps.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={MilestoneDialogStories.BuildWeeks} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Organisms/Dialog', value: 'screen less 16 px' }]}
+/>
+
+### Tablet
+
+From 768 px the card keeps its 360 px, centred over the scrim.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={MilestoneDialogStories.QuitMonths} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', component: 'Organisms/Dialog', token: '--mk-size-dialog-sm', value: '360 px' },
+  ]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes; the card stays 360 px wide.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fixed`.
+
+<ThemePreview of={MilestoneDialogStories.QuitMonths} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', component: 'Organisms/Dialog', token: '--mk-size-dialog-sm', value: '360 px' },
+  ]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Sparks', token: '--mk-color-reward', utility: 'bg-reward' },
+    { part: 'Sparks', token: '--mk-color-action', utility: 'bg-action' },
+    {
+      part: 'Kicker style',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-eyebrow-font-size',
+      value: 'eyebrow',
+    },
+    { part: 'Next height', token: '--mk-size-control-sm' },
+    { part: 'Next pill', token: '--mk-color-surface-sunken', utility: 'bg-surface-sunken' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={MilestoneDialogStories} />
+
+`title`, `message`, `kicker`, `closeLabel`, `continueLabel`, `locale`, `open`, `onClose` and `onContinue` are required. `variant` is `build` by default or `quit`. `next` and `queue` are optional. There is no coins prop: milestones pay no coins (R18). `inline` renders the card in place for documentation previews only.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The card is a `dialog` with `aria-modal="true"`, named by its title and described by the message; the title is a heading, and the art is hidden.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The kind of milestone is said by the kicker and the title, not by the colour of the disc.
+- [2.1.2 No Keyboard Trap](https://www.w3.org/TR/WCAG22/#no-keyboard-trap). Focus can always move away. Tab cycles inside the dialog, and Escape or the X closes it.
+- [2.3.3 Animation from Interactions](https://www.w3.org/TR/WCAG22/#animation-from-interactions). Motion can be turned off. With reduced motion the disc, the sparks and the card only fade in.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. It starts on the dialog itself, so its name and message are read first, then Tab reaches the X and the actions; it returns to the control that had it.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). The X and the actions are at least 44 px high.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the X and the actions, cycling inside the dialog.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Runs the focused action; on the X it closes the dialog.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the dialog.</td>
+    </tr>
+  </tbody>
+</table>
+
+It follows the WAI-ARIA Authoring Practices [dialog (modal) pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+
+## Content
+
+- **Title:** what was reached, with the habit's name, such as "7 days in a row of Water" or "30 days without Smoking".
+- **Message:** the API's `message` as it comes, such as "7 days in a row. Keep going!".
+- **Kicker:** the kind and size in a few words, such as "Milestone · 4 weeks", with the unit from `threshold_unit`.
+- **Next:** the next threshold of the same unit, such as "Next milestone: 14 days".
+- **Action:** a verb, such as "Keep going".
+- **Language:** every label comes in through props, translated by the product; the queue numbers follow `locale`.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Show one milestone at a time, the next after the first is seen.
+        <PracticeExample>
+          <code>{'<MilestoneDialog {...toProps(queue[0])} open={queue.length > 0} />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Open one dialog per milestone at once.
+        <PracticeExample>
+          <code>{'{unseen.map((m) => <MilestoneDialog key={m.id} open />)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mark it seen on close and on the action.
+        <PracticeExample>
+          <code>{'onClose={() => markSeen(m.id)} onContinue={() => markSeen(m.id)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Leave the X without marking it seen.
+        <PracticeExample>
+          <code>{'onClose={() => setOpen(false)}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pass the API's message as it comes.
+        <PracticeExample>
+          <code>{'message={milestone.message}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Build the message from the threshold in the client.
+        <PracticeExample>
+          <code>{'message={`${m.threshold} days in a row`}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Pick `quit` for a habit to quit.
+        <PracticeExample>
+          <code>{'variant={habit.kind === "negative" ? "quit" : "build"}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show a flame for a clean run of a habit to quit.
+        <PracticeExample>
+          <code>{'<MilestoneDialog variant="build" title="30 days without Smoking" />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

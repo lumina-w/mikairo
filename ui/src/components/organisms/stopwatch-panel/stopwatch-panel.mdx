@@ -1,0 +1,410 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import * as StopwatchPanelStories from './stopwatch-panel.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+
+<Meta of={StopwatchPanelStories} />
+
+# StopwatchPanel
+
+## Overview
+
+**Status:** `beta`
+
+The stopwatch panel times a free habit that uses Time: it shows the habit, the elapsed time without the pauses and the habit's progress today, with the actions of the run. It is the main block of the Stopwatch page (flow 09). The product computes the elapsed time from the run's timestamps and redraws it each second; the panel never counts, so the run keeps its time with the app closed or offline.
+
+StopwatchPanel renders a [Card](?path=/docs/atoms-card--docs), a [Text](?path=/docs/atoms-text--docs) heading, a [TimeDisplay](?path=/docs/atoms-timedisplay--docs) as a timer, a [StatusPill](?path=/docs/atoms-statuspill--docs) while paused, a [ProgressBar](?path=/docs/atoms-progressbar--docs) and [Buttons](?path=/docs/atoms-button--docs).
+
+## When to use
+
+- **Timing a free habit that uses Time:** on the Stopwatch page, one run per person.
+- **A calendar habit:** Use the focus session (flow 16), not the stopwatch.
+- **A running run seen from another page:** Use the MiniTimer.
+- **Logging minutes already done:** Use the log sheet of Today.
+
+## Anatomy
+
+1. **Card:** a [Card](?path=/docs/atoms-card--docs) with 24 px padding, its content centred.
+2. **Habit:** a [Text](?path=/docs/atoms-text--docs) `h2` in the `heading-3` style, the name of the habit.
+3. **Time:** a [TimeDisplay](?path=/docs/atoms-timedisplay--docs) at 60 px, a `timer` region named by `elapsedLabel`.
+4. **Paused:** a neutral [StatusPill](?path=/docs/atoms-statuspill--docs) under the time, only while paused.
+5. **Progress:** an optional [ProgressBar](?path=/docs/atoms-progressbar--docs) of the habit today.
+6. **Main action:** Start before the run, then Pause or Resume in the same place.
+7. **Stop:** a primary [Button](?path=/docs/atoms-button--docs) beside the main action once the run started.
+8. **Discard:** a `dangerGhost` [Button](?path=/docs/atoms-button--docs) under the actions once the run started.
+
+<ThemePreview of={StopwatchPanelStories.Playground} layout="light" />
+
+## Variants
+
+With or without the habit's progress today.
+
+### With progress
+
+The habit's progress today under the time, as in its card in Today.
+
+**When to use:** a habit with a goal for the day.
+
+**When not to use:** a quit habit or one without a goal of minutes; leave `progress` out.
+
+<ThemePreview of={StopwatchPanelStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Progress',
+      component: 'Atoms/ProgressBar',
+      token: '--mk-color-action',
+      value: 'label, valueText',
+    },
+  ]}
+/>
+
+### Without progress
+
+The time and the actions alone.
+
+**When to use:** the minutes are the extra unit of a habit whose main unit has its own goal.
+
+**When not to use:** when the minutes count towards the day's goal; show it.
+
+<ThemePreview of={StopwatchPanelStories.WithoutProgress} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Progress', component: 'Atoms/ProgressBar', value: 'not rendered' }]}
+/>
+
+## Sizes
+
+StopwatchPanel takes the width of its column and is as tall as its content. The time stays at 60 px, and a long habit name wraps.
+
+### Under an hour
+
+`font-size-timer-mobile` (60 px), `mm:ss`.
+
+**When to use:** most runs.
+
+**When not to use:** never set by the product; the time picks its format.
+
+<ThemePreview of={StopwatchPanelStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Time',
+      component: 'Atoms/TimeDisplay',
+      token: '--mk-font-size-timer-mobile',
+      value: 'mm:ss',
+    },
+    { part: 'Time line', token: '--mk-line-height-timer-mobile' },
+  ]}
+/>
+
+### An hour or more
+
+The same size, `h:mm:ss`; a long habit name wraps.
+
+**When to use:** long runs and long habit names.
+
+**When not to use:** to shrink the time; it keeps its size.
+
+<ThemePreview of={StopwatchPanelStories.LongRun} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Time',
+      component: 'Atoms/TimeDisplay',
+      token: '--mk-font-size-timer-mobile',
+      value: 'h:mm:ss',
+    },
+  ]}
+/>
+
+## States
+
+Start, Pause and Resume are one button in one place, so the focus stays on it when the run changes. Stop and Discard hand over to the product: Stop opens the StopwatchStopSheet and Discard asks with a [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs) before the run is thrown away. The time has no animation of its own, so reduced motion changes nothing.
+
+### Idle
+
+No run yet: 00:00 and Start alone.
+
+**When to use:** before the person starts the run.
+
+**When not to use:** a run that is paused; it keeps its time.
+
+<ThemePreview of={StopwatchPanelStories.Idle} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Start',
+      component: 'Atoms/Button',
+      token: '--mk-color-action',
+      value: 'primary, Play',
+    },
+  ]}
+/>
+
+### Running
+
+The time grows each second; Pause, Stop and Discard.
+
+**When to use:** while the run counts.
+
+**When not to use:** a paused run.
+
+<ThemePreview of={StopwatchPanelStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Stop', component: 'Atoms/Button', value: 'primary' },
+    {
+      part: 'Discard',
+      component: 'Atoms/Button',
+      token: '--mk-color-danger-text',
+      value: 'dangerGhost',
+    },
+  ]}
+/>
+
+### Paused
+
+The time stands still with the Paused pill; Resume takes the place of Pause.
+
+**When to use:** the person paused the run.
+
+**When not to use:** a run that never started; it is idle.
+
+<ThemePreview of={StopwatchPanelStories.Paused} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Paused',
+      component: 'Atoms/StatusPill',
+      token: '--mk-color-surface-sunken',
+      value: 'neutral',
+    },
+  ]}
+/>
+
+### Start disabled
+
+Another run is open, or a habit that cannot repeat is already logged today: Start is faded and ignores clicks, Enter and Space. It stays focusable (`aria-disabled`), and a tooltip on hover and focus gives `startDisabledReason`.
+
+**When to use:** a run cannot start now.
+
+**When not to use:** to hide Start; it stays with its reason.
+
+<ThemePreview of={StopwatchPanelStories.StartDisabled} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Start, blocked',
+      component: 'Atoms/Button',
+      token: '--mk-opacity-disabled',
+      value: 'disabled with a reason',
+    },
+  ]}
+/>
+
+## Responsive
+
+The panel fills its column at every size; its content stays centred.
+
+### Phone
+
+Below 768 px the panel takes the width of the page; the actions share its width.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={StopwatchPanelStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Actions', token: '--mk-space-3', utility: 'gap-3', value: 'share the width' }]}
+/>
+
+### Tablet
+
+From 768 px the panel sits in the content column; nothing else changes.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={StopwatchPanelStories.WithoutProgress} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'width of the column' }]}
+/>
+
+### Desktop
+
+From 1024 px the panel keeps the width of its column; a long name wraps.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={StopwatchPanelStories.LongRun} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Habit', component: 'Atoms/Text', value: 'wraps' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Card', component: 'Atoms/Card', token: '--mk-color-surface', utility: 'bg-surface' },
+    { part: 'Card line', token: '--mk-color-border', utility: 'border-border' },
+    { part: 'Corners', token: '--mk-radius-card', utility: 'rounded-card' },
+    { part: 'Padding', component: 'Atoms/Card', token: '--mk-space-6', value: 'padding lg' },
+    { part: 'Gap', token: '--mk-space-5', utility: 'gap-5' },
+    {
+      part: 'Habit',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-heading-3-font-size',
+      value: 'heading3',
+    },
+  ]}
+/>
+
+## Props
+
+<PropsTable
+  of={StopwatchPanelStories}
+  requiredWhen={{ startDisabledReason: 'When startDisabled is true' }}
+/>
+
+`status` picks the actions. `elapsed` is the time without the pauses in seconds, and `elapsedLabel` says it in words. `progress` adds the bar of the day. Each action has its label and its handler. `startDisabled` blocks Start with a required `startDisabledReason`.
+
+## Accessibility
+
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Relationships conveyed visually are in the code. The habit is a heading, the time a `timer` region named in words, and the progress a `progressbar` with its value in words.
+- [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. A paused run says Paused in text.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). Every function works from a keyboard. Every action is a native button.
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/TR/WCAG22/#pause-stop-hide). Moving, updating content can be paused. The timer does not announce each second: it is read on demand.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. Start, Pause and Resume share one button, so the focus stays on it when the run changes.
+- [4.1.2 Name, Role, Value](https://www.w3.org/TR/WCAG22/#name-role-value). Controls expose their name and state. Each action is named by its label; a blocked Start is `aria-disabled` and described by its reason.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd> or <kbd>Shift</kbd>+<kbd>Tab</kbd>
+      </td>
+      <td>Moves between the actions, a blocked Start included.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Runs the focused action.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Escape</kbd>
+      </td>
+      <td>Closes the tooltip of a blocked Start.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Habit:** its name as the person wrote it.
+- **Elapsed label:** the time in words, such as "12 minutes 5 seconds".
+- **Actions:** one verb each (Start, Pause, Resume, Stop, Discard).
+- **Blocked reason:** what stops the run and what to do, such as "Another stopwatch is running" or "Already logged today; edit that log".
+- **Language:** every label comes in through props, translated by the product.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Compute the time from the run's timestamps.
+        <PracticeExample>
+          <code>{'elapsed={(now - startedAt) / 1000 - pausedSeconds}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Count the time with an interval.
+        <PracticeExample>
+          <code>{'setInterval(() => setElapsed((s) => s + 1), 1000)'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say why Start is blocked.
+        <PracticeExample>
+          <code>{'startDisabled startDisabledReason="Another stopwatch is running"'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Hide Start when the run cannot begin.
+        <PracticeExample>
+          <code>{'{canStart && <StopwatchPanel ... />}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Ask before Discard throws the run away.
+        <PracticeExample>
+          <code>{'onDiscard={() => setConfirmOpen(true)}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Discard at once on a tap.
+        <PracticeExample>
+          <code>{'onDiscard={discardRun}'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Say the time in words for assistive technology.
+        <PracticeExample>
+          <code>{'elapsedLabel={t("elapsed", { minutes, seconds })}'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Repeat the digits as the label.
+        <PracticeExample>
+          <code>{'elapsedLabel="12:05"'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

@@ -1,0 +1,435 @@
+import { CalendarSync, Plus } from 'lucide-react';
+import { Button } from '@/components/atoms/button';
+import { EmptyState } from '@/components/molecules/empty-state';
+import * as EmptyStateStories from './empty-state.stories'; // allow-parent-path: Storybook's indexer resolves the CSF file of of={} without aliases
+import { ComponentTokens, PracticeExample, PropsTable, ThemePreview } from '@/foundations/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta of={EmptyStateStories} />
+
+# EmptyState
+
+## Overview
+
+**Status:** `beta`
+
+An empty state fills a screen, a section or a card that has nothing to show yet, such as Today before the first habit, and says how to fill it. It is a centred column: a drawing, a heading, a short body, one primary action and, when needed, a second action with less emphasis. `illustration`, `title`, the body (`children`) and `action` are required. It is built from these library components:
+
+- [Illustration](?path=/docs/atoms-illustration--docs): the drawing at the top, decorative, at `lg` (120 px) on a page and `sm` (72 px) in a card.
+- [Text](?path=/docs/atoms-text--docs): the heading, in the display font at the level given by `headingLevel`, and the body in `fg-muted`.
+- [Button](?path=/docs/atoms-button--docs), passed by the product in `action` and `secondaryAction`: a primary Button with its icon for the one action, a ghost Button for the second one.
+
+## When to use
+
+- **A list or a screen with nothing in it yet:** Today before the first habit, the dashboard of a week with no logs, Sessions without a calendar.
+- **A card whose chart or list has no data:** use the `card` size inside the card.
+- **Content that is still loading:** Use a [Skeleton](?path=/docs/atoms-skeleton--docs) instead; an empty state says there is nothing, not that it is coming.
+- **Something that failed:** Use a [Banner](?path=/docs/molecules-banner--docs) with what to do next instead.
+
+## Anatomy
+
+1. **Illustration:** an [Illustration](?path=/docs/atoms-illustration--docs) of `src/assets/illustrations`, named by `illustration`, decorative (`alt=""`).
+2. **Title:** what is empty, in a [Text](?path=/docs/atoms-text--docs) heading (`h2` by default, `h3` with `headingLevel={3}`) in the display font, semibold.
+3. **Body:** why it is empty and what the action does, in a [Text](?path=/docs/atoms-text--docs) paragraph in `fg-muted`, at most 300 px wide on a page (`empty-state-body`) and 280 px in a card (`empty-state-body-sm`).
+4. **Action:** the one primary action, passed in `action`.
+5. **Secondary action (optional):** a second way out under the first one, passed in `secondaryAction`.
+
+<ThemePreview of={EmptyStateStories.Playground} layout="light" />
+
+## Variants
+
+One primary action, or a second way out under it.
+
+### One action
+
+The drawing, the title, the body and one primary Button.
+
+**When to use:** almost always: the empty place has one obvious way to fill it, such as Create a habit.
+
+**When not to use:** when the person may rightly leave the place empty; add a secondary action.
+
+<ThemePreview of={EmptyStateStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Action', component: 'Atoms/Button', value: 'primary, md' }]}
+/>
+
+### With a secondary action
+
+A ghost Button under the primary one, 8 px apart.
+
+**When to use:** when the person can choose not to fill the place now, such as Not now under Connect Google Calendar.
+
+**When not to use:** for a second way to do the same thing, or for a third action; an empty state has at most two.
+
+<ThemePreview of={EmptyStateStories.WithSecondary} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Secondary action', component: 'Atoms/Button', value: 'ghost, md' },
+    { part: 'Gap between the actions', token: '--mk-gap-inline', utility: 'gap-inline' },
+  ]}
+/>
+
+## Sizes
+
+`page` for a screen or a section, `card` inside a card. Both fill the width of their container and centre their column in it, 16 px from its sides; the body wraps and the empty state grows.
+
+### Page
+
+The default: illustration `lg` (120 px), title `heading-3`, body `body-sm` up to 300 px, 12 px between the parts, 20 px above the actions and 40 px above and below.
+
+**When to use:** a screen or a section of its own, such as Today.
+
+**When not to use:** inside a card; use `card`.
+
+<ThemePreview of={EmptyStateStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Illustration', component: 'Atoms/Illustration', value: 'lg, 120px' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-heading-3',
+      utility: 'text-style-heading-3',
+    },
+    {
+      part: 'Body',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body-sm',
+      utility: 'text-style-body-sm',
+    },
+    {
+      part: 'Body width',
+      token: '--mk-size-empty-state-body',
+      utility: 'max-w-(--mk-size-empty-state-body)',
+    },
+    { part: 'Gap', token: '--mk-gap-stack', utility: 'gap-stack' },
+  ]}
+/>
+
+### Card
+
+Illustration `sm` (72 px), title `body` semibold, body `caption` up to 280 px, 8 px between the parts, 12 px above the actions and 24 px above and below.
+
+**When to use:** inside a card, such as a chart of the dashboard with no data.
+
+**When not to use:** a whole screen; use `page`.
+
+<ThemePreview of={EmptyStateStories.InCard} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Illustration', component: 'Atoms/Illustration', value: 'sm, 72px' },
+    {
+      part: 'Title',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-body',
+      utility: 'text-style-body',
+    },
+    { part: 'Title weight', token: '--mk-font-weight-semibold' },
+    {
+      part: 'Body',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-caption',
+      utility: 'text-style-caption',
+    },
+    {
+      part: 'Body width',
+      token: '--mk-size-empty-state-body-sm',
+      utility: 'max-w-(--mk-size-empty-state-body-sm)',
+    },
+    { part: 'Gap', token: '--mk-gap-inline', utility: 'gap-inline' },
+  ]}
+/>
+
+## States
+
+The empty state has no states of its own; its Buttons keep theirs (hover, focus, disabled, loading).
+
+### Rest
+
+The place has nothing to show and nothing has focus or a pointer.
+
+**When to use:** every empty place.
+
+**When not to use:** a place still loading; show its skeleton first.
+
+<ThemePreview of={EmptyStateStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title', token: '--mk-color-fg', utility: 'text-fg' },
+    { part: 'Body', token: '--mk-color-fg-muted', utility: 'text-fg-muted' },
+  ]}
+/>
+
+### Action hover
+
+A pointer is over the primary action: its Button turns `action-hover`.
+
+**When to use:** shown by the browser under a pointer.
+
+**When not to use:** never set by the product.
+
+<ThemePreview of={EmptyStateStories.ActionHover} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Action, hover',
+      component: 'Atoms/Button',
+      token: '--mk-color-action-hover',
+      utility: 'hover:bg-action-hover',
+    },
+  ]}
+/>
+
+### Action focus
+
+The primary action has keyboard focus: the shared 2 px `action` outline appears around it.
+
+**When to use:** shown by the browser when the action is reached with the keyboard.
+
+**When not to use:** never removed or restyled.
+
+<ThemePreview of={EmptyStateStories.ActionFocus} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Focus outline width', token: '--mk-border-width-focus' },
+    { part: 'Focus outline offset', token: '--mk-offset-focus' },
+    { part: 'Focus outline colour', token: '--mk-color-action' },
+  ]}
+/>
+
+### In a card with both actions
+
+`size="card"` with `secondaryAction`: the smaller empty state inside a card, with both actions.
+
+**When to use:** a card the person may leave empty, such as Connect Google Calendar on the dashboard.
+
+**When not to use:** a card with only one way to fill it; leave the secondary action out.
+
+<ThemePreview of={EmptyStateStories.InCardWithSecondary} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Card', component: 'Atoms/Card', value: 'padding sm' }]}
+/>
+
+## Responsive
+
+The empty state fills its container at every size and centres its column.
+
+### Phone
+
+Below 768 px the column takes the width of the screen less 16 px on each side; the body wraps onto more lines.
+
+**Applies:** container below 768 px.
+
+**Behaviour:** `reflow`.
+
+<ThemePreview of={EmptyStateStories.WithSecondary} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Column', utility: 'w-full px-4 text-center', value: 'centred' }]}
+/>
+
+### Tablet
+
+From 768 px the body stops at its 300 px and the column stays centred in the wider space.
+
+**Applies:** container from 768 to 1023 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={EmptyStateStories.Playground} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Body width', token: '--mk-size-empty-state-body', value: '300px' }]}
+/>
+
+### Desktop
+
+From 1024 px nothing changes: the empty state fills its section or card and keeps its column centred.
+
+**Applies:** container from 1024 px.
+
+**Behaviour:** `fill`.
+
+<ThemePreview of={EmptyStateStories.InCard} />
+
+<ComponentTokens
+  componentColumn
+  rows={[{ part: 'Body width in a card', token: '--mk-size-empty-state-body-sm', value: '280px' }]}
+/>
+
+## Shared tokens
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    { part: 'Title font', token: '--mk-font-family-display', utility: 'font-display' },
+    { part: 'Body wrapping', utility: 'text-pretty', value: 'balanced lines' },
+  ]}
+/>
+
+## Props
+
+<PropsTable of={EmptyStateStories} />
+
+`action` takes one element with visible text: `<Button icon={…}>` (primary, `md`) when it acts on the page, or a [Link](?path=/docs/atoms-link--docs) when it goes to the screen that fills the place. `secondaryAction` takes a `<Button variant="ghost">`. The empty state lays them out in a centred column, the primary one first; it does not change their look. `headingLevel` follows the outline of the page: `2` for an empty state that stands for the whole screen under its `h1`, `3` inside a section or a card that has an `h2`. EmptyState spreads the remaining attributes of a `div` on its root.
+
+## Accessibility
+
+- [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Pure decoration is ignored by assistive technology. The illustration has an empty `alt`, since the title and the body say what it shows.
+- [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure conveyed visually is in the code. The title is a real heading at the level given by `headingLevel`, so the empty state sits in the outline of the page.
+- [1.4.3 Contrast (Minimum)](https://www.w3.org/TR/WCAG22/#contrast-minimum). Text has 4.5:1 against its background. The title is `fg` and the body `fg-muted` on `surface` or `bg`.
+- [2.1.1 Keyboard](https://www.w3.org/TR/WCAG22/#keyboard). All functionality is operable through a keyboard. Tab reaches the primary action, then the secondary one, and Enter runs them.
+- [2.5.8 Target Size (Minimum)](https://www.w3.org/TR/WCAG22/#target-size-minimum). A target is at least 24 by 24 CSS pixels. The actions are Buttons at their default `md` size, 44 px (`control-md`) high; the empty state does not shrink them.
+
+<table>
+  <thead>
+    <tr>
+      <th>Key</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>Moves focus to the primary action, then to the secondary one.</td>
+    </tr>
+    <tr>
+      <td>
+        <kbd>Enter</kbd> or <kbd>Space</kbd>
+      </td>
+      <td>Runs the action that has the focus.</td>
+    </tr>
+  </tbody>
+</table>
+
+## Content
+
+- **Action:** one verb and its object that fills the place (Create a habit, Connect Google Calendar).
+- **Body:** why it is empty and what happens after the action, in one or two sentences, never a reproach.
+- **Illustration:** the drawing of that place (`empty-today` on Today, `empty-dashboard` on the dashboard, `empty-sessions` on Sessions, `empty-archive` in the archive, `offline` on a screen never loaded on this device).
+- **Language:** the title, the body and the labels of the actions come in through props, translated by the product.
+- **Secondary action:** a way to leave, such as Not now, never a second way to do the same thing.
+- **Title:** what is empty, in a few words, sentence case, no full stop.
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Say how to fill the place.
+        <PracticeExample>
+          <EmptyState
+            headingLevel={3}
+            size="card"
+            illustration="empty-today"
+            title="Nothing planned for today"
+            action={<Button icon={Plus}>Create a habit</Button>}
+          >
+            Create your first habit and it shows here every day you plan it.
+          </EmptyState>
+        </PracticeExample>
+      </td>
+      <td>
+        Only say that there is nothing.
+        <PracticeExample>
+          <EmptyState
+            headingLevel={3}
+            size="card"
+            illustration="empty-today"
+            title="No data"
+            action={<Button icon={Plus}>Add</Button>}
+          >
+            There is nothing here.
+          </EmptyState>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Offer a way out when the place may stay empty.
+        <PracticeExample>
+          <EmptyState
+            headingLevel={3}
+            size="card"
+            illustration="sessions-locked-calendar"
+            title="Sessions need your calendar"
+            action={<Button icon={CalendarSync}>Connect Google Calendar</Button>}
+            secondaryAction={<Button variant="ghost">Not now</Button>}
+          >
+            Connect it to time your planned blocks.
+          </EmptyState>
+        </PracticeExample>
+      </td>
+      <td>
+        Give two primary actions.
+        <PracticeExample>
+          <EmptyState
+            headingLevel={3}
+            size="card"
+            illustration="sessions-locked-calendar"
+            title="Sessions need your calendar"
+            action={<Button icon={CalendarSync}>Connect Google Calendar</Button>}
+            secondaryAction={<Button icon={Plus}>Create a habit</Button>}
+          >
+            Connect it to time your planned blocks.
+          </EmptyState>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the <code>card</code> size inside a card.
+        <PracticeExample>
+          <code>{'<EmptyState size="card" headingLevel={3} … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Put a page empty state, with its 120 px drawing, in a small card.
+        <PracticeExample>
+          <code>{'<Card><EmptyState size="page" … /></Card>'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Show a Skeleton while the content loads.
+        <PracticeExample>
+          <code>{'loading ? <Skeleton … /> : <EmptyState … />'}</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Show the empty state before the data has arrived.
+        <PracticeExample>
+          <code>{'habits.length === 0 && <EmptyState … />'}</code>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

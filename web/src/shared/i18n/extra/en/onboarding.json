@@ -5,6 +5,34 @@
   "step2": {
     "quit": "Habit to quit",
     "build": "Habit to build",
-    "created": "Done. You have your first habit."
+    "created": "Done. You have your first habit.",
+    "rulesHelp": "Reminders and the calendar link can be set later, from the habit."
+  },
+  "progress": {
+    "part": "Part {{current}} of {{total}}"
+  },
+  "firstHabit": {
+    "search": {
+      "label": "Search the tree",
+      "placeholder": "Water",
+      "clear": "Clear the search",
+      "noMatches": "No subcategory matches. Open an area to see them all.",
+      "results_one": "{{count}} result",
+      "results_other": "{{count}} results"
+    },
+    "serving": {
+      "label": "Measure in glasses",
+      "helper": "Each tap adds one glass, and the minimum and the target count glasses.",
+      "size": "Glass size",
+      "sizeHelper": "How much one glass holds.",
+      "glasses": "glasses"
+    },
+    "volume": {
+      "liters": "L",
+      "milliliters": "ml",
+      "unit": "Unit",
+      "litersDescription": "1000 ml"
+    },
+    "polarityNotChosen": "You chose the other kind of habit when you started; you can create this kind once you finish."
   }
 }

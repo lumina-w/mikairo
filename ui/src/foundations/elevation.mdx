@@ -1,0 +1,176 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { PracticeExample, TokenTable, tokens } from '@/foundations/blocks';
+
+<Meta title="Foundations/Elevation" />
+
+# Elevation
+
+## Overview
+
+Elevation describes surface separation and the relative order of content, floating controls and overlays. Use a defined shadow with an appropriate surface and choose stacking levels by their role.
+
+## When to use which
+
+- **Small:** subtle separation of a selected item inside a track: the selected [Segment](?path=/docs/atoms-segment--docs) and [Tab](?path=/docs/atoms-tab--docs).
+- **Float:** surfaces that float above the page: [Tooltip](?path=/docs/atoms-tooltip--docs), [Popover](?path=/docs/atoms-popover--docs) and [Toast](?path=/docs/molecules-toast--docs).
+- **Large:** dialogs and sheets: the card of [ConfirmDialog](?path=/docs/organisms-confirmdialog--docs), [Dialog](?path=/docs/organisms-dialog--docs) and [BottomSheet](?path=/docs/organisms-bottomsheet--docs).
+- **Marker:** a surface-colored ring that separates a marker from what is under it, not depth: [CountBadge](?path=/docs/atoms-countbadge--docs) and the unread dots of [NoticeRow](?path=/docs/molecules-noticerow--docs) and [PeriodNavigator](?path=/docs/molecules-periodnavigator--docs).
+- **Medium and focus:** no component uses them yet. Medium is for a raised surface such as a card that lifts; focus is a halo in the focus ring color. Focus in the library is drawn with an outline ([Shape](?path=/docs/foundations-shape--docs)).
+- **Opacity:** `disabled` dims a control that cannot be used, always together with the native `disabled` or `aria-disabled` state: Button, IconButton, Checkbox, Input, Textarea, Tab, ProgressBar, CalendarCell and TimeOption. Disabled controls are exempt from the contrast minimums of WCAG 1.4.3 and 1.4.11, so this is the only opacity role. The library has no blur: translucent surfaces (`header-bg`, `scrim`) use a color with transparency.
+- **Stacking:** the header is the lowest shared layer, then the compact floating controls, sheets and modals. Popovers (menus, selects, comboboxes) open above a modal because a modal can contain them; toasts sit above both so a notification raised while a modal is open stays visible, and tooltips are the top layer. A z-index only orders elements in the relevant stacking context. `header` and `miniTimer` (AppShell), `sheet` (BottomSheet), `modal` (ConfirmDialog and Dialog), `popover` (Popover), `toast` (Toaster) and `tooltip` (Tooltip) are all in use.
+- **Forced colors:** shadows disappear and backgrounds take the system colors, so every floating surface draws a border there: Popover keeps its `border` line, and Tooltip, Toast and ConfirmDialog add a `CanvasText` border only under forced colors. See [Colors](?path=/docs/foundations-colors--docs) and [Shape](?path=/docs/foundations-shape--docs).
+
+## Tokens
+
+### Layers
+
+<TokenTable
+  group="z-index"
+  values={tokens.zIndex}
+  preview="layer"
+  scale
+  uses={{
+    header: 'AppShell header',
+    miniTimer: 'AppShell focus mini timer',
+    sheet: 'BottomSheet',
+    modal: 'ConfirmDialog and Dialog',
+    popover: 'Popover, also inside a modal',
+    toast: 'Toaster',
+    tooltip: 'Tooltip',
+  }}
+/>
+
+### Shadows
+
+<TokenTable
+  group="shadow"
+  values={tokens.shadow.light}
+  darkValues={tokens.shadow.dark}
+  preview="shadow"
+  uses={{
+    sm: 'Selected Segment and Tab',
+    md: 'Raised surface (no component yet)',
+    lg: 'ConfirmDialog, Dialog and BottomSheet card',
+    float: 'Tooltip, Popover, Toast, MiniTimer and the Heatmap bubble',
+    focus: 'Focus halo (no component yet)',
+    marker: 'CountBadge and the unread dots of NoticeRow and PeriodNavigator',
+  }}
+/>
+
+### Opacity
+
+<TokenTable group="opacity" values={tokens.opacity} preview="opacity" />
+
+The shadows carry their transparency in their hexadecimal colors (`#RRGGBBAA`), and the scrim is a translucent color in [Colors](?path=/docs/foundations-colors--docs). There are no blur tokens because no surface blurs what is behind it.
+
+## Modes and preferences
+
+Dark mode selects the dark shadow values (the Dark column above); the layer order is stable. Reduced motion leaves elevation and layer values unchanged. Forced colors drop the shadows, so the floating surfaces draw the border described above.
+
+## Accessibility
+
+- [1.4.11 Non-text Contrast](https://www.w3.org/TR/WCAG22/#non-text-contrast). A boundary that identifies an interactive surface or its state must meet 3:1. A shadow is decorative and disappears under forced colors, so every floating surface keeps a system-color border there. Not yet verified by a test: a forced-colors check of the floating surfaces, added when Elevation moves to the docs standard.
+- [2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum). Keep the focused item at least partly visible when a header, sheet or modal is present. The layer order above keeps popovers, toasts and tooltips over a modal.
+
+## In code
+
+Library components already carry their shadow and layer. A new floating surface in the library takes the same three pieces:
+
+```html
+<div
+  class="z-(--mk-z-index-popover) rounded-card bg-surface-elevated shadow-float forced-colors:border forced-colors:border-[CanvasText]"
+>
+  ...
+</div>
+```
+
+Pick the layer by role (`popover` for a menu or panel, `tooltip` only for a hint). Load the package styles first ([Installation](?path=/docs/guides-installation--docs)).
+
+## Do and don't
+
+<table>
+  <thead>
+    <tr>
+      <th>Do</th>
+      <th>Don't</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        Use shadow-sm for subtle separation.
+        <PracticeExample>
+          <div className="bg-surface-sunken p-3 rounded-control">
+            <div className="rounded-card bg-surface-elevated p-3 shadow-sm">Surface</div>
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Add large shadows to every surface.
+        <PracticeExample>
+          <div className="bg-surface-sunken p-3 rounded-control">
+            <div className="rounded-card bg-surface-elevated p-3 shadow-lg">Surface</div>
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Use the assigned modal stacking role.
+        <PracticeExample>
+          <code>z-index: var(--mk-z-index-modal)</code>
+        </PracticeExample>
+      </td>
+      <td>
+        Keep increasing arbitrary z-index numbers.
+        <PracticeExample>
+          <code>z-index: 99999</code>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Provide a border when a required shadow disappears.
+        <PracticeExample>
+          <div className="rounded-control border border-border-control p-2">Control</div>
+        </PracticeExample>
+      </td>
+      <td>
+        Rely on shadows as the only boundary in forced colors.
+        <PracticeExample>
+          <div className="rounded-control p-2">Control</div>
+        </PracticeExample>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Keep focus visible when a layer opens.
+        <PracticeExample>
+          <div className="grid gap-stack">
+            <span className="bg-surface-sunken p-2">Header</span>
+            <span
+              className="p-2 rounded-control"
+              style={{ outline: 'var(--mk-border-width-focus) solid var(--mk-color-action)' }}
+            >
+              {'Focus'}
+            </span>
+          </div>
+        </PracticeExample>
+      </td>
+      <td>
+        Allow a sticky layer to cover the focused item completely.
+        <PracticeExample>
+          <div className="relative">
+            <span
+              className="block p-2 rounded-control"
+              style={{ outline: 'var(--mk-border-width-focus) solid var(--mk-color-action)' }}
+            >
+              {'Focus'}
+            </span>
+            <span className="absolute inset-0 bg-surface-sunken p-2">Header</span>
+          </div>
+        </PracticeExample>
+      </td>
+    </tr>
+  </tbody>
+</table>

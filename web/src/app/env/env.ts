@@ -14,14 +14,12 @@ export type MockModule =
   | 'week'
   | 'calendar'
   | 'sync'
-  | 'dashboard'
   | 'integrations'
   | 'focus'
   | 'wallet'
   | 'notifications'
   | 'milestones'
   | 'reports'
-  | 'imports'
   | 'catalog';
 
 function parseMocks(value: string | undefined): ReadonlySet<string> {
@@ -37,7 +35,7 @@ function parseMocks(value: string | undefined): ReadonlySet<string> {
 const mocks = parseMocks(raw.VITE_MOCKS);
 
 export const env = {
-  appName: raw.VITE_APP_NAME || 'Mikairo',
+  appName: raw.VITE_APP_NAME || 'Mi Kairo',
   apiBaseUrl: raw.VITE_API_BASE_URL || '/api/v1',
   defaultLanguage: raw.VITE_DEFAULT_LANGUAGE === 'en' ? 'en' : 'es',
   supportEmail: raw.VITE_SUPPORT_EMAIL || '',

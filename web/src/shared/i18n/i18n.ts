@@ -5,6 +5,8 @@ import { env } from '@/app/env/env';
 import { deepMerge } from '@/shared/lib/deep-merge';
 import enCommonExtra from '@/shared/i18n/extra/en/common.json';
 import esCommonExtra from '@/shared/i18n/extra/es/common.json';
+import enErrorsExtra from '@/shared/i18n/extra/en/errors.json';
+import esErrorsExtra from '@/shared/i18n/extra/es/errors.json';
 import enCommon from '@/shared/i18n/locales/en/common.json';
 import enErrors from '@/shared/i18n/locales/en/errors.json';
 import esCommon from '@/shared/i18n/locales/es/common.json';
@@ -13,7 +15,7 @@ import esErrors from '@/shared/i18n/locales/es/errors.json';
 export const languages = ['es', 'en'] as const;
 export type Language = (typeof languages)[number];
 
-/** The 17 namespaces of the design handoff, one per screen area. */
+/** The 17 namespaces of the design handoff, one per screen area, plus the app's own (`extra/`). */
 export const namespaces = [
   'common',
   'auth',
@@ -32,6 +34,8 @@ export const namespaces = [
   'shop',
   'settings',
   'errors',
+  'stopwatch',
+  'goals',
 ] as const;
 export type Namespace = (typeof namespaces)[number];
 
@@ -78,13 +82,13 @@ async function loadNamespace(lng: string, ns: string): Promise<Record<string, un
 }
 
 /**
- * The two namespaces every screen needs ship in the entry bundle (about 4 KB
- * gzip for both languages), so the first screen does not wait a round trip
- * for them; the rest load per route.
+ * The two namespaces every screen needs ship in the entry bundle, so the first screen does not
+ * wait a round trip for them and the error pages work even when a route file fails to load; the
+ * rest load per route.
  */
 const bundled = {
-  es: { common: deepMerge(esCommon, esCommonExtra), errors: esErrors },
-  en: { common: deepMerge(enCommon, enCommonExtra), errors: enErrors },
+  es: { common: deepMerge(esCommon, esCommonExtra), errors: deepMerge(esErrors, esErrorsExtra) },
+  en: { common: deepMerge(enCommon, enCommonExtra), errors: deepMerge(enErrors, enErrorsExtra) },
 };
 
 export const i18nOptions: InitOptions = {
