@@ -1,4 +1,5 @@
 import { Check, CircleCheck, CircleX, type LucideIcon, ShieldCheck, Trophy } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { StatusPill, type StatusPillTone } from '@/components/atoms/status-pill/status-pill';
 import { StreakFlame, type StreakFlameUnit } from '@/components/atoms/streak-flame/streak-flame';
 import { Text } from '@/components/atoms/text/text';
@@ -35,6 +36,11 @@ export interface PeriodResultRowStreak {
 }
 
 export type PeriodResultRowProps = PeriodResultRowFreezeProps & {
+  /**
+   * One action on the period at the end of the row, such as a secondary `sm` Button "Protect with
+   * a freeze" on a failed day a freeze can still protect; left out, the row is text alone.
+   */
+  action?: ReactNode;
   /** `li` inside a list (`ul`) of periods, `div` elsewhere. */
   as?: 'div' | 'li';
   /** Extra classes for layout, such as a margin; never to restyle the component. */
@@ -72,10 +78,11 @@ const stateStyles: Record<PeriodResultState, { icon: LucideIcon; tone: StatusPil
 /**
  * One evaluated period of a habit in its history: the period and its total, the compliance of a
  * longer horizon, the result in a pill, a freeze pill when a freeze kept the streak, and the
- * streak after the period. The row is text, with no controls.
+ * streak after the period, then the one action the product may pass, such as protecting the day.
  */
 export function PeriodResultRow(props: PeriodResultRowProps) {
   const {
+    action,
     as: Root = 'div',
     className,
     compliance,
@@ -125,6 +132,11 @@ export function PeriodResultRow(props: PeriodResultRowProps) {
           />
         )}
       </div>
+      {action && (
+        <div data-part="action" className="flex shrink-0">
+          {action}
+        </div>
+      )}
     </Root>
   );
 }

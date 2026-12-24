@@ -10,7 +10,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 **Status:** `beta`
 
-A period result row is one evaluated period of a habit in its history, from `GET /habits/{id}/results`: a day, a week, a month or a longer horizon. The period and its total sit at the start in [Text](?path=/docs/atoms-text--docs), with the compliance of a longer horizon after the total. The result follows in a [StatusPill](?path=/docs/atoms-statuspill--docs), with a second pill when a freeze kept the streak, and the streak after the period in a [StreakFlame](?path=/docs/atoms-streakflame--docs). The row is text, with no controls.
+A period result row is one evaluated period of a habit in its history, from `GET /habits/{id}/results`: a day, a week, a month or a longer horizon. The period and its total sit at the start in [Text](?path=/docs/atoms-text--docs), with the compliance of a longer horizon after the total. The result follows in a [StatusPill](?path=/docs/atoms-statuspill--docs), with a second pill when a freeze kept the streak, and the streak after the period in a [StreakFlame](?path=/docs/atoms-streakflame--docs). The row is text, with at most one action the product passes at its end, such as a secondary small [Button](?path=/docs/atoms-button--docs) that protects a failed day with a freeze.
 
 ## When to use
 
@@ -25,6 +25,7 @@ A period result row is one evaluated period of a habit in its history, from `GET
 3. **Result pill:** the state in words, with its icon and tone.
 4. **Freeze pill (optional):** a shield in the info tone when a freeze kept the streak.
 5. **Streak (optional):** the flame and the streak after the period.
+6. **Action (optional):** `action` at the end of the row, such as a [Button](?path=/docs/atoms-button--docs); it wraps under the pills when the row is narrow.
 
 <ThemePreview of={PeriodResultRowStories.Playground} layout="light" />
 
@@ -189,7 +190,7 @@ A row as wide as its list, with 16 px at the sides and 12 px above and below; th
 
 ## States
 
-One state per kind of result; the row has no controls, so it has no hover, focus or disabled state.
+One state per kind of result; the row itself has no hover, focus or disabled state, and an `action` carries its own.
 
 ### Met
 
@@ -280,6 +281,32 @@ One state per kind of result; the row has no controls, so it has no hover, focus
   ]}
 />
 
+### Protectable
+
+A failed day with an `action`, such as Protect with a freeze, while a freeze can still protect it.
+
+**When to use:** a failed period the person can still act on, as the habit history offers it (flow 19).
+
+**When not to use:** a period nothing can change; leave `action` out.
+
+<ThemePreview of={PeriodResultRowStories.WithAction} />
+
+<ComponentTokens
+  componentColumn
+  rows={[
+    {
+      part: 'Action',
+      component: 'Atoms/Button',
+      value: 'secondary, size sm, ShieldCheck',
+    },
+    {
+      part: 'Action place',
+      utility: 'flex shrink-0',
+      value: 'end of the row, wraps',
+    },
+  ]}
+/>
+
 ## Responsive
 
 The row fills its list at every size; the pills wrap under the period when it is narrow.
@@ -334,16 +361,29 @@ From 1024 px nothing changes; the row keeps the width of its list.
 <ComponentTokens
   componentColumn
   rows={[
-    { part: 'Period', component: 'Atoms/Text', token: '--mk-text-style-label', value: 'label' },
+    {
+      part: 'Period',
+      component: 'Atoms/Text',
+      token: '--mk-text-style-label',
+      value: 'label',
+    },
     {
       part: 'Total and compliance',
       component: 'Atoms/Text',
       token: '--mk-color-fg-muted',
       value: 'caption',
     },
-    { part: 'Gap between parts', token: '--mk-gap-stack', utility: 'gap-x-stack' },
+    {
+      part: 'Gap between parts',
+      token: '--mk-gap-stack',
+      utility: 'gap-x-stack',
+    },
     { part: 'Gap between pills', token: '--mk-space-2', utility: 'gap-2' },
-    { part: 'Divider', token: '--mk-color-border', utility: 'not-first:border-t' },
+    {
+      part: 'Divider',
+      token: '--mk-color-border',
+      utility: 'not-first:border-t',
+    },
   ]}
 />
 
@@ -353,13 +393,14 @@ The pills and the flame keep their own tokens; see their pages.
 
 <PropsTable of={PeriodResultRowStories} />
 
-The product formats `period`, `total` and `compliance` in the person's locale, and passes `as="li"` with `divider` inside a `ul` of periods. `streak.unit` follows the habit's frequency, as in the StreakFlame.
+The product formats `period`, `total` and `compliance` in the person's locale, and passes `as="li"` with `divider` inside a `ul` of periods. `action` is one control on the period, such as a secondary `sm` Button with its own `disabledReason` while offline. `streak.unit` follows the habit's frequency, as in the StreakFlame.
 
 ## Accessibility
 
 - [1.4.1 Use of Color](https://www.w3.org/TR/WCAG22/#use-of-color). Colour is not the only visual means of conveying information. The result is in words in its pill, and the icon repeats it.
 - [1.1.1 Non-text Content](https://www.w3.org/TR/WCAG22/#non-text-content). Non-text content has a text alternative. The flame is an image named by `streak.label`, with the number in words.
 - [1.3.1 Info and Relationships](https://www.w3.org/TR/WCAG22/#info-and-relationships). Structure shown visually is available to assistive technologies. A history is a `ul` of `li` rows, read in order.
+- [2.4.3 Focus Order](https://www.w3.org/TR/WCAG22/#focus-order). Focus moves in a meaningful order. The `action` comes last in the row, after the result it acts on.
 
 <table>
   <thead>
@@ -370,8 +411,13 @@ The product formats `period`, `total` and `compliance` in the person's locale, a
   </thead>
   <tbody>
     <tr>
-      <td>None</td>
-      <td>The row is text and takes no focus; a screen reader reads it in order.</td>
+      <td>
+        <kbd>Tab</kbd>
+      </td>
+      <td>
+        Reaches the <code>action</code>, when there is one; the rest of the row is text and takes no
+        focus.
+      </td>
     </tr>
   </tbody>
 </table>

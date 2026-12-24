@@ -1,4 +1,6 @@
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
+import { ShieldCheck } from 'lucide-react';
+import { Button } from '@/components/atoms/button';
 import { PeriodResultRow } from '@/components/molecules/period-result-row';
 
 const frame: Decorator = (Story) => (
@@ -80,5 +82,20 @@ export const WeekAtTarget: Story = {
     stateLabel: 'Approved at target',
     streak: undefined,
     total: '12,000 ml',
+  },
+};
+
+export const WithAction: Story = {
+  tags: ['!dev'],
+  args: {
+    action: (
+      <Button variant="secondary" size="sm" icon={ShieldCheck}>
+        Protect with a freeze
+      </Button>
+    ),
+    state: 'failed',
+    stateLabel: 'Failed',
+    streak: { count: 0, label: 'No streak after this day' },
+    total: '600 ml',
   },
 };

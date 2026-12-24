@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { PeriodResultRow } from '@/components/molecules/period-result-row';
 
 describe('PeriodResultRow', () => {
@@ -71,5 +72,38 @@ describe('PeriodResultRow', () => {
       </ul>,
     );
     expect(screen.getByRole('listitem')).toHaveAttribute('data-state', 'target');
+  });
+
+  it('ends with the action the product passes, after the result in the focus order (WCAG 2.4.3)', async () => {
+    const onProtect = vi.fn();
+    const { container } = render(
+      <PeriodResultRow
+        action={
+          <button type="button" onClick={onProtect}>
+            Protect with a freeze
+          </button>
+        }
+        period="Mon 8 Dec"
+        state="failed"
+        stateLabel="Failed"
+        total="600 ml"
+      />,
+    );
+    const action = screen.getByRole('button', {
+      name: 'Protect with a freeze',
+    });
+    expect(container.firstElementChild?.lastElementChild).toHaveAttribute('data-part', 'action');
+    await userEvent.tab();
+    expect(action).toHaveFocus();
+    await userEvent.click(action);
+    expect(onProtect).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the action out when none is passed', () => {
+    const { container } = render(
+      <PeriodResultRow period="Mon 8 Dec" state="target" stateLabel="Target" total="2,400 ml" />,
+    );
+    expect(container.querySelector('[data-part="action"]')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });
